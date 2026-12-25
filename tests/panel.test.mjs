@@ -11738,3 +11738,29 @@ test("drawing the page again hides the tooltip of an entry that is gone and stop
   assert.equal(el._tip.hidden, true, "the tooltip does not stay over the next page");
   assert.ok(stopped.includes(62), "a long press that was still waiting shows nothing on the next page");
 });
+
+test("a tooltip being read comes back after a drawing of the same page, and a tap shows none by itself (issue 62)", () => {
+  const { el, shadow } = panel("en", { innerWidth: 1000 }), heard = {};
+  const chip = { dataset: { tip: "Why", tipPlain: "1" }, closest: () => null, matches: () => true, contains: x => x === chip, hasAttribute: () => true, getBoundingClientRect: () => ({ left: 10, bottom: 20 }) };
+  shadow.addEventListener = (name, fn) => { (heard[name] ||= []).push(fn); };
+  shadow.querySelectorAll = selector => (selector === "[data-tip]" ? [chip] : []);
+  const tip = el._tip = { hidden: true, style: {}, parentNode: shadow };
+  el.view = "inventory";
+  el.render();
+  chip.onfocus();
+  shadow.activeElement = chip;
+  el.render();
+  assert.equal(tip.hidden, false, "the focus is still on it");
+  shadow.activeElement = null;
+  el.render();
+  assert.equal(tip.hidden, true, "neither pointer nor focus is on it any more");
+  el.showTip(chip, 6000);
+  el.render();
+  assert.equal(tip.hidden, false, "a tap on (i) keeps its seconds");
+  el.view = "changes";
+  el.render();
+  assert.equal(tip.hidden, true, "but not on another page");
+  heard.touchend.forEach(fn => fn({}));
+  chip.onmouseenter(); chip.onfocus();
+  assert.equal(tip.hidden, true, "the hover and focus a touch screen makes up after a tap show nothing");
+});

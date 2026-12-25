@@ -716,8 +716,12 @@ class HAHousekeeperPanel extends HTMLElement {
   edgesTo(key) { return this.edgeIndex().byTarget.get(key) || []; }
 
   // One tooltip for name and id: the name in bold, the id below. The browser's own tooltip cannot style the two lines.
-  showTip(el) {
+  // ``ms``: it goes away by itself after that time (long press, tap on (i)).
+  showTip(el, ms = 0) {
     const root = this.shadowRoot;
+    if (this._tipHide) globalThis.clearTimeout?.(this._tipHide);
+    this._tipHide = ms ? globalThis.setTimeout?.(() => this.hideTip(), ms) : null;
+    this._tipOf = { tip: el.dataset.tip, sub: el.dataset.tipSub, page: this.tipPage(), until: ms ? Date.now() + ms : 0 };
     let tip = this._tip;
     if (!tip || tip.parentNode !== root) { tip = this._tip = document.createElement("div"); tip.className = "tip"; tip.setAttribute("role", "tooltip"); root.appendChild(tip); }
     tip.innerHTML = el.dataset.tipPlain ? `<em>${this.esc(el.dataset.tip)}</em>` : `<strong>${this.esc(el.dataset.tip)}</strong><span>${this.esc(el.dataset.tipSub || "")}</span>`;
@@ -729,6 +733,25 @@ class HAHousekeeperPanel extends HTMLElement {
 
   hideTip() { if (this._tip) this._tip.hidden = true; }
 
+  // A touch screen makes up a hover and a focus after a tap, but no "mouseleave": the tooltip would stay. There it takes a long press.
+  hoverTip(el) { if (Date.now() - (this._touchAt || 0) > 1000) this.showTip(el); }
+
+  // The element whose focus shows the tooltip of ``el``: its row, or itself.
+  tipHolder(el) { return el.closest?.("tr") || (el.hasAttribute?.("tabindex") || el.matches?.("button") ? el : null); }
+
+  tipPage() { return `${this.view}|${this.selected ? this.objectKey(this.selected) : ""}`; }
+
+  // After a drawing of the same page (a scan, a late answer) the tooltip that was being read comes back: when its time is
+  // not over, or the pointer or the focus is still on its entry.
+  keepTip(was) {
+    if (!was || was.page !== this.tipPage()) return;
+    const root = this.shadowRoot, left = was.until - Date.now(), focused = root.activeElement;
+    const under = this._pointer ? root.elementFromPoint?.(...this._pointer) : null;
+    const same = [...root.querySelectorAll("[data-tip]")].filter(el => el.dataset.tip === was.tip && el.dataset.tipSub === was.sub);
+    const el = same.find(x => (under && x.contains(under)) || (focused && this.tipHolder(x) === focused)) || (left > 0 ? same[0] : null);
+    if (el) this.showTip(el, Math.max(0, left));
+  }
+
   render() {
     if (!this.shadowRoot || this._gone) return;  // a timer or a late answer must not draw into a panel that was taken out
     this.trackVisit();
@@ -736,7 +759,7 @@ class HAHousekeeperPanel extends HTMLElement {
     if (this.view !== "fix" && this._findSelBack) { this.findSel = this._findSelBack; this._findSelBack = null; }
     if (this._searchTimer) { globalThis.clearTimeout?.(this._searchTimer); this._searchTimer = null; }
     const started = this._debug ? globalThis.performance?.now?.() : null;
-    const focus = this.captureFocus();
+    const focus = this.captureFocus(), tip = this._tip && !this._tip.hidden ? this._tipOf : null;
     const previousModal = this.modalKey(this.activeModal());
     // A view that throws shows a message under the top bar instead of freezing the panel on the last page.
     let page;
@@ -765,6 +788,7 @@ class HAHousekeeperPanel extends HTMLElement {
     }
     this.bindModalFocus(root);
     this.fitNav(root);
+    this.keepTip(tip);
     if (this._scrollPlan) { this._scrollPlan = false; setTimeout(() => root.querySelector("[data-plan-card]")?.scrollIntoView?.({ block: "start", behavior: "smooth" }), 30); }
     if (started !== null) console.debug(`[ha_housekeeper] render ${this.selected ? "detail" : this.view}: ${(globalThis.performance.now() - started).toFixed(1)} ms`);
     if (this.data) { this.syncGuard(); this.syncUrl(); }
@@ -1074,6 +1098,9 @@ class HAHousekeeperPanel extends HTMLElement {
         this.menuOpen = null; this.render();
       });
       root.addEventListener("click", ev => { this._shift = ev.shiftKey; }, true);
+      // Where the pointer is and when the last touch was, for the tooltips (hoverTip, keepTip).
+      root.addEventListener("mousemove", ev => { this._pointer = [ev.clientX, ev.clientY]; }, { capture: true, passive: true });
+      for (const name of ["touchstart", "touchend"]) root.addEventListener(name, () => { this._touchAt = Date.now(); this._pointer = null; }, { capture: true, passive: true });
       // Only one row menu (⋮) is open at a time: opening one closes the others. "toggle" does not bubble, so it is caught on the way down.
       root.addEventListener("toggle", ev => {
         const menu = ev.target;
@@ -1211,11 +1238,11 @@ class HAHousekeeperPanel extends HTMLElement {
       this.render();
       if (this.view === "changes" && !this.compare) this.loadCompare();
     });
-    root.querySelectorAll("[data-tip]").forEach(el => { el.onmouseenter = () => this.showTip(el); el.onmouseleave = () => this.hideTip();
-      const holder = el.closest?.("tr") || (el.hasAttribute?.("tabindex") || el.matches?.("button") ? el : null);
-      if (holder) { holder.onfocus = () => this.showTip(el); holder.onblur = () => this.hideTip(); }
+    root.querySelectorAll("[data-tip]").forEach(el => { el.onmouseenter = () => this.hoverTip(el); el.onmouseleave = () => this.hideTip();
+      const holder = this.tipHolder(el);
+      if (holder) { holder.onfocus = () => this.hoverTip(el); holder.onblur = () => this.hideTip(); }
       // Touch: a long press shows the tooltip for a few seconds and does not open the object.
-      el.ontouchstart = () => { globalThis.clearTimeout?.(this._tipTimer); this._tipTimer = globalThis.setTimeout?.(() => { this._tipShownAt = Date.now(); this.showTip(el); globalThis.clearTimeout?.(this._tipHide); this._tipHide = globalThis.setTimeout?.(() => this.hideTip(), 4000); }, 500); };
+      el.ontouchstart = () => { globalThis.clearTimeout?.(this._tipTimer); this._tipTimer = globalThis.setTimeout?.(() => { this._tipShownAt = Date.now(); this.showTip(el, 4000); }, 500); };
       el.ontouchend = el.ontouchmove = el.ontouchcancel = () => globalThis.clearTimeout?.(this._tipTimer);
       el.oncontextmenu = ev => { if (Date.now() - (this._tipShownAt || 0) < 1500) ev.preventDefault(); };
       el.addEventListener?.("click", ev => { if (Date.now() - (this._tipShownAt || 0) < 800) { ev.stopImmediatePropagation(); ev.preventDefault(); } });

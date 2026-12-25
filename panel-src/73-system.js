@@ -764,10 +764,7 @@ class SystemMixin {
     root.querySelectorAll("[data-sec-known]").forEach(el => el.addEventListener("click", ev => { ev.stopPropagation(); const [id, on] = el.dataset.secKnown.split("|"); this.setSecretKnown(id, on === "1"); }));
     root.querySelectorAll("[data-acc-known]").forEach(el => el.addEventListener("click", ev => { ev.stopPropagation(); const [id, on] = el.dataset.accKnown.split("|"); this.setAccessKnown(id, on === "1"); }));
     // A tap on the (i) shows its text for a few seconds, as touch has no hover.
-    root.querySelectorAll(".infotip").forEach(el => el.addEventListener("click", () => {
-      this.showTip(el); globalThis.clearTimeout?.(this._tipHide);
-      this._tipHide = globalThis.setTimeout?.(() => this.hideTip(), 6000);
-    }));
+    root.querySelectorAll(".infotip[data-tip]").forEach(el => el.addEventListener("click", () => this.showTip(el, 6000)));
     root.querySelectorAll("[data-detail-tab-go]").forEach(el => el.onclick = () => { this.detailTab = el.dataset.detailTabGo; this.render(); });
     root.querySelector("[data-ha-menu]")?.addEventListener("click", () => this.toggleHaSidebar());
     // Rows that lead into Home Assistant (apps) open with Enter and Space like the other rows.
