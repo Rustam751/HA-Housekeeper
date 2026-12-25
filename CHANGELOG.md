@@ -30,6 +30,8 @@
   - “Details of the data” show the usual range, days without values, the values around the error and what is corrected in long-term, short-term and raw values.
   - “Not an error” in the row menu hides a finding for good.
   - After a repair you return to the list, and the repaired finding is gone.
+  - It says what is still missing for a preview, which findings are repaired together, and which are older than the list.
+  - The chart can be used with the keyboard and read without telling red from green.
 
 ### Fixed
 
