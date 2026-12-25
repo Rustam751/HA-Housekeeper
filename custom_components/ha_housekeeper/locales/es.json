@@ -18,6 +18,7 @@
   "undo": "Deshacer",
   "manual": "Por hacer a mano",
   "followup": "Seguimiento",
+  "acknowledged": "Marcada como resuelta",
   "events": "Secuencia",
   "none": "ninguno",
   "anonymized": "Los ID y nombres de este informe se han sustituido por marcadores.",

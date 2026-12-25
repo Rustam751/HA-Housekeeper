@@ -6762,6 +6762,7 @@
 "act_mark_auto_cleared": "Nota de objeto terminada por sí sola",
 "act_plan": "Plan ejecutado",
 "act_plan_undo": "Plan deshecho",
+"act_plan_followup_done": "Regresión marcada como resuelta",
 "act_note": "Bitácora",
 "act_note_save": "Entrada de bitácora",
 "act_note_delete": "Entrada de bitácora eliminada",

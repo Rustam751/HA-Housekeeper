@@ -107,7 +107,7 @@ Object.assign(TEXT.de, {
   actSource_cleanup: "Aufräumen", actSource_list: "Befundliste", actSource_plan: "Plan", actSource_mcp: "Aktion", actSource_system: "Housekeeper",
   act_decision: "Entscheidung", act_decision_ignore: "Als Fehlalarm festgehalten", act_decision_keep: "Auf „Passt so“ gesetzt", act_decision_snooze: "Auf „Später“ gestellt", act_decision_unignore: "Wieder eingeblendet", act_decision_nothanks: "Vorschlag abgelehnt („Nein danke“)", act_decision_undo: "Entscheidung rückgängig gemacht",
   act_mark: "Objekt-Notiz", act_mark_expected_offline: "Notiert: soll offline sein", act_mark_seasonal: "Notiert: saisonal", act_mark_spare: "Notiert: Reserve", act_mark_keep: "Notiert: nicht löschen", act_mark_replaced: "Notiert: ersetzt", act_mark_clear: "Objekt-Notiz entfernt", act_mark_auto_cleared: "Objekt-Notiz von selbst beendet", act_mark_undo: "Objekt-Notiz rückgängig gemacht",
-  act_plan: "Plan ausgeführt", act_plan_undo: "Plan rückgängig gemacht", act_note: "Logbuch", act_note_save: "Logbuch-Eintrag", act_note_delete: "Logbuch-Eintrag gelöscht", act_auto: "Von selbst", act_auto_lifted: "Von selbst zurück, weil es schlimmer wurde:",
+  act_plan: "Plan ausgeführt", act_plan_undo: "Plan rückgängig gemacht", act_plan_followup_done: "Rückfall als erledigt markiert", act_note: "Logbuch", act_note_save: "Logbuch-Eintrag", act_note_delete: "Logbuch-Eintrag gelöscht", act_auto: "Von selbst", act_auto_lifted: "Von selbst zurück, weil es schlimmer wurde:",
 });
 Object.assign(TEXT.en, {
   actTab: "Activity", actTabHint: "What was done in Housekeeper: decisions, object notes, plans, logbook.",
@@ -119,5 +119,5 @@ Object.assign(TEXT.en, {
   actSource_cleanup: "Cleanup", actSource_list: "Findings list", actSource_plan: "Plan", actSource_mcp: "Action", actSource_system: "Housekeeper",
   act_decision: "Decision", act_decision_ignore: "Marked as false alarm", act_decision_keep: "Set to “Fine as is”", act_decision_snooze: "Put on “Later”", act_decision_unignore: "Shown again", act_decision_nothanks: "Suggestion declined (“No thanks”)", act_decision_undo: "Decision undone",
   act_mark: "Object note", act_mark_expected_offline: "Noted: should be offline", act_mark_seasonal: "Noted: seasonal", act_mark_spare: "Noted: spare", act_mark_keep: "Noted: do not delete", act_mark_replaced: "Noted: replaced", act_mark_clear: "Object note removed", act_mark_auto_cleared: "Object note ended by itself", act_mark_undo: "Object note undone",
-  act_plan: "Plan run", act_plan_undo: "Plan undone", act_note: "Logbook", act_note_save: "Logbook entry", act_note_delete: "Logbook entry deleted", act_auto: "By itself", act_auto_lifted: "Back by itself because it got worse:",
+  act_plan: "Plan run", act_plan_undo: "Plan undone", act_plan_followup_done: "Regression marked as done", act_note: "Logbook", act_note_save: "Logbook entry", act_note_delete: "Logbook entry deleted", act_auto: "By itself", act_auto_lifted: "Back by itself because it got worse:",
 });

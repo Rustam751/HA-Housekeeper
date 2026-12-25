@@ -8051,6 +8051,9 @@ test("a setback can be marked as done in the journal and in the plan", async () 
   const { el, shadow } = panel("en");
   const row = { plan_id: "p1", created_at: "2026-10-08T10:00:00+00:00", status: "verified", executed: true, followup: "regression", summary: {} };
   el.data = { ...DATA, regressions: [{ plan_id: "p1", at: row.created_at, new_count: 1 }] };
+  el.journal = [{ ...row, followup: { state: "regression", at: row.created_at } }];
+  assert.ok(el.safetyItems().some(i => i[0] === "regress"), "a plan just changed holds the whole follow-up");
+  assert.ok(!el.followupLine({ ...row, followup: { state: "stopped", new: [{ classification: "unavailable", object_id: "sensor.x" }] } }).includes("sensor.x"));
   el.journal = [row, { ...row, plan_id: "p2", followup: "clean" }];
   assert.equal(el.journalView().match(/data-followup-done="/g).length, 1, "only the plan with a setback offers it");
   el.plan = { ...row, actions: [], followup: { state: "regression", at: row.created_at, new_count: 1 } };
@@ -8064,6 +8067,27 @@ test("a setback can be marked as done in the journal and in the plan", async () 
   assert.equal(sent[0].type, "ha_housekeeper/plan_followup_done");
   assert.ok(!el.journalView().includes("data-followup-done") && !el.followupLine(el.plan).includes("data-followup-done"));
   assert.ok(!el.todoItems().some(i => i.key === "followup") && !el.safetyItems().some(i => i[0] === "regress"));
+});
+
+test("a new scan renews the journal behind the page, and a failure keeps the list", async () => {
+  const { el } = panel("en");
+  el.data = { ...DATA, meta: { ...DATA.meta, scanned_at: "2026-10-07T10:00:00+00:00" } };
+  el.journal = [{ plan_id: "p1", followup: "regression" }];
+  let fail = false, asked = 0;
+  el._hass = { language: "en", callWS: async msg => {
+    if (msg.type === "ha_housekeeper/inventory") return { ...DATA, meta: { ...DATA.meta, scanned_at: `2026-10-07T1${asked + 1}:00:00+00:00` } };
+    if (msg.type !== "ha_housekeeper/plan_list") return {};
+    asked += 1;
+    if (fail) throw new Error("gone");
+    return { plans: [{ plan_id: "p1", followup: "stopped" }] };
+  } };
+  const settled = () => new Promise(resolve => setTimeout(resolve, 0));
+  await el.load(false); await settled();
+  assert.equal(el.journal[0].followup, "stopped");
+  fail = true;
+  await el.load(false); await settled();
+  assert.equal(asked, 2);
+  assert.equal(el.journal[0].followup, "stopped");
 });
 
 test("the vacation bar shows exactly the findings it holds back, not every finding hidden by a rule", () => {

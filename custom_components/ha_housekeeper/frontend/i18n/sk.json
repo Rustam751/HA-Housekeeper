@@ -7272,6 +7272,7 @@
 "act_mark_auto_cleared": "Poznámka k objektu sa skončila sama",
 "act_plan": "Plán spustený",
 "act_plan_undo": "Plán vrátený",
+"act_plan_followup_done": "Zhoršenie označené ako vybavené",
 "act_note": "Denník",
 "act_note_save": "Záznam v denníku",
 "act_note_delete": "Záznam v denníku vymazaný",

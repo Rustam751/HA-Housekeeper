@@ -18,6 +18,7 @@
   "undo": "撤销",
   "manual": "需手动处理",
   "followup": "后续检查",
+  "acknowledged": "标记为已处理",
   "events": "过程",
   "none": "无",
   "anonymized": "本报告中的 ID 和名称已替换为占位符。",

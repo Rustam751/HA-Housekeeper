@@ -251,12 +251,16 @@ def test_an_entity_enabled_again_by_hand_is_no_regression() -> None:
 
 def test_a_regression_can_be_marked_as_done() -> None:
     plan = _disabled_plan()
-    assert not followup.acknowledge(plan, NOW), "only a regression can be marked"
+    assert not followup.acknowledge(plan, NOW, "u"), "only a regression can be marked"
     worse = {"findings": [_finding("sensor.a", "broken_reference")], "recurring_devices": []}
     followup.check([plan], worse, NOW)
-    assert followup.acknowledge(plan, NOW)
+    assert followup.acknowledge(plan, NOW, "user-x")
     assert plan["followup"]["state"] == "acknowledged" and plan["followup"]["new"]
     assert not followup.regressions([plan], NOW)
+    report = _plan() | {"followup": plan["followup"]}
+    assert f"Marked as done: {NOW.isoformat()} by user-x" in build_report(
+        report, lang="en", anonymize=False
+    )
 
 
 def test_recorder_rows_are_named_in_the_end_state_and_the_report() -> None:

@@ -33,9 +33,9 @@ class SafetyMixin {
       const off = mcp.off_at ? ` · ${this.t("mcpOffAt", { date: `${this.mcpDay(mcp.off_at)}, ${this.mcpTime(mcp.off_at).slice(0, 5)}` })}` : "";
       items.push(["ai", mcp.write ? "warn" : "mute", `${this.t("safeAi", { mode: this.t(mcp.write ? "mcpBarWrite" : "mcpBarRead") })}${off}`, "settings"]);
     }
-    const watching = plans.filter(p => p.followup === "watching").length;
+    const watching = plans.filter(p => this.followupState(p) === "watching").length;
     if (watching) items.push(["watch", "warn", this.t(watching === 1 ? "safeWatching1" : "safeWatching", { n: watching }), "journal"]);
-    const regress = plans.filter(p => p.followup === "regression").length;
+    const regress = plans.filter(p => this.followupState(p) === "regression").length;
     if (regress) items.push(["regress", "red", this.t("safeRegression", { n: regress }), "journal"]);
     const rank = tone => ({ red: 0, warn: 1 })[tone] ?? 2;
     return items.map((item, i) => [item, i]).sort((a, b) => rank(a[0][1]) - rank(b[0][1]) || a[1] - b[1]).map(([item]) => item);

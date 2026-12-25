@@ -6762,6 +6762,7 @@
 "act_mark_auto_cleared": "Note d’objet terminée d’elle-même",
 "act_plan": "Plan exécuté",
 "act_plan_undo": "Plan annulé",
+"act_plan_followup_done": "Régression marquée comme traitée",
 "act_note": "Carnet de bord",
 "act_note_save": "Entrée du carnet de bord",
 "act_note_delete": "Entrée du carnet de bord supprimée",

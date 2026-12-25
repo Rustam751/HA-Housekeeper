@@ -18,6 +18,7 @@
   "undo": "Annuler",
   "manual": "À faire à la main",
   "followup": "Suivi",
+  "acknowledged": "Marquée comme traitée",
   "events": "Déroulement",
   "none": "aucun",
   "anonymized": "Les ID et les noms de ce rapport sont remplacés par des espaces réservés.",

@@ -6938,6 +6938,7 @@
 "act_mark_auto_cleared": "Nota sull'oggetto terminata da sola",
 "act_plan": "Piano eseguito",
 "act_plan_undo": "Piano annullato",
+"act_plan_followup_done": "Regressione segnata come risolta",
 "act_note": "Registro",
 "act_note_save": "Voce di registro",
 "act_note_delete": "Voce di registro eliminata",

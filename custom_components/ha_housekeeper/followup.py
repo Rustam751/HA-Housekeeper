@@ -34,12 +34,13 @@ def _scope(plan: dict[str, Any]) -> set[str]:
     """Objects the plan touched: only findings about these can be a consequence of it."""
     scope: set[str] = set()
     for action in plan.get("actions", []):
+        entities = action.get("entities")  # a device names their IDs, a reload only their number
         scope.update(
             i
             for i in (
                 action.get("object_id"),
                 action.get("target"),
-                *(action.get("entities") or []),
+                *(entities if isinstance(entities, list) else []),
             )
             if isinstance(i, str)
         )
@@ -150,12 +151,12 @@ def stop(plan: dict[str, Any]) -> None:
         followup.pop("baseline", None)
 
 
-def acknowledge(plan: dict[str, Any], now: datetime) -> bool:
+def acknowledge(plan: dict[str, Any], now: datetime, user_id: str | None) -> bool:
     """Someone looked at the regression and is done with it; False if the plan reports none."""
     followup = plan.get("followup")
     if not followup or followup["state"] != "regression":
         return False
-    followup.update(state="acknowledged", acknowledged_at=now.isoformat())
+    followup.update(state="acknowledged", acknowledged_at=now.isoformat(), acknowledged_by=user_id)
     return True
 
 

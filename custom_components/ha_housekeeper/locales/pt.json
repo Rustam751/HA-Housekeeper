@@ -18,6 +18,7 @@
   "undo": "Anular",
   "manual": "A fazer manualmente",
   "followup": "Acompanhamento",
+  "acknowledged": "Marcada como resolvida",
   "events": "Sequência",
   "none": "nenhum",
   "anonymized": "Os IDs e nomes neste relatório foram substituídos por marcadores.",

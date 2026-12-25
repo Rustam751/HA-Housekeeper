@@ -189,7 +189,8 @@ class ExchangeMixin {
     if (!f) return "";
     const key = { watching: "fuWatching", clean: "fuClean", regression: "fuRegression", stopped: "fuStopped", acknowledged: "fuAcknowledged" }[f.state];
     const date = this.formatDate(f.state === "watching" ? f.until : f.acknowledged_at || f.at || f.until);
-    const items = (f.new || []).map(n => `<small class="u-block">${this.esc(this.t(`fu_class_${n.classification}`))}: ${this.esc(n.object_id)}</small>`).join("");
+    // Undone: what it had found is settled, listing it would read like an open problem (the report keeps it).
+    const items = (f.state === "stopped" ? [] : f.new || []).map(n => `<small class="u-block">${this.esc(this.t(`fu_class_${n.classification}`))}: ${this.esc(n.object_id)}</small>`).join("");
     return `<p class="factnote"><span class="pill ${this.followupTone(f.state)}">${this.t(`fu_${f.state}`)}</span> ${this.esc(this.t(key, { date, count: f.new_count ?? 0 }))}${items}</p>${f.state === "regression" ? `<div class="setrow"><button type="button" class="btn" data-followup-done="${this.esc(plan.plan_id)}"><ha-icon icon="mdi:check"></ha-icon>${this.t("fuMarkDone")}</button></div>` : ""}`;
   }
 
@@ -204,6 +205,9 @@ class ExchangeMixin {
     } catch (err) { this.cleanupError = this.errText(err); }
     this.render();
   }
+
+  // The journal list holds the state alone, a plan opened or just changed the whole follow-up.
+  followupState(plan) { return plan.followup?.state ?? plan.followup ?? ""; }
 
   followupTone(state) { return { watching: "mute", clean: "ok", regression: "red", stopped: "mute", acknowledged: "mute" }[state] || "mute"; }
 

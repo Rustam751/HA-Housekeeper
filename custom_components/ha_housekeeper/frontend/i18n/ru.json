@@ -8007,6 +8007,7 @@
 "act_mark_auto_cleared": "Пометка об объекте завершилась сама",
 "act_plan": "План выполнен",
 "act_plan_undo": "План отменён",
+"act_plan_followup_done": "Регрессия отмечена как решённая",
 "act_note": "Журнал",
 "act_note_save": "Запись в журнал",
 "act_note_delete": "Запись в журнале удалена",

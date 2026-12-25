@@ -7888,6 +7888,7 @@
 "act_mark_undo": "Objectnotitie ongedaan gemaakt",
 "act_plan": "Plan uitgevoerd",
 "act_plan_undo": "Plan ongedaan gemaakt",
+"act_plan_followup_done": "Achteruitgang als afgehandeld gemarkeerd",
 "act_note": "Logboek",
 "act_note_save": "Logboekitem",
 "act_note_delete": "Logboekitem verwijderd",

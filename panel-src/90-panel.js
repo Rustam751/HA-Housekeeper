@@ -249,6 +249,8 @@ class HAHousekeeperPanel extends HTMLElement {
       this.firstContact();
       this.pruneSelections();
       if (this.data?.meta?.scanned_at !== scannedBefore) this.forgetScanViews();
+      // A scan ends follow-ups or finds setbacks: the status line and the journal show the plans as they are now.
+      if (scannedBefore && this.journal && this.data?.meta?.scanned_at !== scannedBefore) this.loadJournal(true);
       this.details = new Map();
       this.compare = null;
       // The page that is open belongs to the old data: take the new object and ask for its details again.

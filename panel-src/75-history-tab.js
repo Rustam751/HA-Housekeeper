@@ -25,7 +25,7 @@ class HistoryTabMixin {
     const head = `<div class="panelhead"><div><h2>${this.t("histPlans")}</h2><p>${this.t("histPlansHint")}</p></div></div>`;
     if (this.journal === null || this.journal === undefined) return `<section class="panel">${head}${this.skeleton("histPlansLoading")}</section>`;
     // A small table like the Journal: date, state, result and follow-up; a click on a row opens the plan.
-    const fuState = plan => plan.followup?.state ?? plan.followup ?? "";
+    const fuState = plan => this.followupState(plan);
     const rows = plans.length ? this.sysList("histplans", plans, {
       sort: "date", dir: "desc", tie: plan => plan.plan_id, empty: "histPlansNone",
       sorts: [{ key: "date", label: "journalColDate", dir: "desc", get: plan => plan.created_at || "" }],

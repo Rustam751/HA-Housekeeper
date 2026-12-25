@@ -282,12 +282,13 @@ class CleanupMixin {
     return `<div class="panel"><div class="panelhead"><div><h2>${this.t("purgeJournal")} (${purges.length})</h2><p>${this.t("purgeJournalHint")}</p></div></div>${table}</div>`;
   }
 
-  async loadJournal() {
+  // ``quiet``: the list on screen is renewed behind the page and stays when that fails.
+  async loadJournal(quiet = false) {
     try {
       const reply = await this._hass.callWS({ type: "ha_housekeeper/plan_list" });
       this.journal = reply.plans || []; this.purges = reply.purges || []; this.removed = reply.removed || []; this.journalError = "";
       this.markLoaded("journal");
-    } catch (err) { this.journal = []; this.journalError = this.errText(err); }
+    } catch (err) { if (quiet) return; this.journal = []; this.journalError = this.errText(err); }
     this.render();
   }
 
@@ -1104,7 +1105,7 @@ class CleanupMixin {
   journalView() {
     this.ensureJournal();
     const plans = this.journal || [];
-    const fuState = plan => plan.followup?.state ?? plan.followup ?? "";
+    const fuState = plan => this.followupState(plan);
     const statusOf = plan => plan.status || "dry_run";
     const statuses = [...new Set(plans.map(statusOf))], follows = [...new Set(plans.map(fuState).filter(Boolean))];
     const summary = plan => `${this.t("planSummary", { total: plan.summary?.total ?? 0, ok: plan.summary?.ok ?? 0, review: plan.summary?.review ?? 0, blocked: plan.summary?.blocked ?? 0 })}${plan.file_snapshot_dropped ? ` · ${this.t("snapshotDropped")}` : ""}${plan.followup === "watching" && plan.followup_until ? ` · ${this.t("fuWatching", { date: this.formatDate(plan.followup_until) })}` : ""}`;

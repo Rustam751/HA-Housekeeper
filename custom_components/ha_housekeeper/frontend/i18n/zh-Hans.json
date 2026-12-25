@@ -6762,6 +6762,7 @@
 "act_mark_auto_cleared": "对象备注已自动结束",
 "act_plan": "计划已运行",
 "act_plan_undo": "计划已撤销",
+"act_plan_followup_done": "已将回归标记为已处理",
 "act_note": "日志簿",
 "act_note_save": "日志簿条目",
 "act_note_delete": "日志簿条目已删除",

@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"3d4e9ec20a"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"2e5162888a"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"d07954396e"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"7d776032fc"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"a4bdd31887"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"46f02ab966"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"c0c5246fb3"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"b56c35428e"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"df9b5909bf"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"7b154fef62"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"ed2a615a59"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"6d4e0ca741"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"41e18eff72"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"44e3838338"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"cae65272ba"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"67d8c9540b"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"9acd9db5cc"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"4ed3067c61"}];
 
 const TEXT = {
   de: {
@@ -5251,12 +5251,13 @@ class CleanupMixin {
     return `<div class="panel"><div class="panelhead"><div><h2>${this.t("purgeJournal")} (${purges.length})</h2><p>${this.t("purgeJournalHint")}</p></div></div>${table}</div>`;
   }
 
-  async loadJournal() {
+  // ``quiet``: the list on screen is renewed behind the page and stays when that fails.
+  async loadJournal(quiet = false) {
     try {
       const reply = await this._hass.callWS({ type: "ha_housekeeper/plan_list" });
       this.journal = reply.plans || []; this.purges = reply.purges || []; this.removed = reply.removed || []; this.journalError = "";
       this.markLoaded("journal");
-    } catch (err) { this.journal = []; this.journalError = this.errText(err); }
+    } catch (err) { if (quiet) return; this.journal = []; this.journalError = this.errText(err); }
     this.render();
   }
 
@@ -6073,7 +6074,7 @@ class CleanupMixin {
   journalView() {
     this.ensureJournal();
     const plans = this.journal || [];
-    const fuState = plan => plan.followup?.state ?? plan.followup ?? "";
+    const fuState = plan => this.followupState(plan);
     const statusOf = plan => plan.status || "dry_run";
     const statuses = [...new Set(plans.map(statusOf))], follows = [...new Set(plans.map(fuState).filter(Boolean))];
     const summary = plan => `${this.t("planSummary", { total: plan.summary?.total ?? 0, ok: plan.summary?.ok ?? 0, review: plan.summary?.review ?? 0, blocked: plan.summary?.blocked ?? 0 })}${plan.file_snapshot_dropped ? ` · ${this.t("snapshotDropped")}` : ""}${plan.followup === "watching" && plan.followup_until ? ` · ${this.t("fuWatching", { date: this.formatDate(plan.followup_until) })}` : ""}`;
@@ -13659,7 +13660,8 @@ class ExchangeMixin {
     if (!f) return "";
     const key = { watching: "fuWatching", clean: "fuClean", regression: "fuRegression", stopped: "fuStopped", acknowledged: "fuAcknowledged" }[f.state];
     const date = this.formatDate(f.state === "watching" ? f.until : f.acknowledged_at || f.at || f.until);
-    const items = (f.new || []).map(n => `<small class="u-block">${this.esc(this.t(`fu_class_${n.classification}`))}: ${this.esc(n.object_id)}</small>`).join("");
+    // Undone: what it had found is settled, listing it would read like an open problem (the report keeps it).
+    const items = (f.state === "stopped" ? [] : f.new || []).map(n => `<small class="u-block">${this.esc(this.t(`fu_class_${n.classification}`))}: ${this.esc(n.object_id)}</small>`).join("");
     return `<p class="factnote"><span class="pill ${this.followupTone(f.state)}">${this.t(`fu_${f.state}`)}</span> ${this.esc(this.t(key, { date, count: f.new_count ?? 0 }))}${items}</p>${f.state === "regression" ? `<div class="setrow"><button type="button" class="btn" data-followup-done="${this.esc(plan.plan_id)}"><ha-icon icon="mdi:check"></ha-icon>${this.t("fuMarkDone")}</button></div>` : ""}`;
   }
 
@@ -13674,6 +13676,9 @@ class ExchangeMixin {
     } catch (err) { this.cleanupError = this.errText(err); }
     this.render();
   }
+
+  // The journal list holds the state alone, a plan opened or just changed the whole follow-up.
+  followupState(plan) { return plan.followup?.state ?? plan.followup ?? ""; }
 
   followupTone(state) { return { watching: "mute", clean: "ok", regression: "red", stopped: "mute", acknowledged: "mute" }[state] || "mute"; }
 
@@ -14419,9 +14424,9 @@ class SafetyMixin {
       const off = mcp.off_at ? ` · ${this.t("mcpOffAt", { date: `${this.mcpDay(mcp.off_at)}, ${this.mcpTime(mcp.off_at).slice(0, 5)}` })}` : "";
       items.push(["ai", mcp.write ? "warn" : "mute", `${this.t("safeAi", { mode: this.t(mcp.write ? "mcpBarWrite" : "mcpBarRead") })}${off}`, "settings"]);
     }
-    const watching = plans.filter(p => p.followup === "watching").length;
+    const watching = plans.filter(p => this.followupState(p) === "watching").length;
     if (watching) items.push(["watch", "warn", this.t(watching === 1 ? "safeWatching1" : "safeWatching", { n: watching }), "journal"]);
-    const regress = plans.filter(p => p.followup === "regression").length;
+    const regress = plans.filter(p => this.followupState(p) === "regression").length;
     if (regress) items.push(["regress", "red", this.t("safeRegression", { n: regress }), "journal"]);
     const rank = tone => ({ red: 0, warn: 1 })[tone] ?? 2;
     return items.map((item, i) => [item, i]).sort((a, b) => rank(a[0][1]) - rank(b[0][1]) || a[1] - b[1]).map(([item]) => item);
@@ -22942,7 +22947,7 @@ class HistoryTabMixin {
     const head = `<div class="panelhead"><div><h2>${this.t("histPlans")}</h2><p>${this.t("histPlansHint")}</p></div></div>`;
     if (this.journal === null || this.journal === undefined) return `<section class="panel">${head}${this.skeleton("histPlansLoading")}</section>`;
     // A small table like the Journal: date, state, result and follow-up; a click on a row opens the plan.
-    const fuState = plan => plan.followup?.state ?? plan.followup ?? "";
+    const fuState = plan => this.followupState(plan);
     const rows = plans.length ? this.sysList("histplans", plans, {
       sort: "date", dir: "desc", tie: plan => plan.plan_id, empty: "histPlansNone",
       sorts: [{ key: "date", label: "journalColDate", dir: "desc", get: plan => plan.created_at || "" }],
@@ -29898,7 +29903,7 @@ Object.assign(TEXT.de, {
   actSource_cleanup: "Aufräumen", actSource_list: "Befundliste", actSource_plan: "Plan", actSource_mcp: "Aktion", actSource_system: "Housekeeper",
   act_decision: "Entscheidung", act_decision_ignore: "Als Fehlalarm festgehalten", act_decision_keep: "Auf „Passt so“ gesetzt", act_decision_snooze: "Auf „Später“ gestellt", act_decision_unignore: "Wieder eingeblendet", act_decision_nothanks: "Vorschlag abgelehnt („Nein danke“)", act_decision_undo: "Entscheidung rückgängig gemacht",
   act_mark: "Objekt-Notiz", act_mark_expected_offline: "Notiert: soll offline sein", act_mark_seasonal: "Notiert: saisonal", act_mark_spare: "Notiert: Reserve", act_mark_keep: "Notiert: nicht löschen", act_mark_replaced: "Notiert: ersetzt", act_mark_clear: "Objekt-Notiz entfernt", act_mark_auto_cleared: "Objekt-Notiz von selbst beendet", act_mark_undo: "Objekt-Notiz rückgängig gemacht",
-  act_plan: "Plan ausgeführt", act_plan_undo: "Plan rückgängig gemacht", act_note: "Logbuch", act_note_save: "Logbuch-Eintrag", act_note_delete: "Logbuch-Eintrag gelöscht", act_auto: "Von selbst", act_auto_lifted: "Von selbst zurück, weil es schlimmer wurde:",
+  act_plan: "Plan ausgeführt", act_plan_undo: "Plan rückgängig gemacht", act_plan_followup_done: "Rückfall als erledigt markiert", act_note: "Logbuch", act_note_save: "Logbuch-Eintrag", act_note_delete: "Logbuch-Eintrag gelöscht", act_auto: "Von selbst", act_auto_lifted: "Von selbst zurück, weil es schlimmer wurde:",
 });
 Object.assign(TEXT.en, {
   actTab: "Activity", actTabHint: "What was done in Housekeeper: decisions, object notes, plans, logbook.",
@@ -29910,7 +29915,7 @@ Object.assign(TEXT.en, {
   actSource_cleanup: "Cleanup", actSource_list: "Findings list", actSource_plan: "Plan", actSource_mcp: "Action", actSource_system: "Housekeeper",
   act_decision: "Decision", act_decision_ignore: "Marked as false alarm", act_decision_keep: "Set to “Fine as is”", act_decision_snooze: "Put on “Later”", act_decision_unignore: "Shown again", act_decision_nothanks: "Suggestion declined (“No thanks”)", act_decision_undo: "Decision undone",
   act_mark: "Object note", act_mark_expected_offline: "Noted: should be offline", act_mark_seasonal: "Noted: seasonal", act_mark_spare: "Noted: spare", act_mark_keep: "Noted: do not delete", act_mark_replaced: "Noted: replaced", act_mark_clear: "Object note removed", act_mark_auto_cleared: "Object note ended by itself", act_mark_undo: "Object note undone",
-  act_plan: "Plan run", act_plan_undo: "Plan undone", act_note: "Logbook", act_note_save: "Logbook entry", act_note_delete: "Logbook entry deleted", act_auto: "By itself", act_auto_lifted: "Back by itself because it got worse:",
+  act_plan: "Plan run", act_plan_undo: "Plan undone", act_plan_followup_done: "Regression marked as done", act_note: "Logbook", act_note_save: "Logbook entry", act_note_delete: "Logbook entry deleted", act_auto: "By itself", act_auto_lifted: "Back by itself because it got worse:",
 });
 
 // FcInfoMixin: the block "Why is this here?" of a card of the cleanup. Four rows with fixed labels and a fixed height, so
@@ -31909,6 +31914,8 @@ class HAHousekeeperPanel extends HTMLElement {
       this.firstContact();
       this.pruneSelections();
       if (this.data?.meta?.scanned_at !== scannedBefore) this.forgetScanViews();
+      // A scan ends follow-ups or finds setbacks: the status line and the journal show the plans as they are now.
+      if (scannedBefore && this.journal && this.data?.meta?.scanned_at !== scannedBefore) this.loadJournal(true);
       this.details = new Map();
       this.compare = null;
       // The page that is open belongs to the old data: take the new object and ask for its details again.

@@ -1819,8 +1819,12 @@ def websocket_plan_followup_done(
         return
     now = datetime.now(UTC)
     # Done already (a second tab, or the plan was undone meanwhile): the answer says how it stands.
-    if followup.acknowledge(plan, now):
+    user = connection.user.id if connection.user else None
+    if followup.acknowledge(plan, now, user):
         scanner.journal.save()
+        scanner.activity.record(
+            "plan", "followup_done", now, key=msg["plan_id"], by=user, source="plan"
+        )
         if scanner.snapshot is not None:
             scanner.snapshot["regressions"] = followup.regressions(scanner.journal.plans, now)
     connection.send_result(msg["id"], {"followup": followup.public(plan.get("followup"))})

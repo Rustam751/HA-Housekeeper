@@ -115,6 +115,14 @@ async def quarantined_device(hass, scanner, name: str, days: int = 20, **kwargs)
     return config_entry, device, members, plan
 
 
+async def test_undo_accepts_a_device_enabled_again_by_hand(hass: HomeAssistant) -> None:
+    scanner = await make_scanner(hass)
+    _, device, _, plan = await quarantined_device(hass, scanner, "by_hand")
+    dr.async_get(hass).async_update_device(device.id, disabled_by=None)
+    result = await scanner.cleanup.undo(plan["plan_id"], None)
+    assert result["results"] == [{"object_id": device.id, "outcome": "undone"}]
+
+
 # ---- judging ------------------------------------------------------------------------------
 
 

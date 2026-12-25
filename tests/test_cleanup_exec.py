@@ -1452,6 +1452,28 @@ async def test_reloading_an_integration_is_judged_run_verified_and_not_undone(
     assert {r["outcome"] for r in result["results"]} == {"irreversible"}
 
 
+async def test_a_reload_of_an_integration_with_entities_is_verified(hass: HomeAssistant) -> None:
+    from unittest.mock import AsyncMock, patch
+
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    from custom_components.ha_housekeeper.cleanup_exec import reload_info
+
+    config = MockConfigEntry(domain="test")
+    config.add_to_hass(hass)
+    er.async_get(hass).async_get_or_create("sensor", "test", "u1", config_entry=config)
+    scanner = await make_scanner(hass)
+    snapshot = await scanner.async_scan()
+    requests = [{"kind": "reload_integration", "object_id": config.entry_id}]
+    data = {config.entry_id: reload_info(hass, config.entry_id)}
+    plan = build_plan(snapshot, requests, datetime.now(UTC), reload_data=data)
+    scanner.journal.add(plan)
+    with patch.object(hass.config_entries, "async_reload", AsyncMock(return_value=True)):
+        await run(scanner, plan)
+    assert plan["actions"][0]["entities"] == 1  # a number here, a list of IDs for a device
+    assert plan["followup"]["state"] == "watching"
+
+
 async def test_a_reload_that_raises_stops_the_plan(hass: HomeAssistant) -> None:
     from unittest.mock import AsyncMock, patch
 
