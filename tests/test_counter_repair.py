@@ -591,9 +591,16 @@ async def test_a_picked_measurement_range_is_replaced_and_undone(recorder_mock, 
         "from": (BASE + timedelta(hours=10)).timestamp(),
         "to": (BASE + timedelta(hours=10, minutes=29)).timestamp(),
     }
-    shown = await counter_repair.series(hass, TEMPERATURE, rng["from"] - 3600, rng["to"] + 3600)
-    assert shown["kind"] == "measurement" and shown["table"] == "short_term"
-    assert max(v for _, v in shown["points"]) == 85.0
+    # The line shows the day as it is and as the repair leaves it, for one period or for several.
+    for repair in ({"rng": rng}, {"several": [rng]}):
+        shown = await counter_repair.usage(
+            hass, TEMPERATURE, "day", rng["from"], near=rng, facts=True, **repair
+        )
+        assert shown["kind"] == "measurement" and shown["fix"]["error"] is None
+        [wrong] = [p for p in shown["line"] if p[2:5] != p[5:]]
+        assert wrong[3] == 85.0 and wrong[6] < 21 and wrong[7] < 21
+        assert [r[0] for r in shown["near"] if r[1:4] != r[4:]] == [rng["from"]]
+        assert shown["facts"]["missing"] == 0 and shown["facts"]["usual"][0] == 20.0
     found = await counter_repair.prepare(hass, TEMPERATURE, "interpolate", rng=rng)
     assert found["error"] is None and found["kind"] == "measurement", found
     assert found["counts"]["short_term"] == 6 and found["counts"]["long_term"] == 1
@@ -750,6 +757,13 @@ async def test_a_reading_counted_as_consumption_is_found_repaired_and_undone(
     }
     bad = [s for s in usage["slots"] if s[2] is not None and s[2] > 1]
     assert len(bad) == 1 and bad[0][2] == pytest.approx(80.5) and bad[0][3] < 0.1
+    # A fixed value needs one period: together with ``whole`` nothing breaks.
+    assert (await counter_repair.usage(hass, SENSOR, "day", at, "fixed", whole=True))["slots"]
+    # Every total after the jump is too high until today, and so are both ends of the line.
+    span = await counter_repair.usage(hass, SENSOR, "span", at, rng=rng, until=at + 40 * 86400)
+    assert len(span["slots"]) >= 2 and span["line"][0][1] == span["line"][0][2]
+    assert span["line"][-1][1] - span["line"][-1][2] == pytest.approx(80.47)
+    assert span["line"][-1][3] == span["line"][-1][4] == states[-1]
 
     before = await instance.async_add_executor_job(_dump, hass)
     plan = await counter_repair.prepare(hass, SENSOR, "hold", rng=rng)
@@ -815,3 +829,47 @@ def test_numbers_that_go_up_and_down_and_restarts_are_no_errors() -> None:
     # A counter of a server that is at zero before and after, and one that climbs again by itself.
     assert analyse([], hourly([0.0] * 20 + [67.0] + [0.0] * 20)) == []
     assert analyse([], hourly([50.0 + i for i in range(20)] + [4.0 * i for i in range(30)])) == []
+
+
+async def test_a_sensor_that_is_opened_is_checked_in_all_it_recorded(recorder_mock, hass) -> None:
+    """Four outliers in two years: each year has too few to be normal, and the old ones are marked."""
+    from homeassistant.components.recorder import get_instance
+    from homeassistant.components.recorder.models import StatisticMeanType
+    from homeassistant.components.recorder.statistics import async_import_statistics
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.components.recorder.common import (
+        async_wait_recording_done,
+    )
+
+    from custom_components.ha_housekeeper import counter_repair
+
+    begin = dt_util.utcnow().replace(minute=0, second=0, microsecond=0) - timedelta(days=700)
+    bad = {24 * 50: 0.0, 24 * 100: 0.0, 24 * 300: 0.0, 24 * 500: 46.4}
+    async_import_statistics(
+        hass,
+        {
+            "mean_type": StatisticMeanType.ARITHMETIC,
+            "has_sum": False,
+            "name": None,
+            "source": "recorder",
+            "statistic_id": TEMPERATURE,
+            "unit_class": "temperature",
+            "unit_of_measurement": "°C",
+        },
+        [
+            {
+                "start": begin + timedelta(hours=i),
+                "mean": 24 + i % 24 * 0.1,
+                "min": min(24.0, bad.get(i, 24.0)),
+                "max": max(26.4, bad.get(i, 26.4)),
+            }
+            for i in range(24 * 699)
+        ],
+    )
+    await async_wait_recording_done(hass)
+    found = await get_instance(hass).async_add_executor_job(
+        counter_repair.scan_blocking, hass, [TEMPERATURE], 365, counter_repair.MAX_SPAN, True
+    )
+    findings = found["items"][0]["findings"]
+    assert [f["old"] for f in findings] == [True, True, True, False]
+    assert findings[0]["usual"] == [24.0, 26.4]

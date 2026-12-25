@@ -4639,13 +4639,14 @@ test("the counter assistant scans, previews with a chart and asks for REPAIR", a
   const found = { available: true, busy: false, checked: 12, at: new Date().toISOString(), cycles: 0, items: [
     { statistic_id: "sensor.water", name: "Water", unit: "m³", findings: [{ type: "dip", rows: { long_term: 2 }, bad_first: T, bad_last: T + 2 * H, low: 41.5, high: 41.5, good_before: 91.69, good_after: 91.8, suggest: { from: T - 1800, to: T + 2 * H + 1799 }, effect: { ...effect, before: 50 }, impact: 0.85 }] },
     { statistic_id: "sensor.garden", name: "Garden", unit: "m³", findings: [{ type: "jump", bad_first: T, bad_last: T + H - 1, good_before: 80.559, good_after: 80.572, counted: 80.572, right: 0.013, gap: 2, suggest: { from: T - 2 * H, to: T + H - 1 }, effect, impact: 0.91 }] }] };
-  const usage = msg => ({ error: null, kind: "counter", unit: "m³", level: msg.level, start: T, end: T + 2 * H, first: T - 86400, last: T + 86400, since: { long_term: T - 86400 * 400, short_term: T + 86400 * 9, states: null }, slots: [[T, T + H, 80.572, msg.range || msg.whole ? 0.013 : null], [T + H, T + 2 * H, 0.5, msg.range || msg.whole ? 0.5 : null]], fix: msg.range || msg.whole ? { error: null, effect: [effect], reading: false, findings: 1, counts: { long_term: 1, tail_long_term: 3400 } } : null });
+  const usage = msg => ({ error: null, kind: "counter", unit: "m³", level: msg.level, start: T, end: T + 2 * H, first: T - 86400, last: T + 86400, since: { long_term: T - 86400 * 400, short_term: T + 86400 * 9, states: null }, slots: [[T, T + H, 80.572, msg.range || msg.whole ? 0.013 : null], [T + H, T + 2 * H, 0.5, msg.range || msg.whole ? 0.5 : null]], line: [[T, 1, 1, 80.559, 80.559], [T + H, 81.572, 1.013, 80.572, 80.572], [T + 2 * H, 82, 1.5, 81, 81]], near: [[T, 80.572, 80.572, 80.572, 0.013]], facts: msg.facts ? { usual: [0.2], missing: 0, gaps: [], more: false } : null, fix: msg.range || msg.whole ? { error: null, effect: [effect], reading: false, findings: 1, counts: { long_term: 1, tail_long_term: 3400 } } : null });
   let watch = { available: true, enabled: true, running: { done: 20, total: 40 }, error: "", last: null, new: 0, new_names: [] };
+  let repaired = false;
   const sent = [], last = () => JSON.parse(JSON.stringify(sent.at(-1))), later = () => new Promise(done => setTimeout(done, 0));
   el.data = stepCData().data; el.journal = []; el.view = "repair"; el.repairTask = "repair_counter"; el.cleanupKind = "repair_counter";
   el._hass = { language: "en", callWS: async msg => {
     sent.push(msg);
-    if (msg.type.endsWith("counter_scan")) return { available: true, busy: false, cycles: [], items: [] };
+    if (msg.type.endsWith("counter_scan")) return { available: true, busy: false, cycles: [], checked: 1, items: found.items.filter(i => i.statistic_id === msg.statistic_id && !repaired) };
     if (msg.type.includes("/sensor_watch")) return watch = { ...watch, ...({ run: { last: found, running: null, new: 2, new_names: ["Garden", "Water"] }, seen: { new: 0, new_names: [] }, off: { enabled: false } }[msg.action] || {}) };
     return msg.type.endsWith("sensor_usage") ? usage(msg) : { ...REPAIR_PLAN };
   } };
@@ -4675,11 +4676,14 @@ test("the counter assistant scans, previews with a chart and asks for REPAIR", a
   // A jump opens with the wrong bar marked and is repaired by its own period.
   await el.openSensor("sensor.garden"); await later();
   html = shadow.innerHTML;
-  assert.ok(html.includes("the counter only rose by 0.013") && html.includes("ubar bad") && html.includes("ubar good") && html.includes("instead of 88.2"));
+  assert.ok(html.includes("the counter only rose by 0.013") && html.includes('class="now"') && html.includes('class="fix"') && html.includes("instead of 88.2"));
+  // A wrong sum is wrong until today: from the month before the error on, now and corrected as two lines.
+  assert.equal(last().level, "span"); assert.ok(last().at < T && last().until > T);
+  el.su.show = "use"; assert.ok(el.usageChart().includes("ubar bad") && el.usageChart().includes("ubar good"));
   assert.deepEqual(last().range, { from: T - 2 * H, to: T + H - 1 });
   // Which data there is and what the repair does to each kind.
   el.folds = { ...el.folds, serr_data: true }; const kinds = el.sensorData();
-  assert.ok(kinds.includes("The reading stays") && kinds.includes("1 value, 3,400 later sums") && kinds.includes("period already deleted") && kinds.includes("none"));
+  assert.ok(kinds.includes("The reading stays") && kinds.includes("1 value, 3,400 later sums") && kinds.includes("period already deleted") && kinds.includes("none") && kinds.includes("dswas"));
   el.previewRepair(); await later();
   assert.deepEqual(last().actions, [{ kind: "repair_range", object_id: "sensor.garden", mode: "hold", range: { from: T - 2 * H, to: T + H - 1 } }]);
   // Short dips of a counter are repaired together.
@@ -4702,6 +4706,18 @@ test("the counter assistant scans, previews with a chart and asks for REPAIR", a
   assert.deepEqual(last().range, { from: T, to: T + 2 * H - 1 });
   el.rangeMode = "fixed"; el.rangeFixed = "91,7"; el.previewRepair(); await later();
   assert.equal(last().actions[0].range.fixed, 91.7);
+  // Several outliers: from the first to the last, all corrected in the chart, but repaired one by one.
+  const spike = (at, extra = {}) => ({ type: "spike", rows: { long_term: 1 }, bad_first: at, bad_last: at + H - 1, low: 0, high: 20, good_before: 20, good_after: 20, suggest: { from: at, to: at + H - 1 }, effect: null, impact: 1, ...extra });
+  found.items.push({ statistic_id: "sensor.floor", name: "Floor", unit: "°C", kind: "measurement", findings: [spike(T), spike(T - 400 * 86400, { old: true })] });
+  await el.openSensor("sensor.floor"); await later();
+  assert.deepEqual([last().level, last().at, last().several.length], ["span", T - 400 * 86400, 2]);
+  assert.ok(el.sensorPicks().includes("All 2 findings"));
+  assert.equal(el.counterScan.items.find(i => i.statistic_id === "sensor.floor").findings.length, 1, "the list keeps to the last year");
+  el.pickFinding(1); await later();
+  assert.deepEqual([last().level, last().range], ["day", { from: T, to: T + H - 1 }]);
+  el.pickHour(T + 5 * H, T + 6 * H); await later();
+  assert.ok(el.sensorNote().includes("0 °C") && el.sensorPicks().includes("Your own pick"), "the finding stays in sight");
+  repaired = true;
   // A repair in the journal has its sensor checked again.
   el.defer = fn => setTimeout(fn, 0);
   el.view = "repair"; el.closeSensor(); el.journal = [{ plan_id: "r1", kinds: ["repair_counter"], done_objects: ["sensor.water"] }]; el.render(); await later(); await later();

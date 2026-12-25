@@ -100,7 +100,10 @@ class SensorWatch:
     def without_ignored(self, item: dict[str, Any]) -> dict[str, Any]:
         """The sensor with the errors that count, and how many the person took for none."""
         ignored = self.ignored.get(item["statistic_id"], [])
-        left = [f for f in item["findings"] if not _among(f, ignored)]
+        # The list knows only the last year: what is older goes with the errors marked there.
+        left = [
+            f for f in item["findings"] if not _among(f, ignored) and not (ignored and f.get("old"))
+        ]
         return {**item, "findings": left, "hidden": len(item["findings"]) - len(left)}
 
     def public(self) -> dict[str, Any]:

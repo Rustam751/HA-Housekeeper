@@ -27,9 +27,10 @@ from __future__ import annotations
 
 import hashlib
 import json
-from bisect import bisect_right
+from bisect import bisect_left, bisect_right
 from collections.abc import Callable, Sequence
 from datetime import tzinfo
+from functools import partial
 from typing import Any, cast
 
 from homeassistant.core import HomeAssistant
@@ -49,8 +50,8 @@ RANGE_LOOKBACK = 7 * 86400  # rows loaded before the range, to find the good rea
 SLOT = {"short_term": 300, "long_term": 3600}
 REF = {"short_term": 0, "long_term": 3300}  # where in its slot a row's state was last read
 PREVIEW_POINTS = 120
-SERIES_POINTS = 300
-SERIES_MAX_DAYS = 366
+AROUND_HOURS = 24  # hours in the table of one finding
+USUAL_DAYS = 15  # days on both sides of an outlier that say what is usual there
 SPIKE_FENCE = 3.0  # spreads beyond the 5 % / 95 % readings; a spike lies outside everything normal
 SPIKE_MIN_POINTS = 30
 SPIKE_USUAL = 3  # a load that leaves its band more often than this does so by itself (a washer)
@@ -1256,6 +1257,38 @@ def _gather_measure(
     }
 
 
+def _gather_whole(
+    session: Any, statistic_id: str, max_span: float
+) -> tuple[dict[str, Any] | None, str]:
+    """The whole recording of one sensor, checked by the rules made for a year.
+
+    How often a sensor does something decides whether it is an error, so a measurement is checked
+    year by year. A counter is read in one go, as its repair is; the jumps of the last year stay.
+    """
+    import time
+
+    now = time.time()
+    data = _gather(session, statistic_id, None, max_span)
+    if data is not None:
+        known = [j["bad_first"] for j in data["jumps"]]
+        year = _gather(session, statistic_id, now - SCAN_DAYS * 86400, max_span)
+        data["jumps"] += [j for j in (year or {}).get("jumps", []) if j["bad_first"] not in known]
+        return data, "counter"
+    data = _gather_measure(session, statistic_id, None, max_span)
+    if data is None:
+        return None, "measurement"
+    firsts = [rows[0]["ts"] for rows in (data["short"], data["long"]) if rows]
+    findings: list[dict[str, Any]] = []
+    end = now + SLOT["long_term"]
+    while firsts and end > min(firsts):
+        start = end - SCAN_DAYS * 86400
+        part = [[r for r in data[t] if start <= r["ts"] < end] for t in ("short", "long")]
+        findings = measurement_findings(part[0], part[1], data["unit"], max_span) + findings
+        end = start
+    data["findings"] = findings
+    return data, "measurement"
+
+
 def _finding_effect(
     session: Any, data: dict[str, Any], finding: dict[str, Any], kind: str
 ) -> dict[str, Any] | None:
@@ -1283,9 +1316,13 @@ def _finding_effect(
             "before": was[1] if high else was[0],
             "after": now[1] if high else now[0],
         }
-    block = stats_changes(data["long"], "long_term", [finding], "hold")
     rows = data["long"]
     month = counter_usage.period(finding["bad_last"], "month", zone)
+    # The rows of the months around it are enough, however long the recording is.
+    times = [r["ts"] for r in rows]
+    first = counter_usage.period(finding["bad_first"], "month", zone)[0]
+    rows = rows[max(0, bisect_left(times, first) - 1) : bisect_left(times, month[1]) + 1]
+    block = stats_changes(rows, "long_term", [finding], "hold")
     if rows and month[0] < rows[0]["ts"]:
         # The rows of the check start inside this month: take the rest of it as well.
         head = _row_before(session, "long_term", data["meta_id"], month[0])
@@ -1294,6 +1331,21 @@ def _finding_effect(
     after = counter_usage.rewritten(rows, block)
     months = [e for e in counter_usage.counter_effect(rows, after, zone) if e["period"] == "month"]
     return max(months, key=lambda e: abs(e["before"] - e["after"]), default=None)
+
+
+def _usual(data: dict[str, Any], finding: dict[str, Any]) -> list[float] | None:
+    """Lowest and highest value of the days around an outlier, without any outlier."""
+    first, last = finding["bad_first"], finding["bad_last"]
+    room, slot = USUAL_DAYS * 86400, SLOT["long_term"]
+    rows = [
+        r
+        for r in data["long"]
+        if first - room <= r["ts"] < last + room
+        and not any(
+            r["ts"] <= f["bad_last"] and f["bad_first"] < r["ts"] + slot for f in data["findings"]
+        )
+    ]
+    return counter_usage.extremes(rows, first - room, last + room)
 
 
 def _public(session: Any, data: dict[str, Any], kind: str) -> list[dict[str, Any]]:
@@ -1307,6 +1359,7 @@ def _public(session: Any, data: dict[str, Any], kind: str) -> list[dict[str, Any
             else "dip",
             "suggest": suggest_range(f),
             "effect": _finding_effect(session, data, f, kind) if i < EFFECT_FINDINGS else None,
+            **({"usual": _usual(data, f)} if kind == "measurement" and i < EFFECT_FINDINGS else {}),
         }
         for i, f in enumerate(data["findings"])
     ]
@@ -1340,11 +1393,17 @@ def all_ids_blocking(hass: HomeAssistant) -> list[str]:
 
 
 def scan_blocking(
-    hass: HomeAssistant, statistic_ids: list[str] | None, days: int | None, max_span: float
+    hass: HomeAssistant,
+    statistic_ids: list[str] | None,
+    days: int | None,
+    max_span: float,
+    whole: bool = False,
 ) -> dict[str, Any]:
     """Blocking: counters with glitches and measurements with spikes (statistics of the recorder).
 
     Without IDs all are read in one go, which takes long; ``sensor_watch`` reads them in portions.
+    ``whole`` is for a sensor that is opened: everything recorded, and what lies before ``days`` is
+    marked as ``old``, so that the list keeps to the period it is about.
     """
     from datetime import UTC, datetime, timedelta
 
@@ -1358,23 +1417,29 @@ def scan_blocking(
     checked = 0
     with session_scope(hass=hass, read_only=True) as session:
         for statistic_id in statistic_ids:
-            data = _gather(session, statistic_id, since, max_span)
-            kind = "counter"
-            if data is None:
-                data = _gather_measure(session, statistic_id, since, max_span)
-                kind = "measurement"
+            if whole:
+                data, kind = _gather_whole(session, statistic_id, max_span)
+            else:
+                data = _gather(session, statistic_id, since, max_span)
+                kind = "counter"
+                if data is None:
+                    data = _gather_measure(session, statistic_id, since, max_span)
+                    kind = "measurement"
             if data is None:
                 continue
             checked += 1
             if data.get("cycle"):
                 cycles.append(statistic_id)
             if data["findings"] or data.get("jumps"):
+                findings = _public(session, data, kind)
+                if whole and since is not None:
+                    findings = [{**f, "old": f["bad_last"] < since} for f in findings]
                 items.append(
                     {
                         "statistic_id": statistic_id,
                         "unit": data["unit"],
                         "kind": kind,
-                        "findings": _public(session, data, kind),
+                        "findings": findings,
                     }
                 )
     return {"items": items, "checked": checked, "cycles": cycles}
@@ -1388,11 +1453,19 @@ def usage_blocking(
     mode: str = "hold",
     rng: dict[str, Any] | None = None,
     whole: bool = False,
+    *,
+    until: float | None = None,
+    several: list[dict[str, Any]] | None = None,
+    near: dict[str, float] | None = None,
+    facts: bool = False,
 ) -> dict[str, Any]:
     """Blocking: what a sensor used in the months of a year, the days of a month or the hours of a day.
 
     With ``rng``, or ``whole`` for every dip the check found, each slot also carries its value after
     that repair, and ``fix`` says what it changes or why it cannot run. Nothing is written.
+    ``level`` "span" shows the months from ``at`` to ``until``. ``several`` periods, with or without
+    ``whole``, are shown corrected together although each is repaired on its own (``fix.each``).
+    ``near`` adds the hours around a period, ``facts`` what is usual for the sensor.
     """
     from homeassistant.components.recorder.util import session_scope
     from sqlalchemy import func, select
@@ -1404,12 +1477,19 @@ def usage_blocking(
             return {"error": "no_range_statistics", "slots": []}
         meta_id, unit, counter, _ = info
         fix: dict[str, Any] | None = None
-        block: dict[str, Any] | None = None
-        if rng or whole:
+        blocks: list[dict[str, Any]] = []
+        if several is not None:
+            plans = [_prepare_range(session, statistic_id, "hold", r) for r in several]
+            if whole:
+                plans.append(_prepare(session, statistic_id, "hold", MAX_SPAN))
+            good = [data for found, data in plans if data is not None and not found.get("error")]
+            blocks = [data["changes"]["long_term"] for data in good]
+            fix = {"error": None, "each": True, "findings": len(several) + int(whole)}
+        elif rng or whole:
             found, data = (
                 _prepare_range(session, statistic_id, mode, rng)
                 if rng
-                else _prepare(session, statistic_id, mode, MAX_SPAN)
+                else _prepare(session, statistic_id, mode if mode in MODES else "hold", MAX_SPAN)
             )
             fix = {
                 key: found.get(key)
@@ -1417,11 +1497,34 @@ def usage_blocking(
             }
             fix["findings"] = len(found.get("findings") or [])
             if data is not None and not found.get("error"):
-                block = data["changes"]["long_term"]
-        start, end = counter_usage.period(at, level, zone)
-        rows = _load_stats(session, "long_term", meta_id, start, not counter, end)
-        if head := _row_before(session, "long_term", meta_id, start, not counter):
-            rows.insert(0, head)
+                blocks = [data["changes"]["long_term"]]
+        if level == "span":
+            slots = counter_usage.span(at, max(at, until or at), zone)
+        else:
+            slots = counter_usage.slots(at, level, zone)
+        start, end = slots[0][0], slots[-1][1]
+        # The sum of a counter is shown from the start of its year on.
+        since = counter_usage.period(start, "year", zone)[0] if counter else start
+
+        def load(first: float, last: float) -> list[dict[str, Any]]:
+            found = _load_stats(session, "long_term", meta_id, first, not counter, last)
+            if head := _row_before(session, "long_term", meta_id, first, not counter):
+                found.insert(0, head)
+            return found
+
+        rows = load(since, end)
+        close: list[list[float | None]] = []
+        if near:
+            first = near["from"] // 3600 * 3600 - 3600
+            last = min(near["to"] + 2 * 3600, first + AROUND_HOURS * 3600)
+            found_rows = load(first, last)
+            close = counter_usage.around(
+                found_rows, counter_usage.repaired(found_rows, blocks), first, counter
+            )
+        known = None
+        if facts:
+            every = _load_stats(session, "long_term", meta_id, None, not counter)
+            known = counter_usage.facts(every, counter, zone)
         models = _models()
         spans = {}
         for table in ("long_term", "short_term"):
@@ -1441,7 +1544,7 @@ def usage_blocking(
                 states.metadata_id == own.scalar_subquery()
             )
         ).scalar()
-    after = counter_usage.rewritten(rows, block) if block else None
+    after = counter_usage.repaired(rows, blocks) if blocks else None
     value = counter_usage.used if counter else counter_usage.extremes
     return {
         "error": None,
@@ -1456,47 +1559,14 @@ def usage_blocking(
         "since": {"long_term": first, "short_term": spans["short_term"][0], "states": raw},
         "slots": [
             [a, b, value(rows, a, b), value(after, a, b) if after is not None else None]
-            for a, b in counter_usage.slots(at, level, zone)
+            for a, b in slots
         ],
+        "line": counter_usage.line(
+            rows, after if after is not None else rows, start, end, level == "day", counter, zone
+        ),
+        "near": close,
+        "facts": known,
         "fix": fix,
-    }
-
-
-def series_blocking(
-    hass: HomeAssistant, statistic_id: str, start: float, end: float
-) -> dict[str, Any]:
-    """Blocking: the readings of one sensor in a window, for the chart where a range is picked.
-
-    Five-minute rows when the window is short and they exist, otherwise the hourly rows.
-    """
-    from homeassistant.components.recorder.util import session_scope
-
-    with session_scope(hass=hass, read_only=True) as session:
-        info = _meta_any(session, statistic_id)
-        if info is None:
-            return {"error": "no_range_statistics", "points": []}
-        meta_id, unit, counter, _ = info
-        key = "state" if counter else "mean"
-        points: list[list[float]] = []
-        table = "long_term"
-        for table in ("short_term", "long_term"):
-            if table == "short_term" and end - start > 10 * 86400:
-                continue
-            rows = _load_stats(session, table, meta_id, start - SLOT[table], not counter)
-            points = [
-                [r["ts"] + SLOT[table] / 2, r[key]]
-                for r in rows
-                if r.get(key) is not None and r["ts"] <= end
-            ]
-            if len(points) >= 10:
-                break
-    step = max(1, len(points) // SERIES_POINTS)
-    return {
-        "error": None,
-        "kind": "counter" if counter else "measurement",
-        "unit": unit,
-        "table": table,
-        "points": points[::step],
     }
 
 
@@ -1818,18 +1888,6 @@ async def prepare(
     )
 
 
-async def series(
-    hass: HomeAssistant, statistic_id: str, start: float, end: float
-) -> dict[str, Any]:
-    from homeassistant.components.recorder import get_instance
-
-    if not schema_ok():
-        return {"error": "schema_unknown", "points": []}
-    return await get_instance(hass).async_add_executor_job(
-        series_blocking, hass, statistic_id, start, end
-    )
-
-
 async def usage(
     hass: HomeAssistant,
     statistic_id: str,
@@ -1838,13 +1896,15 @@ async def usage(
     mode: str = "hold",
     rng: dict[str, Any] | None = None,
     whole: bool = False,
+    **more: Any,
 ) -> dict[str, Any]:
+    """``more`` are the keyword arguments of ``usage_blocking``."""
     from homeassistant.components.recorder import get_instance
 
     if not schema_ok():
         return {"error": "schema_unknown", "slots": []}
     return await get_instance(hass).async_add_executor_job(
-        usage_blocking, hass, statistic_id, level, at, mode, rng, whole
+        partial(usage_blocking, hass, statistic_id, level, at, mode, rng, whole, **more)
     )
 
 

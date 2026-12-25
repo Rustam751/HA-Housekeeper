@@ -33,6 +33,7 @@ from .ws_common import (
     with_scanner,
 )
 
+PERIOD = {vol.Required("from"): finite_float, vol.Required("to"): finite_float}
 USAGE_LATEST = 4102444800  # 1 January 2100; a time after that is a mistake
 
 
@@ -295,49 +296,19 @@ async def websocket_entity_attributes(
 @websocket_api.require_admin
 @websocket_api.websocket_command(
     {
-        vol.Required("type"): f"{DOMAIN}/range_series",
-        vol.Required("statistic_id"): str,
-        vol.Required("from"): finite_float,
-        vol.Required("to"): finite_float,
-    }
-)
-@websocket_api.async_response
-async def websocket_range_series(
-    hass: HomeAssistant,
-    connection: websocket_api.ActiveConnection,
-    msg: dict[str, Any],
-) -> None:
-    """The readings of one counter or measurement in a window, for picking a range. Read-only."""
-    start, end = msg["from"], msg["to"]
-    if not recorder_ready(hass):
-        connection.send_result(msg["id"], _versioned({"error": "no_recorder", "points": []}))
-        return
-    if not start < end <= start + counter_repair.SERIES_MAX_DAYS * 86400:
-        connection.send_error(msg["id"], "invalid_format", "invalid window")
-        return
-    try:
-        async with asyncio.timeout(RELIABILITY_TIMEOUT):
-            found = await counter_repair.series(hass, msg["statistic_id"], start, end)
-    except Exception as err:
-        connection.send_error(msg["id"], "range_series_failed", f"{type(err).__name__}: {err}")
-        return
-    connection.send_result(msg["id"], _versioned(found))
-
-
-@websocket_api.require_admin
-@websocket_api.websocket_command(
-    {
         vol.Required("type"): f"{DOMAIN}/sensor_usage",
         vol.Required("statistic_id"): str,
-        vol.Required("level"): vol.In(counter_usage.LEVELS),
+        vol.Required("level"): vol.In((*counter_usage.LEVELS, "span")),
         vol.Required("at"): vol.All(finite_float, vol.Range(min=0, max=USAGE_LATEST)),
         vol.Optional("mode", default="hold"): vol.In(counter_repair.RANGE_MODES),
-        vol.Exclusive("range", "repair"): {
-            vol.Required("from"): finite_float,
-            vol.Required("to"): finite_float,
-            vol.Optional("fixed"): finite_float,
-        },
-        vol.Exclusive("whole", "repair"): bool,
+        vol.Optional("until"): vol.All(finite_float, vol.Range(min=0, max=USAGE_LATEST)),
+        vol.Exclusive("range", "repair"): {**PERIOD, vol.Optional("fixed"): finite_float},
+        vol.Exclusive("several", "repair"): vol.All(
+            [PERIOD], vol.Length(max=counter_repair.EFFECT_FINDINGS)
+        ),
+        vol.Optional("whole", default=False): bool,
+        vol.Optional("near"): PERIOD,
+        vol.Optional("facts", default=False): bool,
     }
 )
 @websocket_api.async_response
@@ -347,6 +318,8 @@ async def websocket_sensor_usage(
     msg: dict[str, Any],
 ) -> None:
     """Consumption (or lowest and highest value) per month, day or hour, and what a repair makes of it.
+
+    With the points of the line, the hours around a finding and, if asked for, what is usual.
 
     Read-only: the repair itself still runs through a plan.
     """
@@ -362,7 +335,11 @@ async def websocket_sensor_usage(
                 msg["at"],
                 msg["mode"],
                 msg.get("range"),
-                msg.get("whole", False),
+                msg["whole"],
+                until=msg.get("until"),
+                several=msg.get("several"),
+                near=msg.get("near"),
+                facts=msg["facts"],
             )
     except Exception as err:
         connection.send_error(msg["id"], "sensor_usage_failed", f"{type(err).__name__}: {err}")
@@ -386,7 +363,7 @@ async def websocket_counter_scan(
     msg: dict[str, Any],
     scanner: InventoryScanner,
 ) -> None:
-    """Whether one sensor has wrong values or a sum that jumped. Read-only."""
+    """Whether one sensor has wrong values or a sum that jumped, in all it recorded. Read-only."""
     if not recorder_ready(hass) or not counter_repair.schema_ok():
         connection.send_result(
             msg["id"], _versioned({"available": False, "busy": False, "items": [], "checked": 0})
@@ -400,7 +377,7 @@ async def websocket_counter_scan(
                 f"counter_scan:{wanted}",
                 counter_repair.CACHE_SECONDS,
                 lambda: counter_repair.scan_blocking(
-                    hass, [wanted], counter_repair.SCAN_DAYS, counter_repair.MAX_SPAN
+                    hass, [wanted], counter_repair.SCAN_DAYS, counter_repair.MAX_SPAN, True
                 ),
                 refresh=msg["refresh"],
             )
@@ -411,7 +388,12 @@ async def websocket_counter_scan(
         result: dict[str, Any] = {"available": True, "busy": True, "items": [], "checked": 0}
     else:
         if not found.cached:
-            scanner.sensor_watch.take_one(wanted, found.raw["items"])
+            # The list is about the last year; what is older shows only on the page of the sensor.
+            recent = [
+                {**i, "findings": [f for f in i["findings"] if not f.get("old")]}
+                for i in found.raw["items"]
+            ]
+            scanner.sensor_watch.take_one(wanted, [i for i in recent if i["findings"]])
             scanner.sensor_watch.mark_seen(wanted)  # the person has this sensor open
         state = hass.states.get(wanted)
         name = (state.name if state else None) or wanted
@@ -544,5 +526,4 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, websocket_counter_scan)
     websocket_api.async_register_command(hass, websocket_sensor_watch)
     websocket_api.async_register_command(hass, websocket_sensor_watch_do)
-    websocket_api.async_register_command(hass, websocket_range_series)
     websocket_api.async_register_command(hass, websocket_sensor_usage)

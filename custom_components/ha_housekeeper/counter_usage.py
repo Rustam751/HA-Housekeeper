@@ -12,6 +12,7 @@ from typing import Any
 
 HOUR = 3600
 LEVELS = ("year", "month", "day")
+FACT_GAPS = 3  # periods without values that are named, the latest ones
 EFFECT_MONTHS = 3  # months shown for a repair that touches many of them, the largest change first
 
 
@@ -46,6 +47,17 @@ def slots(ts: float, level: str, tz: tzinfo) -> list[tuple[float, float]]:
     return result
 
 
+def span(start: float, end: float, tz: tzinfo) -> list[tuple[float, float]]:
+    """The whole months from the one that holds ``start`` to the one that holds ``end``."""
+    at = period(start, "month", tz)[0]
+    result = []
+    while at <= end:
+        stop = period(at, "month", tz)[1]
+        result.append((at, stop))
+        at = stop
+    return result
+
+
 def rewritten(rows: list[dict[str, Any]], block: dict[str, Any]) -> list[dict[str, Any]]:
     """The rows of one table as a repair leaves them (``tails`` first, then the rewritten rows)."""
     new = {
@@ -62,6 +74,139 @@ def rewritten(rows: list[dict[str, Any]], block: dict[str, Any]) -> list[dict[st
         item.update(new.get(row["id"], {}))
         result.append(item)
     return result
+
+
+def repaired(rows: list[dict[str, Any]], blocks: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The rows after several repairs, each worked out from the rows as they are now."""
+    result = [dict(row) for row in rows]
+    for block in blocks:
+        for item, old, new in zip(result, rows, rewritten(rows, block), strict=True):
+            for key in ("state", "sum", "mean", "min", "max"):
+                was, now = old.get(key), new.get(key)
+                if was == now:
+                    continue
+                both = was is not None and now is not None and item[key] is not None
+                item[key] = item[key] + now - was if both else now
+    return result
+
+
+def line(
+    rows: list[dict[str, Any]],
+    after: list[dict[str, Any]],
+    start: float,
+    end: float,
+    hourly: bool,
+    counter: bool,
+    tz: tzinfo,
+) -> list[list[float | None]]:
+    """The points of the chart, as they are and as the repair leaves them.
+
+    A counter: time, both sums since the start of the year ``start`` lies in, both readings. A day
+    whose numbers change comes hour by hour, any other as one point. A measurement: start and end of
+    the hour or day, then lowest, mean and highest value before and after.
+    """
+    if not counter:
+        groups: dict[float, list[int]] = {}
+        for i, row in enumerate(rows):
+            if start <= row["ts"] < end and row.get("mean") is not None:
+                at = row["ts"] if hourly else period(row["ts"], "day", tz)[0]
+                groups.setdefault(at, []).append(i)
+        result: list[list[float | None]] = []
+        for at, found in groups.items():
+            stop = at + HOUR if hourly else period(at, "day", tz)[1]
+            values: list[float | None] = [at, stop]
+            for source in (rows, after):
+                part = [source[i] for i in found]
+                low, high = extremes(part, start, end) or (None, None)
+                means = [r["mean"] for r in part]
+                values += [low, sum(means) / len(means), high]
+            result.append(values)
+        return result
+    base = period(start, "year", tz)[0]
+    zero = [0.0, 0.0]
+    kept = [
+        (a, b)
+        for a, b in zip(rows, after, strict=True)
+        if a["ts"] < end and a.get("sum") is not None and b.get("sum") is not None
+    ]
+    for a, b in kept:
+        if a["ts"] < base:
+            zero = [a["sum"], b["sum"]]
+    days = [period(a["ts"], "day", tz)[0] for a, _ in kept]
+    touched = set()
+    last = zero
+    for (a, b), day in zip(kept, days, strict=True):
+        if _differs(a["sum"] - last[0], b["sum"] - last[1]) or _differs(a["state"], b["state"]):
+            touched.add(day)
+        last = [a["sum"], b["sum"]]
+    points: list[list[float | None]] = []
+    for i, ((a, b), day) in enumerate(zip(kept, days, strict=True)):
+        values = [a["sum"] - zero[0], b["sum"] - zero[1], a["state"], b["state"]]
+        if a["ts"] < start:
+            points = [[start, *(values if a["ts"] >= base else [0.0, 0.0, *values[2:]])]]
+        elif hourly or day in touched or i + 1 == len(kept) or days[i + 1] != day:
+            points.append([min(a["ts"] + HOUR, end), *values])
+    return points
+
+
+def around(
+    rows: list[dict[str, Any]], after: list[dict[str, Any]], start: float, counter: bool
+) -> list[list[float | None]]:
+    """The hours from ``start`` on, before and after a repair, for the table beside the chart.
+
+    A counter: hour, both readings, both consumptions. A measurement: hour, then lowest, mean and
+    highest value before and after.
+    """
+    result: list[list[float | None]] = []
+    last: list[float] | None = None
+    for a, b in zip(rows, after, strict=True):
+        if counter:
+            if a.get("sum") is None or b.get("sum") is None:
+                continue
+            rise = [a["sum"] - last[0], b["sum"] - last[1]] if last else [None, None]
+            last = [a["sum"], b["sum"]]
+            if a["ts"] >= start:
+                result.append([a["ts"], a["state"], b["state"], *rise])
+        elif a["ts"] >= start and a.get("mean") is not None:
+            result.append([a["ts"], *(r[k] for r in (a, b) for k in ("min", "mean", "max"))])
+    return result
+
+
+def facts(rows: list[dict[str, Any]], counter: bool, tz: tzinfo) -> dict[str, Any]:
+    """What is usual for a sensor, and the days without any value since its recording began."""
+    key = "sum" if counter else "mean"
+    ends: dict[float, dict[str, Any]] = {}
+    for row in rows:
+        if row.get(key) is not None:
+            ends[period(row["ts"], "day", tz)[0]] = row
+    gaps: list[list[float]] = []
+    missing = 0
+    days = list(ends)
+    daily = []
+    for day, following in zip(days, days[1:], strict=False):
+        stop = period(day, "day", tz)[1]
+        if following > stop:
+            missing += round((following - stop) / 86400)
+            gaps.append([stop, following])
+        elif counter:
+            daily.append(ends[following]["sum"] - ends[day]["sum"])
+    usual = None
+    if counter:
+        recent = sorted(daily[-365:])
+        usual = [recent[len(recent) // 2]] if recent else None
+    elif ends:
+        # One in a hundred hours stays out on either side: errors, and what is rare anyway.
+        lows, highs = (
+            sorted(r[k] if r.get(k) is not None else r["mean"] for r in rows if r[key] is not None)
+            for k in ("min", "max")
+        )
+        usual = [lows[len(lows) // 100], highs[-1 - len(highs) // 100]]
+    return {
+        "usual": usual,
+        "missing": missing,
+        "gaps": gaps[-FACT_GAPS:],
+        "more": len(gaps) > FACT_GAPS,
+    }
 
 
 def used(rows: list[dict[str, Any]], start: float, end: float) -> float | None:
