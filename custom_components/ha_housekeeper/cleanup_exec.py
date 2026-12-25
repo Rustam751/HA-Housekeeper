@@ -1583,6 +1583,15 @@ class CleanupRunner:
             store.get("query_cache", {}).clear()
             self.scanner.replies.clear()
 
+    def _counter_repairs(self) -> list[dict[str, Any]]:
+        """What the repairs in the journal keep: one repair moves the sums another one left."""
+        return [
+            written
+            for plan in self.scanner.journal.plans
+            for action in plan.get("actions") or []
+            if isinstance(written := (action.get("result") or {}).get("counter"), dict)
+        ]
+
     async def _repair_counter(self, action: dict[str, Any]) -> dict[str, Any]:
         """Write the repair; the overwritten values go into the result, so it can be undone."""
         written = await self._recorder_write(
@@ -1592,6 +1601,7 @@ class CleanupRunner:
                 action["mode"],
                 action["fingerprint"],
                 rng=action.get("range"),
+                others=self._counter_repairs(),
             )
         )
         if written.get("error"):
@@ -1601,7 +1611,7 @@ class CleanupRunner:
 
     async def _undo_counter(self, object_id: str, result: dict[str, Any]) -> str:
         outcome: str = await self._recorder_write(
-            lambda: counter_repair.undo(self.hass, result["counter"])
+            lambda: counter_repair.undo(self.hass, result["counter"], self._counter_repairs())
         )
         self.scanner.sensor_watch.forget(object_id)
         return outcome

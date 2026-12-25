@@ -873,3 +873,99 @@ async def test_a_sensor_that_is_opened_is_checked_in_all_it_recorded(recorder_mo
     findings = found["items"][0]["findings"]
     assert [f["old"] for f in findings] == [True, True, True, False]
     assert findings[0]["usual"] == [24.0, 26.4]
+
+
+def test_known_fault_readings_are_found_however_often_they_come() -> None:
+    def rows(means: list[float], wrong: dict[int, float]) -> list[dict]:
+        return [
+            {"id": i, "ts": i * 3600.0, "mean": m, "min": min(m, w), "max": max(m, w)}
+            for i, m in enumerate(means)
+            for w in (wrong.get(i, m),)
+        ]
+
+    room = rows([21 + (i % 24) * 0.1 for i in range(900)], dict.fromkeys((100, 300, 500, 700), 0.0))
+    assert len(measurement_findings([], room, "°C")) == 4
+    # From winter to summer: 85 °C lies inside three times the range, but it never comes near it.
+    outdoor = rows([i / 30 for i in range(900)], {400: 85.0})
+    assert [f["high"] for f in measurement_findings([], outdoor, "°C")] == [85.0]
+    # Around the freezing point 0 °C is a reading like any other.
+    winter = rows([(i % 24) / 2 - 6 for i in range(900)], {})
+    assert measurement_findings([], winter, "°C") == []
+
+
+def test_an_old_and_a_new_glitch_repaired_together_leave_right_five_minute_sums() -> None:
+    clean = [100 + 0.001 * i for i in range(20 * 288)]
+    glitchy = list(clean)
+    for start in (2 * 288 + 3, 18 * 288 + 3):
+        glitchy[start : start + 27] = [40.0] * 27
+    sums = ha_sums(glitchy)
+    short = [
+        {"id": i, "ts": START + i * 300, "state": s, "sum": t}
+        for i, (s, t) in enumerate(zip(glitchy, sums, strict=True))
+    ]
+    long = [
+        {**short[i + 11], "id": i // 12, "ts": short[i]["ts"]} for i in range(0, len(short), 12)
+    ]
+    short = short[10 * 288 :]  # the old glitch is only in the hourly rows
+    findings = analyse(short, long)
+    assert len(findings) == 2
+    fixed = apply(short, build_changes(findings, short, long, [], "hold")["short_term"])
+    assert all(r["sum"] == pytest.approx(r["state"] - clean[0], abs=1e-6) for r in fixed)
+
+
+async def test_repairs_of_one_counter_can_be_undone_in_any_order(recorder_mock, hass) -> None:
+    """Also with new rows since the preview, after a new entity ID and without the raw values."""
+    from homeassistant.components.recorder import get_instance
+    from homeassistant.components.recorder.db_schema import Statistics, StatisticsMeta
+    from homeassistant.components.recorder.util import session_scope
+    from sqlalchemy import select, update
+
+    from custom_components.ha_housekeeper import counter_repair
+
+    states = [80.0 + i * 0.01 for i in range(200)]
+    rows, extra = [], 0.0
+    for i, state in enumerate(states):
+        if i in (50, 120):
+            extra += states[i - 3]
+        if i not in (48, 49, 118, 119):
+            start = BASE + timedelta(hours=i)
+            rows.append({"start": start, "state": state, "sum": state - 80 + extra})
+    await _import_sums(hass, SENSOR, rows)
+    run = get_instance(hass).async_add_executor_job
+    found = await run(counter_repair.scan_blocking, hass, [SENSOR], 365, counter_repair.MAX_SPAN)
+    ranges = sorted((f["suggest"] for f in found["items"][0]["findings"]), key=lambda r: r["from"])
+    assert len(ranges) == 2
+    plan = await counter_repair.prepare(hass, SENSOR, "hold", rng=ranges[0])
+    later = {"start": BASE + timedelta(hours=200), "state": 82.0, "sum": 2.0 + extra}
+    await _import_sums(hass, SENSOR, [later])  # recorded between the preview and the repair
+
+    def sums(new_id: str | None = None) -> list[float]:
+        with session_scope(hass=hass) as session:
+            if new_id:
+                session.execute(update(StatisticsMeta).values(statistic_id=new_id))
+            return list(
+                session.execute(select(Statistics.sum).order_by(Statistics.start_ts)).scalars()
+            )
+
+    before = await run(sums)
+    current = SENSOR
+    for first in (0, 1):
+        done: list[dict] = []
+        for rng in ranges:
+            plan = (
+                plan
+                if not done and not first
+                else await counter_repair.prepare(hass, current, "hold", rng=rng)
+            )
+            written = await counter_repair.apply(
+                hass, current, "hold", plan["fingerprint"], rng=rng, others=done
+            )
+            assert not written.get("error"), written
+            done.append(written)
+        assert (await run(sums))[-1] == pytest.approx(2.0)
+        current = "sensor.water_renamed"
+        await run(sums, current)
+        done[1]["states"] = [{"id": 999999, "old": "1", "new": "2"}]  # purged since
+        for index in (first, 1 - first):
+            assert await counter_repair.undo(hass, done[index], done) == "undone"
+        assert await run(sums) == pytest.approx(before)

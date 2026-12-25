@@ -41,7 +41,7 @@ MAX_SPAN = 48 * 3600  # seconds; a wrong reading that lasts longer is treated as
 MIN_DEPTH = 0.001  # relative to the level; smaller wobble is noise, not a glitch
 MAX_ROWS = 5000  # rows one repair may rewrite; more is refused, never cut
 SCAN_DAYS = 365
-RULES = 2  # raised when the search finds something else: a kept result of older rules is dropped
+RULES = 3  # raised when the search finds something else: a kept result of older rules is dropped
 CACHE_SECONDS = 300
 MODES = ("hold", "interpolate")
 RANGE_MODES = ("hold", "interpolate", "fixed")
@@ -59,7 +59,14 @@ SPIKE_USUAL = 3  # a load that leaves its band more often than this does so by i
 # through for spikes: a power, a data rate or a brightness leaps by itself.
 STEADY_UNITS = {"°C": 10.0, "K": 10.0, "°F": 18.0, "hPa": 50.0, "mbar": 50.0, "inHg": 1.5}
 # What a common probe reports when it fails; an error however often it comes, unlike a sauna.
-FAULT_READINGS = {"°C": (85.0, -127.0), "°F": (185.0, -196.6)}
+FAULT_READINGS = {
+    "°C": (85.0, -127.0, 0.0),
+    "°F": (185.0, -196.6, 32.0),
+    "hPa": (0.0,),
+    "mbar": (0.0,),
+    "inHg": (0.0,),
+}
+FAULT_BRIEF = 0.1  # one reading in its row: the mean stays this close to the normal side
 CYCLE_MIN_RUNS = 3  # this many "glitches" that all start near zero are a counter that resets
 CYCLE_LEVEL = 0.05  # near zero: below this share of the highest reading in the glitches
 JUMP_TOLERANCE = 0.1  # how far the surplus may be from a multiple of the reading before it
@@ -250,7 +257,9 @@ def is_restart(points: list[tuple[float, float]], run: dict[str, Any]) -> bool:
     level = RESTART_LEVEL * run["high"]
     if run["gb"] <= level and run["ga"] <= level:
         return True
-    inside = [v for t, v in points if run["b_ts"] <= t <= run["a_ts"]]
+    first = bisect_left(points, run["b_ts"], key=lambda p: p[0])
+    last = bisect_right(points, run["a_ts"], key=lambda p: p[0])
+    inside = [v for _, v in points[first:last]]
     step = max(b - a for a, b in zip(inside[:-1], inside[1:], strict=True))
     away = max(run["high"] - run["ga"], run["gb"] - run["low"])
     return step < CYCLE_STEP * away
@@ -273,10 +282,8 @@ def without_up_and_down(
         off = (e["sum"] - b["sum"]) - (run["ga"] - run["gb"])
         return bool(abs(off) <= tolerance(b["sum"], e["sum"]) + tolerance(run["gb"], run["ga"]))
 
-    harmless = [run for run in runs if follows(run)]
-    if unitless or len(harmless) > UP_DOWN_USUAL:
-        return [run for run in runs if run not in harmless]
-    return runs
+    wrong = [run for run in runs if not follows(run)]
+    return wrong if unitless or len(runs) - len(wrong) > UP_DOWN_USUAL else runs
 
 
 def analyse_cycle(
@@ -330,7 +337,13 @@ def find_spikes(
         return []
     room = max(SPIKE_FENCE * spread, apart)
     low, high = q_low - room, q_high + room
-    out = [not low <= v <= high for _, v in points]
+    return _runs_of(points, [not low <= v <= high for _, v in points], max_span)
+
+
+def _runs_of(
+    points: list[tuple[float, float]], out: list[bool], max_span: float
+) -> list[dict[str, Any]]:
+    """The stretches marked in ``out`` that have a reading on both sides and end in time."""
     runs: list[dict[str, Any]] = []
     i = 0
     while i < len(points):
@@ -375,9 +388,12 @@ def find_sum_jumps(
     top = max(row["state"] for row in ordered)
     ref = REF["long_term"]
     falls = 0
+    dips = sorted(findings, key=lambda f: f["start"])  # none overlaps the next
+    starts = [f["start"] for f in dips]
     jumps: list[dict[str, Any]] = []
     for i, (b, e) in enumerate(zip(ordered[:-1], ordered[1:], strict=True), 2):
-        if any(f["start"] < e["ts"] + ref and b["ts"] + ref < f["end"] for f in findings):
+        dip = bisect_left(starts, e["ts"] + ref) - 1
+        if dip >= 0 and b["ts"] + ref < dips[dip]["end"]:
             continue
         right = e["state"] - b["state"]
         if right < -tolerance(b["state"], e["state"]):
@@ -447,24 +463,34 @@ def _is_good(finding: dict[str, Any], value: float) -> bool:
 
 
 def stats_changes(
-    rows: list[dict[str, Any]], table: str, findings: list[dict[str, Any]], mode: str
+    rows: list[dict[str, Any]],
+    table: str,
+    findings: list[dict[str, Any]],
+    mode: str,
+    carried: dict[int, float] | None = None,
 ) -> dict[str, Any]:
     """New ``state``/``sum`` for the wrong rows of one statistics table, and the sum offsets.
 
     ``skipped`` lists the findings this table cannot repair on its own (no good row before or after
     in its retention); the other tables are still repaired.
+
+    ``carried`` holds the offsets the hourly table found, by finding. The 5-minute table has no good
+    row before an old finding, so it cannot work out the offset itself, but its sums must drop by the
+    same amount: Home Assistant builds the next hourly sum from the last 5-minute sum, so left alone
+    the offset would come back in the hour of the repair.
     """
     ref = REF[table]
     ordered = sorted(rows, key=lambda row: row["ts"])
+    times = [row["ts"] + ref for row in ordered]
     new: dict[int, dict[str, Any]] = {}
     tails: list[dict[str, Any]] = []
     skipped: list[dict[str, Any]] = []
     shift = 0.0  # what the earlier findings already take off every later row
     for index, finding in enumerate(findings):
-        before = [r for r in ordered if r["ts"] + ref < finding["bad_first"]]
-        after = [r for r in ordered if r["ts"] + ref > finding["bad_last"]]
-        b = before[-1] if before else None
-        e = after[0] if after else None
+        first = bisect_left(times, finding["bad_first"])
+        last = bisect_right(times, finding["bad_last"])
+        b = ordered[first - 1] if first else None
+        e = ordered[last] if last < len(ordered) else None
         reason = None
         if b is None or e is None:
             reason = "no_before" if b is None else "no_after"
@@ -475,13 +501,20 @@ def stats_changes(
         elif b["state"] > e["state"] + tolerance(b["state"], e["state"]):
             reason = "bracket_not_good"
         if reason:
-            skipped.append({"finding": index, "reason": reason})
+            offset = (carried or {}).get(index)
+            start = next((r for r in ordered[last:] if r.get("sum") is not None), None)
+            if reason != "no_before" or offset is None or start is None:
+                skipped.append({"finding": index, "reason": reason})
+                continue
+            tails.append(
+                {"from": start["ts"], "offset": offset, "probe": start["id"], "finding": index}
+            )
+            shift += offset
             continue
         if b is None or e is None:  # told apart by ``reason`` above
             continue
-        for row in ordered:
-            ts = row["ts"] + ref
-            if not (b["ts"] + ref < ts < e["ts"] + ref) or row.get("state") is None:
+        for row, ts in zip(ordered[first:last], times[first:last], strict=True):
+            if row.get("state") is None:
                 continue
             state = row["state"]
             tol = tolerance(b["state"], e["state"])
@@ -512,23 +545,24 @@ def state_changes(
 ) -> list[dict[str, Any]]:
     """The raw state rows inside a finding whose value lies outside the good range."""
     changed = []
+    starts = [finding["start"] for finding in findings]  # in order of time, none overlaps the next
     for row in rows:
-        for finding in findings:
-            if not (finding["start"] < row["ts"] < finding["end"]):
-                continue
-            try:
-                value = float(row["state"])
-            except (TypeError, ValueError):
-                break
-            if not _is_good(finding, value):
-                changed.append(
-                    {
-                        "id": row["id"],
-                        "old": row["state"],
-                        "new": fmt(fixed_value(finding, row["ts"], mode)),
-                    }
-                )
-            break
+        index = bisect_left(starts, row["ts"]) - 1
+        if index < 0 or row["ts"] >= findings[index]["end"]:
+            continue
+        finding = findings[index]
+        try:
+            value = float(row["state"])
+        except (TypeError, ValueError):
+            continue
+        if not _is_good(finding, value):
+            changed.append(
+                {
+                    "id": row["id"],
+                    "old": row["state"],
+                    "new": fmt(fixed_value(finding, row["ts"], mode)),
+                }
+            )
     return changed
 
 
@@ -539,12 +573,13 @@ def build_changes(
     state_rows: list[dict[str, Any]],
     mode: str,
 ) -> dict[str, Any]:
+    hourly = stats_changes(long_rows, "long_term", findings, mode)
+    carried = {tail["finding"]: tail["offset"] for tail in hourly["tails"]}
     changes: dict[str, Any] = {
         "states": state_changes(state_rows, findings, mode),
-        "short_term": stats_changes(short_rows, "short_term", findings, mode),
-        "long_term": stats_changes(long_rows, "long_term", findings, mode),
+        "short_term": stats_changes(short_rows, "short_term", findings, mode, carried),
+        "long_term": hourly,
     }
-    _carry_offsets_to_short_term(changes, short_rows, findings)
     changes["counts"] = {
         "states": len(changes["states"]),
         "short_term": len(changes["short_term"]["rows"]),
@@ -553,44 +588,6 @@ def build_changes(
         "tail_long_term": _tail_rows(long_rows, changes["long_term"]["tails"]),
     }
     return changes
-
-
-def _carry_offsets_to_short_term(
-    changes: dict[str, Any], short_rows: list[dict[str, Any]], findings: list[dict[str, Any]]
-) -> None:
-    """Take the offset of a finding older than the 5-minute rows off those rows as well.
-
-    The 5-minute table has no good row before such a finding, so it cannot work out the offset
-    itself. If the hourly table did, the 5-minute sums must drop by the same amount: Home Assistant
-    builds the next hourly sum from the last 5-minute sum, so left alone the offset would come back
-    in the hour of the repair.
-    """
-    short = changes["short_term"]
-    long_tails = {tail["finding"]: tail for tail in changes["long_term"]["tails"]}
-    ref = REF["short_term"]
-    kept = []
-    for skip in short["skipped"]:
-        tail = long_tails.get(skip["finding"])
-        if skip["reason"] != "no_before" or tail is None:
-            kept.append(skip)
-            continue
-        after = [
-            r
-            for r in sorted(short_rows, key=lambda row: row["ts"])
-            if r["ts"] + ref > findings[skip["finding"]]["bad_last"] and r.get("sum") is not None
-        ]
-        if not after:
-            kept.append(skip)
-            continue
-        short["tails"].append(
-            {
-                "from": after[0]["ts"],
-                "offset": tail["offset"],
-                "probe": after[0]["id"],
-                "finding": skip["finding"],
-            }
-        )
-    short["skipped"] = kept
 
 
 def _tail_rows(rows: list[dict[str, Any]], tails: list[dict[str, Any]]) -> int:
@@ -644,12 +641,9 @@ def preview_series(
     for table, rows in (("short_term", short_rows), ("long_term", long_rows)):
         ref = REF[table]
         span = SLOT[table] * 2
-        window = [
-            r
-            for r in rows
-            if r.get("state") is not None
-            and finding["start"] - span <= r["ts"] + ref <= finding["end"] + span
-        ]
+        first = bisect_left(rows, finding["start"] - span - ref, key=lambda r: r["ts"])
+        last = bisect_right(rows, finding["end"] + span - ref, key=lambda r: r["ts"])
+        window = [r for r in rows[first:last] if r.get("state") is not None]
         if len(window) >= 3:
             step = max(1, len(window) // PREVIEW_POINTS)
             return [
@@ -731,17 +725,16 @@ def measurement_changes(
         row["id"]: new_short.get(row["id"], [row["mean"], row["min"], row["max"]])
         for row in short_rows
     }
+    hours: dict[float, list[list[float | None]]] = {}
+    for row in short_rows:
+        if current[row["id"]][0] is not None:
+            hours.setdefault(row["ts"] // SLOT["long_term"], []).append(current[row["id"]])
     long_block: list[dict[str, Any]] = []
     estimated = 0
     for row in long_rows:
         if row["ts"] + SLOT["long_term"] <= start or row["ts"] > end or row.get("mean") is None:
             continue
-        inside = [
-            current[r["id"]]
-            for r in short_rows
-            if row["ts"] <= r["ts"] < row["ts"] + SLOT["long_term"]
-            and current[r["id"]][0] is not None
-        ]
+        inside = hours.get(row["ts"] // SLOT["long_term"], [])
         if len(inside) >= SLOT["long_term"] // SLOT["short_term"] - 2:
             means = cast(list[float], [v[0] for v in inside])
             lows = cast(list[float], [v[1] for v in inside if v[1] is not None])
@@ -1149,7 +1142,9 @@ def _prepare_range(
         error = "too_many_rows"
     elif total == 0:
         error = "nothing_found"
-    shape = [round(start), round(end), mode, fixed, sorted(counts.items()), checksum]
+    # Without the ``tail_*`` counts, for the reason ``fingerprint`` gives.
+    fixed_counts = sorted((k, v) for k, v in counts.items() if not k.startswith("tail_"))
+    shape = [round(start), round(end), mode, fixed, fixed_counts, checksum]
     repaired = counter_usage.rewritten(long_rows, changes["long_term"])
     result = {
         **base,
@@ -1190,6 +1185,51 @@ def extreme_points(rows: list[dict[str, Any]], table: str) -> list[tuple[float, 
     return points
 
 
+def _overlap(a: dict[str, Any], b: dict[str, Any]) -> bool:
+    return bool(a["first"] <= b["last"] and b["first"] <= a["last"])
+
+
+def fault_runs(
+    rows: list[dict[str, Any]], table: str, unit: str, apart: float, max_span: float
+) -> list[dict[str, Any]]:
+    """Readings a failing sensor is known for, however often they come and however wide its band is.
+
+    The value alone proves nothing: water in winter is at 0 °C, a sauna at 85 °C. It counts when the
+    sensor never comes near it otherwise, or when it was one single reading: nothing warms up or
+    cools down by that much and back while the mean of the hour stays where it was.
+    """
+    points = extreme_points(rows, table)
+    if len(points) < SPIKE_MIN_POINTS:
+        return []
+    rows = [row for row in rows if row.get("mean") is not None]
+    result: list[dict[str, Any]] = []
+    for fault in FAULT_READINGS.get(unit, ()):
+        hit = [abs(value - fault) < 0.06 for _, value in points]
+        if not any(hit):
+            continue
+        near = any(
+            not h and abs(value - fault) <= apart for h, (_, value) in zip(hit, points, strict=True)
+        )
+        if near:
+            hit = [h and _is_brief(row, fault) for h, row in zip(hit, rows, strict=True)]
+        runs = [
+            run
+            for run in _runs_of(points, hit, max_span)
+            if min(abs(run["gb"] - fault), abs(run["ga"] - fault)) >= apart
+        ]
+        if not near or len(runs) <= SPIKE_USUAL:
+            result += runs
+    return sorted(result, key=lambda run: run["b_ts"])
+
+
+def _is_brief(row: dict[str, Any], fault: float) -> bool:
+    low, high = row.get("min"), row.get("max")
+    if low is None or high is None:
+        return False
+    normal = low if abs(low - fault) > abs(high - fault) else high
+    return bool(abs(row["mean"] - normal) <= FAULT_BRIEF * abs(fault - normal))
+
+
 def measurement_findings(
     short_rows: list[dict[str, Any]],
     long_rows: list[dict[str, Any]],
@@ -1200,21 +1240,18 @@ def measurement_findings(
     apart = STEADY_UNITS.get(unit or "")
     if apart is None:
         return []
-    runs = {
-        "short_term": find_spikes(extreme_points(short_rows, "short_term"), max_span, apart),
-        "long_term": find_spikes(extreme_points(long_rows, "long_term"), max_span, apart),
-    }
-    if any(len(found) > SPIKE_USUAL for found in runs.values()):
-        faults = FAULT_READINGS.get(unit or "", ())
-        runs = {
-            table: [
-                r
-                for r in found
-                if any(abs(r["high"] - f) < 0.06 or abs(r["low"] - f) < 0.06 for f in faults)
-            ]
-            for table, found in runs.items()
-        }
-    return merge_runs(runs)
+    sure: dict[str, list[dict[str, Any]]] = {}
+    maybe: dict[str, list[dict[str, Any]]] = {}
+    for table, rows in (("short_term", short_rows), ("long_term", long_rows)):
+        found = find_spikes(extreme_points(rows, table), max_span, apart)
+        faults = fault_runs(rows, table, unit or "", apart, max_span)
+        hit = [any(_overlap(r, f) for f in faults) for r in found]
+        sure[table] = [r for r, known in zip(found, hit, strict=True) if known]
+        sure[table] += [f for f in faults if not any(_overlap(r, f) for r in found)]
+        maybe[table] = [r for r, known in zip(found, hit, strict=True) if not known]
+    if not any(len(found) > SPIKE_USUAL for found in maybe.values()):
+        sure = {table: sure[table] + maybe[table] for table in sure}
+    return merge_runs(sure)
 
 
 def _gather(
@@ -1630,6 +1667,61 @@ def _prepare(
     return result, {**data, "changes": changes}
 
 
+def _moved_with(
+    session: Any,
+    meta_id: int,
+    others: Sequence[dict[str, Any]],
+    moves: list[tuple[str, float, float]],
+) -> list[tuple[dict[str, Any], int | None, float]]:
+    """What other repairs of the same counter keep in the journal that ``moves`` shift.
+
+    A repair moves every later ``sum``, also the rows an earlier repair left or a later one wrote.
+    What the journal holds of them has to move along, or their undo takes it for a foreign change.
+    ``moves`` are ``(table, from, by)``; ``_move`` carries them out once the database is written.
+    """
+    from sqlalchemy import select
+
+    found: list[tuple[dict[str, Any], int | None, float]] = []
+    for table in {move[0] for move in moves}:
+        model = _models()[table]
+        for other in others:
+            block = (other.get("tables") or {}).get(table) or {}
+            rows, cols = block.get("rows") or [], block.get("cols") or ["state", "sum"]
+            if rows and "sum" in cols:
+                query = select(model.id, model.start_ts).where(
+                    model.metadata_id == meta_id, model.id.in_([row["id"] for row in rows])
+                )
+                times = {row.id: row.start_ts for row in session.execute(query).all()}
+            else:
+                rows, times = [], {}
+            for _, start, by in (move for move in moves if move[0] == table):
+                found += [
+                    (row, cols.index("sum"), by)
+                    for row in rows
+                    if times.get(row["id"], start - 1) >= start
+                ]
+                found += [(t, None, by) for t in block.get("tails") or [] if t["from"] >= start]
+    return found
+
+
+def _move(found: list[tuple[dict[str, Any], int | None, float]]) -> None:
+    for item, column, by in found:
+        if column is None:
+            if item["after"] is not None:
+                item["after"] += by
+            continue
+        for key in ("old", "new"):
+            values = list(item[key])
+            if values[column] is not None:
+                values[column] += by
+                item[key] = values
+
+
+def _same_series(written: dict[str, Any], meta_id: int, statistic_id: str) -> bool:
+    known = written.get("meta_id")
+    return known == meta_id if known is not None else written.get("statistic_id") == statistic_id
+
+
 def apply_blocking(
     instance: Any,
     statistic_id: str,
@@ -1637,8 +1729,12 @@ def apply_blocking(
     max_span: float,
     expected: str,
     rng: dict[str, Any] | None = None,
+    others: Sequence[dict[str, Any]] = (),
 ) -> dict[str, Any]:
-    """In the recorder thread: check the preview still holds, write, read back, return the undo."""
+    """In the recorder thread: check the preview still holds, write, read back, return the undo.
+
+    ``others`` are the results of all repairs in the journal, see ``_moved_with``.
+    """
     from homeassistant.components.recorder.util import session_scope
     from sqlalchemy import select, update
 
@@ -1653,7 +1749,12 @@ def apply_blocking(
         if preview["fingerprint"] != expected:
             return {"error": "counter_changed"}
         changes, meta_id = data["changes"], data["meta_id"]
-        written: dict[str, Any] = {"statistic_id": statistic_id, "mode": mode, "tables": {}}
+        written: dict[str, Any] = {
+            "statistic_id": statistic_id,
+            "meta_id": meta_id,  # stays when the entity gets another ID
+            "mode": mode,
+            "tables": {},
+        }
         for table in ("short_term", "long_term"):
             model = models[table]
             block = changes[table]
@@ -1709,10 +1810,23 @@ def apply_blocking(
             return {"error": "verify_failed"}
         written["counts"] = changes["counts"]
         written["fingerprint"] = expected
+        moved = _moved_with(
+            session,
+            meta_id,
+            [o for o in others if _same_series(o, meta_id, statistic_id)],
+            [
+                (table, tail["from"], -tail["offset"])
+                for table in ("short_term", "long_term")
+                for tail in changes[table]["tails"]
+            ],
+        )
+    _move(moved)
     return written
 
 
-def undo_blocking(instance: Any, written: dict[str, Any]) -> str:
+def undo_blocking(
+    instance: Any, written: dict[str, Any], others: Sequence[dict[str, Any]] = ()
+) -> str:
     """In the recorder thread: put the old values back, row by row, where the row is still as left.
 
     A row somebody changed afterwards is not touched. ``written`` loses what was put back, so a
@@ -1726,9 +1840,16 @@ def undo_blocking(instance: Any, written: dict[str, Any]) -> str:
     restored = skipped = 0
     remaining: dict[str, Any] = {"tables": {}}
     with session_scope(session=instance.get_session()) as session:
-        meta = _meta_any(session, written["statistic_id"])
-        if meta is None:
+        meta_id = written.get("meta_id")
+        if meta_id is None:  # written by an older version
+            info = _meta_any(session, written["statistic_id"])
+            meta_id = info[0] if info else None
+        else:
+            series = models["meta"]
+            meta_id = session.execute(select(series.id).where(series.id == meta_id)).scalar()
+        if meta_id is None:
             return "conflict_gone"
+        moves: list[tuple[str, float, float]] = []
         for table in ("short_term", "long_term"):
             model = models[table]
             block = written["tables"].get(table) or {}
@@ -1765,7 +1886,7 @@ def undo_blocking(instance: Any, written: dict[str, Any]) -> str:
                     # rows after it still carry the offset and must lose it with the hourly ones.
                     older = session.execute(
                         select(model.id)
-                        .where(model.metadata_id == meta[0], model.start_ts <= tail["from"])
+                        .where(model.metadata_id == meta_id, model.start_ts <= tail["from"])
                         .limit(1)
                     ).scalar()
                     (tails_fine if older is None else tails_kept).append(tail)
@@ -1777,7 +1898,7 @@ def undo_blocking(instance: Any, written: dict[str, Any]) -> str:
                 session.execute(
                     update(model)
                     .where(
-                        model.metadata_id == meta[0],
+                        model.metadata_id == meta_id,
                         model.start_ts >= tail["from"],
                         model.sum.is_not(None),
                     )
@@ -1788,6 +1909,7 @@ def undo_blocking(instance: Any, written: dict[str, Any]) -> str:
                     update(model),
                     [{"id": row["id"], **dict(zip(cols, row["old"], strict=True))} for row in fine],
                 )
+            moves += [(table, tail["from"], tail["offset"]) for tail in tails_fine]
             restored += len(fine) + len(tails_fine)
             skipped += len(kept) + len(tails_kept)
             remaining["tables"][table] = {"cols": cols, "rows": kept, "tails": tails_kept}
@@ -1805,9 +1927,10 @@ def undo_blocking(instance: Any, written: dict[str, Any]) -> str:
                 ).all()
             }
             for row in states:
-                (
-                    fine_states if current_states.get(row["id"]) == row["new"] else kept_states
-                ).append(row)
+                if row["id"] not in current_states:
+                    continue  # purged by the recorder: nothing is left to put back
+                same = current_states[row["id"]] == row["new"]
+                (fine_states if same else kept_states).append(row)
             if fine_states:
                 session.execute(
                     update(model),
@@ -1816,6 +1939,17 @@ def undo_blocking(instance: Any, written: dict[str, Any]) -> str:
         restored += len(fine_states)
         skipped += len(kept_states)
         remaining["states"] = kept_states
+        moved = _moved_with(
+            session,
+            meta_id,
+            [
+                o
+                for o in others
+                if o is not written and _same_series(o, meta_id, written["statistic_id"])
+            ],
+            moves,
+        )
+    _move(moved)
     written["tables"] = remaining["tables"]
     written["states"] = remaining["states"]
     if not skipped:
@@ -1915,17 +2049,22 @@ async def apply(
     expected: str,
     max_span: float = MAX_SPAN,
     rng: dict[str, Any] | None = None,
+    others: Sequence[dict[str, Any]] = (),
 ) -> dict[str, Any]:
     """Write the repair in the recorder thread; ``error`` is set when nothing was written."""
     if not schema_ok():
         return {"error": "schema_unknown"}
     return await run_in_recorder(
         hass,
-        lambda instance: apply_blocking(instance, statistic_id, mode, max_span, expected, rng),
+        lambda instance: apply_blocking(
+            instance, statistic_id, mode, max_span, expected, rng, others
+        ),
     )
 
 
-async def undo(hass: HomeAssistant, written: dict[str, Any]) -> str:
+async def undo(
+    hass: HomeAssistant, written: dict[str, Any], others: Sequence[dict[str, Any]] = ()
+) -> str:
     if not schema_ok():
         return "conflict_unrestorable"
-    return await run_in_recorder(hass, lambda instance: undo_blocking(instance, written))
+    return await run_in_recorder(hass, lambda instance: undo_blocking(instance, written, others))
