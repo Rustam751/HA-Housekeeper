@@ -9,6 +9,7 @@
 - **Sensorfehler bereinigen:** Sprünge im Verbrauch werden jetzt gefunden.
   - Betrifft Zähler, deren Stand stimmt, bei denen Home Assistant aber den ganzen Stand als neuen Verbrauch gezählt hat, meist nach einer Lücke.
   - Ein einzelner falscher Temperatur- oder Luftdruckwert (etwa 85 °C) wird jetzt ebenfalls gefunden.
+  - Housekeeper prüft einmal pro Woche von selbst, abschaltbar. Neue Funde stehen in der Übersicht unter Wartung.
 
 ### Geändert
 
@@ -16,7 +17,7 @@
   - Die Funde stehen als Liste, die größte Auswirkung oben, mit falschem und richtigem Wert.
   - Ein Sensor zeigt seinen Verbrauch als Balken je Monat, Tag und Stunde. Den Zeitraum wählst du durch Anklicken; die Schieberegler entfallen.
   - Sensoransicht und Vorschau zeigen, was sich für Monat und Jahr ändert.
-  - Bei sehr vielen Sensoren werden Zähler zuerst geprüft, und es steht dabei, wie viele übrig blieben.
+  - Die Prüfung läuft im Hintergrund mit Fortschritt, umfasst alle Sensoren, und ihr Ergebnis bleibt gespeichert.
 
 ### Behoben
 
