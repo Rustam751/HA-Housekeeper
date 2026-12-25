@@ -1088,7 +1088,9 @@ async def test_a_damaged_database_stops_a_plan_before_anything_is_deleted(
 
     scanner = await make_scanner(hass)
     plan = {"status": "running", "events": [], "actions": [{"object_id": "sensor.a"}]}
-    instance = MagicMock(async_add_executor_job=AsyncMock(return_value="row 7 missing from index"))
+    instance = MagicMock(
+        async_add_executor_job=AsyncMock(return_value=["row 7 missing from index"])
+    )
     with (
         patch("custom_components.ha_housekeeper.cleanup_exec.recorder_ready", return_value=True),
         patch("homeassistant.components.recorder.get_instance", return_value=instance),
@@ -1758,3 +1760,48 @@ async def test_a_restored_helper_pairs_its_entities_by_the_tariff_not_by_the_alp
     assert differ == []
     assert registry.async_get("sensor.strom_ht").unique_id == "NEW_peak"
     assert registry.async_get("sensor.strom_nt").unique_id == "NEW_offpeak"
+
+
+async def test_a_run_notes_its_steps_and_does_not_wait_again_for_a_check_that_is_too_slow(
+    hass: HomeAssistant,
+) -> None:
+    import asyncio
+    from unittest.mock import patch
+
+    module = "custom_components.ha_housekeeper.cleanup_exec."
+    entry = orphan(hass, "steps")
+    scanner = await make_scanner(hass)
+    plan = await make_plan(scanner, hass, entry.entity_id)
+    await run(scanner, plan)
+    assert plan["status"] == "verified"
+    assert [s["id"] for s in plan["run"]["steps"]] == ["read", "work", "verify"]
+    assert all(s["state"] == "done" and s["seconds"] >= 0 for s in plan["run"]["steps"])
+
+    def waiting() -> dict:
+        step = {"id": "check", "state": "todo"}
+        return {"status": "running", "events": [], "actions": [], "run": {"steps": [step]}}
+
+    release = asyncio.Event()
+
+    def slow_check(hass, events) -> bool:
+        hass.data.setdefault("ha_housekeeper", {})["integrity_task"] = hass.async_create_task(
+            release.wait()
+        )
+        return True
+
+    with (
+        patch(module + "recorder_ready", return_value=True),
+        patch(module + "start_check", side_effect=slow_check) as started,
+        patch(module + "INTEGRITY_TIMEOUT", 0.01),
+    ):
+        first = waiting()
+        assert await scanner.cleanup._database_intact(first) is True
+        assert first["run"]["steps"][0]["why"] == "timeout"
+        release.set()  # it finished later, so its duration is known
+        scanner.events.record_integrity(datetime.now(UTC) - timedelta(days=9), "ok", [], 400)
+        second = waiting()
+        assert await scanner.cleanup._database_intact(second) is True
+        assert second["run"]["steps"][0]["why"] == "slow" and started.call_count == 1
+        scanner.events.record_integrity(datetime.now(UTC), "damaged", ["row 1"])
+        assert await scanner.cleanup._database_intact(waiting()) is False
+        assert started.call_count == 2, "after a damage a plan always waits for a clean check"

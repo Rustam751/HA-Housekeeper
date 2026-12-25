@@ -540,7 +540,6 @@ def test_the_full_check_finds_a_real_index_damage_that_the_quick_check_misses(
     hass = SimpleNamespace()
     lines = module.integrity_lines(hass)
     assert lines and "missing from index ix_states_entity" in lines[0]
-    assert module.integrity_problem(hass) == lines[0]
 
 
 async def test_a_damaged_file_is_recorded_as_damaged_and_a_sound_one_as_ok(
@@ -558,7 +557,7 @@ async def test_a_damaged_file_is_recorded_as_damaged_and_a_sound_one_as_ok(
         def __init__(self) -> None:
             self.states: list[tuple[str, list[str]]] = []
 
-        def record_integrity(self, at, state, lines) -> None:
+        def record_integrity(self, at, state, lines, seconds=None) -> None:
             self.states.append((state, lines))
 
     monkeypatch.setattr("homeassistant.components.recorder.get_instance", lambda hass: Recorder())

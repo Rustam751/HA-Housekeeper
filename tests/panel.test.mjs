@@ -11677,3 +11677,21 @@ test("a repaired sensor closes and leaves the list, an undo leaves it open; cons
   el.journal = [plan("undone")]; el.followRepairs();
   assert.equal(opened, "sensor.a");
 });
+
+test("a running plan shows its steps with their time, and the backup is not done before it ran", () => {
+  const { el } = panel("en");
+  el.data = DATA; el.journal = [];
+  const step = (id, state, more = {}) => ({ id, state, ...more });
+  const run = steps => ({ plan_id: "p", created_at: "2026-12-25T16:21:00Z", status: "running", summary: { total: 1 }, run: { started_at: "2026-12-25T16:21:00Z", steps },
+    actions: [{ kind: "repair_counter", object_id: "sensor.km", name: "Car <km>", verdict: "ok", executable: true, reasons: [], used_by: [], counter: { counts: { states: 1, short_term: 2, long_term: 3 } } }] });
+  el.plan = run([step("prepare", "done", { seconds: 1 }), step("check", "current", { at: "2026-12-25T16:21:01Z", limit: 300, bytes: 9.2e9 }), step("backup", "todo"), step("read", "todo"), step("work", "todo"), step("verify", "todo")]);
+  el.planProgress = { running: true, phase: "check", done: 0, total: 1, now: "2026-12-25T16:23:15Z" };
+  const html = el.planCard(el.plan);
+  assert.ok(html.includes("Step 2 of 6 · running for 2:15 min") && html.includes(">2:14 min<") && html.includes('aria-valuenow="45"'));
+  assert.ok(/s-todo"><span class="d" aria-hidden="true"><\/span><span><span class="strow"><b>Backup/.test(html));
+  assert.ok(html.includes("Nothing has been changed yet") && html.includes("Plan: Car &lt;km&gt;"));
+  assert.equal(el.liveStatus(), "Running … Check the database for damage");
+  el.plan = run([step("check", "skipped", { why: "slow", took: 620 }), step("work", "current", { at: "2026-12-25T16:23:14Z" }), step("verify", "todo")]);
+  const later = el.planCard(el.plan);
+  assert.ok(later.includes("the last check took 10:20 min") && later.includes("1 history values, 2 5-minute rows and 3 hourly rows"));
+});

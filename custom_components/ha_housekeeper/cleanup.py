@@ -2128,6 +2128,15 @@ def keep_partial(plan: dict[str, Any], action: dict[str, Any], at: str, stopped:
     return True
 
 
+def end_step(run: dict[str, Any], state: str, at: str, **note: Any) -> None:
+    """The step a run is in ends as ``state``; without one there is nothing to do."""
+    for step in run.get("steps") or []:
+        if step["state"] == "current":
+            began = datetime.fromisoformat(step["at"])
+            seconds = max(0.0, (datetime.fromisoformat(at) - began).total_seconds())
+            step.update(state=state, seconds=round(seconds, 1), **note)
+
+
 def end_interrupted(plan: dict[str, Any], at: str) -> None:
     """End a run that was stopped from outside (restart, crash): partial or aborted, never running.
 
@@ -2139,6 +2148,7 @@ def end_interrupted(plan: dict[str, Any], at: str) -> None:
     in_step = None
     if isinstance(run, dict):
         in_step = run.pop("in_step", None)
+        end_step(run, "failed", at)
         if not run.get("finished_at"):
             run["finished_at"] = at
     plan.setdefault("events", []).append({"at": at, "type": "interrupted"})

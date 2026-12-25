@@ -554,6 +554,8 @@ class HAHousekeeperPanel extends HTMLElement {
     if (this.busy) return `${this.t("scanning")}${this.scanStatus?.running ? ` ${this.scanStatus.progress}%` : ""}`;
     const plan = this.plan;
     if (plan && (plan.status === "backup" || plan.status === "running")) {
+      const now = this.runNow(plan);
+      if (now) return `${this.t("running")} ${this.runStepName(now.step)}`;
       if (plan.status === "backup" || this.planProgress?.phase === "backup") return this.t("backupRunning");
       return `${this.t("running")} ${this.planProgress ? this.t("progressOf", { done: this.planProgress.done, total: this.planProgress.total }) : ""}`.trim();
     }

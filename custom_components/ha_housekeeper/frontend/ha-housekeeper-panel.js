@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"482d4a2217"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"c2d516e8b2"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"a9b78809b7"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"f917de860e"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"735b50814d"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"73cf484ce2"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"001433f3e7"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"9e6de72619"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"cc074c8840"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"eb877791c8"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"40fee660cf"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"52b2418282"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"69199bb77a"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"842c6b3970"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"90efe5e32c"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"1afcf0a53d"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"2f7b7e3ddf"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"e3bb685ea6"}];
 
 const TEXT = {
   de: {
@@ -1857,7 +1857,7 @@ class StylesMixin {
       .headlink{all:unset;cursor:pointer;color:inherit;font:inherit}.headlink:hover{text-decoration:underline}.headlink:focus-visible{outline:2px solid var(--hk-blue);outline-offset:2px;border-radius:4px}#hk-todo-card:focus{outline:none}
       .wz .wzbtn{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;cursor:pointer;width:100%}.wz .wzbtn:focus-visible{outline:2px solid var(--hk-blue);outline-offset:2px;border-radius:4px}.xpbody{padding:14px 16px}.xpbody h3{margin:0 0 4px}.xpbody input[type=search]{width:100%;box-sizing:border-box}.xpbody .chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.xprow{cursor:pointer}.xpgrp{border:1px solid var(--hk-border);border-radius:8px;padding:10px 12px;margin:8px 0}.xpgrp>label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}.xpgrp small{display:block;color:var(--hk-muted)}.xpfmts{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.xpfmt{flex:1;min-width:150px;border:1px solid var(--hk-border);border-radius:8px;padding:10px 12px;cursor:pointer;display:grid;gap:2px}.xpfmt input{position:absolute;opacity:0;pointer-events:none}.xpfmt.on{border:2px solid var(--hk-blue);padding:9px 11px}.xpfmt:focus-within{outline:2px solid var(--hk-blue);outline-offset:2px}.xprowline{display:flex;gap:8px;margin-top:8px}.xprowline input{flex:1}.xpmeta{display:flex;justify-content:space-between;gap:8px;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.xppre{max-height:320px;overflow:auto;white-space:pre-wrap}.xpact{display:flex;gap:8px}.chip.tpl{display:inline-flex;gap:4px;padding:0}.chip.tpl button{all:unset;cursor:pointer;padding:4px 8px}.chip.tpl button:focus-visible{outline:2px solid var(--hk-blue);border-radius:4px}
       .step.done{color:color-mix(in srgb,var(--hk-green) 60%,var(--hk-text))}.step.current{color:color-mix(in srgb,var(--hk-blue) 60%,var(--hk-text));background:color-mix(in srgb,var(--hk-blue) 10%,transparent)}.step.current .mark{background:var(--hk-blue);border-color:var(--hk-blue);color:var(--hk-on,#fff)}.step.failed{color:color-mix(in srgb,var(--hk-red) 60%,var(--hk-text));background:color-mix(in srgb,var(--hk-red) 9%,transparent)}.step.skipped{opacity:.85}
-      .stsubs{list-style:none;margin:0;padding:0}.stsubs>li{display:grid;grid-template-columns:28px 1fr;gap:12px;padding:5px 0;position:relative;font-size:calc(13px*var(--hk-fs,1))}.stsubs>li:before{content:"";position:absolute;left:13px;top:-6px;bottom:10px;width:2px;background:var(--hk-border)}.stsubs>li:first-child:before{top:10px}.stsubs>li:last-child:before{bottom:calc(100% - 14px)}.stsubs>li:only-child:before{display:none}.stsubs .d{width:11px;height:11px;border-radius:50%;margin:4px auto 0;border:2px solid var(--hk-border);background:var(--hk-surface);position:relative;z-index:1}.stsubs .s-done .d{background:var(--hk-green);border-color:var(--hk-green)}.stsubs .s-current .d{background:var(--hk-blue);border-color:var(--hk-blue)}.stsubs .s-failed .d{background:var(--hk-red,#b3392f);border-color:var(--hk-red,#b3392f)}.stsubs .s-skipped .d{border-style:dashed}.stsubs .s-todo,.stsubs .s-skipped{color:var(--hk-muted)}.stsubs small{display:block;color:var(--hk-muted);overflow-wrap:anywhere}.stdetail .wzprog{margin:6px 0 4px}.stdetail .items{list-style:none;margin:4px 0 0;padding:0;border:1px solid var(--hk-border);border-radius:8px}.stdetail .items li{display:grid;grid-template-columns:18px 1fr;gap:6px;padding:4px 10px;border-top:1px solid var(--hk-border);font-size:calc(12px*var(--hk-fs,1))}.stdetail .items li:first-child{border-top:0}.stdetail .items li:before{display:none}.stdetail .items .ok{color:var(--hk-green)}
+      .stsubs{list-style:none;margin:0;padding:0}.stsubs>li{display:grid;grid-template-columns:28px 1fr;gap:12px;padding:5px 0;position:relative;font-size:calc(13px*var(--hk-fs,1))}.stsubs>li:before{content:"";position:absolute;left:13px;top:-6px;bottom:10px;width:2px;background:var(--hk-border)}.stsubs>li:first-child:before{top:10px}.stsubs>li:last-child:before{bottom:calc(100% - 14px)}.stsubs>li:only-child:before{display:none}.stsubs .d{width:11px;height:11px;border-radius:50%;margin:4px auto 0;border:2px solid var(--hk-border);background:var(--hk-surface);position:relative;z-index:1}.stsubs .s-done .d{background:var(--hk-green);border-color:var(--hk-green)}.stsubs .s-current .d{background:var(--hk-blue);border-color:var(--hk-blue)}.stsubs .s-failed .d{background:var(--hk-red,#b3392f);border-color:var(--hk-red,#b3392f)}.stsubs .s-skipped .d{border-style:dashed}.stsubs .s-todo,.stsubs .s-skipped{color:var(--hk-muted)}.stsubs small{display:block;color:var(--hk-muted);overflow-wrap:anywhere}.stdetail .wzprog{margin:6px 0 4px}.strow{display:flex;align-items:baseline;gap:12px}.sttime{margin-left:auto;color:var(--hk-muted);font-variant-numeric:tabular-nums;white-space:nowrap}.stdetail .items{list-style:none;margin:4px 0 0;padding:0;border:1px solid var(--hk-border);border-radius:8px}.stdetail .items li{display:grid;grid-template-columns:18px 1fr;gap:6px;padding:4px 10px;border-top:1px solid var(--hk-border);font-size:calc(12px*var(--hk-fs,1))}.stdetail .items li:first-child{border-top:0}.stdetail .items li:before{display:none}.stdetail .items .ok{color:var(--hk-green)}
       .qlight{display:none;gap:3px;margin-top:4px}.qlight i{width:9px;height:9px;border-radius:50%;background:var(--hk-muted)}.qlight i.ok{background:var(--hk-green)}.qlight i.warn{background:var(--hk-amber)}.qlight i.red{background:var(--hk-red,#b3392f)}@media(max-width:700px){.qualitytable th:not(:first-child):not(:last-child),.qualitytable td:not(:first-child):not(:last-child){display:none}.qlight{display:flex}}.foldhead{width:100%}.foldbody{margin:0 0 6px 28px;border-left:2px solid var(--hk-line,rgba(128,128,128,.25))}.foldadvice{margin:6px 16px 2px}.foldhd,.expohd{margin:14px 16px 4px;font-size:calc(11px*var(--hk-fs,1));letter-spacing:.08em;text-transform:uppercase;color:var(--hk-muted)}.srclist{display:grid;gap:8px;margin-top:8px}.srcblock{border:1px solid var(--hk-border);border-radius:10px;padding:8px 10px;display:grid;gap:6px}.srchead{display:flex;gap:8px;align-items:center}.srchead small{display:block;color:var(--hk-muted)}.srcdiff{display:grid;gap:2px;font-size:calc(12.5px*var(--hk-fs,1))}.srcspot{margin-top:4px;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1))}.srcln{display:grid;grid-template-columns:18px minmax(0,1fr);padding:1px 8px;border-radius:4px;font-family:ui-monospace,monospace;overflow-wrap:anywhere}.srcln i{font-style:normal;font-weight:700}.srcln.del{background:color-mix(in srgb,var(--hk-red,#b3392f) 10%,transparent)}.srcln.add{background:color-mix(in srgb,var(--hk-green) 12%,transparent)}.srchand{padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--hk-amber) 9%,transparent);font-size:calc(13px*var(--hk-fs,1))}.srchand ul{margin:4px 0 0;padding-left:18px;color:var(--hk-muted)}.modecards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:4px 16px 12px}.modecard{text-align:left;font:inherit;color:inherit;background:var(--hk-surface);border:1px solid var(--hk-border);border-radius:12px;padding:12px;display:grid;gap:6px;align-content:start;cursor:pointer}.modecard.on{border-color:var(--hk-blue);box-shadow:0 0 0 2px color-mix(in srgb,var(--hk-blue) 25%,transparent)}.modecard small{color:var(--hk-muted)}.modecard .modefollow{font-weight:600}@media(max-width:700px){.modecards{grid-template-columns:1fr}}.setrow .mcheck{padding:4px 0}.mcheck{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;padding:4px 16px;font-size:calc(13px*var(--hk-fs,1));align-items:baseline}.mcheck .ok-t{color:var(--hk-green);font-weight:700}.mcheck .bad-t{color:var(--hk-red,#b3392f);font-weight:700}.mcheck .warn-t{color:var(--hk-amber);font-weight:700}.mtl{display:grid;gap:4px;margin:6px 0}.mtlbar{display:flex;height:40px;border-radius:10px;overflow:hidden;border:1px solid var(--hk-border)}.mtlbar div{display:grid;place-items:center;font-size:calc(12.5px*var(--hk-fs,1));font-weight:600;padding:0 8px}.mtlbar .a{flex:5;background:color-mix(in srgb,var(--hk-blue) 18%,transparent)}.mtlbar .gap{flex:1;background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--hk-amber) 22%,transparent) 0 6px,transparent 6px 12px)}.mtlbar .b{flex:4;background:color-mix(in srgb,var(--hk-green) 18%,transparent)}.mtlaxis{display:flex;justify-content:space-between;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1))}.mfacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:6px 0}.mfacts .mfact{padding:8px 10px;border-radius:10px;background:var(--hk-soft);border:1px solid var(--hk-border)}.mfacts .mfact b{display:block}.mfacts .mfact small{color:var(--hk-muted)}.exsum{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 16px;border-bottom:1px solid var(--hk-border)}.exptags{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.exptags .tag{padding:1px 8px;border-radius:8px;background:var(--hk-soft);border:1px solid var(--hk-border);font-size:calc(12px*var(--hk-fs,1))}.etkinds{display:grid}.etkind{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px 16px;border-top:1px solid var(--hk-border);cursor:pointer}.etkind.none{opacity:.6;cursor:default}.etkind small{display:block;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.etnum{text-align:right;white-space:nowrap}.etnum b{display:block}.etbody{display:grid;gap:12px;padding:12px 16px;border-top:1px solid var(--hk-border)}.etdates{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.etdates input{font:inherit;padding:6px 10px;border:1px solid var(--hk-border);border-radius:8px;background:var(--hk-surface);color:inherit}.etwarn{margin:0;padding:12px 16px;background:color-mix(in srgb,var(--hk-amber) 9%,transparent);border-top:1px solid var(--hk-border);font-size:calc(13px*var(--hk-fs,1))}.rowdetails{margin-top:6px}.rowdetails summary{cursor:pointer;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1))}
       .planrow{align-items:start}.blockwhy{display:grid;gap:6px;margin-top:6px}.blockwhy>span{display:grid;gap:2px;padding:7px 10px;border-radius:9px;border-left:3px solid var(--hk-red);background:color-mix(in srgb,var(--hk-red) 9%,transparent)}.blockwhy strong{color:color-mix(in srgb,var(--hk-red) 70%,var(--hk-text));white-space:normal}.blockwhy small{white-space:normal;color:var(--hk-muted)}.blockopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:2px 0}.blockopts .blockopt{text-align:left;font:inherit;color:inherit;cursor:pointer;display:grid;gap:2px;padding:8px 10px;border:1px solid var(--hk-border);border-left:1px solid var(--hk-border);border-radius:9px;background:var(--hk-surface)}.blockopts .blockopt.rec{border-color:var(--hk-blue)}.blockopts .blockopt:hover:not(:disabled){border-color:var(--hk-blue);background:var(--hk-soft)}.blockopts .blockopt:focus-visible{outline:2px solid var(--hk-blue);outline-offset:1px}.blockopts .blockopt:disabled{opacity:.6;cursor:default}.blockopt strong{color:var(--hk-text)}.blockopt em{font-style:normal;margin-left:8px;padding:1px 8px;border-radius:99px;font-size:calc(11px*var(--hk-fs,1));color:var(--hk-blue-text);background:color-mix(in srgb,var(--hk-blue) 13%,transparent)}.planrow .row-text small{overflow:visible;white-space:normal;text-overflow:clip}
       .row.sel{background:color-mix(in srgb,var(--hk-blue) 10%,var(--hk-soft))}.row.rel .bar i{background:var(--hk-gray)}.row.sel .bar i{background:var(--hk-blue)}
@@ -5674,7 +5674,7 @@ class CleanupMixin {
       const full = small ? `<button class="btn" data-plan-repeat-full="${this.esc(plan.plan_id)}" ${this.cleanupBusy ? 'disabled aria-busy="true"' : ""}><ha-icon icon="mdi:backup-restore"></ha-icon>${this.t("repeatFull")}</button>` : "";
       control = `<div class="setrow planfoot"><small class="u-m0">${this.t(small ? "repeatFullHint" : "repeatHint")}</small>${full}<button class="btn primary" data-plan-repeat="${this.esc(plan.plan_id)}" ${this.cleanupBusy ? 'disabled aria-busy="true"' : ""}><ha-icon icon="mdi:reload"></ha-icon>${this.t("repeatPlan")}</button></div>`;
     }
-    else if (plan.status === "running" || plan.status === "backup") control = `<div class="setrow planfoot"><small class="u-m0">${plan.status === "backup" || this.planProgress?.phase === "backup" ? this.t("backupRunning") : `${this.t("running")} ${this.planProgress ? this.t("progressOf", { done: this.planProgress.done, total: this.planProgress.total }) : ""}`}</small><button class="btn" data-plan-cancel>${this.t("cancelRun")}</button></div>`;
+    else if (plan.status === "running" || plan.status === "backup") control = `<div class="setrow planfoot"><small class="u-m0">${this.runNow(plan) ? this.esc(this.runFoot(plan)) : plan.status === "backup" || this.planProgress?.phase === "backup" ? this.t("backupRunning") : `${this.t("running")} ${this.planProgress ? this.t("progressOf", { done: this.planProgress.done, total: this.planProgress.total }) : ""}`}</small><button class="btn" data-plan-cancel>${this.t("cancelRun")}</button></div>`;
     else if (plan.actions.some(a => a.result?.state === "done" && !PURGE_KINDS.includes(a.kind))) {
       // Merged statistics only come back from the backup: without one, the undo leaves them and says so.
       const keeps = this.statsStayOnUndo(plan);
@@ -5716,7 +5716,7 @@ class CleanupMixin {
       : stage === 1 ? `${summary}${rows}${this.simulationBlock(plan)}${control}`
       : stage === 2 ? `${this.planOutcome(plan)}${control}`
       : `${this.planOutcome(plan)}${this.purgeOldCard(plan)}${this.logSuggestCard(plan)}${summary}${rows}${this.simulationBlock(plan)}${checks}${this.followupLine(plan)}${control}`;
-    return `<section class="panel" data-plan-card><div class="panelhead"><div><h2>${this.t(plan.status === "dry_run" ? "planResult" : "planResultDone")} · <span class="pill ${plan.status === "verified" ? "ok" : plan.status === "dry_run" ? "mute" : "warn"}">${this.t(`plan_status_${plan.status}`)}</span>${this.planStale(plan) ? ` <span class="pill warn">${this.t("planStale")}</span>` : ""}${plan.via === "mcp" ? ` <span class="pill mute">${this.t("viaMcp")}</span>` : ""}</h2><p>${this.esc(this.formatDate(plan.created_at))}</p></div>${footClose ? "" : `<button class="btn" data-plan-close>${this.t("planClose")}</button>`}</div>
+    return `<section class="panel" data-plan-card><div class="panelhead"><div><h2>${plan.status === "dry_run" ? this.t("planResult") : `${this.t("planResultDone")}: ${plan.actions.length === 1 ? this.esc(plan.actions[0].name || plan.actions[0].object_id) : this.t("wzSumEntries", { n: this.formatNumber(plan.actions.length) })}`} · <span class="pill ${plan.status === "verified" ? "ok" : plan.status === "dry_run" ? "mute" : "warn"}">${this.t(`plan_status_${plan.status}`)}</span>${this.planStale(plan) ? ` <span class="pill warn">${this.t("planStale")}</span>` : ""}${plan.via === "mcp" ? ` <span class="pill mute">${this.t("viaMcp")}</span>` : ""}</h2><p>${this.esc(this.formatDate(plan.created_at))}</p></div>${footClose ? "" : `<button class="btn" data-plan-close>${this.t("planClose")}</button>`}</div>
       ${plan.via === "mcp" && plan.status === "dry_run" ? `<div class="outcome warn" role="note"><ha-icon icon="mdi:robot-outline"></ha-icon><span><strong>${this.t("viaMcpHint")}</strong></span></div>` : ""}${plan.via === "mcp" ? this.aiReasonBlock(plan) : ""}${this.planTrack(plan, stage, Boolean(conf))}${body}${this.reportBlock(plan)}</section>`;
   }
 
@@ -18427,11 +18427,13 @@ class ExcludeMixin {
 // The plan as a wizard: Review, Confirm, Run, Result. The stage follows from the state of the plan, nothing is stored.
 // Mixed into the panel in 99-register.js; the plan card itself is built in 18-cleanup.js.
 Object.assign(TEXT.de, {
+  stepPrepare: "Vorbereitung", stepPrepareHint: "Speicherplatz und laufende Backups", stepCheck: "Datenbank auf Schäden prüfen", stepRead: "Aktuellen Stand einlesen", stepWork: "Änderungen ausführen", stepVerifyRun: "Ergebnis prüfen", runStepOf: "Schritt {n} von {total} · läuft seit {time}", runTook: "Dauer {time}", runSecs: "{n} s", runMins: "{n} min", checkReads: "Die ganze Datenbank wird gelesen. Das dauert höchstens {limit}, danach geht es ohne Ergebnis weiter.", checkFresh: "Übersprungen: Die Prüfung vom {date} war ohne Fehler.", checkSlow: "Übersprungen: Die letzte Prüfung dauerte {time}. Sie läuft nach dem Plan im Hintergrund.", checkTimeout: "Ohne Ergebnis weiter. Die Prüfung läuft im Hintergrund zu Ende.", checkBusy: "Übersprungen: Eine andere Prüfung läuft noch.", checkFailed: "Die Prüfung war nicht möglich.", runNothingYet: "Noch ist nichts geändert. Du kannst die Seite verlassen, der Plan läuft weiter.", runWorking: "{done} von {total} erledigt. „Abbrechen“ hält nach dem laufenden Eintrag an.", runWorkingOne: "Die Änderung läuft gerade. Du kannst die Seite verlassen.",
   wzLabel: "Schritte des Plans", wzReview: "Prüfen", wzConfirm: "Bestätigen", wzRun: "Ausführen", wzResult: "Ergebnis",
   wzSumEntries: "{n} Einträge", wzSumEntriesOne: "1 Eintrag", stepNOfM: "Schritt {n} von {total}", stepShown: "angezeigt", wzSumRun: "{done} von {total} erledigt", wzIdleTitle: "Nichts auszuführen", wzIdleBlocked: "Alle {n} Einträge sind blockiert. Die Gründe stehen bei den Einträgen.", wzIdleBlockedOne: "Der Eintrag ist blockiert. Den Grund siehst du beim Eintrag.", wzIdleFirstDisable: "Entfernen geht erst nach der Quarantäne: zuerst deaktivieren, nach {days} Tagen entfernen.", wzDisableInstead: "Stattdessen deaktivieren",
   wzIdleNothingTitle: "Nichts zu ändern", wzIdleNothing: "Housekeeper hat geprüft und nichts gefunden, das sich ändern ließe. Du musst nichts tun.", verdictNothing: "Nichts zu ändern", wzIdleNone: "Dieser Plan enthält keine ausführbare Aktion.", wzBack: "Zurück", planReadyTitle: "Bereit zum Ausführen", planDiscard: "Plan verwerfen",
 });
 Object.assign(TEXT.en, {
+  stepPrepare: "Preparation", stepPrepareHint: "Free space and running backups", stepCheck: "Check the database for damage", stepRead: "Read the current state", stepWork: "Carry out the changes", stepVerifyRun: "Check the result", runStepOf: "Step {n} of {total} · running for {time}", runTook: "Took {time}", runSecs: "{n} s", runMins: "{n} min", checkReads: "The whole database is read. This takes {limit} at most, then the plan goes on without a result.", checkFresh: "Skipped: the check of {date} found no errors.", checkSlow: "Skipped: the last check took {time}. It runs in the background after the plan.", checkTimeout: "Went on without a result. The check finishes in the background.", checkBusy: "Skipped: another check is still running.", checkFailed: "The check was not possible.", runNothingYet: "Nothing has been changed yet. You can leave the page, the plan goes on.", runWorking: "{done} of {total} done. “Cancel” stops after the current entry.", runWorkingOne: "The change is running. You can leave the page.",
   wzLabel: "Steps of the plan", wzReview: "Review", wzConfirm: "Confirm", wzRun: "Run", wzResult: "Result",
   wzSumEntries: "{n} entries", wzSumEntriesOne: "1 entry", stepNOfM: "Step {n} of {total}", stepShown: "shown", wzSumRun: "{done} of {total} done", wzIdleTitle: "Nothing to run", wzIdleBlocked: "All {n} entries are blocked. The reasons are shown with the entries.", wzIdleBlockedOne: "The entry is blocked. Its reason is shown with the entry.", wzIdleFirstDisable: "Removing has to wait for the quarantine: disable it first, remove it after {days} days.", wzDisableInstead: "Disable instead",
   wzIdleNothingTitle: "Nothing to change", wzIdleNothing: "Housekeeper checked and found nothing that could be changed. You do not need to do anything.", verdictNothing: "Nothing to change", wzIdleNone: "This plan holds no action that can run.", wzBack: "Back", planReadyTitle: "Ready to run", planDiscard: "Discard plan",
@@ -18446,15 +18448,74 @@ class PlanWizardMixin {
     return 3;
   }
 
+  // The steps the backend notes while a plan runs, with how long each took; plans from before have none.
+  runSteps(plan) { return plan.run?.steps || []; }
+
+  runTime(seconds) {
+    const s = Math.max(0, Math.round(seconds));
+    if (s < 60) return this.t("runSecs", { n: s || "<1" });
+    return this.t("runMins", { n: s % 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : s / 60 });
+  }
+
+  runSince(at) { return Math.max(0, ((Date.parse(this.planProgress?.now) || Date.now()) - Date.parse(at)) / 1000); }
+
+  runStepName(step) { return this.t({ prepare: "stepPrepare", check: "stepCheck", backup: "stepBackup", read: "stepRead", work: "stepWork", verify: "stepVerifyRun" }[step.id]); }
+
+  // What runs now, in one line: the foot of the plan, the head of the stage and the screen reader use it.
+  runNow(plan) {
+    const list = this.runSteps(plan).filter(s => s.state !== "skipped" || s.id === "check"), at = list.findIndex(s => s.state === "current");
+    return at < 0 ? null : { step: list[at], n: at + 1, total: list.length };
+  }
+
+  runFoot(plan) {
+    const now = this.runNow(plan);
+    if (!now) return "";
+    if (["prepare", "check", "backup", "read"].includes(now.step.id)) return this.t("runNothingYet");
+    const p = this.planProgress;
+    return p?.total > 1 ? this.t("runWorking", { done: this.formatNumber(p.done), total: this.formatNumber(p.total) }) : this.t("runWorkingOne");
+  }
+
+  runStepNote(plan, step, old) {
+    const time = s => this.runTime(s);
+    if (step.state === "todo") return "";
+    if (step.id === "prepare") return step.state === "failed" ? old.stepBackup.note || "" : this.t("stepPrepareHint");
+    if (step.id === "backup") return old.stepBackup.note || "";
+    if (step.id === "check") {
+      if (step.state === "current") return [step.bytes ? this.formatBytes(step.bytes) : "", this.t("checkReads", { limit: time(step.limit) })].filter(Boolean).join(" · ");
+      if (step.state === "failed") return old.stepBackup.note || "";
+      if (step.why === "fresh") return this.t("checkFresh", { date: this.formatDate(step.checked_at) });
+      if (step.why === "slow") return this.t("checkSlow", { time: time(step.took) });
+      return { timeout: this.t("checkTimeout"), busy: this.t("checkBusy"), failed: this.t("checkFailed") }[step.why] || "";
+    }
+    if (step.id === "work") {
+      const only = plan.actions.length === 1 ? plan.actions[0].counter?.counts : null;
+      if (step.state === "failed") return old.stepRun.note || "";
+      return only ? this.t("rangeChanges", { states: this.formatNumber(only.states || 0), short: this.formatNumber(only.short_term || 0), long: this.formatNumber(only.long_term || 0) }) : "";
+    }
+    return "";
+  }
+
+  runRows(plan, old) {
+    return this.runSteps(plan).map(step => {
+      const live = step.state === "current", took = live ? this.runSince(step.at) : step.seconds;
+      const recent = live && step.id === "work" ? plan.actions.filter(a => a.result?.state === "done").slice(-3).reverse() : [];
+      const bar = !live ? "" : step.id === "check" && step.limit ? this.progressBar(took / step.limit) : step.id === "work" && this.planProgress?.total > 1 ? this.planProgressBar() : "";
+      return { id: step.id, name: this.runStepName(step), state: step.state, note: this.runStepNote(plan, step, old), time: took === undefined ? "" : this.runTime(took),
+        extra: `${bar}${recent.length ? `<ul class="items">${recent.map(a => `<li><span class="ok">✓</span><span>${this.esc(a.name || a.object_id)}</span></li>`).join("")}</ul>` : ""}` };
+    });
+  }
+
   // The plan page shows the same six stages as the assistant (the first two are done by then) and, under them, the steps the backend runs in the stage that is shown.
   // The stage that is on is shown at first; a click on a stage that is done, on or failed shows that one instead, until the plan moves on.
   planTrack(plan, stage, confirming) {
     const steps = Object.fromEntries(this.planSteps(plan, confirming).map(s => [s.id, s]));
     const groups = [["wzReview", ["stepSelect", "stepAnalysis", "stepConfirm"]], ["wzRun", ["stepBackup", "stepRun"]], ["wzResult", ["stepVerify"]]];
     const total = plan.actions.length, done = plan.actions.filter(a => a.result?.state === "done").length;
+    const now = this.runNow(plan), took = this.runSteps(plan).reduce((sum, s) => sum + (s.seconds || 0), 0);
     const summary = [
       this.t(total === 1 ? "wzSumEntriesOne" : "wzSumEntries", { n: this.formatNumber(total) }),
-      stage >= 2 ? this.t("wzSumRun", { done: this.formatNumber(done), total: this.formatNumber(total) }) : "",
+      now && stage === 2 ? this.t("runStepOf", { n: now.n, total: now.total, time: this.runTime(this.runSince(plan.run.started_at)) })
+        : stage >= 2 ? [this.t("wzSumRun", { done: this.formatNumber(done), total: this.formatNumber(total) }), took ? this.t("runTook", { time: this.runTime(took) }) : ""].filter(Boolean).join(" · ") : "",
       "",
     ];
     // The confirm dialog is part of the review: the plan shows three stages, the backend runs four.
@@ -18471,16 +18532,17 @@ class PlanWizardMixin {
       ...groups.map(([name], i) => ({ label: this.t(name), state: states[i], attrs: states[i] === "todo" ? undefined : `data-plan-stage="${i}"`, note: i === picked ? this.t("stepShown") : "" })),
     ];
     const detail = ([name, ids], i) => {
-      const subs = ids.map(id => steps[id]).map(step => {
+      const word = state => this.t(`step${{ done: "Done", current: "Current", todo: "Todo", skipped: "Skipped", failed: "Failed" }[state]}`);
+      const subs = name === "wzRun" && this.runSteps(plan).length ? this.runRows(plan, steps).map(row => `<li class="s-${row.state}"><span class="d" aria-hidden="true"></span><span><span class="strow"><b>${this.esc(row.name)}</b><span class="sr-only">: ${word(row.state)}</span>${row.time ? `<span class="sttime">${this.esc(row.time)}</span>` : ""}</span>${row.note ? `<small>${this.esc(row.note)}</small>` : ""}${row.extra}</span></li>`).join("") : ids.map(id => steps[id]).map(step => {
         const live = step.id === "stepRun" && step.state === "current";
         const recent = live ? plan.actions.filter(a => a.result?.state === "done").slice(-3).reverse() : [];
         const extra = live ? `${this.planProgressBar()}${recent.length ? `<ul class="items">${recent.map(a => `<li><span class="ok">✓</span><span>${this.esc(a.name || a.object_id)}</span></li>`).join("")}</ul>` : ""}` : "";
-        return `<li class="s-${step.state}"><span class="d" aria-hidden="true"></span><span><b>${this.t(step.id)}</b><span class="sr-only">: ${this.t(`step${{ done: "Done", current: "Current", todo: "Todo", skipped: "Skipped", failed: "Failed" }[step.state]}`)}</span>${step.note ? `<small>${this.esc(step.note)}</small>` : ""}${extra}</span></li>`;
+        return `<li class="s-${step.state}"><span class="d" aria-hidden="true"></span><span><b>${this.t(step.id)}</b><span class="sr-only">: ${word(step.state)}</span>${step.note ? `<small>${this.esc(step.note)}</small>` : ""}${extra}</span></li>`;
       }).join("");
       return `<div class="stdetail"${i === picked ? "" : " hidden"}><p class="sthead"><b>${this.t(name)}</b>${summary[i] ? `<small>${this.esc(summary[i])}</small>` : ""}</p><ul class="stsubs">${subs}</ul></div>`;
     };
     const backup = plan.backup ? `<p class="factnote">${this.t("backupRestoreHint")}</p>` : "";
-    return `${this.stepper(items, this.t("wzLabel"))}<div aria-live="polite">${groups.map(detail).join("")}</div>${backup}`;
+    return `${this.stepper(items, this.t("wzLabel"))}<div${now ? "" : ' aria-live="polite"'}>${groups.map(detail).join("")}</div>${backup}`;
   }
 
   // The rows of a plan come in pages like every other long list.
@@ -18495,7 +18557,11 @@ class PlanWizardMixin {
   planProgressBar() {
     const p = this.planProgress;
     if (!p?.total) return "";
-    const share = Math.max(0, Math.min(100, Math.round((p.done / p.total) * 100)));
+    return this.progressBar(p.done / p.total);
+  }
+
+  progressBar(part) {
+    const share = Math.max(0, Math.min(100, Math.round(part * 100)));
     return `<div class="wzprog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${share}"><i style="width:${share}%"></i></div>`;
   }
 
@@ -31356,7 +31422,7 @@ class FcRecommendMixin {
       btns = `${run.length ? `<button type="button" class="btn primary" data-fc-plan-run${this.cleanupBusy || blocked.length ? " disabled" : ""}>${t("fcPlanRun")}</button>` : ""}${drop()}`;
     } else if (status === "backup" || status === "running" || (status === "executed" && !plan.verification)) {
       head = t("fcPlanRunning");
-      body = `${this.planProgressBar()}<p class="fcfacts">${t(status === "backup" ? "backupRunning" : "fcPlanRunningText")}</p>`;
+      body = `${this.planProgressBar()}<p class="fcfacts">${this.runNow(plan) ? `${this.esc(this.runStepName(this.runNow(plan).step))} · ${this.esc(this.runTime(this.runSince(this.runNow(plan).step.at)))}` : t(status === "backup" ? "backupRunning" : "fcPlanRunningText")}</p>`;
       btns = "";
     } else {
       const done = acts.some(a => a.result?.state === "done"), undone = !done && acts.some(a => a.result?.state === "undone");
@@ -32004,6 +32070,8 @@ class HAHousekeeperPanel extends HTMLElement {
     if (this.busy) return `${this.t("scanning")}${this.scanStatus?.running ? ` ${this.scanStatus.progress}%` : ""}`;
     const plan = this.plan;
     if (plan && (plan.status === "backup" || plan.status === "running")) {
+      const now = this.runNow(plan);
+      if (now) return `${this.t("running")} ${this.runStepName(now.step)}`;
       if (plan.status === "backup" || this.planProgress?.phase === "backup") return this.t("backupRunning");
       return `${this.t("running")} ${this.planProgress ? this.t("progressOf", { done: this.planProgress.done, total: this.planProgress.total }) : ""}`.trim();
     }

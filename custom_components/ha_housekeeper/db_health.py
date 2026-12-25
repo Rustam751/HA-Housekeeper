@@ -199,14 +199,13 @@ def integrity_lines(hass: HomeAssistant, limit: int = INTEGRITY_LINES) -> list[s
     return [] if not lines or lines == ["ok"] else lines
 
 
-def integrity_problem(hass: HomeAssistant) -> str | None:
-    """Blocking: the first complaint of the full check, ``None`` when it is fine or not SQLite.
+def integrity_slow(events: Any, limit: float) -> bool:
+    """Whether the last full check needed longer than a plan waits, so waiting again is no use.
 
-    Run before rows are deleted: a damaged index shows up as "database disk image is malformed"
-    in the middle of a purge, long after the cause.
+    After a damaged result a plan always waits: it must not write on without a clean check.
     """
-    lines = integrity_lines(hass, 1)
-    return lines[0] if lines else None
+    found = getattr(events, "integrity", None) or {}
+    return found.get("state") != "damaged" and (found.get("seconds") or 0) > limit
 
 
 def is_corruption_error(err: BaseException) -> bool:
@@ -247,6 +246,7 @@ async def _check(hass: HomeAssistant, events: Any) -> None:
     from homeassistant.components.recorder import get_instance
 
     state, lines = "ok", []
+    began = time.monotonic()
     try:
         async with asyncio.timeout(INTEGRITY_TIMEOUT):
             lines = await get_instance(hass).async_add_executor_job(_run_check, hass)
@@ -257,7 +257,7 @@ async def _check(hass: HomeAssistant, events: Any) -> None:
         else:
             state = "failed"
             _LOGGER.warning("The database check did not finish", exc_info=True)
-    events.record_integrity(datetime.now(UTC), state, lines)
+    events.record_integrity(datetime.now(UTC), state, lines, time.monotonic() - began)
     async_sync_database_issue(hass, events.integrity)
     hass.data.get(DOMAIN, {}).pop("integrity_task", None)
 

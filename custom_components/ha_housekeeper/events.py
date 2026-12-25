@@ -198,6 +198,8 @@ class EventLog:
                 "state": integrity["state"],
                 "lines": [str(x) for x in integrity.get("lines", [])][:10],
             }
+            if isinstance(integrity.get("seconds"), int | float):
+                self.integrity["seconds"] = integrity["seconds"]
 
     def _save(self) -> None:
         self._store.async_delay_save(self._data, SAVE_DELAY)
@@ -228,9 +230,18 @@ class EventLog:
         self._trim_sizes()
         self._save()
 
-    def record_integrity(self, now: datetime, state: str, lines: list[str]) -> None:
-        """The result of the last full database check; only the last one is kept."""
+    def record_integrity(
+        self, now: datetime, state: str, lines: list[str], seconds: float | None = None
+    ) -> None:
+        """The result of the last full database check; only the last one is kept.
+
+        ``seconds`` is how long it took; without it (damage a plan ran into) the last known stays.
+        """
+        if seconds is None:
+            seconds = (self.integrity or {}).get("seconds")
         self.integrity = {"at": now.isoformat(), "state": state, "lines": lines[:10]}
+        if seconds is not None:
+            self.integrity["seconds"] = round(seconds, 1)
         self.observe_checks(
             "database", [{"id": "integrity", "level": "ok" if state == "ok" else "problem"}], now
         )

@@ -636,7 +636,7 @@ class FcRecommendMixin {
       btns = `${run.length ? `<button type="button" class="btn primary" data-fc-plan-run${this.cleanupBusy || blocked.length ? " disabled" : ""}>${t("fcPlanRun")}</button>` : ""}${drop()}`;
     } else if (status === "backup" || status === "running" || (status === "executed" && !plan.verification)) {
       head = t("fcPlanRunning");
-      body = `${this.planProgressBar()}<p class="fcfacts">${t(status === "backup" ? "backupRunning" : "fcPlanRunningText")}</p>`;
+      body = `${this.planProgressBar()}<p class="fcfacts">${this.runNow(plan) ? `${this.esc(this.runStepName(this.runNow(plan).step))} · ${this.esc(this.runTime(this.runSince(this.runNow(plan).step.at)))}` : t(status === "backup" ? "backupRunning" : "fcPlanRunningText")}</p>`;
       btns = "";
     } else {
       const done = acts.some(a => a.result?.state === "done"), undone = !done && acts.some(a => a.result?.state === "undone");

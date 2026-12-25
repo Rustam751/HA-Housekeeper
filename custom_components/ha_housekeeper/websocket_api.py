@@ -1758,7 +1758,13 @@ def websocket_plan_status(
         return
     connection.send_result(
         msg["id"],
-        _versioned({"progress": scanner.cleanup.status, "plan": public_plan(plan)}),
+        _versioned(
+            {
+                # ``now``: how long a step runs is counted by one clock, not by that of the browser.
+                "progress": {**scanner.cleanup.status, "now": datetime.now(UTC).isoformat()},
+                "plan": public_plan(plan),
+            }
+        ),
     )
 
 

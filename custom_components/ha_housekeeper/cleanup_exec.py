@@ -106,6 +106,7 @@ from .cleanup import (
     device_fingerprint,
     device_support,
     end_interrupted,
+    end_step,
     get_main_device,
     judge_action,
     judge_call_replace_action,
@@ -124,7 +125,7 @@ from .db_health import (
     DISK_STOP_BYTES,
     database_files,
     integrity_fresh,
-    integrity_problem,
+    integrity_slow,
     is_corruption_error,
     start_check,
 )
@@ -592,6 +593,7 @@ class CleanupRunner:
         self.scanner = scanner
         self._tokens: dict[str, tuple[str, datetime, list[str], str | None]] = {}
         self._cancel = False
+        self._db_bytes: int | None = None  # for the step that reads all of it
         self._lineage: dict[str, dict[str, str]] = {}
         self._task: asyncio.Task[None] | None = None
         self.status: dict[str, Any] = {
@@ -756,7 +758,12 @@ class CleanupRunner:
     async def _run(self, plan: dict[str, Any], object_ids: list[str], user_id: str | None) -> None:
         try:
             await self._run_plan(plan, object_ids, user_id)
+            if plan["executed"]:
+                self._step(plan, "verify")
             await self._verify(plan)
+            ok = (plan.get("verification") or {}).get("ok")
+            end_step(plan["run"], "done" if ok else "failed", _now().isoformat())
+            self.scanner.journal.save()
             self.scanner.activity.record(
                 "plan",
                 str(plan.get("status") or "executed"),
@@ -772,6 +779,23 @@ class CleanupRunner:
                 start_check(self.hass, self.scanner.events)
         finally:
             release_write(self.hass, "plan")  # whatever happens, the slot must not stay taken
+
+    @staticmethod
+    def _step(plan: dict[str, Any], step_id: str, **note: Any) -> None:
+        """The run goes on with this step: the one before it is done. The panel shows both."""
+        run, at = plan.get("run") or {}, _now().isoformat()
+        end_step(run, "done", at)
+        for step in run.get("steps") or []:
+            if step["id"] == step_id:
+                step.update(state="current", at=at, **note)
+
+    @staticmethod
+    def _step_skipped(plan: dict[str, Any], step_id: str, why: str, **note: Any) -> None:
+        run = plan.get("run") or {}
+        end_step(run, "done", _now().isoformat())
+        for step in run.get("steps") or []:
+            if step["id"] == step_id:
+                step.update(state="skipped", why=why, **note)
 
     @staticmethod
     def _deleted_from_recorder(plan: dict[str, Any]) -> bool:
@@ -799,30 +823,35 @@ class CleanupRunner:
             )
             selected = [by_id[object_id] for object_id in object_ids]
             kinds = {action["kind"] for action in selected}
-            if kinds & BACKUP_KINDS and (plan.get("confirmed") or {}).get("skip_backup"):
-                # The person chose to run without the safety backup; the checks before a database write stay.
-                writes_recorder = bool(kinds & DATABASE_KINDS) or any(
-                    action.get("recorder") for action in selected
-                )
+            needs_backup = bool(kinds & BACKUP_KINDS)
+            writes_recorder = needs_backup and (
+                bool(kinds & DATABASE_KINDS) or any(action.get("recorder") for action in selected)
+            )
+            ids = ["prepare"] if needs_backup else []
+            ids += ["check"] if writes_recorder and recorder_ready(self.hass) else []
+            ids += ["backup"] if needs_backup else []
+            plan["run"]["steps"] = [
+                {"id": step, "state": "todo"} for step in (*ids, "read", "work", "verify")
+            ]
+            if needs_backup:
+                self._step(plan, "prepare")
                 if not await self._others_idle(plan, writes_recorder):
                     return
                 if writes_recorder and not (
                     await self._disk_has_room(plan) and await self._database_intact(plan)
                 ):
                     return
-                plan["backup_skipped"] = {"at": _now().isoformat(), "user_id": user_id}
-                _event(plan, "backup_skipped", user_id=user_id)
-            elif kinds & BACKUP_KINDS:
-                writes_recorder = bool(kinds & DATABASE_KINDS) or any(
-                    action.get("recorder") for action in selected
-                )
-                if not await self._others_idle(plan, writes_recorder):
+                if self._cancel:
+                    self._abort(plan, "cancelled", object_ids)
                     return
-                if writes_recorder and not (
-                    await self._disk_has_room(plan) and await self._database_intact(plan)
-                ):
-                    return
-                await self._backup(plan, with_database=writes_recorder)
+                if (plan.get("confirmed") or {}).get("skip_backup"):
+                    # The person chose to run without the safety backup; the checks above stay.
+                    plan["backup_skipped"] = {"at": _now().isoformat(), "user_id": user_id}
+                    _event(plan, "backup_skipped", user_id=user_id)
+                    self._step_skipped(plan, "backup", "chosen")
+                else:
+                    self._step(plan, "backup")
+                    await self._backup(plan, with_database=writes_recorder)
             if plan["status"] == "running":
                 await self._execute(plan, object_ids)
         except asyncio.CancelledError:  # Home Assistant stops: the journal must not say "running"
@@ -852,6 +881,8 @@ class CleanupRunner:
             plan["status"] = "partial" if plan["executed"] else "aborted"
         finally:
             plan["run"].pop("in_step", None)
+            at = _now().isoformat()
+            end_step(plan["run"], "done" if plan["status"] == "executed" else "failed", at)
             plan["run"]["finished_at"] = _now().isoformat()
             self.scanner.paused = False
             self.status = {
@@ -925,6 +956,7 @@ class CleanupRunner:
             files = await self.hass.async_add_executor_job(database_files, self.hass, False)
         except Exception:
             return True
+        self._db_bytes = files.get("db_bytes")
         free = files.get("disk_free")
         # The backup holds a copy of the database; it is packed, so about half of it is a guess.
         needed = max(DISK_STOP_BYTES, int((files.get("db_bytes") or 0) * BACKUP_SPACE_SHARE))
@@ -944,26 +976,39 @@ class CleanupRunner:
 
         A check that cannot run (no recorder, another database, timeout) does not stop it.
         """
-        if not recorder_ready(self.hass) or integrity_fresh(self.scanner.events, _now()):
-            return True  # a clean full check of the last days stands in for this one
-        from homeassistant.components.recorder import get_instance
-
-        self.status["phase"] = "check"
-        try:
-            async with asyncio.timeout(INTEGRITY_TIMEOUT):
-                problem = await get_instance(self.hass).async_add_executor_job(
-                    integrity_problem, self.hass
-                )
-        except Exception as err:
-            if is_corruption_error(err):
-                problem = str(err)
-            else:
-                _LOGGER.debug("The database check did not run", exc_info=True)
-                return True
-        if problem is None:
+        if not recorder_ready(self.hass):
             return True
+        events = self.scanner.events
+        if integrity_fresh(events, _now()):
+            # A clean full check of the last days stands in for this one.
+            self._step_skipped(plan, "check", "fresh", checked_at=events.integrity["at"])
+            return True
+        if integrity_slow(events, INTEGRITY_TIMEOUT):
+            # It would not finish in time, as before; the one after the run finds a damage.
+            self._step_skipped(plan, "check", "slow", took=events.integrity["seconds"])
+            return True
+        self._step(plan, "check", limit=INTEGRITY_TIMEOUT, bytes=self._db_bytes)
+        self.status["phase"] = "check"
+        # The check the Recorder page starts: when it takes longer than the plan waits, it reads on
+        # and its result still counts, for the finding and for the next plan.
+        start_check(self.hass, events)
+        task = self.hass.data.get(DOMAIN, {}).get("integrity_task")
+        if task is None:  # one that ran into its own limit still reads
+            self._step_skipped(plan, "check", "busy")
+            return True
+        until = time.monotonic() + INTEGRITY_TIMEOUT
+        while not task.done() and not self._cancel and time.monotonic() < until:
+            await asyncio.wait([task], timeout=1)
+        if not task.done():
+            end_step(plan.get("run") or {}, "skipped", _now().isoformat(), why="timeout")
+            return True
+        found = events.integrity or {}
+        if found.get("state") != "damaged":
+            if found.get("state") != "ok":
+                end_step(plan.get("run") or {}, "skipped", _now().isoformat(), why="failed")
+            return True
+        problem = (found.get("lines") or [""])[0]
         _LOGGER.warning("The recorder database is damaged, nothing was changed: %s", problem)
-        self._note_damage(problem)
         self._backup_failed(plan, "database_corrupt", error=problem)
         return False
 
@@ -1049,6 +1094,7 @@ class CleanupRunner:
 
     async def _execute(self, plan: dict[str, Any], object_ids: list[str]) -> None:
         self.status["phase"] = "running"
+        self._step(plan, "read")
         self._lineage = {}
         snapshot = await self.scanner.async_scan()
         context = {
@@ -1064,6 +1110,7 @@ class CleanupRunner:
         }
         by_id = {action["object_id"]: action for action in plan["actions"]}
         skipped = False  # an independent recorder step that did not run (or did not finish)
+        self._step(plan, "work")
         for index, object_id in enumerate(object_ids):
             action = by_id[object_id]
             if self._cancel:
