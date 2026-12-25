@@ -129,5 +129,18 @@ async def test_a_repair_takes_the_sensor_out_and_has_it_read_again(
     await finish(watch)
     assert len(watch.last["items"][0]["findings"]) == 1 and not watch.recheck
     assert watch.public()["new"] == 0  # the one that is left was shown before
+    # "No error" hides what was found, also after a new check; a later error still counts.
+    watch.ignore("sensor.s3")
+    assert watch.public()["last"]["items"] == [] and watch.public()["hidden"][0]["count"] == 1
+    scans.errors["sensor.s3"].append(finding(T + 900000))
+    watch.start()
+    await finish(watch)
+    assert [f["bad_first"] for f in watch.public()["last"]["items"][0]["findings"]] == [T + 900000]
+    scans.errors["sensor.s3"].pop()
+    watch.start()
+    await finish(watch)
+    watch.unignore("sensor.s3")
+    assert watch.public()["hidden"] == [] and len(watch.public()["last"]["items"]) == 1
+    watch.mark_seen()
     watch.renamed("sensor.s3", "sensor.new")
     assert watch.last["items"][0]["statistic_id"] == "sensor.new" and watch.public()["new"] == 0

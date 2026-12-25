@@ -57,6 +57,7 @@ class SensorWatch:
         self.enabled = True
         self.last: dict[str, Any] | None = None  # at, checked, cycles, items
         self.seen: dict[str, list[float]] = {}  # per sensor when the errors began that were shown
+        self.ignored: dict[str, list[float]] = {}  # the same for errors that are none to the person
         self.recheck: set[str] = set()  # repaired or undone since: the kept result is stale there
         self.progress: dict[str, int] | None = None
         self.error = ""
@@ -70,13 +71,8 @@ class SensorWatch:
             return
         self.enabled = data.get("enabled") is not False
         self.last = _clean_last(data.get("last"))
-        seen = data.get("seen")
-        if isinstance(seen, dict):
-            self.seen = {
-                key: [t for t in times if isinstance(t, int | float)]
-                for key, times in seen.items()
-                if isinstance(times, list)
-            }
+        self.seen = _clean_times(data.get("seen"))
+        self.ignored = _clean_times(data.get("ignored"))
         recheck = data.get("recheck")
         if isinstance(recheck, list):
             self.recheck = {i for i in recheck if isinstance(i, str)}
@@ -87,6 +83,7 @@ class SensorWatch:
                 "enabled": self.enabled,
                 "last": self.last,
                 "seen": self.seen,
+                "ignored": self.ignored,
                 "recheck": sorted(self.recheck),
             },
             SAVE_DELAY,
@@ -98,14 +95,25 @@ class SensorWatch:
         return self.last["items"] if self.last else []
 
     def _is_new(self, statistic_id: str, finding: dict[str, Any]) -> bool:
-        known = self.seen.get(statistic_id, [])
-        return not any(abs(finding["bad_first"] - t) <= SAME for t in known)
+        return not _among(finding, self.seen.get(statistic_id, []))
+
+    def without_ignored(self, item: dict[str, Any]) -> dict[str, Any]:
+        """The sensor with the errors that count, and how many the person took for none."""
+        ignored = self.ignored.get(item["statistic_id"], [])
+        left = [f for f in item["findings"] if not _among(f, ignored)]
+        return {**item, "findings": left, "hidden": len(item["findings"]) - len(left)}
 
     def public(self) -> dict[str, Any]:
-        items, new, names = [], 0, []
-        for item in self._items():
+        items, new, names, hidden = [], 0, [], []
+        for item in map(self.without_ignored, self._items()):
             state = self.hass.states.get(item["statistic_id"])
             name = (state.name if state else None) or item["statistic_id"]
+            if item["hidden"]:
+                hidden.append(
+                    {"statistic_id": item["statistic_id"], "name": name, "count": item["hidden"]}
+                )
+            if not item["findings"]:
+                continue
             fresh = sum(self._is_new(item["statistic_id"], f) for f in item["findings"])
             if fresh:
                 new += fresh
@@ -117,6 +125,7 @@ class SensorWatch:
             "running": self.progress if self.running else None,
             "error": self.error,
             "last": {**self.last, "items": items} if self.last else None,
+            "hidden": hidden,
             "new": new,
             "new_names": names,
         }
@@ -132,6 +141,17 @@ class SensorWatch:
                 self.seen[item["statistic_id"]] = [f["bad_first"] for f in item["findings"]]
         self._save()
 
+    def ignore(self, statistic_id: str) -> None:
+        """What was found at this sensor is no error to the person; one found later still counts."""
+        for item in self._items():
+            if item["statistic_id"] == statistic_id:
+                self.ignored[statistic_id] = [f["bad_first"] for f in item["findings"]]
+        self._save()
+
+    def unignore(self, statistic_id: str) -> None:
+        self.ignored.pop(statistic_id, None)
+        self._save()
+
     # -- one sensor --------------------------------------------------------------------------
 
     def forget(self, statistic_id: str) -> None:
@@ -143,8 +163,9 @@ class SensorWatch:
 
     def renamed(self, old: str, new: str) -> None:
         """An entity got another id; its statistics moved along, so its errors stay known."""
-        if old in self.seen:
-            self.seen[new] = self.seen.pop(old)
+        for times in (self.seen, self.ignored):
+            if old in times:
+                times[new] = times.pop(old)
         if old in self.recheck:
             self.recheck.remove(old)
             self.recheck.add(new)
@@ -294,6 +315,7 @@ class SensorWatch:
             self.progress = {"done": min(at + PORTION, len(ids)), "total": len(ids)}
             await asyncio.sleep(min(time.monotonic() - began, REST_MAX) if gentle else 0)
         self.last = {
+            "rules": counter_repair.RULES,
             "at": datetime.now(UTC).isoformat(),
             "checked": checked,
             "cycles": cycles,
@@ -303,6 +325,7 @@ class SensorWatch:
         self.recheck = set(self._during)
         present = {i["statistic_id"] for i in items} | self._during
         self.seen = {key: times for key, times in self.seen.items() if key in present}
+        self.ignored = {key: times for key, times in self.ignored.items() if key in ids}
         self._save()
         if self.recheck:
             await self._read_changed()
@@ -321,6 +344,20 @@ class SensorWatch:
             if statistic_id not in self._during:  # not changed again while it was read
                 self.recheck.discard(statistic_id)
                 self._put(statistic_id, found["items"])
+
+
+def _among(finding: dict[str, Any], times: list[float]) -> bool:
+    return any(abs(finding["bad_first"] - t) <= SAME for t in times)
+
+
+def _clean_times(data: Any) -> dict[str, list[float]]:
+    if not isinstance(data, dict):
+        return {}
+    return {
+        key: [t for t in times if isinstance(t, int | float)]
+        for key, times in data.items()
+        if isinstance(times, list)
+    }
 
 
 def _trim(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -342,7 +379,9 @@ def _aware(text: str) -> bool:
 
 
 def _clean_last(last: Any) -> dict[str, Any] | None:
-    """The kept result, or None when the file holds something else."""
+    """The kept result, or None when the file holds something else or a result of older rules."""
+    if isinstance(last, dict) and last.get("rules") != counter_repair.RULES:
+        return None  # the next check starts within the hour
     if not isinstance(last, dict) or not isinstance(last.get("items"), list):
         return None
     if not isinstance(last.get("at"), str) or not _aware(last["at"]):
@@ -360,6 +399,7 @@ def _clean_last(last: Any) -> dict[str, Any] | None:
     ]
     checked, cycles = last.get("checked"), last.get("cycles")
     return {
+        "rules": last["rules"],
         "at": last["at"],
         "checked": checked if isinstance(checked, int) else 0,
         "cycles": cycles if isinstance(cycles, int) else 0,

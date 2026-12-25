@@ -415,10 +415,12 @@ async def websocket_counter_scan(
             scanner.sensor_watch.mark_seen(wanted)  # the person has this sensor open
         state = hass.states.get(wanted)
         name = (state.name if state else None) or wanted
+        items = [scanner.sensor_watch.without_ignored(item) for item in found.raw["items"]]
         result = {
             "available": True,
             "busy": False,
-            "items": [{**item, "name": name} for item in found.raw["items"]],
+            "items": [{**item, "name": name} for item in items if item["findings"]],
+            "hidden": sum(item["hidden"] for item in items),
             "checked": found.raw["checked"],
             "cycles": found.raw["cycles"],
         }
@@ -443,7 +445,8 @@ def websocket_sensor_watch(
 @websocket_api.websocket_command(
     {
         vol.Required("type"): f"{DOMAIN}/sensor_watch_do",
-        vol.Required("action"): vol.In(("run", "stop", "seen", "on", "off")),
+        vol.Required("action"): vol.In(("run", "stop", "seen", "on", "off", "ignore", "unignore")),
+        vol.Optional("statistic_id", default=""): str,  # for ignore and unignore
     }
 )
 @callback
@@ -454,7 +457,7 @@ def websocket_sensor_watch_do(
     msg: dict[str, Any],
     scanner: InventoryScanner,
 ) -> None:
-    """Start or stop a check of all sensors, note its findings as seen, or flip the weekly switch."""
+    """Start or stop a check, note findings as seen or as no error, or flip the weekly switch."""
     if panel_session_only(hass, connection, msg):
         return
     watch, action = scanner.sensor_watch, msg["action"]
@@ -464,6 +467,10 @@ def websocket_sensor_watch_do(
         watch.stop()
     elif action == "seen":
         watch.mark_seen()
+    elif action == "ignore":
+        watch.ignore(msg["statistic_id"])
+    elif action == "unignore":
+        watch.unignore(msg["statistic_id"])
     else:
         watch.set_enabled(action == "on")
     connection.send_result(msg["id"], _versioned(watch.public()))

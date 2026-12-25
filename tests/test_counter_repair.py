@@ -11,6 +11,7 @@ pytest.importorskip("homeassistant")
 from custom_components.ha_housekeeper.counter_repair import (  # noqa: E402
     REF,
     analyse,
+    analyse_cycle,
     build_changes,
     find_runs,
     find_sum_jumps,
@@ -742,6 +743,11 @@ async def test_a_reading_counted_as_consumption_is_found_repaired_and_undone(
     at = (BASE + timedelta(hours=50)).timestamp()
     usage = await counter_repair.usage(hass, SENSOR, "day", at, "hold", rng, False)
     assert usage["fix"]["error"] is None and usage["fix"]["reading"] is False
+    assert usage["since"]["long_term"] == usage["first"] and set(usage["since"]) == {
+        "long_term",
+        "short_term",
+        "states",
+    }
     bad = [s for s in usage["slots"] if s[2] is not None and s[2] > 1]
     assert len(bad) == 1 and bad[0][2] == pytest.approx(80.5) and bad[0][3] < 0.1
 
@@ -795,3 +801,17 @@ def test_small_corrections_do_not_hide_a_jump_and_a_constant_hourly_meter_has_no
     assert [j["bad_first"] for j in find_sum_jumps(rows)] == [200 * 3600.0]
     constant = [{"id": i, "ts": i * 3600.0, "state": 1.0, "sum": i + 1.0} for i in range(400)]
     assert find_sum_jumps(constant) == []
+    # Home Assistant took the jump back in the next hour: the day and the month are right.
+    for row in rows[201:]:
+        row["sum"] -= states[199]
+    assert find_sum_jumps(rows) == []
+
+
+def test_numbers_that_go_up_and_down_and_restarts_are_no_errors() -> None:
+    # How many remotes there are: Home Assistant lets the sum follow the number down.
+    remotes = hourly([3.0 + (i // 12) % 3 for i in range(400)], increasing=False)
+    assert analyse_cycle([], remotes, unitless=True)[0] == []
+    assert analyse_cycle([], remotes)[0] == []  # "issues" is a unit, yet it goes down too often
+    # A counter of a server that is at zero before and after, and one that climbs again by itself.
+    assert analyse([], hourly([0.0] * 20 + [67.0] + [0.0] * 20)) == []
+    assert analyse([], hourly([50.0 + i for i in range(20)] + [4.0 * i for i in range(30)])) == []

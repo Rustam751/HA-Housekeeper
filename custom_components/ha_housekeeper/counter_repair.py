@@ -40,6 +40,7 @@ MAX_SPAN = 48 * 3600  # seconds; a wrong reading that lasts longer is treated as
 MIN_DEPTH = 0.001  # relative to the level; smaller wobble is noise, not a glitch
 MAX_ROWS = 5000  # rows one repair may rewrite; more is refused, never cut
 SCAN_DAYS = 365
+RULES = 2  # raised when the search finds something else: a kept result of older rules is dropped
 CACHE_SECONDS = 300
 MODES = ("hold", "interpolate")
 RANGE_MODES = ("hold", "interpolate", "fixed")
@@ -50,18 +51,20 @@ REF = {"short_term": 0, "long_term": 3300}  # where in its slot a row's state wa
 PREVIEW_POINTS = 120
 SERIES_POINTS = 300
 SERIES_MAX_DAYS = 366
-SPIKE_FENCE = (
-    3.0  # spreads beyond the 1 % / 99 % readings; a spike must lie outside everything normal
-)
+SPIKE_FENCE = 3.0  # spreads beyond the 5 % / 95 % readings; a spike lies outside everything normal
 SPIKE_MIN_POINTS = 30
 SPIKE_USUAL = 3  # a load that leaves its band more often than this does so by itself (a washer)
-# Units of readings that move slowly: one wild reading counts there, not only a wild mean.
-STEADY_UNITS = frozenset({"°C", "°F", "K", "hPa", "mbar", "inHg"})
+# Readings that move slowly, and how far from the usual one must be at least. Only these are looked
+# through for spikes: a power, a data rate or a brightness leaps by itself.
+STEADY_UNITS = {"°C": 10.0, "K": 10.0, "°F": 18.0, "hPa": 50.0, "mbar": 50.0, "inHg": 1.5}
 # What a common probe reports when it fails; an error however often it comes, unlike a sauna.
 FAULT_READINGS = {"°C": (85.0, -127.0), "°F": (185.0, -196.6)}
 CYCLE_MIN_RUNS = 3  # this many "glitches" that all start near zero are a counter that resets
 CYCLE_LEVEL = 0.05  # near zero: below this share of the highest reading in the glitches
 JUMP_TOLERANCE = 0.1  # how far the surplus may be from a multiple of the reading before it
+JUMP_BACK = 3  # rows in which Home Assistant may take a jump back by itself
+RESTART_LEVEL = 0.01  # at zero: below this share of the highest reading in between
+UP_DOWN_USUAL = 3  # a sum that follows the reading down more often than this belongs to no meter
 JUMP_LEVEL = 0.01  # a jump below this share of the highest reading is not worth a finding
 JUMP_CYCLE = 3  # this many falls of the reading are a counter that resets on schedule
 JUMP_SURE = 7 * 86400  # a counter that never fell for this long does not reset on schedule
@@ -237,10 +240,50 @@ def resets_often(points: list[tuple[float, float]], max_span: float = MAX_SPAN) 
     )
 
 
+def is_restart(points: list[tuple[float, float]], run: dict[str, Any]) -> bool:
+    """The counter began again at zero, as after a restart of its device; no reading was wrong.
+
+    Either it was at zero before and after, or it climbed step by step: a sensor error leaves the
+    true level, or comes back to it, in one step.
+    """
+    level = RESTART_LEVEL * run["high"]
+    if run["gb"] <= level and run["ga"] <= level:
+        return True
+    inside = [v for t, v in points if run["b_ts"] <= t <= run["a_ts"]]
+    step = max(b - a for a, b in zip(inside[:-1], inside[1:], strict=True))
+    away = max(run["high"] - run["ga"], run["gb"] - run["low"])
+    return step < CYCLE_STEP * away
+
+
+def without_up_and_down(
+    runs: list[dict[str, Any]], rows: list[dict[str, Any]], table: str, unitless: bool
+) -> list[dict[str, Any]]:
+    """The runs without those of a number that goes up and down, such as how many lamps there are.
+
+    Home Assistant lets the ``sum`` of such a sensor follow it down, so nothing is counted wrong.
+    A meter may do that once in a while; a number without a unit, or one that does it often, is none.
+    """
+    by_ts = {row["ts"] + REF[table]: row for row in rows}
+
+    def follows(run: dict[str, Any]) -> bool:
+        b, e = by_ts[run["b_ts"]], by_ts[run["a_ts"]]
+        if b.get("sum") is None or e.get("sum") is None:
+            return False
+        off = (e["sum"] - b["sum"]) - (run["ga"] - run["gb"])
+        return bool(abs(off) <= tolerance(b["sum"], e["sum"]) + tolerance(run["gb"], run["ga"]))
+
+    harmless = [run for run in runs if follows(run)]
+    if unitless or len(harmless) > UP_DOWN_USUAL:
+        return [run for run in runs if run not in harmless]
+    return runs
+
+
 def analyse_cycle(
     short_rows: list[dict[str, Any]],
     long_rows: list[dict[str, Any]],
     max_span: float = MAX_SPAN,
+    *,
+    unitless: bool = False,
 ) -> tuple[list[dict[str, Any]], bool]:
     """Findings of one counter and whether it is a resetting one (then it has no findings)."""
     points = {
@@ -250,6 +293,9 @@ def analyse_cycle(
     runs = {table: find_runs(found, max_span) for table, found in points.items()}
     if any(is_cycle(runs[t]) or (runs[t] and resets_often(points[t], max_span)) for t in points):
         return [], True
+    for table, rows in (("short_term", short_rows), ("long_term", long_rows)):
+        real = [run for run in runs[table] if not is_restart(points[table], run)]
+        runs[table] = without_up_and_down(real, rows, table, unitless)
     return merge_runs(runs), False
 
 
@@ -263,12 +309,12 @@ def analyse(
 
 
 def find_spikes(
-    points: list[tuple[float, float]], max_span: float = MAX_SPAN
+    points: list[tuple[float, float]], max_span: float = MAX_SPAN, apart: float = 0.0
 ) -> list[dict[str, Any]]:
     """Runs of a measurement far outside everything the sensor normally reports, that come back.
 
-    The band is the range between the 5 % and the 95 % reading, widened by ten times its
-    width on both sides, so a value inside what the sensor does now and then (a pulse of a power
+    The band is the range between the 5 % and the 95 % reading, widened by three times
+    its width on both sides and by ``apart`` at least, so a value inside what the sensor does now and then (a pulse of a power
     sensor, rain) is never a spike. Like for counters, a run needs a reading inside the band on
     both sides and must be over within ``max_span``; one that stays out (a defect, a new unit) is
     left alone. A constant series has no band and is skipped.
@@ -281,7 +327,8 @@ def find_spikes(
     spread = q_high - q_low
     if spread <= EPS:
         return []
-    low, high = q_low - SPIKE_FENCE * spread, q_high + SPIKE_FENCE * spread
+    room = max(SPIKE_FENCE * spread, apart)
+    low, high = q_low - room, q_high + room
     out = [not low <= v <= high for _, v in points]
     runs: list[dict[str, Any]] = []
     i = 0
@@ -311,12 +358,6 @@ def find_spikes(
     return runs
 
 
-def mean_points(rows: list[dict[str, Any]], table: str) -> list[tuple[float, float]]:
-    return [
-        (row["ts"] + SLOT[table] / 2, row["mean"]) for row in rows if row.get("mean") is not None
-    ]
-
-
 def find_sum_jumps(
     rows: list[dict[str, Any]], findings: Sequence[dict[str, Any]] = ()
 ) -> list[dict[str, Any]]:
@@ -334,7 +375,7 @@ def find_sum_jumps(
     ref = REF["long_term"]
     falls = 0
     jumps: list[dict[str, Any]] = []
-    for b, e in zip(ordered[:-1], ordered[1:], strict=True):
+    for i, (b, e) in enumerate(zip(ordered[:-1], ordered[1:], strict=True), 2):
         if any(f["start"] < e["ts"] + ref and b["ts"] + ref < f["end"] for f in findings):
             continue
         right = e["state"] - b["state"]
@@ -350,6 +391,11 @@ def find_sum_jumps(
         times = round(extra / b["state"])
         if times < 1 or abs(extra - times * b["state"]) > JUMP_TOLERANCE * b["state"]:
             continue
+        if any(
+            abs((n["sum"] - b["sum"]) - (n["state"] - b["state"])) <= JUMP_TOLERANCE * extra
+            for n in ordered[i : i + JUMP_BACK]
+        ):
+            continue  # Home Assistant took it back itself: the day and the month are right
         end = e["ts"] + SLOT["long_term"]
         gap = b["ts"] + SLOT["long_term"]
         jumps.append(
@@ -1149,12 +1195,13 @@ def measurement_findings(
     unit: str | None,
     max_span: float = MAX_SPAN,
 ) -> list[dict[str, Any]]:
-    """Wild readings of a measurement. A load that is only on now and then is not an error."""
-    steady = unit in STEADY_UNITS
-    points = extreme_points if steady else mean_points
+    """Wild readings of a measurement that moves slowly. A sauna, hot every week, is not an error."""
+    apart = STEADY_UNITS.get(unit or "")
+    if apart is None:
+        return []
     runs = {
-        "short_term": find_spikes(points(short_rows, "short_term"), max_span),
-        "long_term": find_spikes(points(long_rows, "long_term"), max_span),
+        "short_term": find_spikes(extreme_points(short_rows, "short_term"), max_span, apart),
+        "long_term": find_spikes(extreme_points(long_rows, "long_term"), max_span, apart),
     }
     if any(len(found) > SPIKE_USUAL for found in runs.values()):
         faults = FAULT_READINGS.get(unit or "", ())
@@ -1178,7 +1225,7 @@ def _gather(
     meta_id, unit = meta
     short_rows = _load_stats(session, "short_term", meta_id, since)
     long_rows = _load_stats(session, "long_term", meta_id, since)
-    findings, cycle = analyse_cycle(short_rows, long_rows, max_span)
+    findings, cycle = analyse_cycle(short_rows, long_rows, max_span, unitless=not unit)
     return {
         "meta_id": meta_id,
         "unit": unit,
@@ -1194,8 +1241,8 @@ def _gather_measure(
     session: Any, statistic_id: str, since: float | None, max_span: float
 ) -> dict[str, Any] | None:
     info = _meta_any(session, statistic_id)
-    if info is None or info[2]:
-        return None
+    if info is None or info[2] or info[1] not in STEADY_UNITS:
+        return None  # not counted as checked either
     meta_id, unit = info[0], info[1]
     short_rows = _load_stats(session, "short_term", meta_id, since, True)
     long_rows = _load_stats(session, "long_term", meta_id, since, True)
@@ -1375,12 +1422,25 @@ def usage_blocking(
         rows = _load_stats(session, "long_term", meta_id, start, not counter, end)
         if head := _row_before(session, "long_term", meta_id, start, not counter):
             rows.insert(0, head)
-        model = _models()["long_term"]
-        first, last = session.execute(
-            select(func.min(model.start_ts), func.max(model.start_ts)).where(
-                model.metadata_id == meta_id
+        models = _models()
+        spans = {}
+        for table in ("long_term", "short_term"):
+            model = models[table]
+            spans[table] = session.execute(
+                select(func.min(model.start_ts), func.max(model.start_ts)).where(
+                    model.metadata_id == meta_id
+                )
+            ).one()
+        first, last = spans["long_term"]
+        states = models["states"]
+        own = select(models["states_meta"].metadata_id).where(
+            models["states_meta"].entity_id == statistic_id
+        )
+        raw = session.execute(
+            select(func.min(states.last_updated_ts)).where(
+                states.metadata_id == own.scalar_subquery()
             )
-        ).one()
+        ).scalar()
     after = counter_usage.rewritten(rows, block) if block else None
     value = counter_usage.used if counter else counter_usage.extremes
     return {
@@ -1392,6 +1452,8 @@ def usage_blocking(
         "end": end,
         "first": first,
         "last": last,
+        # How far each kind of data goes back; the last two are deleted after some days.
+        "since": {"long_term": first, "short_term": spans["short_term"][0], "states": raw},
         "slots": [
             [a, b, value(rows, a, b), value(after, a, b) if after is not None else None]
             for a, b in counter_usage.slots(at, level, zone)
