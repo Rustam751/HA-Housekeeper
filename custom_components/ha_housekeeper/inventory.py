@@ -210,6 +210,7 @@ from .scan_health import ScanHealth
 from .scan_trigger import ScanRefused, scan_request
 from .seen import FirstSeenStore
 from .sensitive_fields import reauth_entry_ids
+from .sensor_watch import SensorWatch
 from .service_check import action_callers, missing_dashboard_findings, missing_service_findings
 from .signals import SignalStore, situations
 from .signals import fire as signal_fire
@@ -1168,6 +1169,7 @@ STORE_NAMES = (
     "activity",
     "often",
     "auto_pause",
+    "sensor_watch",
 )
 
 
@@ -1242,6 +1244,7 @@ class InventoryScanner:
         self.runs = RunStore(hass)
         self.config_changes = ChangeStore(hass)
         self.auto_pause = AutoPause(hass, self)
+        self.sensor_watch = SensorWatch(hass, self)
         self.cleanup = CleanupRunner(hass, self)
         self.paused = False
         self.retry_runs = 0  # Rescans after a gap in a row; set by the scheduler in __init__.py

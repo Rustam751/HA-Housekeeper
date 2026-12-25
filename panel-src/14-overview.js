@@ -195,7 +195,7 @@ class OverviewMixin {
     const rulesDue = this.data?.meta?.exception_rules_due || 0;
     if (rulesDue) items.push({ key: "rules_due", area: "care", tone: "warn", icon: "mdi:calendar-alert-outline", label: "excTodoDue", hint: "excTodoHint", count: rulesDue, jump: 'data-jump="exceptions" data-jump-tab="rules"' });
     this.ensureAutoPause();
-    items.push(...this.apTodoItems());
+    items.push(...this.apTodoItems(), ...this.serrTodoItems());
     return items;
   }
 

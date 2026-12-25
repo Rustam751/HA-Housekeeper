@@ -4636,22 +4636,35 @@ test("findings get a status: known, snoozed, hidden, new and in work, and the li
 test("the counter assistant scans, previews with a chart and asks for REPAIR", async () => {
   const { el, shadow } = panel("en");
   const T = 1788220800, H = 3600, effect = { period: "month", start: T, end: T + 30 * 86400, before: 88.2, after: 7.6 };
-  const found = { available: true, busy: false, checked: 12, left_out: 0, cycles: [], age: 60, items: [
+  const found = { available: true, busy: false, checked: 12, at: new Date().toISOString(), cycles: 0, items: [
     { statistic_id: "sensor.water", name: "Water", unit: "m³", findings: [{ type: "dip", rows: { long_term: 2 }, bad_first: T, bad_last: T + 2 * H, low: 41.5, high: 41.5, good_before: 91.69, good_after: 91.8, suggest: { from: T - 1800, to: T + 2 * H + 1799 }, effect: { ...effect, before: 50 }, impact: 0.85 }] },
     { statistic_id: "sensor.garden", name: "Garden", unit: "m³", findings: [{ type: "jump", bad_first: T, bad_last: T + H - 1, good_before: 80.559, good_after: 80.572, counted: 80.572, right: 0.013, gap: 2, suggest: { from: T - 2 * H, to: T + H - 1 }, effect, impact: 0.91 }] }] };
   const usage = msg => ({ error: null, kind: "counter", unit: "m³", level: msg.level, start: T, end: T + 2 * H, first: T - 86400, last: T + 86400, slots: [[T, T + H, 80.572, msg.range || msg.whole ? 0.013 : null], [T + H, T + 2 * H, 0.5, msg.range || msg.whole ? 0.5 : null]], fix: msg.range || msg.whole ? { error: null, effect: [effect], reading: false, findings: 1 } : null });
+  let watch = { available: true, enabled: true, running: { done: 20, total: 40 }, error: "", last: null, new: 0, new_names: [] };
   const sent = [], last = () => JSON.parse(JSON.stringify(sent.at(-1))), later = () => new Promise(done => setTimeout(done, 0));
   el.data = stepCData().data; el.journal = []; el.view = "repair"; el.repairTask = "repair_counter"; el.cleanupKind = "repair_counter";
   el._hass = { language: "en", callWS: async msg => {
     sent.push(msg);
-    if (msg.type.endsWith("counter_scan")) return msg.statistic_id ? { ...found, items: [] } : found;
+    if (msg.type.endsWith("counter_scan")) return { available: true, busy: false, cycles: [], items: [] };
+    if (msg.type.includes("/sensor_watch")) return watch = { ...watch, ...({ run: { last: found, running: null, new: 2, new_names: ["Garden", "Water"] }, seen: { new: 0, new_names: [] }, off: { enabled: false } }[msg.action] || {}) };
     return msg.type.endsWith("sensor_usage") ? usage(msg) : { ...REPAIR_PLAN };
   } };
-  el.render();
+  await el.loadSensorWatch();
+  assert.ok(shadow.innerHTML.includes("Checking: 20 of 40") && shadow.innerHTML.includes("data-counter-cancel"));
+  // An answer that was only polled leaves an open sensor alone: something may be typed there.
+  const drawn = el.render; let draws = 0; el.render = () => { draws++; };
+  el.su = {}; await el.watchCall({ type: "ha_housekeeper/sensor_watch" }, true); assert.equal(draws, 0);
+  el.su = null; el.render = drawn;
+  watch.running = null; await el.loadSensorWatch();
   assert.ok(shadow.innerHTML.includes("Not checked yet") && shadow.innerHTML.includes("data-picker=\"counter\""));
   assert.equal((shadow.innerHTML.match(/data-counter-scan/g) || []).length, 1, "one button starts the check, also before the first one");
-  await el.loadCounterScan(true);
+  el.view = "overview"; await el.watchDo("run");
+  assert.ok(el.serrTodoItems()[0].text.includes("found: 2") && el.serrTodoItems()[0].hintText === "Garden, Water" && el.todoGroups().care.some(i => i.key === "sensor_errors"));
+  el.defer = fn => setTimeout(fn, 0);
+  el.view = "repair"; el.render(); await later();
+  assert.equal(last().action, "seen"); assert.equal(el.serrTodoItems().length, 0);
   let html = shadow.innerHTML;
+  assert.ok(/data-serr-weekly checked/.test(html));
   assert.ok(html.includes("Errors found: 2") && html.indexOf('data-serr-open="sensor.garden"') < html.indexOf('data-serr-open="sensor.water"'), "the largest effect comes first");
   // A jump opens with the wrong bar marked and is repaired by its own period.
   await el.openSensor("sensor.garden"); await later();

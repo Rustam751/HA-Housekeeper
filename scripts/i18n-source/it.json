@@ -8075,7 +8075,6 @@
 "serrNoneSub": "c60ec1b7",
 "serrAgain": "fb7099ad",
 "serrChecked": "aaf539bc",
-"serrLeftOut": "e77c59be",
 "serrPick": "2011a37d",
 "serrColError": "54a0e8c1",
 "serrColImpact": "2252d5cf",
@@ -8133,7 +8132,15 @@
 "serrHow_dip": "5155d939",
 "serrHow_spike": "f16e1643",
 "serrHowBackup": "f301668f",
-"serrNoExtreme": "c4e724e8"
+"serrNoExtreme": "c4e724e8",
+"serrProgress": "352fac40",
+"serrFailed": "4d6ae6af",
+"serrTodo": "810ad7b5",
+"serrTodo1": "294c6ae3",
+"serrWeekly": "61014d97",
+"serrWeeklyHint": "3b890f38",
+"store_sensor_watch": "d135cd04",
+"storeText_sensor_watch": "79e1c567"
 },
 "setup": {
 "title": "644c2647",

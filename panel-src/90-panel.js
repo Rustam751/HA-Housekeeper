@@ -844,7 +844,7 @@ class HAHousekeeperPanel extends HTMLElement {
     const violations = (this.policies?.rules || []).filter(r => r.enabled).reduce((n, r) => n + (r.count || 0), 0);
     const impaired = (this.monitorFunctions?.() || []).filter(f => f.enabled !== false && (f.state === "problem" || f.incident_open)).length;
     const paused = this.autoPause?.paused?.length || 0;
-    const counts = this.data ? { findingsNav: this.findingsTotal() || undefined, batteries: this.lowBatteries().length || undefined, reminders: (this.data.reminders || []).filter(r => r.state === "due").length || undefined, cleanup: this.readyQuarantine() || undefined, repair: this.serrTotal() || undefined, monitor: impaired || undefined, autopause: paused || undefined, policies: violations + missedGoals || undefined, exceptions: this.exceptionsDue() || undefined, ...this.viewCounts() } : {};
+    const counts = this.data ? { findingsNav: this.findingsTotal() || undefined, batteries: this.lowBatteries().length || undefined, reminders: (this.data.reminders || []).filter(r => r.state === "due").length || undefined, cleanup: this.readyQuarantine() || undefined, repair: this.sensorWatch?.new || undefined, monitor: impaired || undefined, autopause: paused || undefined, policies: violations + missedGoals || undefined, exceptions: this.exceptionsDue() || undefined, ...this.viewCounts() } : {};
     const status = this.data ? this.navStatus(counts, violations, missedGoals) : {};
     return { counts, status };
   }
@@ -1183,6 +1183,7 @@ class HAHousekeeperPanel extends HTMLElement {
       if (el.dataset.jumpCl) { this.clCheck = el.dataset.jumpCl; const st = this.lv?.checklog; if (st) { st.q = ""; st.f = {}; this.persistLv("checklog"); } else (this._lfPending ||= {}).checklog = {}; } // the history, only the check the row speaks of
       if (el.dataset.jumpJournal) this.setListFilter("journal", "origin", el.dataset.jumpJournal); // e.g. "ai_open": the proposals of the AI that wait
       if (el.dataset.jumpTab) (this.viewTab ||= {})[this.view] = el.dataset.jumpTab;
+      if (el.dataset.jumpTask) { this.repairTask = this.cleanupKind = el.dataset.jumpTask; this.counterOpen = ""; this.su = null; }
       if (this.view === "settings" && el.dataset.jumpTab) this.settingsTab = el.dataset.jumpTab;
       // A list the jump counts starts without the search and filters kept from before; its own filter comes after.
       for (const id of [el.dataset.jumpClear, el.dataset.jumpLf?.split("|")[0]].filter(Boolean)) {

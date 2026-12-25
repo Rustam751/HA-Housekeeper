@@ -40,7 +40,6 @@ MAX_SPAN = 48 * 3600  # seconds; a wrong reading that lasts longer is treated as
 MIN_DEPTH = 0.001  # relative to the level; smaller wobble is noise, not a glitch
 MAX_ROWS = 5000  # rows one repair may rewrite; more is refused, never cut
 SCAN_DAYS = 365
-SCAN_IDS = 400
 CACHE_SECONDS = 300
 MODES = ("hold", "interpolate")
 RANGE_MODES = ("hold", "interpolate", "fixed")
@@ -1277,38 +1276,40 @@ def _public(session: Any, data: dict[str, Any], kind: str) -> list[dict[str, Any
     return result
 
 
+def all_ids_blocking(hass: HomeAssistant) -> list[str]:
+    """Blocking: every statistic of the recorder, counters first: their errors stay in the Energy dashboard."""
+    from homeassistant.components.recorder.util import session_scope
+    from sqlalchemy import func, select
+
+    meta = _models()["meta"]
+    with session_scope(hass=hass, read_only=True) as session:
+        return list(
+            session.execute(
+                select(meta.statistic_id)
+                .where(meta.source == "recorder")
+                .order_by(func.coalesce(meta.has_sum, False).desc(), meta.statistic_id)
+            ).scalars()
+        )
+
+
 def scan_blocking(
     hass: HomeAssistant, statistic_ids: list[str] | None, days: int | None, max_span: float
 ) -> dict[str, Any]:
     """Blocking: counters with glitches and measurements with spikes (statistics of the recorder).
 
-    Without IDs at most ``SCAN_IDS * 2`` statistics are read, counters first: a wrong sum stays in
-    the Energy dashboard for good. ``left_out`` says how many were not reached.
+    Without IDs all are read in one go, which takes long; ``sensor_watch`` reads them in portions.
     """
     from datetime import UTC, datetime, timedelta
 
     from homeassistant.components.recorder.util import session_scope
-    from sqlalchemy import func, select
 
-    meta = _models()["meta"]
+    if statistic_ids is None:
+        statistic_ids = all_ids_blocking(hass)
     since = (datetime.now(UTC) - timedelta(days=days)).timestamp() if days else None
     items: list[dict[str, Any]] = []
     cycles: list[str] = []
-    checked = left_out = 0
+    checked = 0
     with session_scope(hass=hass, read_only=True) as session:
-        if statistic_ids is None:
-            statistic_ids = list(
-                session.execute(
-                    select(meta.statistic_id)
-                    .where(meta.source == "recorder")
-                    .order_by(func.coalesce(meta.has_sum, False).desc(), meta.statistic_id)
-                    .limit(SCAN_IDS * 2)
-                ).scalars()
-            )
-            total = session.execute(
-                select(func.count()).select_from(meta).where(meta.source == "recorder")
-            ).scalar()
-            left_out = max(0, (total or 0) - len(statistic_ids))
         for statistic_id in statistic_ids:
             data = _gather(session, statistic_id, since, max_span)
             kind = "counter"
@@ -1329,7 +1330,7 @@ def scan_blocking(
                         "findings": _public(session, data, kind),
                     }
                 )
-    return {"items": items, "checked": checked, "cycles": cycles, "left_out": left_out}
+    return {"items": items, "checked": checked, "cycles": cycles}
 
 
 def usage_blocking(

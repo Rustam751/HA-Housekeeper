@@ -1549,10 +1549,15 @@ class CleanupRunner:
         )
         if written.get("error"):
             raise StepAbort(written["error"])
+        self.scanner.sensor_watch.forget(action["object_id"])
         return {"before": action["fingerprint"], "mode": action["mode"], "counter": written}
 
-    async def _undo_counter(self, result: dict[str, Any]) -> str:
-        return await self._recorder_write(lambda: counter_repair.undo(self.hass, result["counter"]))
+    async def _undo_counter(self, object_id: str, result: dict[str, Any]) -> str:
+        outcome: str = await self._recorder_write(
+            lambda: counter_repair.undo(self.hass, result["counter"])
+        )
+        self.scanner.sensor_watch.forget(object_id)
+        return outcome
 
     # -- devices ---------------------------------------------------------------------------
 
@@ -2809,7 +2814,7 @@ class CleanupRunner:
             outcome = self._unlabel(registry, action["object_id"], result)
         elif kind in REPAIR_KINDS:
             try:
-                outcome = await self._undo_counter(result)
+                outcome = await self._undo_counter(action["object_id"], result)
             except StepAbort as stop:
                 outcome = stop.reason
         elif kind in DELETE_AUTOMATION_KINDS:

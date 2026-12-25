@@ -1176,10 +1176,10 @@ class CleanupMixin {
 
   // Tasks that fix something that stays. A tile opens the assistant for one task; the plan is finished in the same view.
   repairView() {
-    this.ensureJournal(); this.followRepairs();
+    this.ensureJournal(); this.ensureSensorWatch(); this.followRepairs();
     const task = REPAIR_TASKS.some(([kind]) => kind === this.repairTask) ? this.repairTask : null;
     const scan = this.counterScan, found = this.serrTotal();
-    // Without a scan there is nothing to count: the tile says so instead of showing nothing (no scan runs by itself).
+    // Without a scan there is nothing to count: the tile says so instead of showing nothing.
     const state = kind => kind !== "repair_counter" ? "" : !scan?.available ? `<span class="pill mute">${this.t("repairNotChecked")}</span>` : found ? `<span class="pill warn">${this.t("repairFound", { count: found })}</span>` : `<span class="pill ok">${this.t("repairNoneFound")}</span>`;
     const tone = kind => (kind !== "repair_counter" ? "ac" : !scan?.available ? "mute" : found ? "warn" : "ok");
     const tiles = REPAIR_TASKS.map(([kind, icon, label, hint]) => `<button class="taskcard t-${tone(kind)}${kind === task ? " on" : ""}" aria-pressed="${kind === task}" data-repair-task="${kind}"><ha-icon icon="${icon}"></ha-icon><strong>${this.t(label)}</strong><span class="setpill">${state(kind)}</span><small>${this.t(hint)}</small></button>`).join("");

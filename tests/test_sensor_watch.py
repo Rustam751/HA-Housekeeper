@@ -1,0 +1,133 @@
+"""The weekly check for sensor errors: when it runs, what is new, and what a repair does to its result."""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime, timedelta
+from types import SimpleNamespace
+from unittest.mock import patch
+
+import pytest
+
+pytest.importorskip("pytest_homeassistant_custom_component")
+
+from custom_components.ha_housekeeper import sensor_watch  # noqa: E402
+from custom_components.ha_housekeeper.sensor_watch import SensorWatch  # noqa: E402
+
+T = 1788220800.0
+
+
+def finding(at: float) -> dict:
+    return {"type": "jump", "bad_first": at, "impact": 0.9}
+
+
+@pytest.fixture
+def scans(monkeypatch):
+    """The recorder's side: which sensors exist, what is wrong with them, what was read."""
+    state = SimpleNamespace(ids=[f"sensor.s{i}" for i in range(25)], errors={}, read=[], hook=None)
+
+    def scan(_hass, ids, _days, _span):
+        state.read.append(ids)
+        if state.hook:
+            state.hook(ids)
+        items = [
+            {"statistic_id": i, "unit": "m³", "kind": "counter", "findings": state.errors[i]}
+            for i in ids
+            if i in state.errors
+        ]
+        return {"items": items, "checked": len(ids), "cycles": []}
+
+    monkeypatch.setattr(sensor_watch.counter_repair, "all_ids_blocking", lambda _hass: state.ids)
+    monkeypatch.setattr(sensor_watch.counter_repair, "scan_blocking", scan)
+    monkeypatch.setattr(sensor_watch, "REST_MAX", 0)
+    return state
+
+
+def make(hass) -> SensorWatch:
+    return SensorWatch(hass, SimpleNamespace(cleanup=SimpleNamespace(running=False)))
+
+
+async def finish(watch: SensorWatch) -> None:
+    assert watch._task is not None
+    await watch._task
+
+
+async def test_the_weekly_check_reads_in_portions_and_names_only_what_is_new(
+    recorder_mock, hass, scans
+) -> None:
+    watch, now = make(hass), datetime.now(UTC)
+    scans.errors = {"sensor.s3": [finding(T)], "sensor.s12": [finding(T)]}
+    await watch.async_tick(now)
+    await finish(watch)
+    assert [len(ids) for ids in scans.read] == [10, 10, 5]
+    seen = watch.public()
+    assert (seen["new"], seen["new_names"], seen["running"]) == (
+        2,
+        ["sensor.s3", "sensor.s12"],
+        None,
+    )
+    assert seen["last"]["checked"] == 25
+
+    watch.mark_seen()
+    await watch.async_tick(now + timedelta(days=6))
+    assert not watch.running and watch.public()["new"] == 0
+    # The next week: the known error moved a little when its 5-minute rows went, another one is new.
+    scans.errors["sensor.s3"] = [finding(T + 1800), finding(T + 86400)]
+    await watch.async_tick(now + timedelta(days=8))
+    await finish(watch)
+    assert watch.public()["new"] == 1
+
+    watch.set_enabled(False)
+    assert not watch.due(now + timedelta(days=30))
+
+
+async def test_it_waits_while_something_is_changed_and_keeps_the_old_result_when_stopped(
+    recorder_mock, hass, scans
+) -> None:
+    watch, now = make(hass), datetime.now(UTC)
+    watch.scanner.cleanup.running = True
+    await watch.async_tick(now)
+    assert watch._task is None and scans.read == []
+    watch.scanner.cleanup.running = False
+    assert watch.start() and not watch.start()
+    watch.stop()
+    assert watch.public()["running"] is None and watch.last is None
+    assert not watch.due(now + timedelta(hours=1))  # a cancelled one does not come back at once
+    watch._retry_at = None
+    # A failure is told, and the weekly run does not try again every hour.
+    with patch.object(sensor_watch.counter_repair, "all_ids_blocking", side_effect=ValueError):
+        watch.start()
+        await finish(watch)
+    assert watch.public()["error"] == "ValueError"
+    assert not watch.due(now + timedelta(hours=2)) and watch.due(now + timedelta(days=2))
+
+
+async def test_a_repair_takes_the_sensor_out_and_has_it_read_again(
+    recorder_mock, hass, scans
+) -> None:
+    watch, now = make(hass), datetime.now(UTC)
+    scans.errors = {"sensor.s3": [finding(T), finding(T + 90000)], "sensor.s4": [finding(T)]}
+    # Repaired while the run was at a later portion: the run must not bring the old error back.
+    scans.hook = lambda ids: (
+        "sensor.s20" in ids
+        and hass.loop.call_soon_threadsafe(
+            lambda: (
+                scans.errors.pop("sensor.s4", None),
+                watch.forget("sensor.s4"),
+                watch.take_one("sensor.s4", []),  # the panel checks it at once
+            )
+        )
+    )
+    watch.start()
+    await finish(watch)
+    scans.hook = None
+    assert [i["statistic_id"] for i in watch.last["items"]] == ["sensor.s3"]
+    watch.mark_seen()
+    scans.errors["sensor.s3"].pop()
+    watch.forget("sensor.s3")
+    assert watch.last["items"] == [] and watch.recheck == {"sensor.s3"}
+    await watch.async_tick(now)
+    await finish(watch)
+    assert len(watch.last["items"][0]["findings"]) == 1 and not watch.recheck
+    assert watch.public()["new"] == 0  # the one that is left was shown before
+    watch.renamed("sensor.s3", "sensor.new")
+    assert watch.last["items"][0]["statistic_id"] == "sensor.new" and watch.public()["new"] == 0

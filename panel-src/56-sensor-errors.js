@@ -3,23 +3,65 @@
 class SensorErrorsMixin {
   // ---------------------------------------------------------------- the check
 
-  async loadCounterScan(refresh = false) {
-    const run = this.counterRun = (this.counterRun || 0) + 1;
-    this.counterLoading = true; this.counterError = ""; this.render();
-    try {
-      const found = await this._hass.callWS({ type: "ha_housekeeper/counter_scan", refresh });
-      if (run !== this.counterRun) return; // cancelled meanwhile: the answer is dropped
-      this.counterScan = found; this.counterScanAt = Date.now() - (found.age || 0) * 1000;
-      if (found.busy) this.defer(() => { if (run === this.counterRun && this.view === "repair") this.loadCounterScan(refresh); }, SERR_RETRY_MS);
-    } catch (err) { if (run !== this.counterRun) return; this.counterError = this.errText(err); }
-    this.counterLoading = false; this.render();
+  // The state of the check: the last result, a running one, the weekly switch and what is new. The overview needs it too.
+  ensureSensorWatch() {
+    const key = this.data?.meta?.scanned_at || "";
+    if (this._swRequested && this._swKey === key) return;
+    this._swRequested = true; this._swKey = key;
+    this.defer(() => this.loadSensorWatch(), 0);
   }
 
-  // Back to the start view: the result, the error and a running check are dropped.
-  cancelCounterScan() {
-    this.counterRun = (this.counterRun || 0) + 1;
-    this.counterScan = null; this.counterError = ""; this.counterLoading = false;
-    this.render();
+  loadSensorWatch() { return this.watchCall({ type: "ha_housekeeper/sensor_watch" }); }
+
+  // run, stop, seen, on or off; every answer carries the whole new state.
+  watchDo(action) { return this.watchCall({ type: "ha_housekeeper/sensor_watch_do", action }); }
+
+  // The progress is drawn only where it shows: a drawing elsewhere would wipe what is being typed there.
+  async watchCall(msg, polled = false) {
+    const run = this.counterRun = (this.counterRun || 0) + 1;
+    try {
+      const w = await this._hass.callWS(msg);
+      if (run !== this.counterRun) return; // a later question is on its way: its answer counts
+      this.takeWatch(w);
+    } catch (err) {
+      if (run !== this.counterRun) return;
+      if (polled) { this.followWatch(); return; } // a short break of the connection: ask again
+      this.counterError = this.errText(err); this.counterLoading = false;
+    }
+    if (!polled || this.view === "overview" || (this.view === "repair" && this.repairTask === "repair_counter" && !this.su)) this.render();
+  }
+
+  takeWatch(w) {
+    const last = w.last;
+    this.sensorWatch = w; this.counterLoading = Boolean(w.running);
+    this.counterError = w.error ? this.t("serrFailed", { error: w.error }) : "";
+    this.counterScan = w.available === false ? { available: false, items: [] } : last ? { available: true, items: last.items, checked: last.checked, cycles: last.cycles } : null;
+    this.counterScanAt = last ? new Date(last.at).getTime() : 0;
+    // While a check runs the panel follows it, closely on the page itself; a closed panel asks again when it is back.
+    if (w.running) this.followWatch();
+  }
+
+  followWatch() {
+    const run = this.counterRun;
+    this.defer(() => {
+      if (run !== this.counterRun) return;
+      if (this.isConnected === false) this._swRequested = false; else this.watchCall({ type: "ha_housekeeper/sensor_watch" }, true);
+    }, this.view === "repair" ? SERR_POLL_MS : SERR_POLL_FAR_MS);
+  }
+
+  // The row of the overview: errors the person has not looked at yet. Maintenance, never urgent.
+  serrTodoItems() {
+    this.ensureSensorWatch();
+    const w = this.sensorWatch, names = w?.new_names || [];
+    if (!w?.new) return [];
+    return [{ key: "sensor_errors", area: "care", tone: "warn", icon: "mdi:chart-line-variant", text: this.tCount("serrTodo", w.new), hintText: names.slice(0, 3).join(", ") + (names.length > 3 ? ", …" : ""), jump: 'data-jump="repair" data-jump-task="repair_counter"' }];
+  }
+
+  // The list was shown: nothing in it is new any more.
+  serrSeen() {
+    if (!this.sensorWatch?.new || this.counterLoading) return;
+    this.sensorWatch = { ...this.sensorWatch, new: 0, new_names: [] };
+    this.defer(() => this.watchDo("seen"), 0);
   }
 
   // The check for one sensor. The list takes the answer over, so a repaired sensor leaves it without a new full check.
@@ -28,7 +70,7 @@ class SensorErrorsMixin {
     if (found.busy) return { busy: true };
     if (found.available === false) return { error: this.t("counterNoRecorder") };
     const item = (found.items || []).find(i => i.statistic_id === id) || null;
-    if (this.counterScan?.available && !this.counterScan.busy) this.counterScan = { ...this.counterScan, items: [...this.counterScan.items.filter(i => i.statistic_id !== id), ...(item ? [item] : [])] };
+    if (this.counterScan?.available) this.counterScan = { ...this.counterScan, items: [...this.counterScan.items.filter(i => i.statistic_id !== id), ...(item ? [item] : [])] };
     return { item, cycle: (found.cycles || []).includes(id) };
   }
 
@@ -368,25 +410,26 @@ class SensorErrorsMixin {
 
   counterCard() {
     if (this.counterOpen && this.su) return this.sensorCard();
-    const s = this.counterScan, items = s?.available && !s.busy ? s.items : [], ready = s?.available && !s.busy;
+    this.ensureSensorWatch();
+    const s = this.counterScan, items = s?.available ? s.items : [], ready = s?.available, w = this.sensorWatch;
     const total = this.serrTotal();
     const scan = this.counterLoading ? `<button class="btn" data-counter-cancel>${this.t("counterCancel")}</button>` : ready ? `<button class="btn" data-counter-scan><ha-icon icon="mdi:refresh"></ha-icon>${this.t("serrAgain")}</button>` : `<button class="btn primary" data-counter-scan>${this.t("counterScan")}</button>`;
     const head = `<div class="panelhead"><div><h2>${items.length ? this.t("serrFound", { count: this.formatNumber(total), sensors: this.formatNumber(items.length) }) : this.t("counterTitle")}</h2><p>${this.t(items.length ? "serrFoundHint" : "serrStartHint")}</p></div><div class="actions">${scan}</div></div>`;
-    const when = ready && this.counterScanAt ? this.t("serrChecked", { when: this.relTime(new Date(this.counterScanAt).toISOString()), count: this.formatNumber(s.checked) }) : "";
-    const bar = `<div class="toolbar serrbar"><small class="u-dim">${this.esc(when)}</small>${this.pickerBox("counter", this.t("serrPick"), `aria-label="${this.esc(this.t("serrPick"))}"`)}</div>`;
+    const go = w?.running, progress = go ? this.t(go.total ? "serrProgress" : "counterScanning", { done: this.formatNumber(go.done), total: this.formatNumber(go.total) }) : "";
+    const when = progress || (ready && this.counterScanAt ? this.t("serrChecked", { when: this.relTime(new Date(this.counterScanAt).toISOString()), count: this.formatNumber(s.checked) }) : "");
+    const bar = `<div class="toolbar serrbar"><small class="u-dim" role="status">${this.esc(when)}</small>${this.pickerBox("counter", this.t("serrPick"), `aria-label="${this.esc(this.t("serrPick"))}"`)}</div>`;
     let body = "";
-    if (this.counterLoading) body = this.skeleton("counterScanning");
-    else if (this.counterError) body = this.notice("err", this.counterError);
-    else if (!s) body = `<div class="emptymsg info"><ha-icon icon="mdi:magnify-scan"></ha-icon><strong>${this.t("counterNotChecked")}</strong>${this.t("counterNotCheckedSub")}</div>`;
-    else if (!s.available) body = `<div class="emptymsg info">${this.t("counterNoRecorder")}</div>`;
-    else if (s.busy) body = `<p class="factnote pad">${this.t("relBusy")}</p>`;
-    else {
-      body = items.length ? this.serrTable(items) : `<div class="emptymsg info"><ha-icon icon="mdi:information-outline"></ha-icon><strong>${this.t("serrNone")}</strong>${this.t("serrNoneSub")}</div>`;
-      const notes = [(s.cycles || []).length ? this.tCount("counterCycles", s.cycles.length) : "", s.left_out ? this.t("serrLeftOut", { count: this.formatNumber(s.left_out), max: this.formatNumber(s.checked) }) : ""].filter(Boolean);
-      body += notes.map(n => `<p class="factnote pad">${this.esc(n)}</p>`).join("");
-    }
+    if (this.counterError) body = this.notice("err", this.counterError);
+    if (s && !s.available) body += `<div class="emptymsg info">${this.t("counterNoRecorder")}</div>`;
+    else if (s) { // the last result stays while a new check runs
+      body += items.length ? this.serrTable(items) : `<div class="emptymsg info"><ha-icon icon="mdi:information-outline"></ha-icon><strong>${this.t("serrNone")}</strong>${this.t("serrNoneSub")}</div>`;
+      if (s.cycles) body += `<p class="factnote pad">${this.esc(this.tCount("counterCycles", s.cycles))}</p>`;
+      this.serrSeen();
+    } else if (this.counterLoading || (!w && !this.counterError)) body += this.skeleton("counterScanning");
+    else if (!this.counterError) body = `<div class="emptymsg info"><ha-icon icon="mdi:magnify-scan"></ha-icon><strong>${this.t("counterNotChecked")}</strong>${this.t("counterNotCheckedSub")}</div>`;
+    const weekly = w && w.available !== false ? `<label class="optswitch serrweekly"><input class="policyswitch" type="checkbox" role="switch" data-serr-weekly ${w.enabled ? "checked" : ""}><span><strong>${this.t("serrWeekly")}</strong><small>${this.t("serrWeeklyHint")}</small></span></label>` : "";
     const how = `<details class="howto"><summary>${this.t("serrHow")}</summary><ul>${["jump", "dip", "spike"].map(k => `<li><strong>${this.t(`serrType_${k}`)}:</strong> ${this.t(`serrHow_${k}`)}</li>`).join("")}<li>${this.t("serrHowBackup")}</li></ul></details>`;
-    return `<div class="panel">${head}${bar}${body}${how}</div>`;
+    return `<div class="panel">${head}${bar}${body}${weekly}${how}</div>`;
   }
 
   // All findings of the check; the tile, the menu and the list show the same number.
@@ -425,8 +468,9 @@ class SensorErrorsMixin {
   bindSensorErrors(root) {
     const all = (sel, fn) => root.querySelectorAll(sel).forEach(fn);
     const key = (el, go) => { el.onkeydown = ev => { if ((ev.key === "Enter" || ev.key === " ") && ev.target === el) { ev.preventDefault(); this._serrKey = true; go(); } }; };
-    all("[data-counter-cancel]", el => { el.onclick = () => this.cancelCounterScan(); });
-    all("[data-counter-scan]", el => { el.onclick = () => this.loadCounterScan(true); });
+    all("[data-counter-cancel]", el => { el.onclick = () => this.watchDo("stop"); });
+    all("[data-counter-scan]", el => { el.onclick = () => this.watchDo("run"); });
+    all("[data-serr-weekly]", el => { el.onchange = () => this.watchDo(el.checked ? "on" : "off"); });
     all("[data-serr-open]", el => {
       const go = () => this.openSensor(el.dataset.serrOpen);
       el.onclick = ev => { const inner = ev?.target?.closest?.("button, a, summary, .menupop, [data-obj-link]"); if (inner && inner !== el && el.contains(inner)) return; go(); };
@@ -442,13 +486,15 @@ class SensorErrorsMixin {
     all("[data-range-pick]", el => { el.onclick = () => this.previewRepair(); });
   }
 }
-const SERR_RETRY_MS = 5000; // the recorder is busy with another query: ask again after this
+const SERR_POLL_MS = 2000, SERR_POLL_FAR_MS = 15000; // how often to ask how far a running check is: on the page, elsewhere
 const SERR_CHIPS = 8; // findings of one sensor offered above the chart
 Object.assign(TEXT.de, {
   serrFound: "Gefundene Fehler: {count} · Sensoren: {sensors}", serrFoundHint: "Wahrscheinlich falsche Werte, die Statistik oder Energie-Dashboard verfälschen. Die größte Auswirkung steht oben.",
   serrStartHint: "Sucht im letzten Jahr nach falschen Werten in Zählern und Messwerten. Liest nur; geändert wird erst nach Vorschau und Bestätigung.",
   serrNone: "Kein bekanntes Fehlermuster gefunden", serrNoneSub: "Sieht ein Wert trotzdem falsch aus, öffne den Sensor über das Suchfeld und wähl die Stunde im Diagramm.",
-  serrAgain: "Erneut prüfen", serrChecked: "Geprüft {when} · Sensoren: {count}", serrLeftOut: "Nicht geprüft, weil es zu viele auf einmal wären: {count} weitere Statistiken. Zähler haben Vorrang. Einen einzelnen Sensor öffnest du über das Suchfeld.",
+  serrAgain: "Erneut prüfen", serrChecked: "Geprüft {when} · Sensoren: {count}", serrProgress: "Wird geprüft: {done} von {total}", serrFailed: "Die Prüfung ist fehlgeschlagen ({error}).",
+  serrTodo: "Neue Sensorfehler gefunden: {count}", serrTodo1: "Neuer Sensorfehler gefunden",
+  serrWeekly: "Einmal pro Woche von selbst prüfen", serrWeeklyHint: "Liest nur, in kleinen Portionen mit Pausen, und wartet, solange der Recorder beschäftigt ist. Neue Funde stehen in der Übersicht unter Wartung, bis du diese Liste geöffnet hast.",
   serrPick: "Anderen Sensor ansehen …", serrColError: "Fehler", serrColImpact: "Auswirkung", serrMore: "{count} weitere",
   serrType_jump: "Sprung im Verbrauch", serrType_dip: "Kurz abgefallen", serrType_spike: "Ausreißer", serrNoFind: "Kein Fund",
   serrWhatJump: "{was} gezählt, richtig sind {right}", serrWhatValue: "{was} gemeldet statt etwa {right}",
@@ -474,7 +520,9 @@ Object.assign(TEXT.en, {
   serrFound: "Errors found: {count} · Sensors: {sensors}", serrFoundHint: "Values that are probably wrong and distort the statistics or the Energy dashboard. The largest effect comes first.",
   serrStartHint: "Looks for wrong values in counters and measurements over the last year. Only reads; nothing changes before a preview and your confirmation.",
   serrNone: "No known error pattern found", serrNoneSub: "If a value still looks wrong, open the sensor with the search field and pick the hour in the chart.",
-  serrAgain: "Check again", serrChecked: "Checked {when} · Sensors: {count}", serrLeftOut: "Not checked, because it would be too many at once: {count} more statistics. Counters come first. Open a single sensor with the search field.",
+  serrAgain: "Check again", serrChecked: "Checked {when} · Sensors: {count}", serrProgress: "Checking: {done} of {total}", serrFailed: "The check failed ({error}).",
+  serrTodo: "New sensor errors found: {count}", serrTodo1: "New sensor error found",
+  serrWeekly: "Check once a week automatically", serrWeeklyHint: "Only reads, in small portions with breaks, and waits while the recorder is busy. New findings appear in the overview under Maintenance until you have opened this list.",
   serrPick: "Look at another sensor …", serrColError: "Error", serrColImpact: "Effect", serrMore: "{count} more",
   serrType_jump: "Jump in consumption", serrType_dip: "Dropped briefly", serrType_spike: "Outlier", serrNoFind: "Nothing found",
   serrWhatJump: "{was} counted, {right} is right", serrWhatValue: "{was} reported instead of about {right}",

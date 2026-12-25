@@ -32,6 +32,7 @@ from custom_components.ha_housekeeper.queries import ReplyStore  # noqa: E402
 from custom_components.ha_housekeeper.runs import RunStore  # noqa: E402
 from custom_components.ha_housekeeper.scan_coverage import not_looked  # noqa: E402
 from custom_components.ha_housekeeper.seen import FirstSeenStore  # noqa: E402
+from custom_components.ha_housekeeper.sensor_watch import SensorWatch  # noqa: E402
 from custom_components.ha_housekeeper.visits import VisitStore  # noqa: E402
 from custom_components.ha_housekeeper.work import WorkStore  # noqa: E402
 
@@ -55,6 +56,7 @@ STORES = [
     (FirstCleanupStore, const.FIRST_CLEANUP_STORAGE_KEY),
     (ActivityStore, const.ACTIVITY_STORAGE_KEY),
     (OftenStore, const.OFTEN_STORAGE_KEY),
+    (lambda hass: SensorWatch(hass, None), const.SENSOR_WATCH_STORAGE_KEY),
 ]
 GARBAGE = [
     "text",
@@ -87,6 +89,13 @@ GARBAGE = [
         ]
     },
     {"items": {"entity:a": "not a time", "BAD": "2026-10-01T00:00:00", "group:x": 5}},
+    {"last": {"at": "2026-10-01T00:00:00", "items": []}, "seen": {"a": 5}, "recheck": [1]},
+    {
+        "last": {
+            "at": "2026-10-01T00:00:00+00:00",
+            "items": [1, {"statistic_id": "a", "findings": [1]}],
+        }
+    },
     {"items": {"k": {"started_at": "2026-10-01T00:00:00", "progress_at": "x"}}},
 ]
 

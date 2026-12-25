@@ -8,7 +8,7 @@ from typing import Any, cast
 
 import voluptuous as vol
 from homeassistant.components import websocket_api
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 
 from . import counter_repair, counter_usage, entity_space
 from .const import DOMAIN
@@ -29,6 +29,7 @@ from .ws_common import (
     STATISTICS_LAST_IDS,
     _versioned,
     finite_float,
+    panel_session_only,
     with_scanner,
 )
 
@@ -373,10 +374,7 @@ async def websocket_sensor_usage(
 @websocket_api.websocket_command(
     {
         vol.Required("type"): f"{DOMAIN}/counter_scan",
-        vol.Optional("statistic_id"): str,
-        vol.Optional("days", default=counter_repair.SCAN_DAYS): vol.All(
-            int, vol.Range(min=1, max=3650)
-        ),
+        vol.Required("statistic_id"): str,
         vol.Optional("refresh", default=False): bool,
     }
 )
@@ -388,22 +386,22 @@ async def websocket_counter_scan(
     msg: dict[str, Any],
     scanner: InventoryScanner,
 ) -> None:
-    """Counters and measurements with wrong values, and counters whose sum jumped. Read-only."""
+    """Whether one sensor has wrong values or a sum that jumped. Read-only."""
     if not recorder_ready(hass) or not counter_repair.schema_ok():
         connection.send_result(
             msg["id"], _versioned({"available": False, "busy": False, "items": [], "checked": 0})
         )
         return
-    wanted = [msg["statistic_id"]] if msg.get("statistic_id") else None
-    days = msg["days"]
-    name = f"counter_scan:{wanted[0] if wanted else '*'}:{days}"
+    wanted = msg["statistic_id"]
     try:
         async with asyncio.timeout(RELIABILITY_TIMEOUT):
             found = await cached_query(
                 hass,
-                name,
+                f"counter_scan:{wanted}",
                 counter_repair.CACHE_SECONDS,
-                lambda: counter_repair.scan_blocking(hass, wanted, days, counter_repair.MAX_SPAN),
+                lambda: counter_repair.scan_blocking(
+                    hass, [wanted], counter_repair.SCAN_DAYS, counter_repair.MAX_SPAN
+                ),
                 refresh=msg["refresh"],
             )
     except Exception as err:
@@ -412,21 +410,63 @@ async def websocket_counter_scan(
     if found.busy:
         result: dict[str, Any] = {"available": True, "busy": True, "items": [], "checked": 0}
     else:
-        items = []
-        for item in found.raw["items"]:
-            state = hass.states.get(item["statistic_id"])
-            items.append({**item, "name": (state.name if state else None) or item["statistic_id"]})
+        if not found.cached:
+            scanner.sensor_watch.take_one(wanted, found.raw["items"])
+            scanner.sensor_watch.mark_seen(wanted)  # the person has this sensor open
+        state = hass.states.get(wanted)
+        name = (state.name if state else None) or wanted
         result = {
             "available": True,
             "busy": False,
-            "items": items,
+            "items": [{**item, "name": name} for item in found.raw["items"]],
             "checked": found.raw["checked"],
-            "cycles": found.raw.get("cycles", []),
-            "left_out": found.raw.get("left_out", 0),
-            "cached": found.cached,
-            "age": round(found.age),
+            "cycles": found.raw["cycles"],
         }
     connection.send_result(msg["id"], _versioned(result))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/sensor_watch"})
+@callback
+@with_scanner
+def websocket_sensor_watch(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    scanner: InventoryScanner,
+) -> None:
+    """The last check of all sensors, a running one, the weekly switch and what is new. Read-only."""
+    connection.send_result(msg["id"], _versioned(scanner.sensor_watch.public()))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/sensor_watch_do",
+        vol.Required("action"): vol.In(("run", "stop", "seen", "on", "off")),
+    }
+)
+@callback
+@with_scanner
+def websocket_sensor_watch_do(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    scanner: InventoryScanner,
+) -> None:
+    """Start or stop a check of all sensors, note its findings as seen, or flip the weekly switch."""
+    if panel_session_only(hass, connection, msg):
+        return
+    watch, action = scanner.sensor_watch, msg["action"]
+    if action == "run":
+        watch.start()
+    elif action == "stop":
+        watch.stop()
+    elif action == "seen":
+        watch.mark_seen()
+    else:
+        watch.set_enabled(action == "on")
+    connection.send_result(msg["id"], _versioned(watch.public()))
 
 
 @websocket_api.require_admin
@@ -495,5 +535,7 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, websocket_entity_space)
     websocket_api.async_register_command(hass, websocket_entity_attributes)
     websocket_api.async_register_command(hass, websocket_counter_scan)
+    websocket_api.async_register_command(hass, websocket_sensor_watch)
+    websocket_api.async_register_command(hass, websocket_sensor_watch_do)
     websocket_api.async_register_command(hass, websocket_range_series)
     websocket_api.async_register_command(hass, websocket_sensor_usage)
