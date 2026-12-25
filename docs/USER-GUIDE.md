@@ -343,7 +343,9 @@ Each relationship includes a confidence level. Explicit registry and configurati
 
   - **Jump in consumption:** the reading is right, but Home Assistant counted all of it as new consumption, mostly after a gap. Only the sum is corrected.
   - **Dropped briefly:** a counter reports too little for a while. All such places of a sensor are cleaned up together.
-  - **Outlier:** a measurement is far outside the usual. For temperature and air pressure a single value is enough, even if the mean of the hour looks normal.
+  - **Outlier:** a temperature or an air pressure is far outside the usual. A single value is enough, even if the mean of the hour looks normal. Other measurements such as power vary by nature and are not checked.
+
+  What is no error you hide with “Not an error” in the row menu; a later error of the same sensor appears again. In the sensor view, “Which data there is and what is corrected” shows how far back the long-term statistics (hourly values), the short-term statistics (5 minutes) and the raw values go and how many values change in each. If the last two are already deleted for the period, only the long-term statistics are corrected.
 
   Counters that start again at zero regularly (a daily meter) and devices that only run now and then (a washing machine) are not errors. In monthly meters the check does not find errors by itself; pick the hour in the chart there.
 

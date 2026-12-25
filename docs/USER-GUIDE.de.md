@@ -344,7 +344,9 @@ Jede Beziehung besitzt eine Vertrauensstufe. Explizite Registry- und Konfigurati
 
   - **Sprung im Verbrauch:** Der Zählerstand stimmt, aber Home Assistant hat den ganzen Stand als neuen Verbrauch gezählt, meist nach einer Lücke. Bereinigt wird nur die Summe.
   - **Kurz abgefallen:** Ein Zähler meldet vorübergehend zu wenig. Alle solchen Stellen eines Sensors werden zusammen bereinigt.
-  - **Ausreißer:** Ein Messwert liegt weit außerhalb des Üblichen. Bei Temperatur und Luftdruck genügt ein einzelner Wert, auch wenn das Stundenmittel normal aussieht.
+  - **Ausreißer:** Eine Temperatur oder ein Luftdruck liegt weit außerhalb des Üblichen. Ein einzelner Wert genügt, auch wenn das Stundenmittel normal aussieht. Andere Messwerte wie Leistung schwanken von Natur aus und werden nicht geprüft.
+
+  Was kein Fehler ist, blendest du im Zeilenmenü mit „Kein Fehler“ aus; ein späterer Fehler desselben Sensors erscheint wieder. In der Sensoransicht zeigt „Welche Daten es gibt und was korrigiert wird“, wie weit Langzeitstatistik (Stundenwerte), Kurzzeitstatistik (5 Minuten) und Rohwerte zurückreichen und wie viele Werte jeweils geändert werden. Sind die beiden letzten für den Zeitraum schon gelöscht, wird nur die Langzeitstatistik berichtigt.
 
   Zähler, die regelmäßig wieder bei null beginnen (Tageszähler), und Geräte, die nur ab und zu laufen (Waschmaschine), gelten nicht als Fehler. Bei Monatszählern findet die Prüfung Fehler nicht von selbst; wähl die Stunde dort im Diagramm.
 

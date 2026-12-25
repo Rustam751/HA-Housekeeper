@@ -19,12 +19,15 @@
   - Ein Sensor zeigt seinen Verbrauch als Balken je Monat, Tag und Stunde. Den Zeitraum wählst du durch Anklicken; die Schieberegler entfallen.
   - Sensoransicht und Vorschau zeigen, was sich für Monat und Jahr ändert.
   - Die Prüfung läuft im Hintergrund mit Fortschritt, umfasst alle Sensoren, und ihr Ergebnis bleibt gespeichert.
+  - Je Sensor steht, welche Daten es noch gibt (Langzeit, Kurzzeit, Rohwerte) und was darin korrigiert wird.
+  - „Kein Fehler“ im Zeilenmenü blendet einen Fund dauerhaft aus.
 
 ### Behoben
 
 - **Sensorfehler bereinigen:** weniger falsche Funde.
   - Tages- und Stundenzähler, die regelmäßig bei null beginnen, wurden teils als Fehler gemeldet.
-  - Geräte, die nur ab und zu laufen, etwa eine Waschmaschine, ebenso.
+  - Ebenso Anzahlen, die auf und ab gehen, Zähler nach einem Neustart und Sprünge, die Home Assistant selbst zurücknimmt.
+  - Ausreißer werden nur noch bei Temperatur und Luftdruck gesucht, nicht mehr bei Leistung und Ähnlichem.
 
 ## 2.6.0 - 2026-12-16
 

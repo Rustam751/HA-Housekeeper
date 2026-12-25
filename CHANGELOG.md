@@ -19,12 +19,15 @@
   - A sensor shows its consumption as bars per month, day and hour. You pick the period by clicking; the sliders are gone.
   - The sensor view and the preview show what changes for the month and the year.
   - The check runs in the background with its progress, covers all sensors, and its result is kept.
+  - For each sensor you see which data still exists (long-term, short-term, raw values) and what is corrected in it.
+  - “Not an error” in the row menu hides a finding for good.
 
 ### Fixed
 
 - **Repair sensor errors:** fewer false findings.
   - Daily and hourly meters that regularly start again at zero were sometimes reported as errors.
-  - So were devices that only run now and then, such as a washing machine.
+  - So were numbers that go up and down, counters after a restart and jumps that Home Assistant takes back itself.
+  - Outliers are now only looked for in temperature and air pressure, no longer in power and the like.
 
 ## 2.6.0 - 2026-12-16
 
