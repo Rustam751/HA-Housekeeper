@@ -11656,3 +11656,24 @@ test("an integration with a problem says why, and names the stopped app it seems
   assert.ok(el.whyCard([a]).includes("no &lt;answer&gt;") && el.whyCard([a]).includes("View app"));
   assert.equal(el.problemWhy({ ...a, reauth: true }).app, null);
 });
+
+test("a repaired sensor closes and leaves the list, an undo leaves it open; consumption is listed before measurements", async () => {
+  const { el } = panel("en");
+  const spike = (was, right, impact) => ({ type: "spike", bad_first: 1, bad_last: 2, low: Math.min(was, right), high: Math.max(was, right), good_before: right, impact, effect: { period: "min", start: 0, end: 86400, before: was, after: right } });
+  assert.ok(el.serrRank({ type: "jump", impact: 0.1 }, "kWh") > el.serrRank(spike(1652, 21, 1), "°C"));
+  assert.ok(el.serrRank(spike(1652, 21, 0.9), "°C") > el.serrRank(spike(0, 21, 1), "°C"));
+  const plan = state => ({ plan_id: "p", status: "verified", actions: [{ kind: "repair_range", object_id: "sensor.a", result: state ? { state } : undefined }] });
+  const checked = []; el.defer = fn => fn(); el.checkSensor = async id => { checked.push(id); return {}; };
+  el.journal = [plan("")]; el.followRepairs();
+  el.counterScan = { available: true, items: [{ statistic_id: "sensor.a", findings: [] }, { statistic_id: "sensor.b", findings: [] }] };
+  el.counterOpen = "sensor.a"; el.su = { id: "sensor.a" };
+  el.journal = [plan("done")]; el.followRepairs();
+  assert.equal(el.counterOpen, ""); assert.equal(el.su, null);
+  assert.equal(el.counterScan.items.map(i => i.statistic_id).join(), "sensor.b");
+  assert.equal(checked.join(), "sensor.a", "read again: other errors of the sensor may be left");
+  el.journal = [{ plan_id: "p", kinds: ["repair_range"], done_objects: ["sensor.a"] }]; el.followRepairs();
+  assert.equal(checked.length, 1, "the same plan from the journal is no change");
+  let opened = ""; el.openSensor = async id => { opened = id; }; el.counterOpen = "sensor.a";
+  el.journal = [plan("undone")]; el.followRepairs();
+  assert.equal(opened, "sensor.a");
+});

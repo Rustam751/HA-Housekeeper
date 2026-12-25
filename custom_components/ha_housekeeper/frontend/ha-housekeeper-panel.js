@@ -16378,14 +16378,27 @@ class SensorErrorsMixin {
     return { item, cycle: (found.cycles || []).includes(id), hidden: found.hidden, unchecked: found.checked === 0 };
   }
 
+  // The sensors a plan repaired. The journal lists them; a plan that has just run only has its actions.
+  repairedBy(plan) {
+    if (!plan.actions) return (plan.kinds || []).some(k => REPAIR_KINDS.includes(k)) ? plan.done_objects || [] : [];
+    return [...new Set(plan.actions.filter(a => REPAIR_KINDS.includes(a.kind) && a.result?.state === "done").map(a => a.object_id))];
+  }
+
   // A repair or its undo changed what the page shows: the sensors of those plans are checked again. The journal tells.
+  // A sensor that was just repaired is closed and leaves the list; it comes back only with what is still wrong.
   followRepairs() {
     if (!this.journal) return;
-    const now = new Map(this.journal.filter(p => (p.kinds || []).some(k => REPAIR_KINDS.includes(k))).map(p => [p.plan_id, (p.done_objects || []).join()]));
+    const now = new Map(this.journal.map(p => [p.plan_id, [...this.repairedBy(p)].sort().join()]).filter(([, ids]) => ids));
     const old = this._serrPlans; this._serrPlans = now;
     if (!old) return;
-    const ids = new Set();
-    for (const key of new Set([...old.keys(), ...now.keys()])) if (old.get(key) !== now.get(key)) `${old.get(key) || ""},${now.get(key) || ""}`.split(",").filter(Boolean).forEach(id => ids.add(id));
+    const ids = new Set(), fixed = new Set(), list = text => (text || "").split(",").filter(Boolean);
+    for (const key of new Set([...old.keys(), ...now.keys()])) {
+      if (old.get(key) === now.get(key)) continue;
+      const was = list(old.get(key)), is = list(now.get(key));
+      [...was, ...is].forEach(id => ids.add(id)); is.filter(id => !was.includes(id)).forEach(id => fixed.add(id));
+    }
+    if (fixed.has(this.counterOpen)) { this.counterOpen = ""; this.su = null; }
+    if (fixed.size && this.counterScan?.items) this.counterScan = { ...this.counterScan, items: this.counterScan.items.filter(i => !fixed.has(i.statistic_id)) };
     if (ids.size) this.defer(() => this.recheckSensors([...ids]), 0);
   }
 
