@@ -31,6 +31,7 @@
   - „Kein Fehler“ im Zeilenmenü blendet einen Fund dauerhaft aus.
   - Nach dem Bereinigen geht es zurück zur Liste, und der bereinigte Fund ist weg.
   - Es steht da, was für eine Vorschau noch fehlt, welche Funde zusammen bereinigt werden und welche älter sind als die Liste.
+  - Am Handy wählt ein Tippen ins Diagramm nur an; mit ‹ › gehst du genau zum Tag oder zur Stunde, ein großer Knopf öffnet oder wählt.
   - Das Diagramm lässt sich mit der Tastatur bedienen und auch ohne Rot und Grün zu unterscheiden lesen.
 
 ### Behoben

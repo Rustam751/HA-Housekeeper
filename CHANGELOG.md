@@ -31,6 +31,7 @@
   - “Not an error” in the row menu hides a finding for good.
   - After a repair you return to the list, and the repaired finding is gone.
   - It says what is still missing for a preview, which findings are repaired together, and which are older than the list.
+  - On the phone a tap on the chart only points at a value; ‹ › take you to the exact day or hour, and a large button opens or picks it.
   - The chart can be used with the keyboard and read without telling red from green.
 
 ### Fixed
