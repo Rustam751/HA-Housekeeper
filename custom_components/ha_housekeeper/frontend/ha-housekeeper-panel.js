@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"b137847f03"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"ab901893fa"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"d0bc69bc99"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"c65e272548"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"fd17227945"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"91edd4e82e"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"f90bdbe2fd"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"adecf27df0"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"9380b54024"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"bf755e95d0"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"dce436dc4b"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"2c33e7bd53"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"096f72b258"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"9770c0e0c7"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"b53c9edf12"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"f7ad5c2ffe"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"313b2b38fa"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"b20be35f21"}];
 
 const TEXT = {
   de: {
@@ -1815,8 +1815,8 @@ class StylesMixin {
       .linetip{position:absolute;top:0;z-index:2;pointer-events:none;padding:7px 10px;border:1px solid var(--hk-border);border-radius:8px;background:var(--hk-surface);box-shadow:0 4px 14px rgba(0,0,0,.16);font-size:calc(12px*var(--hk-fs,1));line-height:1.5;white-space:nowrap}.linetip[hidden]{display:none}.linetip b{display:block;font-weight:600}.linetip span{display:flex;justify-content:space-between;gap:14px;color:var(--hk-muted)}.linetip em{font-style:normal;color:var(--hk-text);font-variant-numeric:tabular-nums}
       .usagekey i.line,.usagekey i.now,.usagekey i.fix{width:16px;height:3px;border-radius:2px;vertical-align:3px}.usagekey i.line{background:var(--hk-blue)}.usagekey i.now{background:var(--hk-red)}.usagekey i.fix{background:var(--hk-green)}.usagekey i.area{background:color-mix(in srgb,var(--hk-blue) 24%,var(--hk-surface))}
       .dsfacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px 20px;margin:0;padding:12px 16px}.dsfacts div{min-width:0}.dsfacts dt{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.dsfacts dd{margin:2px 0 0;font-size:calc(14px*var(--hk-fs,1));overflow-wrap:anywhere}.dshead{margin:0;padding:10px 16px 6px;border-top:1px solid var(--hk-border);font-size:calc(13px*var(--hk-fs,1));font-weight:600}.dsnote{margin:0;padding:0 16px 8px;border:0}.dswas{color:var(--hk-red);font-weight:600}.dsnow{color:color-mix(in srgb,var(--hk-green) 75%,var(--hk-text));font-weight:600}
-      .serrbar{justify-content:space-between}.serrbar .picker{flex:0 1 320px;min-width:200px}.counterfound tr[data-serr-open]{cursor:pointer}.counterfound tr[data-serr-open]:focus-visible{outline:2px solid var(--hk-blue);outline-offset:-2px}.counterfound .serrwhat{display:block;margin:4px 0 2px;white-space:normal}.serrimpact{display:grid;gap:3px;min-width:190px;max-width:280px}.serrimpact b{white-space:nowrap}.serrimpact .bad .sysshare i{background:var(--hk-red)}.howto ul{display:grid;gap:5px;margin:8px 0 0;padding-left:18px;font-size:calc(13px*var(--hk-fs,1));line-height:1.5}
-      @media(max-width:700px){.usagekey .usagehint{margin-left:0;flex-basis:100%}.serrbar .picker{flex:1 1 100%}.serrimpact{min-width:0;max-width:none}.counterfound td:has(.serrimpact),.counterfound td:has(.serrwhat){flex:1 1 100%;grid-column:1/-1}}
+      .serrbar{justify-content:flex-end}.serrwhen{white-space:nowrap}.serrwhen::before{content:"· "}.serrwhen.live{color:var(--hk-blue-text);font-weight:600}.serrother .menupop{width:min(340px,86vw);padding:10px;box-sizing:border-box;grid-template-columns:minmax(0,1fr);gap:8px;text-align:left}.serrother .picker{max-width:none}.listbar .serrother input{flex:none}.serrother .quicklist{position:static;width:auto;max-height:50vh;margin-top:6px;padding:0;border:0;box-shadow:none;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}.emptymsg .serrother{margin-top:6px;position:relative}.emptymsg .serrother ha-icon{--mdc-icon-size:20px;width:auto;height:auto;margin:0;background:none;box-shadow:none;color:inherit}.emptymsg .serrother .menupop{left:50%;right:auto;transform:translateX(-50%)}.counterfound tr[data-serr-open]{cursor:pointer}.counterfound tr[data-serr-open]:focus-visible{outline:2px solid var(--hk-blue);outline-offset:-2px}.counterfound .serrwhat{display:block;margin:4px 0 2px;white-space:normal}.serrimpact{display:grid;gap:3px;min-width:190px;max-width:280px}.serrimpact b{white-space:nowrap}.serrimpact .bad .sysshare i{background:var(--hk-red)}.howto ul{display:grid;gap:5px;margin:8px 0 0;padding-left:18px;font-size:calc(13px*var(--hk-fs,1));line-height:1.5}
+      @media(max-width:700px){.usagekey .usagehint{margin-left:0;flex-basis:100%}.serrwhen{display:block;margin-top:4px}.serrwhen::before{content:none}.listbar .serrother .menupop{width:auto}.serrimpact{min-width:0;max-width:none}.counterfound td:has(.serrimpact),.counterfound td:has(.serrwhat){flex:1 1 100%;grid-column:1/-1}}
       .chartaxes{display:grid;width:100%;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;max-width:420px;margin:6px 0;align-items:stretch}.chartaxes .rangechart{margin:0!important;max-width:none!important}.chartY{display:flex;flex-direction:column;justify-content:space-between;text-align:right;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1));white-space:nowrap}.chartX{grid-column:2;display:flex;justify-content:space-between;gap:8px;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1))}
       .stormactions{display:flex;gap:8px;flex-wrap:wrap}.stormlegend{display:grid;gap:8px;padding:8px 0}.stormlegend>div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;align-items:baseline;font-size:calc(13px*var(--hk-fs,1))}.pill.blue{color:var(--hk-blue-text);background:color-mix(in srgb,var(--hk-blue) 14%,transparent)}@media(max-width:600px){.stormlegend>div{grid-template-columns:1fr}}
       .evbar{max-width:240px;margin-top:4px}
@@ -16945,23 +16945,31 @@ class SensorErrorsMixin {
     const s = this.counterScan, items = s?.available ? s.items : [], ready = s?.available, w = this.sensorWatch;
     const total = this.serrTotal();
     const scan = this.counterLoading ? `<button class="btn" data-counter-cancel>${this.t("counterCancel")}</button>` : ready ? `<button class="btn" data-counter-scan><ha-icon icon="mdi:refresh"></ha-icon>${this.t("serrAgain")}</button>` : `<button class="btn primary" data-counter-scan>${this.t("counterScan")}</button>`;
-    const head = `<div class="panelhead"><div><h2>${items.length ? this.t("serrFound", { count: this.formatNumber(total), sensors: this.formatNumber(items.length) }) : this.t("counterTitle")}</h2><p>${this.t(items.length ? "serrFoundHint" : "serrStartHint")}</p></div><div class="actions">${scan}</div></div>`;
     const go = w?.running, progress = go ? this.t(go.total ? "serrProgress" : "counterScanning", { done: this.formatNumber(go.done), total: this.formatNumber(go.total) }) : "";
     const when = progress || (ready && this.counterScanAt ? this.t("serrChecked", { when: this.relTime(new Date(this.counterScanAt).toISOString()), count: this.formatNumber(s.checked) }) : "");
-    const bar = `<div class="toolbar serrbar"><small class="u-dim" role="status">${this.esc(when)}</small>${this.pickerBox("counter", this.t("serrPick"), `aria-label="${this.esc(this.t("serrPick"))}"`)}</div>`;
+    const head = `<div class="panelhead"><div><h2>${items.length ? this.t("serrFound", { count: this.formatNumber(total), sensors: this.formatNumber(items.length) }) : this.t("counterTitle")}</h2><p>${this.t(items.length ? "serrFoundHint" : "serrStartHint")}${when ? ` <span class="serrwhen${progress ? " live" : ""}" role="status">${this.esc(when)}</span>` : ""}</p></div><div class="actions">${scan}</div></div>`;
+    // Any other sensor opens from the bar of the list; without a list from the message that takes its place.
+    const other = this.serrOther();
     let body = "";
     if (this.counterError) body = this.notice("err", this.counterError);
     if (s && !s.available) body += `<div class="emptymsg info">${this.t("counterNoRecorder")}</div>`;
     else if (s) { // the last result stays while a new check runs
-      body += items.length ? this.serrTable(items) : `<div class="emptymsg info"><ha-icon icon="mdi:information-outline"></ha-icon><strong>${this.t("serrNone")}</strong>${this.t("serrNoneSub")}</div>`;
+      body += items.length ? this.serrTable(items, other) : `<div class="emptymsg info"><ha-icon icon="mdi:information-outline"></ha-icon><strong>${this.t("serrNone")}</strong>${this.t("serrNoneSub")}${other}</div>`;
       if (s.cycles) body += `<p class="factnote pad">${this.esc(this.tCount("counterCycles", s.cycles))}</p>`;
       body += this.serrHidden(w?.hidden || []);
       this.serrSeen();
-    } else if (this.counterLoading || (!w && !this.counterError)) body += this.skeleton("counterScanning");
-    else if (!this.counterError) body = `<div class="emptymsg info"><ha-icon icon="mdi:magnify-scan"></ha-icon><strong>${this.t("counterNotChecked")}</strong>${this.t("counterNotCheckedSub")}</div>`;
+    } else if (this.counterLoading || (!w && !this.counterError)) body += `<div class="toolbar serrbar">${other}</div>${this.skeleton("counterScanning")}`;
+    else if (this.counterError) body += `<div class="toolbar serrbar">${other}</div>`;
+    else body = `<div class="emptymsg info"><ha-icon icon="mdi:magnify-scan"></ha-icon><strong>${this.t("counterNotChecked")}</strong>${this.t("counterNotCheckedSub")}${other}</div>`;
     const weekly = w && w.available !== false ? `<label class="optswitch serrweekly"><input class="policyswitch" type="checkbox" role="switch" data-serr-weekly ${w.enabled ? "checked" : ""}><span><strong>${this.t("serrWeekly")}</strong><small>${this.t("serrWeeklyHint")}</small></span></label>` : "";
     const how = `<details class="howto"><summary>${this.t("serrHow")}</summary><ul>${["jump", "dip", "spike"].map(k => `<li><strong>${this.t(`serrType_${k}`)}:</strong> ${this.t(`serrHow_${k}`)}</li>`).join("")}<li>${this.t("serrHowBackup")}</li></ul></details>`;
-    return `<div class="panel">${head}${bar}${body}${weekly}${how}</div>`;
+    return `<div class="panel">${head}${body}${weekly}${how}</div>`;
+  }
+
+  // "Another sensor": folds out like "View", with the search for every sensor that has statistics.
+  serrOther() {
+    const label = this.esc(this.t("serrPick"));
+    return `<details class="rowmenu listmenu serrother" data-lmenu="serrother"${this._listMenu === "serrother" ? " open" : ""}><summary class="btn quiet"><ha-icon icon="mdi:magnify"></ha-icon>${this.t("serrOther")}<ha-icon icon="mdi:chevron-down"></ha-icon></summary><div class="menupop">${this.pickerBox("counter", this.t("monitorSearch"), `aria-label="${label}"`)}<small class="u-dim">${this.t("serrOtherHint")}</small></div></details>`;
   }
 
   // What the person took for no error, closed until asked for.
@@ -16982,7 +16990,7 @@ class SensorErrorsMixin {
   serrTotal() { return (this.counterScan?.items || []).reduce((sum, i) => sum + i.findings.length, 0); }
 
   // One row per sensor with its worst finding.
-  serrTable(items) {
+  serrTable(items, lead = "") {
     const worst = i => [...i.findings].sort((a, b) => (b.impact || 0) - (a.impact || 0))[0];
     const error = i => {
       const f = worst(i), unit = i.unit || "", v = this.serrValues(f), more = i.findings.length - 1;
@@ -16996,7 +17004,7 @@ class SensorErrorsMixin {
       return `<div class="serrimpact"><small class="u-dim">${this.esc(this.serrEffectLabel(e))}</small>${line(e.before, "bad")}${line(e.after, "good")}</div>`;
     };
     return this.sysList("counterfound", items, {
-      sort: "impact", dir: "desc", empty: "serrNone", cls: "counterfound",
+      sort: "impact", dir: "desc", empty: "serrNone", cls: "counterfound", lead,
       sorts: [{ key: "impact", label: "serrColImpact", dir: "desc", get: i => worst(i).impact || 0 }, { key: "name", label: "counterColName", dir: "asc", get: i => i.name }],
       filters: [{ name: "type", label: "serrColError", all: this.t("counterAllKinds"), options: ["jump", "dip", "spike"].filter(k => items.some(i => i.findings.some(f => f.type === k))).map(k => [k, this.t(`serrType_${k}`)]) }],
       filterFns: { type: (i, v) => i.findings.some(f => f.type === v) },
@@ -17016,6 +17024,20 @@ class SensorErrorsMixin {
     const key = (el, go) => { el.onkeydown = ev => { if ((ev.key === "Enter" || ev.key === " ") && ev.target === el) { ev.preventDefault(); this._serrKey = true; go(); } }; };
     all("[data-counter-cancel]", el => { el.onclick = () => this.watchDo("stop"); });
     all("[data-counter-scan]", el => { el.onclick = () => this.watchDo("run"); });
+    all(".serrother", el => {
+      // The panel draws itself anew while one types: the menu stays open, and only opening it moves the focus.
+      el.ontoggle = () => {
+        const was = this._listMenu === "serrother";
+        if (el.open && !was) { this._listMenu = "serrother"; el.querySelector("input")?.focus(); }
+        if (el.open) return;
+        if (was) this._listMenu = "";
+        this.counterId = ""; // next time it starts empty
+        if (this._picker?.name === "counter") this._picker = null;
+        const input = el.querySelector("input");
+        if (input) input.value = "";
+        el.querySelector(".quicklist")?.remove();
+      };
+    });
     all("[data-serr-weekly]", el => { el.onchange = () => this.watchDo(el.checked ? "on" : "off"); });
     all("[data-serr-ignore]", el => { el.onclick = () => this.ignoreSensor(el.dataset.serrIgnore, el.dataset.name); });
     all("[data-serr-unignore]", el => { el.onclick = () => this.watchDo("unignore", el.dataset.serrUnignore); });
@@ -17044,11 +17066,11 @@ const SERR_GAP = 12; // hours without values before a jump that the table of hou
 Object.assign(TEXT.de, {
   serrFound: "Gefundene Fehler: {count} · Sensoren: {sensors}", serrFoundHint: "Wahrscheinlich falsche Werte, die Statistik oder Energie-Dashboard verfälschen. Die größte Auswirkung steht oben.",
   serrStartHint: "Sucht im letzten Jahr nach falschen Werten in Zählern und Messwerten. Liest nur; geändert wird erst nach Vorschau und Bestätigung.",
-  serrNone: "Kein bekanntes Fehlermuster gefunden", serrNoneSub: "Sieht ein Wert trotzdem falsch aus, öffne den Sensor über das Suchfeld und wähl die Stunde im Diagramm.",
-  serrAgain: "Erneut prüfen", serrChecked: "Geprüft {when} · Sensoren: {count}", serrProgress: "Wird geprüft: {done} von {total}", serrFailed: "Die Prüfung ist fehlgeschlagen ({error}).",
+  serrNone: "Kein bekanntes Fehlermuster gefunden", serrNoneSub: "Sieht ein Wert trotzdem falsch aus, öffne den Sensor und wähl die Stunde im Diagramm.",
+  serrAgain: "Erneut prüfen", serrChecked: "Geprüft: {count} Sensoren, {when}", serrProgress: "Wird geprüft: {done} von {total}", serrFailed: "Die Prüfung ist fehlgeschlagen ({error}).",
   serrTodo: "Neue Sensorfehler gefunden: {count}", serrTodo1: "Neuer Sensorfehler gefunden",
   serrWeekly: "Einmal pro Woche von selbst prüfen", serrWeeklyHint: "Liest nur, in kleinen Portionen mit Pausen, und wartet, solange der Recorder beschäftigt ist. Neue Funde stehen in der Übersicht unter Wartung, bis du diese Liste geöffnet hast.",
-  serrPick: "Anderen Sensor ansehen …", serrColError: "Fehler", serrColImpact: "Auswirkung", serrMore: "{count} weitere",
+  serrPick: "Anderen Sensor ansehen", serrOther: "Anderer Sensor", serrOtherHint: "Zeigt jeden Sensor mit Statistik, auch ohne Fund.", serrColError: "Fehler", serrColImpact: "Auswirkung", serrMore: "{count} weitere",
   serrType_jump: "Sprung im Verbrauch", serrType_dip: "Kurz abgefallen", serrType_spike: "Ausreißer", serrNoFind: "Kein Fund",
   serrWhatJump: "{was} gezählt, richtig sind {right}", serrWhatValue: "{was} gemeldet statt etwa {right}",
   serrUse: "Verbrauch {period}", serrMax: "Höchstwert {period}", serrMin: "Tiefstwert {period}", serrNoImpact: "Der Verbrauch ändert sich nicht, nur die falschen Werte.", serrNoExtreme: "Höchst- und Tiefstwert des Tages bleiben gleich, nur die gewählten Werte ändern sich.",
@@ -17092,11 +17114,11 @@ Object.assign(TEXT.de, {
 Object.assign(TEXT.en, {
   serrFound: "Errors found: {count} · Sensors: {sensors}", serrFoundHint: "Values that are probably wrong and distort the statistics or the Energy dashboard. The largest effect comes first.",
   serrStartHint: "Looks for wrong values in counters and measurements over the last year. Only reads; nothing changes before a preview and your confirmation.",
-  serrNone: "No known error pattern found", serrNoneSub: "If a value still looks wrong, open the sensor with the search field and pick the hour in the chart.",
-  serrAgain: "Check again", serrChecked: "Checked {when} · Sensors: {count}", serrProgress: "Checking: {done} of {total}", serrFailed: "The check failed ({error}).",
+  serrNone: "No known error pattern found", serrNoneSub: "If a value still looks wrong, open the sensor and pick the hour in the chart.",
+  serrAgain: "Check again", serrChecked: "Checked: {count} sensors, {when}", serrProgress: "Checking: {done} of {total}", serrFailed: "The check failed ({error}).",
   serrTodo: "New sensor errors found: {count}", serrTodo1: "New sensor error found",
   serrWeekly: "Check once a week automatically", serrWeeklyHint: "Only reads, in small portions with breaks, and waits while the recorder is busy. New findings appear in the overview under Maintenance until you have opened this list.",
-  serrPick: "Look at another sensor …", serrColError: "Error", serrColImpact: "Effect", serrMore: "{count} more",
+  serrPick: "Look at another sensor", serrOther: "Another sensor", serrOtherHint: "Shows every sensor with statistics, also without a finding.", serrColError: "Error", serrColImpact: "Effect", serrMore: "{count} more",
   serrType_jump: "Jump in consumption", serrType_dip: "Dropped briefly", serrType_spike: "Outlier", serrNoFind: "Nothing found",
   serrWhatJump: "{was} counted, {right} is right", serrWhatValue: "{was} reported instead of about {right}",
   serrUse: "Consumption {period}", serrMax: "Highest value {period}", serrMin: "Lowest value {period}", serrNoImpact: "The consumption stays the same, only the wrong values change.", serrNoExtreme: "The highest and lowest value of the day stay the same, only the picked values change.",
@@ -17147,7 +17169,7 @@ class PickerMixin {
     return {
       counter: {
         get: () => this.counterId || "", set: v => { this.counterId = v; }, min: 1, types: ["entity"],
-        filter: o => o.has_statistics && o.object_id.startsWith("sensor."), pick: o => this.openSensor(o.object_id),
+        filter: o => o.has_statistics && o.object_id.startsWith("sensor."), pick: o => { this._listMenu = ""; this.openSensor(o.object_id); },
       },
       replOld: {
         get: () => this.replOld || "", set: v => this.setPair("repl", "Old", v), min: 1, types: ["entity"], limit: 30,

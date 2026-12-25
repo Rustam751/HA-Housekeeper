@@ -7,7 +7,7 @@ class PickerMixin {
     return {
       counter: {
         get: () => this.counterId || "", set: v => { this.counterId = v; }, min: 1, types: ["entity"],
-        filter: o => o.has_statistics && o.object_id.startsWith("sensor."), pick: o => this.openSensor(o.object_id),
+        filter: o => o.has_statistics && o.object_id.startsWith("sensor."), pick: o => { this._listMenu = ""; this.openSensor(o.object_id); },
       },
       replOld: {
         get: () => this.replOld || "", set: v => this.setPair("repl", "Old", v), min: 1, types: ["entity"], limit: 30,

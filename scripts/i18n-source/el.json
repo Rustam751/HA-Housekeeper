@@ -8061,10 +8061,10 @@
 "serrFoundHint": "3c56d3be",
 "serrStartHint": "f6cd073d",
 "serrNone": "a4abb293",
-"serrNoneSub": "c60ec1b7",
+"serrNoneSub": "067119d3",
 "serrAgain": "fb7099ad",
-"serrChecked": "aaf539bc",
-"serrPick": "2011a37d",
+"serrChecked": "16d53bc6",
+"serrPick": "15c8100f",
 "serrColError": "54a0e8c1",
 "serrColImpact": "2252d5cf",
 "serrMore": "5f4f590a",
@@ -8209,7 +8209,9 @@
 "serrCheckedNot": "61538360",
 "serrNear": "b655d101",
 "serrNearOwn": "bb248a71",
-"serrHour": "f0063b80"
+"serrHour": "f0063b80",
+"serrOther": "7f68e2ca",
+"serrOtherHint": "9d9680aa"
 },
 "setup": {
 "title": "644c2647",

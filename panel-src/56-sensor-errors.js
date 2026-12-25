@@ -649,23 +649,31 @@ class SensorErrorsMixin {
     const s = this.counterScan, items = s?.available ? s.items : [], ready = s?.available, w = this.sensorWatch;
     const total = this.serrTotal();
     const scan = this.counterLoading ? `<button class="btn" data-counter-cancel>${this.t("counterCancel")}</button>` : ready ? `<button class="btn" data-counter-scan><ha-icon icon="mdi:refresh"></ha-icon>${this.t("serrAgain")}</button>` : `<button class="btn primary" data-counter-scan>${this.t("counterScan")}</button>`;
-    const head = `<div class="panelhead"><div><h2>${items.length ? this.t("serrFound", { count: this.formatNumber(total), sensors: this.formatNumber(items.length) }) : this.t("counterTitle")}</h2><p>${this.t(items.length ? "serrFoundHint" : "serrStartHint")}</p></div><div class="actions">${scan}</div></div>`;
     const go = w?.running, progress = go ? this.t(go.total ? "serrProgress" : "counterScanning", { done: this.formatNumber(go.done), total: this.formatNumber(go.total) }) : "";
     const when = progress || (ready && this.counterScanAt ? this.t("serrChecked", { when: this.relTime(new Date(this.counterScanAt).toISOString()), count: this.formatNumber(s.checked) }) : "");
-    const bar = `<div class="toolbar serrbar"><small class="u-dim" role="status">${this.esc(when)}</small>${this.pickerBox("counter", this.t("serrPick"), `aria-label="${this.esc(this.t("serrPick"))}"`)}</div>`;
+    const head = `<div class="panelhead"><div><h2>${items.length ? this.t("serrFound", { count: this.formatNumber(total), sensors: this.formatNumber(items.length) }) : this.t("counterTitle")}</h2><p>${this.t(items.length ? "serrFoundHint" : "serrStartHint")}${when ? ` <span class="serrwhen${progress ? " live" : ""}" role="status">${this.esc(when)}</span>` : ""}</p></div><div class="actions">${scan}</div></div>`;
+    // Any other sensor opens from the bar of the list; without a list from the message that takes its place.
+    const other = this.serrOther();
     let body = "";
     if (this.counterError) body = this.notice("err", this.counterError);
     if (s && !s.available) body += `<div class="emptymsg info">${this.t("counterNoRecorder")}</div>`;
     else if (s) { // the last result stays while a new check runs
-      body += items.length ? this.serrTable(items) : `<div class="emptymsg info"><ha-icon icon="mdi:information-outline"></ha-icon><strong>${this.t("serrNone")}</strong>${this.t("serrNoneSub")}</div>`;
+      body += items.length ? this.serrTable(items, other) : `<div class="emptymsg info"><ha-icon icon="mdi:information-outline"></ha-icon><strong>${this.t("serrNone")}</strong>${this.t("serrNoneSub")}${other}</div>`;
       if (s.cycles) body += `<p class="factnote pad">${this.esc(this.tCount("counterCycles", s.cycles))}</p>`;
       body += this.serrHidden(w?.hidden || []);
       this.serrSeen();
-    } else if (this.counterLoading || (!w && !this.counterError)) body += this.skeleton("counterScanning");
-    else if (!this.counterError) body = `<div class="emptymsg info"><ha-icon icon="mdi:magnify-scan"></ha-icon><strong>${this.t("counterNotChecked")}</strong>${this.t("counterNotCheckedSub")}</div>`;
+    } else if (this.counterLoading || (!w && !this.counterError)) body += `<div class="toolbar serrbar">${other}</div>${this.skeleton("counterScanning")}`;
+    else if (this.counterError) body += `<div class="toolbar serrbar">${other}</div>`;
+    else body = `<div class="emptymsg info"><ha-icon icon="mdi:magnify-scan"></ha-icon><strong>${this.t("counterNotChecked")}</strong>${this.t("counterNotCheckedSub")}${other}</div>`;
     const weekly = w && w.available !== false ? `<label class="optswitch serrweekly"><input class="policyswitch" type="checkbox" role="switch" data-serr-weekly ${w.enabled ? "checked" : ""}><span><strong>${this.t("serrWeekly")}</strong><small>${this.t("serrWeeklyHint")}</small></span></label>` : "";
     const how = `<details class="howto"><summary>${this.t("serrHow")}</summary><ul>${["jump", "dip", "spike"].map(k => `<li><strong>${this.t(`serrType_${k}`)}:</strong> ${this.t(`serrHow_${k}`)}</li>`).join("")}<li>${this.t("serrHowBackup")}</li></ul></details>`;
-    return `<div class="panel">${head}${bar}${body}${weekly}${how}</div>`;
+    return `<div class="panel">${head}${body}${weekly}${how}</div>`;
+  }
+
+  // "Another sensor": folds out like "View", with the search for every sensor that has statistics.
+  serrOther() {
+    const label = this.esc(this.t("serrPick"));
+    return `<details class="rowmenu listmenu serrother" data-lmenu="serrother"${this._listMenu === "serrother" ? " open" : ""}><summary class="btn quiet"><ha-icon icon="mdi:magnify"></ha-icon>${this.t("serrOther")}<ha-icon icon="mdi:chevron-down"></ha-icon></summary><div class="menupop">${this.pickerBox("counter", this.t("monitorSearch"), `aria-label="${label}"`)}<small class="u-dim">${this.t("serrOtherHint")}</small></div></details>`;
   }
 
   // What the person took for no error, closed until asked for.
@@ -686,7 +694,7 @@ class SensorErrorsMixin {
   serrTotal() { return (this.counterScan?.items || []).reduce((sum, i) => sum + i.findings.length, 0); }
 
   // One row per sensor with its worst finding.
-  serrTable(items) {
+  serrTable(items, lead = "") {
     const worst = i => [...i.findings].sort((a, b) => (b.impact || 0) - (a.impact || 0))[0];
     const error = i => {
       const f = worst(i), unit = i.unit || "", v = this.serrValues(f), more = i.findings.length - 1;
@@ -700,7 +708,7 @@ class SensorErrorsMixin {
       return `<div class="serrimpact"><small class="u-dim">${this.esc(this.serrEffectLabel(e))}</small>${line(e.before, "bad")}${line(e.after, "good")}</div>`;
     };
     return this.sysList("counterfound", items, {
-      sort: "impact", dir: "desc", empty: "serrNone", cls: "counterfound",
+      sort: "impact", dir: "desc", empty: "serrNone", cls: "counterfound", lead,
       sorts: [{ key: "impact", label: "serrColImpact", dir: "desc", get: i => worst(i).impact || 0 }, { key: "name", label: "counterColName", dir: "asc", get: i => i.name }],
       filters: [{ name: "type", label: "serrColError", all: this.t("counterAllKinds"), options: ["jump", "dip", "spike"].filter(k => items.some(i => i.findings.some(f => f.type === k))).map(k => [k, this.t(`serrType_${k}`)]) }],
       filterFns: { type: (i, v) => i.findings.some(f => f.type === v) },
@@ -720,6 +728,20 @@ class SensorErrorsMixin {
     const key = (el, go) => { el.onkeydown = ev => { if ((ev.key === "Enter" || ev.key === " ") && ev.target === el) { ev.preventDefault(); this._serrKey = true; go(); } }; };
     all("[data-counter-cancel]", el => { el.onclick = () => this.watchDo("stop"); });
     all("[data-counter-scan]", el => { el.onclick = () => this.watchDo("run"); });
+    all(".serrother", el => {
+      // The panel draws itself anew while one types: the menu stays open, and only opening it moves the focus.
+      el.ontoggle = () => {
+        const was = this._listMenu === "serrother";
+        if (el.open && !was) { this._listMenu = "serrother"; el.querySelector("input")?.focus(); }
+        if (el.open) return;
+        if (was) this._listMenu = "";
+        this.counterId = ""; // next time it starts empty
+        if (this._picker?.name === "counter") this._picker = null;
+        const input = el.querySelector("input");
+        if (input) input.value = "";
+        el.querySelector(".quicklist")?.remove();
+      };
+    });
     all("[data-serr-weekly]", el => { el.onchange = () => this.watchDo(el.checked ? "on" : "off"); });
     all("[data-serr-ignore]", el => { el.onclick = () => this.ignoreSensor(el.dataset.serrIgnore, el.dataset.name); });
     all("[data-serr-unignore]", el => { el.onclick = () => this.watchDo("unignore", el.dataset.serrUnignore); });
@@ -748,11 +770,11 @@ const SERR_GAP = 12; // hours without values before a jump that the table of hou
 Object.assign(TEXT.de, {
   serrFound: "Gefundene Fehler: {count} · Sensoren: {sensors}", serrFoundHint: "Wahrscheinlich falsche Werte, die Statistik oder Energie-Dashboard verfälschen. Die größte Auswirkung steht oben.",
   serrStartHint: "Sucht im letzten Jahr nach falschen Werten in Zählern und Messwerten. Liest nur; geändert wird erst nach Vorschau und Bestätigung.",
-  serrNone: "Kein bekanntes Fehlermuster gefunden", serrNoneSub: "Sieht ein Wert trotzdem falsch aus, öffne den Sensor über das Suchfeld und wähl die Stunde im Diagramm.",
-  serrAgain: "Erneut prüfen", serrChecked: "Geprüft {when} · Sensoren: {count}", serrProgress: "Wird geprüft: {done} von {total}", serrFailed: "Die Prüfung ist fehlgeschlagen ({error}).",
+  serrNone: "Kein bekanntes Fehlermuster gefunden", serrNoneSub: "Sieht ein Wert trotzdem falsch aus, öffne den Sensor und wähl die Stunde im Diagramm.",
+  serrAgain: "Erneut prüfen", serrChecked: "Geprüft: {count} Sensoren, {when}", serrProgress: "Wird geprüft: {done} von {total}", serrFailed: "Die Prüfung ist fehlgeschlagen ({error}).",
   serrTodo: "Neue Sensorfehler gefunden: {count}", serrTodo1: "Neuer Sensorfehler gefunden",
   serrWeekly: "Einmal pro Woche von selbst prüfen", serrWeeklyHint: "Liest nur, in kleinen Portionen mit Pausen, und wartet, solange der Recorder beschäftigt ist. Neue Funde stehen in der Übersicht unter Wartung, bis du diese Liste geöffnet hast.",
-  serrPick: "Anderen Sensor ansehen …", serrColError: "Fehler", serrColImpact: "Auswirkung", serrMore: "{count} weitere",
+  serrPick: "Anderen Sensor ansehen", serrOther: "Anderer Sensor", serrOtherHint: "Zeigt jeden Sensor mit Statistik, auch ohne Fund.", serrColError: "Fehler", serrColImpact: "Auswirkung", serrMore: "{count} weitere",
   serrType_jump: "Sprung im Verbrauch", serrType_dip: "Kurz abgefallen", serrType_spike: "Ausreißer", serrNoFind: "Kein Fund",
   serrWhatJump: "{was} gezählt, richtig sind {right}", serrWhatValue: "{was} gemeldet statt etwa {right}",
   serrUse: "Verbrauch {period}", serrMax: "Höchstwert {period}", serrMin: "Tiefstwert {period}", serrNoImpact: "Der Verbrauch ändert sich nicht, nur die falschen Werte.", serrNoExtreme: "Höchst- und Tiefstwert des Tages bleiben gleich, nur die gewählten Werte ändern sich.",
@@ -796,11 +818,11 @@ Object.assign(TEXT.de, {
 Object.assign(TEXT.en, {
   serrFound: "Errors found: {count} · Sensors: {sensors}", serrFoundHint: "Values that are probably wrong and distort the statistics or the Energy dashboard. The largest effect comes first.",
   serrStartHint: "Looks for wrong values in counters and measurements over the last year. Only reads; nothing changes before a preview and your confirmation.",
-  serrNone: "No known error pattern found", serrNoneSub: "If a value still looks wrong, open the sensor with the search field and pick the hour in the chart.",
-  serrAgain: "Check again", serrChecked: "Checked {when} · Sensors: {count}", serrProgress: "Checking: {done} of {total}", serrFailed: "The check failed ({error}).",
+  serrNone: "No known error pattern found", serrNoneSub: "If a value still looks wrong, open the sensor and pick the hour in the chart.",
+  serrAgain: "Check again", serrChecked: "Checked: {count} sensors, {when}", serrProgress: "Checking: {done} of {total}", serrFailed: "The check failed ({error}).",
   serrTodo: "New sensor errors found: {count}", serrTodo1: "New sensor error found",
   serrWeekly: "Check once a week automatically", serrWeeklyHint: "Only reads, in small portions with breaks, and waits while the recorder is busy. New findings appear in the overview under Maintenance until you have opened this list.",
-  serrPick: "Look at another sensor …", serrColError: "Error", serrColImpact: "Effect", serrMore: "{count} more",
+  serrPick: "Look at another sensor", serrOther: "Another sensor", serrOtherHint: "Shows every sensor with statistics, also without a finding.", serrColError: "Error", serrColImpact: "Effect", serrMore: "{count} more",
   serrType_jump: "Jump in consumption", serrType_dip: "Dropped briefly", serrType_spike: "Outlier", serrNoFind: "Nothing found",
   serrWhatJump: "{was} counted, {right} is right", serrWhatValue: "{was} reported instead of about {right}",
   serrUse: "Consumption {period}", serrMax: "Highest value {period}", serrMin: "Lowest value {period}", serrNoImpact: "The consumption stays the same, only the wrong values change.", serrNoExtreme: "The highest and lowest value of the day stay the same, only the picked values change.",
