@@ -14,6 +14,11 @@
 
 ### Geändert
 
+- **Plan ausführen:** Du siehst, was gerade passiert.
+  - Jeder Schritt steht einzeln da, mit seiner Dauer: Vorbereitung, Prüfung der Datenbank, Backup, Änderungen, Prüfung des Ergebnisses.
+  - Das Backup steht nicht mehr als erledigt da, während noch die Datenbank geprüft wird.
+  - Dauert die Prüfung einer sehr großen Datenbank zu lange, wartet der nächste Plan nicht mehr 5 Minuten darauf. Sie läuft danach im Hintergrund.
+  - „Abbrechen“ beendet auch das Warten auf die Prüfung.
 - **Sensorfehler bereinigen:** Seite überarbeitet.
   - Die Funde stehen als Liste, die sagt, wie weit ein Wert daneben liegt („21,4 °C zu niedrig“), mit falschem und richtigem Wert. Verbrauch steht zuerst, dann Messwerte nach Abweichung.
   - Suche, Filter und „Anderer Sensor“ stehen in einer Zeile; wann zuletzt geprüft wurde, steht beim Titel.

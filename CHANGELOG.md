@@ -14,6 +14,11 @@
 
 ### Changed
 
+- **Carrying out a plan:** you see what is happening.
+  - Every step has its own line with its duration: preparation, check of the database, backup, changes, check of the result.
+  - The backup no longer shows as done while the database is still being checked.
+  - If the check of a very large database takes too long, the next plan no longer waits 5 minutes for it. It runs in the background afterwards.
+  - “Cancel” also ends the wait for the check.
 - **Repair sensor errors:** page reworked.
   - The findings are a list that says how far off a value is (“21.4 °C too low”), with the wrong and the right value. Consumption comes first, then measurements by deviation.
   - Search, filter and “Another sensor” share one row; when the last check ran is shown beside the title.
