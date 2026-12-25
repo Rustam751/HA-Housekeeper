@@ -27,6 +27,7 @@
   - Opening a sensor checks its whole recording, not just the last year.
   - The sensor view and the preview show what changes for the month and the year.
   - The check runs in the background with its progress, covers all sensors, and its result is kept.
+  - At the top you see what kind of sensor it is: device, area, integration, state and use. If it is disabled or deleted, it says so, and under which ID the same device goes on.
   - “Details of the data” show the usual range, days without values, the values around the error and what is corrected in long-term, short-term and raw values.
   - “Not an error” in the row menu hides a finding for good.
   - After a repair you return to the list, and the repaired finding is gone.

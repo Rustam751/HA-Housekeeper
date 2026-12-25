@@ -27,6 +27,7 @@
   - Beim Öffnen wird die ganze Aufzeichnung des Sensors geprüft, nicht nur das letzte Jahr.
   - Sensoransicht und Vorschau zeigen, was sich für Monat und Jahr ändert.
   - Die Prüfung läuft im Hintergrund mit Fortschritt, umfasst alle Sensoren, und ihr Ergebnis bleibt gespeichert.
+  - Oben steht, was für ein Sensor das ist: Gerät, Bereich, Integration, Zustand und Verwendung. Ist er deaktiviert oder gelöscht, steht das dabei, und unter welcher ID dasselbe Gerät weiterläuft.
   - „Details zum Datensatz“ zeigen üblichen Bereich, Tage ohne Werte, die Werte rund um den Fehler und was in Langzeit-, Kurzzeit- und Rohwerten korrigiert wird.
   - „Kein Fehler“ im Zeilenmenü blendet einen Fund dauerhaft aus.
   - Nach dem Bereinigen geht es zurück zur Liste, und der bereinigte Fund ist weg.
