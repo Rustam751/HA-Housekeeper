@@ -4701,7 +4701,7 @@ test("the counter assistant scans, previews with a chart and asks for REPAIR", a
   assert.equal(el.zoneTime(el.zoneStamp(T)), T);
   // Without a finding the person picks the hour; a second hour widens the period, and a fixed value may be typed with a comma.
   el.view = "repair"; await el.openSensor("sensor.other"); await later();
-  assert.ok(shadow.innerHTML.includes("No known error pattern") && /data-range-pick disabled/.test(shadow.innerHTML));
+  assert.ok(shadow.innerHTML.includes("No known error pattern") && /data-range-pick aria-disabled="true"/.test(shadow.innerHTML));
   el.pickHour(T, T + H); el.pickHour(T + H, T + 2 * H); await later();
   assert.deepEqual(last().range, { from: T, to: T + 2 * H - 1 });
   el.rangeMode = "fixed"; el.rangeFixed = "91,7"; el.previewRepair(); await later();
@@ -4715,6 +4715,11 @@ test("the counter assistant scans, previews with a chart and asks for REPAIR", a
   assert.equal(el.counterScan.items.find(i => i.statistic_id === "sensor.floor").findings.length, 1, "the list keeps to the last year");
   el.pickFinding(1); await later();
   assert.deepEqual([last().level, last().range], ["day", { from: T, to: T + H - 1 }]);
+  // Its hour is picked already: a click there keeps the period. The older finding is named as not in the list.
+  el.openSlot(T, T + H); await later(); assert.equal(el.su.hand, false);
+  assert.ok(el.sensorPicks().includes("not in the list: 1"));
+  // Without a number the foot and the field say so.
+  el.rangeMode = "fixed"; el.rangeFixed = "abc"; el.su.data = { ...el.su.data, fix: null }; assert.equal(el.sensorFoot(false), "Enter a number for the fixed value."); assert.ok(el.sensorCard().includes('aria-invalid="true"')); el.rangeMode = "hold"; el.rangeFixed = "";
   el.pickHour(T + 5 * H, T + 6 * H); await later();
   assert.ok(el.sensorNote().includes("0 °C") && el.sensorPicks().includes("Your own pick"), "the finding stays in sight");
   repaired = true;

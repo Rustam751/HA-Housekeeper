@@ -127,7 +127,12 @@ class SensorErrorsMixin {
     if (this.sensorFindings().length) this.showFindings(); else this.loadUsage();
   }
 
-  closeSensor() { this.counterOpen = ""; this.su = null; this.cleanupError = ""; this.render(); }
+  // Back in the list, the row one came from has the focus again.
+  closeSensor() {
+    const id = this.counterOpen, root = this.shadowRoot;
+    this.counterOpen = ""; this.su = null; this.cleanupError = ""; this.render();
+    ([...(root?.querySelectorAll?.("tr[data-serr-open]") || [])].find(el => el.dataset.serrOpen === id) || root?.querySelector?.(".serrother > summary"))?.focus?.({ preventScroll: true });
+  }
 
   // The findings of the open sensor in the order of time, as they are numbered.
   sensorFindings() { return [...(this.su?.check?.item?.findings || [])].sort((a, b) => a.bad_first - b.bad_first); }
@@ -225,6 +230,8 @@ class SensorErrorsMixin {
     if (!su?.data || su.loading) { this._serrKey = false; return; }
     const next = { span: "month", year: "month", month: "day" }[su.data.level], at = this.sensorFindings().findIndex(f => f.bad_first < end && f.bad_last >= start);
     if (next !== "month" && at >= 0 && !su.hand && (next || at !== su.finding)) { this.pickFinding(at); return; }
+    // The hour of the picked finding is picked already, with the period that suits it.
+    if (!next && at >= 0 && !su.hand) { this._serrKey = false; return; }
     if (next) this.goUsage(next, start); else { this._serrKey = false; this.pickHour(start, end); }
   }
 
@@ -233,7 +240,7 @@ class SensorErrorsMixin {
     if (!this._serrKey) return;
     this._serrKey = false;
     const root = this.shadowRoot;
-    (root?.querySelector?.("[data-serr-slot].off") || root?.querySelector?.("[data-serr-slot]"))?.focus?.({ preventScroll: true });
+    (root?.querySelector?.("[data-serr-slot].off") || root?.querySelector?.("[data-serr-slot]") || root?.querySelector?.("[data-serr-close]"))?.focus?.({ preventScroll: true });
   }
 
   saveRange(root) {
@@ -250,6 +257,20 @@ class SensorErrorsMixin {
     if (moved) su.hand = true;
     su.whole = !su.hand && this.rangeMode !== "fixed" && this.repairsWhole();
     this.loadUsage();
+  }
+
+  // A fixed value was chosen, but there is no number yet.
+  fixedMissing() { const text = String(this.rangeFixed ?? "").trim().replace(",", "."); return this.rangeMode === "fixed" && (!text || !Number.isFinite(Number(text))); }
+
+  // The foot says what is still missing, or that nothing changes yet.
+  sensorFoot(ready) {
+    const su = this.su, fix = su.data?.fix;
+    if (ready || su.loading) return this.t("serrFoot");
+    if (su.error || !su.data) return this.t("serrFootData");
+    if (fix?.each) return this.t("serrFootFind");
+    if (fix?.error) return this.t(`reason_${fix.error}`);
+    if (this.rangeFrom && this.rangeTo) return this.t(this.fixedMissing() ? "serrFootFixed" : "rangeNeedInput");
+    return this.t(this.sensorFindings().length > 1 ? "serrFootFind" : "serrFootPick");
   }
 
   previewRepair() {
@@ -465,16 +486,17 @@ class SensorErrorsMixin {
       if (full) g += `<text class="val" x="${(start + (flag.n ? 24 : 0)).toFixed(1)}" y="15">${this.esc(flag.what)}</text><text x="${(start + (flag.n ? 24 : 0)).toFixed(1)}" y="32">${this.esc(flag.sub)}</text>`;
       free = full ? start + wide + 10 : dot + 12;
     }
-    const every = this.serrEvery(slots.length, phone), found = slots.map(([a, b]) => flags.some(({ f }) => f.bad_first < b && f.bad_last >= a));
+    const name = this.lineName(), every = this.serrEvery(slots.length, phone), found = slots.map(([a, b]) => flags.some(({ f }) => f.bad_first < b && f.bad_last >= a));
     g += slots.map(([a, b, value], i) => {
       const w = x(b) - x(a), tick = (found[i] && !found[i - 1] && slots.length > 13) || (i % every === 0 && !(every > 1 && found.some((on, k) => on && k !== i && Math.abs(k - i) < every)));
       const text = tick ? `<text x="${(x(a) + w / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle">${this.esc(this.serrSlotLabel(d.level, a))}</text>` : "";
       if (value === null) return text;
-      const say = `${this.serrSlotName(d.level, a, b)}${found[i] ? `, ${this.t("serrFindHere")}` : ""}`, picked = range && b > range.from && a < range.to;
+      const p = this.slotPoint(points, a, b), said = !p ? "" : differs(p) ? `: ${this.t("serrTipNow", { was: this.serrNum(p.n, unit), right: this.serrNum(p.f, unit) })}` : `: ${name} ${this.serrNum(p.f, unit)}`;
+      const say = `${this.serrSlotName(d.level, a, b)}${said}${found[i] ? `, ${this.t("serrFindHere")}` : ""}`, picked = range && b > range.from && a < range.to;
       return `${text}<rect class="hit${found[i] ? " off" : ""}" data-serr-slot="${a}" data-slot-end="${b}" x="${x(a).toFixed(1)}" y="${head - 10}" width="${w.toFixed(1)}" height="${H - head + 8}" rx="4" tabindex="0" role="button" aria-label="${this.esc(say)}"${d.level === "day" ? ` aria-pressed="${Boolean(picked)}"` : ""}/>`;
     }).join("");
     this._serrLine = { points, x, y, W, H, left, head, foot, differs };
-    const key = (cls, words2) => `<span><i class="${cls}"></i>${this.esc(words2)}</span>`, name = this.lineName(), hint = d.level === "day" ? "serrTipPick" : "serrTipOpenLine";
+    const key = (cls, words2) => `<span><i class="${cls}"></i>${this.esc(words2)}</span>`, hint = d.level === "day" ? "serrTipPick" : "serrTipOpenLine";
     const legend = `<div class="usagekey">${key("line", runs.length && !measure ? this.t("serrKeySame", { name }) : name)}${measure ? key("area", this.t("serrKeyArea")) : ""}${runs.length ? key("now", this.t("serrKeyNow")) + key("fix", this.t("serrKeyFix")) : ""}<span class="usagehint">${this.t(hint)}</span></div>`;
     const fine = this.serrShow() === "reading" && list.length && list.every(f => f.type === "jump") ? `<p class="factnote">${this.t("serrReadingFine")}</p>` : "";
     return `<div class="linebox"><svg class="usagechart" data-serr-line viewBox="0 0 ${W} ${H}" role="group" aria-label="${this.esc(name)}">${g}<g class="linecross" data-cross></g></svg><div class="linetip" hidden></div></div>${legend}${fine}`;
@@ -485,11 +507,28 @@ class SensorErrorsMixin {
     return d.kind === "measurement" ? this.t("serrMean") : this.serrShow() === "reading" ? this.t("serrReading") : this.t("serrSumSince", { year: this.serrDate(d.start, { year: "numeric" }) });
   }
 
+  // The point that speaks for one month, day or hour: a wrong one if there is one, else the last.
+  slotPoint(points, a, b) {
+    const own = points.filter(p => (p.a === undefined ? p.t > a && p.t <= b : p.a < b && p.b > a));
+    return own.find(p => p.wrong) || own.at(-1);
+  }
+
+  // Whoever walks the chart with the keyboard sees the same values as with the pointer.
+  focusLine(el) {
+    const svg = el.closest?.("[data-serr-line]"), c = this._serrLine, p = svg && c && el.matches(":focus-visible") && this.slotPoint(c.points, Number(el.dataset.serrSlot), Number(el.dataset.slotEnd));
+    if (p) this.showPoint(svg, p);
+  }
+
   // The values below the pointer, old and new where they differ.
   moveLine(svg, ev) {
-    const c = this._serrLine, tip = svg.parentNode.querySelector(".linetip"), cross = svg.querySelector("[data-cross]"), box = svg.getBoundingClientRect(), px = ((ev.clientX - box.left) / box.width) * (c?.W || 1);
+    const c = this._serrLine, box = svg.getBoundingClientRect(), px = ((ev.clientX - box.left) / box.width) * (c?.W || 1);
     if (!c || px < c.left) { this.leaveLine(svg); return; }
-    const p = c.points.reduce((a, b) => (Math.abs(c.x(b.t) - px) < Math.abs(c.x(a.t) - px) ? b : a)), d = this.su.data, unit = d.unit || "", x = c.x(p.t), off = c.differs(p);
+    this.showPoint(svg, c.points.reduce((a, b) => (Math.abs(c.x(b.t) - px) < Math.abs(c.x(a.t) - px) ? b : a)));
+  }
+
+  showPoint(svg, p) {
+    const c = this._serrLine, tip = svg.parentNode.querySelector(".linetip"), cross = svg.querySelector("[data-cross]"), box = svg.getBoundingClientRect();
+    const d = this.su.data, unit = d.unit || "", x = c.x(p.t), off = c.differs(p);
     const row = (name, was, now) => `<span>${this.esc(name)} <em>${this.esc(`${was !== now ? `${this.serrNum(was)} → ` : ""}${this.serrNum(now, unit)}`)}</em></span>`;
     const head = p.a === undefined ? this.serrDate(p.t, { dateStyle: "medium", timeStyle: "short" }) : this.serrPeriod(d.level === "day" ? "range" : "day", p.a, p.b);
     const rows = p.was ? ["serrHigh", "serrMean", "serrLow"].map((key, i) => row(this.t(key), p.was[i], p.now[i])).join("") : off ? row(this.t("serrKeyNow"), p.n, p.n) + row(this.t("serrKeyFix"), p.f, p.f) : row(this.lineName(), p.f, p.f);
@@ -519,7 +558,7 @@ class SensorErrorsMixin {
       const type = this.serrMeasure() ? "Spike" : list.every(x => x.type !== "jump") ? "Dip" : "Mixed", day = x => this.serrPeriod("day", x.bad_first, x.bad_first + 1);
       return note("warn", this.t(`serrAll${type}`, { count: this.formatNumber(list.length), from: day(list[0]), to: day(list.at(-1)) }), this.t(`serrAll${type}Why`));
     }
-    if (check.item) return "";
+    if (check.item || (this.su.error && !this.su.data)) return "";
     const key = check.hidden ? "serrNoteHidden" : check.unchecked ? "serrNoteUnchecked" : check.cycle ? "serrNoteCycle" : "serrNoteNone";
     return note("info", this.t(key), this.t(`${key}Why`));
   }
@@ -545,25 +584,28 @@ class SensorErrorsMixin {
   sensorPicks() {
     const su = this.su, list = this.sensorFindings(), multi = list.length > 1;
     if (!list.length) return "";
-    const chip = (attr, text, on) => `<button type="button" class="chip${on ? " active" : ""}" aria-pressed="${on}" ${attr}>${this.esc(text)}</button>`;
+    // Repaired together, all of them are picked; the one looked at is only marked.
+    const joint = multi && su.whole, seen = i => !su.hand && su.finding === i;
+    const chip = (attr, text, on, view = false) => `<button type="button" class="chip${on ? " active" : ""}" aria-pressed="${on}"${view ? ' aria-current="true"' : ""} ${attr}>${this.esc(text)}</button>`;
     // With many of them the largest ones are offered, still in the order of time.
     const top = new Set([...list].sort((a, b) => (b.impact || 0) - (a.impact || 0)).slice(0, SERR_CHIPS)), mixed = new Set(list.map(f => f.type)).size > 1;
-    const each = list.map((f, i) => (top.has(f) || i === su.finding ? chip(`data-serr-find="${i}"`, multi ? `${i + 1} · ${this.serrPeriod("day", f.bad_first, f.bad_first + 1)}${mixed ? ` · ${this.t(`serrType_${f.type}`)}` : ""}` : this.t("serrFind", { when: this.serrSpan(f) }), !su.hand && su.finding === i) : "")).join("");
-    const range = su.hand && this.rangeNow(), more = list.length - top.size;
-    return `<div class="seg" role="group" aria-label="${this.esc(this.t("serrColError"))}">${multi ? chip("data-serr-all", this.t("serrAllFinds", { count: this.formatNumber(list.length) }), this.serrAll()) : ""}${each}${more > 0 ? `<span class="factnote">${this.t("serrMore", { count: this.formatNumber(more) })}</span>` : ""}${range ? chip("data-serr-own", this.t("serrOwn", { when: this.serrWhen(range.from, range.to + 1) }), true) : ""}</div>`;
+    const each = list.map((f, i) => (top.has(f) || i === su.finding ? chip(`data-serr-find="${i}"`, multi ? `${i + 1} · ${this.serrPeriod("day", f.bad_first, f.bad_first + 1)}${mixed ? ` · ${this.t(`serrType_${f.type}`)}` : ""}` : this.t("serrFind", { when: this.serrSpan(f) }), !joint && seen(i), joint && seen(i)) : "")).join("");
+    const range = su.hand && this.rangeNow(), more = list.length - top.size, older = list.filter(f => f.old).length;
+    return `<div class="seg" role="group" aria-label="${this.esc(this.t("serrColError"))}">${multi ? chip("data-serr-all", this.t("serrAllFinds", { count: this.formatNumber(list.length) }), joint || this.serrAll()) : ""}${each}${more > 0 ? `<span class="factnote">${this.t("serrMore", { count: this.formatNumber(more) })}</span>` : ""}${range ? `<span class="chip active">${this.esc(this.t("serrOwn", { when: this.serrWhen(range.from, range.to + 1) }))}</span>` : ""}</div>${older ? `<p class="factnote">${this.t("serrOlder", { count: this.formatNumber(older) })}</p>` : ""}`;
   }
 
   // What the picked repair changes, or why it cannot run.
   sensorEffect() {
     const su = this.su, fix = su.data?.fix, unit = su.data?.unit || "";
-    if (!fix) return su.whole || this.rangeNow() ? "" : `<p class="factnote">${this.t(this.rangeFrom && this.rangeTo ? "rangeNeedInput" : "serrNoneYet")}</p>`;
+    if (!fix) return su.whole || this.rangeNow() ? "" : `<p class="factnote">${this.t(!this.rangeFrom || !this.rangeTo ? "serrNoneYet" : this.fixedMissing() ? "serrFootFixed" : "rangeNeedInput")}</p>`;
     if (fix.each) {
-      const list = this.sensorFindings(), shown = list.slice(0, SERR_CHIPS), tiles = shown.map((f, i) => { const v = this.serrPageValues(f); return { label: `${i + 1} · ${this.serrPeriod("day", f.bad_first, f.bad_first + 1)}`, value: this.esc(this.serrNum(v.right, unit)), sub: this.esc(this.t("serrInstead", { value: this.serrNum(v.was, unit) })), tone: "ok" }; });
+      const list = this.sensorFindings(), shown = list.slice(0, SERR_CHIPS), tiles = shown.map((f, i) => { const v = this.serrPageValues(f); return { label: `${i + 1} · ${this.serrPeriod("day", f.bad_first, f.bad_first + 1)}${this.serrMeasure() ? "" : ` · ${this.t(f.type === "jump" ? "serrShowUse" : "serrReading")}`}`, value: this.esc(this.serrNum(v.right, unit)), sub: this.esc(this.t("serrInstead", { value: this.serrNum(v.was, unit) })), tone: "ok" }; });
       return `<h3 class="usagehd">${this.t("serrChanges")}</h3>${this.sumTiles(tiles, "serrtiles")}<p class="factnote">${list.length > shown.length ? `${this.t("serrMore", { count: this.formatNumber(list.length - shown.length) })}. ` : ""}${this.t("serrEach")}</p>`;
     }
     const picked = su.hand && !this.sensorFindings().length ? `<p class="factnote">${this.esc(this.t("serrPicked", { when: this.serrWhen(this.rangeNow()?.from ?? 0, (this.rangeNow()?.to ?? 0) + 1) }))}</p>` : "";
     if (fix.error) return `${picked}${this.notice(NOTHING_REASONS.includes(fix.error) ? "info" : "warn", this.t(`reason_${fix.error}`))}`;
-    const together = su.whole && fix.findings > 1 ? `<p class="factnote">${this.t("serrWhole", { count: this.formatNumber(fix.findings) })}</p>` : "";
+    const list = this.sensorFindings(), alone = this.rangeMode === "fixed" && !su.hand && list.length > 1 && list[su.finding] && !this.serrMeasure() && list[su.finding].type !== "jump";
+    const together = alone ? `<p class="factnote">${this.t("serrFixedOne")}</p>` : su.whole && fix.findings > 1 ? `<p class="factnote">${this.t("serrWhole", { count: this.formatNumber(fix.findings) })}</p>` : "";
     // Old 5-minute rows are gone as a matter of course; only a gap in the hourly rows matters here.
     const lost = fix.skipped?.long_term?.length || 0, skipped = lost ? this.tCount("counterSkipped", lost, { table: this.t("counterTable_long_term") }) : "";
     const empty = skipped ? `<p class="factnote">${this.esc(skipped)}</p>` : !fix.effect?.length ? `<p class="factnote">${this.t(su.data.kind === "measurement" ? "serrNoExtreme" : "serrNoImpact")}</p>` : "";
@@ -614,13 +656,13 @@ class SensorErrorsMixin {
 
   // Everything about the data: the facts, the hours around the error, and what the repair does to each kind of data.
   sensorData() {
-    const su = this.su, d = su.data, fix = d.fix && !d.fix.error && !d.fix.each ? d.fix : null, counts = fix?.counts || {}, range = su.whole ? null : this.rangeNow();
+    const su = this.su, d = su.data, fix = d.fix && !d.fix.error && !d.fix.each ? d.fix : null, counts = fix?.counts || {}, end = su.whole ? Math.max(...this.sensorFindings().filter(f => f.type !== "jump").map(f => f.bad_last)) : this.rangeNow()?.to;
     if (!d.since) return "";
     const what = !fix ? "serrDoNone" : d.kind === "measurement" ? "serrDoMeasure" : fix.reading ? "serrDoReading" : "serrDoSum";
     const change = kind => {
       if (!fix) return "–";
       const parts = [[counts[kind], "serrDataRows"], [counts[`tail_${kind}`], "serrDataSums"]].filter(([n]) => n).map(([n, key]) => this.tCount(key, n));
-      return this.esc(parts.join(", ") || this.t(range && (d.since[kind] ?? Infinity) > range.to ? "serrDataGone" : "serrDataSame"));
+      return this.esc(parts.join(", ") || this.t(end !== undefined && (d.since[kind] ?? Infinity) > end ? "serrDataGone" : "serrDataSame"));
     };
     const table = this.sysList("counterdata", ["long_term", "short_term", "states"].map((kind, order) => ({ kind, order })), {
       sort: "order", empty: "serrNone", bare: true, sorts: [{ key: "order", get: i => i.order }], text: i => i.kind, tie: i => i.kind,
@@ -641,12 +683,13 @@ class SensorErrorsMixin {
     const head = `<div class="panelhead"><div><h2>${this.esc(name)} ${pills}</h2>${name !== su.id ? `<p>${this.idLine(this.idLink(su.id), su.id)}</p>` : ""}</div></div>`;
     const chart = !d ? (su.error ? this.notice("err", su.error) : this.skeleton("counterScanning")) : `${this.usageNav()}<div class="usagebox"${su.loading ? ' aria-busy="true"' : ""}>${su.error ? this.notice("err", su.error) : this.serrShow() === "use" ? this.usageChart() : this.lineChart()}</div>${this.sensorEffect()}`;
     const mode = this.rangeMode || "hold", stamp = v => this.esc(v || "");
+    const wrong = mode !== "fixed" || su.loading ? "" : this.fixedMissing() ? "serrFootFixed" : d?.fix?.error === "fixed_outside" ? "reason_fixed_outside" : "";
     const form = `<div class="setrow"><div><label for="hk-range-from">${this.t("rangeFrom")}</label></div><input id="hk-range-from" type="datetime-local" class="w260" data-range-from value="${stamp(this.rangeFrom)}"></div>
       <div class="setrow"><div><label for="hk-range-to">${this.t("rangeTo")}</label></div><input id="hk-range-to" type="datetime-local" class="w260" data-range-to value="${stamp(this.rangeTo)}"></div>
       <div class="setrow"><div><label for="hk-range-mode">${this.t("counterMode")}</label></div><select id="hk-range-mode" class="w460" data-range-mode>${["hold", "interpolate", "fixed"].map(m => `<option value="${m}" ${mode === m ? "selected" : ""}>${this.t(`rangeMode_${m}`)}</option>`).join("")}</select></div>
-      ${mode === "fixed" ? `<div class="setrow"><div><label for="hk-range-fixed">${this.t("rangeFixed")}</label></div><input id="hk-range-fixed" type="text" inputmode="decimal" class="w160" data-range-fixed value="${stamp(this.rangeFixed)}"></div>` : ""}<p class="factnote pad">${this.t("rangeNote")}</p>`;
+      ${mode === "fixed" ? `<div class="setrow"><div><label for="hk-range-fixed">${this.t("rangeFixed")}</label>${wrong ? `<small id="hk-range-why" class="fixwrong">${this.t(wrong)}</small>` : ""}</div><input id="hk-range-fixed" type="text" inputmode="decimal" class="w160" data-range-fixed${wrong ? ' aria-invalid="true" aria-describedby="hk-range-why"' : ""} value="${stamp(this.rangeFixed)}"></div>` : ""}<p class="factnote pad">${this.t(d?.kind === "measurement" ? "rangeNoteMeasure" : "rangeNote")}</p>`;
     const ready = d?.fix && !d.fix.error && !d.fix.each && !su.loading && !su.error;
-    const foot = `<div class="setrow planfoot"><small class="u-m0">${this.t(ready || su.loading ? "serrFoot" : d?.fix?.each ? "serrFootFind" : "serrFootPick")}</small><button class="btn primary" data-range-pick ${this.cleanupBusy ? 'disabled aria-busy="true"' : ready ? "" : "disabled"}>${this.cleanupBusy ? this.t("planCreating") : this.t("serrPreview")}</button></div>`;
+    const foot = `<div class="setrow planfoot"><small class="u-m0">${this.esc(this.sensorFoot(ready))}</small><button class="btn primary" data-range-pick ${this.cleanupBusy ? 'disabled aria-busy="true"' : ready ? "" : 'aria-disabled="true"'}>${this.cleanupBusy ? this.t("planCreating") : this.t("serrPreview")}</button></div>`;
     return `<div class="panel">${head}<div class="usagebody">${this.sensorNote()}${this.sensorPicks()}${chart}</div>${d ? this.sensorData() + this.fold("serr_adjust", { title: this.t("serrAdjust") }, form, mode === "fixed") : ""}${foot}</div>`;
   }
 
@@ -661,7 +704,7 @@ class SensorErrorsMixin {
     this.ensureSensorWatch();
     const s = this.counterScan, items = s?.available ? s.items : [], ready = s?.available, w = this.sensorWatch;
     const total = this.serrTotal();
-    const scan = this.counterLoading ? `<button class="btn" data-counter-cancel>${this.t("counterCancel")}</button>` : ready ? `<button class="btn" data-counter-scan><ha-icon icon="mdi:refresh"></ha-icon>${this.t("serrAgain")}</button>` : `<button class="btn primary" data-counter-scan>${this.t("counterScan")}</button>`;
+    const scan = s && !ready && !this.counterLoading ? "" : this.counterLoading ? `<button class="btn" data-counter-cancel>${this.t("counterCancel")}</button>` : ready ? `<button class="btn" data-counter-scan><ha-icon icon="mdi:refresh"></ha-icon>${this.t("serrAgain")}</button>` : `<button class="btn primary" data-counter-scan>${this.t("counterScan")}</button>`;
     const go = w?.running, progress = go ? this.t(go.total ? "serrProgress" : "counterScanning", { done: this.formatNumber(go.done), total: this.formatNumber(go.total) }) : "";
     const when = progress || (ready && this.counterScanAt ? this.t("serrChecked", { when: this.relTime(new Date(this.counterScanAt).toISOString()), count: this.formatNumber(s.checked) }) : "");
     const head = `<div class="panelhead"><div><h2>${items.length ? this.t("serrFound", { count: this.formatNumber(total), sensors: this.formatNumber(items.length) }) : this.t("counterTitle")}</h2><p>${this.t(items.length ? "serrFoundHint" : "serrStartHint")}${when ? ` <span class="serrwhen${progress ? " live" : ""}" role="status">${this.esc(when)}</span>` : ""}</p></div><div class="actions">${scan}</div></div>`;
@@ -761,7 +804,12 @@ class SensorErrorsMixin {
       // The panel draws itself anew while one types: the menu stays open, and only opening it moves the focus.
       el.ontoggle = () => {
         const was = this._listMenu === "serrother";
-        if (el.open && !was) { this._listMenu = "serrother"; el.querySelector("input")?.focus(); }
+        // It starts empty each time, however it was closed before.
+        if (el.open && !was) {
+          this._listMenu = "serrother"; this.counterId = ""; if (this._picker?.name === "counter") this._picker = null;
+          const field = el.querySelector("input"); el.querySelector(".quicklist")?.remove();
+          if (field) { field.value = ""; field.focus(); }
+        }
         if (el.open) return;
         if (was) this._listMenu = "";
         this.counterId = ""; // next time it starts empty
@@ -786,9 +834,9 @@ class SensorErrorsMixin {
     all("[data-serr-level]", el => { el.onclick = () => this.goUsage(el.dataset.serrLevel, this.su.at); });
     all("[data-serr-move]", el => { el.onclick = () => this.goUsage(this.su.data.level, Number(el.dataset.serrAt)); });
     all("[data-serr-show]", el => { el.onclick = () => { this.su.show = el.dataset.serrShow; this.render(); }; });
-    all("[data-serr-slot]", el => { const go = () => this.openSlot(Number(el.dataset.serrSlot), Number(el.dataset.slotEnd)); el.onclick = go; key(el, go); });
-    all("[data-range-from],[data-range-to],[data-range-mode],[data-range-fixed]", el => { el.onchange = () => this.changeRange(root); });
-    all("[data-range-pick]", el => { el.onclick = () => this.previewRepair(); });
+    all("[data-serr-slot]", el => { const go = () => this.openSlot(Number(el.dataset.serrSlot), Number(el.dataset.slotEnd)); el.onclick = go; key(el, go); el.onfocus = () => this.focusLine(el); el.onblur = () => { const svg = el.closest?.("[data-serr-line]"); if (svg) this.leaveLine(svg); }; });
+    all("[data-range-from],[data-range-to],[data-range-mode],[data-range-fixed]", el => { el.onchange = () => setTimeout(() => this.changeRange(root), 0); }); // later, so the focus Tab moves on is not lost in the redraw
+    all("[data-range-pick]", el => { el.onclick = () => { if (el.getAttribute?.("aria-disabled") !== "true") this.previewRepair(); }; });
   }
 }
 const SERR_POLL_MS = 2000, SERR_POLL_FAR_MS = 15000; // how often to ask how far a running check is: on the page, elsewhere
@@ -820,6 +868,7 @@ Object.assign(TEXT.de, {
   serrTipOpen: "Balken anklicken, um genauer hinzusehen", serrTipPick: "Stunde anklicken, um sie zu wählen; eine zweite erweitert den Zeitraum", serrPrev: "Früher", serrNext: "Später", serrPeriod: "Zeitraum",
   serrChanges: "Das ändert sich", serrPicked: "Gewählt: {when}", serrInstead: "statt {value}", serrSame: "bleibt gleich", serrFixed: "wird berichtigt", serrNoneYet: "Noch keine Stunde gewählt.",
   serrWhole: "Alle falschen Zählerstände dieses Sensors werden zusammen bereinigt: {count}.", serrAdjust: "Zeitraum und Ersatzwert anpassen",
+  serrFootData: "Ohne Daten lässt sich nichts bereinigen.", serrFootFixed: "Gib beim festen Wert eine Zahl ein.", serrFixedOne: "Mit einem festen Wert wird nur dieser eine Fund bereinigt, nicht alle zusammen.", serrOlder: "Älter als ein Jahr und deshalb nicht in der Liste: {count}", serrTipNow: "jetzt {was}, korrigiert {right}", rangeNoteMeasure: "Es braucht einen guten Wert vor und nach dem Zeitraum.",
   serrFoot: "Noch wird nichts geändert. Du siehst zuerst eine Vorschau.", serrFootPick: "Klick dich bis zur Stunde durch oder gib den Zeitraum von Hand an.", serrPreview: "Vorschau erstellen",
   serrHow: "Was wird geprüft, und was passiert beim Bereinigen?", serrHow_jump: "Home Assistant hat den ganzen Zählerstand als neuen Verbrauch gezählt, meist nach einer Lücke.",
   serrHow_dip: "Ein Zähler meldet vorübergehend zu wenig und kommt wieder zurück.", serrHow_spike: "Eine Temperatur oder ein Luftdruck liegt weit außerhalb des Üblichen, etwa 85 °C. Andere Messwerte wie Leistung schwanken von Natur aus und werden nicht geprüft.",
@@ -831,7 +880,7 @@ Object.assign(TEXT.de, {
   serrNoteHidden: "Was hier gefunden wurde, hast du als „kein Fehler“ markiert.", serrNoteHiddenWhy: "In der Liste kannst du es wieder einblenden. Das Diagramm kannst du trotzdem nutzen.",
   serrNoteUnchecked: "Dieser Sensor wird nicht von selbst geprüft.", serrNoteUncheckedWhy: "Geprüft werden Zähler, Temperatur und Luftdruck. Sieht ein Balken falsch aus, klick ihn an und wähl die Stunde.",
   serrHowBackup: "Vor jedem Schreiben entsteht ein Backup. Die alten Werte bleiben im Journal und lassen sich zurückspielen, solange niemand die Zeilen danach verändert.",
-  serrNoteUsual: "{when}: {was} gemeldet, üblich sind {low} bis {high}.", serrNoteUsualWhy: "Davor und danach war alles normal. Vermutlich war es nur ein kurzer falscher Messwert.", serrAllSpike: "{count} Ausreißer zwischen {from} und {to}.", serrAllSpikeWhy: "Jeder betrifft nur kurze Zeit, davor und danach war alles normal.",
+  serrNoteUsual: "{when}: {was} gemeldet, in den Wochen ringsum waren {low} bis {high} üblich.", serrNoteUsualWhy: "Davor und danach war alles normal. Vermutlich war es nur ein kurzer falscher Messwert.", serrAllSpike: "{count} Ausreißer zwischen {from} und {to}.", serrAllSpikeWhy: "Jeder betrifft nur kurze Zeit, davor und danach war alles normal.",
   serrAllDip: "Der Zähler ist zwischen {from} und {to} mehrmals kurz abgefallen: {count}.", serrAllDipWhy: "Springt der Wert zurück, zählt Home Assistant den Unterschied meist als neuen Verbrauch. Dann sind alle Summen danach falsch.", serrAllMixed: "{count} Fehler zwischen {from} und {to}.", serrAllMixedWhy: "Falsch gezählter Verbrauch bleibt in allen Summen danach, bis heute.",
   serrAllFinds: "Alle {count} Funde", serrFind: "Fund: {when}", serrOwn: "Eigene Auswahl: {when}", serrFindHere: "hier liegt ein Fund",
   serrSpan: "{from} bis {to}", serrSpanNow: "{from} bis heute", serrShowLine: "Linie", serrShowBars: "Balken",
@@ -841,7 +890,7 @@ Object.assign(TEXT.de, {
   serrFlagFine: "Stand stimmt", serrTipOpenLine: "Ins Diagramm klicken, um genauer hinzusehen", serrEach: "Diese Fehler werden einzeln bereinigt. Wähl oben einen Fund aus.", serrFootFind: "Wähl zuerst einen Fund aus.",
   serrDetails: "Details zum Datensatz", serrDetailsSub: "Was gespeichert ist, seit wann, und was davon korrigiert wird", serrFactKind: "Art", serrKindMeasure: "Messwert",
   serrKindCounter: "Zähler", serrFactFrom: "Kommt von", serrFactLast: "Letzter Wert", serrFactSince: "Aufgezeichnet seit",
-  serrFactUsual: "Meistens zwischen", serrFactDaily: "Üblicher Verbrauch pro Tag", serrFactMissing: "Tage ohne Werte", serrFactGap: "Stunden ohne Werte direkt davor",
+  serrFactUsual: "Über die ganze Zeit meistens", serrFactDaily: "Üblicher Verbrauch pro Tag", serrFactMissing: "Tage ohne Werte", serrFactGap: "Stunden ohne Werte direkt davor",
   serrFactChecked: "Geprüft", serrCheckedAll: "ganze Aufzeichnung", serrCheckedYear: "das letzte Jahr", serrCheckedNot: "wird nicht von selbst geprüft",
   serrNear: "Werte rund um den Fehler", serrNearOwn: "Werte rund um deine Auswahl", serrHour: "Stunde",
 });
@@ -869,6 +918,7 @@ Object.assign(TEXT.en, {
   serrTipOpen: "Click a bar for a closer look", serrTipPick: "Click an hour to pick it; a second one widens the period", serrPrev: "Earlier", serrNext: "Later", serrPeriod: "Period",
   serrChanges: "What changes", serrPicked: "Picked: {when}", serrInstead: "instead of {value}", serrSame: "stays the same", serrFixed: "is corrected", serrNoneYet: "No hour picked yet.",
   serrWhole: "All wrong readings of this counter are cleaned up together: {count}.", serrAdjust: "Adjust period and replacement",
+  serrFootData: "Without data there is nothing to clean up.", serrFootFixed: "Enter a number for the fixed value.", serrFixedOne: "With a fixed value only this one finding is cleaned up, not all of them together.", serrOlder: "Older than a year and therefore not in the list: {count}", serrTipNow: "now {was}, corrected {right}", rangeNoteMeasure: "A good value before and after the period is needed.",
   serrFoot: "Nothing changes yet. You see a preview first.", serrFootPick: "Click down to the hour or enter the period by hand.", serrPreview: "Create preview",
   serrHow: "What is checked, and what happens when cleaning up?", serrHow_jump: "Home Assistant counted the whole reading as new consumption, mostly after a gap.",
   serrHow_dip: "A counter reports too little for a while and comes back.", serrHow_spike: "A temperature or an air pressure is far outside the usual, 85 °C for example. Other measurements such as power vary by nature and are not checked.",
@@ -880,7 +930,7 @@ Object.assign(TEXT.en, {
   serrNoteHidden: "You marked what was found here as not an error.", serrNoteHiddenWhy: "You can show it again in the list. You can use the chart anyway.",
   serrNoteUnchecked: "This sensor is not checked automatically.", serrNoteUncheckedWhy: "Counters, temperature and air pressure are checked. If a bar looks wrong, click it and pick the hour.",
   serrHowBackup: "A backup is created before every write. The old values stay in the journal and can be put back as long as nobody changes the rows afterwards.",
-  serrNoteUsual: "{when}: {was} reported, {low} to {high} is usual.", serrNoteUsualWhy: "Everything was normal before and after. It was probably just a short wrong reading.", serrAllSpike: "{count} outliers between {from} and {to}.", serrAllSpikeWhy: "Each one affects a short time only, everything was normal before and after.",
+  serrNoteUsual: "{when}: {was} reported, {low} to {high} was usual in the weeks around it.", serrNoteUsualWhy: "Everything was normal before and after. It was probably just a short wrong reading.", serrAllSpike: "{count} outliers between {from} and {to}.", serrAllSpikeWhy: "Each one affects a short time only, everything was normal before and after.",
   serrAllDip: "The counter dropped briefly several times between {from} and {to}: {count}.", serrAllDipWhy: "When the value jumps back, Home Assistant usually counts the difference as new consumption. Then all sums after it are wrong.", serrAllMixed: "{count} errors between {from} and {to}.", serrAllMixedWhy: "Consumption that was counted wrong stays in all sums after it, up to today.",
   serrAllFinds: "All {count} findings", serrFind: "Finding: {when}", serrOwn: "Your own pick: {when}", serrFindHere: "there is a finding here",
   serrSpan: "{from} to {to}", serrSpanNow: "{from} until today", serrShowLine: "Line", serrShowBars: "Bars",
@@ -890,7 +940,7 @@ Object.assign(TEXT.en, {
   serrFlagFine: "Reading is right", serrTipOpenLine: "Click the chart for a closer look", serrEach: "These errors are cleaned up one by one. Pick a finding above.", serrFootFind: "Pick a finding first.",
   serrDetails: "Details of the data", serrDetailsSub: "What is stored, since when, and what of it is corrected", serrFactKind: "Kind", serrKindMeasure: "Measurement",
   serrKindCounter: "Counter", serrFactFrom: "Comes from", serrFactLast: "Last value", serrFactSince: "Recorded since",
-  serrFactUsual: "Mostly between", serrFactDaily: "Usual consumption per day", serrFactMissing: "Days without values", serrFactGap: "Hours without values right before",
+  serrFactUsual: "Mostly, over the whole time", serrFactDaily: "Usual consumption per day", serrFactMissing: "Days without values", serrFactGap: "Hours without values right before",
   serrFactChecked: "Checked", serrCheckedAll: "the whole recording", serrCheckedYear: "the last year", serrCheckedNot: "not checked automatically",
   serrNear: "Values around the error", serrNearOwn: "Values around your pick", serrHour: "Hour",
 });

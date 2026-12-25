@@ -8170,7 +8170,7 @@
 "serrDataHint_long_term": "a638b29d",
 "serrDataHint_short_term": "c7dab4ce",
 "serrDataHint_states": "52dbe417",
-"serrNoteUsual": "c3c71808",
+"serrNoteUsual": "56707549",
 "serrNoteUsualWhy": "848520bd",
 "serrAllSpike": "2d7581e6",
 "serrAllSpikeWhy": "68c6f51c",
@@ -8210,7 +8210,7 @@
 "serrFactFrom": "624c1e02",
 "serrFactLast": "6c94838b",
 "serrFactSince": "665ab5dd",
-"serrFactUsual": "5de76d95",
+"serrFactUsual": "0badedf6",
 "serrFactDaily": "df49b60d",
 "serrFactMissing": "8550a36e",
 "serrFactGap": "cad2591f",
@@ -8245,7 +8245,13 @@
 "checkFailed": "6c1d337a",
 "runNothingYet": "3f7c3d63",
 "runWorking": "f234ecdf",
-"runWorkingOne": "c07e39af"
+"runWorkingOne": "c07e39af",
+"serrFootData": "39150e51",
+"serrFootFixed": "a1aa76c2",
+"serrFixedOne": "f9b267e6",
+"serrOlder": "32bfea2d",
+"serrTipNow": "efd281b4",
+"rangeNoteMeasure": "90cfbbd6"
 },
 "setup": {
 "title": "644c2647",
