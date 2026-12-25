@@ -10,6 +10,7 @@
   - Concerns counters whose reading is right, but where Home Assistant counted all of it as new consumption, mostly after a gap.
   - A single wrong temperature or air pressure value (85 °C, for example) is now found too.
   - Housekeeper checks once a week by itself, which can be switched off. New findings appear in the overview under Maintenance.
+- **Dutch:** community translation by the-cyberspace.
 
 ### Changed
 

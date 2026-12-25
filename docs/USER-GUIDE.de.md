@@ -449,7 +449,7 @@ Was Housekeeper laufend von selbst prüft oder tut, sobald du es einmal eingeric
 
 #### Sprachen
 
-Panel, Einrichtungsdialog und Meldungen gibt es auf Deutsch und Englisch sowie als Community-Übersetzungen auf Französisch, Spanisch, Portugiesisch, Italienisch, Slowakisch, Russisch und Chinesisch (vereinfacht); was noch nicht übersetzt ist, erscheint auf Englisch. Standardmäßig bestimmt die in Home Assistant gewählte Sprache (brasilianisches Portugiesisch und lateinamerikanisches Spanisch nutzen die portugiesischen und spanischen Texte); unter **Einstellungen → Darstellung** lässt sie sich von Hand festlegen. Alle Sprachen sprechen dich mit „du“ an. Dieses Handbuch gibt es nur auf Deutsch und Englisch. Wie man eine Übersetzung ergänzt oder verbessert, steht in [TRANSLATING.md](TRANSLATING.md).
+Panel, Einrichtungsdialog und Meldungen gibt es auf Deutsch und Englisch sowie als Community-Übersetzungen auf Französisch, Spanisch, Portugiesisch, Italienisch, Slowakisch, Russisch, Griechisch, Niederländisch und Chinesisch (vereinfacht); was noch nicht übersetzt ist, erscheint auf Englisch. Standardmäßig bestimmt die in Home Assistant gewählte Sprache (brasilianisches Portugiesisch und lateinamerikanisches Spanisch nutzen die portugiesischen und spanischen Texte); unter **Einstellungen → Darstellung** lässt sie sich von Hand festlegen. Alle Sprachen sprechen dich mit „du“ an. Dieses Handbuch gibt es nur auf Deutsch und Englisch. Wie man eine Übersetzung ergänzt oder verbessert, steht in [TRANSLATING.md](TRANSLATING.md).
 
 #### Einstellungen, Sensoren und Anbindung
 

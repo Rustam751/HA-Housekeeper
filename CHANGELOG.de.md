@@ -10,6 +10,7 @@
   - Betrifft Zähler, deren Stand stimmt, bei denen Home Assistant aber den ganzen Stand als neuen Verbrauch gezählt hat, meist nach einer Lücke.
   - Ein einzelner falscher Temperatur- oder Luftdruckwert (etwa 85 °C) wird jetzt ebenfalls gefunden.
   - Housekeeper prüft einmal pro Woche von selbst, abschaltbar. Neue Funde stehen in der Übersicht unter Wartung.
+- **Niederländisch:** Übersetzung aus der Community von the-cyberspace.
 
 ### Geändert
 
