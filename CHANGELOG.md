@@ -16,10 +16,12 @@
 
 - **Repair sensor errors:** page reworked.
   - The findings are a list, the largest effect first, with the wrong and the right value.
-  - A sensor shows its consumption as bars per month, day and hour. You pick the period by clicking; the sliders are gone.
+  - A sensor shows its course as a line, as it is now (red) and as it looks corrected (green). Bars are still there.
+  - The view starts in the affected period. Several findings are numbered, and you click down to the hour; the sliders are gone.
+  - Opening a sensor checks its whole recording, not just the last year.
   - The sensor view and the preview show what changes for the month and the year.
   - The check runs in the background with its progress, covers all sensors, and its result is kept.
-  - For each sensor you see which data still exists (long-term, short-term, raw values) and what is corrected in it.
+  - “Details of the data” show the usual range, days without values, the values around the error and what is corrected in long-term, short-term and raw values.
   - “Not an error” in the row menu hides a finding for good.
 
 ### Fixed

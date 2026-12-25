@@ -16,10 +16,12 @@
 
 - **Sensorfehler bereinigen:** Seite überarbeitet.
   - Die Funde stehen als Liste, die größte Auswirkung oben, mit falschem und richtigem Wert.
-  - Ein Sensor zeigt seinen Verbrauch als Balken je Monat, Tag und Stunde. Den Zeitraum wählst du durch Anklicken; die Schieberegler entfallen.
+  - Ein Sensor zeigt den Verlauf als Linie, wie er jetzt ist (rot) und wie er korrigiert aussieht (grün). Balken gibt es weiterhin.
+  - Die Ansicht startet im betroffenen Zeitraum. Mehrere Funde sind nummeriert, und du klickst dich bis zur Stunde durch; die Schieberegler entfallen.
+  - Beim Öffnen wird die ganze Aufzeichnung des Sensors geprüft, nicht nur das letzte Jahr.
   - Sensoransicht und Vorschau zeigen, was sich für Monat und Jahr ändert.
   - Die Prüfung läuft im Hintergrund mit Fortschritt, umfasst alle Sensoren, und ihr Ergebnis bleibt gespeichert.
-  - Je Sensor steht, welche Daten es noch gibt (Langzeit, Kurzzeit, Rohwerte) und was darin korrigiert wird.
+  - „Details zum Datensatz“ zeigen üblichen Bereich, Tage ohne Werte, die Werte rund um den Fehler und was in Langzeit-, Kurzzeit- und Rohwerten korrigiert wird.
   - „Kein Fehler“ im Zeilenmenü blendet einen Fund dauerhaft aus.
 
 ### Behoben
