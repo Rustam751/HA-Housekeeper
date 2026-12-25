@@ -8207,7 +8207,6 @@
 "serrFactKind": "f5387f9b",
 "serrKindMeasure": "385165e2",
 "serrKindCounter": "a78cfdf4",
-"serrFactFrom": "624c1e02",
 "serrFactLast": "6c94838b",
 "serrFactSince": "665ab5dd",
 "serrFactUsual": "0badedf6",
@@ -8262,7 +8261,18 @@
 "serrNextValue": "9627d8e3",
 "fuAcknowledged": "20cb7d1c",
 "fuMarkDone": "b3978d36",
-"fu_acknowledged": "11a6767d"
+"fu_acknowledged": "11a6767d",
+"serrEntState": "a3b50c47",
+"serrEntUsed": "a02dadd1",
+"serrEntNone": "20aeff04",
+"serrEntNoArea": "140bedbf",
+"serrEntNoValue": "ec2b3f21",
+"serrEntOff": "3ae280b3",
+"serrEntOffDevice": "75ed3c49",
+"serrEntOffEntry": "284c5e01",
+"serrEntGone": "7a5eaee3",
+"serrEntRuns": "59c077db",
+"serrEntPurge": "dcea6168"
 },
 "setup": {
 "title": "644c2647",

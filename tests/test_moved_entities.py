@@ -57,6 +57,20 @@ def test_successor_is_found_by_address_only_when_it_is_sure() -> None:
         assert moved.successor(missing, unique_id) is None
 
 
+def test_a_switched_off_entity_goes_on_under_the_other_integration_of_its_device() -> None:
+    entries = [
+        _entry("sensor.meter", "B0E9FE85986F_temperature", "cloud", disabled_by="config_entry"),
+        _entry("sensor.meter_ble", "b0e9fe85986f-temperature", "ble", platform="switchbot"),
+    ]
+    moved = MovedEntities(entries, {"sensor.meter_ble"})
+    old = ("sensor.meter", "B0E9FE85986F_temperature", "enocean_eltako")
+    assert moved.successor(*old, "cloud") == "sensor.meter_ble"
+    # Its own device does not count, any further one does.
+    assert moved.successor(*old) is None
+    entries.append(_entry("sensor.third", "b0e9fe85986f_humidity", "third"))
+    assert MovedEntities(entries, {"sensor.meter_ble"}).successor(*old, "cloud") is None
+
+
 def test_a_similar_entity_of_the_device_is_no_successor() -> None:
     entries = [
         _entry(

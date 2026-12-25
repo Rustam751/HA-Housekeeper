@@ -22,6 +22,7 @@ from homeassistant.util import dt as dt_util
 
 from . import counter_repair
 from .const import DOMAIN, SENSOR_WATCH_STORAGE_KEY, STORAGE_VERSION
+from .entity_about import full_name
 from .meter import recorder_ready
 from .writelock import write_holder
 
@@ -109,8 +110,7 @@ class SensorWatch:
     def public(self) -> dict[str, Any]:
         items, new, names, hidden = [], 0, [], []
         for item in map(self.without_ignored, self._items()):
-            state = self.hass.states.get(item["statistic_id"])
-            name = (state.name if state else None) or item["statistic_id"]
+            name = full_name(self.hass, item["statistic_id"]) or item["statistic_id"]
             if item["hidden"]:
                 hidden.append(
                     {"statistic_id": item["statistic_id"], "name": name, "count": item["hidden"]}

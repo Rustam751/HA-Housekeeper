@@ -118,7 +118,7 @@ class SensorErrorsMixin {
   async openSensor(id, refresh = false) {
     this.counterOpen = id; this.counterId = ""; this.counterRangeReq = null; this.cleanupError = "";
     const known = (this.counterScan?.items || []).find(i => i.statistic_id === id);
-    const su = this.su = { id, check: null, finding: -1, whole: false, hand: false, level: "year", at: Date.now() / 1000, until: null, show: "", data: null, facts: null, loading: true, error: "", run: 0 };
+    const su = this.su = { id, check: null, finding: -1, whole: false, hand: false, level: "year", at: Date.now() / 1000, until: null, show: "", data: null, facts: null, about: null, loading: true, error: "", run: 0 };
     this.rangeFrom = this.rangeTo = this.rangeFixed = ""; this.rangeSel = null; this.rangeMode = "hold";
     this.render();
     try { su.check = { ...await this.checkSensor(id, refresh), full: true }; } catch (err) { su.check = { error: this.errText(err) }; }
@@ -219,7 +219,7 @@ class SensorErrorsMixin {
     try {
       const found = await this._hass.callWS({ type: "ha_housekeeper/sensor_usage", statistic_id: su.id, level: su.level, at: su.at, mode: this.rangeMode || "hold", ...(su.level === "span" ? { until: su.until } : {}), ...(near ? { near: { from: near.from, to: near.to } } : {}), ...(su.facts ? {} : { facts: true }), ...this.usageRepair() });
       if (this.su !== su || run !== su.run) return;
-      if (found.error) su.error = this.t(`reason_${found.error}`); else { su.data = found; su.facts = found.facts || su.facts; }
+      if (found.error) su.error = this.t(`reason_${found.error}`); else { su.data = found; su.facts = found.facts || su.facts; su.about = found.about || su.about; }
     } catch (err) { if (this.su !== su || run !== su.run) return; su.error = this.errText(err); }
     su.loading = false; this.render(); this.focusSlot();
   }
@@ -641,6 +641,37 @@ class SensorErrorsMixin {
     return `<div class="seg" role="group" aria-label="${this.esc(this.t("serrColError"))}">${multi ? chip("data-serr-all", this.t("serrAllFinds", { count: this.formatNumber(list.length) }), joint || this.serrAll()) : ""}${each}${more > 0 ? `<span class="factnote">${this.t("serrMore", { count: this.formatNumber(more) })}</span>` : ""}${range ? `<span class="chip active">${this.esc(this.t("serrOwn", { when: this.serrWhen(range.from, range.to + 1) }))}</span>` : ""}</div>${older ? `<p class="factnote">${this.t("serrOlder", { count: this.formatNumber(older) })}</p>` : ""}`;
   }
 
+  // What kind of sensor this is and where: is it still there, does it still measure, who uses it.
+  // Returns the pill for the title, the line of facts and, if no values come any more, why.
+  sensorEntity() {
+    const su = this.su, id = su.id, d = su.data, object = this.findObject(`entity:${id}`), state = this._hass?.states?.[id];
+    if (!this.data || !/^[a-z0-9_]+\.[a-z0-9_]+$/.test(id)) return { pill: "", facts: "", note: "" };
+    const link = (key, text) => { const to = this.objLinkKey("", key); return to ? `<span ${this.objLinkAttrs(to)}>${this.esc(text)}</span>` : this.esc(text); };
+    const entry = o => this.findObject(`config_entry:${o?.config_entry_id}`), brand = o => entry(o)?.integration_name || o?.platform || "", brandKey = o => (entry(o) ? `config_entry:${o.config_entry_id}` : `integration:${o.platform}`);
+    const areaOf = o => this.findObject(`area:${o.area_id || this.findObject(`device:${o.device_id}`)?.area_id}`);
+    const gone = !object && !state, off = object?.status === "disabled", device = object && this.findObject(`device:${object.device_id}`), area = object && areaOf(object);
+    const last = d?.last ? this.serrDate(d.last, { day: "2-digit", month: "2-digit", year: "numeric" }) : "", value = state && state.state !== "" && Number.isFinite(Number(state.state));
+    const now = value ? [this.serrNum(Number(state.state), state.attributes?.unit_of_measurement || d?.unit || ""), this.relTime(state.last_reported || state.last_updated)].filter(Boolean).join(" · ") : last ? this.t("serrEntNoValue", { date: last }) : state ? this.statusLabel(state.state) : "";
+    const users = [...new Set(this.edgesTo(`entity:${id}`).filter(e => USAGE_RELATIONS.includes(e.relation)).map(e => e.source))];
+    const used = users.slice(0, 2).map(key => link(key, this.findObject(key)?.name || key.slice(key.indexOf(":") + 1))).join(", ") + (users.length > 2 ? `, ${this.esc(this.t("serrMore", { count: this.formatNumber(users.length - 2) }))}` : "");
+    const rows = [
+      device && ["sumDevice", link(this.objectKey(device), device.name)],
+      object && ["sumArea", area ? link(this.objectKey(area), area.name) : this.t("serrEntNoArea")],
+      brand(object) && ["sumIntegration", link(brandKey(object), brand(object))],
+      gone ? last && ["serrFactLast", last] : now && ["serrEntState", this.esc(now)],
+      ["serrEntUsed", used || this.t("serrEntNone")],
+    ].filter(Boolean);
+    const heir = su.about?.runs_as, other = heir && this.findObject(`entity:${heir}`), where = other ? [areaOf(other)?.name, brand(other)].filter(Boolean).join(", ") : "";
+    const runs = heir ? this.t("serrEntRuns", { entity: `${this.idLink(heir)}${where ? ` (${this.esc(where)})` : ""}` }) : "";
+    const why = off ? this.t({ config_entry: "serrEntOffEntry", device: "serrEntOffDevice" }[object.disabled_by] || "serrEntOff", { name: this.esc(brand(object)) }) : gone ? this.t("serrEntGone") : "";
+    const more = runs || (gone ? this.t("serrEntPurge", { link: `<button type="button" class="link" data-jump="cleanup" data-jump-tab="stats">${this.t("orphanStats")}</button>` }) : "");
+    return {
+      pill: gone ? `<span class="pill mute">${this.t("gone")}</span>` : object && object.status !== "active" ? this.pill(object.status) : "",
+      facts: `<dl class="dsfacts serrent">${rows.map(([key, html]) => `<div><dt>${this.t(key)}</dt><dd>${html}</dd></div>`).join("")}</dl>`,
+      note: why ? `<div class="notice info" role="status"><ha-icon icon="mdi:information-outline"></ha-icon><span><strong>${why}</strong>${more ? `<br>${more}` : ""}</span></div>` : "",
+    };
+  }
+
   // What the picked repair changes, or why it cannot run.
   sensorEffect() {
     const su = this.su, fix = su.data?.fix, unit = su.data?.unit || "";
@@ -667,14 +698,11 @@ class SensorErrorsMixin {
 
   // The facts of the sensor: what it is, since when it is recorded, what is usual, where values are missing.
   sensorFacts() {
-    const su = this.su, d = su.data, facts = su.facts, unit = d.unit || "", measure = d.kind === "measurement", state = this._hass?.states?.[su.id], object = this.findObject(`entity:${su.id}`), f = this.sensorFindings()[su.finding];
-    const day = sec => this.serrDate(sec, { day: "2-digit", month: "2-digit", year: "numeric" }), value = state && state.state !== "" && Number.isFinite(Number(state.state)) ? Number(state.state) : null;
-    const from = object?.platform || "";
+    const su = this.su, d = su.data, facts = su.facts, unit = d.unit || "", measure = d.kind === "measurement", f = this.sensorFindings()[su.finding];
+    const day = sec => this.serrDate(sec, { day: "2-digit", month: "2-digit", year: "numeric" });
     const gap = ([a, b]) => (day(a) === day(b - 1) ? day(a) : `${day(a)} – ${day(b - 1)}`);
     const rows = [
       ["serrFactKind", `${this.t(measure ? "serrKindMeasure" : "serrKindCounter")}${unit ? `, ${unit}` : ""}`],
-      from && ["serrFactFrom", from],
-      value !== null && ["serrFactLast", `${this.serrNum(value, state.attributes?.unit_of_measurement || unit)}${state.last_updated ? ` · ${this.formatDate(state.last_updated)}` : ""}`],
       d.since?.long_term && ["serrFactSince", day(d.since.long_term)],
       facts?.usual && (measure ? ["serrFactUsual", `${this.serrNum(facts.usual[0])} – ${this.serrNum(facts.usual[1], unit)}`] : ["serrFactDaily", this.serrNum(facts.usual[0], unit)]),
       facts && ["serrFactMissing", facts.missing ? `${this.formatNumber(facts.missing)} (${facts.more ? "…, " : ""}${facts.gaps.map(gap).join(", ")})` : this.t("serrDataNone")],
@@ -724,10 +752,11 @@ class SensorErrorsMixin {
 
   sensorCard() {
     const su = this.su, d = su.data, list = this.sensorFindings(), item = su.check?.item;
-    const name = item?.name || this.findObject(`entity:${su.id}`)?.name || su.id;
+    const listed = item?.name && item.name !== su.id ? item.name : (this.sensorWatch?.last?.items || []).find(i => i.statistic_id === su.id)?.name;
+    const name = su.about?.name || listed || this._hass?.states?.[su.id]?.attributes?.friendly_name || su.id, about = this.sensorEntity();
     const kinds = [...new Set(list.map(f => f.type))];
     const pills = kinds.map(k => `<span class="pill warn">${this.t(`serrType_${k}`)}</span>`).join(" ") || (su.check && !su.check.busy && !su.check.error ? `<span class="pill mute">${this.t("serrNoFind")}</span>` : "");
-    const head = `<div class="panelhead"><div><h2>${this.esc(name)} ${pills}</h2>${name !== su.id ? `<p>${this.idLine(this.idLink(su.id), su.id)}</p>` : ""}</div></div>`;
+    const head = `<div class="panelhead"><div><h2>${this.esc(name)} ${pills} ${about.pill}</h2>${name !== su.id ? `<p>${this.idLine(this.idLink(su.id), su.id)}</p>` : ""}</div></div>`;
     const chart = !d ? (su.error ? this.notice("err", su.error) : this.skeleton("counterScanning")) : `${this.usageNav()}<div class="usagebox"${su.loading ? ' aria-busy="true"' : ""}>${su.error ? this.notice("err", su.error) : this.serrShow() === "use" ? this.usageChart() : this.lineChart()}</div>${this.sensorEffect()}`;
     const mode = this.rangeMode || "hold", stamp = v => this.esc(v || "");
     const wrong = mode !== "fixed" || su.loading ? "" : this.fixedMissing() ? "serrFootFixed" : d?.fix?.error === "fixed_outside" ? "reason_fixed_outside" : "";
@@ -737,7 +766,7 @@ class SensorErrorsMixin {
       ${mode === "fixed" ? `<div class="setrow"><div><label for="hk-range-fixed">${this.t("rangeFixed")}</label>${wrong ? `<small id="hk-range-why" class="fixwrong">${this.t(wrong)}</small>` : ""}</div><input id="hk-range-fixed" type="text" inputmode="decimal" class="w160" data-range-fixed${wrong ? ' aria-invalid="true" aria-describedby="hk-range-why"' : ""} value="${stamp(this.rangeFixed)}"></div>` : ""}<p class="factnote pad">${this.t(d?.kind === "measurement" ? "rangeNoteMeasure" : "rangeNote")}</p>`;
     const ready = d?.fix && !d.fix.error && !d.fix.each && !su.loading && !su.error;
     const foot = `<div class="setrow planfoot"><small class="u-m0">${this.esc(this.sensorFoot(ready))}</small><button class="btn primary" data-range-pick ${this.cleanupBusy ? 'disabled aria-busy="true"' : ready ? "" : 'aria-disabled="true"'}>${this.cleanupBusy ? this.t("planCreating") : this.t("serrPreview")}</button></div>`;
-    return `<div class="panel">${head}<div class="usagebody">${this.sensorNote()}${this.sensorPicks()}${chart}</div>${d ? this.sensorData() + this.fold("serr_adjust", { title: this.t("serrAdjust") }, form, mode === "fixed") : ""}${foot}</div>`;
+    return `<div class="panel">${head}${about.facts}<div class="usagebody">${about.note}${this.sensorNote()}${this.sensorPicks()}${chart}</div>${d ? this.sensorData() + this.fold("serr_adjust", { title: this.t("serrAdjust") }, form, mode === "fixed") : ""}${foot}</div>`;
   }
 
   sensorCrumbs() {
@@ -906,6 +935,7 @@ Object.assign(TEXT.de, {
   serrWhatJump: "{was} gezählt, richtig sind {right}", serrWhatValue: "{was} gemeldet statt etwa {right}",
   serrTooMuch: "{value} zu viel", serrTooLittle: "{value} zu wenig", serrTooHigh: "{value} zu hoch", serrTooLow: "{value} zu niedrig",
   serrGoMonth: "Monat öffnen", serrGoDay: "Tag öffnen", serrGoHour: "Diese Stunde wählen", serrGoHere: "Diese Stunde ist gewählt", serrGoOnly: "Nur diese Stunde wählen", serrGoWiden: "Zeitraum bis hier erweitern", serrPrevValue: "Vorheriger Wert", serrNextValue: "Nächster Wert",
+  serrEntState: "Zustand", serrEntUsed: "Verwendet in", serrEntNone: "nirgends", serrEntNoArea: "keiner", serrEntNoValue: "kein Wert, letzter am {date}", serrEntOff: "Diese Entität ist deaktiviert, deshalb kommen keine neuen Werte.", serrEntOffDevice: "Das Gerät ist deaktiviert, deshalb kommen keine neuen Werte.", serrEntOffEntry: "Der Eintrag von {name} ist deaktiviert, deshalb kommen keine neuen Werte.", serrEntGone: "Diese Entität gibt es nicht mehr, nur ihre Statistik.", serrEntRuns: "Dasselbe Gerät läuft weiter als {entity}.", serrEntPurge: "Brauchst du den Verlauf nicht mehr, kannst du ihn hier löschen: {link}.",
   serrUse: "Verbrauch {period}", serrMax: "Höchstwert {period}", serrMin: "Tiefstwert {period}", serrNoImpact: "Der Verbrauch ändert sich nicht, nur die falschen Werte.", serrNoExtreme: "Höchst- und Tiefstwert des Tages bleiben gleich, nur die gewählten Werte ändern sich.",
   serrOpen: "Ansehen und bereinigen", serrBack: "Alle Funde",
   serrNoteJump: "{when}: {was} gezählt, der Zähler stieg aber nur um {right}.", serrNoteJumpWhy: "Vermutlich hat Home Assistant den ganzen Zählerstand als neuen Verbrauch gewertet, zum Beispiel nach einer Lücke oder einem kurzen Nullwert.",
@@ -940,7 +970,7 @@ Object.assign(TEXT.de, {
   serrLow: "Tiefstwert", serrMeanOf: "Mittelwert {when}", serrFlagMore: "zu viel gezählt", serrFlagLess: "zu wenig gezählt",
   serrFlagFine: "Stand stimmt", serrTipOpenLine: "Ins Diagramm klicken, um genauer hinzusehen", serrEach: "Diese Fehler werden einzeln bereinigt. Wähl oben einen Fund aus.", serrFootFind: "Wähl zuerst einen Fund aus.",
   serrDetails: "Details zum Datensatz", serrDetailsSub: "Was gespeichert ist, seit wann, und was davon korrigiert wird", serrFactKind: "Art", serrKindMeasure: "Messwert",
-  serrKindCounter: "Zähler", serrFactFrom: "Kommt von", serrFactLast: "Letzter Wert", serrFactSince: "Aufgezeichnet seit",
+  serrKindCounter: "Zähler", serrFactLast: "Letzter Wert", serrFactSince: "Aufgezeichnet seit",
   serrFactUsual: "Über die ganze Zeit meistens", serrFactDaily: "Üblicher Verbrauch pro Tag", serrFactMissing: "Tage ohne Werte", serrFactGap: "Stunden ohne Werte direkt davor",
   serrFactChecked: "Geprüft", serrCheckedAll: "ganze Aufzeichnung", serrCheckedYear: "das letzte Jahr", serrCheckedNot: "wird nicht von selbst geprüft",
   serrNear: "Werte rund um den Fehler", serrNearOwn: "Werte rund um deine Auswahl", serrHour: "Stunde",
@@ -957,6 +987,7 @@ Object.assign(TEXT.en, {
   serrWhatJump: "{was} counted, {right} is right", serrWhatValue: "{was} reported instead of about {right}",
   serrTooMuch: "{value} too much", serrTooLittle: "{value} too little", serrTooHigh: "{value} too high", serrTooLow: "{value} too low",
   serrGoMonth: "Open month", serrGoDay: "Open day", serrGoHour: "Pick this hour", serrGoHere: "This hour is picked", serrGoOnly: "Pick only this hour", serrGoWiden: "Widen the period to here", serrPrevValue: "Previous value", serrNextValue: "Next value",
+  serrEntState: "State", serrEntUsed: "Used in", serrEntNone: "nowhere", serrEntNoArea: "none", serrEntNoValue: "no value, the last one on {date}", serrEntOff: "This entity is disabled, so no new values arrive.", serrEntOffDevice: "The device is disabled, so no new values arrive.", serrEntOffEntry: "The entry of {name} is disabled, so no new values arrive.", serrEntGone: "This entity no longer exists, only its statistics.", serrEntRuns: "The same device goes on as {entity}.", serrEntPurge: "If you no longer need the history, you can delete it here: {link}.",
   serrUse: "Consumption {period}", serrMax: "Highest value {period}", serrMin: "Lowest value {period}", serrNoImpact: "The consumption stays the same, only the wrong values change.", serrNoExtreme: "The highest and lowest value of the day stay the same, only the picked values change.",
   serrOpen: "View and clean up", serrBack: "All findings",
   serrNoteJump: "{when}: {was} counted, but the counter only rose by {right}.", serrNoteJumpWhy: "Home Assistant probably took the whole reading for new consumption, for example after a gap or a short zero.",
@@ -991,7 +1022,7 @@ Object.assign(TEXT.en, {
   serrLow: "Lowest value", serrMeanOf: "Mean {when}", serrFlagMore: "counted too much", serrFlagLess: "counted too little",
   serrFlagFine: "Reading is right", serrTipOpenLine: "Click the chart for a closer look", serrEach: "These errors are cleaned up one by one. Pick a finding above.", serrFootFind: "Pick a finding first.",
   serrDetails: "Details of the data", serrDetailsSub: "What is stored, since when, and what of it is corrected", serrFactKind: "Kind", serrKindMeasure: "Measurement",
-  serrKindCounter: "Counter", serrFactFrom: "Comes from", serrFactLast: "Last value", serrFactSince: "Recorded since",
+  serrKindCounter: "Counter", serrFactLast: "Last value", serrFactSince: "Recorded since",
   serrFactUsual: "Mostly, over the whole time", serrFactDaily: "Usual consumption per day", serrFactMissing: "Days without values", serrFactGap: "Hours without values right before",
   serrFactChecked: "Checked", serrCheckedAll: "the whole recording", serrCheckedYear: "the last year", serrCheckedNot: "not checked automatically",
   serrNear: "Values around the error", serrNearOwn: "Values around your pick", serrHour: "Hour",

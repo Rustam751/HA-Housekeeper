@@ -4727,6 +4727,13 @@ test("the counter assistant scans, previews with a chart and asks for REPAIR", a
   el.openSlot(one[0], one[1]); await later(); assert.deepEqual([...el.spotAction(one[0], one[1])], ["serrGoHere", false]);
   assert.deepEqual([...el.spotAction(two[0], two[1])], ["serrGoWiden", true]);
   el.pickFinding(1); await later(); assert.equal(el.su.hand, keep.hand); el.fcPhone = wide;
+  // What the sensor is and where; one that is switched off says why, and where its device goes on.
+  const objects = el.data.objects;
+  assert.ok(el.sensorCard().includes("No longer present") && el.sensorCard().includes('data-jump-tab="stats"'));
+  el.data = { ...el.data, objects: [...objects, { object_type: "entity", object_id: "sensor.floor", name: "Floor", status: "disabled", disabled_by: "config_entry", platform: "cloud", config_entry_id: "c1", device_id: "d1" }, { object_type: "device", object_id: "d1", name: "Meter <1>", status: "disabled" }, { object_type: "config_entry", object_id: "c1", domain: "cloud", integration_name: "Meter Cloud", name: "me" }, { object_type: "entity", object_id: "sensor.floor_ble", name: "Floor", status: "active", platform: "ble" }], edges: [{ source: "automation:automation.heat", target: "entity:sensor.floor", relation: "TRIGGERS_ON" }] };
+  el.su.about = { name: "Meter Floor", runs_as: "sensor.floor_ble" }; html = el.sensorCard();
+  assert.ok(["<h2>Meter Floor", "The entry of Meter Cloud is disabled", "goes on as", 'data-obj-link="entity:sensor.floor_ble"', "Meter &lt;1&gt;", "automation.heat", "no value, the last one on"].every(text => html.includes(text)), html.slice(0, 2500));
+  el.data = { ...el.data, objects, edges: [] };
   // Without a number the foot and the field say so.
   el.rangeMode = "fixed"; el.rangeFixed = "abc"; el.su.data = { ...el.su.data, fix: null }; assert.equal(el.sensorFoot(false), "Enter a number for the fixed value."); assert.ok(el.sensorCard().includes('aria-invalid="true"')); el.rangeMode = "hold"; el.rangeFixed = "";
   el.pickHour(T + 5 * H, T + 6 * H); await later();

@@ -144,3 +144,35 @@ async def test_a_repair_takes_the_sensor_out_and_has_it_read_again(
     watch.mark_seen()
     watch.renamed("sensor.s3", "sensor.new")
     assert watch.last["items"][0]["statistic_id"] == "sensor.new" and watch.public()["new"] == 0
+
+
+async def test_a_sensor_without_a_state_keeps_its_name_and_names_its_successor(hass) -> None:
+    from homeassistant.helpers import device_registry as dr
+    from homeassistant.helpers import entity_registry as er
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    from custom_components.ha_housekeeper.entity_about import about
+
+    def add(platform: str, unique_id: str, name: str, **more):
+        entry = MockConfigEntry(domain=platform)
+        entry.add_to_hass(hass)
+        device = dr.async_get(hass).async_get_or_create(
+            config_entry_id=entry.entry_id, identifiers={(platform, "1")}, name=name
+        )
+        return er.async_get(hass).async_get_or_create(
+            "sensor", platform, unique_id, config_entry=entry, device_id=device.id,
+            original_name="Temperature", has_entity_name=True, **more,
+        )  # fmt: skip
+
+    old = add(
+        "meter_cloud",
+        "B0E9FE85986F_temperature",
+        "Meter",
+        disabled_by=er.RegistryEntryDisabler.CONFIG_ENTRY,
+    )
+    new = add("meter_ble", "b0e9fe85986f-temperature", "Meter living room")
+    hass.states.async_set(new.entity_id, "21")
+    assert about(hass, old.entity_id) == {"name": "Meter Temperature", "runs_as": new.entity_id}
+    assert about(hass, new.entity_id)["runs_as"] is None
+    er.async_get(hass).async_remove(old.entity_id)
+    assert about(hass, old.entity_id) == {"name": None, "runs_as": new.entity_id}

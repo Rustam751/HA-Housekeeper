@@ -10,7 +10,7 @@ import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
 
-from . import counter_repair, counter_usage, entity_space
+from . import counter_repair, counter_usage, entity_about, entity_space
 from .const import DOMAIN
 from .db_health import database_first, db_health, recorder_retention, start_check
 from .entity_recorder import entity_recorder
@@ -344,6 +344,8 @@ async def websocket_sensor_usage(
     except Exception as err:
         connection.send_error(msg["id"], "sensor_usage_failed", f"{type(err).__name__}: {err}")
         return
+    if msg["facts"]:
+        found["about"] = entity_about.about(hass, msg["statistic_id"])
     connection.send_result(msg["id"], _versioned(found))
 
 
@@ -395,8 +397,7 @@ async def websocket_counter_scan(
             ]
             scanner.sensor_watch.take_one(wanted, [i for i in recent if i["findings"]])
             scanner.sensor_watch.mark_seen(wanted)  # the person has this sensor open
-        state = hass.states.get(wanted)
-        name = (state.name if state else None) or wanted
+        name = entity_about.full_name(hass, wanted) or wanted
         items = [scanner.sensor_watch.without_ignored(item) for item in found.raw["items"]]
         result = {
             "available": True,
