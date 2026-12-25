@@ -154,7 +154,7 @@ class SensorErrorsMixin {
       if (this.rangeMode === "fixed") this.rangeMode = "hold";
     }
     const month = this.zoneTime(`${this.zoneStamp(first).slice(0, 8)}01T00:00`);
-    Object.assign(su, { level: "span", at: measure ? first : month - 1, until: measure ? list.at(-1).bad_last : Date.now() / 1000 });
+    Object.assign(su, { spot: null, level: "span", at: measure ? first : month - 1, until: measure ? list.at(-1).bad_last : Date.now() / 1000 });
     this.loadUsage();
   }
 
@@ -181,7 +181,7 @@ class SensorErrorsMixin {
 
   // The first hour picks it, a second one widens the period to it, one inside starts again.
   pickHour(start, end) {
-    const su = this.su, sel = this.rangeSel, to = end - 1;
+    const su = this.su, sel = this.rangeSpan() || this.rangeSel, to = end - 1;
     const widen = su.hand && sel && (start > sel.to || to < sel.from);
     this.setRange(widen ? Math.min(sel.from, start) : start, widen ? Math.max(sel.to, to) : to);
     Object.assign(su, { hand: true, whole: false });
@@ -189,9 +189,15 @@ class SensorErrorsMixin {
   }
 
   // The period as numbers. The fields hold minutes; while they still say what was picked, its exact seconds count.
-  rangeNow() {
+  rangeSpan() {
     const read = (text, exact) => (exact !== undefined && this.zoneStamp(exact) === text ? exact : this.zoneTime(text));
     const from = read(this.rangeFrom, this.rangeSel?.from), to = read(this.rangeTo, this.rangeSel?.to);
+    return from < to ? { from, to } : null;
+  }
+
+  // The same, once everything a repair needs is there.
+  rangeNow() {
+    const { from, to } = this.rangeSpan() || {};
     const mode = this.rangeMode || "hold", text = String(this.rangeFixed ?? "").trim().replace(",", "."), fixed = Number(text);
     if (!(from < to) || (mode === "fixed" && (!text || !Number.isFinite(fixed)))) return null;
     return { from, to, ...(mode === "fixed" ? { fixed } : {}) };
@@ -219,9 +225,9 @@ class SensorErrorsMixin {
   }
 
   // Down into a bar, or up and sideways; the picked period stays.
-  goUsage(level, at) {
+  goUsage(level, at, spot = null) {
     const su = this.su; if (!su) return;
-    Object.assign(su, { level, at }); this.loadUsage();
+    Object.assign(su, { level, at, spot }); this.loadUsage();
   }
 
   openSlot(start, end) {
@@ -234,6 +240,45 @@ class SensorErrorsMixin {
     if (!next && at >= 0 && !su.hand) { this._serrKey = false; return; }
     if (next) this.goUsage(next, start); else { this._serrKey = false; this.pickHour(start, end); }
   }
+
+  // On the phone a bar is too narrow for a finger: a tap only points at it, and the row below the chart steps on and
+  // opens or picks it. It starts at what is picked, else at the finding, else at the newest value.
+  spotSlot() {
+    const su = this.su, list = this.sensorFindings(), slots = su.data.slots.filter(s => s[2] !== null), at = t => slots.find(([a, b]) => t >= a && t < b);
+    return at(su.spot) || (su.hand && at(this.rangeSpan()?.from)) || at(list[su.finding]?.bad_first) || slots.find(([a, b]) => list.some(f => f.bad_first < b && f.bad_last >= a)) || slots.at(-1);
+  }
+
+  // What the button does with it, in the words of openSlot and pickHour; without the second value there is nothing to do.
+  spotAction(start, end) {
+    const su = this.su, level = su.data.level, range = su.whole && !su.hand ? null : this.rangeSpan();
+    if (level !== "day") return [level === "month" ? "serrGoDay" : "serrGoMonth", true];
+    const at = su.hand ? -1 : this.sensorFindings().findIndex(f => f.bad_first < end && f.bad_last >= start);
+    if (at >= 0) return at === su.finding ? ["serrGoHere", false] : ["serrGoHour", true];
+    if (!range || end <= range.from || start >= range.to) return [su.hand && range ? "serrGoWiden" : "serrGoHour", true];
+    return su.hand && range.from === start && range.to === end - 1 ? ["serrGoHere", false] : ["serrGoOnly", true];
+  }
+
+  // said: what each slot with a value shows, as [start, end, name, value].
+  spotBar(said) {
+    const spot = this.spotSlot(), i = said.findIndex(s => s[0] === spot?.[0]);
+    if (i < 0) return "";
+    const [start, end, name, value] = said[i], [key, can] = this.spotAction(start, end), off = on => (on ? "" : ' aria-disabled="true"');
+    const step = (way, icon, words, to) => `<button type="button" class="iconbtn" data-serr-step="${way}" data-serr-to="${to?.[0] ?? ""}" aria-label="${this.esc(this.t(words))}"${off(to)}><ha-icon icon="mdi:chevron-${icon}"></ha-icon></button>`;
+    return `<div class="serrspot">${step("prev", "left", "serrPrevValue", said[i - 1])}<span><b>${this.esc(name)}</b><small>${this.esc(value)}</small></span>${step("next", "right", "serrNextValue", said[i + 1])}<button type="button" class="btn" data-serr-go="${start}" data-slot-end="${end}"${off(can && !this.su.loading)}>${this.t(key)}</button></div>`;
+  }
+
+  // The area of one slot: on the phone it only shows where one is, the row below does the rest.
+  slotHit(cls, start, end, box, say, picked, title = "") {
+    if (this.fcPhone()) return `<rect class="hit${this.spotSlot()?.[0] === start ? " on" : ""}" data-serr-spot="${start}" ${box} rx="4" aria-hidden="true"/>`;
+    return `<rect class="hit${cls}" data-serr-slot="${start}" data-slot-end="${end}" ${box} rx="4" tabindex="0" role="button" aria-label="${this.esc(say)}"${this.su.data.level === "day" ? ` aria-pressed="${Boolean(picked)}"` : ""}>${title}</rect>`;
+  }
+
+  tapChart(svg, ev) {
+    const mid = el => { const r = el.getBoundingClientRect(); return Math.abs(r.left + r.width / 2 - ev.clientX); }, hits = [...svg.querySelectorAll("[data-serr-spot]")];
+    if (hits.length) this.pointAt(Number(hits.reduce((a, b) => (mid(b) < mid(a) ? b : a)).dataset.serrSpot));
+  }
+
+  pointAt(start) { this.su.spot = start; this.render(); }
 
   // Whoever went down with the keyboard goes on in the new chart: at the wrong bar, else at the first.
   focusSlot() {
@@ -390,23 +435,24 @@ class SensorErrorsMixin {
     const every = this.serrEvery(bars.length, phone);
     const range = su.whole ? null : this.rangeNow();
     const grid = marks.map(v => `<line class="grid" x1="${left}" x2="${W}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text x="${left - 8}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${this.esc(this.serrNum(v))}</text>`).join("");
-    const drawn = bars.map((b, i) => {
+    const said = [], drawn = bars.map((b, i) => {
       const x = left + i * bw, w = Math.min(bw * .68, 54), cx = x + bw / 2;
       const box = (pair, cls) => { const h = Math.max(2, y(pair[0]) - y(pair[1])); return `<rect class="${cls}" x="${(cx - w / 2).toFixed(1)}" y="${(y(pair[0]) - h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(3, h / 2, w / 2).toFixed(1)}"/>`; };
       const picked = d.level === "day" && range && b.end > range.from && b.start < range.to;
       const name = this.serrSlotName(d.level, b.start, b.end);
-      const say = `${name}: ${text(b.value)}${b.off ? `, ${this.t("serrLegendRight")} ${text(b.after)}` : ""}`;
+      const value = b.was ? `${text(b.value)}${b.off ? `, ${this.t("serrLegendRight")} ${text(b.after)}` : ""}` : "", say = `${name}: ${value}`;
+      if (b.was) said.push([b.start, b.end, name, value]);
       // The longer bar goes behind, so both stay visible whichever is larger.
       const shape = !b.was ? "" : !b.off ? box(b.was, "ubar") : b.was[1] - b.was[0] >= b.now[1] - b.now[0] ? box(b.was, "ubar bad") + box(b.now, "ubar good") : box(b.now, "ubar good") + box(b.was, "ubar bad");
       const anchor = cx + 90 > W ? "end" : cx - 90 < 0 ? "start" : "middle", tx = (anchor === "end" ? cx + w / 2 : anchor === "start" ? cx - w / 2 : cx).toFixed(1);
       const note = b === label ? `<line class="grid" x1="${cx.toFixed(1)}" x2="${cx.toFixed(1)}" y1="38" y2="${y(Math.max(b.was[1], b.now[1])).toFixed(1)}"/><text class="val" x="${tx}" y="14" text-anchor="${anchor}">${this.esc(text(b.value))}</text><text x="${tx}" y="31" text-anchor="${anchor}">${this.esc(this.t("serrRight", { value: text(b.after) }))}</text>` : "";
       const tick = b.off || (i % every === 0 && !(every > 1 && (bars[i - 1]?.off || bars[i + 1]?.off))) ? `<text x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="middle">${this.esc(this.serrSlotLabel(d.level, b.start))}</text>` : "";
-      const hit = b.was ? `<rect class="hit${b.off ? " off" : ""}" data-serr-slot="${b.start}" data-slot-end="${b.end}" x="${x.toFixed(1)}" y="${head - 16}" width="${bw.toFixed(1)}" height="${H - head + 14}" rx="4" tabindex="0" role="button" aria-label="${this.esc(say)}"${d.level === "day" ? ` aria-pressed="${Boolean(picked)}"` : ""}><title>${this.esc(say)}</title></rect>` : "";
+      const hit = b.was ? this.slotHit(b.off ? " off" : "", b.start, b.end, `x="${x.toFixed(1)}" y="${head - 16}" width="${bw.toFixed(1)}" height="${H - head + 14}"`, say, picked, `<title>${this.esc(say)}</title>`) : "";
       return `${picked ? `<rect class="picked" x="${x.toFixed(1)}" y="${head - 16}" width="${bw.toFixed(1)}" height="${H - foot - head + 16}" rx="4"/>` : ""}${shape}${note}${tick}${hit}`;
     }).join("");
     const key = (cls, words) => `<span><i class="${cls}"></i>${this.esc(words)}</span>`;
-    const legend = `<div class="usagekey">${key("use", this.t(measure ? "serrLegendRange" : "serrLegendUse", { unit: unit || "–" }))}${label ? key("bad", this.t("serrLegendWrong")) + key("good", this.t("serrLegendRight")) : ""}<span class="usagehint">${this.t(d.level === "day" ? "serrTipPick" : "serrTipOpen")}</span></div>`;
-    return `<svg class="usagechart" viewBox="0 0 ${W} ${H}" role="group" aria-label="${this.esc(this.t(measure ? "serrLegendRange" : "serrLegendUse", { unit: unit || "–" }))}">${grid}${drawn}</svg>${legend}`;
+    const legend = `<div class="usagekey">${key("use", this.t(measure ? "serrLegendRange" : "serrLegendUse", { unit: unit || "–" }))}${label ? key("bad", this.t("serrLegendWrong")) + key("good", this.t("serrLegendRight")) : ""}${phone ? "" : `<span class="usagehint">${this.t(d.level === "day" ? "serrTipPick" : "serrTipOpen")}</span>`}</div>`;
+    return `<svg class="usagechart"${phone ? " data-serr-tap" : ""} viewBox="0 0 ${W} ${H}" role="group" aria-label="${this.esc(this.t(measure ? "serrLegendRange" : "serrLegendUse", { unit: unit || "–" }))}">${grid}${drawn}</svg>${phone ? this.spotBar(said) : ""}${legend}`;
   }
 
   // What the line shows: for a counter the sum or the reading, for a measurement the mean within its extremes.
@@ -486,20 +532,21 @@ class SensorErrorsMixin {
       if (full) g += `<text class="val" x="${(start + (flag.n ? 24 : 0)).toFixed(1)}" y="15">${this.esc(flag.what)}</text><text x="${(start + (flag.n ? 24 : 0)).toFixed(1)}" y="32">${this.esc(flag.sub)}</text>`;
       free = full ? start + wide + 10 : dot + 12;
     }
-    const name = this.lineName(), every = this.serrEvery(slots.length, phone), found = slots.map(([a, b]) => flags.some(({ f }) => f.bad_first < b && f.bad_last >= a));
+    const said = [], name = this.lineName(), every = this.serrEvery(slots.length, phone), found = slots.map(([a, b]) => flags.some(({ f }) => f.bad_first < b && f.bad_last >= a));
     g += slots.map(([a, b, value], i) => {
       const w = x(b) - x(a), tick = (found[i] && !found[i - 1] && slots.length > 13) || (i % every === 0 && !(every > 1 && found.some((on, k) => on && k !== i && Math.abs(k - i) < every)));
       const text = tick ? `<text x="${(x(a) + w / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle">${this.esc(this.serrSlotLabel(d.level, a))}</text>` : "";
       if (value === null) return text;
-      const p = this.slotPoint(points, a, b), said = !p ? "" : differs(p) ? `: ${this.t("serrTipNow", { was: this.serrNum(p.n, unit), right: this.serrNum(p.f, unit) })}` : `: ${name} ${this.serrNum(p.f, unit)}`;
-      const say = `${this.serrSlotName(d.level, a, b)}${said}${found[i] ? `, ${this.t("serrFindHere")}` : ""}`, picked = range && b > range.from && a < range.to;
-      return `${text}<rect class="hit${found[i] ? " off" : ""}" data-serr-slot="${a}" data-slot-end="${b}" x="${x(a).toFixed(1)}" y="${head - 10}" width="${w.toFixed(1)}" height="${H - head + 8}" rx="4" tabindex="0" role="button" aria-label="${this.esc(say)}"${d.level === "day" ? ` aria-pressed="${Boolean(picked)}"` : ""}/>`;
+      const p = this.slotPoint(points, a, b), shown = !p ? "" : differs(p) ? this.t("serrTipNow", { was: this.serrNum(p.n, unit), right: this.serrNum(p.f, unit) }) : `${name} ${this.serrNum(p.f, unit)}`;
+      said.push([a, b, this.serrSlotName(d.level, a, b), shown]);
+      const say = `${this.serrSlotName(d.level, a, b)}${shown && `: ${shown}`}${found[i] ? `, ${this.t("serrFindHere")}` : ""}`, picked = range && b > range.from && a < range.to;
+      return `${text}${this.slotHit(found[i] ? " off" : "", a, b, `x="${x(a).toFixed(1)}" y="${head - 10}" width="${w.toFixed(1)}" height="${H - head + 8}"`, say, picked)}`;
     }).join("");
     this._serrLine = { points, x, y, W, H, left, head, foot, differs };
     const key = (cls, words2) => `<span><i class="${cls}"></i>${this.esc(words2)}</span>`, hint = d.level === "day" ? "serrTipPick" : "serrTipOpenLine";
-    const legend = `<div class="usagekey">${key("line", runs.length && !measure ? this.t("serrKeySame", { name }) : name)}${measure ? key("area", this.t("serrKeyArea")) : ""}${runs.length ? key("now", this.t("serrKeyNow")) + key("fix", this.t("serrKeyFix")) : ""}<span class="usagehint">${this.t(hint)}</span></div>`;
+    const legend = `<div class="usagekey">${key("line", runs.length && !measure ? this.t("serrKeySame", { name }) : name)}${measure ? key("area", this.t("serrKeyArea")) : ""}${runs.length ? key("now", this.t("serrKeyNow")) + key("fix", this.t("serrKeyFix")) : ""}${phone ? "" : `<span class="usagehint">${this.t(hint)}</span>`}</div>`;
     const fine = this.serrShow() === "reading" && list.length && list.every(f => f.type === "jump") ? `<p class="factnote">${this.t("serrReadingFine")}</p>` : "";
-    return `<div class="linebox"><svg class="usagechart" data-serr-line viewBox="0 0 ${W} ${H}" role="group" aria-label="${this.esc(name)}">${g}<g class="linecross" data-cross></g></svg><div class="linetip" hidden></div></div>${legend}${fine}`;
+    return `<div class="linebox"><svg class="usagechart" data-serr-line${phone ? " data-serr-tap" : ""} viewBox="0 0 ${W} ${H}" role="group" aria-label="${this.esc(name)}">${g}<g class="linecross" data-cross></g></svg><div class="linetip" hidden></div></div>${phone ? this.spotBar(said) : ""}${legend}${fine}`;
   }
 
   lineName() {
@@ -831,7 +878,10 @@ class SensorErrorsMixin {
     all("[data-serr-find]", el => { el.onclick = () => { if (this.sensorFindings().length > 1 || this.serrMeasure()) this.pickFinding(Number(el.dataset.serrFind)); else this.showFindings(); }; });
     all("[data-serr-all]", el => { el.onclick = () => this.showFindings(); });
     all("[data-serr-line]", el => { el.onpointermove = ev => this.moveLine(el, ev); el.onpointerleave = () => this.leaveLine(el); });
-    all("[data-serr-level]", el => { el.onclick = () => this.goUsage(el.dataset.serrLevel, this.su.at); });
+    all("[data-serr-level]", el => { el.onclick = () => this.goUsage(el.dataset.serrLevel, this.su.at, this.su.at); });
+    all("[data-serr-tap]", el => { el.onclick = ev => this.tapChart(el, ev); });
+    all("[data-serr-step]", el => { el.onclick = () => { if (el.dataset.serrTo) this.pointAt(Number(el.dataset.serrTo)); }; });
+    all("[data-serr-go]", el => { el.onclick = () => { if (el.getAttribute?.("aria-disabled") === "true") return; const start = Number(el.dataset.serrGo); this.su.spot = start; this.openSlot(start, Number(el.dataset.slotEnd)); }; });
     all("[data-serr-move]", el => { el.onclick = () => this.goUsage(this.su.data.level, Number(el.dataset.serrAt)); });
     all("[data-serr-show]", el => { el.onclick = () => { this.su.show = el.dataset.serrShow; this.render(); }; });
     all("[data-serr-slot]", el => { const go = () => this.openSlot(Number(el.dataset.serrSlot), Number(el.dataset.slotEnd)); el.onclick = go; key(el, go); el.onfocus = () => this.focusLine(el); el.onblur = () => { const svg = el.closest?.("[data-serr-line]"); if (svg) this.leaveLine(svg); }; });
@@ -855,6 +905,7 @@ Object.assign(TEXT.de, {
   serrType_jump: "Sprung im Verbrauch", serrType_dip: "Kurz abgefallen", serrType_spike: "Ausreißer", serrNoFind: "Kein Fund",
   serrWhatJump: "{was} gezählt, richtig sind {right}", serrWhatValue: "{was} gemeldet statt etwa {right}",
   serrTooMuch: "{value} zu viel", serrTooLittle: "{value} zu wenig", serrTooHigh: "{value} zu hoch", serrTooLow: "{value} zu niedrig",
+  serrGoMonth: "Monat öffnen", serrGoDay: "Tag öffnen", serrGoHour: "Diese Stunde wählen", serrGoHere: "Diese Stunde ist gewählt", serrGoOnly: "Nur diese Stunde wählen", serrGoWiden: "Zeitraum bis hier erweitern", serrPrevValue: "Vorheriger Wert", serrNextValue: "Nächster Wert",
   serrUse: "Verbrauch {period}", serrMax: "Höchstwert {period}", serrMin: "Tiefstwert {period}", serrNoImpact: "Der Verbrauch ändert sich nicht, nur die falschen Werte.", serrNoExtreme: "Höchst- und Tiefstwert des Tages bleiben gleich, nur die gewählten Werte ändern sich.",
   serrOpen: "Ansehen und bereinigen", serrBack: "Alle Funde",
   serrNoteJump: "{when}: {was} gezählt, der Zähler stieg aber nur um {right}.", serrNoteJumpWhy: "Vermutlich hat Home Assistant den ganzen Zählerstand als neuen Verbrauch gewertet, zum Beispiel nach einer Lücke oder einem kurzen Nullwert.",
@@ -905,6 +956,7 @@ Object.assign(TEXT.en, {
   serrType_jump: "Jump in consumption", serrType_dip: "Dropped briefly", serrType_spike: "Outlier", serrNoFind: "Nothing found",
   serrWhatJump: "{was} counted, {right} is right", serrWhatValue: "{was} reported instead of about {right}",
   serrTooMuch: "{value} too much", serrTooLittle: "{value} too little", serrTooHigh: "{value} too high", serrTooLow: "{value} too low",
+  serrGoMonth: "Open month", serrGoDay: "Open day", serrGoHour: "Pick this hour", serrGoHere: "This hour is picked", serrGoOnly: "Pick only this hour", serrGoWiden: "Widen the period to here", serrPrevValue: "Previous value", serrNextValue: "Next value",
   serrUse: "Consumption {period}", serrMax: "Highest value {period}", serrMin: "Lowest value {period}", serrNoImpact: "The consumption stays the same, only the wrong values change.", serrNoExtreme: "The highest and lowest value of the day stay the same, only the picked values change.",
   serrOpen: "View and clean up", serrBack: "All findings",
   serrNoteJump: "{when}: {was} counted, but the counter only rose by {right}.", serrNoteJumpWhy: "Home Assistant probably took the whole reading for new consumption, for example after a gap or a short zero.",

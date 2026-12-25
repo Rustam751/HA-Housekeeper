@@ -4718,6 +4718,15 @@ test("the counter assistant scans, previews with a chart and asks for REPAIR", a
   // Its hour is picked already: a click there keeps the period. The older finding is named as not in the list.
   el.openSlot(T, T + H); await later(); assert.equal(el.su.hand, false);
   assert.ok(el.sensorPicks().includes("not in the list: 1"));
+  // On the phone a tap only points at an hour; the button below the chart picks it, and widens the period with a second one.
+  const wide = el.fcPhone; el.fcPhone = () => true;
+  const keep = { ...el.su }, one = el.su.data.slots.find(([a, b, v]) => v !== null && (b <= T || a >= T + H)), two = [one[1] + H, one[1] + 2 * H];
+  el.pointAt(one[0]); assert.equal(el.su.hand, false); assert.deepEqual([...el.spotAction(one[0], one[1])], ["serrGoHour", true]);
+  html = el.lineChart(); assert.ok(html.includes(`data-serr-go="${one[0]}"`) && html.includes("Pick this hour") && !html.includes("data-serr-slot"));
+  assert.deepEqual([...el.spotAction(T, T + H)], ["serrGoHere", false]);
+  el.openSlot(one[0], one[1]); await later(); assert.deepEqual([...el.spotAction(one[0], one[1])], ["serrGoHere", false]);
+  assert.deepEqual([...el.spotAction(two[0], two[1])], ["serrGoWiden", true]);
+  el.pickFinding(1); await later(); assert.equal(el.su.hand, keep.hand); el.fcPhone = wide;
   // Without a number the foot and the field say so.
   el.rangeMode = "fixed"; el.rangeFixed = "abc"; el.su.data = { ...el.su.data, fix: null }; assert.equal(el.sensorFoot(false), "Enter a number for the fixed value."); assert.ok(el.sensorCard().includes('aria-invalid="true"')); el.rangeMode = "hold"; el.rangeFixed = "";
   el.pickHour(T + 5 * H, T + 6 * H); await later();
