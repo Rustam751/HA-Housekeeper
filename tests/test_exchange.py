@@ -218,6 +218,47 @@ def test_followup_only_counts_findings_about_what_the_plan_touched() -> None:
     assert plan["followup"]["new_count"] == 1
 
 
+def _disabled_plan():
+    step = {"object_id": "sensor.a", "kind": "disable_entity", "result": {"state": "done"}}
+    plan = {"plan_id": "p", "executed": True, "status": "verified", "actions": [step]}
+    followup.start(plan, {"findings": [], "recurring_devices": []}, NOW)
+    return plan
+
+
+def test_an_undone_plan_does_not_stay_a_regression() -> None:
+    """Issue 63: the follow-up had already reported a regression when the plan was undone."""
+    worse = {"findings": [_finding("sensor.a", "broken_reference")], "recurring_devices": []}
+    plan = _disabled_plan()
+    assert followup.check([plan], worse, NOW)
+    assert followup.regressions([plan], NOW)
+    plan["actions"][0]["result"]["state"] = "undone"
+    plan["status"] = "undone"
+    # A plan undone by an earlier version is put right by the next scan.
+    assert followup.check([plan], worse, NOW)
+    assert plan["followup"]["state"] == "stopped" and not followup.regressions([plan], NOW)
+    assert not followup.check([plan], worse, NOW)
+    plan["followup"]["state"] = "regression"
+    followup.after_undo(plan)
+    assert plan["followup"]["state"] == "stopped"
+
+
+def test_an_entity_enabled_again_by_hand_is_no_regression() -> None:
+    plan = _disabled_plan()
+    back = {"findings": [_finding("sensor.a")], "recurring_devices": []}
+    assert not followup.check([plan], back, NOW)
+    assert plan["followup"]["state"] == "watching"
+
+
+def test_a_regression_can_be_marked_as_done() -> None:
+    plan = _disabled_plan()
+    assert not followup.acknowledge(plan, NOW), "only a regression can be marked"
+    worse = {"findings": [_finding("sensor.a", "broken_reference")], "recurring_devices": []}
+    followup.check([plan], worse, NOW)
+    assert followup.acknowledge(plan, NOW)
+    assert plan["followup"]["state"] == "acknowledged" and plan["followup"]["new"]
+    assert not followup.regressions([plan], NOW)
+
+
 def test_recorder_rows_are_named_in_the_end_state_and_the_report() -> None:
     from custom_components.ha_housekeeper.cleanup import attach_history
 

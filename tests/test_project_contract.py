@@ -141,8 +141,8 @@ def test_every_fixed_refusal_text_has_a_panel_translation() -> None:
 
 def test_every_websocket_command_uses_current_admin_decorator() -> None:
     source = _websocket_source()
-    assert source.count("@websocket_api.websocket_command") == 129
-    assert source.count("@websocket_api.require_admin") == 129
+    assert source.count("@websocket_api.websocket_command") == 130
+    assert source.count("@websocket_api.require_admin") == 130
     assert "connection.require_admin" not in source
 
 

@@ -10,8 +10,8 @@ Object.assign(TEXT.de, {
   exReason_same_class: "gleiche Geräteklasse", exReason_same_unit: "gleiche Einheit", exReason_same_state_class: "gleiche Zustandsklasse", exReason_same_area: "gleicher Bereich", exReason_similar_name: "ähnlicher Name", exReason_same_id_tail: "gleiche ID-Endung",
   exSumPairs: "{count} Paare", exSumSuggest: "{count} mit Vorschlag", exSumNone: "{count} ohne Verwendung", exSumUses: "{count} Verwendungen insgesamt",
   exPlanSummary: "{changes} Änderungen in {sources} Quellen", exPlanMeters: "{count} Statistik-Übernahmen", exPlanEnergy: "Energie-Dashboard",
-  fuWatching: "Nachkontrolle läuft bis {date}", fuClean: "Nachkontrolle bestanden: bis {date} nichts Neues", fuRegression: "Nachkontrolle: {count} neue Funde seit {date}", fuStopped: "Nachkontrolle beendet (Plan rückgängig gemacht)",
-  fu_watching: "Beobachtet", fu_clean: "Sauber", fu_regression: "Rückfall", fu_stopped: "Beendet",
+  fuWatching: "Nachkontrolle läuft bis {date}", fuClean: "Nachkontrolle bestanden: bis {date} nichts Neues", fuRegression: "Nachkontrolle: {count} neue Funde seit {date}", fuStopped: "Nachkontrolle beendet (Plan rückgängig gemacht)", fuAcknowledged: "Rückfall am {date} als erledigt markiert", fuMarkDone: "Rückfall als erledigt markieren",
+  fu_watching: "Beobachtet", fu_clean: "Sauber", fu_regression: "Rückfall", fu_stopped: "Beendet", fu_acknowledged: "Erledigt",
   fu_class_broken_reference: "defekte Referenz", fu_class_unavailable: "nicht verfügbar", fu_class_recurring: "Gerät kehrt wieder",
   actFollowup: "Nachkontrolle meldet neue Funde", actFollowupHint: "Nach einem Plan sind neue Probleme aufgetreten.",
   reportButton: "Prüfbericht", reportNames: "Echte Namen und IDs verwenden", reportNamesHint: "Ohne Haken ersetzen Platzhalter alle Namen und IDs. So kannst du den Bericht teilen, ohne etwas preiszugeben.", reportDownload: "Herunterladen", reportCopy: "Kopieren", reportCopied: "Kopiert", reportFailed: "Bericht nicht erstellt: {reason}", reportAnonymous: "IDs und Namen sind durch Platzhalter ersetzt.",
@@ -33,8 +33,8 @@ Object.assign(TEXT.en, {
   exReason_same_class: "same device class", exReason_same_unit: "same unit", exReason_same_state_class: "same state class", exReason_same_area: "same area", exReason_similar_name: "similar name", exReason_same_id_tail: "same ID ending",
   exSumPairs: "{count} pairs", exSumSuggest: "{count} with a proposal", exSumNone: "{count} unused", exSumUses: "{count} uses in total",
   exPlanSummary: "{changes} changes in {sources} sources", exPlanMeters: "{count} statistics takeovers", exPlanEnergy: "Energy dashboard",
-  fuWatching: "Follow-up running until {date}", fuClean: "Follow-up passed: nothing new until {date}", fuRegression: "Follow-up: {count} new findings since {date}", fuStopped: "Follow-up ended (plan undone)",
-  fu_watching: "Watching", fu_clean: "Clean", fu_regression: "Regression", fu_stopped: "Ended",
+  fuWatching: "Follow-up running until {date}", fuClean: "Follow-up passed: nothing new until {date}", fuRegression: "Follow-up: {count} new findings since {date}", fuStopped: "Follow-up ended (plan undone)", fuAcknowledged: "Regression marked as done on {date}", fuMarkDone: "Mark regression as done",
+  fu_watching: "Watching", fu_clean: "Clean", fu_regression: "Regression", fu_stopped: "Ended", fu_acknowledged: "Done",
   fu_class_broken_reference: "broken reference", fu_class_unavailable: "unavailable", fu_class_recurring: "device came back",
   actFollowup: "Follow-up reports new findings", actFollowupHint: "New problems appeared after a cleanup plan.",
   reportButton: "Audit report", reportNames: "Use real names and IDs", reportNamesHint: "Without the tick, placeholders replace all names and IDs, so you can share the report without giving anything away.", reportDownload: "Download", reportCopy: "Copy", reportCopied: "Copied", reportFailed: "Report not created: {reason}", reportAnonymous: "IDs and names are replaced by placeholders.",
@@ -187,13 +187,25 @@ class ExchangeMixin {
   followupLine(plan) {
     const f = plan.followup;
     if (!f) return "";
-    const key = { watching: "fuWatching", clean: "fuClean", regression: "fuRegression", stopped: "fuStopped" }[f.state];
-    const date = this.formatDate(f.state === "watching" ? f.until : f.at || f.until);
+    const key = { watching: "fuWatching", clean: "fuClean", regression: "fuRegression", stopped: "fuStopped", acknowledged: "fuAcknowledged" }[f.state];
+    const date = this.formatDate(f.state === "watching" ? f.until : f.acknowledged_at || f.at || f.until);
     const items = (f.new || []).map(n => `<small class="u-block">${this.esc(this.t(`fu_class_${n.classification}`))}: ${this.esc(n.object_id)}</small>`).join("");
-    return `<p class="factnote"><span class="pill ${this.followupTone(f.state)}">${this.t(`fu_${f.state}`)}</span> ${this.esc(this.t(key, { date, count: f.new_count ?? 0 }))}${items}</p>`;
+    return `<p class="factnote"><span class="pill ${this.followupTone(f.state)}">${this.t(`fu_${f.state}`)}</span> ${this.esc(this.t(key, { date, count: f.new_count ?? 0 }))}${items}</p>${f.state === "regression" ? `<div class="setrow"><button type="button" class="btn" data-followup-done="${this.esc(plan.plan_id)}"><ha-icon icon="mdi:check"></ha-icon>${this.t("fuMarkDone")}</button></div>` : ""}`;
   }
 
-  followupTone(state) { return { watching: "mute", clean: "ok", regression: "red", stopped: "mute" }[state] || "mute"; }
+  // The regression was looked at: it leaves the overview and the status line, the journal keeps it.
+  async followupDone(planId) {
+    try {
+      const { followup } = await this._hass.callWS({ type: "ha_housekeeper/plan_followup_done", plan_id: planId });
+      this.journal = this.journal && this.journal.map(p => (p.plan_id === planId ? { ...p, followup: followup?.state ?? null } : p));
+      if (this.plan?.plan_id === planId) this.plan = { ...this.plan, followup };
+      if (this.data?.regressions) this.data.regressions = this.data.regressions.filter(r => r.plan_id !== planId);
+      this.cleanupError = "";
+    } catch (err) { this.cleanupError = this.errText(err); }
+    this.render();
+  }
+
+  followupTone(state) { return { watching: "mute", clean: "ok", regression: "red", stopped: "mute", acknowledged: "mute" }[state] || "mute"; }
 
   // -- audit report -----------------------------------------------------------------------
 

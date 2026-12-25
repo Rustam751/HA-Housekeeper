@@ -311,7 +311,7 @@ class PlanSummary(TypedDict):
     undoable: bool
     summary: dict[str, Any] | None
     file_snapshot_dropped: bool
-    followup: str | None  # watching, clean, regression, stopped
+    followup: str | None  # watching, clean, regression, acknowledged, stopped
     followup_until: str | None
     objects: list[str]
     done_objects: list[str]

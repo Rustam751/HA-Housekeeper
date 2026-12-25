@@ -285,6 +285,19 @@ async def test_tokens_are_single_use_and_plans_run_once(hass: HomeAssistant) -> 
     assert scanner.journal.remove(plan["plan_id"]) is False  # the audit trail stays
 
 
+async def test_undo_accepts_an_entity_enabled_again_by_hand(hass: HomeAssistant) -> None:
+    entry = orphan(hass, "enabled_by_hand")
+    scanner = await make_scanner(hass)
+    plan = await make_plan(scanner, hass, entry.entity_id)
+    await run(scanner, plan)
+    er.async_get(hass).async_update_entity(entry.entity_id, disabled_by=None)
+
+    result = await scanner.cleanup.undo(plan["plan_id"], None)
+
+    assert result["results"] == [{"object_id": entry.entity_id, "outcome": "undone"}]
+    assert result["status"] == "undone"
+
+
 async def test_undo_refuses_to_overwrite_newer_user_changes(hass: HomeAssistant) -> None:
     entry = orphan(hass, "edited")
     scanner = await make_scanner(hass)

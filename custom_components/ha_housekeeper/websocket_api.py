@@ -17,6 +17,7 @@ from . import (
     card_resources,
     counter_repair,
     exposure_edit,
+    followup,
     rename,
     ws_automations,
     ws_care,
@@ -1797,6 +1798,34 @@ async def websocket_plan_undo(
     connection.send_result(msg["id"], result)
 
 
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/plan_followup_done", vol.Required("plan_id"): str}
+)
+@callback
+@with_scanner
+def websocket_plan_followup_done(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    scanner: InventoryScanner,
+) -> None:
+    """Mark the regression of a plan as done: it leaves the overview, the journal keeps it."""
+    if panel_session_only(hass, connection, msg):
+        return
+    plan = scanner.journal.get(msg["plan_id"])
+    if plan is None:
+        connection.send_error(msg["id"], "not_found", "Plan not found")
+        return
+    now = datetime.now(UTC)
+    # Done already (a second tab, or the plan was undone meanwhile): the answer says how it stands.
+    if followup.acknowledge(plan, now):
+        scanner.journal.save()
+        if scanner.snapshot is not None:
+            scanner.snapshot["regressions"] = followup.regressions(scanner.journal.plans, now)
+    connection.send_result(msg["id"], {"followup": followup.public(plan.get("followup"))})
+
+
 async def _add_history(hass: HomeAssistant, snapshot: dict[str, Any], plan: dict[str, Any]) -> None:
     """Count the recorder rows a plan is about, so the end state can name them (exact, no sizes)."""
     ids = history_ids(plan)
@@ -2087,6 +2116,7 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, websocket_plan_cancel)
     websocket_api.async_register_command(hass, websocket_plan_status)
     websocket_api.async_register_command(hass, websocket_plan_undo)
+    websocket_api.async_register_command(hass, websocket_plan_followup_done)
     websocket_api.async_register_command(hass, websocket_backup_cleanup)
     websocket_api.async_register_command(hass, websocket_backup_auto_set)
     websocket_api.async_register_command(hass, websocket_events)

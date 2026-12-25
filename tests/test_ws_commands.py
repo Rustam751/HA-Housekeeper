@@ -78,6 +78,7 @@ WRITES = [
     {"type": D + "plan_report", "plan_id": "nope"},
     {"type": D + "device_pairs", "old_device_id": "a", "new_device_id": "b"},
     {"type": D + "plan_delete", "plan_id": "nope"},
+    {"type": D + "plan_followup_done", "plan_id": "nope"},
     {"type": D + "plan_confirm", "plan_id": "nope"},
     {"type": D + "plan_execute", "plan_id": "nope", "token": "nope"},
     {"type": D + "plan_cancel"},

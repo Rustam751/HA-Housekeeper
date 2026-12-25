@@ -4064,10 +4064,13 @@
 "other": "Наблюдение: {count} новой находки с {date}"
 },
 "fuStopped": "Наблюдение завершено (план отменён)",
+"fuAcknowledged": "Регрессия отмечена как решённая {date}",
+"fuMarkDone": "Отметить регрессию как решённую",
 "fu_watching": "Наблюдение",
 "fu_clean": "Чисто",
 "fu_regression": "Регрессия",
 "fu_stopped": "Завершено",
+"fu_acknowledged": "Решено",
 "fu_class_broken_reference": "битая ссылка",
 "fu_class_unavailable": "недоступен",
 "fu_class_recurring": "устройство вернулось",

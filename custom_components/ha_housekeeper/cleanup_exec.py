@@ -1387,6 +1387,9 @@ class CleanupRunner:
         entry = er.async_get(self.hass).async_get(object_id)
         if entry is None:
             return "conflict_gone"
+        if registry_fingerprint(entry) == note.get("before"):
+            note["state"] = "undone"  # someone enabled it already: it is as it was
+            return "undone"
         if registry_fingerprint(entry) != note["after"]:
             return "conflict_changed"
         er.async_get(self.hass).async_update_entity(object_id, disabled_by=None)
@@ -2968,6 +2971,8 @@ class CleanupRunner:
         entry = registry.async_get(device_id)
         if entry is None:
             return "conflict_gone"
+        if device_fingerprint(entry) == result.get("before"):
+            return "undone"  # someone enabled it already: it is as it was
         if device_fingerprint(entry) != result["after"]:
             return "conflict_changed"
         registry.async_update_device(device_id, disabled_by=None)
@@ -2978,6 +2983,8 @@ class CleanupRunner:
         entry = registry.async_get(object_id)
         if entry is None:
             return "conflict_gone"
+        if registry_fingerprint(entry) == result.get("before"):
+            return "undone"  # someone enabled it already: it is as it was
         if registry_fingerprint(entry) != result["after"]:
             return "conflict_changed"
         registry.async_update_entity(object_id, disabled_by=None)
@@ -3171,6 +3178,8 @@ class CleanupRunner:
         entry = registry.async_get(object_id)
         if entry is None:
             return "conflict_gone"
+        if registry_fingerprint(entry) == result.get("before"):
+            return "undone"  # someone put it back already: it is as it was
         if registry_fingerprint(entry) != result["after"]:
             return "conflict_changed"
         before = result["previous"]

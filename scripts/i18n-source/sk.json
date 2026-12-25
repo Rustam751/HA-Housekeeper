@@ -8259,7 +8259,10 @@
 "serrGoOnly": "467e2a81",
 "serrGoWiden": "9ffa6b4f",
 "serrPrevValue": "bdd8b3ba",
-"serrNextValue": "9627d8e3"
+"serrNextValue": "9627d8e3",
+"fuAcknowledged": "20cb7d1c",
+"fuMarkDone": "b3978d36",
+"fu_acknowledged": "11a6767d"
 },
 "setup": {
 "title": "644c2647",

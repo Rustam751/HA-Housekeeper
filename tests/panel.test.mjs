@@ -8040,6 +8040,25 @@ test("setbacks and due reminders land on their filtered lists, one setback on it
   assert.ok(item("reminders").jump.includes('data-jump-lf="reminders|state|due"'));
 });
 
+test("a setback can be marked as done in the journal and in the plan", async () => {
+  const { el, shadow } = panel("en");
+  const row = { plan_id: "p1", created_at: "2026-10-08T10:00:00+00:00", status: "verified", executed: true, followup: "regression", summary: {} };
+  el.data = { ...DATA, regressions: [{ plan_id: "p1", at: row.created_at, new_count: 1 }] };
+  el.journal = [row, { ...row, plan_id: "p2", followup: "clean" }];
+  assert.equal(el.journalView().match(/data-followup-done="/g).length, 1, "only the plan with a setback offers it");
+  el.plan = { ...row, actions: [], followup: { state: "regression", at: row.created_at, new_count: 1 } };
+  assert.ok(el.followupLine(el.plan).includes('data-followup-done="p1"'));
+  const sent = [];
+  el._hass = { language: "en", callWS: async msg => { sent.push(msg); return { followup: { state: "acknowledged", at: row.created_at, acknowledged_at: row.created_at, new_count: 1 } }; } };
+  const button = { dataset: { followupDone: "p1" } };
+  shadow.querySelectorAll = selector => (selector === "[data-followup-done]" ? [button] : []);
+  el.render = () => {};
+  await el.followupDone("p1");
+  assert.equal(sent[0].type, "ha_housekeeper/plan_followup_done");
+  assert.ok(!el.journalView().includes("data-followup-done") && !el.followupLine(el.plan).includes("data-followup-done"));
+  assert.ok(!el.todoItems().some(i => i.key === "followup") && !el.safetyItems().some(i => i[0] === "regress"));
+});
+
 test("the vacation bar shows exactly the findings it holds back, not every finding hidden by a rule", () => {
   const { el, shadow } = panel("en");
   const f = (key, phase) => ({ key, rule_id: "entity.state_unavailable", object_id: key, classification: "unavailable", confidence: 0.9, ignored: true, ignored_by: "rule", ignore_rule: { id: "r", kind: "area", targets: ["x"], action: "hide", phase } });
