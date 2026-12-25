@@ -4,6 +4,26 @@
 
 ## Unreleased
 
+### New
+
+- **Repair sensor errors:** jumps in consumption are now found.
+  - Concerns counters whose reading is right, but where Home Assistant counted all of it as new consumption, mostly after a gap.
+  - A single wrong temperature or air pressure value (85 °C, for example) is now found too.
+
+### Changed
+
+- **Repair sensor errors:** page reworked.
+  - The findings are a list, the largest effect first, with the wrong and the right value.
+  - A sensor shows its consumption as bars per month, day and hour. You pick the period by clicking; the sliders are gone.
+  - The sensor view and the preview show what changes for the month and the year.
+  - With very many sensors, counters are checked first, and the page says how many were left out.
+
+### Fixed
+
+- **Repair sensor errors:** fewer false findings.
+  - Daily and hourly meters that regularly start again at zero were sometimes reported as errors.
+  - So were devices that only run now and then, such as a washing machine.
+
 ## 2.6.0 - 2026-12-16
 
 ### New

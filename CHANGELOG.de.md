@@ -4,6 +4,26 @@
 
 ## Unreleased
 
+### Neu
+
+- **Sensorfehler bereinigen:** Sprünge im Verbrauch werden jetzt gefunden.
+  - Betrifft Zähler, deren Stand stimmt, bei denen Home Assistant aber den ganzen Stand als neuen Verbrauch gezählt hat, meist nach einer Lücke.
+  - Ein einzelner falscher Temperatur- oder Luftdruckwert (etwa 85 °C) wird jetzt ebenfalls gefunden.
+
+### Geändert
+
+- **Sensorfehler bereinigen:** Seite überarbeitet.
+  - Die Funde stehen als Liste, die größte Auswirkung oben, mit falschem und richtigem Wert.
+  - Ein Sensor zeigt seinen Verbrauch als Balken je Monat, Tag und Stunde. Den Zeitraum wählst du durch Anklicken; die Schieberegler entfallen.
+  - Sensoransicht und Vorschau zeigen, was sich für Monat und Jahr ändert.
+  - Bei sehr vielen Sensoren werden Zähler zuerst geprüft, und es steht dabei, wie viele übrig blieben.
+
+### Behoben
+
+- **Sensorfehler bereinigen:** weniger falsche Funde.
+  - Tages- und Stundenzähler, die regelmäßig bei null beginnen, wurden teils als Fehler gemeldet.
+  - Geräte, die nur ab und zu laufen, etwa eine Waschmaschine, ebenso.
+
 ## 2.6.0 - 2026-12-16
 
 ### Neu
