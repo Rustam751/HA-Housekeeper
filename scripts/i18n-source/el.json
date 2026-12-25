@@ -8240,7 +8240,15 @@
 "serrFixedOne": "f9b267e6",
 "serrOlder": "32bfea2d",
 "serrTipNow": "efd281b4",
-"rangeNoteMeasure": "90cfbbd6"
+"rangeNoteMeasure": "90cfbbd6",
+"serrGoMonth": "2b285fb5",
+"serrGoDay": "55c0125a",
+"serrGoHour": "6d794fc3",
+"serrGoHere": "8e5a3634",
+"serrGoOnly": "467e2a81",
+"serrGoWiden": "9ffa6b4f",
+"serrPrevValue": "bdd8b3ba",
+"serrNextValue": "9627d8e3"
 },
 "setup": {
 "title": "644c2647",
