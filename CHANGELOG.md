@@ -39,6 +39,11 @@
   - Daily and hourly meters that regularly start again at zero were sometimes reported as errors.
   - So were numbers that go up and down, counters after a restart and jumps that Home Assistant takes back itself.
   - Outliers are now only looked for in temperature and air pressure, no longer in power and the like.
+- **Repairing sensor errors and undoing it:** more reliable.
+  - New values that arrive during the repair no longer stop the plan.
+  - Several repairs of one counter can be undone in any order, also after renaming the entity and when raw values are already deleted.
+  - Known fault values (0 °C, 85 °C, −127 °C) are also found when they come often or the sensor varies a lot.
+  - Old and new dips repaired together: the 5-minute values are now right. Many findings are worked out much faster.
 
 ## 2.6.0 - 2026-12-16
 

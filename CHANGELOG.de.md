@@ -39,6 +39,11 @@
   - Tages- und Stundenzähler, die regelmäßig bei null beginnen, wurden teils als Fehler gemeldet.
   - Ebenso Anzahlen, die auf und ab gehen, Zähler nach einem Neustart und Sprünge, die Home Assistant selbst zurücknimmt.
   - Ausreißer werden nur noch bei Temperatur und Luftdruck gesucht, nicht mehr bei Leistung und Ähnlichem.
+- **Sensorfehler bereinigen und rückgängig machen:** zuverlässiger.
+  - Kommen während des Bereinigens neue Werte dazu, bricht der Plan nicht mehr ab.
+  - Mehrere Reparaturen eines Zählers lassen sich in beliebiger Reihenfolge rückgängig machen, auch nach dem Umbenennen der Entität und wenn Rohwerte schon gelöscht sind.
+  - Bekannte Fehlwerte (0 °C, 85 °C, −127 °C) werden auch gefunden, wenn sie oft vorkommen oder der Sensor stark schwankt.
+  - Alte und neue Abfälle zusammen bereinigt: Die 5-Minuten-Werte stimmen jetzt. Viele Funde sind deutlich schneller berechnet.
 
 ## 2.6.0 - 2026-12-16
 
