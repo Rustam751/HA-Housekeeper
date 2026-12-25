@@ -752,6 +752,9 @@ class HAHousekeeperPanel extends HTMLElement {
       try { const tpl = document.createElement("template"); tpl.innerHTML = shell; current.replaceWith(tpl.content); swapped = true; } catch (err) { this.logRenderError(err); }
     }
     if (!swapped) { root.innerHTML = `${this.styles()}${shell}`; this._styleKey = css; }
+    // The entry under the pointer is gone without a "mouseleave", so its tooltip would stay over the next page (issue 62).
+    if (this._tipTimer) { globalThis.clearTimeout?.(this._tipTimer); this._tipTimer = null; }
+    this.hideTip();
     const currentModal = this.modalKey(this.activeModal(root));
     if (currentModal && currentModal !== previousModal) (this._modalReturnFocus ||= new Map()).set(currentModal, focus);
     this.restoreFocus(focus);

@@ -11700,3 +11700,13 @@ test("a running plan shows its steps with their time, and the backup is not done
   const later = el.planCard(el.plan);
   assert.ok(later.includes("the last check took 10:20 min") && later.includes("1 history values, 2 5-minute rows and 3 hourly rows"));
 });
+
+test("drawing the page again hides the tooltip of an entry that is gone and stops a waiting long press (issue 62)", () => {
+  const stopped = [];
+  const { el } = panel("en", { clearTimeout: id => stopped.push(id) });
+  el._tip = { hidden: false };
+  el._tipTimer = 62;
+  el.render();
+  assert.equal(el._tip.hidden, true, "the tooltip does not stay over the next page");
+  assert.ok(stopped.includes(62), "a long press that was still waiting shows nothing on the next page");
+});
