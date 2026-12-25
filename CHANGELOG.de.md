@@ -15,7 +15,7 @@
 ### Geändert
 
 - **Sensorfehler bereinigen:** Seite überarbeitet.
-  - Die Funde stehen als Liste, die größte Auswirkung oben, mit falschem und richtigem Wert.
+  - Die Funde stehen als Liste, die sagt, wie weit ein Wert daneben liegt („21,4 °C zu niedrig“), mit falschem und richtigem Wert. Verbrauch steht zuerst, dann Messwerte nach Abweichung.
   - Suche, Filter und „Anderer Sensor“ stehen in einer Zeile; wann zuletzt geprüft wurde, steht beim Titel.
   - Ein Sensor zeigt den Verlauf als Linie, wie er jetzt ist (rot) und wie er korrigiert aussieht (grün). Balken gibt es weiterhin.
   - Die Ansicht startet im betroffenen Zeitraum. Mehrere Funde sind nummeriert, und du klickst dich bis zur Stunde durch; die Schieberegler entfallen.
