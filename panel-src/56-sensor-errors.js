@@ -315,12 +315,13 @@ class SensorErrorsMixin {
     const all = bars.flatMap(b => [...(b.was || []), ...(b.now || [])]);
     if (!all.length) return `<div class="emptymsg info">${this.t("rangeNoData")}</div>`;
     const { from, to, marks } = this.serrScale(measure ? Math.min(...all) : Math.min(0, ...all), Math.max(...all));
-    const W = phone ? 360 : 1000, H = phone ? 220 : 250, left = phone ? 42 : 60, foot = 24, head = 26, bw = (W - left) / bars.length;
+    // The numbers of the wrong bar stand in a row of their own above the chart, so they never cover another bar.
+    const label = bars.filter(b => b.off).sort((a, b) => Math.abs((b.was[1] - b.was[0]) - (b.now[1] - b.now[0])) - Math.abs((a.was[1] - a.was[0]) - (a.now[1] - a.now[0])))[0];
+    const extra = label ? 34 : 0, W = phone ? 360 : 1000, H = (phone ? 220 : 250) + extra, left = phone ? 42 : 60, foot = 24, head = 26 + extra, bw = (W - left) / bars.length;
     const y = v => H - foot - ((v - from) / (to - from)) * (H - foot - head);
     const text = v => (measure && Array.isArray(v) ? `${this.serrNum(v[0])} – ${this.serrNum(v[1], unit)}` : this.serrNum(v, unit));
     const every = bars.length > 13 ? (phone ? 5 : bars.length > 25 ? 2 : 1) : 1;
     const range = su.whole ? null : this.rangeNow();
-    const label = bars.filter(b => b.off).sort((a, b) => Math.abs((b.was[1] - b.was[0]) - (b.now[1] - b.now[0])) - Math.abs((a.was[1] - a.was[0]) - (a.now[1] - a.now[0])))[0];
     const grid = marks.map(v => `<line class="grid" x1="${left}" x2="${W}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text x="${left - 8}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${this.esc(this.serrNum(v))}</text>`).join("");
     const drawn = bars.map((b, i) => {
       const x = left + i * bw, w = Math.min(bw * .68, 54), cx = x + bw / 2;
@@ -330,8 +331,8 @@ class SensorErrorsMixin {
       const say = `${name}: ${text(b.value)}${b.off ? `, ${this.t("serrLegendRight")} ${text(b.after)}` : ""}`;
       // The longer bar goes behind, so both stay visible whichever is larger.
       const shape = !b.was ? "" : !b.off ? box(b.was, "ubar") : b.was[1] - b.was[0] >= b.now[1] - b.now[0] ? box(b.was, "ubar bad") + box(b.now, "ubar good") : box(b.now, "ubar good") + box(b.was, "ubar bad");
-      const side = cx + w / 2 + 150 < W ? 1 : -1, tx = (cx + side * (w / 2 + 8)).toFixed(1), anchor = side > 0 ? "start" : "end";
-      const note = b === label ? `<text class="val" x="${tx}" y="${head + 8}" text-anchor="${anchor}">${this.esc(text(b.value))}</text><text x="${tx}" y="${head + 25}" text-anchor="${anchor}">${this.esc(this.t("serrRight", { value: text(b.after) }))}</text>` : "";
+      const anchor = cx + 90 > W ? "end" : cx - 90 < 0 ? "start" : "middle", tx = (anchor === "end" ? cx + w / 2 : anchor === "start" ? cx - w / 2 : cx).toFixed(1);
+      const note = b === label ? `<line class="grid" x1="${cx.toFixed(1)}" x2="${cx.toFixed(1)}" y1="38" y2="${y(Math.max(b.was[1], b.now[1])).toFixed(1)}"/><text class="val" x="${tx}" y="14" text-anchor="${anchor}">${this.esc(text(b.value))}</text><text x="${tx}" y="31" text-anchor="${anchor}">${this.esc(this.t("serrRight", { value: text(b.after) }))}</text>` : "";
       const tick = b.off || (i % every === 0 && !(every > 1 && (bars[i - 1]?.off || bars[i + 1]?.off))) ? `<text x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="middle">${this.esc(this.serrSlotLabel(d.level, b.start))}</text>` : "";
       const hit = b.was ? `<rect class="hit${b.off ? " off" : ""}" data-serr-slot="${b.start}" data-slot-end="${b.end}" x="${x.toFixed(1)}" y="${head - 16}" width="${bw.toFixed(1)}" height="${H - head + 14}" rx="4" tabindex="0" role="button" aria-label="${this.esc(say)}"${d.level === "day" ? ` aria-pressed="${Boolean(picked)}"` : ""}><title>${this.esc(say)}</title></rect>` : "";
       return `${picked ? `<rect class="picked" x="${x.toFixed(1)}" y="${head - 16}" width="${bw.toFixed(1)}" height="${H - foot - head + 16}" rx="4"/>` : ""}${shape}${note}${tick}${hit}`;
