@@ -44,6 +44,7 @@
   - Several repairs of one counter can be undone in any order, also after renaming the entity and when raw values are already deleted.
   - Known fault values (0 °C, 85 °C, −127 °C) are also found when they come often or the sensor varies a lot.
   - Old and new dips repaired together: the 5-minute values are now right. Many findings are worked out much faster.
+- **Interface:** the tooltip with name and ID no longer stays on the screen after you open an entry or change the page.
 
 ## 2.6.0 - 2026-12-16
 

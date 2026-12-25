@@ -44,6 +44,7 @@
   - Mehrere Reparaturen eines Zählers lassen sich in beliebiger Reihenfolge rückgängig machen, auch nach dem Umbenennen der Entität und wenn Rohwerte schon gelöscht sind.
   - Bekannte Fehlwerte (0 °C, 85 °C, −127 °C) werden auch gefunden, wenn sie oft vorkommen oder der Sensor stark schwankt.
   - Alte und neue Abfälle zusammen bereinigt: Die 5-Minuten-Werte stimmen jetzt. Viele Funde sind deutlich schneller berechnet.
+- **Oberfläche:** Der Tooltip mit Name und ID bleibt nicht mehr stehen, wenn du einen Eintrag öffnest oder die Seite wechselst.
 
 ## 2.6.0 - 2026-12-16
 
