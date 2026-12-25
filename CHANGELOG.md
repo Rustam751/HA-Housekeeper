@@ -51,6 +51,8 @@
   - “Mark regression as done” in the journal and in the plan takes it out of the overview.
   - An entity the plan had disabled and you enabled again no longer counts as a regression.
   - Undoing also works when you have already enabled the entity or device again yourself.
+  - The status line and the journal show the current state after a scan, without reloading.
+- **Reloading an integration:** the plan no longer hangs at the check of the result.
 - **Interface:** tooltips with name and ID.
   - They no longer stay on the screen after you open an entry or change the page.
   - On touch screens they only appear on a long press or a tap on (i).

@@ -51,6 +51,8 @@
   - „Rückfall als erledigt markieren“ im Journal und im Plan nimmt ihn aus der Übersicht.
   - Eine Entität, die der Plan deaktiviert und du wieder aktiviert hast, zählt nicht mehr als Rückfall.
   - Rückgängig geht auch, wenn du die Entität oder das Gerät schon selbst wieder aktiviert hast.
+  - Statusleiste und Journal zeigen nach einem Scan den aktuellen Stand, ohne neu zu laden.
+- **Integration neu laden:** Der Plan bleibt nicht mehr bei der Prüfung des Ergebnisses hängen.
 - **Oberfläche:** Tooltips mit Name und ID.
   - Sie bleiben nicht mehr stehen, wenn du einen Eintrag öffnest oder die Seite wechselst.
   - Auf Touchscreens erscheinen sie nur noch bei langem Drücken oder beim Tippen auf (i).
