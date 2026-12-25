@@ -16,6 +16,7 @@
 
 - **Repair sensor errors:** page reworked.
   - The findings are a list, the largest effect first, with the wrong and the right value.
+  - Search, filter and “Another sensor” share one row; when the last check ran is shown beside the title.
   - A sensor shows its course as a line, as it is now (red) and as it looks corrected (green). Bars are still there.
   - The view starts in the affected period. Several findings are numbered, and you click down to the hour; the sliders are gone.
   - Opening a sensor checks its whole recording, not just the last year.

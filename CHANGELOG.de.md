@@ -16,6 +16,7 @@
 
 - **Sensorfehler bereinigen:** Seite überarbeitet.
   - Die Funde stehen als Liste, die größte Auswirkung oben, mit falschem und richtigem Wert.
+  - Suche, Filter und „Anderer Sensor“ stehen in einer Zeile; wann zuletzt geprüft wurde, steht beim Titel.
   - Ein Sensor zeigt den Verlauf als Linie, wie er jetzt ist (rot) und wie er korrigiert aussieht (grün). Balken gibt es weiterhin.
   - Die Ansicht startet im betroffenen Zeitraum. Mehrere Funde sind nummeriert, und du klickst dich bis zur Stunde durch; die Schieberegler entfallen.
   - Beim Öffnen wird die ganze Aufzeichnung des Sensors geprüft, nicht nur das letzte Jahr.
