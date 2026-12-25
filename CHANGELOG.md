@@ -24,6 +24,7 @@
   - The check runs in the background with its progress, covers all sensors, and its result is kept.
   - “Details of the data” show the usual range, days without values, the values around the error and what is corrected in long-term, short-term and raw values.
   - “Not an error” in the row menu hides a finding for good.
+  - After a repair you return to the list, and the repaired finding is gone.
 
 ### Fixed
 
