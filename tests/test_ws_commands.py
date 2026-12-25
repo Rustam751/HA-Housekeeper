@@ -91,6 +91,7 @@ WRITES = [
     {"type": D + "entity_recorder", "entity_id": "sensor.none"},
     {"type": D + "entity_attributes", "entity_id": "sensor.none"},
     {"type": D + "range_series", "statistic_id": "sensor.none", "from": 0, "to": 1},
+    {"type": D + "sensor_usage", "statistic_id": "sensor.none", "level": "year", "at": 0},
     {"type": D + "counter_scan", "statistic_id": "sensor.none"},
     {"type": D + "criteria", "entity_id": AUTOMATION},
     {"type": D + "criteria_set", "entity_id": AUTOMATION, "criteria": []},

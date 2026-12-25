@@ -259,11 +259,10 @@ class DetailActionsMixin {
     this.render();
   }
 
-  // Opens the repair assistant on the readings of this sensor: at the range a scan found, else at the last seven days.
+  // Opens the repair assistant on this sensor: at what the check finds, else at its consumption of this year.
   repairValues(id) {
-    this.startCleanup("repair_counter", () => { this.counterId = id; this.counterRangeReq = null; });
-    const suggest = (this.counterScan?.items || []).find(i => i.statistic_id === id)?.findings?.[0]?.suggest;
-    if (suggest) this.takeRange(id, suggest.from, suggest.to); else this.loadRangeSeries();
+    this.startCleanup("repair_counter", () => { this.counterOpen = ""; });
+    this.openSensor(id);
   }
 
   bindDetailActions(root) {

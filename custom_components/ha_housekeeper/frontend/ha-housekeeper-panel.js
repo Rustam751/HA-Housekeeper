@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"9075f21322"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"46de171302"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"04d33c8250"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"a22f087b11"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"7c4fa71895"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"b2e910612d"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"513df40d84"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"c73e3d43f1"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"58b5a2354f"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"30d410b231"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"35588a1042"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"8c6c966736"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"d28e52c2f2"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"0ad71c4812"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"0d04d9cc5b"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"da85edf6a7"}];
 
 const TEXT = {
   de: {
@@ -1744,8 +1744,8 @@ class StylesMixin {
       input,select{border:1px solid var(--hk-border);border-radius:8px;background:var(--hk-surface);padding:9px 12px;min-width:0}
       select{appearance:none;-webkit-appearance:none;padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23808a84' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:12px 8px;cursor:pointer}input:focus,select:focus{border-color:var(--hk-blue)}input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--hk-blue);outline-offset:2px}
       .listbar{display:flex;flex-wrap:wrap;gap:10px;padding:12px 14px;border-bottom:1px solid var(--hk-border)}.listbar input{flex:0 1 200px;min-width:0}.listbar select{flex:0 1 180px;min-width:0}.sortgroup{display:flex;gap:4px;margin-left:auto;min-width:0}.sortgroup select{flex:0 1 180px;min-width:0}.dirbtn{flex:none}@media(max-width:560px){.listbar>select{flex:1 1 130px}.viewgroup{flex:1 1 100%}.sortgroup{flex:1 1 100%;margin-left:0}.sortgroup select{flex:1 1 auto}}.dirbtn{display:grid;place-items:center;border:1px solid var(--hk-border);border-radius:8px;background:var(--hk-surface);color:inherit;padding:0 10px}.dirbtn:hover{border-color:var(--hk-blue)}
-      .setrow.stackrow{grid-template-columns:1fr;gap:8px}.setrow{display:grid;grid-template-columns:minmax(150px,240px) 1fr;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--hk-border)}.setrow:last-child{border-bottom:0}.setrow small{display:block;margin-top:3px;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1))}.setrow select{max-width:240px}.detailhead .actions .rowmenu{margin:0}tr[data-rowtone="red"]>td:first-child{box-shadow:inset 3px 0 0 var(--hk-red,#b3392f)}tr[data-rowtone="warn"]>td:first-child{box-shadow:inset 3px 0 0 var(--hk-amber)}.setrow .btn{justify-self:end}.setrow:has(>div:first-child+:last-child){grid-template-columns:minmax(150px,1fr) minmax(0,360px)}.setrow:has(>div:first-child+:last-child)>:last-child{min-width:0}.setrow:has(>div:first-child+:last-child)>:is(select,.seg,.rangewin,input[type=number]){justify-self:end}.setrow:has(>div:first-child+:last-child)>select.w460{justify-self:stretch;max-width:none}.setrow:has(>div:first-child+:last-child) input:not([type=number],[type=checkbox],[type=radio]){width:100%;max-width:none;box-sizing:border-box}.excnum{justify-content:flex-end}.seg{display:flex;flex-wrap:wrap;gap:8px}.swatch{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:50%;vertical-align:-1px}a.btn,a.menuitem{color:inherit;text-decoration:none}
-      @media(max-width:700px){.setrow,.setrow:has(>div:first-child+:last-child){grid-template-columns:1fr}.setrow:has(>div:first-child+:last-child)>:is(select,.seg,.rangewin,input[type=number]),.setrow .btn,.excnum{justify-self:start;justify-content:flex-start}}
+      .setrow.stackrow{grid-template-columns:1fr;gap:8px}.setrow{display:grid;grid-template-columns:minmax(150px,240px) 1fr;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--hk-border)}.setrow:last-child{border-bottom:0}.setrow small{display:block;margin-top:3px;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1))}.setrow select{max-width:240px}.detailhead .actions .rowmenu{margin:0}tr[data-rowtone="red"]>td:first-child{box-shadow:inset 3px 0 0 var(--hk-red,#b3392f)}tr[data-rowtone="warn"]>td:first-child{box-shadow:inset 3px 0 0 var(--hk-amber)}.setrow .btn{justify-self:end}.setrow:has(>div:first-child+:last-child){grid-template-columns:minmax(150px,1fr) minmax(0,360px)}.setrow:has(>div:first-child+:last-child)>:last-child{min-width:0}.setrow:has(>div:first-child+:last-child)>:is(select,.seg,input[type=number]){justify-self:end}.setrow:has(>div:first-child+:last-child)>select.w460{justify-self:stretch;max-width:none}.setrow:has(>div:first-child+:last-child) input:not([type=number],[type=checkbox],[type=radio]){width:100%;max-width:none;box-sizing:border-box}.excnum{justify-content:flex-end}.seg{display:flex;flex-wrap:wrap;gap:8px}.swatch{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:50%;vertical-align:-1px}a.btn,a.menuitem{color:inherit;text-decoration:none}
+      @media(max-width:700px){.setrow,.setrow:has(>div:first-child+:last-child){grid-template-columns:1fr}.setrow:has(>div:first-child+:last-child)>:is(select,.seg,input[type=number]),.setrow .btn,.excnum{justify-self:start;justify-content:flex-start}}
       .row,.btn,.card,.chip,.nav,.dirbtn{transition:background-color .15s ease,border-color .15s ease,color .15s ease}.bar i{transition:width .4s ease}@keyframes hk-spin{to{transform:rotate(360deg)}}.loading ha-icon,.btn[aria-busy="true"] ha-icon{animation:hk-spin 1s linear infinite}
       .tablewrap{overflow-x:auto;overflow-y:visible}.tablewrap th{position:relative}table{border-collapse:collapse;width:100%}th{text-align:left;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1));font-weight:600;text-transform:uppercase;letter-spacing:.05em;padding:11px 16px;background:var(--hk-soft);cursor:pointer;white-space:nowrap}.thbtn{padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}td{padding:11px 16px;border-top:1px solid var(--hk-border);font-size:calc(13px*var(--hk-fs,1))}tbody tr{cursor:pointer}tbody tr:hover{background:var(--hk-soft)}
       .object{display:flex;align-items:center;gap:11px;min-width:260px}.object .tile{width:34px;height:34px}.object strong{display:block;font-weight:600}.id{display:block;color:var(--hk-muted);font-family:ui-monospace,SFMono-Regular,monospace;font-size:calc(11px*var(--hk-fs,1));margin-top:2px;max-width:390px;overflow:hidden;text-overflow:ellipsis}
@@ -1807,6 +1807,10 @@ class StylesMixin {
 .planfoot>.chips{flex:1 1 100%;min-width:0;padding:0;border:0}.planfoot>.chips .chip{max-width:100%;overflow-wrap:anywhere}.plansum{display:block;font-size:calc(16px*var(--hk-fs,1));font-weight:600;margin-bottom:4px}.planready{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start}.planready>ha-icon{--mdc-icon-size:26px;color:var(--hk-blue-text)}.planready .plantext{margin:0 0 6px;font-weight:400}.planfootcol .planfootbtns .planback{margin-right:auto}.planback ha-icon{--mdc-icon-size:18px;margin-right:4px}.planfoot .reportopt{margin-top:10px}.checkdet>summary{cursor:pointer;padding:12px 16px;border-top:1px solid var(--hk-border);font-size:calc(13px*var(--hk-fs,1))}.checkdet .checkrow{border-top:0;padding-top:0}.planfoot>.btn,.planfoot>span,.planfoot>div:last-child{flex:0 0 auto}.simbox{margin:12px 16px;padding:14px 16px;border:2px solid var(--hk-blue);border-left-width:6px;border-radius:12px;background:var(--hk-soft)}.simbox summary{font-size:1.1em;font-weight:700}.simbox summary{cursor:pointer;font-weight:600;font-size:calc(13px*var(--hk-fs,1))}.simlist{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:calc(13px*var(--hk-fs,1))}.simlist li{position:relative;padding-left:18px}.simlist li:before{content:"";position:absolute;left:4px;top:.55em;width:6px;height:6px;border-radius:50%;background:var(--hk-blue)}.simlimits{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--hk-border);color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1))}.step{align-items:center}.fmeta{display:flex!important;flex-wrap:wrap;align-items:center;gap:4px 8px}.nw{white-space:nowrap}
       .finding:has(.polform){flex-wrap:wrap}.finding .polform{flex:1 1 100%;display:grid;grid-template-columns:minmax(150px,200px) minmax(180px,1fr) minmax(130px,170px) auto auto;gap:8px;align-items:center}.finding .polform .error{grid-column:1/-1}.finding .polform input,.finding .polform select{min-height:40px;box-sizing:border-box}@media(max-width:860px){.finding .polform{grid-template-columns:1fr 1fr}.finding .polform input{grid-column:1/-1}}
       .deform{display:grid;grid-template-columns:6rem minmax(0,1fr) 13rem;gap:6px 14px;align-items:center}.deform+.deform{margin-top:18px;padding-top:18px;border-top:1px solid var(--hk-border)}.deform .factnote{grid-column:2/-1;margin:0;padding:0;border:0}.deform select,.deform .deid{min-height:40px;box-sizing:border-box;width:100%;min-width:0;padding:0 10px;border:1px solid var(--hk-border);border-radius:8px;background:var(--hk-surface);color:inherit;font:inherit}.deform .deid{display:flex;align-items:center;gap:2px}.deform .deid .mono{color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1))}.deform .deid input{flex:1;min-width:0;padding:0;border:0;outline:0;background:transparent;color:inherit;font:inherit}.deform .deid:focus-within{border-color:var(--hk-blue)}.deform label{display:grid;gap:2px}.deform .denow{color:var(--hk-muted);font-weight:400}.deform .denow.none{opacity:.8;font-style:italic}.deform .btn{min-height:40px;box-sizing:border-box;justify-content:center;width:100%}.deform .btn:disabled{background:var(--hk-soft);border-color:var(--hk-border);color:var(--hk-muted);box-shadow:none;opacity:1}@media(max-width:600px){.deform{grid-template-columns:1fr}.deform .factnote{grid-column:1}}
+      .usagebody{display:grid;gap:14px;padding:14px 16px}.usagebody>*{min-width:0}.usagebody .factnote{margin:0;padding:0}.usagenav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px}.usagenav nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:calc(14px*var(--hk-fs,1))}.usagenav .link{font-size:inherit}.usagenav .iconbtn:disabled{opacity:.35;cursor:default}.usagebox[aria-busy]{opacity:.55}.usagechart{display:block;width:100%;height:auto}.usagechart .grid{stroke:var(--hk-border);stroke-width:1}.usagechart text{fill:var(--hk-muted);font-size:12px}.usagechart .val{fill:var(--hk-text);font-weight:600;font-size:13px}.ubar{fill:color-mix(in srgb,var(--hk-blue) 62%,var(--hk-surface))}.ubar.bad{fill:var(--hk-red)}.ubar.good{fill:var(--hk-green)}.usagechart .picked{fill:color-mix(in srgb,var(--hk-amber) 22%,transparent)}.usagechart .hit{fill:transparent;cursor:pointer}.usagechart .hit:hover{fill:color-mix(in srgb,var(--hk-blue) 9%,transparent)}.usagechart .hit:focus-visible{outline:2px solid var(--hk-blue);outline-offset:-2px}
+      .usagekey{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.usagekey i{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px;vertical-align:-1px;background:color-mix(in srgb,var(--hk-blue) 62%,var(--hk-surface))}.usagekey i.bad{background:var(--hk-red)}.usagekey i.good{background:var(--hk-green)}.usagekey .usagehint{margin-left:auto}.usagehd{font-size:calc(14px*var(--hk-fs,1));font-weight:600;margin-bottom:-6px}.serrtiles{margin:0}.planrow .serrtiles{margin:8px 0}.serrtiles .sumvalue{font-size:calc(18px*var(--hk-fs,1))}
+      .serrbar{justify-content:space-between}.serrbar .picker{flex:0 1 320px;min-width:200px}.counterfound tr[data-serr-open]{cursor:pointer}.counterfound tr[data-serr-open]:focus-visible{outline:2px solid var(--hk-blue);outline-offset:-2px}.counterfound .serrwhat{display:block;margin:4px 0 2px;white-space:normal}.serrimpact{display:grid;gap:3px;min-width:190px;max-width:280px}.serrimpact b{white-space:nowrap}.serrimpact .bad .sysshare i{background:var(--hk-red)}.howto ul{display:grid;gap:5px;margin:8px 0 0;padding-left:18px;font-size:calc(13px*var(--hk-fs,1));line-height:1.5}.chartaxes.wide{max-width:none}.chartaxes.wide .rangechart{height:200px}
+      @media(max-width:700px){.usagekey .usagehint{margin-left:0;flex-basis:100%}.serrbar .picker{flex:1 1 100%}.serrimpact{min-width:0;max-width:none}.counterfound td:has(.serrimpact),.counterfound td:has(.serrwhat){flex:1 1 100%;grid-column:1/-1}}
       .chartaxes{display:grid;width:100%;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;max-width:420px;margin:6px 0;align-items:stretch}.chartaxes .rangechart{margin:0!important;max-width:none!important}.chartY{display:flex;flex-direction:column;justify-content:space-between;text-align:right;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1));white-space:nowrap}.chartX{grid-column:2;display:flex;justify-content:space-between;gap:8px;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1))}
       .stormactions{display:flex;gap:8px;flex-wrap:wrap}.stormlegend{display:grid;gap:8px;padding:8px 0}.stormlegend>div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;align-items:baseline;font-size:calc(13px*var(--hk-fs,1))}.pill.blue{color:var(--hk-blue-text);background:color-mix(in srgb,var(--hk-blue) 14%,transparent)}@media(max-width:600px){.stormlegend>div{grid-template-columns:1fr}}
       .evbar{max-width:240px;margin-top:4px}
@@ -2016,7 +2020,7 @@ class StylesMixin {
       .panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixopt{margin-bottom:8px;padding:10px 12px 10px 11px;gap:10px;align-items:start}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixopt>input{margin-top:3px}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixopt .fcii{margin-top:0}
       .panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixopt .t{flex-wrap:wrap;gap:2px 8px;white-space:normal;overflow:visible;align-items:center}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixopt .t>b{flex:0 1 auto;overflow:visible;text-overflow:clip}
       .panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixopt .t>i{flex:1 1 100%;overflow:visible;text-overflow:clip;white-space:normal;line-height:1.4}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixopt.more .t>i{flex:none}
-      
+
       .panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixpane{gap:16px;padding:20px 28px}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixpane>.panehead p{max-width:68ch;line-height:1.5}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixpane .markform{gap:14px}
       .panel.fixcard.fixone:not(.fccard2):not(.fcpage)>.fixfoot{padding:14px 24px;gap:10px 16px}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixfoot>.effectline{flex-direction:row;gap:2px 0;margin:0}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixfoot>.effectline>span+span::before{content:"·";margin:0 8px;color:var(--hk-muted)}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixfoot>.effectline+.btn{margin-left:auto}
       @media(max-width:860px){.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixgrid{grid-template-columns:none}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixopts{padding:0}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixgrp{margin-left:14px;margin-right:14px}.panel.fixcard.fixone:not(.fccard2):not(.fcpage)>.fixhead{padding:14px}.panel.fixcard.fixone:not(.fccard2):not(.fcpage)>.fixfoot{padding:10px 14px}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixfoot>.effectline{gap:2px 16px}.panel.fixcard.fixone:not(.fccard2):not(.fcpage) .fixfoot>.effectline>span+span::before{content:none}}
@@ -2036,10 +2040,10 @@ class StylesMixin {
 
 // Texts of the shared table of objects (objectTable); merged into TEXT.
 Object.assign(TEXT.de, {
-  objColState: "Zustand", objAllStatus: "Alle Status", objColEntities: "Entitäten", objColDevices: "Geräte", relColAvail: "Verfügbarkeit", relColObject: "Objekt", relColType: "Typ", relColRelation: "Beziehung", relColKind: "Art", relColStatus: "Zustand", relAllGroups: "Alle Arten", relAvailOk: "Ab 99,5 %", relAvailWarn: "95 bis 99,5 %", cleanupAllClasses: "Alle Gründe", cleanupColReason: "Grund", cleanupColHeld: "In Quarantäne genommen", cleanupColAction: "Aktion", cleanupAllReadiness: "Alle Status", cleanupColRecorder: "Recorder-Daten", recurringColSince: "Vergessen am", recurringColDomains: "Integrationen", recurringPill: "Kehrt zurück", purgeColWhen: "Zeit", purgeColWhat: "Gelöscht", purgeColDetails: "Einzelheiten", bkcColName: "Backup", bkcColDb: "Datenbank", bkcColState: "Schutz / Alter", bkcAllStates: "Alle Backups", bkcFilterProtected: "Geschützt", bkcFilterSelected: "Ausgewählt", bpColFile: "Datei", bpColKind: "Art", bpColDomain: "Domain", bpColUsers: "Verwendet von", bpBack: "Zur Liste", bpTabInputs: "Eingaben", bpDetSize: "Dateigröße", bpDetModified: "Geändert", bpDetMin: "Mindestens Home Assistant", bpNoInputs: "Dieses Blueprint hat keine Eingaben.", bpUsersNone: "Keine Automation und kein Skript benutzt dieses Blueprint.", bpInDefaultIs: "Standard", bpInNoDefault: "Kein Standardwert, muss gesetzt werden", bpInDefault: "Standard", bpInSet: "gesetzt", bpInMissing: "Entität fehlt", bpValueHidden: "Wert ausgeblendet", bpDetPath: "Pfad", bpDetAuthor: "Autor", bpDetSource: "Quelle", bpHint_missing: "Die Datei gibt es nicht mehr. Diese Automationen oder Skripte laufen nicht, solange sie nicht neu zugewiesen werden.", bpHint_broken: "Die Datei lässt sich nicht laden. Die Nutzer unten laufen nicht, bis sie repariert ist.", bpHint_unused: "Keine Automation und kein Skript benutzt dieses Blueprint.", bpAllKinds: "Alle Arten", bpAllDomains: "Alle Domains", lifeColDevice: "Gerät", lifeColKind: "Art", lifeColWhen: "Wann", lifeColNote: "Notiz", lifeAllKinds: "Alle Arten", journalColDate: "Erstellt", journalColActions: "Prüfung", journalColFollow: "Nachkontrolle", journalColAct: "Aktionen", journalAllStatus: "Alle Status", journalAllFollow: "Alle Nachkontrollen", exColEntity: "Entität", exColUsed: "Verwendung", exColTarget: "Ersatz", exColHow: "Art", exAllPairs: "Alle Paare", exAllUsed: "Verwendung: alle", exAllTargets: "Ersatz: alle", bkcAllSel: "Auswahl: alle", bkcColSel: "Auswahl", bkcAllDb: "Datenbank: alle", lifeAllUndo: "Stand: alle", relStNotLoaded: "Nicht geladen", exFilterSuggest: "Mit Vorschlag", exFilterNone: "Ohne Verwendung", exFilterChosen: "Gewählt", counterColName: "Entität", counterColKind: "Art", counterColFound: "Fund", counterColAction: "Aktion", counterAllKinds: "Alle Arten", counterKindMeasurement: "Messwert", counterKindCounter: "Zähler", relAvailRed: "Unter 95 %",
+  objColState: "Zustand", objAllStatus: "Alle Status", objColEntities: "Entitäten", objColDevices: "Geräte", relColAvail: "Verfügbarkeit", relColObject: "Objekt", relColType: "Typ", relColRelation: "Beziehung", relColKind: "Art", relColStatus: "Zustand", relAllGroups: "Alle Arten", relAvailOk: "Ab 99,5 %", relAvailWarn: "95 bis 99,5 %", cleanupAllClasses: "Alle Gründe", cleanupColReason: "Grund", cleanupColHeld: "In Quarantäne genommen", cleanupColAction: "Aktion", cleanupAllReadiness: "Alle Status", cleanupColRecorder: "Recorder-Daten", recurringColSince: "Vergessen am", recurringColDomains: "Integrationen", recurringPill: "Kehrt zurück", purgeColWhen: "Zeit", purgeColWhat: "Gelöscht", purgeColDetails: "Einzelheiten", bkcColName: "Backup", bkcColDb: "Datenbank", bkcColState: "Schutz / Alter", bkcAllStates: "Alle Backups", bkcFilterProtected: "Geschützt", bkcFilterSelected: "Ausgewählt", bpColFile: "Datei", bpColKind: "Art", bpColDomain: "Domain", bpColUsers: "Verwendet von", bpBack: "Zur Liste", bpTabInputs: "Eingaben", bpDetSize: "Dateigröße", bpDetModified: "Geändert", bpDetMin: "Mindestens Home Assistant", bpNoInputs: "Dieses Blueprint hat keine Eingaben.", bpUsersNone: "Keine Automation und kein Skript benutzt dieses Blueprint.", bpInDefaultIs: "Standard", bpInNoDefault: "Kein Standardwert, muss gesetzt werden", bpInDefault: "Standard", bpInSet: "gesetzt", bpInMissing: "Entität fehlt", bpValueHidden: "Wert ausgeblendet", bpDetPath: "Pfad", bpDetAuthor: "Autor", bpDetSource: "Quelle", bpHint_missing: "Die Datei gibt es nicht mehr. Diese Automationen oder Skripte laufen nicht, solange sie nicht neu zugewiesen werden.", bpHint_broken: "Die Datei lässt sich nicht laden. Die Nutzer unten laufen nicht, bis sie repariert ist.", bpHint_unused: "Keine Automation und kein Skript benutzt dieses Blueprint.", bpAllKinds: "Alle Arten", bpAllDomains: "Alle Domains", lifeColDevice: "Gerät", lifeColKind: "Art", lifeColWhen: "Wann", lifeColNote: "Notiz", lifeAllKinds: "Alle Arten", journalColDate: "Erstellt", journalColActions: "Prüfung", journalColFollow: "Nachkontrolle", journalColAct: "Aktionen", journalAllStatus: "Alle Status", journalAllFollow: "Alle Nachkontrollen", exColEntity: "Entität", exColUsed: "Verwendung", exColTarget: "Ersatz", exColHow: "Art", exAllPairs: "Alle Paare", exAllUsed: "Verwendung: alle", exAllTargets: "Ersatz: alle", bkcAllSel: "Auswahl: alle", bkcColSel: "Auswahl", bkcAllDb: "Datenbank: alle", lifeAllUndo: "Stand: alle", relStNotLoaded: "Nicht geladen", exFilterSuggest: "Mit Vorschlag", exFilterNone: "Ohne Verwendung", exFilterChosen: "Gewählt", counterColName: "Entität", counterAllKinds: "Alle Arten", relAvailRed: "Unter 95 %",
 });
 Object.assign(TEXT.en, {
-  objColState: "State", objAllStatus: "All states", objColEntities: "Entities", objColDevices: "Devices", relColAvail: "Availability", relColObject: "Object", relColType: "Type", relColRelation: "Relation", relColKind: "Kind", relColStatus: "State", relAllGroups: "All kinds", relAvailOk: "99.5 % and above", relAvailWarn: "95 to 99.5 %", cleanupAllClasses: "All reasons", cleanupColReason: "Reason", cleanupColHeld: "Quarantined", cleanupColAction: "Action", cleanupAllReadiness: "All states", cleanupColRecorder: "Recorder data", recurringColSince: "Forgotten on", recurringColDomains: "Integrations", recurringPill: "Keeps coming back", purgeColWhen: "Time", purgeColWhat: "Deleted", purgeColDetails: "Details", bkcColName: "Backup", bkcColDb: "Database", bkcColState: "Protection / age", bkcAllStates: "All backups", bkcFilterProtected: "Protected", bkcFilterSelected: "Selected", bpColFile: "File", bpColKind: "Kind", bpColDomain: "Domain", bpColUsers: "Used by", bpBack: "Back to list", bpTabInputs: "Inputs", bpDetSize: "File size", bpDetModified: "Changed", bpDetMin: "Home Assistant at least", bpNoInputs: "This blueprint has no inputs.", bpUsersNone: "No automation or script uses this blueprint.", bpInDefaultIs: "Default", bpInNoDefault: "No default, must be set", bpInDefault: "default", bpInSet: "set", bpInMissing: "entity missing", bpValueHidden: "value hidden", bpDetPath: "Path", bpDetAuthor: "Author", bpDetSource: "Source", bpHint_missing: "The file is gone. These automations or scripts do not run until they are pointed at another blueprint.", bpHint_broken: "The file fails to load. The users below do not run until it is repaired.", bpHint_unused: "No automation or script uses this blueprint.", bpAllKinds: "All kinds", bpAllDomains: "All domains", lifeColDevice: "Device", lifeColKind: "Kind", lifeColWhen: "When", lifeColNote: "Note", lifeAllKinds: "All kinds", journalColDate: "Created", journalColActions: "Check", journalColFollow: "Follow-up", journalColAct: "Actions", journalAllStatus: "All states", journalAllFollow: "All follow-ups", exColEntity: "Entity", exColUsed: "Use", exColTarget: "Replacement", exColHow: "How", exAllPairs: "All pairs", exAllUsed: "Use: all", exAllTargets: "Replacement: all", bkcAllSel: "Selection: all", bkcColSel: "Selection", bkcAllDb: "Database: all", lifeAllUndo: "Status: all", relStNotLoaded: "Not loaded", exFilterSuggest: "With a proposal", exFilterNone: "Unused", exFilterChosen: "Chosen", counterColName: "Entity", counterColKind: "Kind", counterColFound: "Finding", counterColAction: "Action", counterAllKinds: "All kinds", counterKindMeasurement: "Measurement", counterKindCounter: "Counter", relAvailRed: "Below 95 %",
+  objColState: "State", objAllStatus: "All states", objColEntities: "Entities", objColDevices: "Devices", relColAvail: "Availability", relColObject: "Object", relColType: "Type", relColRelation: "Relation", relColKind: "Kind", relColStatus: "State", relAllGroups: "All kinds", relAvailOk: "99.5 % and above", relAvailWarn: "95 to 99.5 %", cleanupAllClasses: "All reasons", cleanupColReason: "Reason", cleanupColHeld: "Quarantined", cleanupColAction: "Action", cleanupAllReadiness: "All states", cleanupColRecorder: "Recorder data", recurringColSince: "Forgotten on", recurringColDomains: "Integrations", recurringPill: "Keeps coming back", purgeColWhen: "Time", purgeColWhat: "Deleted", purgeColDetails: "Details", bkcColName: "Backup", bkcColDb: "Database", bkcColState: "Protection / age", bkcAllStates: "All backups", bkcFilterProtected: "Protected", bkcFilterSelected: "Selected", bpColFile: "File", bpColKind: "Kind", bpColDomain: "Domain", bpColUsers: "Used by", bpBack: "Back to list", bpTabInputs: "Inputs", bpDetSize: "File size", bpDetModified: "Changed", bpDetMin: "Home Assistant at least", bpNoInputs: "This blueprint has no inputs.", bpUsersNone: "No automation or script uses this blueprint.", bpInDefaultIs: "Default", bpInNoDefault: "No default, must be set", bpInDefault: "default", bpInSet: "set", bpInMissing: "entity missing", bpValueHidden: "value hidden", bpDetPath: "Path", bpDetAuthor: "Author", bpDetSource: "Source", bpHint_missing: "The file is gone. These automations or scripts do not run until they are pointed at another blueprint.", bpHint_broken: "The file fails to load. The users below do not run until it is repaired.", bpHint_unused: "No automation or script uses this blueprint.", bpAllKinds: "All kinds", bpAllDomains: "All domains", lifeColDevice: "Device", lifeColKind: "Kind", lifeColWhen: "When", lifeColNote: "Note", lifeAllKinds: "All kinds", journalColDate: "Created", journalColActions: "Check", journalColFollow: "Follow-up", journalColAct: "Actions", journalAllStatus: "All states", journalAllFollow: "All follow-ups", exColEntity: "Entity", exColUsed: "Use", exColTarget: "Replacement", exColHow: "How", exAllPairs: "All pairs", exAllUsed: "Use: all", exAllTargets: "Replacement: all", bkcAllSel: "Selection: all", bkcColSel: "Selection", bkcAllDb: "Database: all", lifeAllUndo: "Status: all", relStNotLoaded: "Not loaded", exFilterSuggest: "With a proposal", exFilterNone: "Unused", exFilterChosen: "Chosen", counterColName: "Entity", counterAllKinds: "All kinds", relAvailRed: "Below 95 %",
 });
 
 // Texts for the policies view; merged into TEXT.
@@ -5643,7 +5647,7 @@ class CleanupMixin {
         ? `<span class="askrow"><span>${this.t("undoAskOne")}</span><button class="btn danger" data-undo-one-yes="${this.esc(a.object_id)}">${this.t("undoYes")}</button><button class="btn" data-undo-no>${this.t("cancelRun")}</button></span>`
         : `<button class="btn" data-undo-one="${this.esc(a.object_id)}"><ha-icon icon="mdi:undo-variant"></ha-icon>${this.t("undoOne")}</button>`;
       return `<div class="row planrow ${a.verdict === "blocked" ? "dim" : ""}"${!settled && !idle && a.verdict !== "ok" ? ` data-rowtone="${a.verdict === "blocked" ? "red" : "warn"}"` : ""}><span class="tile ${tone}"><ha-icon icon="${settled || idle || a.verdict === "ok" ? "mdi:check" : a.verdict === "review" ? "mdi:alert-outline" : "mdi:close-octagon-outline"}"></ha-icon></span>
-        <span class="row-text"><strong>${obj ? `<button class="link" data-object="${this.esc(`${type}:${a.object_id}`)}">${this.esc(a.name)}</button>` : this.esc(a.name)}</strong><small>${this.esc([sub, reasons, abort.replace(/^ · /, "") + error].filter(Boolean).join(" · "))}</small>${blockWhy}${ack}${keepOpen ? sources : ""}${(keepOpen ? "" : sources) || uses ? `<details class="rowdetails"><summary>${this.t("planDetails")}</summary>${keepOpen ? "" : sources}${uses ? `<span class="chips planchips">${uses}${more}</span>` : ""}</details>` : ""}</span>
+        <span class="row-text"><strong>${obj ? `<button class="link" data-object="${this.esc(`${type}:${a.object_id}`)}">${this.esc(a.name)}</button>` : this.esc(a.name)}</strong><small>${this.esc([sub, reasons, abort.replace(/^ · /, "") + error].filter(Boolean).join(" · "))}</small>${blockWhy}${REPAIR_KINDS.includes(a.kind) && a.counter?.effect ? this.effectTiles(a.counter, a.counter.unit || "", a.counter.kind) : ""}${ack}${keepOpen ? sources : ""}${(keepOpen ? "" : sources) || uses ? `<details class="rowdetails"><summary>${this.t("planDetails")}</summary>${keepOpen ? "" : sources}${uses ? `<span class="chips planchips">${uses}${more}</span>` : ""}</details>` : ""}</span>
         <span class="planresult">${resultPill}${undo}${a.executable && (result || !(a.reasons || []).includes("irreversible")) ? this.undoBadge(a) : ""}${result || (a.verdict === "ok" && !idle) ? "" : `<span class="pill ${tone}">${this.t(idle ? "verdictNothing" : a.verdict === "review" && (a.reasons || []).includes("irreversible") ? "verdictIrreversible" : `verdict_${a.verdict}`)}</span>`}</span></div>`;
     });
     const extra = [sm.uses ? this.tCount("planUses", sm.uses) : "", sm.statistics ? this.t("planStats", { count: sm.statistics }) : ""].filter(Boolean).join(" · ");
@@ -6132,9 +6136,9 @@ class CleanupMixin {
 
   // Tasks that fix something that stays. A tile opens the assistant for one task; the plan is finished in the same view.
   repairView() {
-    this.ensureJournal();
+    this.ensureJournal(); this.followRepairs();
     const task = REPAIR_TASKS.some(([kind]) => kind === this.repairTask) ? this.repairTask : null;
-    const scan = this.counterScan, found = scan?.items?.length || 0;
+    const scan = this.counterScan, found = this.serrTotal();
     // Without a scan there is nothing to count: the tile says so instead of showing nothing (no scan runs by itself).
     const state = kind => kind !== "repair_counter" ? "" : !scan?.available ? `<span class="pill mute">${this.t("repairNotChecked")}</span>` : found ? `<span class="pill warn">${this.t("repairFound", { count: found })}</span>` : `<span class="pill ok">${this.t("repairNoneFound")}</span>`;
     const tone = kind => (kind !== "repair_counter" ? "ac" : !scan?.available ? "mute" : found ? "warn" : "ok");
@@ -6147,7 +6151,8 @@ class CleanupMixin {
     } else {
       body = `<p class="factnote pad">${this.t("repairHint")}</p>`;
     }
-    return `<div class="stack">${this.planHeader()}${nav}${body}</div>`;
+    // An open sensor is a page of its own: the way back stands where the tiles are.
+    return `<div class="stack">${this.planHeader()}${task === "repair_counter" && this.counterOpen ? this.sensorCrumbs() : nav}${body}</div>`;
   }
 }
 Object.assign(TEXT.de, {
@@ -10403,7 +10408,7 @@ const SEARCH_WORDS = {
   overview: "start home status gesundheit zustand health",
   findingsNav: "befunde probleme fehler hinweise findings problems issues",
   cleanup: "aufräumen bereinigen löschen entfernen quarantäne cleanup delete remove quarantine",
-  repair: "reparieren zähler umziehen ersetzen austauschen repair counter meter replace exchange wizard assistent mehrere entitäten ersetzen",
+  repair: "reparieren zähler umziehen ersetzen austauschen repair counter meter replace exchange wizard assistent mehrere entitäten ersetzen sensorfehler statistik verbrauch sprung ausreißer falscher wert sensor error statistics consumption jump outlier wrong value",
   journal: "journal pläne rückgängig verlauf plans undo history",
   removedDevices: "entfernt gelöscht vergessen entfernte geräte removed deleted forgotten devices",
   maintenance: "wartung backup sicherung wiederherstellung update blueprints maintenance restore",
@@ -14765,35 +14770,8 @@ Object.assign(TEXT.en, {
   event_reminder_due: "maintenance reminder due",
 });
 
-// CounterMixin: find sensor glitches in counters (a wrong reading that comes back) and repair the recorder rows.
+// CounterMixin: what the plan of a sensor repair shows. The page that finds the errors is 56-sensor-errors.js.
 class CounterMixin {
-  async loadCounterScan(refresh = false) {
-    const run = this.counterRun = (this.counterRun || 0) + 1;
-    this.counterLoading = true; this.counterError = ""; this.render();
-    try {
-      const id = (this.counterId || "").trim();
-      const found = await this._hass.callWS({ type: "ha_housekeeper/counter_scan", refresh, ...(id ? { statistic_id: id } : {}) });
-      if (run !== this.counterRun) return; // cancelled meanwhile: the answer is dropped
-      this.counterScan = found;
-    } catch (err) { if (run !== this.counterRun) return; this.counterError = this.errText(err); }
-    this.counterLoading = false; this.render();
-  }
-
-  // Back to the start view: the result, the error and a running check are dropped; the inputs stay so the check can be run again.
-  cancelCounterScan() {
-    this.counterRun = (this.counterRun || 0) + 1;
-    this.counterScan = null; this.counterError = ""; this.counterLoading = false;
-    this.render();
-  }
-
-  // One finding as a short line: "20.04.2026 · 05:55–23:55" on one day, both ends otherwise.
-  counterWhen(f) {
-    const a = new Date(f.bad_first * 1000), b = new Date(f.bad_last * 1000);
-    const day = d => new Intl.DateTimeFormat(this.lang, { dateStyle: "medium" }).format(d);
-    const time = d => new Intl.DateTimeFormat(this.lang, { timeStyle: "short" }).format(d);
-    return day(a) === day(b) ? `${day(a)} · ${time(a)}–${time(b)}` : `${day(a)} ${time(a)} – ${day(b)} ${time(b)}`;
-  }
-
   // The reading before and after the repair around one glitch: original dashed, repaired solid.
   counterChart(series, unit = "") {
     if (!series || series.length < 3 || series.every(p => p[1] === p[2])) return ""; // nothing differs, so nothing to draw
@@ -14865,177 +14843,15 @@ class CounterMixin {
     // What happens and what to watch out for stays in view; the rows themselves are for whoever wants to check.
     return `<span class="u-pt6 u-block"><strong class="u-block">${this.t("rangeChecked")}</strong>${out.join("")}${this.counterChart(c.series, c.unit || "")}${undone}<details class="rowdetails"><summary>${this.t("rangeTech")}</summary>${avails}${line(this.t("rangeColHint"))}${tables}</details></span>`;
   }
-
-  saveRange(root) {
-    const read = (sel, old) => root.querySelector(sel)?.value ?? old ?? "";
-    this.rangeFrom = read("[data-range-from]", this.rangeFrom); this.rangeTo = read("[data-range-to]", this.rangeTo); this.rangeFixed = read("[data-range-fixed]", this.rangeFixed);
-    this.rangeMode = read("[data-range-mode]", this.rangeMode) || "hold";
-  }
-
-  // Picks the range from the two date fields; the plan is only created when the input makes sense.
-  pickRange(root) {
-    this.saveRange(root);
-    const from = new Date(this.rangeFrom).getTime() / 1000, to = new Date(this.rangeTo).getTime() / 1000;
-    const mode = this.rangeMode, fixed = Number(String(this.rangeFixed).replace(",", "."));
-    this.counterSel = (this.counterId || "").trim();
-    if (!this.counterSel || !(from < to) || (mode === "fixed" && !Number.isFinite(fixed))) { this.cleanupError = this.t("rangeNeedInput"); this.render(); return; }
-    this.counterRangeReq = { mode, range: { from, to, ...(mode === "fixed" ? { fixed } : {}) } };
-    this.createPlan();
-  }
-
-  localStamp(sec) {
-    const d = new Date(sec * 1000), p = v => String(v).padStart(2, "0");
-    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
-  }
-
-  // Loads the readings the range is picked on; the window is the last N days or an explicit one.
-  async loadRangeSeries(win) {
-    const id = (this.counterId || "").trim();
-    if (!id) { this.cleanupError = this.t("rangeNeedInput"); this.render(); return; }
-    const now = Date.now() / 1000;
-    this.rangeWin = win || { from: now - (this.rangeDays || 7) * 86400, to: now };
-    this.rangeSeries = null; this.rangeSeriesError = ""; this.rangeSeriesLoading = true; this.render();
-    try {
-      const found = await this._hass.callWS({ type: "ha_housekeeper/range_series", statistic_id: id, from: this.rangeWin.from, to: this.rangeWin.to });
-      if (found.error) this.rangeSeriesError = this.t(`reason_${found.error}`); else this.rangeSeries = { ...found, id };
-    } catch (err) { this.rangeSeriesError = this.errText(err); }
-    this.rangeSeriesLoading = false; this.render();
-  }
-
-  // The readings with the picked range shaded and two sliders to move its ends.
-  rangeChart() {
-    const sr = this.rangeSeries, win = this.rangeWin;
-    if (this.rangeSeriesLoading) return this.skeleton("counterScanning");
-    if (this.rangeSeriesError) return `${this.notice("err", this.rangeSeriesError)}`;
-    if (!sr || !win || !sr.points.length) return sr ? `<p class="factnote">${this.t("rangeNoData")}</p>` : "";
-    const w = 640, h = 150, pad = 4, span = Math.max(1, win.to - win.from);
-    const ys = sr.points.map(p => p[1]), y0 = Math.min(...ys), y1 = Math.max(...ys);
-    const sx = t => pad + ((t - win.from) / span) * (w - 2 * pad), sy = y => h - pad - ((y - y0) / Math.max(1e-9, y1 - y0)) * (h - 2 * pad);
-    const pt = p => `${sx(p[0]).toFixed(1)},${sy(p[1]).toFixed(1)}`;
-    const line = sr.points.map(pt).join(" ");
-    const f = new Date(this.rangeFrom).getTime() / 1000, t = new Date(this.rangeTo).getTime() / 1000;
-    const has = f < t;
-    const area = `M${sx(win.from).toFixed(1)},${h - pad} L${sr.points.map(pt).join(" L")} L${sx(win.to).toFixed(1)},${h - pad} Z`;
-    const grid = [1, 2, 3].map(k => `<line class="grid" x1="${pad}" x2="${w - pad}" y1="${(k * h) / 4}" y2="${(k * h) / 4}"/>`).join("");
-    const bad = has ? sr.points.filter(p => p[0] >= f && p[0] <= t).map(pt).join(" ") : "";
-    const slider = (name, value) => `<input type="range" min="0" max="1000" step="1" value="${Math.round(Math.min(1, Math.max(0, (value - win.from) / span)) * 1000)}" class="rangeslide" data-range-slide="${name}" aria-label="${this.esc(this.t(name === "from" ? "rangeFrom" : "rangeTo"))}">`;
-    return `<svg class="rangechart" role="img" aria-label="${this.esc(this.t("rangeChartLabel"))}" viewBox="0 0 ${w} ${h}" width="100%">${grid}<rect data-range-band x="${has ? sx(Math.max(win.from, f)).toFixed(1) : 0}" width="${has ? Math.max(1, sx(Math.min(win.to, t)) - sx(Math.max(win.from, f))).toFixed(1) : 0}" y="0" height="${h}" rx="4" fill="var(--hk-amber)" opacity=".2"/><path d="${area}" fill="var(--hk-blue)" opacity=".08"/><polyline fill="none" stroke="var(--hk-blue)" stroke-width="2" stroke-linejoin="round" points="${line}"/>${bad.includes(" ") ? `<polyline fill="none" stroke="var(--hk-red)" stroke-width="2.4" points="${bad}"/>` : ""}</svg>
-      <small class="u-dim u-block">${this.esc(this.formatDate(win.from * 1000))} – ${this.esc(this.formatDate(win.to * 1000))} · ${this.esc(this.t(`rangeTable_${sr.table}`))} · ${this.esc(this.formatNumber(Math.round(y0 * 100) / 100))} … ${this.esc(this.formatNumber(Math.round(y1 * 100) / 100))} ${this.esc(sr.unit || "")}</small>
-      ${slider("from", has ? f : win.from)}${slider("to", has ? t : win.to)}`;
-  }
-
-  // Moves one end of the range with its slider; the fields and the shaded band follow without a redraw.
-  slideRange(root, slider) {
-    const win = this.rangeWin; if (!win) return;
-    const at = el => win.from + (Number(el?.value ?? 0) / 1000) * (win.to - win.from);
-    let from = at(root.querySelector('[data-range-slide="from"]')), to = at(root.querySelector('[data-range-slide="to"]'));
-    if (from > to) { if (slider.dataset.rangeSlide === "from") from = to; else to = from; }
-    this.rangeFrom = this.localStamp(from); this.rangeTo = this.localStamp(to);
-    const setValue = (sel, v) => { const el = root.querySelector(sel); if (el) el.value = v; };
-    setValue("[data-range-from]", this.rangeFrom); setValue("[data-range-to]", this.rangeTo);
-    const band = root.querySelector("[data-range-band]"), span = Math.max(1, win.to - win.from), w = 640, pad = 4;
-    if (band) { band.setAttribute("x", (pad + ((from - win.from) / span) * (w - 2 * pad)).toFixed(1)); band.setAttribute("width", Math.max(1, ((to - from) / span) * (w - 2 * pad)).toFixed(1)); }
-  }
-
-  // A suggestion from the scan: the range is filled in and the readings around it are shown.
-  takeRange(id, from, to) {
-    this.counterId = id; this.counterRangeReq = null;
-    this.rangeFrom = this.localStamp(from); this.rangeTo = this.localStamp(to); this.rangeMode = "hold";
-    const pad = Math.max(2 * (to - from), 86400), now = Date.now() / 1000;
-    this.loadRangeSeries({ from: from - pad, to: Math.min(now, to + pad) });
-  }
-
-  rangeForm() {
-    const mode = this.rangeMode || "hold";
-    const stamp = value => this.esc(value || "");
-    return `<div class="panelhead rangehead"><div><h2>${this.t("rangeTitle")}</h2><p>${this.t("rangeHint")}</p></div></div>
-      <div class="setrow"><div><label>${this.t("rangeWindow")}</label><small>${this.t("rangeWindowHint")}</small></div><span class="rangewin"><select data-range-days>${[1, 7, 30, 90, 365].map(d => `<option value="${d}" ${(this.rangeDays || 7) === d ? "selected" : ""}>${this.t("rangeDays", { days: d })}</option>`).join("")}</select><button class="btn" data-range-load ${this.rangeSeriesLoading ? 'disabled aria-busy="true"' : ""}>${this.t("rangeLoad")}</button></span></div>
-      ${this.rangeChart()}
-      <div class="setrow"><div><label>${this.t("rangeFrom")}</label></div><input type="datetime-local" class="w260" data-range-from value="${stamp(this.rangeFrom)}"></div>
-      <div class="setrow"><div><label>${this.t("rangeTo")}</label></div><input type="datetime-local" class="w260" data-range-to value="${stamp(this.rangeTo)}"></div>
-      <div class="setrow"><div><label>${this.t("counterMode")}</label></div><select class="w460" data-range-mode>${["hold", "interpolate", "fixed"].map(m => `<option value="${m}" ${mode === m ? "selected" : ""}>${this.t(`rangeMode_${m}`)}</option>`).join("")}</select></div>
-      ${mode === "fixed" ? `<div class="setrow"><div><label>${this.t("rangeFixed")}</label></div><input type="text" inputmode="decimal" class="w160" data-range-fixed value="${stamp(this.rangeFixed)}"></div>` : ""}
-      <div class="setrow planfoot"><small class="u-m0">${this.t("rangeNote")}</small><button class="btn primary" data-range-pick ${this.cleanupBusy ? 'disabled aria-busy="true"' : ""}>${this.cleanupBusy ? this.t("planCreating") : this.t("rangePreview")}</button></div>`;
-  }
-
-  counterCard() {
-    const s = this.counterScan, mode = this.counterMode || "hold";
-    const head = `<div class="panelhead"><div><h2>${this.t("counterTitle")}</h2><p>${this.t("counterHint")}</p></div><div class="actions">${this.kindSelect()}</div></div>`;
-    const controls = `<div class="setrow"><div><label>${this.t("counterEntity")}</label><small>${this.t("counterEntityHint")}</small></div>${this.pickerBox("counter", "sensor.water_meter", "data-counter-id")}</div>
-      <div class="setrow"><div><label>${this.t("counterMode")}</label></div><select class="w460" data-counter-mode>${["hold", "interpolate"].map(m => `<option value="${m}" ${mode === m ? "selected" : ""}>${this.t(`counterMode_${m}`)}</option>`).join("")}</select></div>
-      <div class="setrow planfoot"><small class="u-m0">${this.t("counterScanNote")}</small><span class="actions">${s || this.counterError || this.counterLoading ? `<button class="btn" data-counter-cancel>${this.t("counterCancel")}</button>` : ""}<button class="btn primary" data-counter-scan ${this.counterLoading ? 'disabled aria-busy="true"' : ""}>${this.counterLoading ? this.t("counterScanning") : this.t("counterScan")}</button></span></div>`;
-    let body = "";
-    if (this.counterError) body = `${this.notice("err", this.counterError)}`;
-    else if (s && !s.available) body = `<div class="emptymsg">${this.t("counterNoRecorder")}</div>`;
-    else if (s?.busy) body = `<p class="factnote">${this.t("relBusy")}</p>`;
-    else if (s) {
-      const kindOf = item => (item.kind === "measurement" ? "measurement" : "counter");
-      const n3 = v => this.formatNumber(Math.round(v * 1000) / 1000);
-      const SHOWN = 3;
-      // One sentence per sensor; the single findings fold open below it.
-      const found = item => {
-        const list = item.findings, unit = item.unit || "", measure = kindOf(item) === "measurement";
-        const first = Math.min(...list.map(f => f.bad_first)), last = Math.max(...list.map(f => f.bad_last));
-        const extreme = list.reduce((m, f) => { const v = Math.abs(f.high - f.good_before) > Math.abs(f.low - f.good_before) ? f.high : f.low; return Math.abs(v - f.good_before) > Math.abs(m.v - m.g) ? { v, g: f.good_before } : m; }, { v: list[0].low, g: list[0].good_before });
-        const sentence = this.t(measure ? "counterSumMeasure" : "counterSumCounter", { count: list.length, extreme: n3(extreme.v), good: n3(extreme.g), unit, from: this.formatDate(first * 1000), to: this.formatDate(last * 1000) });
-        const row = f => `<small class="u-block">${this.esc(this.t(measure ? "spikeLine" : "counterLine", { when: this.counterWhen(f), low: n3(measure ? (Math.abs(f.high - f.good_before) > Math.abs(f.low - f.good_before) ? f.high : f.low) : f.low), good: n3(f.good_before), unit }))}</small>`;
-        const more = list.length > SHOWN ? `<small class="u-block u-dim">${this.esc(this.t("counterMore", { count: list.length - SHOWN }))}</small>` : "";
-        return `<details class="rowdetails"><summary>${this.esc(sentence)}</summary>${list.slice(0, SHOWN).map(row).join("")}${more}</details>`;
-      };
-      const menu = item => this.rowMenuHtml([kindOf(item) === "measurement"
-        ? ["mdi:chart-line", "rangeTake", `data-range-take="${this.esc(item.statistic_id)}" data-take-from="${item.findings[0].suggest.from}" data-take-to="${item.findings[0].suggest.to}"`]
-        : ["mdi:wrench-outline", "counterFix", `data-counter-pick="${this.esc(item.statistic_id)}"${this.cleanupBusy ? " disabled" : ""}`]]);
-      const items = s.items.length ? this.sysList("counterfound", s.items, {
-        sort: "name", dir: "asc", empty: "counterNone", cls: "counterfound",
-        sorts: [{ key: "name", label: "counterColName", dir: "asc", get: i => i.name }, { key: "found", label: "counterColFound", dir: "desc", get: i => i.findings.length }],
-        filters: [{ name: "kind", label: "counterColKind", all: this.t("counterAllKinds"), options: [["counter", this.t("counterKindCounter")], ["measurement", this.t("counterKindMeasurement")]] }],
-        filterFns: { kind: (i, v) => kindOf(i) === v },
-        text: i => `${i.name} ${i.statistic_id}`, tie: i => i.statistic_id,
-        columns: [
-          { key: "name", label: "counterColName", dir: "asc", cell: i => `<div class="statcell"><span class="tile warn"><ha-icon icon="mdi:chart-line-variant"></ha-icon></span><div>${this.nameCell(i.name, i.statistic_id)}</div></div>` },
-          { key: "kind", label: "counterColKind", sortable: false, cell: i => this.esc(this.t(`counterKind${kindOf(i) === "measurement" ? "Measurement" : "Counter"}`)) },
-          { key: "found", label: "counterColFound", dir: "desc", cell: found },
-          { key: "menu", label: "rowMenu", menu: true, narrow: true, sortable: false, cell: menu },
-        ],
-      }) : "";
-      const total = s.items.reduce((sum, i) => sum + i.findings.length, 0);
-      const banner = s.items.length ? this.notice("info", this.t("counterBanner", { count: total, sensors: s.items.length })) : "";
-      const cycles = (s.cycles || []).length ? `<p class="factnote">${this.esc(this.t("counterCycles", { count: s.cycles.length }))}</p>` : "";
-      body = `${banner}${items || `<div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon><strong>${this.t("counterNone")}</strong>${this.t("counterNoneSub", { count: this.formatNumber(s.checked) })}</div>`}<p class="factnote">${this.t("counterChecked", { count: this.formatNumber(s.checked) })}</p>${cycles}`;
-    }
-    if (!s && !this.counterError && !this.counterLoading) body = `<div class="emptymsg info"><ha-icon icon="mdi:magnify-scan"></ha-icon><strong>${this.t("counterNotChecked")}</strong>${this.t("counterNotCheckedSub")}</div>`;
-    else if (this.counterLoading) body = this.skeleton("counterScanning");
-    return `<div class="panel">${head}${controls}${body}${this.rangeForm()}</div>`;
-  }
-
-  bindCounter(root) {
-    root.querySelector("[data-counter-id]")?.addEventListener("change", e => { this.counterId = e.target.value.trim(); });
-    root.querySelector("[data-counter-mode]")?.addEventListener("change", e => { this.counterMode = e.target.value; });
-    root.querySelectorAll("[data-counter-cancel]").forEach(el => el.addEventListener("click", () => this.cancelCounterScan()));
-    root.querySelectorAll("[data-counter-scan]").forEach(el => el.addEventListener("click", () => this.loadCounterScan(true)));
-    root.querySelectorAll("[data-counter-pick]").forEach(el => el.addEventListener("click", () => { this.counterSel = el.dataset.counterPick; this.counterRangeReq = null; this.createPlan(); }));
-    root.querySelector("[data-range-mode]")?.addEventListener("change", () => { this.saveRange(root); this.render(); });
-    root.querySelector("[data-range-pick]")?.addEventListener("click", () => this.pickRange(root));
-    root.querySelector("[data-range-days]")?.addEventListener("change", e => { this.rangeDays = Number(e.target.value); });
-    root.querySelector("[data-range-load]")?.addEventListener("click", () => { this.saveRange(root); this.counterId = (root.querySelector("[data-counter-id]")?.value || this.counterId || "").trim(); this.loadRangeSeries(); });
-    root.querySelectorAll("[data-range-from],[data-range-to]").forEach(el => el.addEventListener("change", () => { this.saveRange(root); this.render(); }));
-    root.querySelectorAll("[data-range-slide]").forEach(el => el.addEventListener("input", () => this.slideRange(root, el)));
-    root.querySelectorAll("[data-range-take]").forEach(el => el.addEventListener("click", () => this.takeRange(el.dataset.rangeTake, Number(el.dataset.takeFrom), Number(el.dataset.takeTo))));
-  }
 }
 Object.assign(TEXT.de, {
   kindCounter: "Sensorfehler bereinigen (falsche Werte in Verlauf und Statistik, Zähler und Messwerte, mit Backup)",
-  counterTitle: "Sensorfehler bereinigen", counterHint: "Ein Zähler darf nie fallen. Meldet ein Sensor kurz einen falschen Wert (zum Beispiel ein Wasserzähler), zählt Home Assistant den Sprung zurück als neuen Verbrauch. Housekeeper findet solche Ausreißer (bei Messwerten wie einer Temperatur auch Spitzen weit außerhalb des Üblichen, etwa 85 °C) und ersetzt die falschen Werte im Verlauf, in den 5-Minuten-Zeilen und in den Stundenzeilen; die verdorbene Summe wird neu berechnet. Ein Wert, der dauerhaft niedrig bleibt (ein Zurücksetzen, ein getauschter Zähler), wird nie angefasst. Vor jedem Lauf entsteht ein Home-Assistant-Backup; die alten Werte bleiben im Journal und lassen sich zurückspielen, solange niemand danach die Zeilen verändert hat.",
-  counterEntity: "Nur diesen Sensor prüfen", counterEntityHint: "Leer lassen, um alle Zähler und Messwerte mit Statistik zu prüfen (letztes Jahr).", counterMode: "Womit werden falsche Werte ersetzt?",
-  counterMode_hold: "Letzter guter Wert (empfohlen)", counterMode_interpolate: "Gerade Linie zum nächsten guten Wert",
-  counterScan: "Sensoren prüfen", counterScanning: "Wird geprüft …", counterScanNote: "Liest nur. Bei vielen Zählern kann das einen Moment dauern.", counterNoRecorder: "Ohne Recorder gibt es nichts zu prüfen.",
-  counterCancel: "Abbrechen", counterBanner: "{count} Auffälligkeiten bei {sensors} Sensoren gefunden. Noch wurde nichts geändert.",
-  counterSumCounter: "{count} Mal fiel der Wert zurück, bis auf {extreme} {unit} statt etwa {good} {unit} ({from} bis {to})",
-  counterSumMeasure: "{count} Ausreißer, bis {extreme} {unit} statt etwa {good} {unit} ({from} bis {to})",
-  counterLine: "{when}: niedrigster Wert {low} {unit} statt etwa {good} {unit}", spikeLine: "{when}: Wert {low} {unit} statt etwa {good} {unit}",
-  counterMore: "{count} weitere", counterCycles: "{count} Zähler fallen planmäßig auf null zurück (zum Beispiel Tageszähler) und wurden nicht als Fehler gewertet.",
-  counterNone: "Keine Ausreißer gefunden.", counterChecked: "{count} Sensoren geprüft.", counterPreview: "Bereinigen: Vorschau", counterFix: "Diesen Fund bereinigen", rangePreview: "Zeitraum bereinigen",
-  counterFound: "{range}: niedrigster Wert {low} {unit} statt etwa {good} {unit}", counterFinding: "Fehlerhafte Werte {range}: zwischen {low} und {high} {unit}. Gute Werte davor {before} und danach {after} {unit}.",
+  counterTitle: "Sensorfehler bereinigen",
+  counterMode: "Womit werden falsche Werte ersetzt?",
+  counterScan: "Sensoren prüfen", counterScanning: "Wird geprüft …", counterNoRecorder: "Ohne Recorder gibt es nichts zu prüfen.",
+  counterCancel: "Abbrechen",
+  counterCycles: "{count} Zähler fallen planmäßig auf null zurück (zum Beispiel Tageszähler) und wurden nicht als Fehler gewertet.", counterCycles1: "1 Zähler fällt planmäßig auf null zurück (zum Beispiel ein Tageszähler) und wurde nicht als Fehler gewertet.",
+  counterFinding: "Fehlerhafte Werte {range}: zwischen {low} und {high} {unit}. Gute Werte davor {before} und danach {after} {unit}.",
   counterRows: "Geändert werden {states} Verlaufswerte, {short} 5-Minuten-Werte und {long} Stundenwerte; die Summe wird in {tail} späteren Statistikzeilen berichtigt.",
   counterSkipped: "{table}: {count} Funde nicht reparierbar (keine guten Werte davor oder danach).", counterSkipped1: "{table}: 1 Fund nicht reparierbar (keine guten Werte davor oder danach).", counterTable_states: "Verlaufswerte", counterTable_short_term: "5-Minuten-Werte", counterTable_long_term: "Stundenwerte",
   counterOriginal: "Original", counterRepaired: "repariert", counterChartLabel: "Verlauf vor und nach der Reparatur", counterUndone: "Die alten Werte sind wieder eingesetzt.",
@@ -15050,17 +14866,12 @@ Object.assign(TEXT.de, {
 });
 Object.assign(TEXT.en, {
   kindCounter: "Repair sensor errors (wrong values in history and statistics, counters and measurements, with backup)",
-  counterTitle: "Repair sensor errors", counterHint: "A counter must never fall. If a sensor briefly reported a wrong value (a water meter, for example), Home Assistant counts the jump back as new consumption. Housekeeper finds such outliers (for measurements such as a temperature also spikes far outside the usual range, say 85 °C) and replaces the wrong values in the history, in the 5-minute rows and in the hourly rows; the spoiled sum is recalculated. A value that stays low for good (a reset, a replaced meter) is never touched. A Home Assistant backup is created before every run; the old values stay in the journal and can be put back as long as nobody changed the rows afterwards.",
-  counterEntity: "Check this sensor only", counterEntityHint: "Leave empty to check every counter and measurement with statistics (last year).", counterMode: "What replaces the wrong values?",
-  counterMode_hold: "Last good value (recommended)", counterMode_interpolate: "Straight line to the next good value",
-  counterScan: "Check sensors", counterScanning: "Checking …", counterScanNote: "Only reads. With many counters this can take a moment.", counterNoRecorder: "There is nothing to check without a recorder.",
-  counterCancel: "Cancel", counterBanner: "{count} irregularities found in {sensors} sensors. Nothing has been changed yet.",
-  counterSumCounter: "The value fell back {count} times, down to {extreme} {unit} instead of about {good} {unit} ({from} to {to})",
-  counterSumMeasure: "{count} outliers, up to {extreme} {unit} instead of about {good} {unit} ({from} to {to})",
-  counterLine: "{when}: lowest value {low} {unit} instead of about {good} {unit}", spikeLine: "{when}: value {low} {unit} instead of about {good} {unit}",
-  counterMore: "{count} more", counterCycles: "{count} counters fall back to zero on schedule (a daily meter, for example) and were not counted as errors.",
-  counterNone: "No outliers found.", counterChecked: "{count} sensors checked.", counterPreview: "Clean up: preview", counterFix: "Clean up this finding", rangePreview: "Clean up this range",
-  counterFound: "{range}: lowest value {low} {unit} instead of about {good} {unit}", counterFinding: "Faulty values {range}: between {low} and {high} {unit}. Good values before {before} and after {after} {unit}.",
+  counterTitle: "Repair sensor errors",
+  counterMode: "What replaces the wrong values?",
+  counterScan: "Check sensors", counterScanning: "Checking …", counterNoRecorder: "There is nothing to check without a recorder.",
+  counterCancel: "Cancel",
+  counterCycles: "{count} counters fall back to zero on schedule (a daily meter, for example) and were not counted as errors.", counterCycles1: "1 counter falls back to zero on schedule (a daily meter, for example) and was not counted as an error.",
+  counterFinding: "Faulty values {range}: between {low} and {high} {unit}. Good values before {before} and after {after} {unit}.",
   counterRows: "{states} history values, {short} 5-minute rows and {long} hourly rows change; the sum is corrected in {tail} later statistics rows.",
   counterSkipped: "{table}: {count} findings cannot be repaired (no good values before or after).", counterSkipped1: "{table}: 1 finding cannot be repaired (no good values before or after).", counterTable_states: "History values", counterTable_short_term: "5-minute rows", counterTable_long_term: "Hourly rows",
   counterOriginal: "original", counterRepaired: "repaired", counterChartLabel: "Readings before and after the repair", counterUndone: "The old values are back.",
@@ -15074,7 +14885,6 @@ Object.assign(TEXT.en, {
   abort_schema_unknown: "The database schema is not known; nothing was written.", abort_too_many_rows: "Too many rows for one run.", abort_nothing_found: "There is nothing left to repair.", abort_no_counter_statistics: "The statistics no longer exist.",
 });
 Object.assign(TEXT.de, {
-  rangeTitle: "Gezielt bereinigen (Zeitraum selbst wählen)", rangeHint: "Für einen Fehler, den du selbst gesehen hast, bei einem Zähler oder einem Messwert (Temperatur, Leistung, …). Die Vorschau zeigt, welche Daten es für den Zeitraum noch gibt und was in jeder Tabelle geändert wird. Verlauf (roh) wird nach der Einstellung des Recorders gelöscht, 5-Minuten-Werte nach etwa 10 Tagen; Stundenwerte bleiben unbegrenzt.",
   rangeFrom: "Von", rangeTo: "Bis", rangeFixed: "Fester Wert", rangeNote: "Es braucht einen guten Wert vor und nach dem Zeitraum. Zähler dürfen dabei nicht sinken.", rangeNeedInput: "Sensor, Von und Bis angeben (Von vor Bis); bei festem Wert auch die Zahl.",
   rangeMode_hold: "Letzter guter Wert (empfohlen)", rangeMode_interpolate: "Gerade Linie zum nächsten guten Wert", rangeMode_fixed: "Fester Wert",
   rangeKind_counter: "Zähler", rangeKind_measurement: "Messwert",
@@ -15091,7 +14901,6 @@ Object.assign(TEXT.de, {
   abort_no_range_statistics: "Die Statistik existiert nicht mehr.", abort_bad_range: "Der Zeitraum ist nicht mehr gültig.", abort_no_bracket: "Es gibt keinen guten Wert mehr davor oder danach.", abort_bracket_not_good: "Der Zähler ist nach dem Zeitraum niedriger als davor.", abort_fixed_outside: "Der feste Wert liegt außerhalb der guten Werte.",
 });
 Object.assign(TEXT.en, {
-  rangeTitle: "Clean up a range yourself", rangeHint: "For an error you spotted yourself, in a counter or a measurement (temperature, power, …). The preview shows which data still exists for the period and what changes in each table. Raw history is deleted according to the recorder setting, 5-minute rows after about 10 days; hourly rows stay forever.",
   rangeFrom: "From", rangeTo: "To", rangeFixed: "Fixed value", rangeNote: "A good value before and after the period is needed. Counters must not fall.", rangeNeedInput: "Give the sensor, From and To (From before To); with a fixed value also the number.",
   rangeMode_hold: "Last good value (recommended)", rangeMode_interpolate: "Straight line to the next good value", rangeMode_fixed: "Fixed value",
   rangeKind_counter: "Counter", rangeKind_measurement: "Measurement",
@@ -15108,14 +14917,10 @@ Object.assign(TEXT.en, {
   abort_no_range_statistics: "The statistics no longer exist.", abort_bad_range: "The period is no longer valid.", abort_no_bracket: "There is no good value before or after any more.", abort_bracket_not_good: "The counter is lower after the period than before.", abort_fixed_outside: "The fixed value lies outside the good values.",
 });
 Object.assign(TEXT.de, {
-  spikeFound: "{range}: Werte bis {extreme} {unit} statt etwa {good} {unit}", rangeTake: "Als Bereich übernehmen",
-  rangeWindow: "Verlauf ansehen", rangeWindowHint: "Zeigt die Werte, in denen du den Zeitraum mit den Reglern wählst.", rangeDays: "Letzte {days} Tage", rangeLoad: "Verlauf anzeigen",
-  rangeChartLabel: "Verlauf des Sensors mit dem gewählten Zeitraum", rangeNoData: "In diesem Fenster gibt es keine Werte.", rangeTable_short_term: "5-Minuten-Werte", rangeTable_long_term: "Stundenwerte",
+  rangeNoData: "In diesem Fenster gibt es keine Werte.",
 });
 Object.assign(TEXT.en, {
-  spikeFound: "{range}: values up to {extreme} {unit} instead of about {good} {unit}", rangeTake: "Use as range",
-  rangeWindow: "Show readings", rangeWindowHint: "Shows the values on which you pick the period with the sliders.", rangeDays: "Last {days} days", rangeLoad: "Show readings",
-  rangeChartLabel: "Readings of the sensor with the picked period", rangeNoData: "There are no values in this window.", rangeTable_short_term: "5-minute rows", rangeTable_long_term: "Hourly rows",
+  rangeNoData: "There are no values in this window.",
 });
 
 // FindingStatusMixin: the status of a finding as the list shows it. Some are decided by the user (known,
@@ -16202,11 +16007,10 @@ class DetailActionsMixin {
     this.render();
   }
 
-  // Opens the repair assistant on the readings of this sensor: at the range a scan found, else at the last seven days.
+  // Opens the repair assistant on this sensor: at what the check finds, else at its consumption of this year.
   repairValues(id) {
-    this.startCleanup("repair_counter", () => { this.counterId = id; this.counterRangeReq = null; });
-    const suggest = (this.counterScan?.items || []).find(i => i.statistic_id === id)?.findings?.[0]?.suggest;
-    if (suggest) this.takeRange(id, suggest.from, suggest.to); else this.loadRangeSeries();
+    this.startCleanup("repair_counter", () => { this.counterOpen = ""; });
+    this.openSensor(id);
   }
 
   bindDetailActions(root) {
@@ -16400,10 +16204,9 @@ Object.assign(TEXT.de, {
   whyRingIntro: "Der Ring zählt alle Befunde, jedes Objekt einmal; die Kopfzeile nennt davon nur Ausfälle und fehlende Ziele. Ein Ausfall „Jetzt ansehen“ steht oben unter Dringend, einer „Bei Gelegenheit“ unter Offen; was warten kann, zählt nur hier.",
   statusObjects: "{affected} von {base} Objekten mit Befund", statusHealth: "Zustand {percent} Punkte", healthWhy: "Wie kommt das zustande?", healthInfo: "Info",
   ratedObjects: "Geprüfte Objekte", pointsOf100: "{n} von 100", whyStart: "Ausgangswert · geprüfte Objekte", whyLevel: "{n} Objekte · {level} · {weight}", whyTotal: "Abzug gesamt", whyShare: "Zustand", whyNote: "Jedes Objekt zählt einmal, mit seiner dringendsten Stufe, und zieht 5 (Jetzt ansehen), 2 (Bei Gelegenheit), 1 (Kann warten) oder 0,5 (Wird beobachtet) ab; auch die Folgen einer Ursache sind Objekte und zählen mit ihrer eigenen Stufe. Der Zustand ist der Rest, umgerechnet auf 100 Punkte, mindestens 0. Die Farbe zeigt, ob etwas zu tun ist: rot bei dringenden Punkten, gelb bei offenen Punkten oder Objekten, die du jetzt oder bei Gelegenheit ansehen solltest, sonst grün; Wartung (Ziele, Erinnerungen, Quarantäne) färbt nicht. Abgelegte Befunde zählen nicht.",
- 
   unit_outages_1: "Ausfall", unit_outages_n: "Ausfälle", unit_followup_1: "Plan", unit_followup_n: "Pläne", unit_reminders_1: "Erinnerung", unit_reminders_n: "Erinnerungen", unit_criteria_1: "Ziel", unit_criteria_n: "Ziele", unit_critical_1: "Befund", unit_critical_n: "Befunde", unit_backup_1: "Problem", unit_backup_n: "Probleme", unit_quarantine_1: "Objekt", unit_quarantine_n: "Objekte",
   statusTasks: "{count} Aufgaben warten auf dich", statusTasksJump: "Zur Liste der Aufgaben springen", statusAllGood: "Alles in Ordnung",
-  counterNoneSub: "{count} Sensoren sehen unauffällig aus.", counterNotChecked: "Noch nicht geprüft", counterNotCheckedSub: "Housekeeper sucht falsche Werte in Zählern und Messwerten. Starte die Prüfung mit „Sensoren prüfen“.",
+  counterNotChecked: "Noch nicht geprüft", counterNotCheckedSub: "Housekeeper sucht falsche Werte in Zählern und Messwerten. Starte die Prüfung mit „Sensoren prüfen“.",
   stepSetup: "Einrichten",
   langCommunity: "Community", setLanguage: "Sprache", setLanguageHint: "Gilt für dieses Panel und wird in deinem Benutzerprofil gespeichert. Automatisch folgt der Sprache von Home Assistant.", langAuto: "Automatisch",
   setTabProtection: "Schutzmodus", navCount_findingsNav_now: "{n} offen, {now} davon jetzt ansehen", navCount_findingsNav_calm: "{n} offen, nichts dringend", navCount_batteries: "{n} schwache Batterien", navCount_reminders: "{n} fällige Erinnerungen", navCount_cleanup: "{n} in Quarantäne bereit zum Entfernen", navCount_repair: "{n} Sensorfehler zum Bereinigen", navCount_policies: "{n} Verstöße gegen Regeln oder verfehlte Ziele", navCount_other: "{n} Punkte zum Ansehen", setHintLook: "Sprache, Dichte und Darstellung.", setHintProtection: "Was Aufräumpläne ändern dürfen.", setHintScan: "Wann geprüft wird, Grenzwerte und Meldungen.", setHintInfo: "Version, Diagnose und Support.",
@@ -16415,8 +16218,7 @@ Object.assign(TEXT.de, {
   navSt_monitor: "{n} beeinträchtigt", navSt_autopause: "{n} pausiert", navSt_reminders: "{n} fällig", navSt_policies_1: "1 Verstoß", navSt_policies_n: "{n} Verstöße",
   navSt_goals_1: "1 Ziel verfehlt", navSt_goals_n: "{n} Ziele verfehlt", navSt_exceptions: "{n} zu prüfen", navStOff: "aus", navStVacation: "Urlaub an",
   navStHint_monitor: "{n} Hausfunktionen beeinträchtigt", navStHint_autopause: "{n} Integrationen pausiert", navStHintOff_autopause: "Auto-Pause ist ausgeschaltet", navStHintVacation: "Der Urlaubsmodus ist an",
-  err_cleanup_busy: "Ein Plan läuft gerade. Housekeeper lädt die Ansicht neu, sobald er fertig ist.", 
-  
+  err_cleanup_busy: "Ein Plan läuft gerade. Housekeeper lädt die Ansicht neu, sobald er fertig ist.",
   goalsLine: "Wartungsziele: {met} von {total} erfüllt", goalsUnknown: "{n} noch nicht messbar", hintsTitle: "Hinweise",
   healthScore: "Zustand {percent} Punkte", healthTasks: "{count} Aufgaben offen", healthNoTasks: "keine offenen Aufgaben", healthTip: "Zustand in Punkten von 100: Jedes Objekt mit Befund zieht je nach Stufe 5, 2, 1 oder 0,5 ab. Die Farbe zeigt, ob etwas zu tun ist. {affected} von {base} Objekten haben einen Befund. Mehr per Klick auf den Ring.",
   repair: "Reparieren", repairSubtitle: "Bestehende Daten und Verweise korrigieren oder auf etwas Neues umstellen. Housekeeper zeigt erst eine Vorschau; geschrieben wird erst nach deiner Bestätigung.", repairDryRun: "Nichts wird geändert, bis du die Vorschau bestätigst.",
@@ -16456,10 +16258,9 @@ Object.assign(TEXT.en, {
   whyRingIntro: "The ring counts all findings, each object once; the header names only outages and missing targets of them. An outage “Look now” is under Urgent above, one “When you get to it” under Open; what can wait counts only here.",
   statusObjects: "{affected} of {base} objects with a finding", statusHealth: "State {percent} points", healthWhy: "How does this come about?", healthInfo: "Info",
   ratedObjects: "Checked objects", pointsOf100: "{n} of 100", whyStart: "Starting value · checked objects", whyLevel: "{n} objects · {level} · {weight}", whyTotal: "Total deduction", whyShare: "State", whyNote: "Every object counts once, with its most urgent level, and takes off 5 (Look now), 2 (When you get to it), 1 (Can wait) or 0.5 (Being watched); the follow-ups of a cause are objects too and count with their own level. The state is what remains, scaled to 100 points, never below 0. The colour shows whether something needs doing: red for urgent items, yellow for open items or objects to look at now or when you get to it, green otherwise; maintenance (goals, reminders, quarantine) does not colour it. Findings put aside do not count.",
- 
   unit_outages_1: "outage", unit_outages_n: "outages", unit_followup_1: "plan", unit_followup_n: "plans", unit_reminders_1: "reminder", unit_reminders_n: "reminders", unit_criteria_1: "goal", unit_criteria_n: "goals", unit_critical_1: "finding", unit_critical_n: "findings", unit_backup_1: "problem", unit_backup_n: "problems", unit_quarantine_1: "object", unit_quarantine_n: "objects",
   statusTasks: "{count} tasks are waiting for you", statusTasksJump: "Jump to the list of tasks", statusAllGood: "All good",
-  counterNoneSub: "{count} sensors look fine.", counterNotChecked: "Not checked yet", counterNotCheckedSub: "Housekeeper looks for wrong values in counters and measurements. Start the check with “Check sensors”.",
+  counterNotChecked: "Not checked yet", counterNotCheckedSub: "Housekeeper looks for wrong values in counters and measurements. Start the check with “Check sensors”.",
   stepSetup: "Set up",
   langCommunity: "Community", setLanguage: "Language", setLanguageHint: "Applies to this panel and is saved in your user profile. Automatic follows the language of Home Assistant.", langAuto: "Automatic",
   setTabProtection: "Protection mode", navCount_findingsNav_now: "{n} open, {now} of them to look at now", navCount_findingsNav_calm: "{n} open, nothing urgent", navCount_batteries: "{n} low batteries", navCount_reminders: "{n} reminders due", navCount_cleanup: "{n} in quarantine ready for removal", navCount_repair: "{n} sensor errors to repair", navCount_policies: "{n} rule violations or goals missed", navCount_other: "{n} items to look at", setHintLook: "Language, density and appearance.", setHintProtection: "What cleanup plans may change.", setHintScan: "When it checks, limits and messages.", setHintInfo: "Version, diagnostics and support.",
@@ -16471,8 +16272,7 @@ Object.assign(TEXT.en, {
   navSt_monitor: "{n} impaired", navSt_autopause: "{n} paused", navSt_reminders: "{n} due", navSt_policies_1: "1 violation", navSt_policies_n: "{n} violations",
   navSt_goals_1: "1 goal missed", navSt_goals_n: "{n} goals missed", navSt_exceptions: "{n} to review", navStOff: "off", navStVacation: "Vacation on",
   navStHint_monitor: "{n} house functions impaired", navStHint_autopause: "{n} integrations paused", navStHintOff_autopause: "Auto-pause is switched off", navStHintVacation: "Vacation mode is on",
-  err_cleanup_busy: "A plan is running. Housekeeper reloads the view as soon as it has finished.", 
-  
+  err_cleanup_busy: "A plan is running. Housekeeper reloads the view as soon as it has finished.",
   goalsLine: "Maintenance goals: {met} of {total} met", goalsUnknown: "{n} cannot be measured yet", hintsTitle: "Hints",
   healthScore: "State {percent} points", healthTasks: "{count} tasks open", healthNoTasks: "no open tasks", healthTip: "State in points out of 100: every object with a finding takes off 5, 2, 1 or 0.5, by its level. The colour shows whether something needs doing. {affected} of {base} objects have a finding. More with a click on the ring.",
   repair: "Repair", repairSubtitle: "Correct existing data and references, or switch them over to something new. Housekeeper shows a preview first; nothing is written until you confirm.", repairDryRun: "Nothing is changed until you confirm the preview.",
@@ -16487,6 +16287,505 @@ Object.assign(TEXT.en, {
   repairTaskExchange: "Exchange a device", repairTaskExchangeHint: "Replace a broken device with a new one and carry everything over.",
 });
 
+// SensorErrorsMixin: the page "Repair sensor errors". A list of what the check found, and one sensor with its
+// consumption per month, day and hour, the wrong part marked, and what a repair changes. The plan does the writing.
+class SensorErrorsMixin {
+  // ---------------------------------------------------------------- the check
+
+  async loadCounterScan(refresh = false) {
+    const run = this.counterRun = (this.counterRun || 0) + 1;
+    this.counterLoading = true; this.counterError = ""; this.render();
+    try {
+      const found = await this._hass.callWS({ type: "ha_housekeeper/counter_scan", refresh });
+      if (run !== this.counterRun) return; // cancelled meanwhile: the answer is dropped
+      this.counterScan = found; this.counterScanAt = Date.now() - (found.age || 0) * 1000;
+      if (found.busy) this.defer(() => { if (run === this.counterRun && this.view === "repair") this.loadCounterScan(refresh); }, SERR_RETRY_MS);
+    } catch (err) { if (run !== this.counterRun) return; this.counterError = this.errText(err); }
+    this.counterLoading = false; this.render();
+  }
+
+  // Back to the start view: the result, the error and a running check are dropped.
+  cancelCounterScan() {
+    this.counterRun = (this.counterRun || 0) + 1;
+    this.counterScan = null; this.counterError = ""; this.counterLoading = false;
+    this.render();
+  }
+
+  // The check for one sensor. The list takes the answer over, so a repaired sensor leaves it without a new full check.
+  async checkSensor(id, refresh = false) {
+    const found = await this._hass.callWS({ type: "ha_housekeeper/counter_scan", refresh, statistic_id: id });
+    if (found.busy) return { busy: true };
+    if (found.available === false) return { error: this.t("counterNoRecorder") };
+    const item = (found.items || []).find(i => i.statistic_id === id) || null;
+    if (this.counterScan?.available && !this.counterScan.busy) this.counterScan = { ...this.counterScan, items: [...this.counterScan.items.filter(i => i.statistic_id !== id), ...(item ? [item] : [])] };
+    return { item, cycle: (found.cycles || []).includes(id) };
+  }
+
+  // A repair or its undo changed what the page shows: the sensors of those plans are checked again. The journal tells.
+  followRepairs() {
+    if (!this.journal) return;
+    const now = new Map(this.journal.filter(p => (p.kinds || []).some(k => REPAIR_KINDS.includes(k))).map(p => [p.plan_id, (p.done_objects || []).join()]));
+    const old = this._serrPlans; this._serrPlans = now;
+    if (!old) return;
+    const ids = new Set();
+    for (const key of new Set([...old.keys(), ...now.keys()])) if (old.get(key) !== now.get(key)) `${old.get(key) || ""},${now.get(key) || ""}`.split(",").filter(Boolean).forEach(id => ids.add(id));
+    if (ids.size) this.defer(() => this.recheckSensors([...ids]), 0);
+  }
+
+  async recheckSensors(ids) {
+    const open = ids.includes(this.counterOpen);
+    if (this.counterScan) for (const id of ids) if (id !== this.counterOpen) { try { await this.checkSensor(id, true); } catch (_) { /* the list keeps its old line until the next check */ } }
+    if (open) await this.openSensor(this.counterOpen, true); else this.render();
+  }
+
+  // ---------------------------------------------------------------- one sensor
+
+  // Opens a sensor at its worst finding; without one the current year is shown and the person looks for the hour.
+  async openSensor(id, refresh = false) {
+    this.counterOpen = id; this.counterId = ""; this.counterRangeReq = null; this.cleanupError = "";
+    const su = this.su = { id, check: null, finding: -1, whole: false, hand: false, level: "year", at: Date.now() / 1000, show: "use", data: null, line: null, loading: true, error: "", run: 0 };
+    this.rangeFrom = this.rangeTo = this.rangeFixed = ""; this.rangeSel = null; this.rangeMode = "hold";
+    const known = !refresh && (this.counterScan?.items || []).find(i => i.statistic_id === id);
+    if (known) su.check = { item: known };
+    else {
+      this.render();
+      try { su.check = await this.checkSensor(id, refresh); } catch (err) { su.check = { error: this.errText(err) }; }
+      if (this.su !== su) return; // another sensor was opened, or this one closed
+    }
+    if (this.sensorFindings().length) this.pickFinding(0); else this.loadUsage();
+  }
+
+  closeSensor() { this.counterOpen = ""; this.su = null; this.cleanupError = ""; this.render(); }
+
+  // The findings of the open sensor, the largest effect first.
+  sensorFindings() { return [...(this.su?.check?.item?.findings || [])].sort((a, b) => (b.impact || 0) - (a.impact || 0)); }
+
+  setRange(from, to) { this.rangeSel = { from, to }; this.rangeFrom = this.zoneStamp(from); this.rangeTo = this.zoneStamp(to); }
+
+  // Wrong readings of a counter are repaired together, a jump or an outlier by its own period.
+  pickFinding(index) {
+    const f = this.sensorFindings()[index], su = this.su;
+    if (!f || !su) return;
+    this.setRange(f.suggest.from, f.suggest.to);
+    Object.assign(su, { finding: index, whole: f.type !== "jump" && su.check.item.kind !== "measurement", hand: false, level: "year", at: f.bad_first, show: "use", line: null });
+    if (su.whole && this.rangeMode === "fixed") this.rangeMode = "hold";
+    this.loadUsage();
+  }
+
+  // The first hour picks it, a second one widens the period to it, one inside starts again.
+  pickHour(start, end) {
+    const su = this.su, sel = this.rangeSel, to = end - 1;
+    const widen = su.hand && sel && (start > sel.to || to < sel.from);
+    this.setRange(widen ? Math.min(sel.from, start) : start, widen ? Math.max(sel.to, to) : to);
+    Object.assign(su, { hand: true, whole: false, finding: -1 });
+    this.loadUsage();
+  }
+
+  // The period as numbers. The fields hold minutes; while they still say what was picked, its exact seconds count.
+  rangeNow() {
+    const read = (text, exact) => (exact !== undefined && this.zoneStamp(exact) === text ? exact : this.zoneTime(text));
+    const from = read(this.rangeFrom, this.rangeSel?.from), to = read(this.rangeTo, this.rangeSel?.to);
+    const mode = this.rangeMode || "hold", text = String(this.rangeFixed ?? "").trim().replace(",", "."), fixed = Number(text);
+    if (!(from < to) || (mode === "fixed" && (!text || !Number.isFinite(fixed)))) return null;
+    return { from, to, ...(mode === "fixed" ? { fixed } : {}) };
+  }
+
+  async loadUsage() {
+    const su = this.su; if (!su) return;
+    const run = ++su.run, range = su.whole ? null : this.rangeNow();
+    su.loading = true; su.error = ""; this.render();
+    try {
+      const found = await this._hass.callWS({ type: "ha_housekeeper/sensor_usage", statistic_id: su.id, level: su.level, at: su.at, mode: this.rangeMode || "hold", ...(su.whole ? { whole: true } : range ? { range } : {}) });
+      if (this.su !== su || run !== su.run) return;
+      if (found.error) su.error = this.t(`reason_${found.error}`); else su.data = found;
+    } catch (err) { if (this.su !== su || run !== su.run) return; su.error = this.errText(err); }
+    su.loading = false;
+    if (su.show === "reading" && !su.error) await this.loadReading(); else this.render();
+    this.focusSlot();
+  }
+
+  // The readings of the shown period, for whoever wants to see the counter itself.
+  async loadReading() {
+    const su = this.su, d = su?.data; if (!d) return;
+    const run = su.run;
+    try {
+      const found = await this._hass.callWS({ type: "ha_housekeeper/range_series", statistic_id: su.id, from: d.start, to: Math.min(d.end, Date.now() / 1000) });
+      if (this.su !== su || run !== su.run) return;
+      if (found.error) su.error = this.t(`reason_${found.error}`); else su.line = found.points.filter(p => p[0] >= d.start);
+    } catch (err) { if (this.su !== su || run !== su.run) return; su.error = this.errText(err); }
+    this.render();
+  }
+
+  // Down into a bar, or up and sideways; the picked period stays.
+  goUsage(level, at) {
+    const su = this.su; if (!su) return;
+    Object.assign(su, { level, at }); this.loadUsage();
+  }
+
+  openSlot(start, end) {
+    // Until the answer is there the old bars are still shown: a second click would read a day as an hour.
+    if (!this.su?.data || this.su.loading) { this._serrKey = false; return; }
+    const next = { year: "month", month: "day" }[this.su.data.level];
+    if (next) this.goUsage(next, start); else { this._serrKey = false; this.pickHour(start, end); }
+  }
+
+  // Whoever went down with the keyboard goes on in the new chart: at the wrong bar, else at the first.
+  focusSlot() {
+    if (!this._serrKey) return;
+    this._serrKey = false;
+    const root = this.shadowRoot;
+    (root?.querySelector?.("[data-serr-slot].off") || root?.querySelector?.("[data-serr-slot]"))?.focus?.({ preventScroll: true });
+  }
+
+  saveRange(root) {
+    const read = (sel, old) => root.querySelector(sel)?.value ?? old ?? "";
+    this.rangeFrom = read("[data-range-from]", this.rangeFrom); this.rangeTo = read("[data-range-to]", this.rangeTo); this.rangeFixed = read("[data-range-fixed]", this.rangeFixed);
+    this.rangeMode = read("[data-range-mode]", this.rangeMode) || "hold";
+  }
+
+  // A change in the form: own times, or a fixed value, clean one period instead of all short dips.
+  changeRange(root) {
+    const su = this.su, before = [this.rangeFrom, this.rangeTo].join();
+    this.saveRange(root);
+    const moved = [this.rangeFrom, this.rangeTo].join() !== before;
+    if (moved) Object.assign(su, { hand: true, finding: -1 });
+    if (moved || this.rangeMode === "fixed") su.whole = false;
+    this.loadUsage();
+  }
+
+  previewRepair() {
+    const su = this.su, range = su?.whole ? null : this.rangeNow();
+    if (!su || (!su.whole && !range)) { this.cleanupError = this.t("rangeNeedInput"); this.render(); return; }
+    this.counterSel = su.id; this.counterMode = this.rangeMode || "hold"; this.cleanupKind = "repair_counter";
+    this.counterRangeReq = su.whole ? null : { mode: this.rangeMode || "hold", range };
+    this.createPlan();
+  }
+
+  // The fields speak the time of Home Assistant, like the chart, whatever zone the browser is in.
+  zoneStamp(sec) {
+    const opts = { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }, zone = this._hass?.config?.time_zone;
+    let format;
+    try { format = new Intl.DateTimeFormat("en-US", { ...opts, ...(zone ? { timeZone: zone } : {}) }); } catch (_) { format = new Intl.DateTimeFormat("en-US", opts); }
+    const p = Object.fromEntries(format.formatToParts(new Date(sec * 1000)).map(x => [x.type, x.value]));
+    return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+  }
+
+  zoneTime(text) {
+    const asUtc = t => new Date(`${t}Z`).getTime() / 1000, want = asUtc(String(text || "").slice(0, 16));
+    if (!Number.isFinite(want)) return NaN;
+    let sec = want;
+    for (let i = 0; i < 2; i++) sec += want - asUtc(this.zoneStamp(sec)); // twice, for a clock change in between
+    return sec;
+  }
+
+  // ---------------------------------------------------------------- words and numbers
+
+  // Months, days and hours are those of Home Assistant, as the numbers were added up.
+  serrDate(sec, opts) {
+    const zone = this._hass?.config?.time_zone;
+    try { return new Intl.DateTimeFormat(this.lang, { ...opts, ...(zone ? { timeZone: zone } : {}) }).format(new Date(sec * 1000)); }
+    catch (_) { return new Intl.DateTimeFormat(this.lang, opts).format(new Date(sec * 1000)); }
+  }
+
+  serrWhen(from, to) {
+    const day = s => this.serrDate(s, { dateStyle: "medium" }), time = s => this.serrDate(s, { timeStyle: "short" });
+    return day(from) === day(to - 1) ? `${day(from)}, ${time(from)}–${time(to)}` : `${day(from)}, ${time(from)} – ${day(to)}, ${time(to)}`;
+  }
+
+  serrPeriod(name, start, end) {
+    if (name === "year") return this.serrDate(start, { year: "numeric" });
+    if (name === "month") return this.serrDate(start, { month: "long", year: "numeric" });
+    if (name === "range") return this.serrWhen(start, end);
+    const day = s => this.serrDate(s, { dateStyle: "medium" });
+    return day(start) === day(end - 1) ? day(start) : `${day(start)} – ${day(end - 1)}`;
+  }
+
+  // As many digits as the size needs: 0.013, 80.57, 18,744.
+  serrNum(v, unit = "") {
+    if (v === null || v === undefined) return "–";
+    const size = Math.abs(v), digits = size >= 1000 ? 0 : size >= 100 ? 1 : size >= 10 ? 2 : 3, k = 10 ** digits;
+    return `${this.formatNumber(Math.round(v * k) / k + 0)}${unit ? ` ${unit}` : ""}`;
+  }
+
+  // What one finding reported and what would be right.
+  serrValues(f) {
+    if (f.type === "jump") return { was: f.counted, right: f.right };
+    const low = Math.abs(f.low - f.good_before) > Math.abs(f.high - f.good_before);
+    return { was: f.type === "dip" || low ? f.low : f.high, right: f.good_before };
+  }
+
+// Hourly rows know only their hour, so whole hours are shown where they are among the wrong rows.
+  serrSpan(f) {
+    const hours = f.type === "jump" || f.rows?.long_term;
+    return hours ? this.serrWhen(Math.floor(f.bad_first / 3600) * 3600, Math.ceil((f.bad_last + 1) / 3600) * 3600) : this.serrWhen(f.bad_first, Math.max(f.bad_last, f.bad_first + 60));
+  }
+
+  serrEffectLabel(e) {
+    return e.period === "max" || e.period === "min" ? this.t(e.period === "max" ? "serrMax" : "serrMin", { period: this.serrPeriod("day", e.start, e.end) }) : this.t("serrUse", { period: this.serrPeriod(e.period, e.start, e.end) });
+  }
+
+  // Old and new value as tiles: the hours, the month, the year; for a measurement the highest and lowest value.
+  effectTiles(found, unit, kind = "counter") {
+    const list = found?.effect || [];
+    if (!list.length && found?.reading === undefined) return "";
+    const tiles = list.map(e => ({ label: e.period === "max" || e.period === "min" ? this.serrEffectLabel(e) : this.serrPeriod(e.period, e.start, e.end), value: this.esc(this.serrNum(e.after, unit)), sub: this.esc(this.t("serrInstead", { value: this.serrNum(e.before, unit) })), tone: "ok" }));
+    if (kind !== "measurement") tiles.push({ label: this.t("serrReading"), value: this.esc(this.t(found.reading ? "serrFixed" : "serrSame")), tone: found.reading ? "ok" : "mute" });
+    return tiles.length ? this.sumTiles(tiles, "serrtiles") : "";
+  }
+
+  // ---------------------------------------------------------------- the chart
+
+  // Round steps for the axis: 1, 2 or 5 times a power of ten, about four of them.
+  serrScale(low, high) {
+    const span = Math.max(high - low, 1e-9), raw = span / 4, power = 10 ** Math.floor(Math.log10(raw));
+    const step = [1, 2, 5, 10].map(k => k * power).find(s => s >= raw) || raw;
+    const from = Math.floor(low / step + 1e-9) * step, to = Math.ceil(high / step - 1e-9) * step, marks = [];
+    for (let v = from; v <= to + step / 2; v += step) marks.push(Math.abs(v) < step / 1e6 ? 0 : v);
+    return { from, to: to > from ? to : from + step, marks };
+  }
+
+  serrSlotLabel(level, start) { return level === "year" ? this.serrDate(start, { month: "short" }) : level === "month" ? this.serrDate(start, { day: "numeric" }) : this.serrDate(start, { hour: "numeric", hourCycle: "h23" }).replace(/[^\d]/g, ""); }
+
+  usageChart() {
+    const su = this.su, d = su.data, unit = d.unit || "", measure = d.kind === "measurement", phone = this.fcPhone();
+    const bars = d.slots.map(([start, end, value, after]) => {
+      const pair = v => (v === null || v === undefined ? null : measure ? v : [Math.min(0, v), Math.max(0, v)]);
+      const was = pair(value), now = pair(after), top = Math.max(...(was || [0]).map(Math.abs), ...(now || [0]).map(Math.abs));
+      return { start, end, value, after, was, now, off: Boolean(was && now) && was.some((v, i) => Math.abs(v - now[i]) > Math.max(1e-6, 1e-6 * top)) };
+    });
+    const all = bars.flatMap(b => [...(b.was || []), ...(b.now || [])]);
+    if (!all.length) return `<div class="emptymsg info">${this.t("rangeNoData")}</div>`;
+    const { from, to, marks } = this.serrScale(measure ? Math.min(...all) : Math.min(0, ...all), Math.max(...all));
+    const W = phone ? 360 : 1000, H = phone ? 220 : 250, left = phone ? 42 : 60, foot = 24, head = 26, bw = (W - left) / bars.length;
+    const y = v => H - foot - ((v - from) / (to - from)) * (H - foot - head);
+    const text = v => (measure && Array.isArray(v) ? `${this.serrNum(v[0])} – ${this.serrNum(v[1], unit)}` : this.serrNum(v, unit));
+    const every = bars.length > 13 ? (phone ? 5 : bars.length > 25 ? 2 : 1) : 1;
+    const range = su.whole ? null : this.rangeNow();
+    const label = bars.filter(b => b.off).sort((a, b) => Math.abs((b.was[1] - b.was[0]) - (b.now[1] - b.now[0])) - Math.abs((a.was[1] - a.was[0]) - (a.now[1] - a.now[0])))[0];
+    const grid = marks.map(v => `<line class="grid" x1="${left}" x2="${W}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text x="${left - 8}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${this.esc(this.serrNum(v))}</text>`).join("");
+    const drawn = bars.map((b, i) => {
+      const x = left + i * bw, w = Math.min(bw * .68, 54), cx = x + bw / 2;
+      const box = (pair, cls) => { const h = Math.max(2, y(pair[0]) - y(pair[1])); return `<rect class="${cls}" x="${(cx - w / 2).toFixed(1)}" y="${(y(pair[0]) - h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(3, h / 2, w / 2).toFixed(1)}"/>`; };
+      const picked = d.level === "day" && range && b.end > range.from && b.start < range.to;
+      const name = this.serrPeriod(d.level === "year" ? "month" : d.level === "month" ? "day" : "range", b.start, b.end);
+      const say = `${name}: ${text(b.value)}${b.off ? `, ${this.t("serrLegendRight")} ${text(b.after)}` : ""}`;
+      // The longer bar goes behind, so both stay visible whichever is larger.
+      const shape = !b.was ? "" : !b.off ? box(b.was, "ubar") : b.was[1] - b.was[0] >= b.now[1] - b.now[0] ? box(b.was, "ubar bad") + box(b.now, "ubar good") : box(b.now, "ubar good") + box(b.was, "ubar bad");
+      const side = cx + w / 2 + 150 < W ? 1 : -1, tx = (cx + side * (w / 2 + 8)).toFixed(1), anchor = side > 0 ? "start" : "end";
+      const note = b === label ? `<text class="val" x="${tx}" y="${head + 8}" text-anchor="${anchor}">${this.esc(text(b.value))}</text><text x="${tx}" y="${head + 25}" text-anchor="${anchor}">${this.esc(this.t("serrRight", { value: text(b.after) }))}</text>` : "";
+      const tick = b.off || (i % every === 0 && !(every > 1 && (bars[i - 1]?.off || bars[i + 1]?.off))) ? `<text x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="middle">${this.esc(this.serrSlotLabel(d.level, b.start))}</text>` : "";
+      const hit = b.was ? `<rect class="hit${b.off ? " off" : ""}" data-serr-slot="${b.start}" data-slot-end="${b.end}" x="${x.toFixed(1)}" y="${head - 16}" width="${bw.toFixed(1)}" height="${H - head + 14}" rx="4" tabindex="0" role="button" aria-label="${this.esc(say)}"${d.level === "day" ? ` aria-pressed="${Boolean(picked)}"` : ""}><title>${this.esc(say)}</title></rect>` : "";
+      return `${picked ? `<rect class="picked" x="${x.toFixed(1)}" y="${head - 16}" width="${bw.toFixed(1)}" height="${H - foot - head + 16}" rx="4"/>` : ""}${shape}${note}${tick}${hit}`;
+    }).join("");
+    const key = (cls, words) => `<span><i class="${cls}"></i>${this.esc(words)}</span>`;
+    const legend = `<div class="usagekey">${key("use", this.t(measure ? "serrLegendRange" : "serrLegendUse", { unit: unit || "–" }))}${label ? key("bad", this.t("serrLegendWrong")) + key("good", this.t("serrLegendRight")) : ""}<span class="usagehint">${this.t(d.level === "day" ? "serrTipPick" : "serrTipOpen")}</span></div>`;
+    return `<svg class="usagechart" viewBox="0 0 ${W} ${H}" role="group" aria-label="${this.esc(this.t(measure ? "serrLegendRange" : "serrLegendUse", { unit: unit || "–" }))}">${grid}${drawn}</svg>${legend}`;
+  }
+
+  readingChart() {
+    const su = this.su, d = su.data, points = su.line || [];
+    if (points.length < 2) return `<div class="emptymsg info">${this.t("rangeNoData")}</div>`;
+    const w = 1000, h = 220, ys = points.map(p => p[1]), y0 = Math.min(...ys), y1 = Math.max(...ys), x0 = points[0][0], x1 = points.at(-1)[0];
+    const line = points.map(p => `${(((p[0] - x0) / Math.max(1, x1 - x0)) * w).toFixed(1)},${(h - 4 - ((p[1] - y0) / Math.max(1e-9, y1 - y0)) * (h - 8)).toFixed(1)}`).join(" ");
+    const grid = [1, 2, 3].map(k => `<line class="grid" x1="0" x2="${w}" y1="${(k * h) / 4}" y2="${(k * h) / 4}"/>`).join("");
+    const f = this.sensorFindings()[su.finding];
+    return `<div class="chartaxes wide"><span class="chartY"><span>${this.esc(this.serrNum(y1, d.unit))}</span><span>${this.esc(this.serrNum(y0, d.unit))}</span></span><svg class="rangechart" role="img" aria-label="${this.esc(this.t("serrReading"))}" viewBox="0 0 ${w} ${h}" width="100%" height="200" preserveAspectRatio="none">${grid}<polyline fill="none" stroke="var(--hk-blue)" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" points="${line}"/></svg><span class="chartX"><span>${this.esc(this.serrDate(x0, { dateStyle: "medium" }))}</span><span>${this.esc(this.serrDate(x1, { dateStyle: "medium" }))}</span></span></div>${f?.type === "jump" ? `<p class="factnote">${this.t("serrReadingFine")}</p>` : ""}`;
+  }
+
+  // ---------------------------------------------------------------- the page of one sensor
+
+  sensorNote() {
+    const check = this.su.check, f = this.sensorFindings()[this.su.finding], unit = this.su.check?.item?.unit || "";
+    const note = (tone, head, text) => `<div class="notice ${tone}" role="status"><ha-icon icon="mdi:${tone === "warn" ? "alert-outline" : "information-outline"}"></ha-icon><span><strong>${this.esc(head)}</strong><br>${this.esc(text)}</span></div>`;
+    if (check?.error) return this.notice("err", check.error);
+    if (check?.busy) return note("info", this.t("counterNotChecked"), this.t("serrBusyWhy"));
+    if (!check) return "";
+    if (f) {
+      const v = this.serrValues(f), type = { jump: "Jump", dip: "Dip" }[f.type] || "Spike";
+      return note("warn", this.t(`serrNote${type}`, { when: this.serrSpan(f), was: this.serrNum(v.was, unit), right: this.serrNum(v.right, unit) }), this.t(`serrNote${type}Why`));
+    }
+    if (check.item) return "";
+    return note("info", this.t(check.cycle ? "serrNoteCycle" : "serrNoteNone"), this.t(check.cycle ? "serrNoteCycleWhy" : "serrNoteNoneWhy"));
+  }
+
+  usageNav() {
+    const su = this.su, d = su.data, order = ["year", "month", "day"], at = order.indexOf(d.level);
+    const label = level => (level === "day" ? this.serrPeriod("day", d.start, d.end) : level === "month" ? this.serrDate(d.start, { month: "long" }) : this.serrPeriod("year", d.start, d.end));
+    const steps = order.slice(0, at + 1).map((level, i) => (i === at ? `<strong aria-current="true">${this.esc(label(level))}</strong>` : `<button type="button" class="link" data-serr-level="${level}">${this.esc(label(level))}</button>`)).join('<span aria-hidden="true">›</span>');
+    const move = (name, icon, ts, on) => `<button type="button" class="iconbtn" data-serr-move="${name}" data-serr-at="${ts}" aria-label="${this.esc(this.t(name === "prev" ? "serrPrev" : "serrNext"))}" title="${this.esc(this.t(name === "prev" ? "serrPrev" : "serrNext"))}" ${on ? "" : "disabled"}><ha-icon icon="mdi:chevron-${icon}"></ha-icon></button>`;
+    const modes = d.kind === "measurement" ? "" : `<div class="seg" role="group" aria-label="${this.esc(this.t("serrShow"))}">${[["use", "serrShowUse"], ["reading", "serrReading"]].map(([id, key]) => `<button type="button" class="chip${su.show === id ? " active" : ""}" aria-pressed="${su.show === id}" data-serr-show="${id}">${this.t(key)}</button>`).join("")}</div>`;
+    return `<div class="usagenav"><nav aria-label="${this.esc(this.t("serrPeriod"))}">${move("prev", "left", d.start - 1, d.first !== null && d.first < d.start)}${steps}${move("next", "right", d.end, d.last !== null && d.last >= d.end)}</nav>${modes}</div>`;
+  }
+
+  // What the picked repair changes, or why it cannot run.
+  sensorEffect() {
+    const su = this.su, fix = su.data?.fix, unit = su.data?.unit || "";
+    if (!fix) return su.whole || this.rangeNow() ? "" : `<p class="factnote">${this.t(this.rangeFrom && this.rangeTo ? "rangeNeedInput" : "serrNoneYet")}</p>`;
+    const picked = su.hand ? `<p class="factnote">${this.esc(this.t("serrPicked", { when: this.serrWhen(this.rangeNow()?.from ?? 0, (this.rangeNow()?.to ?? 0) + 1) }))}</p>` : "";
+    if (fix.error) return `${picked}${this.notice(NOTHING_REASONS.includes(fix.error) ? "info" : "warn", this.t(`reason_${fix.error}`))}`;
+    const together = su.whole && fix.findings > 1 ? `<p class="factnote">${this.t("serrWhole", { count: this.formatNumber(fix.findings) })}</p>` : "";
+    // Old 5-minute rows are gone as a matter of course; only a gap in the hourly rows matters here.
+    const lost = fix.skipped?.long_term?.length || 0, skipped = lost ? this.tCount("counterSkipped", lost, { table: this.t("counterTable_long_term") }) : "";
+    const empty = skipped ? `<p class="factnote">${this.esc(skipped)}</p>` : !fix.effect?.length ? `<p class="factnote">${this.t(su.data.kind === "measurement" ? "serrNoExtreme" : "serrNoImpact")}</p>` : "";
+    return `<h3 class="usagehd">${this.t("serrChanges")}</h3>${picked}${this.effectTiles(fix, unit, su.data.kind)}${empty}${together}`;
+  }
+
+  sensorCard() {
+    const su = this.su, d = su.data, list = this.sensorFindings(), item = su.check?.item;
+    const name = item?.name || this.findObject(`entity:${su.id}`)?.name || su.id;
+    const kinds = [...new Set(list.map(f => f.type))];
+    const pills = kinds.map(k => `<span class="pill warn">${this.t(`serrType_${k}`)}</span>`).join(" ") || (su.check && !su.check.busy && !su.check.error ? `<span class="pill mute">${this.t("serrNoFind")}</span>` : "");
+    const head = `<div class="panelhead"><div><h2>${this.esc(name)} ${pills}</h2>${name !== su.id ? `<p>${this.idLine(this.idLink(su.id), su.id)}</p>` : ""}</div></div>`;
+    // Several findings of one sensor: each opens in the chart.
+    const which = list.length > 1 ? `<div class="seg" role="group" aria-label="${this.esc(this.t("serrColError"))}">${list.slice(0, SERR_CHIPS).map((f, i) => `<button type="button" class="chip${i === su.finding ? " active" : ""}" aria-pressed="${i === su.finding}" data-serr-find="${i}">${this.esc(`${this.serrPeriod("day", f.bad_first, f.bad_first + 1)} · ${this.t(`serrType_${f.type}`)}`)}</button>`).join("")}${list.length > SERR_CHIPS ? `<span class="factnote">${this.t("serrMore", { count: this.formatNumber(list.length - SERR_CHIPS) })}</span>` : ""}</div>` : "";
+    const chart = !d ? (su.error ? this.notice("err", su.error) : this.skeleton("counterScanning")) : `${this.usageNav()}<div class="usagebox"${su.loading ? ' aria-busy="true"' : ""}>${su.error ? this.notice("err", su.error) : su.show === "reading" && d.kind !== "measurement" ? this.readingChart() : this.usageChart()}</div>${this.sensorEffect()}`;
+    const mode = this.rangeMode || "hold", stamp = v => this.esc(v || "");
+    const form = `<div class="setrow"><div><label for="hk-range-from">${this.t("rangeFrom")}</label></div><input id="hk-range-from" type="datetime-local" class="w260" data-range-from value="${stamp(this.rangeFrom)}"></div>
+      <div class="setrow"><div><label for="hk-range-to">${this.t("rangeTo")}</label></div><input id="hk-range-to" type="datetime-local" class="w260" data-range-to value="${stamp(this.rangeTo)}"></div>
+      <div class="setrow"><div><label for="hk-range-mode">${this.t("counterMode")}</label></div><select id="hk-range-mode" class="w460" data-range-mode>${["hold", "interpolate", "fixed"].map(m => `<option value="${m}" ${mode === m ? "selected" : ""}>${this.t(`rangeMode_${m}`)}</option>`).join("")}</select></div>
+      ${mode === "fixed" ? `<div class="setrow"><div><label for="hk-range-fixed">${this.t("rangeFixed")}</label></div><input id="hk-range-fixed" type="text" inputmode="decimal" class="w160" data-range-fixed value="${stamp(this.rangeFixed)}"></div>` : ""}<p class="factnote pad">${this.t("rangeNote")}</p>`;
+    const ready = d?.fix && !d.fix.error && !su.loading && !su.error;
+    const foot = `<div class="setrow planfoot"><small class="u-m0">${this.t(ready || su.loading ? "serrFoot" : "serrFootPick")}</small><button class="btn primary" data-range-pick ${this.cleanupBusy ? 'disabled aria-busy="true"' : ready ? "" : "disabled"}>${this.cleanupBusy ? this.t("planCreating") : this.t("serrPreview")}</button></div>`;
+    return `<div class="panel">${head}<div class="usagebody">${this.sensorNote()}${which}${chart}</div>${d ? this.fold("serr_adjust", { title: this.t("serrAdjust") }, form, mode === "fixed") : ""}${foot}</div>`;
+  }
+
+  sensorCrumbs() {
+    return `<div class="crumbs"><button class="btn" data-serr-close><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("serrBack")}</button></div>`;
+  }
+
+  // ---------------------------------------------------------------- the list
+
+  counterCard() {
+    if (this.counterOpen && this.su) return this.sensorCard();
+    const s = this.counterScan, items = s?.available && !s.busy ? s.items : [], ready = s?.available && !s.busy;
+    const total = this.serrTotal();
+    const scan = this.counterLoading ? `<button class="btn" data-counter-cancel>${this.t("counterCancel")}</button>` : ready ? `<button class="btn" data-counter-scan><ha-icon icon="mdi:refresh"></ha-icon>${this.t("serrAgain")}</button>` : `<button class="btn primary" data-counter-scan>${this.t("counterScan")}</button>`;
+    const head = `<div class="panelhead"><div><h2>${items.length ? this.t("serrFound", { count: this.formatNumber(total), sensors: this.formatNumber(items.length) }) : this.t("counterTitle")}</h2><p>${this.t(items.length ? "serrFoundHint" : "serrStartHint")}</p></div><div class="actions">${scan}</div></div>`;
+    const when = ready && this.counterScanAt ? this.t("serrChecked", { when: this.relTime(new Date(this.counterScanAt).toISOString()), count: this.formatNumber(s.checked) }) : "";
+    const bar = `<div class="toolbar serrbar"><small class="u-dim">${this.esc(when)}</small>${this.pickerBox("counter", this.t("serrPick"), `aria-label="${this.esc(this.t("serrPick"))}"`)}</div>`;
+    let body = "";
+    if (this.counterLoading) body = this.skeleton("counterScanning");
+    else if (this.counterError) body = this.notice("err", this.counterError);
+    else if (!s) body = `<div class="emptymsg info"><ha-icon icon="mdi:magnify-scan"></ha-icon><strong>${this.t("counterNotChecked")}</strong>${this.t("counterNotCheckedSub")}</div>`;
+    else if (!s.available) body = `<div class="emptymsg info">${this.t("counterNoRecorder")}</div>`;
+    else if (s.busy) body = `<p class="factnote pad">${this.t("relBusy")}</p>`;
+    else {
+      body = items.length ? this.serrTable(items) : `<div class="emptymsg info"><ha-icon icon="mdi:information-outline"></ha-icon><strong>${this.t("serrNone")}</strong>${this.t("serrNoneSub")}</div>`;
+      const notes = [(s.cycles || []).length ? this.tCount("counterCycles", s.cycles.length) : "", s.left_out ? this.t("serrLeftOut", { count: this.formatNumber(s.left_out), max: this.formatNumber(s.checked) }) : ""].filter(Boolean);
+      body += notes.map(n => `<p class="factnote pad">${this.esc(n)}</p>`).join("");
+    }
+    const how = `<details class="howto"><summary>${this.t("serrHow")}</summary><ul>${["jump", "dip", "spike"].map(k => `<li><strong>${this.t(`serrType_${k}`)}:</strong> ${this.t(`serrHow_${k}`)}</li>`).join("")}<li>${this.t("serrHowBackup")}</li></ul></details>`;
+    return `<div class="panel">${head}${bar}${body}${how}</div>`;
+  }
+
+  // All findings of the check; the tile, the menu and the list show the same number.
+  serrTotal() { return (this.counterScan?.items || []).reduce((sum, i) => sum + i.findings.length, 0); }
+
+  // One row per sensor with its worst finding.
+  serrTable(items) {
+    const worst = i => [...i.findings].sort((a, b) => (b.impact || 0) - (a.impact || 0))[0];
+    const error = i => {
+      const f = worst(i), unit = i.unit || "", v = this.serrValues(f), more = i.findings.length - 1;
+      return `<span class="pill warn">${this.t(`serrType_${f.type}`)}</span><span class="serrwhat">${this.esc(this.t(f.type === "jump" ? "serrWhatJump" : "serrWhatValue", { was: this.serrNum(v.was, unit), right: this.serrNum(v.right, unit) }))}</span><small class="u-dim u-block">${this.esc(this.serrSpan(f))}${more ? ` · ${this.esc(this.t("serrMore", { count: this.formatNumber(more) }))}` : ""}</small>`;
+    };
+    const impact = i => {
+      const e = worst(i).effect;
+      if (!e) return "–"; // not worked out, or no change of the month
+      const top = Math.max(Math.abs(e.before), Math.abs(e.after));
+      const line = (v, cls) => `<span class="dbshare ${cls}">${this.sysShare(Math.abs(v), top)}<b>${this.esc(this.serrNum(v, i.unit))}</b></span>`;
+      return `<div class="serrimpact"><small class="u-dim">${this.esc(this.serrEffectLabel(e))}</small>${line(e.before, "bad")}${line(e.after, "good")}</div>`;
+    };
+    return this.sysList("counterfound", items, {
+      sort: "impact", dir: "desc", empty: "serrNone", cls: "counterfound",
+      sorts: [{ key: "impact", label: "serrColImpact", dir: "desc", get: i => worst(i).impact || 0 }, { key: "name", label: "counterColName", dir: "asc", get: i => i.name }],
+      filters: [{ name: "type", label: "serrColError", all: this.t("counterAllKinds"), options: ["jump", "dip", "spike"].filter(k => items.some(i => i.findings.some(f => f.type === k))).map(k => [k, this.t(`serrType_${k}`)]) }],
+      filterFns: { type: (i, v) => i.findings.some(f => f.type === v) },
+      text: i => `${i.name} ${i.statistic_id}`, tie: i => i.statistic_id,
+      rowAttrs: i => `data-serr-open="${this.esc(i.statistic_id)}" tabindex="0" role="button" aria-label="${this.esc(`${this.t("serrOpen")}: ${i.name}`)}"`,
+      columns: [
+        { key: "name", label: "counterColName", dir: "asc", cell: i => `<div class="statcell"><span class="tile warn"><ha-icon icon="mdi:chart-line-variant"></ha-icon></span><div>${this.nameCell(i.name, i.statistic_id)}</div></div>` },
+        { key: "error", label: "serrColError", sortable: false, cell: error },
+        { key: "impact", label: "serrColImpact", dir: "desc", cell: impact },
+        { key: "menu", label: "rowMenu", menu: true, narrow: true, sortable: false, cell: i => this.rowMenuHtml([["mdi:chart-bar", "serrOpen", `data-serr-open="${this.esc(i.statistic_id)}"`]]) },
+      ],
+    });
+  }
+
+  bindSensorErrors(root) {
+    const all = (sel, fn) => root.querySelectorAll(sel).forEach(fn);
+    const key = (el, go) => { el.onkeydown = ev => { if ((ev.key === "Enter" || ev.key === " ") && ev.target === el) { ev.preventDefault(); this._serrKey = true; go(); } }; };
+    all("[data-counter-cancel]", el => { el.onclick = () => this.cancelCounterScan(); });
+    all("[data-counter-scan]", el => { el.onclick = () => this.loadCounterScan(true); });
+    all("[data-serr-open]", el => {
+      const go = () => this.openSensor(el.dataset.serrOpen);
+      el.onclick = ev => { const inner = ev?.target?.closest?.("button, a, summary, .menupop, [data-obj-link]"); if (inner && inner !== el && el.contains(inner)) return; go(); };
+      if (el.localName === "tr") key(el, go);
+    });
+    all("[data-serr-close]", el => { el.onclick = () => this.closeSensor(); });
+    all("[data-serr-find]", el => { el.onclick = () => this.pickFinding(Number(el.dataset.serrFind)); });
+    all("[data-serr-level]", el => { el.onclick = () => this.goUsage(el.dataset.serrLevel, this.su.at); });
+    all("[data-serr-move]", el => { el.onclick = () => this.goUsage(this.su.data.level, Number(el.dataset.serrAt)); });
+    all("[data-serr-show]", el => { el.onclick = () => { this.su.show = el.dataset.serrShow; this.su.error = ""; if (this.su.show === "reading") this.loadReading(); else this.render(); }; });
+    all("[data-serr-slot]", el => { const go = () => this.openSlot(Number(el.dataset.serrSlot), Number(el.dataset.slotEnd)); el.onclick = go; key(el, go); });
+    all("[data-range-from],[data-range-to],[data-range-mode],[data-range-fixed]", el => { el.onchange = () => this.changeRange(root); });
+    all("[data-range-pick]", el => { el.onclick = () => this.previewRepair(); });
+  }
+}
+const SERR_RETRY_MS = 5000; // the recorder is busy with another query: ask again after this
+const SERR_CHIPS = 8; // findings of one sensor offered above the chart
+Object.assign(TEXT.de, {
+  serrFound: "Gefundene Fehler: {count} · Sensoren: {sensors}", serrFoundHint: "Wahrscheinlich falsche Werte, die Statistik oder Energie-Dashboard verfälschen. Die größte Auswirkung steht oben.",
+  serrStartHint: "Sucht im letzten Jahr nach falschen Werten in Zählern und Messwerten. Liest nur; geändert wird erst nach Vorschau und Bestätigung.",
+  serrNone: "Kein bekanntes Fehlermuster gefunden", serrNoneSub: "Sieht ein Wert trotzdem falsch aus, öffne den Sensor über das Suchfeld und wähl die Stunde im Diagramm.",
+  serrAgain: "Erneut prüfen", serrChecked: "Geprüft {when} · Sensoren: {count}", serrLeftOut: "Nicht geprüft, weil es zu viele auf einmal wären: {count} weitere Statistiken. Zähler haben Vorrang. Einen einzelnen Sensor öffnest du über das Suchfeld.",
+  serrPick: "Anderen Sensor ansehen …", serrColError: "Fehler", serrColImpact: "Auswirkung", serrMore: "{count} weitere",
+  serrType_jump: "Sprung im Verbrauch", serrType_dip: "Kurz abgefallen", serrType_spike: "Ausreißer", serrNoFind: "Kein Fund",
+  serrWhatJump: "{was} gezählt, richtig sind {right}", serrWhatValue: "{was} gemeldet statt etwa {right}",
+  serrUse: "Verbrauch {period}", serrMax: "Höchstwert {period}", serrMin: "Tiefstwert {period}", serrNoImpact: "Der Verbrauch ändert sich nicht, nur die falschen Werte.", serrNoExtreme: "Höchst- und Tiefstwert des Tages bleiben gleich, nur die gewählten Werte ändern sich.",
+  serrOpen: "Ansehen und bereinigen", serrBack: "Alle Funde",
+  serrNoteJump: "{when}: {was} gezählt, der Zähler stieg aber nur um {right}.", serrNoteJumpWhy: "Vermutlich hat Home Assistant den ganzen Zählerstand als neuen Verbrauch gewertet, zum Beispiel nach einer Lücke oder einem kurzen Nullwert.",
+  serrNoteDip: "{when}: Der Zähler fiel auf {was}, richtig wären etwa {right}.", serrNoteDipWhy: "Springt der Wert zurück, zählt Home Assistant den Unterschied meist als neuen Verbrauch.",
+  serrNoteSpike: "{when}: {was} gemeldet statt etwa {right}.", serrNoteSpikeWhy: "Der Wert liegt weit außerhalb dessen, was der Sensor sonst meldet.",
+  serrNoteNone: "Hier wurde kein bekanntes Fehlermuster gefunden.", serrNoteNoneWhy: "Geprüft wurde das letzte Jahr. Sieht ein Balken trotzdem falsch aus, klick ihn an und wähl die Stunde.",
+  serrNoteCycle: "Dieser Zähler beginnt regelmäßig wieder bei null.", serrNoteCycleWhy: "Darum sucht Housekeeper hier nicht selbst nach Fehlern. Sieht ein Balken falsch aus, klick ihn an und wähl die Stunde.",
+  serrBusyWhy: "Eine andere Abfrage läuft gerade. Das Diagramm kannst du trotzdem nutzen.",
+  serrShow: "Anzeige", serrShowUse: "Verbrauch", serrReading: "Zählerstand", serrReadingFine: "Hier ist kein Fehler zu sehen: Der Zählerstand stimmt, nur der Verbrauch wurde falsch gezählt.",
+  serrLegendUse: "Verbrauch in {unit}", serrLegendRange: "Tiefst- bis Höchstwert in {unit}", serrLegendWrong: "falsch", serrLegendRight: "nach der Korrektur", serrRight: "richtig: {value}",
+  serrTipOpen: "Balken anklicken, um genauer hinzusehen", serrTipPick: "Stunde anklicken, um sie zu wählen; eine zweite erweitert den Zeitraum", serrPrev: "Früher", serrNext: "Später", serrPeriod: "Zeitraum",
+  serrChanges: "Das ändert sich", serrPicked: "Gewählt: {when}", serrInstead: "statt {value}", serrSame: "bleibt gleich", serrFixed: "wird berichtigt", serrNoneYet: "Noch keine Stunde gewählt.",
+  serrWhole: "Alle falschen Zählerstände dieses Sensors werden zusammen bereinigt: {count}.", serrAdjust: "Zeitraum und Ersatzwert anpassen",
+  serrFoot: "Noch wird nichts geändert. Du siehst zuerst eine Vorschau.", serrFootPick: "Klick dich bis zur Stunde durch oder gib den Zeitraum von Hand an.", serrPreview: "Vorschau erstellen",
+  serrHow: "Was wird geprüft, und was passiert beim Bereinigen?", serrHow_jump: "Home Assistant hat den ganzen Zählerstand als neuen Verbrauch gezählt, meist nach einer Lücke.",
+  serrHow_dip: "Ein Zähler meldet vorübergehend zu wenig und kommt wieder zurück.", serrHow_spike: "Ein Messwert liegt weit außerhalb des Üblichen, etwa 85 °C.",
+  serrHowBackup: "Vor jedem Schreiben entsteht ein Backup. Die alten Werte bleiben im Journal und lassen sich zurückspielen, solange niemand die Zeilen danach verändert.",
+});
+Object.assign(TEXT.en, {
+  serrFound: "Errors found: {count} · Sensors: {sensors}", serrFoundHint: "Values that are probably wrong and distort the statistics or the Energy dashboard. The largest effect comes first.",
+  serrStartHint: "Looks for wrong values in counters and measurements over the last year. Only reads; nothing changes before a preview and your confirmation.",
+  serrNone: "No known error pattern found", serrNoneSub: "If a value still looks wrong, open the sensor with the search field and pick the hour in the chart.",
+  serrAgain: "Check again", serrChecked: "Checked {when} · Sensors: {count}", serrLeftOut: "Not checked, because it would be too many at once: {count} more statistics. Counters come first. Open a single sensor with the search field.",
+  serrPick: "Look at another sensor …", serrColError: "Error", serrColImpact: "Effect", serrMore: "{count} more",
+  serrType_jump: "Jump in consumption", serrType_dip: "Dropped briefly", serrType_spike: "Outlier", serrNoFind: "Nothing found",
+  serrWhatJump: "{was} counted, {right} is right", serrWhatValue: "{was} reported instead of about {right}",
+  serrUse: "Consumption {period}", serrMax: "Highest value {period}", serrMin: "Lowest value {period}", serrNoImpact: "The consumption stays the same, only the wrong values change.", serrNoExtreme: "The highest and lowest value of the day stay the same, only the picked values change.",
+  serrOpen: "View and clean up", serrBack: "All findings",
+  serrNoteJump: "{when}: {was} counted, but the counter only rose by {right}.", serrNoteJumpWhy: "Home Assistant probably took the whole reading for new consumption, for example after a gap or a short zero.",
+  serrNoteDip: "{when}: the counter fell to {was}, about {right} would be right.", serrNoteDipWhy: "When the value jumps back, Home Assistant usually counts the difference as new consumption.",
+  serrNoteSpike: "{when}: {was} reported instead of about {right}.", serrNoteSpikeWhy: "The value is far outside what the sensor usually reports.",
+  serrNoteNone: "No known error pattern was found here.", serrNoteNoneWhy: "The last year was checked. If a bar still looks wrong, click it and pick the hour.",
+  serrNoteCycle: "This counter starts again at zero regularly.", serrNoteCycleWhy: "That is why Housekeeper does not look for errors here by itself. If a bar looks wrong, click it and pick the hour.",
+  serrBusyWhy: "Another query is running. You can use the chart anyway.",
+  serrShow: "Show", serrShowUse: "Consumption", serrReading: "Reading", serrReadingFine: "There is no error to see here: the reading is right, only the consumption was counted wrong.",
+  serrLegendUse: "Consumption in {unit}", serrLegendRange: "Lowest to highest value in {unit}", serrLegendWrong: "wrong", serrLegendRight: "after the correction", serrRight: "right: {value}",
+  serrTipOpen: "Click a bar for a closer look", serrTipPick: "Click an hour to pick it; a second one widens the period", serrPrev: "Earlier", serrNext: "Later", serrPeriod: "Period",
+  serrChanges: "What changes", serrPicked: "Picked: {when}", serrInstead: "instead of {value}", serrSame: "stays the same", serrFixed: "is corrected", serrNoneYet: "No hour picked yet.",
+  serrWhole: "All wrong readings of this counter are cleaned up together: {count}.", serrAdjust: "Adjust period and replacement",
+  serrFoot: "Nothing changes yet. You see a preview first.", serrFootPick: "Click down to the hour or enter the period by hand.", serrPreview: "Create preview",
+  serrHow: "What is checked, and what happens when cleaning up?", serrHow_jump: "Home Assistant counted the whole reading as new consumption, mostly after a gap.",
+  serrHow_dip: "A counter reports too little for a while and comes back.", serrHow_spike: "A measurement is far outside the usual, 85 °C for example.",
+  serrHowBackup: "A backup is created before every write. The old values stay in the journal and can be put back as long as nobody changes the rows afterwards.",
+});
+
 // PickerMixin: a text field that lists matching objects while typing, like the search in the top bar. A field is
 // described by its name: where its text lives, which objects it may offer and what picking one does.
 class PickerMixin {
@@ -16496,7 +16795,7 @@ class PickerMixin {
     return {
       counter: {
         get: () => this.counterId || "", set: v => { this.counterId = v; }, min: 1, types: ["entity"],
-        filter: o => o.has_statistics && o.object_id.startsWith("sensor."), pick: o => { this.counterId = o.object_id; },
+        filter: o => o.has_statistics && o.object_id.startsWith("sensor."), pick: o => this.openSensor(o.object_id),
       },
       replOld: {
         get: () => this.replOld || "", set: v => this.setPair("repl", "Old", v), min: 1, types: ["entity"], limit: 30,
@@ -31590,7 +31889,7 @@ class HAHousekeeperPanel extends HTMLElement {
     const violations = (this.policies?.rules || []).filter(r => r.enabled).reduce((n, r) => n + (r.count || 0), 0);
     const impaired = (this.monitorFunctions?.() || []).filter(f => f.enabled !== false && (f.state === "problem" || f.incident_open)).length;
     const paused = this.autoPause?.paused?.length || 0;
-    const counts = this.data ? { findingsNav: this.findingsTotal() || undefined, batteries: this.lowBatteries().length || undefined, reminders: (this.data.reminders || []).filter(r => r.state === "due").length || undefined, cleanup: this.readyQuarantine() || undefined, repair: this.counterScan?.items?.length || undefined, monitor: impaired || undefined, autopause: paused || undefined, policies: violations + missedGoals || undefined, exceptions: this.exceptionsDue() || undefined, ...this.viewCounts() } : {};
+    const counts = this.data ? { findingsNav: this.findingsTotal() || undefined, batteries: this.lowBatteries().length || undefined, reminders: (this.data.reminders || []).filter(r => r.state === "due").length || undefined, cleanup: this.readyQuarantine() || undefined, repair: this.serrTotal() || undefined, monitor: impaired || undefined, autopause: paused || undefined, policies: violations + missedGoals || undefined, exceptions: this.exceptionsDue() || undefined, ...this.viewCounts() } : {};
     const status = this.data ? this.navStatus(counts, violations, missedGoals) : {};
     return { counts, status };
   }
@@ -32030,7 +32329,7 @@ class HAHousekeeperPanel extends HTMLElement {
     this.bindPolExempt(root);
     this.bindInvSel(root);
     this.bindPolicyRow(root);
-    this.bindCounter(root);
+    this.bindSensorErrors(root);
     this.bindPicker(root);
     this.bindSystem(root);
     this.bindMonitor(root);
@@ -32433,7 +32732,7 @@ class HAHousekeeperPanel extends HTMLElement {
 }
 
 // Mix the grouped methods into the panel element and register it.
-for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, FindingsMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, ReliabilityMixin, RunsMixin, StormsMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, SearchMixin, SearchPagesMixin, LayoutMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin]) {
+for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, FindingsMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, ReliabilityMixin, RunsMixin, StormsMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, SearchMixin, SearchPagesMixin, LayoutMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin]) {
   for (const name of Object.getOwnPropertyNames(mixin.prototype)) {
     if (name !== "constructor") Object.defineProperty(HAHousekeeperPanel.prototype, name, Object.getOwnPropertyDescriptor(mixin.prototype, name));
   }

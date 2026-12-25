@@ -10,7 +10,7 @@ import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant
 
-from . import counter_repair, entity_space
+from . import counter_repair, counter_usage, entity_space
 from .const import DOMAIN
 from .db_health import database_first, db_health, recorder_retention, start_check
 from .entity_recorder import entity_recorder
@@ -31,6 +31,8 @@ from .ws_common import (
     finite_float,
     with_scanner,
 )
+
+USAGE_LATEST = 4102444800  # 1 January 2100; a time after that is a mistake
 
 
 @websocket_api.require_admin
@@ -324,6 +326,52 @@ async def websocket_range_series(
 @websocket_api.require_admin
 @websocket_api.websocket_command(
     {
+        vol.Required("type"): f"{DOMAIN}/sensor_usage",
+        vol.Required("statistic_id"): str,
+        vol.Required("level"): vol.In(counter_usage.LEVELS),
+        vol.Required("at"): vol.All(finite_float, vol.Range(min=0, max=USAGE_LATEST)),
+        vol.Optional("mode", default="hold"): vol.In(counter_repair.RANGE_MODES),
+        vol.Exclusive("range", "repair"): {
+            vol.Required("from"): finite_float,
+            vol.Required("to"): finite_float,
+            vol.Optional("fixed"): finite_float,
+        },
+        vol.Exclusive("whole", "repair"): bool,
+    }
+)
+@websocket_api.async_response
+async def websocket_sensor_usage(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Consumption (or lowest and highest value) per month, day or hour, and what a repair makes of it.
+
+    Read-only: the repair itself still runs through a plan.
+    """
+    if not recorder_ready(hass):
+        connection.send_result(msg["id"], _versioned({"error": "no_recorder", "slots": []}))
+        return
+    try:
+        async with asyncio.timeout(RELIABILITY_TIMEOUT):
+            found = await counter_repair.usage(
+                hass,
+                msg["statistic_id"],
+                msg["level"],
+                msg["at"],
+                msg["mode"],
+                msg.get("range"),
+                msg.get("whole", False),
+            )
+    except Exception as err:
+        connection.send_error(msg["id"], "sensor_usage_failed", f"{type(err).__name__}: {err}")
+        return
+    connection.send_result(msg["id"], _versioned(found))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
         vol.Required("type"): f"{DOMAIN}/counter_scan",
         vol.Optional("statistic_id"): str,
         vol.Optional("days", default=counter_repair.SCAN_DAYS): vol.All(
@@ -340,7 +388,7 @@ async def websocket_counter_scan(
     msg: dict[str, Any],
     scanner: InventoryScanner,
 ) -> None:
-    """Counters whose readings broke the order and came back (a sensor glitch). Read-only."""
+    """Counters and measurements with wrong values, and counters whose sum jumped. Read-only."""
     if not recorder_ready(hass) or not counter_repair.schema_ok():
         connection.send_result(
             msg["id"], _versioned({"available": False, "busy": False, "items": [], "checked": 0})
@@ -374,7 +422,9 @@ async def websocket_counter_scan(
             "items": items,
             "checked": found.raw["checked"],
             "cycles": found.raw.get("cycles", []),
+            "left_out": found.raw.get("left_out", 0),
             "cached": found.cached,
+            "age": round(found.age),
         }
     connection.send_result(msg["id"], _versioned(result))
 
@@ -446,3 +496,4 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, websocket_entity_attributes)
     websocket_api.async_register_command(hass, websocket_counter_scan)
     websocket_api.async_register_command(hass, websocket_range_series)
+    websocket_api.async_register_command(hass, websocket_sensor_usage)

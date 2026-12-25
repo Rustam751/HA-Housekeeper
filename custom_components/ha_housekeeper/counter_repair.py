@@ -15,6 +15,10 @@ rows between the last good row ``b`` and the first good row ``e`` get ``sum_b + 
 every row from ``e`` on loses the offset ``(sum_e - sum_b) - (state_e - state_b)``, which is exactly
 what the glitch added (zero for a ``total`` sensor, whose sum simply follows the readings).
 
+A jump is the other trace of the same mistake: the hourly readings are fine, but the ``sum`` rose by
+the whole reading, because Home Assistant took a gap or a very short zero for a reset. It is found
+from the two columns together (``find_sum_jumps``) and repaired as a range.
+
 The functions up to ``build_changes`` are pure; the ones below read and write the recorder. The
 write runs as a recorder task, so it is serialised with the recorder's own compile and writes.
 """
@@ -25,9 +29,12 @@ import hashlib
 import json
 from bisect import bisect_right
 from collections.abc import Callable, Sequence
+from datetime import tzinfo
 from typing import Any, cast
 
 from homeassistant.core import HomeAssistant
+
+from . import counter_usage
 
 MAX_SPAN = 48 * 3600  # seconds; a wrong reading that lasts longer is treated as a real change
 MIN_DEPTH = 0.001  # relative to the level; smaller wobble is noise, not a glitch
@@ -48,8 +55,20 @@ SPIKE_FENCE = (
     3.0  # spreads beyond the 1 % / 99 % readings; a spike must lie outside everything normal
 )
 SPIKE_MIN_POINTS = 30
+SPIKE_USUAL = 3  # a load that leaves its band more often than this does so by itself (a washer)
+# Units of readings that move slowly: one wild reading counts there, not only a wild mean.
+STEADY_UNITS = frozenset({"°C", "°F", "K", "hPa", "mbar", "inHg"})
+# What a common probe reports when it fails; an error however often it comes, unlike a sauna.
+FAULT_READINGS = {"°C": (85.0, -127.0), "°F": (185.0, -196.6)}
 CYCLE_MIN_RUNS = 3  # this many "glitches" that all start near zero are a counter that resets
 CYCLE_LEVEL = 0.05  # near zero: below this share of the highest reading in the glitches
+JUMP_TOLERANCE = 0.1  # how far the surplus may be from a multiple of the reading before it
+JUMP_LEVEL = 0.01  # a jump below this share of the highest reading is not worth a finding
+JUMP_CYCLE = 3  # this many falls of the reading are a counter that resets on schedule
+JUMP_SURE = 7 * 86400  # a counter that never fell for this long does not reset on schedule
+EFFECT_FINDINGS = 50  # findings of one sensor whose effect is worked out
+CYCLE_STEP = 0.5  # a sensor error regains at least this share of its fall in one step
+CYCLE_FALLS = 0.1  # share of falling rows above which the readings are no rising counter at all
 EPS = 1e-9
 
 
@@ -187,17 +206,50 @@ def is_cycle(runs: list[dict[str, Any]]) -> bool:
     return top > 0 and all(max(run["gb"], run["ga"]) <= CYCLE_LEVEL * top for run in runs)
 
 
+def resets_often(points: list[tuple[float, float]], max_span: float = MAX_SPAN) -> bool:
+    """A daily or hourly meter: it falls again and again and climbs back up step by step.
+
+    A sensor error comes back in one step, close to where it was. So a fall counts as a reset when
+    the old level is reached within ``max_span`` without such a step, or not before the next fall. A
+    reading that falls in every tenth row (an hourly meter) is no meter with a few errors either. A
+    monthly meter does not count: its resets never look like a short error.
+    """
+    falls = resets = 0
+    for i in range(1, len(points)):
+        level, low = points[i - 1][1], points[i][1]
+        if not low < 0.9 * level:
+            continue
+        falls += 1
+        if resets >= CYCLE_MIN_RUNS:
+            continue
+        step, again, back = 0.0, False, False
+        for j in range(i + 1, len(points)):
+            if points[j][0] - points[i - 1][0] > max_span:
+                break
+            step = max(step, points[j][1] - points[j - 1][1])
+            again = again or points[j][1] < 0.9 * points[j - 1][1]
+            if points[j][1] >= level - tolerance(level, low):
+                back = True
+                break
+        if step < CYCLE_STEP * (level - low) and (back or again):
+            resets += 1
+    return resets >= CYCLE_MIN_RUNS or (
+        falls >= CYCLE_MIN_RUNS and falls > CYCLE_FALLS * len(points)
+    )
+
+
 def analyse_cycle(
     short_rows: list[dict[str, Any]],
     long_rows: list[dict[str, Any]],
     max_span: float = MAX_SPAN,
 ) -> tuple[list[dict[str, Any]], bool]:
     """Findings of one counter and whether it is a resetting one (then it has no findings)."""
-    runs = {
-        "short_term": find_runs(ref_points(short_rows, "short_term"), max_span),
-        "long_term": find_runs(ref_points(long_rows, "long_term"), max_span),
+    points = {
+        "short_term": ref_points(short_rows, "short_term"),
+        "long_term": ref_points(long_rows, "long_term"),
     }
-    if any(is_cycle(found) for found in runs.values()):
+    runs = {table: find_runs(found, max_span) for table, found in points.items()}
+    if any(is_cycle(runs[t]) or (runs[t] and resets_often(points[t], max_span)) for t in points):
         return [], True
     return merge_runs(runs), False
 
@@ -264,6 +316,64 @@ def mean_points(rows: list[dict[str, Any]], table: str) -> list[tuple[float, flo
     return [
         (row["ts"] + SLOT[table] / 2, row["mean"]) for row in rows if row.get("mean") is not None
     ]
+
+
+def find_sum_jumps(
+    rows: list[dict[str, Any]], findings: Sequence[dict[str, Any]] = ()
+) -> list[dict[str, Any]]:
+    """Hours in which the ``sum`` rose by the whole reading although the reading hardly moved.
+
+    That is what a reset leaves that never happened. ``findings`` are the dips of the same counter:
+    their hours are left to them. A counter that falls again and again resets on schedule (a daily
+    meter), and there the same trace is right, so it has no jumps. The last row is never a jump: a
+    repair needs a good hour after it.
+    """
+    ordered = [r for r in rows if r.get("state") is not None and r.get("sum") is not None]
+    if len(ordered) < 3:
+        return []
+    top = max(row["state"] for row in ordered)
+    ref = REF["long_term"]
+    falls = 0
+    jumps: list[dict[str, Any]] = []
+    for b, e in zip(ordered[:-1], ordered[1:], strict=True):
+        if any(f["start"] < e["ts"] + ref and b["ts"] + ref < f["end"] for f in findings):
+            continue
+        right = e["state"] - b["state"]
+        if right < -tolerance(b["state"], e["state"]):
+            falls += (
+                e["state"] < 0.9 * b["state"]
+            )  # Home Assistant takes no smaller fall for a reset
+            continue
+        counted = e["sum"] - b["sum"]
+        extra = counted - right
+        if b["state"] <= JUMP_LEVEL * top or extra <= 0 or e is ordered[-1]:
+            continue
+        times = round(extra / b["state"])
+        if times < 1 or abs(extra - times * b["state"]) > JUMP_TOLERANCE * b["state"]:
+            continue
+        end = e["ts"] + SLOT["long_term"]
+        gap = b["ts"] + SLOT["long_term"]
+        jumps.append(
+            {
+                "bad_first": e["ts"],
+                "bad_last": end - 1,
+                "good_before": b["state"],
+                "good_after": e["state"],
+                "counted": counted,
+                "right": right,
+                "gap": max(0, round((e["ts"] - gap) / SLOT["long_term"])),
+                # The hours without values belong to it: a wrong raw value may lie in there.
+                "suggest": {
+                    "from": gap if end - gap <= RANGE_MAX_SPAN else e["ts"],
+                    "to": end - 1,
+                },
+            }
+        )
+    span = ordered[-1]["ts"] - ordered[0]["ts"]
+    often = len(jumps) > CYCLE_FALLS * len(ordered)  # an hourly meter under a constant load
+    if falls >= JUMP_CYCLE or (len(jumps) >= JUMP_CYCLE and (falls or often or span < JUMP_SURE)):
+        return []
+    return jumps
 
 
 def suggest_range(finding: dict[str, Any]) -> dict[str, float]:
@@ -442,6 +552,17 @@ def _tail_rows(rows: list[dict[str, Any]], tails: list[dict[str, Any]]) -> int:
         return 0
     first = min(tail["from"] for tail in tails)
     return sum(1 for row in rows if row["ts"] >= first and row.get("sum") is not None)
+
+
+def reading_changes(changes: dict[str, Any]) -> bool:
+    """Whether a repair replaces readings, or only recalculates the sum."""
+    return bool(changes["states"]) or any(
+        not _same(old, new)
+        for table in ("short_term", "long_term")
+        for row in changes[table]["rows"]
+        for name, old, new in zip(changes[table]["cols"], row["old"], row["new"], strict=True)
+        if name != "sum"
+    )
 
 
 def fingerprint(findings: list[dict[str, Any]], counts: dict[str, int], mode: str) -> str:
@@ -712,6 +833,12 @@ def schema_ok() -> bool:
     return all(hasattr(model, name) for model, names in needs.items() for name in names)
 
 
+def _zone() -> tzinfo:
+    from homeassistant.util import dt as dt_util
+
+    return dt_util.get_default_time_zone()
+
+
 def _models() -> dict[str, Any]:
     from homeassistant.components.recorder.db_schema import (
         States,
@@ -731,7 +858,12 @@ def _models() -> dict[str, Any]:
 
 
 def _load_stats(
-    session: Any, table: str, meta_id: int, since: float | None, measure: bool = False
+    session: Any,
+    table: str,
+    meta_id: int,
+    since: float | None,
+    measure: bool = False,
+    until: float | None = None,
 ) -> list[dict]:
     from sqlalchemy import select
 
@@ -742,6 +874,8 @@ def _load_stats(
     query = select(*columns).where(model.metadata_id == meta_id)
     if since is not None:
         query = query.where(model.start_ts >= since)
+    if until is not None:
+        query = query.where(model.start_ts <= until)
     rows = []
     for row in session.execute(query.order_by(model.start_ts)).all():
         item = {"id": row.id, "ts": row.start_ts, "state": row.state, "sum": row.sum}
@@ -749,6 +883,21 @@ def _load_stats(
             item.update(mean=row.mean, min=row.min, max=row.max)
         rows.append(item)
     return rows
+
+
+def _row_before(
+    session: Any, table: str, meta_id: int, ts: float, measure: bool = False
+) -> dict[str, Any] | None:
+    """The last statistics row that starts before ``ts``."""
+    from sqlalchemy import func, select
+
+    model = _models()[table]
+    last = session.execute(
+        select(func.max(model.start_ts)).where(model.metadata_id == meta_id, model.start_ts < ts)
+    ).scalar()
+    if last is None:
+        return None
+    return _load_stats(session, table, meta_id, last, measure, last)[0]
 
 
 def _load_states(
@@ -859,6 +1008,12 @@ def _prepare_range(
     measure = not counter
     since = start - RANGE_LOOKBACK
     short_rows = _load_stats(session, "short_term", meta_id, since, measure)
+    if counter:
+        # The whole year, for its consumption, and the row before it: there the year starts to count,
+        # and it is the good row before the range when the gap in front of it is longer than that.
+        since = min(since, counter_usage.period(start, "year", _zone())[0])
+        if row := _row_before(session, "long_term", meta_id, since):
+            since = row["ts"]
     long_rows = _load_stats(session, "long_term", meta_id, since, measure)
     state_rows = _load_states(session, statistic_id, start - 1e-6, end + 1e-6, MAX_ROWS + 1)
     sources: list[list[tuple[float, float]]] = []
@@ -949,8 +1104,13 @@ def _prepare_range(
     elif total == 0:
         error = "nothing_found"
     shape = [round(start), round(end), mode, fixed, sorted(counts.items()), checksum]
+    repaired = counter_usage.rewritten(long_rows, changes["long_term"])
     result = {
         **base,
+        "effect": counter_usage.counter_effect(long_rows, repaired, _zone())
+        if counter
+        else counter_usage.measurement_effect(long_rows, repaired, start, end, _zone()),
+        "reading": reading_changes(changes),
         "low": finding["low"],
         "high": finding["high"],
         "available": available,
@@ -964,6 +1124,50 @@ def _prepare_range(
         "error": error,
     }
     return result, {"meta_id": meta_id, "changes": changes, "counter": counter}
+
+
+def extreme_points(rows: list[dict[str, Any]], table: str) -> list[tuple[float, float]]:
+    """Per row the lowest or highest reading, whichever is further from the mean.
+
+    One wild reading hardly moves the mean of an hour, but it is what the chart shows.
+    """
+    points = []
+    for row in rows:
+        mean = row.get("mean")
+        if mean is None:
+            continue
+        value = mean
+        for other in (row.get("min"), row.get("max")):
+            if other is not None and abs(other - mean) > abs(value - mean):
+                value = other
+        points.append((row["ts"] + SLOT[table] / 2, value))
+    return points
+
+
+def measurement_findings(
+    short_rows: list[dict[str, Any]],
+    long_rows: list[dict[str, Any]],
+    unit: str | None,
+    max_span: float = MAX_SPAN,
+) -> list[dict[str, Any]]:
+    """Wild readings of a measurement. A load that is only on now and then is not an error."""
+    steady = unit in STEADY_UNITS
+    points = extreme_points if steady else mean_points
+    runs = {
+        "short_term": find_spikes(points(short_rows, "short_term"), max_span),
+        "long_term": find_spikes(points(long_rows, "long_term"), max_span),
+    }
+    if any(len(found) > SPIKE_USUAL for found in runs.values()):
+        faults = FAULT_READINGS.get(unit or "", ())
+        runs = {
+            table: [
+                r
+                for r in found
+                if any(abs(r["high"] - f) < 0.06 or abs(r["low"] - f) < 0.06 for f in faults)
+            ]
+            for table, found in runs.items()
+        }
+    return merge_runs(runs)
 
 
 def _gather(
@@ -983,6 +1187,7 @@ def _gather(
         "long": long_rows,
         "findings": findings,
         "cycle": cycle,
+        "jumps": [] if cycle else find_sum_jumps(long_rows, findings),
     }
 
 
@@ -995,39 +1200,115 @@ def _gather_measure(
     meta_id, unit = info[0], info[1]
     short_rows = _load_stats(session, "short_term", meta_id, since, True)
     long_rows = _load_stats(session, "long_term", meta_id, since, True)
-    findings = merge_runs(
-        {
-            "short_term": find_spikes(mean_points(short_rows, "short_term"), max_span),
-            "long_term": find_spikes(mean_points(long_rows, "long_term"), max_span),
+    findings = measurement_findings(short_rows, long_rows, unit, max_span)
+    return {
+        "meta_id": meta_id,
+        "unit": unit,
+        "short": short_rows,
+        "long": long_rows,
+        "findings": findings,
+    }
+
+
+def _finding_effect(
+    session: Any, data: dict[str, Any], finding: dict[str, Any], kind: str
+) -> dict[str, Any] | None:
+    """What one finding does to the month of a counter, or to the day of a measurement."""
+    zone = _zone()
+    if kind == "measurement":
+        start, end = finding["bad_first"], finding["bad_last"]
+        rows = data["long"] if "long_term" in finding["count"] else data["short"]
+        slot = SLOT["long_term"] if "long_term" in finding["count"] else SLOT["short_term"]
+        first = counter_usage.period(start, "day", zone)[0]
+        last = counter_usage.period(end, "day", zone)[1]
+        day = [r for r in rows if first <= r["ts"] < last]
+        good = [r for r in day if r["ts"] + slot <= start or r["ts"] > end]
+        was = counter_usage.extremes(day, first, last)
+        now = counter_usage.extremes(good, first, last)
+        if was is None:
+            return None
+        normal = finding["bracket"][1]
+        now = now or [normal, normal]
+        high = finding["high"] - normal >= normal - finding["low"]
+        return {
+            "period": "max" if high else "min",
+            "start": first,
+            "end": last,
+            "before": was[1] if high else was[0],
+            "after": now[1] if high else now[0],
         }
-    )
-    return {"unit": unit, "findings": findings}
+    block = stats_changes(data["long"], "long_term", [finding], "hold")
+    rows = data["long"]
+    month = counter_usage.period(finding["bad_last"], "month", zone)
+    if rows and month[0] < rows[0]["ts"]:
+        # The rows of the check start inside this month: take the rest of it as well.
+        head = _row_before(session, "long_term", data["meta_id"], month[0])
+        since = head["ts"] if head else month[0]
+        rows = _load_stats(session, "long_term", data["meta_id"], since)
+    after = counter_usage.rewritten(rows, block)
+    months = [e for e in counter_usage.counter_effect(rows, after, zone) if e["period"] == "month"]
+    return max(months, key=lambda e: abs(e["before"] - e["after"]), default=None)
+
+
+def _public(session: Any, data: dict[str, Any], kind: str) -> list[dict[str, Any]]:
+    """The findings of one sensor for the panel, each with its type, its period and its effect."""
+    result = [
+        {
+            **public_finding(f),
+            # A counter may also report too much for a while.
+            "type": "spike"
+            if kind == "measurement" or f["high"] - f["bracket"][3] > f["bracket"][1] - f["low"]
+            else "dip",
+            "suggest": suggest_range(f),
+            "effect": _finding_effect(session, data, f, kind) if i < EFFECT_FINDINGS else None,
+        }
+        for i, f in enumerate(data["findings"])
+    ]
+    for jump in data.get("jumps", [])[:EFFECT_FINDINGS]:
+        span = {
+            "bad_first": jump["suggest"]["from"],
+            "bad_last": jump["suggest"]["to"],
+            "bracket": (0, jump["good_before"], 0, jump["good_after"]),
+        }
+        effect = _finding_effect(session, data, span, kind)
+        result.append({**jump, "type": "jump", "effect": effect})
+    for finding in result:
+        finding["impact"] = counter_usage.impact(finding["effect"])
+    return result
 
 
 def scan_blocking(
     hass: HomeAssistant, statistic_ids: list[str] | None, days: int | None, max_span: float
 ) -> dict[str, Any]:
-    """Blocking: counters with glitches and measurements with spikes (statistics of the recorder)."""
+    """Blocking: counters with glitches and measurements with spikes (statistics of the recorder).
+
+    Without IDs at most ``SCAN_IDS * 2`` statistics are read, counters first: a wrong sum stays in
+    the Energy dashboard for good. ``left_out`` says how many were not reached.
+    """
     from datetime import UTC, datetime, timedelta
 
     from homeassistant.components.recorder.util import session_scope
-    from sqlalchemy import select
+    from sqlalchemy import func, select
 
     meta = _models()["meta"]
     since = (datetime.now(UTC) - timedelta(days=days)).timestamp() if days else None
     items: list[dict[str, Any]] = []
     cycles: list[str] = []
-    checked = 0
+    checked = left_out = 0
     with session_scope(hass=hass, read_only=True) as session:
         if statistic_ids is None:
             statistic_ids = list(
                 session.execute(
                     select(meta.statistic_id)
                     .where(meta.source == "recorder")
-                    .order_by(meta.statistic_id)
+                    .order_by(func.coalesce(meta.has_sum, False).desc(), meta.statistic_id)
                     .limit(SCAN_IDS * 2)
                 ).scalars()
             )
+            total = session.execute(
+                select(func.count()).select_from(meta).where(meta.source == "recorder")
+            ).scalar()
+            left_out = max(0, (total or 0) - len(statistic_ids))
         for statistic_id in statistic_ids:
             data = _gather(session, statistic_id, since, max_span)
             kind = "counter"
@@ -1039,19 +1320,83 @@ def scan_blocking(
             checked += 1
             if data.get("cycle"):
                 cycles.append(statistic_id)
-            if data["findings"]:
+            if data["findings"] or data.get("jumps"):
                 items.append(
                     {
                         "statistic_id": statistic_id,
                         "unit": data["unit"],
                         "kind": kind,
-                        "findings": [
-                            {**public_finding(f), "suggest": suggest_range(f)}
-                            for f in data["findings"]
-                        ],
+                        "findings": _public(session, data, kind),
                     }
                 )
-    return {"items": items, "checked": checked, "cycles": cycles}
+    return {"items": items, "checked": checked, "cycles": cycles, "left_out": left_out}
+
+
+def usage_blocking(
+    hass: HomeAssistant,
+    statistic_id: str,
+    level: str,
+    at: float,
+    mode: str = "hold",
+    rng: dict[str, Any] | None = None,
+    whole: bool = False,
+) -> dict[str, Any]:
+    """Blocking: what a sensor used in the months of a year, the days of a month or the hours of a day.
+
+    With ``rng``, or ``whole`` for every dip the check found, each slot also carries its value after
+    that repair, and ``fix`` says what it changes or why it cannot run. Nothing is written.
+    """
+    from homeassistant.components.recorder.util import session_scope
+    from sqlalchemy import func, select
+
+    zone = _zone()
+    with session_scope(hass=hass, read_only=True) as session:
+        info = _meta_any(session, statistic_id)
+        if info is None:
+            return {"error": "no_range_statistics", "slots": []}
+        meta_id, unit, counter, _ = info
+        fix: dict[str, Any] | None = None
+        block: dict[str, Any] | None = None
+        if rng or whole:
+            found, data = (
+                _prepare_range(session, statistic_id, mode, rng)
+                if rng
+                else _prepare(session, statistic_id, mode, MAX_SPAN)
+            )
+            fix = {
+                key: found.get(key)
+                for key in ("error", "effect", "reading", "counts", "skipped", "bracket")
+            }
+            fix["findings"] = len(found.get("findings") or [])
+            if data is not None and not found.get("error"):
+                block = data["changes"]["long_term"]
+        start, end = counter_usage.period(at, level, zone)
+        rows = _load_stats(session, "long_term", meta_id, start, not counter, end)
+        if head := _row_before(session, "long_term", meta_id, start, not counter):
+            rows.insert(0, head)
+        model = _models()["long_term"]
+        first, last = session.execute(
+            select(func.min(model.start_ts), func.max(model.start_ts)).where(
+                model.metadata_id == meta_id
+            )
+        ).one()
+    after = counter_usage.rewritten(rows, block) if block else None
+    value = counter_usage.used if counter else counter_usage.extremes
+    return {
+        "error": None,
+        "kind": "counter" if counter else "measurement",
+        "unit": unit,
+        "level": level,
+        "start": start,
+        "end": end,
+        "first": first,
+        "last": last,
+        "slots": [
+            [a, b, value(rows, a, b), value(after, a, b) if after is not None else None]
+            for a, b in counter_usage.slots(at, level, zone)
+        ],
+        "fix": fix,
+    }
 
 
 def series_blocking(
@@ -1137,6 +1482,13 @@ def _prepare(
         "skipped": {
             t: changes[t]["skipped"] for t in ("short_term", "long_term") if changes[t]["skipped"]
         },
+        "effect": counter_usage.counter_effect(
+            data["long"],
+            counter_usage.rewritten(data["long"], changes["long_term"]),
+            _zone(),
+            hours=len(findings) == 1,
+        ),
+        "reading": reading_changes(changes),
         "unit": data["unit"],
         "mode": mode,
         "fingerprint": fingerprint(findings, changes["counts"], mode),
@@ -1412,6 +1764,24 @@ async def series(
         return {"error": "schema_unknown", "points": []}
     return await get_instance(hass).async_add_executor_job(
         series_blocking, hass, statistic_id, start, end
+    )
+
+
+async def usage(
+    hass: HomeAssistant,
+    statistic_id: str,
+    level: str,
+    at: float,
+    mode: str = "hold",
+    rng: dict[str, Any] | None = None,
+    whole: bool = False,
+) -> dict[str, Any]:
+    from homeassistant.components.recorder import get_instance
+
+    if not schema_ok():
+        return {"error": "schema_unknown", "slots": []}
+    return await get_instance(hass).async_add_executor_job(
+        usage_blocking, hass, statistic_id, level, at, mode, rng, whole
     )
 
 

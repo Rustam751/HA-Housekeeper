@@ -4635,38 +4635,55 @@ test("findings get a status: known, snoozed, hidden, new and in work, and the li
 
 test("the counter assistant scans, previews with a chart and asks for REPAIR", async () => {
   const { el, shadow } = panel("en");
-  const found = { available: true, busy: false, checked: 12, items: [{ statistic_id: "sensor.water", name: "Water", unit: "m³", findings: [{ bad_first: 1788220800, bad_last: 1788260800, low: 41.5, high: 41.5, good_before: 91.69, good_after: 91.8 }] }] };
-  const sent = [];
+  const T = 1788220800, H = 3600, effect = { period: "month", start: T, end: T + 30 * 86400, before: 88.2, after: 7.6 };
+  const found = { available: true, busy: false, checked: 12, left_out: 0, cycles: [], age: 60, items: [
+    { statistic_id: "sensor.water", name: "Water", unit: "m³", findings: [{ type: "dip", rows: { long_term: 2 }, bad_first: T, bad_last: T + 2 * H, low: 41.5, high: 41.5, good_before: 91.69, good_after: 91.8, suggest: { from: T - 1800, to: T + 2 * H + 1799 }, effect: { ...effect, before: 50 }, impact: 0.85 }] },
+    { statistic_id: "sensor.garden", name: "Garden", unit: "m³", findings: [{ type: "jump", bad_first: T, bad_last: T + H - 1, good_before: 80.559, good_after: 80.572, counted: 80.572, right: 0.013, gap: 2, suggest: { from: T - 2 * H, to: T + H - 1 }, effect, impact: 0.91 }] }] };
+  const usage = msg => ({ error: null, kind: "counter", unit: "m³", level: msg.level, start: T, end: T + 2 * H, first: T - 86400, last: T + 86400, slots: [[T, T + H, 80.572, msg.range || msg.whole ? 0.013 : null], [T + H, T + 2 * H, 0.5, msg.range || msg.whole ? 0.5 : null]], fix: msg.range || msg.whole ? { error: null, effect: [effect], reading: false, findings: 1 } : null });
+  const sent = [], last = () => JSON.parse(JSON.stringify(sent.at(-1))), later = () => new Promise(done => setTimeout(done, 0));
   el.data = stepCData().data; el.journal = []; el.view = "repair"; el.repairTask = "repair_counter"; el.cleanupKind = "repair_counter";
-  el._hass = { language: "en", callWS: async msg => { sent.push(msg); return msg.type.endsWith("counter_scan") ? found : { ...REPAIR_PLAN }; } };
+  el._hass = { language: "en", callWS: async msg => {
+    sent.push(msg);
+    if (msg.type.endsWith("counter_scan")) return msg.statistic_id ? { ...found, items: [] } : found;
+    return msg.type.endsWith("sensor_usage") ? usage(msg) : { ...REPAIR_PLAN };
+  } };
   el.render();
-  assert.ok(shadow.innerHTML.includes("A counter must never fall") && shadow.innerHTML.includes("data-counter-scan") && shadow.innerHTML.includes("data-range-pick"));
+  assert.ok(shadow.innerHTML.includes("Not checked yet") && shadow.innerHTML.includes("data-picker=\"counter\""));
   assert.equal((shadow.innerHTML.match(/data-counter-scan/g) || []).length, 1, "one button starts the check, also before the first one");
   await el.loadCounterScan(true);
-  assert.ok(shadow.innerHTML.includes("sensor.water") && shadow.innerHTML.includes("data-counter-pick"));
-  el.counterSel = "sensor.water"; el.counterMode = "interpolate";
-  await el.createPlan();
-  assert.equal(JSON.stringify(sent[1]), JSON.stringify({ type: "ha_housekeeper/plan_create", actions: [{ kind: "repair_counter", object_id: "sensor.water", mode: "interpolate" }] }));
+  let html = shadow.innerHTML;
+  assert.ok(html.includes("Errors found: 2") && html.indexOf('data-serr-open="sensor.garden"') < html.indexOf('data-serr-open="sensor.water"'), "the largest effect comes first");
+  // A jump opens with the wrong bar marked and is repaired by its own period.
+  await el.openSensor("sensor.garden"); await later();
+  html = shadow.innerHTML;
+  assert.ok(html.includes("the counter only rose by 0.013") && html.includes("ubar bad") && html.includes("ubar good") && html.includes("instead of 88.2"));
+  assert.deepEqual(last().range, { from: T - 2 * H, to: T + H - 1 });
+  el.previewRepair(); await later();
+  assert.deepEqual(last().actions, [{ kind: "repair_range", object_id: "sensor.garden", mode: "hold", range: { from: T - 2 * H, to: T + H - 1 } }]);
+  // Short dips of a counter are repaired together.
+  await el.openSensor("sensor.water"); await later();
+  assert.equal(last().whole, true);
+  el.rangeMode = "interpolate"; el.previewRepair(); await later();
+  assert.deepEqual(last(), { type: "ha_housekeeper/plan_create", actions: [{ kind: "repair_counter", object_id: "sensor.water", mode: "interpolate" }] });
   el.confirmation = { plan_id: "r1", token: "t", execute: ["sensor.water"], needs_acknowledgement: [] };
   el.render();
-  const html = shadow.innerHTML;
+  html = shadow.innerHTML;
   assert.ok(html.includes("<polyline") && html.includes("5-minute rows") && !html.includes("data-confirm-word"));
-  el.view = "repair"; el.render();
-  // A range picked by hand becomes a repair_range request with seconds since 1970.
-  el.counterId = "sensor.water"; el.rangeFrom = "2026-10-01T10:00"; el.rangeTo = "2026-10-01T12:00"; el.rangeMode = "fixed"; el.rangeFixed = "91,7";
-  el.pickRange(shadow);
-  await new Promise(r => setTimeout(r, 0));
-  const range = sent.at(-1).actions[0];
-  assert.equal(range.kind, "repair_range"); assert.equal(range.mode, "fixed"); assert.equal(range.range.fixed, 91.7);
-  assert.equal(range.range.to - range.range.from, 7200);
-  // A spike found in a measurement fills the range and shows the readings with two sliders.
-  el.view = "repair"; el.render();
-  el._hass = { language: "en", callWS: async msg => { sent.push(msg); return { error: null, kind: "measurement", unit: "°C", table: "short_term", points: Array.from({ length: 20 }, (_, i) => [1788200000 + i * 300, 20 + (i === 10 ? 65 : 0)]) }; } };
-  el.takeRange("sensor.boiler", 1788202900, 1788203300);
-  await new Promise(r => setTimeout(r, 0));
-  assert.equal(sent.at(-1).type, "ha_housekeeper/range_series");
-  assert.ok(shadow.innerHTML.includes('data-range-slide="from"') && shadow.innerHTML.includes("data-range-band"));
-  assert.equal(el.rangeFrom, el.localStamp(1788202900)); assert.equal(el.counterId, "sensor.boiler");
+  // While the next level loads, the old bars take no second click.
+  el.su.loading = false; el.openSlot(T, T + 86400); const from = el.rangeFrom; el.openSlot(T, T + 86400);
+  assert.equal(el.rangeFrom, from); await later();
+  assert.equal(el.zoneTime(el.zoneStamp(T)), T);
+  // Without a finding the person picks the hour; a second hour widens the period, and a fixed value may be typed with a comma.
+  el.view = "repair"; await el.openSensor("sensor.other"); await later();
+  assert.ok(shadow.innerHTML.includes("No known error pattern") && /data-range-pick disabled/.test(shadow.innerHTML));
+  el.pickHour(T, T + H); el.pickHour(T + H, T + 2 * H); await later();
+  assert.deepEqual(last().range, { from: T, to: T + 2 * H - 1 });
+  el.rangeMode = "fixed"; el.rangeFixed = "91,7"; el.previewRepair(); await later();
+  assert.equal(last().actions[0].range.fixed, 91.7);
+  // A repair in the journal has its sensor checked again.
+  el.defer = fn => setTimeout(fn, 0);
+  el.view = "repair"; el.closeSensor(); el.journal = [{ plan_id: "r1", kinds: ["repair_counter"], done_objects: ["sensor.water"] }]; el.render(); await later(); await later();
+  assert.ok(!shadow.innerHTML.includes('data-serr-open="sensor.water"') && shadow.innerHTML.includes('data-serr-open="sensor.garden"'));
   const action = { ...REPAIR_PLAN.actions[0], kind: "repair_range", mode: "hold", counter: { kind: "measurement", unit: "°C", range: { from: 1788220800, to: 1788224400 }, bracket: [1788220000, 20, 1788225000, 21], available: { states: 4, short_term: 0, long_term: 2 },
     counts: { states: 2, short_term: 0, long_term: 1, estimated_long_term: 1, tail_short_term: 0, tail_long_term: 0 }, detail: { states: [[1788221000, "85", "20"]], short_term: { cols: ["mean", "min", "max"], rows: [], tails: [] }, long_term: { cols: ["mean", "min", "max"], rows: [[1788220800, [85, 20, 85], [20, 20, 20]]], tails: [] } }, series: [] } };
   const html2 = el.rangeDetail(action);
@@ -4927,8 +4944,8 @@ test("detail, maintenance and settings offer their options as tiles that open on
   const sent = [];
   el._hass = { language: "en", callWS: async msg => { sent.push(msg); return { error: null, kind: "counter", unit: "m³", table: "long_term", points: [] }; } };
   el.repairValues("sensor.water");
-  assert.equal(el.view, "repair"); assert.equal(el.repairTask, "repair_counter"); assert.equal(el.counterId, "sensor.water");
-  assert.equal(sent.at(-1).type, "ha_housekeeper/range_series");
+  assert.equal(el.view, "repair"); assert.equal(el.repairTask, "repair_counter"); assert.equal(el.counterOpen, "sensor.water");
+  assert.equal(sent.at(-1).statistic_id, "sensor.water");
   el.view = "maintenance"; el.render();
   for (const id of ["backup", "updates", "blueprints"]) assert.ok(shadow.innerHTML.includes(`data-view-tab="maintenance|${id}"`), id);
   el.view = "settings"; el.settingsTab = "protection"; el.render();
@@ -4958,8 +4975,9 @@ test("the sensor field lists matching sensors with statistics while typing and t
   assert.ok(html.includes('data-picker-item="entity:sensor.water_meter"') && !html.includes("water_off") && !html.includes("light.water"));
   assert.ok(html.includes('data-picker-clear="counter"'));  // the cross empties the field, and is not there while it is empty
   el.counterId = ""; assert.ok(!el.pickerBox("counter", "sensor.x").includes("data-picker-clear")); el.counterId = "water";
+  el.openSensor = id => { el.counterOpen = id; };
   el.pickerPick("counter", "entity:sensor.water_temp");
-  assert.equal(el.counterId, "sensor.water_temp"); assert.equal(el._picker.open, false);
+  assert.equal(el.counterOpen, "sensor.water_temp"); assert.equal(el._picker.open, false);
   // the dependency path uses the same search for every kind of object and opens the picked one
   el.data = { ...el.data, objects: [...el.data.objects, { object_type: "device", object_id: "d1", name: "Water pump", status: "active" }] };
   el.graphQuery = "water pump";

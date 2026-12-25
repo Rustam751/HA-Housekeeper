@@ -13,7 +13,9 @@ from custom_components.ha_housekeeper.counter_repair import (  # noqa: E402
     analyse,
     build_changes,
     find_runs,
+    find_sum_jumps,
     fingerprint,
+    measurement_findings,
 )
 
 START = datetime(2026, 10, 1, tzinfo=UTC).timestamp()
@@ -675,3 +677,121 @@ def test_a_counter_that_resets_every_day_has_no_glitches() -> None:
     on_a_high_level = [1000 + v for v in daily]
     on_a_high_level[30] = 5.0  # one real dip on a high level is still found
     assert len(analyse([], hourly(on_a_high_level, increasing=False))) == 1
+
+
+async def _import_sums(hass, statistic_id: str, rows: list[dict]) -> None:
+    from homeassistant.components.recorder.models import StatisticMeanType
+    from homeassistant.components.recorder.statistics import async_import_statistics
+    from pytest_homeassistant_custom_component.components.recorder.common import (
+        async_wait_recording_done,
+    )
+
+    async_import_statistics(
+        hass,
+        {
+            "mean_type": StatisticMeanType.NONE,
+            "has_sum": True,
+            "name": None,
+            "source": "recorder",
+            "statistic_id": statistic_id,
+            "unit_class": "volume",
+            "unit_of_measurement": "m³",
+        },
+        rows,
+    )
+    await async_wait_recording_done(hass)
+
+
+async def test_a_reading_counted_as_consumption_is_found_repaired_and_undone(
+    recorder_mock, hass
+) -> None:
+    """The reading is right all the time, only the sum jumped by the whole reading after a gap."""
+    from homeassistant.components.recorder import get_instance
+
+    from custom_components.ha_housekeeper import counter_repair
+
+    states = [80.0 + i * 0.01 for i in range(100)]
+    rows = [
+        {
+            "start": BASE + timedelta(hours=i),
+            "state": state,
+            "sum": state - 80 + (states[47] if i >= 50 else 0),
+        }
+        for i, state in enumerate(states)
+        if i not in (48, 49)
+    ]
+    daily = [
+        {"start": BASE + timedelta(hours=i), "state": (i % 24) * 0.1, "sum": i * 0.1}
+        for i in range(24 * 12)
+    ]
+    await _import_sums(hass, SENSOR, rows)
+    await _import_sums(hass, "sensor.water_today", daily)
+    instance = get_instance(hass)
+
+    def scan() -> dict:
+        return counter_repair.scan_blocking(hass, None, 365, counter_repair.MAX_SPAN)
+
+    found = await instance.async_add_executor_job(scan)
+    assert [i["statistic_id"] for i in found["items"]] == [SENSOR]  # the daily meter is fine
+    assert found["cycles"] == ["sensor.water_today"]
+    [jump] = found["items"][0]["findings"]
+    assert jump["type"] == "jump" and jump["counted"] == pytest.approx(80.5)
+    assert jump["right"] == pytest.approx(0.03)
+
+    rng = {**jump["suggest"], "fixed": None}
+    at = (BASE + timedelta(hours=50)).timestamp()
+    usage = await counter_repair.usage(hass, SENSOR, "day", at, "hold", rng, False)
+    assert usage["fix"]["error"] is None and usage["fix"]["reading"] is False
+    bad = [s for s in usage["slots"] if s[2] is not None and s[2] > 1]
+    assert len(bad) == 1 and bad[0][2] == pytest.approx(80.5) and bad[0][3] < 0.1
+
+    before = await instance.async_add_executor_job(_dump, hass)
+    plan = await counter_repair.prepare(hass, SENSOR, "hold", rng=rng)
+    assert plan["effect"][0]["after"] == pytest.approx(0.03)
+    written = await counter_repair.apply(hass, SENSOR, "hold", plan["fingerprint"], rng=rng)
+    assert not written.get("error"), written
+    after = await instance.async_add_executor_job(_dump, hass)
+    assert [s for s, _ in after["long"]] == [s for s, _ in before["long"]]
+    usage = await counter_repair.usage(hass, SENSOR, "year", at)
+    assert sum(s[2] or 0 for s in usage["slots"]) == pytest.approx(states[-1] - 80)
+    assert (await instance.async_add_executor_job(scan))["items"] == []
+    again = await counter_repair.prepare(hass, SENSOR, "hold", rng=rng)
+    assert again["error"] == "nothing_found"
+
+    assert await counter_repair.undo(hass, written) == "undone"
+    assert await instance.async_add_executor_job(_dump, hass) == before
+
+
+def test_one_wild_temperature_is_found_but_a_washing_machine_is_not() -> None:
+    def rows(means: list[float], highs: dict[int, float]) -> list[dict]:
+        return [
+            {"id": i, "ts": i * 3600.0, "mean": m, "min": m, "max": highs.get(i, m)}
+            for i, m in enumerate(means)
+        ]
+
+    cellar = rows([14 + (i % 24) * 0.1 for i in range(500)], {300: 85.0})
+    [found] = measurement_findings([], cellar, "°C")
+    assert found["high"] == 85.0
+    # A sauna is hot every week, a failing probe says 85 every week.
+    sauna = rows(
+        [14 + (i % 24) * 0.1 for i in range(1700)], {i: 88.0 + i % 3 for i in range(100, 1700, 160)}
+    )
+    assert measurement_findings([], sauna, "°C") == []
+    probe = rows(
+        [14 + (i % 24) * 0.1 for i in range(1700)], dict.fromkeys(range(100, 1700, 160), 85.0)
+    )
+    assert len(measurement_findings([], probe, "°C")) == 10
+    washer = rows([900.0 if i % 90 == 50 else 1 + (i % 5) * 0.1 for i in range(900)], {})
+    assert measurement_findings([], washer, "W") == []
+
+
+def test_small_corrections_do_not_hide_a_jump_and_a_constant_hourly_meter_has_none() -> None:
+    states = [1000 + i * 0.1 - (0.15 if i in (50, 90, 130, 170) else 0) for i in range(400)]
+    total, rows = 0.0, []
+    for i, state in enumerate(states):
+        total += state - states[i - 1] if i else 0.0
+        total += states[i - 1] if i == 200 else 0.0
+        rows.append({"id": i, "ts": i * 3600.0, "state": state, "sum": total})
+    assert [j["bad_first"] for j in find_sum_jumps(rows)] == [200 * 3600.0]
+    constant = [{"id": i, "ts": i * 3600.0, "state": 1.0, "sum": i + 1.0} for i in range(400)]
+    assert find_sum_jumps(constant) == []
