@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"bf755e95d0"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"dce436dc4b"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"2c33e7bd53"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"096f72b258"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"9770c0e0c7"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"b53c9edf12"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"f7ad5c2ffe"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"313b2b38fa"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"b20be35f21"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"482d4a2217"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"c2d516e8b2"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"a9b78809b7"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"f917de860e"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"735b50814d"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"73cf484ce2"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"001433f3e7"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"9e6de72619"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"cc074c8840"}];
 
 const TEXT = {
   de: {
@@ -1815,8 +1815,8 @@ class StylesMixin {
       .linetip{position:absolute;top:0;z-index:2;pointer-events:none;padding:7px 10px;border:1px solid var(--hk-border);border-radius:8px;background:var(--hk-surface);box-shadow:0 4px 14px rgba(0,0,0,.16);font-size:calc(12px*var(--hk-fs,1));line-height:1.5;white-space:nowrap}.linetip[hidden]{display:none}.linetip b{display:block;font-weight:600}.linetip span{display:flex;justify-content:space-between;gap:14px;color:var(--hk-muted)}.linetip em{font-style:normal;color:var(--hk-text);font-variant-numeric:tabular-nums}
       .usagekey i.line,.usagekey i.now,.usagekey i.fix{width:16px;height:3px;border-radius:2px;vertical-align:3px}.usagekey i.line{background:var(--hk-blue)}.usagekey i.now{background:var(--hk-red)}.usagekey i.fix{background:var(--hk-green)}.usagekey i.area{background:color-mix(in srgb,var(--hk-blue) 24%,var(--hk-surface))}
       .dsfacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px 20px;margin:0;padding:12px 16px}.dsfacts div{min-width:0}.dsfacts dt{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.dsfacts dd{margin:2px 0 0;font-size:calc(14px*var(--hk-fs,1));overflow-wrap:anywhere}.dshead{margin:0;padding:10px 16px 6px;border-top:1px solid var(--hk-border);font-size:calc(13px*var(--hk-fs,1));font-weight:600}.dsnote{margin:0;padding:0 16px 8px;border:0}.dswas{color:var(--hk-red);font-weight:600}.dsnow{color:color-mix(in srgb,var(--hk-green) 75%,var(--hk-text));font-weight:600}
-      .serrbar{justify-content:flex-end}.serrwhen{white-space:nowrap}.serrwhen::before{content:"· "}.serrwhen.live{color:var(--hk-blue-text);font-weight:600}.serrother .menupop{width:min(340px,86vw);padding:10px;box-sizing:border-box;grid-template-columns:minmax(0,1fr);gap:8px;text-align:left}.serrother .picker{max-width:none}.listbar .serrother input{flex:none}.serrother .quicklist{position:static;width:auto;max-height:50vh;margin-top:6px;padding:0;border:0;box-shadow:none;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}.emptymsg .serrother{margin-top:6px;position:relative}.emptymsg .serrother ha-icon{--mdc-icon-size:20px;width:auto;height:auto;margin:0;background:none;box-shadow:none;color:inherit}.emptymsg .serrother .menupop{left:50%;right:auto;transform:translateX(-50%)}.counterfound tr[data-serr-open]{cursor:pointer}.counterfound tr[data-serr-open]:focus-visible{outline:2px solid var(--hk-blue);outline-offset:-2px}.counterfound .serrwhat{display:block;margin:4px 0 2px;white-space:normal}.serrimpact{display:grid;gap:3px;min-width:190px;max-width:280px}.serrimpact b{white-space:nowrap}.serrimpact .bad .sysshare i{background:var(--hk-red)}.howto ul{display:grid;gap:5px;margin:8px 0 0;padding-left:18px;font-size:calc(13px*var(--hk-fs,1));line-height:1.5}
-      @media(max-width:700px){.usagekey .usagehint{margin-left:0;flex-basis:100%}.serrwhen{display:block;margin-top:4px}.serrwhen::before{content:none}.listbar .serrother .menupop{width:auto}.serrimpact{min-width:0;max-width:none}.counterfound td:has(.serrimpact),.counterfound td:has(.serrwhat){flex:1 1 100%;grid-column:1/-1}}
+      .serrbar{justify-content:flex-end}.serrwhen{white-space:nowrap}.serrwhen::before{content:"· "}.serrwhen.live{color:var(--hk-blue-text);font-weight:600}.serrother .menupop{width:min(340px,86vw);padding:10px;box-sizing:border-box;grid-template-columns:minmax(0,1fr);gap:8px;text-align:left}.serrother .picker{max-width:none}.listbar .serrother input{flex:none}.serrother .quicklist{position:static;width:auto;max-height:50vh;margin-top:6px;padding:0;border:0;box-shadow:none;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}.emptymsg .serrother{margin-top:6px;position:relative}.emptymsg .serrother ha-icon{--mdc-icon-size:20px;width:auto;height:auto;margin:0;background:none;box-shadow:none;color:inherit}.emptymsg .serrother .menupop{left:50%;right:auto;transform:translateX(-50%)}.counterfound tr[data-serr-open]{cursor:pointer}.counterfound tr[data-serr-open]:focus-visible{outline:2px solid var(--hk-blue);outline-offset:-2px}.counterfound .serrwhat{display:block;margin:4px 0 2px;white-space:normal}.serrimpact{display:grid;gap:3px;min-width:190px}.serrimpact strong{font-weight:600}.serrimpact small{white-space:normal}.serrimpact small span{white-space:nowrap}.howto ul{display:grid;gap:5px;margin:8px 0 0;padding-left:18px;font-size:calc(13px*var(--hk-fs,1));line-height:1.5}
+      @media(max-width:700px){.usagekey .usagehint{margin-left:0;flex-basis:100%}.serrwhen{display:block;margin-top:4px}.serrwhen::before{content:none}.listbar .serrother .menupop{width:auto}.serrimpact{min-width:0}.counterfound td:has(.serrimpact),.counterfound td:has(.serrwhat){flex:1 1 100%;grid-column:1/-1}}
       .chartaxes{display:grid;width:100%;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;max-width:420px;margin:6px 0;align-items:stretch}.chartaxes .rangechart{margin:0!important;max-width:none!important}.chartY{display:flex;flex-direction:column;justify-content:space-between;text-align:right;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1));white-space:nowrap}.chartX{grid-column:2;display:flex;justify-content:space-between;gap:8px;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1))}
       .stormactions{display:flex;gap:8px;flex-wrap:wrap}.stormlegend{display:grid;gap:8px;padding:8px 0}.stormlegend>div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;align-items:baseline;font-size:calc(13px*var(--hk-fs,1))}.pill.blue{color:var(--hk-blue-text);background:color-mix(in srgb,var(--hk-blue) 14%,transparent)}@media(max-width:600px){.stormlegend>div{grid-template-columns:1fr}}
       .evbar{max-width:240px;margin-top:4px}
@@ -16989,23 +16989,39 @@ class SensorErrorsMixin {
   // All findings of the check; the tile, the menu and the list show the same number.
   serrTotal() { return (this.counterScan?.items || []).reduce((sum, i) => sum + i.findings.length, 0); }
 
+  // What a finding changes: the consumption of its month, or the highest or lowest value of its day. An outlier
+  // that leaves those alone shows its own value instead.
+  serrChange(f) {
+    const e = f.effect;
+    if (e && e.before !== e.after) return { was: e.before, right: e.after, effect: true };
+    const v = f.type === "spike" ? this.serrValues(f) : null;
+    return v && v.was !== v.right ? { ...v, effect: false } : null;
+  }
+
+  // The order of the list: consumption first, for it stays in every total after it, by its wrong share; then
+  // measurements by how far off they are, with 5 hPa as much as 1 °C.
+  serrRank(f, unit) {
+    if (f.type !== "spike") return 1e9 + (f.impact || 0);
+    const c = this.serrChange(f);
+    return c ? Math.abs(c.was - c.right) / ({ hPa: 5, mbar: 5, inHg: 0.15, "°F": 1.8 }[unit] || 1) : 0;
+  }
+
   // One row per sensor with its worst finding.
   serrTable(items, lead = "") {
-    const worst = i => [...i.findings].sort((a, b) => (b.impact || 0) - (a.impact || 0))[0];
+    const worst = i => [...i.findings].sort((a, b) => this.serrRank(b, i.unit) - this.serrRank(a, i.unit))[0];
     const error = i => {
       const f = worst(i), unit = i.unit || "", v = this.serrValues(f), more = i.findings.length - 1;
-      return `<span class="pill warn">${this.t(`serrType_${f.type}`)}</span><span class="serrwhat">${this.esc(this.t(f.type === "jump" ? "serrWhatJump" : "serrWhatValue", { was: this.serrNum(v.was, unit), right: this.serrNum(v.right, unit) }))}</span><small class="u-dim u-block">${this.esc(this.serrSpan(f))}${more ? ` · ${this.esc(this.t("serrMore", { count: this.formatNumber(more) }))}` : ""}</small>`;
+      return `<span class="pill warn">${this.t(`serrType_${f.type}`)}</span>${f.type === "spike" ? "" : `<span class="serrwhat">${this.esc(this.t(f.type === "jump" ? "serrWhatJump" : "serrWhatValue", { was: this.serrNum(v.was, unit), right: this.serrNum(v.right, unit) }))}</span>`}<small class="u-dim u-block">${this.esc(this.serrSpan(f))}${more ? ` · ${this.esc(this.t("serrMore", { count: this.formatNumber(more) }))}` : ""}</small>`;
     };
     const impact = i => {
-      const e = worst(i).effect;
-      if (!e) return "–"; // not worked out, or no change of the month
-      const top = Math.max(Math.abs(e.before), Math.abs(e.after));
-      const line = (v, cls) => `<span class="dbshare ${cls}">${this.sysShare(Math.abs(v), top)}<b>${this.esc(this.serrNum(v, i.unit))}</b></span>`;
-      return `<div class="serrimpact"><small class="u-dim">${this.esc(this.serrEffectLabel(e))}</small>${line(e.before, "bad")}${line(e.after, "good")}</div>`;
+      const f = worst(i), e = f.effect, c = this.serrChange(f), n = v => this.esc(this.serrNum(v, i.unit));
+      if (!c) return e ? `<small class="u-dim">${this.t("serrNoImpact")}</small>` : "–"; // the month stays the same, or was not worked out
+      const word = f.type === "spike" ? (c.was > c.right ? "serrTooHigh" : "serrTooLow") : c.was > c.right ? "serrTooMuch" : "serrTooLittle";
+      return `<div class="serrimpact"><strong>${this.t(word, { value: n(Math.abs(c.was - c.right)) })}</strong><small class="u-dim">${c.effect ? `${this.esc(this.serrEffectLabel(e))}: ` : ""}<span class="dswas">${n(c.was)}</span> → <span class="dsnow">${n(c.right)}</span></small></div>`;
     };
     return this.sysList("counterfound", items, {
       sort: "impact", dir: "desc", empty: "serrNone", cls: "counterfound", lead,
-      sorts: [{ key: "impact", label: "serrColImpact", dir: "desc", get: i => worst(i).impact || 0 }, { key: "name", label: "counterColName", dir: "asc", get: i => i.name }],
+      sorts: [{ key: "impact", label: "serrColImpact", dir: "desc", get: i => this.serrRank(worst(i), i.unit) }, { key: "name", label: "counterColName", dir: "asc", get: i => i.name }],
       filters: [{ name: "type", label: "serrColError", all: this.t("counterAllKinds"), options: ["jump", "dip", "spike"].filter(k => items.some(i => i.findings.some(f => f.type === k))).map(k => [k, this.t(`serrType_${k}`)]) }],
       filterFns: { type: (i, v) => i.findings.some(f => f.type === v) },
       text: i => `${i.name} ${i.statistic_id}`, tie: i => i.statistic_id,
@@ -17064,7 +17080,7 @@ const SERR_SEVERAL = 50; // findings shown corrected at once, as many as the int
 const SERR_EPS = 1e-6;
 const SERR_GAP = 12; // hours without values before a jump that the table of hours still bridges
 Object.assign(TEXT.de, {
-  serrFound: "Gefundene Fehler: {count} · Sensoren: {sensors}", serrFoundHint: "Wahrscheinlich falsche Werte, die Statistik oder Energie-Dashboard verfälschen. Die größte Auswirkung steht oben.",
+  serrFound: "Gefundene Fehler: {count} · Sensoren: {sensors}", serrFoundHint: "Wahrscheinlich falsche Werte, die Statistik oder Energie-Dashboard verfälschen. Verbrauch steht zuerst, dann Messwerte nach Abweichung.",
   serrStartHint: "Sucht im letzten Jahr nach falschen Werten in Zählern und Messwerten. Liest nur; geändert wird erst nach Vorschau und Bestätigung.",
   serrNone: "Kein bekanntes Fehlermuster gefunden", serrNoneSub: "Sieht ein Wert trotzdem falsch aus, öffne den Sensor und wähl die Stunde im Diagramm.",
   serrAgain: "Erneut prüfen", serrChecked: "Geprüft: {count} Sensoren, {when}", serrProgress: "Wird geprüft: {done} von {total}", serrFailed: "Die Prüfung ist fehlgeschlagen ({error}).",
@@ -17073,6 +17089,7 @@ Object.assign(TEXT.de, {
   serrPick: "Anderen Sensor ansehen", serrOther: "Anderer Sensor", serrOtherHint: "Zeigt jeden Sensor mit Statistik, auch ohne Fund.", serrColError: "Fehler", serrColImpact: "Auswirkung", serrMore: "{count} weitere",
   serrType_jump: "Sprung im Verbrauch", serrType_dip: "Kurz abgefallen", serrType_spike: "Ausreißer", serrNoFind: "Kein Fund",
   serrWhatJump: "{was} gezählt, richtig sind {right}", serrWhatValue: "{was} gemeldet statt etwa {right}",
+  serrTooMuch: "{value} zu viel", serrTooLittle: "{value} zu wenig", serrTooHigh: "{value} zu hoch", serrTooLow: "{value} zu niedrig",
   serrUse: "Verbrauch {period}", serrMax: "Höchstwert {period}", serrMin: "Tiefstwert {period}", serrNoImpact: "Der Verbrauch ändert sich nicht, nur die falschen Werte.", serrNoExtreme: "Höchst- und Tiefstwert des Tages bleiben gleich, nur die gewählten Werte ändern sich.",
   serrOpen: "Ansehen und bereinigen", serrBack: "Alle Funde",
   serrNoteJump: "{when}: {was} gezählt, der Zähler stieg aber nur um {right}.", serrNoteJumpWhy: "Vermutlich hat Home Assistant den ganzen Zählerstand als neuen Verbrauch gewertet, zum Beispiel nach einer Lücke oder einem kurzen Nullwert.",
@@ -17112,7 +17129,7 @@ Object.assign(TEXT.de, {
   serrNear: "Werte rund um den Fehler", serrNearOwn: "Werte rund um deine Auswahl", serrHour: "Stunde",
 });
 Object.assign(TEXT.en, {
-  serrFound: "Errors found: {count} · Sensors: {sensors}", serrFoundHint: "Values that are probably wrong and distort the statistics or the Energy dashboard. The largest effect comes first.",
+  serrFound: "Errors found: {count} · Sensors: {sensors}", serrFoundHint: "Values that are probably wrong and distort the statistics or the Energy dashboard. Consumption comes first, then measurements by how far off they are.",
   serrStartHint: "Looks for wrong values in counters and measurements over the last year. Only reads; nothing changes before a preview and your confirmation.",
   serrNone: "No known error pattern found", serrNoneSub: "If a value still looks wrong, open the sensor and pick the hour in the chart.",
   serrAgain: "Check again", serrChecked: "Checked: {count} sensors, {when}", serrProgress: "Checking: {done} of {total}", serrFailed: "The check failed ({error}).",
@@ -17121,6 +17138,7 @@ Object.assign(TEXT.en, {
   serrPick: "Look at another sensor", serrOther: "Another sensor", serrOtherHint: "Shows every sensor with statistics, also without a finding.", serrColError: "Error", serrColImpact: "Effect", serrMore: "{count} more",
   serrType_jump: "Jump in consumption", serrType_dip: "Dropped briefly", serrType_spike: "Outlier", serrNoFind: "Nothing found",
   serrWhatJump: "{was} counted, {right} is right", serrWhatValue: "{was} reported instead of about {right}",
+  serrTooMuch: "{value} too much", serrTooLittle: "{value} too little", serrTooHigh: "{value} too high", serrTooLow: "{value} too low",
   serrUse: "Consumption {period}", serrMax: "Highest value {period}", serrMin: "Lowest value {period}", serrNoImpact: "The consumption stays the same, only the wrong values change.", serrNoExtreme: "The highest and lowest value of the day stay the same, only the picked values change.",
   serrOpen: "View and clean up", serrBack: "All findings",
   serrNoteJump: "{when}: {was} counted, but the counter only rose by {right}.", serrNoteJumpWhy: "Home Assistant probably took the whole reading for new consumption, for example after a gap or a short zero.",

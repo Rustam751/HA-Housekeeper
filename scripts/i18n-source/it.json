@@ -8069,7 +8069,7 @@
 "settingsMoved": "7f3beece",
 "counterCycles1": "dcd8c415",
 "serrFound": "c889e630",
-"serrFoundHint": "3c56d3be",
+"serrFoundHint": "0d4ae9df",
 "serrStartHint": "f6cd073d",
 "serrNone": "a4abb293",
 "serrNoneSub": "067119d3",
@@ -8222,7 +8222,11 @@
 "serrNearOwn": "bb248a71",
 "serrHour": "f0063b80",
 "serrOther": "7f68e2ca",
-"serrOtherHint": "9d9680aa"
+"serrOtherHint": "9d9680aa",
+"serrTooMuch": "fd6cc6d3",
+"serrTooLittle": "d23eda0a",
+"serrTooHigh": "04dd1d9c",
+"serrTooLow": "6d309627"
 },
 "setup": {
 "title": "644c2647",

@@ -693,23 +693,39 @@ class SensorErrorsMixin {
   // All findings of the check; the tile, the menu and the list show the same number.
   serrTotal() { return (this.counterScan?.items || []).reduce((sum, i) => sum + i.findings.length, 0); }
 
+  // What a finding changes: the consumption of its month, or the highest or lowest value of its day. An outlier
+  // that leaves those alone shows its own value instead.
+  serrChange(f) {
+    const e = f.effect;
+    if (e && e.before !== e.after) return { was: e.before, right: e.after, effect: true };
+    const v = f.type === "spike" ? this.serrValues(f) : null;
+    return v && v.was !== v.right ? { ...v, effect: false } : null;
+  }
+
+  // The order of the list: consumption first, for it stays in every total after it, by its wrong share; then
+  // measurements by how far off they are, with 5 hPa as much as 1 °C.
+  serrRank(f, unit) {
+    if (f.type !== "spike") return 1e9 + (f.impact || 0);
+    const c = this.serrChange(f);
+    return c ? Math.abs(c.was - c.right) / ({ hPa: 5, mbar: 5, inHg: 0.15, "°F": 1.8 }[unit] || 1) : 0;
+  }
+
   // One row per sensor with its worst finding.
   serrTable(items, lead = "") {
-    const worst = i => [...i.findings].sort((a, b) => (b.impact || 0) - (a.impact || 0))[0];
+    const worst = i => [...i.findings].sort((a, b) => this.serrRank(b, i.unit) - this.serrRank(a, i.unit))[0];
     const error = i => {
       const f = worst(i), unit = i.unit || "", v = this.serrValues(f), more = i.findings.length - 1;
-      return `<span class="pill warn">${this.t(`serrType_${f.type}`)}</span><span class="serrwhat">${this.esc(this.t(f.type === "jump" ? "serrWhatJump" : "serrWhatValue", { was: this.serrNum(v.was, unit), right: this.serrNum(v.right, unit) }))}</span><small class="u-dim u-block">${this.esc(this.serrSpan(f))}${more ? ` · ${this.esc(this.t("serrMore", { count: this.formatNumber(more) }))}` : ""}</small>`;
+      return `<span class="pill warn">${this.t(`serrType_${f.type}`)}</span>${f.type === "spike" ? "" : `<span class="serrwhat">${this.esc(this.t(f.type === "jump" ? "serrWhatJump" : "serrWhatValue", { was: this.serrNum(v.was, unit), right: this.serrNum(v.right, unit) }))}</span>`}<small class="u-dim u-block">${this.esc(this.serrSpan(f))}${more ? ` · ${this.esc(this.t("serrMore", { count: this.formatNumber(more) }))}` : ""}</small>`;
     };
     const impact = i => {
-      const e = worst(i).effect;
-      if (!e) return "–"; // not worked out, or no change of the month
-      const top = Math.max(Math.abs(e.before), Math.abs(e.after));
-      const line = (v, cls) => `<span class="dbshare ${cls}">${this.sysShare(Math.abs(v), top)}<b>${this.esc(this.serrNum(v, i.unit))}</b></span>`;
-      return `<div class="serrimpact"><small class="u-dim">${this.esc(this.serrEffectLabel(e))}</small>${line(e.before, "bad")}${line(e.after, "good")}</div>`;
+      const f = worst(i), e = f.effect, c = this.serrChange(f), n = v => this.esc(this.serrNum(v, i.unit));
+      if (!c) return e ? `<small class="u-dim">${this.t("serrNoImpact")}</small>` : "–"; // the month stays the same, or was not worked out
+      const word = f.type === "spike" ? (c.was > c.right ? "serrTooHigh" : "serrTooLow") : c.was > c.right ? "serrTooMuch" : "serrTooLittle";
+      return `<div class="serrimpact"><strong>${this.t(word, { value: n(Math.abs(c.was - c.right)) })}</strong><small class="u-dim">${c.effect ? `${this.esc(this.serrEffectLabel(e))}: ` : ""}<span class="dswas">${n(c.was)}</span> → <span class="dsnow">${n(c.right)}</span></small></div>`;
     };
     return this.sysList("counterfound", items, {
       sort: "impact", dir: "desc", empty: "serrNone", cls: "counterfound", lead,
-      sorts: [{ key: "impact", label: "serrColImpact", dir: "desc", get: i => worst(i).impact || 0 }, { key: "name", label: "counterColName", dir: "asc", get: i => i.name }],
+      sorts: [{ key: "impact", label: "serrColImpact", dir: "desc", get: i => this.serrRank(worst(i), i.unit) }, { key: "name", label: "counterColName", dir: "asc", get: i => i.name }],
       filters: [{ name: "type", label: "serrColError", all: this.t("counterAllKinds"), options: ["jump", "dip", "spike"].filter(k => items.some(i => i.findings.some(f => f.type === k))).map(k => [k, this.t(`serrType_${k}`)]) }],
       filterFns: { type: (i, v) => i.findings.some(f => f.type === v) },
       text: i => `${i.name} ${i.statistic_id}`, tie: i => i.statistic_id,
@@ -768,7 +784,7 @@ const SERR_SEVERAL = 50; // findings shown corrected at once, as many as the int
 const SERR_EPS = 1e-6;
 const SERR_GAP = 12; // hours without values before a jump that the table of hours still bridges
 Object.assign(TEXT.de, {
-  serrFound: "Gefundene Fehler: {count} · Sensoren: {sensors}", serrFoundHint: "Wahrscheinlich falsche Werte, die Statistik oder Energie-Dashboard verfälschen. Die größte Auswirkung steht oben.",
+  serrFound: "Gefundene Fehler: {count} · Sensoren: {sensors}", serrFoundHint: "Wahrscheinlich falsche Werte, die Statistik oder Energie-Dashboard verfälschen. Verbrauch steht zuerst, dann Messwerte nach Abweichung.",
   serrStartHint: "Sucht im letzten Jahr nach falschen Werten in Zählern und Messwerten. Liest nur; geändert wird erst nach Vorschau und Bestätigung.",
   serrNone: "Kein bekanntes Fehlermuster gefunden", serrNoneSub: "Sieht ein Wert trotzdem falsch aus, öffne den Sensor und wähl die Stunde im Diagramm.",
   serrAgain: "Erneut prüfen", serrChecked: "Geprüft: {count} Sensoren, {when}", serrProgress: "Wird geprüft: {done} von {total}", serrFailed: "Die Prüfung ist fehlgeschlagen ({error}).",
@@ -777,6 +793,7 @@ Object.assign(TEXT.de, {
   serrPick: "Anderen Sensor ansehen", serrOther: "Anderer Sensor", serrOtherHint: "Zeigt jeden Sensor mit Statistik, auch ohne Fund.", serrColError: "Fehler", serrColImpact: "Auswirkung", serrMore: "{count} weitere",
   serrType_jump: "Sprung im Verbrauch", serrType_dip: "Kurz abgefallen", serrType_spike: "Ausreißer", serrNoFind: "Kein Fund",
   serrWhatJump: "{was} gezählt, richtig sind {right}", serrWhatValue: "{was} gemeldet statt etwa {right}",
+  serrTooMuch: "{value} zu viel", serrTooLittle: "{value} zu wenig", serrTooHigh: "{value} zu hoch", serrTooLow: "{value} zu niedrig",
   serrUse: "Verbrauch {period}", serrMax: "Höchstwert {period}", serrMin: "Tiefstwert {period}", serrNoImpact: "Der Verbrauch ändert sich nicht, nur die falschen Werte.", serrNoExtreme: "Höchst- und Tiefstwert des Tages bleiben gleich, nur die gewählten Werte ändern sich.",
   serrOpen: "Ansehen und bereinigen", serrBack: "Alle Funde",
   serrNoteJump: "{when}: {was} gezählt, der Zähler stieg aber nur um {right}.", serrNoteJumpWhy: "Vermutlich hat Home Assistant den ganzen Zählerstand als neuen Verbrauch gewertet, zum Beispiel nach einer Lücke oder einem kurzen Nullwert.",
@@ -816,7 +833,7 @@ Object.assign(TEXT.de, {
   serrNear: "Werte rund um den Fehler", serrNearOwn: "Werte rund um deine Auswahl", serrHour: "Stunde",
 });
 Object.assign(TEXT.en, {
-  serrFound: "Errors found: {count} · Sensors: {sensors}", serrFoundHint: "Values that are probably wrong and distort the statistics or the Energy dashboard. The largest effect comes first.",
+  serrFound: "Errors found: {count} · Sensors: {sensors}", serrFoundHint: "Values that are probably wrong and distort the statistics or the Energy dashboard. Consumption comes first, then measurements by how far off they are.",
   serrStartHint: "Looks for wrong values in counters and measurements over the last year. Only reads; nothing changes before a preview and your confirmation.",
   serrNone: "No known error pattern found", serrNoneSub: "If a value still looks wrong, open the sensor and pick the hour in the chart.",
   serrAgain: "Check again", serrChecked: "Checked: {count} sensors, {when}", serrProgress: "Checking: {done} of {total}", serrFailed: "The check failed ({error}).",
@@ -825,6 +842,7 @@ Object.assign(TEXT.en, {
   serrPick: "Look at another sensor", serrOther: "Another sensor", serrOtherHint: "Shows every sensor with statistics, also without a finding.", serrColError: "Error", serrColImpact: "Effect", serrMore: "{count} more",
   serrType_jump: "Jump in consumption", serrType_dip: "Dropped briefly", serrType_spike: "Outlier", serrNoFind: "Nothing found",
   serrWhatJump: "{was} counted, {right} is right", serrWhatValue: "{was} reported instead of about {right}",
+  serrTooMuch: "{value} too much", serrTooLittle: "{value} too little", serrTooHigh: "{value} too high", serrTooLow: "{value} too low",
   serrUse: "Consumption {period}", serrMax: "Highest value {period}", serrMin: "Lowest value {period}", serrNoImpact: "The consumption stays the same, only the wrong values change.", serrNoExtreme: "The highest and lowest value of the day stay the same, only the picked values change.",
   serrOpen: "View and clean up", serrBack: "All findings",
   serrNoteJump: "{when}: {was} counted, but the counter only rose by {right}.", serrNoteJumpWhy: "Home Assistant probably took the whole reading for new consumption, for example after a gap or a short zero.",
