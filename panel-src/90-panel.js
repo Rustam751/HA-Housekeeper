@@ -1327,6 +1327,7 @@ class HAHousekeeperPanel extends HTMLElement {
     this.bindExport(root);
     this.bindPlanWizard(root);
     this.bindExclude(root);
+    this.bindRecorderNew(root);
     this.bindEntityRecorder(root);
     this.bindSpace(root);
     this.bindEntityTrim(root);

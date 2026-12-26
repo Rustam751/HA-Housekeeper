@@ -170,6 +170,7 @@ class DbHealthResult(Reply, total=False):
     db_bytes: int | None
     wal_bytes: int | None
     growth: dict[str, Any]
+    size_days: list[dict[str, Any]]  # the last stored days, oldest first: day, bytes
     restart_gaps: int
     integrity: dict[str, Any]
     tables: list[dict[str, Any]]  # the largest tables: name, bytes (data and indexes)

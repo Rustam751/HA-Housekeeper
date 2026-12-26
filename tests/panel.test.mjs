@@ -12432,3 +12432,37 @@ test("automations show their runs and what fails", () => {
   el.runs.since = new Date().toISOString();
   assert.equal(el.runPoints().find(p => p.name === "idle").level, "good", "counting began today: no run says nothing yet");
 });
+
+test("the recorder shows who writes and how the database grows", () => {
+  const { el } = panel("en");
+  el.prefs = { ...el.prefs, pages: "new" }; el._fxMode = "split"; el.render = () => {}; el.view = "recorder";
+  el._stormsRequested = el.stormsWindow; el._dbRequested = true;
+  el.data = { ...DATA, objects: [...DATA.objects, { object_type: "entity", object_id: "sensor.loud", name: "Loud" }, { object_type: "entity", object_id: "sensor.quiet", name: "Quiet" }] };
+  const row = (id, entry_id, per_day, over = {}) => ({ entity_id: `sensor.${id}`, name: id, entry_id, rows: per_day, per_day, no_new_state: 0.1, attr_bytes: 100, peak_hour: 10, ...over });
+  el.storms = { available: true, window_days: 1, total_rows: 100000, per_day: 100000, entity_count: 50, event_total: 10, excluded: {}, thresholds: {},
+    findings: [{ kind: "storm", entity_id: "sensor.loud", name: "loud", per_day: 60000, peak_hour: 4000, followers: { automation: 2 } }, { kind: "no_new_state", entity_id: "sensor.loud", name: "loud", per_day: 60000, share: 90 }, { kind: "integration_share", entry_id: "e1", title: "Hub", per_day: 61000, load_share: 61, row_share: 61 }, { kind: "event_burst", event_type: "demo", count: 200000 }],
+    entities: [row("loud", "e1", 60000), row("quiet", "e1", 1000, { suggest_exclude: true }), row("other", "e2", 500)],
+    integrations: [{ entry_id: "e1", title: "Hub", entities: 12, per_day: 61000, row_share: 61, load_share: 61 }, { entry_id: "e2", title: "Zig", entities: 38, per_day: 39000, row_share: 39, load_share: 39 }], events: [{ type: "demo", count: 200000 }] };
+  const at = (n, bytes) => ({ day: `2026-01-${String(n).padStart(2, "0")}`, bytes });
+  assert.equal(JSON.stringify(el.recGrowth([at(1, 100), at(2, 110), at(3, 130)]).map(d => d.more)), "[10,20]");
+  assert.equal(JSON.stringify(el.recGrowth([at(1, 100), at(3, 130), at(4, 120)]).map(d => d.more)), "[null,null,-10]");
+  const db = (sizes, growth = { known: true, per_day: 20 }) => ({ available: true, findings: [], db_bytes: 130, growth, size_days: sizes });
+  el.dbHealth = db([at(1, 100), at(2, 110), at(3, 130)]);
+  assert.ok(el.recGrowthCard().includes(el.t("sparkBuilding")));
+  el.dbHealth = db([at(1, 100), at(2, 110), at(3, 130), at(4, 120)]);
+  let card = el.recGrowthCard();
+  assert.ok(card.includes("height:0.0%") && card.includes("−10 B") && !card.includes("wlbase"));
+  el.dbHealth = db(el.dbHealth.size_days, { known: true, per_day: 20, base_bytes: 70, base_per_day: 10 });
+  assert.ok(el.recGrowthCard().includes("wlbase"));
+  const points = el.recPoints(el.storms);
+  assert.equal(points.map(p => `${p.name}:${p.level}`).join(), "loud:now,Hub:soon,quiet:good,other:good");
+  el.wlOpen = "sensor.loud";
+  let html = el.recorderView();
+  assert.ok(!html.includes('class="btn primary" data-rec-exclude'));
+  assert.ok(!/\d rows?\b/.test(el.wlDetail({ id: "recorder", levels: {} }, points[0], points)));
+  assert.ok(el.wlDetail({ id: "recorder", levels: {} }, points[2], points).includes('class="btn primary" data-rec-exclude="sensor.quiet"'));
+  el.wlOpen = ""; el.lv.wl_recorder_load.f = { entry: ["e1"] };
+  html = el.recorderView();
+  assert.ok(html.includes("2 of 12 entities") && html.includes('data-wl-row="sensor.quiet"') && !html.includes('data-wl-row="sensor.other"'));
+  assert.ok(html.includes('data-wl-filter="entry|e1" aria-pressed="true"'));
+});

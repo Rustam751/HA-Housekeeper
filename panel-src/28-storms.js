@@ -188,6 +188,7 @@ class StormsMixin {
   // Operation > Recorder: what writes the most, what fills the database, and how healthy it is.
   // The two recorder queries run one after the other: the open tab's query first, the other when it is done.
   recorderView() {
+    if (!this.isClassic()) return this.recorderViewNew();
     const st = this.storms?.available && !this.storms.busy ? this.storms : null;
     const db = this.dbHealth?.available && !this.dbHealth.busy ? this.dbHealth : null;
     const meta = this.data?.meta?.database;

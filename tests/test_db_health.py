@@ -601,3 +601,12 @@ def test_table_sizes_stay_empty_when_the_database_cannot_tell(monkeypatch) -> No
 
     monkeypatch.setattr(util, "session_scope", broken)
     assert module.table_sizes(None, "sqlite") == [] and module.table_sizes(None, "oracle") == []
+
+
+def test_size_days_are_the_last_stored_days() -> None:
+    sizes = {day(offset): 1000 - offset for offset in range(21) if offset != 4}  # 20 days, one gap
+    listed = run(raw(), sizes=sizes)["size_days"]
+    assert [entry["day"] for entry in listed] == [
+        day(offset) for offset in range(15, -1, -1) if offset != 4
+    ]
+    assert listed[-1] == {"day": day(0), "bytes": 1000}

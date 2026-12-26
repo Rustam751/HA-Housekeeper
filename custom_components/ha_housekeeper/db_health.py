@@ -40,6 +40,7 @@ WAL_BYTES = 1024**3
 GROWTH_FACTOR = 2.0
 GROWTH_MIN_BYTES = 100 * 1024**2
 GROWTH_RECENT_DAYS = 7
+SIZE_LIST_DAYS = 15  # the sizes sent to the page: 14 days of growth
 GROWTH_BASE_DAYS = 28
 GAP_WINDOW_DAYS = 30
 GAP_MIN_HOURS = 6  # missing hours in a statistics series before it is named
@@ -428,6 +429,7 @@ def growth(sizes: dict[str, int], today: date) -> dict[str, Any]:
         # The size over the weeks before, per recent period, by the days that really lie between.
         base = (week_ago[1] - base_start[1]) / ((base_start[0] - week_ago[0]) / span)
         result["base_bytes"] = round(base)
+        result["base_per_day"] = round(base / span)
     return result
 
 
@@ -656,6 +658,7 @@ def evaluate(
         "db_bytes": db,
         "wal_bytes": wal,
         "growth": grown,
+        "size_days": [{"day": day, "bytes": sizes[day]} for day in sorted(sizes)[-SIZE_LIST_DAYS:]],
         "restart_gaps": sum(1 for g in gaps if g["cause"] == "restart"),
         "findings": findings,
         "took_ms": raw.get("took_ms"),
