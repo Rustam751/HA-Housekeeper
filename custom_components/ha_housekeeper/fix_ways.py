@@ -13,6 +13,7 @@ from urllib.parse import quote
 
 from .cleanup import USAGE_RELATIONS
 from .finding_topics import BROKEN_REFERENCES, DOWN, FAILING_AUTOMATIONS, UNNEEDED
+from .urgency import SAFETY_FACTS
 
 WAIT_STATES = ("setup_retry", "setup_in_progress", "paused")
 QUIET_OUTAGE_DAYS = 7  # a device that has been down this long, with (almost) nothing on it, is most likely off on purpose
@@ -259,15 +260,17 @@ def _unneeded_ways(finding: dict[str, Any]) -> list[dict[str, Any]]:
     """The ways for something unneeded.
 
     An automation: the careful step first (switched off, it can be switched on again), then deleting it, and the
-    round last, a tool for many objects at once. Anything else: the round first; the note and the actions of the
+    round last, a tool for many objects at once. Deleting is never recommended, and switching off not where the
+    automation acts on something that matters for safety. Anything else: the round first; the note and the actions of the
     object only where the object has them.
     """
     rule_id = finding["rule_id"]
     if rule_id in DELETABLE_AUTOMATION_RULES:
-        disableable = rule_id in DISABLEABLE_AUTOMATION_RULES
-        ways = [_way("disable_automation", "panel", True)] if disableable else []
-        ways.append(_way("delete_automation", "panel", not disableable))
-        ways.append(_way("cleanup_round", "panel"))
+        safety = any(f.get("fact") in SAFETY_FACTS for f in finding.get("impact_facts", []))
+        ways = []
+        if rule_id in DISABLEABLE_AUTOMATION_RULES:
+            ways.append(_way("disable_automation", "panel", not safety))
+        ways += [_way("delete_automation", "panel"), _way("cleanup_round", "panel")]
         return ways
     ways = [_way("cleanup_round", "panel", True)]
     if rule_id.partition(".")[0] in NOTE_DOMAINS:

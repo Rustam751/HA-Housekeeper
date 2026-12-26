@@ -137,6 +137,7 @@ from .hygiene import (
     automation_hygiene_findings,
     duplicate_findings,
     finding_key,
+    guarding,
     low_battery_ids,
     mark_duplicates,
     orphan_statistics,
@@ -879,6 +880,13 @@ def _entity_findings(
 def _unjudged(left_out: set[str], not_judged: Callable[[str], bool]) -> Callable[[str], bool]:
     """What a scan did not say anything about, the silent devices left out of it included."""
     return lambda key: key in left_out or not_judged(key)
+
+
+def _trigger_ids(objects: list[dict[str, Any]], registry: er.EntityRegistry) -> set[str]:
+    """The critical entities as a trigger may name them: a device trigger uses the registry id."""
+    critical = critical_entities(objects)
+    ids = {entry.id for i in critical if (entry := registry.async_get(i))}
+    return ids | critical.keys()
 
 
 def _keep_safety(objects: list[dict[str, Any]], findings: list[dict[str, Any]]) -> None:
@@ -2477,7 +2485,9 @@ class InventoryScanner:
         await self._mark_yaml_homes(findings, automations)
         blocked = blocked_automation_findings(automations, findings)
         blocked += dead_effect_findings(automations, findings)
-        idle = stuck_by_outage(automations, findings)
+        idle = stuck_by_outage(automations, findings) | guarding(
+            automations, _trigger_ids(objects, entity_registry_entries)
+        )
         findings[:] = [
             f
             for f in findings

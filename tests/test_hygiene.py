@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from custom_components.ha_housekeeper.hygiene import (
     automation_hygiene_findings,
     duplicate_findings,
+    guarding,
     mark_duplicates,
     rejected_findings,
 )
@@ -216,3 +217,20 @@ def test_an_automation_home_assistant_rejected_is_a_finding_of_its_own() -> None
     assert found[0]["classification"] == "problem" and found[0]["confidence"] == 0.9
     assert found[0]["first_detected_at"] == "2026-10-06T00:00:00+00:00"
     assert found[0]["evidence"] == [{"kind": "invalid_config", "source": "automation_state"}]
+
+
+def test_an_automation_that_waits_for_a_leak_is_not_unused() -> None:
+    def refs(*items):
+        return [{"kind": "entity", "object_id": i, "relation": r} for i, r in items]
+
+    leak, lock = "binary_sensor.leak", "lock.door"
+    automations = [
+        _automation("automation.alarm", "active", references=refs((leak, "TRIGGERS_ON"))),
+        _automation(
+            "automation.evening",
+            "active",
+            references=refs(("sensor.time", "TRIGGERS_ON"), (lock, "TARGETS")),
+        ),
+        _automation("automation.check", "active", references=refs((leak, "USES_AS_CONDITION"))),
+    ]
+    assert guarding(automations, {leak, lock}) == {"automation.alarm"}

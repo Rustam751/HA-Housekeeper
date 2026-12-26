@@ -391,6 +391,9 @@ const BACKUP_KINDS = ["remove_entity", "remove_device", "forget_device", "replac
 const DATABASE_KINDS = ["repair_counter", "repair_range", "purge_statistics", "trim_history", "migrate_meter"];
 const PURGE_KINDS = ["purge_statistics", "trim_history", "delete_backup"];
 // What the plan cannot bring back as it was (an automation or helper is created anew from its copy): the final button is red.
+// The findings of an automation that is unused or switched off, and the facts that say it matters for safety (urgency.py).
+const UNNEEDED_AUTOMATION_RULES = ["automation.never_triggered", "automation.stale", "automation.disabled_long"];
+const SAFETY_FACTS = ["critical", "target_critical", "controls_critical"];
 const DELETE_KINDS = ["delete_automation", "remove_helper"];
 // Reasons that mean "all is well, there is nothing to do" and not "Housekeeper may not".
 const NOTHING_REASONS = ["nothing_found", "nothing_to_do"];
@@ -13467,7 +13470,15 @@ class CausesMixin {
 
   // An automation finding the plan to delete the automation answers.
   deletableAutomation(f) {
-    return Boolean(f) && !f.ignored && ["automation.never_triggered", "automation.stale", "automation.disabled_long"].includes(f.rule_id);
+    return Boolean(f) && !f.ignored && UNNEEDED_AUTOMATION_RULES.includes(f.rule_id);
+  }
+
+  // A step of an unused or switched-off automation that is offered but never put first as the answer: deleting it,
+  // and switching off one that acts on something that matters for safety (fix_ways.py ``_unneeded_ways``).
+  heldStep(f, it) {
+    if (!UNNEEDED_AUTOMATION_RULES.includes(f?.rule_id)) return false;
+    if (it.attr?.startsWith("data-auto-delete=")) return true;
+    return it.plan?.kind === "disable_entity" && (f.impact_facts || []).some(x => SAFETY_FACTS.includes(x.fact));
   }
 
   // An automation nothing has triggered for long: it can be switched off by a plan, the careful step before deleting it.
@@ -16575,7 +16586,7 @@ class DetailActionsMixin {
 
   // On the overview of an entity: the one step that answers its open finding, with a way to the other actions.
   nextStepBand(item, key) {
-    const first = this.fixItems(item, key).items.find(it => it.finding) || this.byHandStep(key);
+    const first = this.fixItems(item, key).items.find(it => it.finding && !this.heldStep(this.findingByKey(it.finding), it)) || this.byHandStep(key);
     if (!first) return "";
     // Where the recommendation says something else (look, wait, note it), it is what stands here, as on the page "Fix".
     const finding = this.data.findings.find(f => f.key === first.finding);
@@ -27493,8 +27504,10 @@ class FixMixin {
   fixChoice(f, { sort = null, sortRec = "", recBody = "", ways = [], menu = [], note = "", why = "", fixFirst = false }) {
     const on = this.fixSortOn(f), sorts = (sort || []).map(e => ({ id: `sort:${e.k}`, k: e.k, rec: e.k === sortRec, icon: e.icon, tone: e.tone, name: this.esc(e.name), hint: e.k === sortRec && recBody ? recBody : e.sub, short: e.short ?? this.fixShort(e.sub), paneName: e.paneName ? this.esc(e.paneName) : "", paneHint: e.k === sortRec && recBody ? "" : e.paneHint || "", noHint: Boolean(e.noHint) && !(e.k === sortRec && recBody) }));
     const lead = ways.find(e => e.rec);
-    // Without anything to sort out (the page for all places of a missing target) the first way is picked.
-    const picked = on ? `sort:${on}` : [...sorts, ...ways].some(e => e.id === this.fixPick) ? this.fixPick : lead && !sortRec ? lead.id : !sort?.length && ways.length ? [...ways].sort((a, b) => Number(b.rec) - Number(a.rec))[0].id : "";
+    // Without anything to sort out (the page for all places of a missing target) the first way is picked, but never
+    // for an unused automation: its first way may delete it.
+    const first = !sort?.length && ways.length && !UNNEEDED_AUTOMATION_RULES.includes(f.rule_id);
+    const picked = on ? `sort:${on}` : [...sorts, ...ways].some(e => e.id === this.fixPick) ? this.fixPick : lead && !sortRec ? lead.id : first ? [...ways].sort((a, b) => Number(b.rec) - Number(a.rec))[0].id : "";
     // Four ways stay in view, the recommended one first; the rest goes into the menu, unless it is the one picked from there.
     const fixList = ways.filter(e => !e.own).sort((a, b) => Number(b.rec) - Number(a.rec)), own = ways.filter(e => e.own);
     const visible = fixList.slice(0, FIX_SHOWN), over = fixList.slice(FIX_SHOWN).filter(e => e.id !== picked);
@@ -32101,8 +32114,8 @@ class FcRecommendMixin {
   // Whether "Check it yourself" is offered: an outage Housekeeper cannot repair, a silent entity, or wherever it is advised.
   fcLooksItself(f, key, act) { return this.outageRule(f) && (act === "check" || !this.fcFixable(f, key) || this.fcEntityOutage(f, key)); }
 
-  // Whether a plan of an object may be recommended or preselected: removing never is for what is still needed.
-  adviceable(f, it) { return Boolean(it.plan) && !(f.still_needed && it.plan.kind === "remove_entity"); }
+  // Whether a plan of an object may be recommended or preselected: removing never is for what is still needed, nor a held step.
+  adviceable(f, it) { return Boolean(it.plan) && !(f.still_needed && it.plan.kind === "remove_entity") && !this.heldStep(f, it); }
 
   // Whether Housekeeper has a way of its own for this finding: a plan it runs, or the faults it guides through (a broken
   // reference, a failing automation, an integration or app that is down). A device that is merely offline has none.

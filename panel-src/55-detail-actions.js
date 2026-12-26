@@ -80,7 +80,7 @@ class DetailActionsMixin {
 
   // On the overview of an entity: the one step that answers its open finding, with a way to the other actions.
   nextStepBand(item, key) {
-    const first = this.fixItems(item, key).items.find(it => it.finding) || this.byHandStep(key);
+    const first = this.fixItems(item, key).items.find(it => it.finding && !this.heldStep(this.findingByKey(it.finding), it)) || this.byHandStep(key);
     if (!first) return "";
     // Where the recommendation says something else (look, wait, note it), it is what stands here, as on the page "Fix".
     const finding = this.data.findings.find(f => f.key === first.finding);

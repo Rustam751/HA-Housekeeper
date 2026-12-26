@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import re
+from collections.abc import Collection
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -135,6 +136,20 @@ def automation_hygiene_findings(
                 if age is not None and age >= limit:
                     add(item, "never_triggered", age, 0.6)
     return findings
+
+
+def guarding(automations: list[dict[str, Any]], critical: Collection[str]) -> set[str]:
+    """Automations a critical entity triggers: an alarm that never had to ring is not unused."""
+    return {
+        item["object_id"]
+        for item in automations
+        if any(
+            ref.get("relation") == "TRIGGERS_ON"
+            and ref["kind"] == "entity"
+            and ref["object_id"] in critical
+            for ref in item.get("references") or []
+        )
+    }
 
 
 def rejected_findings(items: list[dict[str, Any]]) -> list[dict[str, Any]]:

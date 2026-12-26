@@ -11317,6 +11317,30 @@ test("the page Fix puts the action of the picked way into the foot, and leaves t
   el.fixWayPick("way:delete_automation");
   html = el.fixView();
   assert.ok(foot(html).includes("delete_automation") && foot(html).includes("data-fc-plan") && html.includes('value="way:delete_automation" data-fix-way="way:delete_automation" checked'), "picked from the menu, the way stands in the list and its plan is the button of the foot");
+
+  // Nothing recommended (an unused automation that is off, or one that guards something): nothing is picked, and the button comes with a choice.
+  const off = { key: "k2", rule_id: "automation.disabled_long", object_id: "automation.a", topic: "unneeded", classification: "unused", ignored: false, evidence: [] };
+  el.data = { ...el.data, findings: [off] };
+  el._hass = { language: "en", callWS: async () => ({ ways: [{ way: "delete_automation", kind: "panel" }, { way: "cleanup_round", kind: "panel" }] }) };
+  el.fcRecCard = () => ({ act: "fix", head: "Fix.", body: "" });
+  el.openFix("k2"); await new Promise(r => setTimeout(r, 0));
+  html = el.fixView();
+  assert.ok(!/name="fix-pick"[^>]* checked/.test(html) && !foot(html), "nothing is picked and there is no button");
+  el.fixWayPick("way:delete_automation");
+  assert.ok(foot(el.fixView()).includes("delete_automation"), "the button comes once a way is picked");
+  // Hidden by a rule there is nothing to sort out, yet deleting is not picked either.
+  el.data = { ...el.data, findings: [{ ...off, ignored: true, ignored_by: "rule" }] };
+  el.fixPick = "";
+  assert.ok(!/name="fix-pick"[^>]* checked/.test(el.fixView()));
+  // The object page does not put deleting first, nor switching off what guards something.
+  const auto = el.findObject("automation:automation.a"), guard = { ...off, key: "k3", rule_id: "automation.stale", classification: "stale", impact_facts: [{ fact: "controls_critical", n: 1 }] };
+  el.data = { ...el.data, findings: [off] };
+  assert.ok(!el.nextStepBand(auto, "automation:automation.a").includes("data-auto-delete"));
+  el.data = { ...el.data, findings: [guard] };
+  assert.equal(el.nextStepBand(auto, "automation:automation.a"), "");
+  assert.ok(el.fixItems(auto, "automation:automation.a").items.every(it => !el.adviceable(guard, it)), "no card recommends a step");
+  el.data = { ...el.data, findings: [{ ...guard, impact_facts: [] }] };
+  assert.ok(el.nextStepBand(auto, "automation:automation.a").includes("data-act-disable-auto"), "without a safety case switching off stays the next step");
 });
 
 test("the page Fix keeps one description on a button, puts its lines in every kind of row, and keeps the look-again row beside a failed load", () => {

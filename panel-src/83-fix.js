@@ -510,8 +510,10 @@ class FixMixin {
   fixChoice(f, { sort = null, sortRec = "", recBody = "", ways = [], menu = [], note = "", why = "", fixFirst = false }) {
     const on = this.fixSortOn(f), sorts = (sort || []).map(e => ({ id: `sort:${e.k}`, k: e.k, rec: e.k === sortRec, icon: e.icon, tone: e.tone, name: this.esc(e.name), hint: e.k === sortRec && recBody ? recBody : e.sub, short: e.short ?? this.fixShort(e.sub), paneName: e.paneName ? this.esc(e.paneName) : "", paneHint: e.k === sortRec && recBody ? "" : e.paneHint || "", noHint: Boolean(e.noHint) && !(e.k === sortRec && recBody) }));
     const lead = ways.find(e => e.rec);
-    // Without anything to sort out (the page for all places of a missing target) the first way is picked.
-    const picked = on ? `sort:${on}` : [...sorts, ...ways].some(e => e.id === this.fixPick) ? this.fixPick : lead && !sortRec ? lead.id : !sort?.length && ways.length ? [...ways].sort((a, b) => Number(b.rec) - Number(a.rec))[0].id : "";
+    // Without anything to sort out (the page for all places of a missing target) the first way is picked, but never
+    // for an unused automation: its first way may delete it.
+    const first = !sort?.length && ways.length && !UNNEEDED_AUTOMATION_RULES.includes(f.rule_id);
+    const picked = on ? `sort:${on}` : [...sorts, ...ways].some(e => e.id === this.fixPick) ? this.fixPick : lead && !sortRec ? lead.id : first ? [...ways].sort((a, b) => Number(b.rec) - Number(a.rec))[0].id : "";
     // Four ways stay in view, the recommended one first; the rest goes into the menu, unless it is the one picked from there.
     const fixList = ways.filter(e => !e.own).sort((a, b) => Number(b.rec) - Number(a.rec)), own = ways.filter(e => e.own);
     const visible = fixList.slice(0, FIX_SHOWN), over = fixList.slice(FIX_SHOWN).filter(e => e.id !== picked);

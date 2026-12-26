@@ -163,7 +163,15 @@ class CausesMixin {
 
   // An automation finding the plan to delete the automation answers.
   deletableAutomation(f) {
-    return Boolean(f) && !f.ignored && ["automation.never_triggered", "automation.stale", "automation.disabled_long"].includes(f.rule_id);
+    return Boolean(f) && !f.ignored && UNNEEDED_AUTOMATION_RULES.includes(f.rule_id);
+  }
+
+  // A step of an unused or switched-off automation that is offered but never put first as the answer: deleting it,
+  // and switching off one that acts on something that matters for safety (fix_ways.py ``_unneeded_ways``).
+  heldStep(f, it) {
+    if (!UNNEEDED_AUTOMATION_RULES.includes(f?.rule_id)) return false;
+    if (it.attr?.startsWith("data-auto-delete=")) return true;
+    return it.plan?.kind === "disable_entity" && (f.impact_facts || []).some(x => SAFETY_FACTS.includes(x.fact));
   }
 
   // An automation nothing has triggered for long: it can be switched off by a plan, the careful step before deleting it.

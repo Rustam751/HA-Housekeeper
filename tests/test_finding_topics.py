@@ -228,7 +228,18 @@ def test_the_ways_to_fix_an_outage_follow_the_state_of_the_integration() -> None
         {"rule_id": "automation.disabled_long", "object_id": "a", "topic": "unneeded"}, snapshot
     )
     assert [w["way"] for w in long_off] == ["delete_automation", "cleanup_round"], "already off"
-    assert [w["way"] for w in long_off if w["recommended"]] == ["delete_automation"]
+    assert not [w for w in long_off if w["recommended"]], "deleting is never preselected"
+    guard = ways_for(
+        {
+            "rule_id": "automation.stale",
+            "object_id": "a",
+            "topic": "unneeded",
+            "impact_facts": [{"fact": "controls_critical", "n": 1}],
+        },
+        snapshot,
+    )
+    assert [w["way"] for w in guard] == [w["way"] for w in stale]
+    assert not [w for w in guard if w["recommended"]]
     entity = ways_for(
         {"rule_id": "entity.state_missing", "object_id": "a", "topic": "unneeded"}, snapshot
     )

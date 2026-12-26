@@ -395,8 +395,8 @@ class FcRecommendMixin {
   // Whether "Check it yourself" is offered: an outage Housekeeper cannot repair, a silent entity, or wherever it is advised.
   fcLooksItself(f, key, act) { return this.outageRule(f) && (act === "check" || !this.fcFixable(f, key) || this.fcEntityOutage(f, key)); }
 
-  // Whether a plan of an object may be recommended or preselected: removing never is for what is still needed.
-  adviceable(f, it) { return Boolean(it.plan) && !(f.still_needed && it.plan.kind === "remove_entity"); }
+  // Whether a plan of an object may be recommended or preselected: removing never is for what is still needed, nor a held step.
+  adviceable(f, it) { return Boolean(it.plan) && !(f.still_needed && it.plan.kind === "remove_entity") && !this.heldStep(f, it); }
 
   // Whether Housekeeper has a way of its own for this finding: a plan it runs, or the faults it guides through (a broken
   // reference, a failing automation, an integration or app that is down). A device that is merely offline has none.
