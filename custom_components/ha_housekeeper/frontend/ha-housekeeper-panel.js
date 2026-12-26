@@ -3592,7 +3592,11 @@ class FindingsListMixin {
   fxOn() { return this.view === "findingsNav" && !this.selected && !this.isClassicFindings() && !this.fcWizOn(); }
 
   // The room of the page (without the sidebar of Home Assistant): one, two or three columns.
-  fxLayout(width) { return width < 900 ? "single" : width < 1600 ? "split" : "wide"; }
+  // The layout in use stays a little below its limit: a scrollbar that comes and goes with it would make it flip for ever.
+  fxLayout(width, now = "") {
+    const slack = mode => (now === mode ? 24 : 0);
+    return width >= 1600 - slack("wide") ? "wide" : width >= 900 - (now ? slack("split") : 0) ? "split" : "single";
+  }
   fxMode() { return this._fxMode || "split"; }
 
   // One column with an open finding: it stands alone, like a page of its own.
@@ -3606,7 +3610,7 @@ class FindingsListMixin {
     const measure = () => {
       const width = shell.getBoundingClientRect().width;
       if (!width || !shell.isConnected) return;
-      const mode = this.fxLayout(width);
+      const mode = this.fxLayout(width, this._fxMode);
       if (mode !== this.fxMode()) { this._fxMode = mode; this.render(); }
     };
     // The open finding sticks below the bar at the top, however high that is.
@@ -3649,17 +3653,21 @@ class FindingsListMixin {
       // A follow-up is no entry of its own: its cause opens.
       const f = this.findingByKey(this.findOpen), head = f && this.chainHead(f)?.finding_key;
       at = head ? entries.findIndex(e => e.id === head) : -1;
-      if (at < 0) at = Math.min(this._fxAt ?? 0, entries.length - 1);
+      // One that never stood here (a link, a reload) opens nothing instead of a finding nobody asked for.
+      if (at < 0 && this._fxSeen === this.findOpen) at = Math.min(this._fxAt ?? 0, entries.length - 1);
     }
-    if (this.findOpen) this.findOpen = entries[at]?.id || "";
+    if (this.findOpen) this._fxSeen = this.findOpen = entries[at]?.id || "";
     else if (this.fxMode() === "wide" && first) at = entries.indexOf(first);
     if (at >= 0) this._fxAt = at;
     return entries[at] || null;
   }
 
+  // The findings of the list; "only the selected ones" narrows it.
+  fxShown(visible = this.visibleFindings()) { return this.selOnlyOn("findings", this.findSel.size) ? visible.filter(f => this.findSel.has(f.key)) : visible; }
+
   // To the next or the previous entry; the page of the list goes along.
   fxStep(delta) {
-    const entries = this.fxEntries(), now = this.fxCurrent(entries), at = Math.max(0, Math.min(entries.length - 1, (now ? entries.indexOf(now) : -1) + delta));
+    const entries = this.fxEntries(this.fxShown()), now = this.fxCurrent(entries, entries[((this.pages.findings || 1) - 1) * this.pageSize]), at = Math.max(0, Math.min(entries.length - 1, (now ? entries.indexOf(now) : -1) + delta));
     if (!entries[at]) return;
     this.findOpen = entries[at].id;
     this.pages.findings = Math.floor(at / this.pageSize) + 1;
@@ -3680,7 +3688,7 @@ class FindingsListMixin {
     const id = this.findOpen;
     this.findOpen = "";
     this.render();
-    if (this.fxMode() === "single") this.restoreScroll(this._fxScroll);
+    if (this.fxMode() === "single") this.restoreScroll(this._fxScroll || 0, true);
     [...(this.shadowRoot?.querySelectorAll?.(".fxgo") || [])].find(el => el.dataset.fxOpen === id)?.focus?.({ preventScroll: true });
   }
 
@@ -3689,9 +3697,16 @@ class FindingsListMixin {
     const n = this.entryTotal(), sets = this.visit?.at ? this.visitSets() : null;
     const link = (status, text) => `<button type="button" class="link" data-fstatus="${status}">${this.esc(text)}</button>`;
     const parts = [this.esc(n ? this.tCount("fxOpen", n) : this.t("fxAllFine"))];
-    if (sets?.all.size) parts.push(link("new", this.t("fxNewSince", { n: this.formatNumber(sets.all.size), date: this.fxDay(this.visit.at) })));
-    for (const [status, label] of [["due", "stateDue"], ["inwork", "freshInwork"]]) { const k = this.statusCount(status); if (k) parts.push(link(status, `${this.t(label)} (${this.formatNumber(k)})`)); }
+    const news = sets?.all.size ? this.fxListed("new") : 0;
+    if (news) parts.push(link("new", this.t("fxNewSince", { n: this.formatNumber(news), date: this.fxDay(this.visit.at) })));
+    for (const [status, label] of [["due", "stateDue"], ["inwork", "freshInwork"]]) { const k = this.fxListed(status); if (k) parts.push(link(status, `${this.t(label)} (${this.formatNumber(k)})`)); }
     return `<span class="sub fxsub">${parts.join(" · ")}</span>`;
+  }
+
+  // How many points a status lists: a follow-up whose cause has the same status counts with it.
+  fxListed(status) {
+    const list = this.data.findings.filter(f => (status === "new" ? this.visitSets().all.has(f.key) : status === "inwork" ? this.inWork(f) : !f.ignored && f.resurfaced)), keys = new Set(list.map(f => f.key));
+    return list.filter(f => !keys.has(this.chainHead(f)?.finding_key)).length;
   }
 
   fxDay(iso) { return new Date(iso).toLocaleDateString(this.lang, { weekday: "short", day: "numeric", month: "short" }); }
@@ -3703,11 +3718,12 @@ class FindingsListMixin {
     this.ensureSeries(); this.ensureCorrelations();
     const all = this.sortedFindings(true).filter(f => this.statusMatch(f)), visible = this.visibleFindings();
     this._findAll = visible.map(f => f.key);
-    const sorted = this.selOnlyOn("findings", this.findSel.size) ? visible.filter(f => this.findSel.has(f.key)) : visible;
+    const sorted = this.fxShown(visible);
     this.findingsExporter();
-    const entries = this.fxEntries(sorted), pg = this.paginate("findings", entries), mode = this.fxMode();
     // "Technical" and "One by one" are the table: it needs the room, so nothing opens beside it on its own.
     const table = this.findingStatus !== "fixed" && (this.findTech() || this.showFollowers);
+    // The table turns its own, longer list of pages.
+    const entries = this.fxEntries(sorted), pg = table ? { rows: entries, footer: "" } : this.paginate("findings", entries), mode = this.fxMode();
     const current = this.findingStatus === "fixed" || (table && !this.findOpen) ? null : this.fxCurrent(entries, pg.rows[0]);
     const top = `${this.foldOpen("findings_help", false) ? this.findingsHelp() : ""}${this.viewAskCard()}${this.decisionNotice()}${this.firstCleanupOffer()}`;
     if (mode === "single" && current) return `<div class="fxpage alone">${this.fxDetail(current, entries)}</div>`;
@@ -11198,7 +11214,7 @@ class SearchPagesMixin {
     this.quickQuery = ""; this.quickOpen = false; this.quickIndex = 0; this.menuOpen = null; this.navOpen = false;
     const view = entry.kind === "filter" ? (entry.objectStatus ? "inventory" : "findingsNav") : entry.view;
     if (view !== this.view) this.noteJump(view);
-    this.view = view; this.pages = {}; this.selected = null; this.trail = []; this.graphTrail = []; this.graphOrigin = null;
+    this.view = view; this.findOpen = ""; this.pages = {}; this.selected = null; this.trail = []; this.graphTrail = []; this.graphOrigin = null;
     if (entry.settingsTab) this.settingsTab = entry.settingsTab;
     if (entry.viewTab) (this.viewTab ||= {})[view] = entry.viewTab;
     // A filter from the search shows what its count said: the list starts without the search and filters kept before.
@@ -32700,8 +32716,9 @@ class HAHousekeeperPanel extends HTMLElement {
   // Where the page was scrolled when it is left, so "back" can land at the same spot.
   rememberScroll() { return this.scroller?.()?.scrollTop || 0; }
 
-  restoreScroll(top) {
-    if (!top) return;
+  // Without a position nothing moves, unless the top itself is meant.
+  restoreScroll(top, always = false) {
+    if (!top && !always) return;
     const run = () => { const el = this.scroller?.() || globalThis.document?.scrollingElement; if (el) el.scrollTop = top; };
     if (globalThis.requestAnimationFrame) globalThis.requestAnimationFrame(run); else run();
   }
@@ -33982,7 +33999,7 @@ class HAHousekeeperPanel extends HTMLElement {
     }));
     // The findings of one incident: the list below narrowed to them, from the plain open list.
     root.querySelectorAll("[data-corr-show]").forEach(el => el.onclick = () => { this.clearFindingFilters(); this.findingStatus = ""; this.findingCorr = el.dataset.corrShow; this.pages = {}; this.render(); this.showList(true); });
-    root.querySelectorAll("[data-watch-go]").forEach(el => el.onclick = () => { this.noteJump?.("findingsNav"); this.view = "findingsNav"; this.pages = {}; this.selected = null; this.trail = []; this.folds = { ...this.folds, corr: true, [this.incidentFoldId(el.dataset.watchGo)]: true }; this.render(); });
+    root.querySelectorAll("[data-watch-go]").forEach(el => el.onclick = () => { this.noteJump?.("findingsNav"); this.view = "findingsNav"; this.findOpen = ""; this.pages = {}; this.selected = null; this.trail = []; this.folds = { ...this.folds, corr: true, [this.incidentFoldId(el.dataset.watchGo)]: true }; this.render(); });
     root.querySelectorAll("[data-fold]").forEach(el => el.onclick = () => { if (el.dataset.fold.startsWith("chg_")) this.changesCat = ""; this.folds = { ...this.folds, [el.dataset.fold]: el.getAttribute("aria-expanded") !== "true" }; this.render(); });
     root.querySelectorAll("[data-bh-clear]").forEach(el => el.onclick = () => this.loadBackup({ type: "ha_housekeeper/backup_attest", kind: el.dataset.bhClear, clear: true }));
     root.querySelectorAll("img[data-fallback-icon]").forEach(img => img.addEventListener("error", () => { const i = document.createElement("ha-icon"); i.setAttribute("icon", img.dataset.fallbackIcon); img.replaceWith(i); }, { once: true }));

@@ -12058,3 +12058,60 @@ test("going back over the entry the panel added itself corrects its address", ()
   el.onPopState();
   assert.equal(synced, 1, "a finding opened before the window got narrow would stay in the address after closing it");
 });
+
+// More points than fit on a page: forty of different rules, so that nothing is bundled.
+function manyFindings() {
+  const env = newFindings(), { el, broken } = env;
+  el.data = { ...el.data, causes: [], findings: Array.from({ length: 45 }, (_, i) => ({ ...broken, key: `ref${i}`, object_id: `automation.n${i}` })) };
+  el.pageSize = 20;
+  return env;
+}
+
+test("the table of the new findings page turns its own pages", () => {
+  const { el } = newFindings();
+  const gone = el.data.findings.find(f => f.key === "sensor.old1");
+  el.data = { ...el.data, causes: [], findings: Array.from({ length: 100 }, (_, i) => ({ ...gone, key: `sensor.g${i}`, object_id: `sensor.g${i}` })) };
+  el.pageSize = 20; el.showFollowers = true; el.pages = { findings: 3 };
+  el.findingsView();
+  assert.equal(el.pages.findings, 3, "the bundled entries fit on one page, the table does not");
+});
+
+test("next goes on from the finding the page shows", () => {
+  const { el } = manyFindings();
+  el._fxMode = "wide"; el.pages = { findings: 2 };
+  const entries = el.fxEntries();
+  el.findingsView(); el.fxStep(1);
+  assert.equal(`${el.pages.findings}|${el.findOpen}`, `2|${entries[21].id}`);
+});
+
+test("a link to a finding that is not in the list opens no other one", () => {
+  const { el, own } = newFindings();
+  el.findOpen = "gone|x"; el._fxMode = "single";
+  assert.ok(el.findingsView().includes("fxlist") && !el.findOpen);
+  el.findOpen = own.key; el.findingsView();
+  el.data = { ...el.data, causes: [], findings: el.data.findings.filter(f => f.key !== own.key) };
+  assert.ok(el.findingsView().includes("fxdet") && el.findOpen, "one that was open and got decided makes room for the next");
+});
+
+test("a scrollbar at the edge of a layout does not make it flip", () => {
+  const { el } = newFindings();
+  assert.equal([890, 900, 1599, 1600].map(w => el.fxLayout(w)).join(), "single,split,split,wide");
+  assert.equal(`${el.fxLayout(1590, "wide")}|${el.fxLayout(1560, "wide")}|${el.fxLayout(1605, "split")}|${el.fxLayout(885, "split")}`, "wide|split|wide|split");
+});
+
+test("the number behind new since counts what its list shows", () => {
+  const { el, own, follow } = newFindings();
+  el.visit = { at: "2026-10-02T00:00:00+00:00" };
+  el.visitSets = () => ({ all: new Set([own.key, follow.key]), fresh: new Set(), worse: new Set() });
+  assert.ok(el.fxHeadLine().includes(">1 new or worse"));
+  el.findingStatus = "new";
+  assert.equal(el.fxCount(el.fxEntries()), 1);
+});
+
+test("back to the list goes to where it was, also to its top", () => {
+  const { el, own } = newFindings();
+  const page = { scrollTop: 0 }; el.scroller = () => page; el._fxMode = "single";
+  el.fxOpen(own.key); page.scrollTop = 500;
+  el.fxClose();
+  assert.equal(page.scrollTop, 0);
+});

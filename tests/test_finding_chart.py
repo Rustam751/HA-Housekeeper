@@ -42,12 +42,31 @@ def test_common_spans() -> None:
 
 def test_down_for_the_whole_window() -> None:
     nothing = {"start": 100.0, "end": 200.0, "seen": {}, "intervals": {}, "blank": {}}
-    assert down_spans(nothing, ["sensor.a"], since=50.0) == [(100.0, 200.0)]
-    # Without a row since the finding came up, only the time from then on is known to be down.
-    assert down_spans(nothing, ["sensor.a"], since=150.0) == [(150.0, 200.0)]
-    # A row in the window that says "unavailable" from its start: it was down before that, too.
+
+    def spans(runs=nothing, members=None, before=None, since=50.0, **extra):
+        return down_spans(runs, members or {"sensor.a": True}, before or {}, since, **extra)
+
+    assert spans() == [(100.0, 200.0)]
+    # Without any row, only the time since the finding came up is known to be down.
+    assert spans(since=150.0) == [(150.0, 200.0)]
+    # A restart writes a new row in the middle of a long outage: it was down before that, too.
     late = {**nothing, "seen": {"sensor.a": 160.0}, "intervals": {"sensor.a": [(160.0, 200.0)]}}
-    assert down_spans(late, ["sensor.a", "sensor.unseen"], since=50.0) == [(160.0, 200.0)]
+    assert spans(late) == [(100.0, 200.0)]
+    # An outage from before the window that ended in it.
+    back = {**nothing, "seen": {"sensor.a": 130.0}}
+    assert spans(back, before={"sensor.a": "unavailable"}) == [(100.0, 130.0)]
+    assert spans(back, before={"sensor.a": "on"}) == []
+
+
+def test_a_healthy_entity_without_rows_was_never_down() -> None:
+    nothing = {"start": 100.0, "end": 200.0, "seen": {}, "intervals": {}, "blank": {}}
+    assert down_spans(nothing, {"sensor.a": False}, {}, 50.0) == []
+    assert down_spans(nothing, {"sensor.a": True, "sensor.b": False}, {}, 50.0) == []
+    # A device that reports "unknown" is down as well; an entity finding asks for "unavailable" only.
+    blank = {**nothing, "seen": {"sensor.a": 150.0}, "blank": {"sensor.a": [(150.0, 200.0)]}}
+    known = {"sensor.a": "on"}
+    assert down_spans(blank, {"sensor.a": True}, known, None, blank=True) == [(150.0, 200.0)]
+    assert down_spans(blank, {"sensor.a": True}, known, None) == []
 
 
 def test_runs_name_seven_days_and_only_those_that_were_judged() -> None:
@@ -77,6 +96,7 @@ async def test_the_outage_of_a_device_comes_from_the_recorder(recorder_mock, has
         freezer.move_to(now - timedelta(hours=hours))
         for name in ("sensor.a", "sensor.b"):
             hass.states.async_set(name, state)
+        hass.states.async_set("button.c", "unknown", {"at": hours})
         hass.states.async_set("sensor.other", f"{state} up")
     freezer.move_to(now)
     await async_wait_recording_done(hass)
@@ -84,6 +104,9 @@ async def test_the_outage_of_a_device_comes_from_the_recorder(recorder_mock, has
         {"object_type": "entity", "object_id": o, "device_id": "d", "status": "active"}
         for o in ("sensor.a", "sensor.b")
     ]
+    # A button that was never pressed says nothing about its device.
+    button = {"object_id": "button.c", "state": "unknown"}
+    objects.append({**objects[0], **button})
     finding = {"key": "k", "rule_id": "device.down", "object_id": "d", "first_detected_at": None}
     scanner = SimpleNamespace(low_battery_percent=20)
     snapshot = {"meta": {}, "objects": objects, "findings": [finding]}

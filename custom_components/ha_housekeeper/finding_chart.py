@@ -13,6 +13,7 @@ from typing import Any, Final
 from homeassistant.core import HomeAssistant
 
 from . import battery_trend
+from .causes import counts
 from .meter import recorder_ready
 from .reliability import DAY, query_runs
 from .run_health import WINDOW_DAYS
@@ -69,18 +70,75 @@ def _joined(spans: list[Span]) -> list[Span]:
     return result
 
 
-def down_spans(runs: dict[str, Any], members: list[str], since: float | None) -> list[Span]:
-    """When all ``members`` that reported were unavailable together.
+def down_spans(
+    runs: dict[str, Any],
+    members: dict[str, bool],
+    before: dict[str, str],
+    since: float | None,
+    *,
+    blank: bool = False,
+) -> list[Span]:
+    """When all ``members`` were down together; the value of each says whether it is down now.
 
-    An entity that is down writes nothing, so a window without any row is one long outage, from its start or
-    from when the finding came up.
+    ``before`` holds the last state ahead of the window. Without one, an entity that is down is taken as down
+    from when the finding came up: a restart writes a new row in the middle of a long outage, and an entity
+    that is down writes none at all. One that works and has no row was never down.
+    ``blank``: ``unknown`` counts as down as well.
     """
     start, end = runs["start"], runs["end"]
-    seen = [entity_id for entity_id in members if entity_id in runs["seen"]]
-    if not seen:
-        begin = max(start, since if since is not None else start)
-        return [(begin, end)] if begin < end else []
-    return common_spans([_joined(runs["intervals"].get(entity_id, [])) for entity_id in seen])
+    states = ("unavailable", "unknown") if blank else ("unavailable",)
+    found = max(start, since) if since is not None else None
+
+    def spans(entity_id: str) -> list[Span]:
+        own = list(runs["intervals"].get(entity_id, []))
+        if blank:
+            own += runs["blank"].get(entity_id, [])
+        own = _joined(own)
+        first = runs["seen"].get(entity_id)
+        until = end if first is None else first
+        begin: float | None = None
+        if entity_id in before:
+            begin = start if before[entity_id] in states else None
+        elif first is None:
+            begin = (start if found is None else found) if members[entity_id] else None
+        elif own and own[0][0] <= first:
+            begin = found
+        return _joined([(begin, until), *own]) if begin is not None and begin < until else own
+
+    return common_spans([spans(entity_id) for entity_id in members])
+
+
+def _states_before(hass: HomeAssistant, entity_ids: list[str], start: float) -> dict[str, str]:
+    """Blocking: the last recorded state of each entity ahead of ``start``."""
+    from homeassistant.components.recorder.db_schema import States, StatesMeta
+    from homeassistant.components.recorder.util import session_scope
+    from sqlalchemy import and_, func, select
+
+    with session_scope(hass=hass, read_only=True) as session:
+        last = (
+            select(States.metadata_id, func.max(States.last_updated_ts).label("ts"))
+            .join(StatesMeta, States.metadata_id == StatesMeta.metadata_id)
+            .where(StatesMeta.entity_id.in_(entity_ids), States.last_updated_ts < start)
+            .group_by(States.metadata_id)
+            .subquery()
+        )
+        rows = session.execute(
+            select(StatesMeta.entity_id, States.state)
+            .join(StatesMeta, States.metadata_id == StatesMeta.metadata_id)
+            .join(
+                last,
+                and_(States.metadata_id == last.c.metadata_id, States.last_updated_ts == last.c.ts),
+            )
+        ).all()
+    return {entity_id: str(state) for entity_id, state in rows}
+
+
+def _read_outage(
+    hass: HomeAssistant, entity_ids: list[str], start: float, end: float
+) -> tuple[dict[str, Any], dict[str, str]]:
+    """Blocking: the intervals of the window and the states ahead of it."""
+    runs = query_runs(hass, start, end, only=entity_ids)
+    return runs, _states_before(hass, entity_ids, start)
 
 
 def run_days(
@@ -91,30 +149,32 @@ def run_days(
     result = []
     for back in range(WINDOW_DAYS - 1, -1, -1):
         day = (today - timedelta(days=back)).isoformat()
-        counts = days.get(day, {}).get("c") if not changed or day > changed else None
+        tally = days.get(day, {}).get("c") if not changed or day > changed else None
         result.append(
             {
                 "day": day,
-                "runs": counts[RUNS] if counts else 0,
-                "errors": counts[ERROR] if counts else 0,
+                "runs": tally[RUNS] if tally else 0,
+                "errors": tally[ERROR] if tally else 0,
             }
         )
     return result
 
 
-def _members(finding: dict[str, Any], objects: list[dict[str, Any]]) -> list[str]:
-    """The entities whose outage is the outage of the finding."""
+def _members(finding: dict[str, Any], objects: list[dict[str, Any]]) -> dict[str, bool]:
+    """The entities whose outage is the outage of the finding, and whether each is down now.
+
+    As the finding itself is judged: what says nothing about its device (a button never pressed) is left out.
+    """
     kind, object_id = finding["rule_id"].partition(".")[0], finding["object_id"]
     if kind == "entity":
-        return [object_id]
+        return {object_id: True}
     field = "device_id" if kind == "device" else "config_entry_id"
-    return sorted(
-        o["object_id"]
+    found = sorted(
+        (o["object_id"], o["status"] != "active")
         for o in objects
-        if o["object_type"] == "entity"
-        and o.get(field) == object_id
-        and o.get("status") != "disabled"
-    )[:MEMBER_LIMIT]
+        if o["object_type"] == "entity" and o.get(field) == object_id and counts(o)
+    )
+    return dict(found[:MEMBER_LIMIT])
 
 
 async def async_finding_chart(
@@ -165,11 +225,17 @@ async def async_finding_chart(
     members = _members(finding, snapshot["objects"])
     if not members:
         return NONE
-    runs = await recorder.async_add_executor_job(
-        query_runs, hass, now - OUTAGE_DAYS * DAY, now, None, members
+    runs, before = await recorder.async_add_executor_job(
+        _read_outage, hass, list(members), now - OUTAGE_DAYS * DAY, now
     )
     since = finding.get("first_detected_at")
-    spans = down_spans(runs, members, datetime.fromisoformat(since).timestamp() if since else None)
+    spans = down_spans(
+        runs,
+        members,
+        before,
+        datetime.fromisoformat(since).timestamp() if since else None,
+        blank=finding["rule_id"] == "device.down",
+    )
     if not spans:
         return NONE
     return {"kind": "outage", "start": runs["start"], "end": runs["end"], "spans": spans}
