@@ -47,3 +47,5 @@ Object.assign(TEXT.en, {
   
   certWhy_problem: "finding from the state of the object", certWhy_unavailable: "the state is unavailable", certWhy_broken_reference: "the missing reference is proven", certWhy_possible_duplicate: "a guess from the name and the registry, not proven", certWhy_unused: "a guess: nothing refers to it", certWhy_stale: "a guess from the age of the state", certWhy_unknown: "the state is unknown",
 });
+Object.assign(TEXT.de, { impactFact_rejected: "läuft gar nicht" });
+Object.assign(TEXT.en, { impactFact_rejected: "does not run at all" });

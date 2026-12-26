@@ -7247,8 +7247,8 @@
 "plain_entity_missing_member_may": "正在查找 {target}。通常是设备被替换或改了名。",
 "plain_config_entry_missing_attribute_is": "某项设置使用了并不存在的信息。",
 "plain_config_entry_missing_attribute_may": "通常是设备或其集成在更新后发生了变化。",
-"plain_automation_blocked_is": "某个自动化无法加载。",
-"plain_automation_blocked_may": "其中有错误，或缺少它需要的内容。",
+"plain_automation_blocked_is": "某个自动化无法启动。",
+"plain_automation_blocked_may": "所有能触发它的对象目前都已失效。",
 "plain_automation_goal_missed_is": "某个自动化没有达到预期目的。",
 "plain_automation_goal_missed_may": "它会运行，但预期结果经常没有出现。",
 "plain_automation_run_failing_is": "某个自动化或脚本经常因错误中断。",
@@ -8371,5 +8371,16 @@
 "fxHelpPointsT": "n 个事项",
 "fxHelpPoints": "需要做的事。一连串故障只在其原因处计一次。相同的残留项共用一行，但逐个计数。",
 "fxHelpFlowT": "你有进展吗？",
-"fxHelpFlow": "每天进入列表和离开列表的内容。如果更改了设置或有内容无法读取，该天保持空白。早期版本不统计这些。"
+"fxHelpFlow": "每天进入列表和离开列表的内容。如果更改了设置或有内容无法读取，该天保持空白。早期版本不统计这些。",
+"automation.rejected": "被 Home Assistant 拒绝",
+"script.rejected": "被 Home Assistant 拒绝",
+"cause_invalid_config": "Home Assistant 无法加载该配置。在错误修复之前，这里什么都不会运行。具体消息可在 Home Assistant 的“设置 › 系统 › 修复”中查看。",
+"impactFact_rejected": "完全不运行",
+"plain_automation_rejected_is": "某个自动化无法加载。",
+"plain_automation_rejected_may": "其中有错误，或者某个触发器在更新后改了名称。",
+"plain_script_rejected_is": "某个脚本无法加载。",
+"plain_script_rejected_may": "其中有错误，或缺少它需要的内容。",
+"fcRecFixRejected": "请在编辑器中打开它。修复错误后才能保存。",
+"monitorReason_automation.rejected": "自动化被拒绝",
+"monitorReason_script.rejected": "脚本被拒绝"
 }

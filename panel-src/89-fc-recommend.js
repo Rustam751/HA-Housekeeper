@@ -8,6 +8,7 @@ Object.assign(TEXT.de, {
   fcRecLimit: "Limit ändern.", fcRecStale: "Meldet der Sensor bewusst selten, warte länger. Ein echter Ausfall fällt dann trotzdem auf.",
   fcRecLook: "Selbst nachsehen.", fcRecStaleLong: "Seit {span} nichts Neues, weit mehr als ein Sensor erklärt, der selten meldet. Prüfe die Quelle, bei einem SQL-Sensor die Abfrage und die Datenbank.",
   fcStaleHead: "Limit ändern", fcStaleSub: "Ein längeres Limit passt, wenn der Sensor bewusst selten meldet.", fcStaleDone: "Limit gespeichert: der Befund ist weg.",
+  fcRecFixRejected: "Öffne sie im Editor. Speichern geht erst, wenn der Fehler behoben ist.",
   fcRecFixBroken: "Ein kaputter Verweis oder Fehler geht nicht von selbst weg.",
   fcRecFixLoneAdvised: "Der Aufruf ist ihre einzige Aktion, und Housekeeper findet nichts, das sie verwendet. Ohne den Aufruf tut sie nichts mehr.",
   fcRecFixLoneUsed: "Andere Stellen verwenden diese Automation. Passe sie lieber selbst an, statt sie zu löschen.",
@@ -51,6 +52,7 @@ Object.assign(TEXT.en, {
   fcRecLimit: "Change the limit.", fcRecStale: "If the sensor reports rarely on purpose, wait longer. A real outage is still caught then.",
   fcRecLook: "Look yourself.", fcRecStaleLong: "Nothing new for {span}, far more than a sensor that reports rarely explains. Check the source; for an SQL sensor, the query and the database.",
   fcStaleHead: "Change the limit", fcStaleSub: "A longer limit fits when the sensor reports rarely on purpose.", fcStaleDone: "Limit saved: the finding is gone.",
+  fcRecFixRejected: "Open it in the editor. It can be saved once the fault is fixed.",
   fcRecFixBroken: "A broken reference or a fault does not go away by itself.",
   fcRecFixLoneAdvised: "The call is its only action, and Housekeeper finds nothing that uses it. Without the call it does nothing any more.",
   fcRecFixLoneUsed: "Other places use this automation. Better adjust it yourself than delete it.",
@@ -201,6 +203,7 @@ class FcRecommendMixin {
     // Judged from the runs of the last days: it can end on its own, so it is not called permanent.
     if (/\.(run_failing|never_ok|goal_missed)$/.test(f.rule_id)) return "fcRecFixRuns";
     if (this.fixDead(f)) return "fcRecFixDead";
+    if (f.rule_id.endsWith(".rejected")) return "fcRecFixRejected";
     if (this.settingsGone(f)) return "fcRecFixSettings";
     if (this.trackerGone(f)) return this.byHandGone(f) ? "fcRecFixTrackerYaml" : "fcRecFixTracker";
     if (this.choiceGone(f)) return CHOICE_RULES[f.rule_id];

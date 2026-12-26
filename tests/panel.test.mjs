@@ -8361,6 +8361,18 @@ test("a row of the simple list says which step uses what is gone and names the w
   assert.ok(el.findingRowContent(f).subtitle.includes("actions/2/target/entity_id"));
 });
 
+test("a rejected automation says so and leads to the editor", () => {
+  const { el } = panel("en");
+  const f = { key: "k", rule_id: "automation.rejected", object_id: "automation.c", classification: "problem", topic: "failing_automations", urgency: "now", reach: "active", evidence: [{ kind: "invalid_config" }] };
+  el.data = { ...DATA, objects: [{ object_type: "automation", object_id: "automation.c", name: "C", status: "unavailable", automation_id: "123" }], findings: [f], causes: [] };
+  assert.equal(el.findingTitle(f), "Rejected by Home Assistant");
+  assert.match(el.diagnose(el.data.objects[0]).cause, /Home Assistant could not load the configuration/);
+  assert.match(el.rowAdvice(f), /Open in the editor/);
+  const entry = el.fxEntries([f])[0];
+  const detail = el.fxDetail(entry, [entry]);
+  assert.match(detail, /Home Assistant could not load the configuration/);
+});
+
 test("another status than open puts a note above the list: the tiles count the open findings, one button goes back", () => {
   const { el } = panel("en");
   el.data = { ...DATA }; el.view = "findingsNav";

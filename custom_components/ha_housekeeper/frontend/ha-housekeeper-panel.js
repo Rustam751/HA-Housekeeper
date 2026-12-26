@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"f666c4ee5c"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"02dfa95269"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"477592a0ee"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"4061e2a7d4"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"69c71806b6"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"0a85508923"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"c6d08118fd"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"f718133a8d"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"0e9151d130"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"9be978da88"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"29e5976e85"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"fd18136e5e"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"4f89dd4463"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"87bcced618"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"159c4cec59"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"27ce520d57"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"53cbcef6ac"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"89cde2ab15"}];
 
 const TEXT = {
   de: {
@@ -370,6 +370,8 @@ const TEXT = {
     hint_automation_broken: "Replace or remove the missing references.",
   },
 };
+Object.assign(TEXT.de, { "automation.rejected": "Von Home Assistant abgelehnt", "script.rejected": "Von Home Assistant abgelehnt", cause_invalid_config: "Home Assistant konnte die Konfiguration nicht laden. Bis der Fehler behoben ist, läuft hier nichts. Die genaue Meldung steht in Home Assistant unter Einstellungen › System › Reparaturen." });
+Object.assign(TEXT.en, { "automation.rejected": "Rejected by Home Assistant", "script.rejected": "Rejected by Home Assistant", cause_invalid_config: "Home Assistant could not load the configuration. Nothing runs here until the fault is fixed. The exact message is in Home Assistant under Settings › System › Repairs." });
 
 const WARMUP_NAMES_SHOWN = 4; // names of loading integrations the start notice shows before it unfolds the rest
 const ICONS = {
@@ -3826,7 +3828,7 @@ class FindingsListMixin {
     const title = `<div class="fxdt">${this.tile(obj?.object_type || "entity", tone)}<div><h2 tabindex="-1">${this.esc(this.fxTitle(entry))}</h2><p>${this.impactChip(this.findingStatus === "quiet" ? "watch" : entry.level)}${oldest ? `<span title="${this.esc(this.formatDate(oldest))}">${this.esc(this.t("fxFound", { age: this.relTime(oldest) }))}</span>` : ""}${entry.bundle ? "" : `<span>${this.esc(this.objectPlace(key))}</span>`}</p></div></div>`;
     const sect = (label, ...lines) => { const list = lines.filter(Boolean); return list.length ? `<div class="fxq"><h3>${this.t(label)}</h3>${list.map(x => `<p>${x}</p>`).join("")}</div>` : ""; };
     const exact = entry.bundle ? "" : this.findingRowContent(f).subtitle;
-    const facts = `${sect("ratingWhat", this.esc(parts.what), exact && this.plainText(exact) !== parts.what ? `<span class="fxexact">${exact}</span>` : "")}${sect("fxMeans", this.esc(this.reachLine(f)), this.esc(parts.may))}`;
+    const facts = `${sect("ratingWhat", this.esc(parts.what), exact && this.plainText(exact) !== parts.what ? `<span class="fxexact">${exact}</span>` : "")}${sect("fxMeans", this.esc(this.reachLine(f)), this.esc(parts.may), f.rule_id.endsWith(".rejected") ? this.esc(this.t("cause_invalid_config")) : "")}`;
     const members = entry.bundle ? `<div class="fxmembers">${entry.bundle.slice(0, 50).map(x => this.findingRow(x, false, false)).join("")}</div>` : "";
     const follows = entry.bundle ? [] : this.fxFollows(f), shown = follows.slice(0, 20);
     const below = follows.length ? `<details class="fxfl" data-fx-fold ${this.folds?.fx_follows === false ? "" : "open"}><summary>${this.esc(this.t("fxFallsOut", { n: this.formatNumber(follows.length) }))}<ha-icon icon="mdi:chevron-down"></ha-icon></summary>${shown.map(x => { const o = this.findObject(this.findingKey(x)); return `<button type="button" data-object="${this.esc(this.findingKey(x))}"><span>${this.esc(o?.name || x.object_id)}</span><span>${this.esc(o ? this.t(o.object_type) : "")}</span></button>`; }).join("")}${follows.length > shown.length ? `<p>${this.t("fxMoreN", { n: this.formatNumber(follows.length - shown.length) })}</p>` : ""}</details>` : "";
@@ -8255,6 +8257,8 @@ class DiagnosisMixin {
       if (runWarn.length && !broken.length && !unused) { hint = t(`rfHint_${runWarn[0].kind}`); tone = "warn"; }
       if (unused && !broken.length) { hint = t("hint_unused"); tone = "warn"; }
       if (broken.length) { hint = t("hint_automation_broken"); tone = "red"; }
+      // Home Assistant could not load it at all: that is the cause, whatever else is missing beside it.
+      if (this.data.findings.some(f => this.findingKey(f) === key && f.rule_id.endsWith(".rejected"))) { cause = t("cause_invalid_config"); hint = broken.length ? hint : ""; tone = "red"; }
       const orphan = grouped.find(g => g.members && this.isOrphan(g.members[0].evidence[0].place));
       if (orphan) { const p = orphan.members[0].evidence[0].place; hint = t("brokenOrphanHint", { card: p.card, view: p.view ?? "", missing: p.card_missing, total: p.card_refs }); }
     } else return null;
@@ -13290,6 +13294,8 @@ Object.assign(TEXT.en, {
   
   certWhy_problem: "finding from the state of the object", certWhy_unavailable: "the state is unavailable", certWhy_broken_reference: "the missing reference is proven", certWhy_possible_duplicate: "a guess from the name and the registry, not proven", certWhy_unused: "a guess: nothing refers to it", certWhy_stale: "a guess from the age of the state", certWhy_unknown: "the state is unknown",
 });
+Object.assign(TEXT.de, { impactFact_rejected: "läuft gar nicht" });
+Object.assign(TEXT.en, { impactFact_rejected: "does not run at all" });
 
 // CausesMixin: one note for the common cause behind many "not available" findings (see causes.py).
 class CausesMixin {
@@ -26212,6 +26218,8 @@ Object.assign(TEXT.en, {
 });
 Object.assign(TEXT.de, { "monitorReason_automation.never_ok": "Automation endet nie erfolgreich", "monitorReason_automation.run_failing": "Automation schlägt häufig fehl", "monitorReason_script.dead_actions": "Skript ändert nichts: alle Ziele ausgefallen", "monitorReason_script.dead_condition": "Skriptbedingung kann nie wahr werden", "monitorReason_script.never_ok": "Skript endet nie erfolgreich", "monitorReason_script.run_failing": "Skript schlägt häufig fehl" });
 Object.assign(TEXT.en, { "monitorReason_automation.never_ok": "Automation never ends well", "monitorReason_automation.run_failing": "Automation fails often", "monitorReason_script.dead_actions": "Script changes nothing: all its targets are dead", "monitorReason_script.dead_condition": "A script condition can never be true", "monitorReason_script.never_ok": "Script never ends well", "monitorReason_script.run_failing": "Script fails often" });
+Object.assign(TEXT.de, { "monitorReason_automation.rejected": "Automation abgelehnt", "monitorReason_script.rejected": "Skript abgelehnt" });
+Object.assign(TEXT.en, { "monitorReason_automation.rejected": "Automation rejected", "monitorReason_script.rejected": "Script rejected" });
 
 // User-selected direct dependencies of important home functions.
 const MONITOR_MEMBER_TYPES = ["entity", "device", "automation", "config_entry", "scene", "script", "app"];
@@ -30967,8 +30975,12 @@ Object.assign(TEXT.de, {
   plain_entity_missing_member_may: "Gesucht wird {target}. Meist wurde das Gerät ersetzt oder umbenannt.",
   plain_config_entry_missing_attribute_is: "Eine Einstellung nutzt eine Angabe, die es dort nicht gibt.",
   plain_config_entry_missing_attribute_may: "Meist hat sich das Gerät oder seine Integration nach einem Update geändert.",
-  plain_automation_blocked_is: "Eine Automation lässt sich nicht laden.",
-  plain_automation_blocked_may: "In ihr steckt ein Fehler, oder sie braucht etwas, das fehlt.",
+  plain_automation_blocked_is: "Eine Automation kann nicht starten.",
+  plain_automation_blocked_may: "Alles, was sie auslösen könnte, ist gerade ausgefallen.",
+  plain_automation_rejected_is: "Eine Automation lässt sich nicht laden.",
+  plain_automation_rejected_may: "In ihr steckt ein Fehler, oder ein Auslöser heißt seit einem Update anders.",
+  plain_script_rejected_is: "Ein Skript lässt sich nicht laden.",
+  plain_script_rejected_may: "In ihm steckt ein Fehler, oder es braucht etwas, das fehlt.",
   plain_automation_goal_missed_is: "Eine Automation erreicht nicht, was sie erreichen soll.",
   plain_automation_goal_missed_may: "Sie läuft zwar, aber das erwartete Ergebnis tritt zu oft nicht ein.",
   plain_automation_run_failing_is: "Eine Automation oder ein Skript bricht oft mit einem Fehler ab.",
@@ -31017,8 +31029,12 @@ Object.assign(TEXT.en, {
   plain_entity_missing_member_may: "It looks for {target}. Usually the device was replaced or renamed.",
   plain_config_entry_missing_attribute_is: "A setting uses a detail that is not there.",
   plain_config_entry_missing_attribute_may: "Usually the device or its integration changed with an update.",
-  plain_automation_blocked_is: "An automation cannot be loaded.",
-  plain_automation_blocked_may: "There is a fault in it, or it needs something that is missing.",
+  plain_automation_blocked_is: "An automation cannot start.",
+  plain_automation_blocked_may: "Everything that could trigger it is down right now.",
+  plain_automation_rejected_is: "An automation cannot be loaded.",
+  plain_automation_rejected_may: "There is a fault in it, or a trigger has a new name since an update.",
+  plain_script_rejected_is: "A script cannot be loaded.",
+  plain_script_rejected_may: "There is a fault in it, or it needs something that is missing.",
   plain_automation_goal_missed_is: "An automation does not reach what it should.",
   plain_automation_goal_missed_may: "It runs, but the expected result too often does not happen.",
   plain_automation_run_failing_is: "An automation or script often stops with an error.",
@@ -31665,6 +31681,7 @@ Object.assign(TEXT.de, {
   fcRecLimit: "Limit ändern.", fcRecStale: "Meldet der Sensor bewusst selten, warte länger. Ein echter Ausfall fällt dann trotzdem auf.",
   fcRecLook: "Selbst nachsehen.", fcRecStaleLong: "Seit {span} nichts Neues, weit mehr als ein Sensor erklärt, der selten meldet. Prüfe die Quelle, bei einem SQL-Sensor die Abfrage und die Datenbank.",
   fcStaleHead: "Limit ändern", fcStaleSub: "Ein längeres Limit passt, wenn der Sensor bewusst selten meldet.", fcStaleDone: "Limit gespeichert: der Befund ist weg.",
+  fcRecFixRejected: "Öffne sie im Editor. Speichern geht erst, wenn der Fehler behoben ist.",
   fcRecFixBroken: "Ein kaputter Verweis oder Fehler geht nicht von selbst weg.",
   fcRecFixLoneAdvised: "Der Aufruf ist ihre einzige Aktion, und Housekeeper findet nichts, das sie verwendet. Ohne den Aufruf tut sie nichts mehr.",
   fcRecFixLoneUsed: "Andere Stellen verwenden diese Automation. Passe sie lieber selbst an, statt sie zu löschen.",
@@ -31708,6 +31725,7 @@ Object.assign(TEXT.en, {
   fcRecLimit: "Change the limit.", fcRecStale: "If the sensor reports rarely on purpose, wait longer. A real outage is still caught then.",
   fcRecLook: "Look yourself.", fcRecStaleLong: "Nothing new for {span}, far more than a sensor that reports rarely explains. Check the source; for an SQL sensor, the query and the database.",
   fcStaleHead: "Change the limit", fcStaleSub: "A longer limit fits when the sensor reports rarely on purpose.", fcStaleDone: "Limit saved: the finding is gone.",
+  fcRecFixRejected: "Open it in the editor. It can be saved once the fault is fixed.",
   fcRecFixBroken: "A broken reference or a fault does not go away by itself.",
   fcRecFixLoneAdvised: "The call is its only action, and Housekeeper finds nothing that uses it. Without the call it does nothing any more.",
   fcRecFixLoneUsed: "Other places use this automation. Better adjust it yourself than delete it.",
@@ -31858,6 +31876,7 @@ class FcRecommendMixin {
     // Judged from the runs of the last days: it can end on its own, so it is not called permanent.
     if (/\.(run_failing|never_ok|goal_missed)$/.test(f.rule_id)) return "fcRecFixRuns";
     if (this.fixDead(f)) return "fcRecFixDead";
+    if (f.rule_id.endsWith(".rejected")) return "fcRecFixRejected";
     if (this.settingsGone(f)) return "fcRecFixSettings";
     if (this.trackerGone(f)) return this.byHandGone(f) ? "fcRecFixTrackerYaml" : "fcRecFixTracker";
     if (this.choiceGone(f)) return CHOICE_RULES[f.rule_id];

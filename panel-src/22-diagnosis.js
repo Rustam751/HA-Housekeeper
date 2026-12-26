@@ -152,6 +152,8 @@ class DiagnosisMixin {
       if (runWarn.length && !broken.length && !unused) { hint = t(`rfHint_${runWarn[0].kind}`); tone = "warn"; }
       if (unused && !broken.length) { hint = t("hint_unused"); tone = "warn"; }
       if (broken.length) { hint = t("hint_automation_broken"); tone = "red"; }
+      // Home Assistant could not load it at all: that is the cause, whatever else is missing beside it.
+      if (this.data.findings.some(f => this.findingKey(f) === key && f.rule_id.endsWith(".rejected"))) { cause = t("cause_invalid_config"); hint = broken.length ? hint : ""; tone = "red"; }
       const orphan = grouped.find(g => g.members && this.isOrphan(g.members[0].evidence[0].place));
       if (orphan) { const p = orphan.members[0].evidence[0].place; hint = t("brokenOrphanHint", { card: p.card, view: p.view ?? "", missing: p.card_missing, total: p.card_refs }); }
     } else return null;

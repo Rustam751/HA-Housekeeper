@@ -366,3 +366,5 @@ const TEXT = {
     hint_automation_broken: "Replace or remove the missing references.",
   },
 };
+Object.assign(TEXT.de, { "automation.rejected": "Von Home Assistant abgelehnt", "script.rejected": "Von Home Assistant abgelehnt", cause_invalid_config: "Home Assistant konnte die Konfiguration nicht laden. Bis der Fehler behoben ist, läuft hier nichts. Die genaue Meldung steht in Home Assistant unter Einstellungen › System › Reparaturen." });
+Object.assign(TEXT.en, { "automation.rejected": "Rejected by Home Assistant", "script.rejected": "Rejected by Home Assistant", cause_invalid_config: "Home Assistant could not load the configuration. Nothing runs here until the fault is fixed. The exact message is in Home Assistant under Settings › System › Repairs." });

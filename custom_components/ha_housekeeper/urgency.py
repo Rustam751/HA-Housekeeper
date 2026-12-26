@@ -45,7 +45,14 @@ REACH_RANK: Final = {"none": 0, "visible": 1, "active": 2, "safety": 3}
 ACTING_FACTS: Final = frozenset({"target_critical", "controls_critical"})
 SAFETY_FACTS: Final = ACTING_FACTS | {"critical"}
 ACTIVE_FACTS: Final = frozenset(
-    {"used_by_active", "runs_active", "runs_failing", "blueprint_shared", "no_restart"}
+    {
+        "used_by_active",
+        "runs_active",
+        "runs_failing",
+        "rejected",
+        "blueprint_shared",
+        "no_restart",
+    }
 )
 VISIBLE_FACTS: Final = frozenset(
     {

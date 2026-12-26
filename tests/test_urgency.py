@@ -316,3 +316,24 @@ def test_what_is_missing_on_a_dashboard_is_seen_and_a_critical_target_stays_now(
         ],
     )
     assert (card["urgency"], service["urgency"], lock["urgency"]) == ("soon", "soon", "now")
+
+
+def test_a_rejected_automation_calls_now_and_is_never_watched() -> None:
+    rejected = {**AUTO, "status": "unavailable"}
+
+    def judged(rule: str, edges: list[dict], **extra) -> dict:
+        finding = {
+            "rule_id": rule,
+            "object_id": "automation.x",
+            "classification": "problem",
+            "first_detected_at": _ago(1 / 6),
+            **extra,
+        }
+        return _run([rejected, _entity("lock.back")], edges, [finding])[0]
+
+    plain = judged("automation.rejected", [])
+    assert (plain["urgency"], plain["watching"], plain["reach"]) == ("now", False, "active")
+    controls = {"source": "automation:automation.x", "target": "entity:lock.back"}
+    lock = judged("automation.rejected", [{**controls, "relation": "TARGETS"}])
+    assert (lock["urgency"], lock["reach"]) == ("now", "safety")
+    assert judged("automation.missing_blueprint", [])["urgency"] == "now"

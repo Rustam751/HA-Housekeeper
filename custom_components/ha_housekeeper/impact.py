@@ -190,10 +190,12 @@ def apply_impact(
 
 
 def _limited(facts: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """The first facts; "switched off" is never cut, the urgency reads it."""
+    """The first facts; "switched off" and "rejected" are never cut, the urgency reads them."""
     kept = facts[:FACT_LIMIT]
-    if off := next((f for f in facts[FACT_LIMIT:] if f.get("off")), None):
-        kept[-1] = off
+    if told := next(
+        (f for f in facts[FACT_LIMIT:] if f.get("off") or f["fact"] == "rejected"), None
+    ):
+        kept[-1] = told
     return kept
 
 
@@ -313,8 +315,12 @@ def _judge(
     if voice:
         facts.append({"fact": "voice", "n": len(voice)})
     own_active = kind in CONSUMERS and item is not None and item.get("status") == "active"
+    # Home Assistant could not load it: it should run and does not, so it was not switched off.
+    rejected = kind in CONSUMERS and item is not None and item.get("status") == "unavailable"
     if own_active:
         facts.append({"fact": "runs_active"})
+    elif rejected:
+        facts.append({"fact": "rejected"})
     elif kind in CONSUMERS and item is not None:
         facts.append({"fact": "runs_inactive", **({"off": True} if off else {})})
     if finding["rule_id"] in IDLE_RULES:
@@ -323,7 +329,7 @@ def _judge(
         if not high:
             facts.append({"fact": "many_dependents", "n": len(sources)})
         return "high", facts
-    if active or own_active:
+    if active or own_active or rejected:
         return "medium", facts
     if sources or boards or voice or kind in CONSUMERS:
         return "low", facts

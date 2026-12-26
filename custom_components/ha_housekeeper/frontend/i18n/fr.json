@@ -7247,8 +7247,8 @@
 "plain_entity_missing_member_may": "{target} est recherché. Le plus souvent l’appareil a été remplacé ou renommé.",
 "plain_config_entry_missing_attribute_is": "Un réglage utilise une information qui n’y figure pas.",
 "plain_config_entry_missing_attribute_may": "Le plus souvent l’appareil ou son intégration a changé avec une mise à jour.",
-"plain_automation_blocked_is": "Une automatisation ne peut pas être chargée.",
-"plain_automation_blocked_may": "Elle contient une erreur, ou il lui manque quelque chose.",
+"plain_automation_blocked_is": "Une automatisation ne peut pas démarrer.",
+"plain_automation_blocked_may": "Tout ce qui pourrait la déclencher est actuellement hors service.",
 "plain_automation_goal_missed_is": "Une automatisation n’atteint pas son but.",
 "plain_automation_goal_missed_may": "Elle s’exécute, mais le résultat attendu manque trop souvent.",
 "plain_automation_run_failing_is": "Une automatisation ou un script s’arrête souvent sur une erreur.",
@@ -8371,5 +8371,16 @@
 "fxHelpPointsT": "n points",
 "fxHelpPoints": "Ce qu’il y a à faire. Une chaîne de pannes compte une fois, à sa cause. Les restes identiques partagent une ligne mais comptent un par un.",
 "fxHelpFlowT": "Est-ce que tu avances ?",
-"fxHelpFlow": "Ce qui est entré dans la liste d’un jour à l’autre et ce qui en est sorti. Un jour reste vide si un réglage a changé ou si quelque chose n’a pas pu être lu. Les versions précédentes ne le comptaient pas."
+"fxHelpFlow": "Ce qui est entré dans la liste d’un jour à l’autre et ce qui en est sorti. Un jour reste vide si un réglage a changé ou si quelque chose n’a pas pu être lu. Les versions précédentes ne le comptaient pas.",
+"automation.rejected": "Rejetée par Home Assistant",
+"script.rejected": "Rejeté par Home Assistant",
+"cause_invalid_config": "Home Assistant n’a pas pu charger la configuration. Rien ne s’exécute ici tant que l’erreur n’est pas corrigée. Le message exact se trouve dans Home Assistant sous Paramètres › Système › Réparations.",
+"impactFact_rejected": "ne s’exécute pas du tout",
+"plain_automation_rejected_is": "Une automatisation ne peut pas être chargée.",
+"plain_automation_rejected_may": "Elle contient une erreur, ou un déclencheur a changé de nom depuis une mise à jour.",
+"plain_script_rejected_is": "Un script ne peut pas être chargé.",
+"plain_script_rejected_may": "Il contient une erreur, ou il lui manque quelque chose.",
+"fcRecFixRejected": "Ouvre-la dans l’éditeur. Elle ne peut être enregistrée qu’une fois l’erreur corrigée.",
+"monitorReason_automation.rejected": "Automatisation rejetée",
+"monitorReason_script.rejected": "Script rejeté"
 }

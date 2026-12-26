@@ -411,6 +411,32 @@ async def test_scripts_and_scenes_are_inventoried_with_missing_references(
     assert ("scene:scene.evening", "entity:light.present") in targets
 
 
+async def test_a_rejected_automation_is_found_in_a_real_scan(hass: HomeAssistant) -> None:
+    """An automation Home Assistant could not load is one finding of its own, not an outage."""
+    from homeassistant.setup import async_setup_component
+
+    assert await async_setup_component(
+        hass,
+        "automation",
+        {
+            "automation": [
+                {
+                    "id": "broken",
+                    "alias": "Broken",
+                    "triggers": [{"trigger": "no_such_trigger"}],
+                    "actions": [],
+                }
+            ]
+        },
+    )
+    await hass.async_block_till_done()
+
+    snapshot = await InventoryScanner(hass).async_scan()
+
+    rules = [f["rule_id"] for f in snapshot["findings"] if f["object_id"] == "automation.broken"]
+    assert rules == ["automation.rejected"]
+
+
 async def test_dashboards_are_inventoried_with_missing_entities(hass: HomeAssistant) -> None:
     """Dashboard entity references become edges, and gone entities become findings."""
     from types import SimpleNamespace

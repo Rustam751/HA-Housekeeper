@@ -8,6 +8,7 @@ from custom_components.ha_housekeeper.hygiene import (
     automation_hygiene_findings,
     duplicate_findings,
     mark_duplicates,
+    rejected_findings,
 )
 
 NOW = datetime(2026, 10, 7, tzinfo=UTC)
@@ -183,3 +184,35 @@ def test_a_battery_word_with_a_unit_is_still_a_flag() -> None:
     assert battery_level(word) == (None, True), "the word says low whatever the unit is"
     volts = {**word, "state": "2.4"}
     assert battery_level(volts) == (None, False), "a number in volts is no percent and no flag"
+
+
+def test_an_automation_home_assistant_rejected_is_a_finding_of_its_own() -> None:
+    def item(kind: str, name: str, status: str, state: str | None, **extra) -> dict:
+        return {
+            "object_type": kind,
+            "object_id": f"{kind}.{name}",
+            "status": status,
+            "state": state,
+            "status_since": "2026-10-06T00:00:00+00:00",
+            **extra,
+        }
+
+    found = rejected_findings(
+        [
+            item("automation", "bad", "unavailable", "unavailable"),
+            item("script", "bad", "unavailable", "unavailable"),
+            item("automation", "off", "disabled", "off"),
+            item("automation", "on", "active", "on"),
+            item("automation", "old", "unavailable", "unavailable", source="state_fallback"),
+            item("automation", "gone", "unavailable", None),
+            item("scene", "x", "unavailable", "unavailable"),
+        ]
+    )
+
+    assert [(f["rule_id"], f["object_id"]) for f in found] == [
+        ("automation.rejected", "automation.bad"),
+        ("script.rejected", "script.bad"),
+    ]
+    assert found[0]["classification"] == "problem" and found[0]["confidence"] == 0.9
+    assert found[0]["first_detected_at"] == "2026-10-06T00:00:00+00:00"
+    assert found[0]["evidence"] == [{"kind": "invalid_config", "source": "automation_state"}]

@@ -7827,8 +7827,8 @@
 "plain_entity_missing_member_may": "Hľadá sa {target}. Zvyčajne zariadenie vymenili alebo premenovali.",
 "plain_config_entry_missing_attribute_is": "Nastavenie používa údaj, ktorý tam nie je.",
 "plain_config_entry_missing_attribute_may": "Zvyčajne sa zariadenie alebo jeho integrácia zmenila aktualizáciou.",
-"plain_automation_blocked_is": "Automatizácia sa nedá načítať.",
-"plain_automation_blocked_may": "Je v nej chyba, alebo jej niečo chýba.",
+"plain_automation_blocked_is": "Automatizácia sa nemôže spustiť.",
+"plain_automation_blocked_may": "Všetko, čo by ju mohlo spustiť, je práve nefunkčné.",
 "plain_automation_goal_missed_is": "Automatizácia nedosahuje, čo má.",
 "plain_automation_goal_missed_may": "Beží, ale očakávaný výsledok príliš často nenastane.",
 "plain_automation_run_failing_is": "Automatizácia alebo skript často skončí chybou.",
@@ -9046,5 +9046,16 @@
 "fxHelpPointsT": "body: n",
 "fxHelpPoints": "Čo treba urobiť. Reťaz výpadkov sa počíta raz, pri svojej príčine. Rovnaké pozostatky sú v jednom riadku, ale počítajú sa po jednom.",
 "fxHelpFlowT": "Darí sa ti napredovať?",
-"fxHelpFlow": "Čo zo dňa na deň do zoznamu pribudlo a čo z neho odišlo. Deň zostane prázdny, ak sa zmenilo nastavenie alebo sa niečo nedalo prečítať. Staršie verzie to nepočítali."
+"fxHelpFlow": "Čo zo dňa na deň do zoznamu pribudlo a čo z neho odišlo. Deň zostane prázdny, ak sa zmenilo nastavenie alebo sa niečo nedalo prečítať. Staršie verzie to nepočítali.",
+"automation.rejected": "Odmietnuté systémom Home Assistant",
+"script.rejected": "Odmietnuté systémom Home Assistant",
+"cause_invalid_config": "Home Assistant nedokázal načítať konfiguráciu. Kým sa chyba neopraví, nič sa tu nespúšťa. Presné hlásenie nájdeš v Home Assistant v časti Nastavenia › Systém › Opravy.",
+"impactFact_rejected": "vôbec sa nespúšťa",
+"plain_automation_rejected_is": "Automatizácia sa nedá načítať.",
+"plain_automation_rejected_may": "Je v nej chyba, alebo sa spúšťač po aktualizácii volá inak.",
+"plain_script_rejected_is": "Skript sa nedá načítať.",
+"plain_script_rejected_may": "Je v ňom chyba, alebo mu niečo chýba.",
+"fcRecFixRejected": "Otvor ju v editore. Uložiť sa dá až po oprave chyby.",
+"monitorReason_automation.rejected": "Automatizácia odmietnutá",
+"monitorReason_script.rejected": "Skript odmietnutý"
 }

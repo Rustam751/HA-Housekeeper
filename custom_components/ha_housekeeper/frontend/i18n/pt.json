@@ -7247,8 +7247,8 @@
 "plain_entity_missing_member_may": "Procura-se {target}. Normalmente o aparelho foi substituído ou mudou de nome.",
 "plain_config_entry_missing_attribute_is": "Uma definição usa um dado que ali não existe.",
 "plain_config_entry_missing_attribute_may": "Normalmente o aparelho ou a sua integração mudou com uma atualização.",
-"plain_automation_blocked_is": "Uma automatização não pode ser carregada.",
-"plain_automation_blocked_may": "Tem um erro, ou falta-lhe algo.",
+"plain_automation_blocked_is": "Uma automatização não pode iniciar.",
+"plain_automation_blocked_may": "Tudo o que a poderia acionar está avariado neste momento.",
 "plain_automation_goal_missed_is": "Uma automatização não consegue o que deve.",
 "plain_automation_goal_missed_may": "Corre, mas o resultado esperado falha vezes demais.",
 "plain_automation_run_failing_is": "Uma automatização ou script para muitas vezes com erro.",
@@ -8371,5 +8371,16 @@
 "fxHelpPointsT": "n pontos",
 "fxHelpPoints": "O que há a fazer. Uma cadeia de falhas conta uma vez, na sua causa. Restos iguais partilham uma linha, mas contam um a um.",
 "fxHelpFlowT": "Estás a avançar?",
-"fxHelpFlow": "O que entrou na lista de um dia para o outro e o que saiu. Um dia fica vazio se uma definição mudou ou algo não pôde ser lido. As versões anteriores não contavam isto."
+"fxHelpFlow": "O que entrou na lista de um dia para o outro e o que saiu. Um dia fica vazio se uma definição mudou ou algo não pôde ser lido. As versões anteriores não contavam isto.",
+"automation.rejected": "Rejeitada pelo Home Assistant",
+"script.rejected": "Rejeitado pelo Home Assistant",
+"cause_invalid_config": "O Home Assistant não conseguiu carregar a configuração. Aqui nada é executado até o erro ser corrigido. A mensagem exata está no Home Assistant em Definições › Sistema › Reparações.",
+"impactFact_rejected": "não é executado de todo",
+"plain_automation_rejected_is": "Uma automatização não pode ser carregada.",
+"plain_automation_rejected_may": "Tem um erro, ou um acionador mudou de nome com uma atualização.",
+"plain_script_rejected_is": "Um script não pode ser carregado.",
+"plain_script_rejected_may": "Tem um erro, ou falta-lhe algo.",
+"fcRecFixRejected": "Abre-a no editor. Só é possível guardar depois de o erro estar corrigido.",
+"monitorReason_automation.rejected": "Automatização rejeitada",
+"monitorReason_script.rejected": "Script rejeitado"
 }

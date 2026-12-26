@@ -137,6 +137,32 @@ def automation_hygiene_findings(
     return findings
 
 
+def rejected_findings(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Automations and scripts Home Assistant could not load: they exist, but nothing in them runs.
+
+    Home Assistant's error text is not kept, it can quote parts of the configuration.
+    """
+    rules = {
+        "automation": {"rule_id": "automation.rejected"},
+        "script": {"rule_id": "script.rejected"},
+    }
+    return [
+        {
+            **rules[item["object_type"]],
+            "object_id": item["object_id"],
+            "classification": "problem",
+            "confidence": 0.9,
+            "first_detected_at": item.get("status_since"),
+            "evidence": [{"kind": "invalid_config", "source": "automation_state"}],
+        }
+        for item in items
+        if item["object_type"] in rules
+        and item.get("source") != "state_fallback"
+        and item["status"] == "unavailable"
+        and item.get("state") == "unavailable"
+    ]
+
+
 ENTITY_ID_SHAPE = re.compile(r"^[a-z0-9_]+\.[a-z0-9_]+$")
 MAX_ORPHANED_STATISTICS = 500
 

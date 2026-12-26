@@ -7247,8 +7247,8 @@
 "plain_entity_missing_member_may": "Si cerca {target}. Di solito il dispositivo è stato sostituito o rinominato.",
 "plain_config_entry_missing_attribute_is": "Un'impostazione usa un dato che lì non c'è.",
 "plain_config_entry_missing_attribute_may": "Di solito il dispositivo o la sua integrazione è cambiato con un aggiornamento.",
-"plain_automation_blocked_is": "Un'automazione non si può caricare.",
-"plain_automation_blocked_may": "Contiene un errore, o le manca qualcosa.",
+"plain_automation_blocked_is": "Un'automazione non può partire.",
+"plain_automation_blocked_may": "Tutto ciò che potrebbe attivarla è fuori uso in questo momento.",
 "plain_automation_goal_missed_is": "Un'automazione non ottiene ciò che deve.",
 "plain_automation_goal_missed_may": "Viene eseguita, ma il risultato atteso manca troppo spesso.",
 "plain_automation_run_failing_is": "Un'automazione o uno script si ferma spesso con un errore.",
@@ -8371,5 +8371,16 @@
 "fxHelpPointsT": "n punti",
 "fxHelpPoints": "Ciò che c’è da fare. Una catena di guasti conta una volta, alla sua causa. I residui uguali condividono una riga ma contano uno per uno.",
 "fxHelpFlowT": "Stai facendo progressi?",
-"fxHelpFlow": "Che cosa è entrato nell’elenco da un giorno all’altro e che cosa ne è uscito. Un giorno resta vuoto se un’impostazione è cambiata o qualcosa non è stato letto. Le versioni precedenti non lo contavano."
+"fxHelpFlow": "Che cosa è entrato nell’elenco da un giorno all’altro e che cosa ne è uscito. Un giorno resta vuoto se un’impostazione è cambiata o qualcosa non è stato letto. Le versioni precedenti non lo contavano.",
+"automation.rejected": "Rifiutata da Home Assistant",
+"script.rejected": "Rifiutato da Home Assistant",
+"cause_invalid_config": "Home Assistant non è riuscito a caricare la configurazione. Qui non viene eseguito nulla finché l'errore non è corretto. Il messaggio esatto si trova in Home Assistant in Impostazioni › Sistema › Riparazioni.",
+"impactFact_rejected": "non viene eseguito affatto",
+"plain_automation_rejected_is": "Un'automazione non si può caricare.",
+"plain_automation_rejected_may": "Contiene un errore, o un attivatore ha cambiato nome con un aggiornamento.",
+"plain_script_rejected_is": "Uno script non si può caricare.",
+"plain_script_rejected_may": "Contiene un errore, o gli manca qualcosa.",
+"fcRecFixRejected": "Aprila nell'editor. Si può salvare solo quando l'errore è corretto.",
+"monitorReason_automation.rejected": "Automazione rifiutata",
+"monitorReason_script.rejected": "Script rifiutato"
 }

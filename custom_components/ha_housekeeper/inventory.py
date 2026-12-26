@@ -140,6 +140,7 @@ from .hygiene import (
     low_battery_ids,
     mark_duplicates,
     orphan_statistics,
+    rejected_findings,
     statistic_continuity,
 )
 from .ignored import KEEP_REVIEW_DAYS, IgnoreStore, due
@@ -885,6 +886,23 @@ FAILED_ENTRY_STATES = frozenset(
         "migration_error",
     }
 )
+
+
+def _with_rejected(
+    findings: list[dict[str, Any]], automations: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """Put the finding of a rejected automation or script in place of its "unavailable" one.
+
+    Where its blueprint is gone, that already names the cause; other missing references stay beside it.
+    """
+    rejected = rejected_findings(automations)
+    ids = {f["object_id"] for f in rejected}
+    explained = {f["object_id"] for f in findings if f["rule_id"].endswith(".missing_blueprint")}
+    return [
+        f
+        for f in findings
+        if f["rule_id"] != "entity.state_unavailable" or f["object_id"] not in ids
+    ] + [f for f in rejected if f["object_id"] not in explained]
 
 
 def _dashboard_failure(err: Exception) -> str:
@@ -2373,6 +2391,8 @@ class InventoryScanner:
                 self.auto_pause.outage_starts(),
             )
         )
+        if not preliminary:
+            findings = _with_rejected(findings, automations)
         findings += device_down_findings(
             entities, devices, findings, observed_at, self.outage_levels
         )
