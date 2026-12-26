@@ -167,6 +167,7 @@ class PoliciesMixin {
     if (!keys.length) return;
     this.polEx = { keys, bulk, reason: "", days: 0, error: "", busy: false };
     if (!bulk && this.view === "policies" && this.wlOn()) this.wlOpen = keys[0]; // the form stands with the open point
+    if (!bulk && this.view === "dataflow" && this.wlOn()) this.wlOpen = this._wlNav?.find(item => item.key === keys[0])?.id || this.wlOpen;
     this.bulk = null;
     this.render();
     this.shadowRoot?.querySelector?.("[data-polex-reason]")?.focus?.();

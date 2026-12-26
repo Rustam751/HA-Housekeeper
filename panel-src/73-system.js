@@ -303,9 +303,9 @@ class SystemMixin {
     return this.rowMenuHtml([e.known ? ["mdi:undo-variant", "accUnknown", `data-acc-known="${this.esc(e.entry_id)}|0"`] : ["mdi:check-circle-outline", "accKnown", `data-acc-known="${this.esc(e.entry_id)}|1"`]]);
   }
 
-  async setAccessKnown(entryId, known) {
+  async setAccessKnown(entryId, known, kind = "entry") {
     try {
-      await this._hass.callWS({ type: "ha_housekeeper/access_known", entry_id: entryId, known });
+      await this._hass.callWS({ type: "ha_housekeeper/access_known", entry_id: entryId, known, ...(kind === "app" ? { kind } : {}) });
       await this.sysLoad("dataflow", true);
     } catch (err) { this.failed(err); }
   }
@@ -314,11 +314,13 @@ class SystemMixin {
   accStateFn(e, v) { return v === "disabled" ? Boolean(e.disabled) : v === "custom" ? e.access.some(a => a.kind === "custom_code") : v === "new" ? Boolean(e.change) : v === "known" ? Boolean(e.known) : true; }
 
   // The symbol of what an integration reaches, in the tile of its row; the colour follows the level unless it is meant to be so.
-  accNameCell(e) {
+  accIcon(e) {
     const kinds = new Set(e.access.map(a => a.kind));
-    const icon = e.camera || kinds.has("camera") ? "mdi:cctv" : e.gps || kinds.has("location") ? "mdi:map-marker-outline" : kinds.has("radio") ? "mdi:radio-tower" : kinds.has("shell") || kinds.has("system_root") ? "mdi:console" : kinds.has("custom_code") ? "mdi:code-braces" : e.external ? "mdi:cloud-outline" : "mdi:shield-key-outline";
+    return e.camera || kinds.has("camera") ? "mdi:cctv" : e.gps || kinds.has("location") ? "mdi:map-marker-outline" : kinds.has("radio") ? "mdi:radio-tower" : kinds.has("shell") || kinds.has("system_root") ? "mdi:console" : kinds.has("custom_code") ? "mdi:code-braces" : e.external ? "mdi:cloud-outline" : "mdi:shield-key-outline";
+  }
+  accNameCell(e) {
     const tone = e.known ? "mute" : { high: "red", medium: "warn" }[e.risk] || "mute";
-    return `<div class="statcell"><span class="tile ${tone}"><ha-icon icon="${icon}"></ha-icon></span><div>${this.accIntegrationCell(e)}</div></div>`;
+    return `<div class="statcell"><span class="tile ${tone}"><ha-icon icon="${this.accIcon(e)}"></ha-icon></span><div>${this.accIntegrationCell(e)}</div></div>`;
   }
 
   accIntegrationCell(e) {
@@ -334,6 +336,7 @@ class SystemMixin {
   }
 
   dataflowView() {
+    if (!this.isClassic()) return this.dataflowViewNew();
     return this.sysFrame("dataflow", "accLoading", (r, head) => {
       const entries = r.entries || [];
       const sys = entries.filter(e => e.access.length || e.gps || e.camera || e.presence);
@@ -405,7 +408,7 @@ class SystemMixin {
       const tabs = [
         { id: "sys", icon: "mdi:shield-key-outline", label: this.t("accSysTitle"), hint: this.t("accSysHint"), ...riskTile(sys) },
         { id: "cloud", icon: "mdi:cloud-outline", label: this.t("accCloudTitle"), hint: this.t("accCloudHint"), ...riskTile(cloud) },
-        r.apps_available ? { id: "apps", icon: "mdi:package-variant-closed", label: this.t("accAppsTitle"), hint: this.t("accAppsHint"), ...riskTile(appList) } : { id: "apps", icon: "mdi:package-variant-closed", label: this.t("accAppsTitle"), hint: this.t("accAppsNoSupervisor"), disabled: true },
+        r.apps_available ? { id: "apps", icon: "mdi:package-variant-closed", label: this.t("accAppsTitle"), hint: this.t("accAppsHint"), ...riskTile(appList.map(a => ({ ...a, change: null }))) } : { id: "apps", icon: "mdi:package-variant-closed", label: this.t("accAppsTitle"), hint: this.t("accAppsNoSupervisor"), disabled: true },
       ];
       tabs.push({ id: "inbound", icon: "mdi:earth", label: this.t("accInTitle"), hint: this.t("accInHint"), count: inbound.length, tone: tone(inboundWarn, "warn"), ...(inboundWarn ? { pill: this.t("accTabOpen", { n: this.formatNumber(inboundWarn) }), pillTone: "warn" } : {}) });
       if (hooks.length) tabs.push({ id: "hooks", icon: "mdi:webhook", label: this.t("accHooksTitle"), hint: this.t("accHooksHint"), count: hooks.length, tone: tone(hooksOpen, "warn"), ...(hooksOpen ? { pill: this.t("accTabOpen", { n: this.formatNumber(hooksOpen) }), pillTone: "warn" } : {}) });
@@ -762,7 +765,7 @@ class SystemMixin {
     }));
     root.querySelectorAll("[data-sys-refresh]").forEach(el => el.onclick = () => this.sysLoad(el.dataset.sysRefresh, true));
     root.querySelectorAll("[data-sec-known]").forEach(el => el.addEventListener("click", ev => { ev.stopPropagation(); const [id, on] = el.dataset.secKnown.split("|"); this.setSecretKnown(id, on === "1"); }));
-    root.querySelectorAll("[data-acc-known]").forEach(el => el.addEventListener("click", ev => { ev.stopPropagation(); const [id, on] = el.dataset.accKnown.split("|"); this.setAccessKnown(id, on === "1"); }));
+    root.querySelectorAll("[data-acc-known]").forEach(el => el.addEventListener("click", ev => { ev.stopPropagation(); const [id, on, kind] = el.dataset.accKnown.split("|"); this.setAccessKnown(id, on === "1", kind); }));
     // A tap on the (i) shows its text for a few seconds, as touch has no hover.
     root.querySelectorAll(".infotip[data-tip]").forEach(el => el.addEventListener("click", () => this.showTip(el, 6000)));
     root.querySelectorAll("[data-detail-tab-go]").forEach(el => el.onclick = () => { this.detailTab = el.dataset.detailTabGo; this.render(); });

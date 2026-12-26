@@ -12786,3 +12786,46 @@ test("the exposures say what an assistant may do and what is meant so", async ()
   html = el.exposureView();
   assert.ok(html.includes(el.t("expoNone")) && !html.includes("<table"));
 });
+
+test("access shows what changed first and the ways in from outside", async () => {
+  const { el } = systemPanel("en");
+  el.prefs = { ...el.prefs, pages: "new" }; el._fxMode = "split"; el.render = () => {}; el.view = "dataflow"; el.data = { ...DATA };
+  const e = (entry_id, risk, extra = {}) => ({ entry_id, domain: entry_id, title: entry_id, iot_class: "local_push", disabled: false, access: [{ kind: "radio", detail: null }], flows: [], gps: false, camera: false, external: false, risk, change: null, known: null, ...extra });
+  const known = { at: "2026-12-01T00:00:00+00:00", reason: "" };
+  const a = (slug, risk, extra = {}) => ({ slug, name: slug, state: "started", checked: risk !== null, risk, access: risk ? [{ kind: "host_network", detail: null, level: risk }] : [], change: null, known: null, ...extra });
+  const w = (object_id, extra) => ({ object_id, name: object_id, enabled: true, local_only: false, methods: [], ...extra });
+  const report = { entries: [e("fresh", "high", { change: "new" }), e("meant", "high", { change: "new", known }), e("plain", "high"), e("risen", "medium", { change: "raised" }), e("off", "medium", { disabled: true }), e("cloudy", "medium", { access: [], external: true }), e("both", "medium", { external: true })],
+    apps_available: true, apps: [a("app_new", "high", { change: "new" }), a("app_silent", null), a("app_low", "low")],
+    inbound: [{ kind: "http_external_url", name: "http_external_url", state: "unsafe", level: "warn", set: true, found: ["http://x"], key: "k1", ignore_info: null }, { kind: "http_proxies", name: "http_proxies", state: "left_out", level: "mute", set: true, found: ["0.0.0.0/0"], key: "k2", ignore_info: { kind: "ignore" } },
+      { kind: "nabu_casa", name: "Nabu Casa", state: "on", level: "warn" }, { kind: "webhooks", name: "Webhooks", state: "open", count: 1, level: "warn" }],
+    webhooks: [w("automation.open"), w("automation.off", { enabled: false }), w("automation.home", { local_only: true })] };
+  const st = el.sysState("dataflow"); st.requested = true; st.data = report; st.at = "2026-12-26T10:00:00Z";
+  const page = tab => { if (tab) el.viewTab = { dataflow: tab }; const html = el.dataflowView(); return { html, level: Object.fromEntries(el._wlNav.map(i => [i.id, i.level])) }; };
+  let { html, level } = page("sys");
+  assert.deepEqual(level, { fresh: "now", risen: "soon", off: "soon", meant: "good", plain: "good", both: "good", cloudy: "good" });
+  assert.ok(html.includes('data-wl-filter="access|radio"') && html.includes('data-wl-filter="flow|out"'));
+  el.wlOpen = "fresh"; html = page().html;
+  assert.ok(html.includes('class="btn primary" data-acc-known="fresh|1|entry"'));
+  ({ html, level } = page("apps"));
+  assert.deepEqual(level, { app_new: "now", app_silent: "good", app_low: "good" });
+  const silent = el._wlNav.find(item => item.id === "app_silent");
+  assert.equal(silent.value, el.t("accAppUncheckedShort"));
+  assert.ok(html.includes(silent.value) && !silent.menu().includes("data-acc-known"));
+  ({ html, level } = page("inbound"));
+  assert.deepEqual(level, { http_external_url: "now", "automation.open": "soon", http_proxies: "good", nabu_casa: "good", "automation.off": "good", "automation.home": "good" });
+  assert.ok(html.includes('data-policy-ignore="k2" data-policy-value="0"') && html.includes(el.t("accInNote")));
+  el.openExempt(["k1"]);
+  assert.ok(page().html.includes("data-polex-form"), "the form to leave a point out stands with the open point");
+  el.polEx = null;
+  // Former tabs lead to what they showed.
+  ({ level } = page("cloud"));
+  assert.deepEqual(Object.keys(level).sort(), ["both", "cloudy"]); assert.equal(el.viewTab.dataflow, "sys");
+  el.lv.wl_dataflow_sys.f = {};
+  page("hooks"); assert.equal(el.viewTab.dataflow, "inbound");
+  st.data = { ...report, apps: [], apps_available: false };
+  html = page("sys").html;
+  assert.ok(!html.includes('data-view-tab="dataflow|apps"') && html.includes(el.t("accAppsNoSupervisor")));
+  const sent = []; el._hass = { language: "en", callWS: async msg => { sent.push(msg); return report; } };
+  await el.setAccessKnown("app_new", true, "app");
+  assert.equal(JSON.stringify(sent[0]), JSON.stringify({ type: "ha_housekeeper/access_known", entry_id: "app_new", known: true, kind: "app" }));
+});
