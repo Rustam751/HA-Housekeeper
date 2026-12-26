@@ -35,6 +35,8 @@ def _note_fits(finding: dict[str, Any]) -> bool:
     reach (an older state) is taken as it always was.
     """
     reach = finding.get("reach")
+    if finding.get("used_hidden") and not finding.get("switch_off"):
+        return False
     if reach in (None, "none", "visible"):
         return True
     return reach == "active" and bool(finding.get("switch_off"))

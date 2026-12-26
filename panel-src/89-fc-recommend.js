@@ -210,6 +210,7 @@ class FcRecommendMixin {
     // A helper builds it: what is wrong is found in the helper, used or not.
     if (rec.act === "later" && this.fcHelperOf(this.findObject(key))) return { act: "check", head: this.t("fcCheckHead"), body: this.t("fcRecSelfHelper") };
     if (needed) return this.fcRecNeeded(f);
+    if (f.used_hidden) return { act: "check", head: this.t("fcCheckHead"), body: this.t("reach_hidden") };
     // Many outages hang on it: calling it intended would silence them all, so it is looked at first.
     return follows >= FC_CHAIN ? { act: "check", head: this.t("fcCheckHead"), body: this.t("fcRecSelfFollows", { n: this.formatNumber(follows) }) } : rec;
   }

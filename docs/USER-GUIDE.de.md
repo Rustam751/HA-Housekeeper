@@ -157,10 +157,10 @@ Housekeeper schaut auch darauf, was mittelbar an einer Entität hängt.
 
 **Teilweise.** Der Rest läuft weiter, darum eine Stufe weniger, also **Bei Gelegenheit**:
 
-- eines von mehreren Mitgliedern einer Gruppe oder Szene oder eine von mehreren Quellen eines Min/Max- oder Bayes-Helfers, die eine Automation nutzt: eine von drei Lampen der Gruppe „Wohnzimmer“.
+- eines von mehreren Mitgliedern einer Gruppe oder Szene oder eine von mehreren Quellen eines Min/Max- oder Bayes-Helfers, die eine Automation oder ein Thermostat-Helfer nutzt: eine von drei Lampen der Gruppe „Wohnzimmer“.
 - eine von mehreren Entitäten in einem Bereich, einer Etage oder unter einem Label: eine von fünf Lampen bei „Licht oben aus“.
 
-Steht eine Gruppe nur auf einem Dashboard, ändert ein einzelnes Mitglied nichts. Es zählt immer nur die passende Art: „Licht im Flur aus“ nutzt die Lampen dort, nicht den Rauchmelder.
+Steht eine Gruppe nur auf einem Dashboard, ändert ein einzelnes Mitglied nichts. Es zählt immer nur die passende Art: „Licht im Flur aus“ nutzt die Lampen dort, nicht den Rauchmelder. `homeassistant.turn_off` nutzt alles dort, was sich ausschalten lässt.
 
 Lebt etwas Sicherheitsrelevantes ganz von einer Entität (etwa ein Schalter, aus dem ein Helfer ein Schloss macht), steht sie unter **Jetzt ansehen**.
 

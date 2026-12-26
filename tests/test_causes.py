@@ -7,6 +7,7 @@ import pytest
 pytest.importorskip("homeassistant")
 
 from custom_components.ha_housekeeper.causes import apply_causes  # noqa: E402
+from custom_components.ha_housekeeper.fix_ways import _note_fits  # noqa: E402
 
 
 def _entity(object_id, **extra):
@@ -75,6 +76,24 @@ def test_a_working_integration_is_no_cause_and_a_dead_device_is() -> None:
     assert own["cause_id"] == "device_down:d1"
     assert apply_causes(objects, [], [*findings, _device_finding(ignored=True)]) == [], "decided"
     assert all("cause_id" not in f for f in findings), "old causes are cleared"
+
+
+def test_a_device_is_not_unused_because_the_finding_of_its_used_entity_is_hidden() -> None:
+    objects = [{**ENTRY, "status": "active"}, DEVICE]
+    objects += [_entity(f"sensor.{n}", config_entry_id="e1", device_id="d1") for n in "ab"]
+    own = _device_finding(reach="none", urgency="whenever")
+    used = _finding("sensor.a", ignored=True, reach="active", urgency="now")
+    findings = [used, _finding("sensor.b", reach="none", urgency="whenever"), own]
+    cause = apply_causes(objects, [], findings)[0]
+    assert (cause["reach"], own["used_hidden"]) == ("active", True)
+    assert (own["urgency"], cause["follower_count"]) == ("whenever", 1), "hidden calls for nobody"
+    assert not _note_fits(own), "no advice to note it as intended"
+    lock = _finding("sensor.b", reach="safety", urgency="now")
+    apply_causes(objects, [], [used, lock, own])
+    assert "used_hidden" not in own, "not only what is hidden matters"
+    used["reach"] = "none"
+    assert apply_causes(objects, [], findings)[0]["reach"] == "none"
+    assert "used_hidden" not in own
 
 
 def test_the_device_hangs_below_the_integration_and_the_integration_below_its_app() -> None:

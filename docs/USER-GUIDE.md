@@ -156,10 +156,10 @@ Housekeeper also looks at what hangs on an entity indirectly.
 
 **In part.** The rest keeps working, so one level lower, that is **When you get to it**:
 
-- one of several members of a group or scene, or one of several sources of a min/max or Bayesian helper, that an automation uses: one of three lamps of the group “Living room”.
+- one of several members of a group or scene, or one of several sources of a min/max or Bayesian helper, that an automation or a thermostat helper uses: one of three lamps of the group “Living room”.
 - one of several entities in an area, a floor or under a label: one of five lamps for “lights off upstairs”.
 
-If a group is only on a dashboard, a single member changes nothing. Only the matching kind counts: “hallway lights off” uses the lamps there, not the smoke detector.
+If a group is only on a dashboard, a single member changes nothing. Only the matching kind counts: “hallway lights off” uses the lamps there, not the smoke detector. `homeassistant.turn_off` uses everything there that can be switched off.
 
 If something safety-related depends entirely on an entity (such as a switch that a helper turns into a lock), it is **Look now**.
 

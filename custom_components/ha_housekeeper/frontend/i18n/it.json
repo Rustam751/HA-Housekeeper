@@ -8404,5 +8404,6 @@
 "impactFact_shown_indirectly": "su una plancia tramite {via}",
 "reach_indirect": "È usato attivamente tramite {via}.",
 "reach_part": "Fa parte di {via}. Il resto continua a funzionare.",
+"reach_hidden": "Ne dipende solo ciò che è nascosto.",
 "impactWhy_feeds": "ne dipende qualcosa di rilevante per la sicurezza"
 }

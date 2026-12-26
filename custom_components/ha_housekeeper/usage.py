@@ -37,6 +37,17 @@ GUARD_TRIGGERS = (
 # Where the triggers of Home Assistant take other device classes than their name says.
 _TRIGGER_ALSO = {"garage_door": ("garage",), "battery": ("battery_charging",)}
 _AIR_CLASSES = {"gas": "gas", "co": "carbon_monoxide", "smoke": "smoke"}
+# What the generic calls of Home Assistant act on: the kinds that have such an action of their own.
+# The others there (a sensor, for example) are passed over; its remaining actions switch nothing.
+_SWITCHED = (
+    "automation", "camera", "climate", "fan", "humidifier", "input_boolean", "light",
+    "media_player", "remote", "script", "siren", "switch", "vacuum",
+)  # fmt: skip
+_GENERIC = {
+    "homeassistant.turn_on": (*_SWITCHED, "scene", "water_heater"),
+    "homeassistant.turn_off": (*_SWITCHED, "water_heater"),
+    "homeassistant.toggle": (*(d for d in _SWITCHED if d != "camera"), "cover", "valve"),
+}
 # What a call or a trigger hands over: an "enabled" in there switches nothing off.
 _PAYLOAD = frozenset(
     {"data", "data_template", "service_data", "event_data", "target", "variables", "options"}
@@ -245,7 +256,7 @@ class Targets:
         return {entity_id for entity_id in found if entity_id.split(".", 1)[0] == domain}
 
     def there(self, hit: frozenset[str]) -> frozenset[str]:
-        """What an action on a device means: a leftover (gone, not merely down) beside a fitting entity
+        """What an action or a trigger on a device means: a leftover (gone, not merely down) beside a fitting entity
         that is still there is not missed. If all are gone, all of them are."""
         left = frozenset(e for e in hit if self.entities[e].get("status") != "orphaned")
         return left or hit
@@ -296,7 +307,8 @@ def _aims(
     actions = _enabled(item.get("actions") or [])
     for service, node in _call_nodes(actions):
         domain = service.split(".", 1)[0]
-        if domain == "homeassistant":  # takes everything there, whatever it is
+        names = _GENERIC.get(service, ()) if domain == "homeassistant" else (domain,)
+        if not names:
             continue
         if domain == "device":
             if any("." in i for i in _ids(node.get("entity_id"))):
@@ -307,10 +319,11 @@ def _aims(
                     yield f"device:{device}", entity, True, True
                     continue
                 hit = targets.matching("device", device, (str(node.get("domain")),), named=True)
-                yield f"device:{device}", targets.there(hit), len(hit) == 1, True
+                hit = targets.there(hit)
+                yield f"device:{device}", hit, len(hit) == 1, True
             continue
         for kind, place in targets.places(node):
-            hit = targets.matching(kind, place, (domain,))
+            hit = targets.matching(kind, place, names)
             full = kind == "device" or len(hit) == 1
             yield f"{kind}:{place}", targets.there(hit) if kind == "device" else hit, full, True
     waits = [node["wait_for_trigger"] for node in _nodes(actions) if "wait_for_trigger" in node]
@@ -329,7 +342,8 @@ def _aims(
         for kind, place in targets.places(node):
             # The battery triggers of Home Assistant take diagnostic entities too.
             hit = targets.matching(kind, place, names, classes=True, primary=what != "battery")
-            yield f"{kind}:{place}", hit, kind == "device" or len(hit) == 1, False
+            full = kind == "device" or len(hit) == 1
+            yield f"{kind}:{place}", targets.there(hit) if kind == "device" else hit, full, False
 
 
 def trigger_takes(node: dict[str, Any]) -> tuple[str, tuple[str, ...]] | None:
@@ -412,7 +426,7 @@ class Use(NamedTuple):
     """What uses an entity only indirectly; who uses it directly is not listed again."""
 
     full: tuple[str, ...]  # automations and scripts that are on and lose what they use with it
-    part: tuple[str, ...]  # those that only lose one of several members
+    part: tuple[str, ...]  # those, and helpers that regulate, that only lose one of several members
     boards: tuple[str, ...]  # dashboards, over full links only
     controls: tuple[str, ...]  # helpers that regulate with it
     critical: str | None  # the critical entity that lives on it
@@ -678,7 +692,7 @@ def indirect_use(
         steps = came.get(entity_id, [])
         own = direct.get(entity_id, 0) | items.bits.get(_CRITICAL + entity_id, 0)
         full = have_full & ~own
-        part = have_part & ~(have_full | own) & consumers
+        part = have_part & ~(have_full | own) & (consumers | regulators)
         users, boards = full & consumers, full & dashboards
         controls, critical = full & regulators, full & criticals
         # What to name: the way to what weighs most; who uses it says more than what lives on it.
@@ -686,6 +700,7 @@ def indirect_use(
         if not best:
             continue
         if best == part:  # "one of several in" is true of the group only, not of what leads to it
+            best = part & consumers or part  # who acts says more than what regulates
             named = _gate(entity_id, best & -best, came, links.into, places, gates)
         else:  # without a link to it, the user names a place
             link = next((made for f, _, made in steps if f & best), None)

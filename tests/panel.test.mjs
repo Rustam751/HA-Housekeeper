@@ -10892,6 +10892,8 @@ test("a card of the cleanup shows at most four ways, of fixed kinds; every other
   assert.deepEqual([links().text, chip()], ["Nothing depends on it", "used by nothing"]);
   Object.assign(f, { reach: "visible", impact_facts: [{ fact: "voice" }] });
   assert.deepEqual([links().text, chip()], ["It is exposed to a voice assistant or HomeKit.", "It is exposed to a voice assistant or HomeKit"], "no user to count, but not unused");
+  Object.assign(f, { reach: "none", impact_facts: [], used_hidden: true });
+  assert.deepEqual([links().text, chip(), el.reachLine(f)], ["Only what is hidden depends on it.", "Only what is hidden depends on it", "Only what is hidden depends on it."]);
 });
 
 test("every rule of a finding has everyday words for what is the matter and what may be behind it", () => {

@@ -9084,5 +9084,6 @@
 "impactFact_shown_indirectly": "na dashboarde cez {via}",
 "reach_indirect": "Aktívne sa to používa cez {via}.",
 "reach_part": "Patrí do {via}. Zvyšok funguje ďalej.",
+"reach_hidden": "Závisí od toho len to, čo je skryté.",
 "impactWhy_feeds": "závisí od toho niečo, čo súvisí s bezpečnosťou"
 }

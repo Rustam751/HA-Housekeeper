@@ -8404,5 +8404,6 @@
 "impactFact_shown_indirectly": "op een dashboard via {via}",
 "reach_indirect": "Het wordt actief gebruikt via {via}.",
 "reach_part": "Hoort bij {via}. De rest blijft werken.",
+"reach_hidden": "Alleen wat verborgen is, hangt ervan af.",
 "impactWhy_feeds": "er hangt iets van af dat met veiligheid te maken heeft"
 }

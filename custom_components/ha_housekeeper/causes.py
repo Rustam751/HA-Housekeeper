@@ -290,6 +290,7 @@ def apply_causes(
             finding["urgency"] = finding.pop("urgency_from")
         finding.pop("cause_id", None)
         finding.pop("through_source", None)
+        finding.pop("used_hidden", None)
         finding["topic"] = topic_for(finding)
     entity = {o["object_id"]: o for o in objects if o["object_type"] == "entity"}
     by_object = {
@@ -298,12 +299,22 @@ def apply_causes(
         if f["rule_id"].startswith("entity.") and _visible(f) and f["object_id"] in entity
     }
     shown = [f for f in findings if not f.get("ignored")]
+    # What is in use, but its outage was put aside: it calls for nobody, yet what it belongs to is not
+    # unused because of that.
+    hidden = {
+        f["object_id"]: f.get("reach") or "none"
+        for f in findings
+        if f.get("ignored")
+        and f["object_id"] in entity
+        and (f["rule_id"] in ENTITY_OUTAGE_RULES or f.get("still_needed"))
+    }
     # Who uses what, built once: looking it up per cause in all edges grew with causes x edges.
     users: dict[str, set[str]] = {}
     for edge in edges:
         if edge["relation"] in USAGE:
             users.setdefault(edge["target"], set()).add(edge["source"])
     causes: dict[str, dict[str, Any]] = {}
+    aside: dict[str, str] = {}  # cause -> how far that reaches
 
     # 1. Devices that are down: their entities are the followers.
     members: dict[str, list[str]] = {}
@@ -322,6 +333,7 @@ def apply_causes(
         ids = members.get(item["object_id"], [])
         followers = [by_object[i] for i in ids if i in by_object and "cause_id" not in by_object[i]]
         cause = _cause("device_down", item, followers, users, ids, [own])
+        aside[cause["id"]] = _widest([hidden.get(i) for i in ids])
         for finding in followers:
             finding["cause_id"] = cause["id"]
         causes[cause["id"]] = device_cause[item["object_id"]] = cause
@@ -338,6 +350,7 @@ def apply_causes(
         ids = provided.get(item["object_id"], [])
         followers = [by_object[i] for i in ids if i in by_object and "cause_id" not in by_object[i]]
         cause = _cause("integration_down", item, followers, users, ids, [own] if own else None)
+        aside[cause["id"]] = _widest([hidden.get(i) for i in ids])
         cause.update(domain=item.get("domain"), state=item.get("state"), error=item.get("error"))
         if item.get("log"):
             cause["log"] = item["log"]
@@ -459,11 +472,18 @@ def apply_causes(
             cause["source_followers"] += child["source_followers"]
             cause["impact"] = _top([cause["impact"], child["impact"]])
             cause["reach"] = _widest([cause["reach"], child["reach"]])
+            aside[cause["id"]] = _widest([aside.get(cause["id"]), aside.get(child_id)])
             cause["urgency"] = max(cause["urgency"], child["urgency"], key=URGENCY_RANK.__getitem__)
 
     for cause in causes.values():
         if cause["parent_id"] is None:
             settle(cause)
+    for cause in causes.values():
+        behind = aside.get(cause["id"], "none")
+        head = by_key.get(cause.get("finding_key") or "")
+        if head is not None and cause["reach"] == "none" != behind:
+            head["used_hidden"] = True
+        cause["reach"] = _widest([cause["reach"], behind])
     # The finding of a cause stands for its chain in the list, the numbers and the cleanup: it is as urgent as the
     # most urgent in it.
     for cause in causes.values():

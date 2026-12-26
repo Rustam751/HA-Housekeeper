@@ -157,6 +157,19 @@ def test_one_of_several_members_counts_in_part() -> None:
     assert use["light.a"].via == "scene:scene.eve"
 
 
+def test_a_thermostat_misses_one_of_several_sensors_in_part() -> None:
+    objects = [_entity(f"sensor.{x}") for x in ("a", "b", "mean")] + [_entity("climate.x")]
+    objects += [_entry("m", "min_max"), _entry("t", "generic_thermostat")]
+    edges = [
+        *_helper("m", "sensor.mean", "sensor.a", "sensor.b"),
+        *_helper("t", "climate.x", "sensor.mean"),
+    ]
+    use = indirect_use(objects, edges)
+    assert use["sensor.mean"].controls == ("config_entry:t",)
+    assert (use["sensor.a"].part, use["sensor.a"].controls) == (("config_entry:t",), ())
+    assert use["sensor.a"].via == "entity:sensor.mean"
+
+
 def test_a_circle_of_groups_ends() -> None:
     objects = [_entity(x) for x in ("light.a", "light.one", "light.two")] + [_auto()]
     edges = [
@@ -193,7 +206,9 @@ def test_an_area_reaches_what_the_action_can_act_on() -> None:
     assert acts(area_id="bad") == {"light.a": False, "light.b": False}
     assert acts(floor_id="og") == {"light.a": False, "light.b": False}
     assert acts(area_id="bad", entities=[bath, lamps[0], leak]) == {"light.a": True}
-    assert acts("homeassistant.turn_off", area_id="bad") == {}
+    # The generic call switches what can be switched; one that only refreshes uses nothing.
+    assert acts("homeassistant.turn_off", area_id="bad") == {"light.a": False, "light.b": False}
+    assert acts("homeassistant.update_entity", area_id="bad") == {}
     assert acts(area_id="{{ room }}") == {}
     on_plug = _entity("light.plugged", device_id="plug", area_id="hall")
     assert acts(label_id="night", entities=[*world, on_plug]) == {"light.plugged": True}
@@ -204,6 +219,13 @@ def test_an_area_reaches_what_the_action_can_act_on() -> None:
     assert acts(device_id="plug", entities=[plug, gone, down]) == {"light.plugged": True}
     other = _entity("switch.plug", device_id="plug")
     assert acts(device_id="plug", entities=[plug, gone, other]) == {"light.old": True}
+    unnamed = {"device_id": "plug", "domain": "light", "type": "turn_on", "entity_id": "gone-id"}
+    motion = {"trigger": "motion.detected", "target": {"device_id": "plug"}}
+    seen = [_entity(f"binary_sensor.{x}", device_id="plug", device_class="motion") for x in "ab"]
+    seen[0]["status"] = "orphaned"
+    auto = _auto() | {"actions": [unnamed], "triggers": [motion]}
+    found = call_targets([auto], Targets.from_objects([plug, gone, down, *seen]))
+    assert {t.entity_id: t.full for t in found} == {"binary_sensor.b": True, "light.plugged": True}
     # A label on the entity itself reaches a setting too, one on its area does not.
     own = _entity("light.own", labels=["night"], entity_category="config")
     assert acts(label_id="night", entities=[plug, own]) == {"light.own": True}

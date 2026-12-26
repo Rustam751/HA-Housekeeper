@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"1c3c8411c8"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"72cc024a85"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"cb87b2220a"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"5b7244dc3d"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"3ec3b2cf8c"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"31cab1576c"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"88a7f2c251"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"cdde6d2d95"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"f9d49ccdbc"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"fe98755a33"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"5c819ed27a"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"cf21d7fb42"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"2366e819d1"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"bb92fa0932"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"ec9bf17e6f"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"3dcba7e97e"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"92c0ec7c9f"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"26fdbdf8cb"}];
 
 const TEXT = {
   de: {
@@ -13326,8 +13326,8 @@ Object.assign(TEXT.en, {
 });
 Object.assign(TEXT.de, { impactFact_rejected: "läuft gar nicht" });
 Object.assign(TEXT.en, { impactFact_rejected: "does not run at all" });
-Object.assign(TEXT.de, { impactFact_feeds_critical: "davon lebt {id}, das sicherheitsrelevant ist", impactFact_used_indirectly: "über {via} aktiv genutzt", impactFact_used_in_part: "eines von mehreren in {via}", impactFact_shown_indirectly: "über {via} auf einem Dashboard", reach_indirect: "Wird über {via} aktiv genutzt.", reach_part: "Gehört zu {via}. Der Rest läuft weiter.", impactWhy_feeds: "etwas Sicherheitsrelevantes hängt davon ab" });
-Object.assign(TEXT.en, { impactFact_feeds_critical: "{id} depends on it, which is safety-related", impactFact_used_indirectly: "actively used through {via}", impactFact_used_in_part: "one of several in {via}", impactFact_shown_indirectly: "on a dashboard through {via}", reach_indirect: "It is actively used through {via}.", reach_part: "It belongs to {via}. The rest keeps working.", impactWhy_feeds: "something safety-related depends on it" });
+Object.assign(TEXT.de, { impactFact_feeds_critical: "davon lebt {id}, das sicherheitsrelevant ist", impactFact_used_indirectly: "über {via} aktiv genutzt", impactFact_used_in_part: "eines von mehreren in {via}", impactFact_shown_indirectly: "über {via} auf einem Dashboard", reach_indirect: "Wird über {via} aktiv genutzt.", reach_part: "Gehört zu {via}. Der Rest läuft weiter.", reach_hidden: "Daran hängt nur, was ausgeblendet ist.", impactWhy_feeds: "etwas Sicherheitsrelevantes hängt davon ab" });
+Object.assign(TEXT.en, { impactFact_feeds_critical: "{id} depends on it, which is safety-related", impactFact_used_indirectly: "actively used through {via}", impactFact_used_in_part: "one of several in {via}", impactFact_shown_indirectly: "on a dashboard through {via}", reach_indirect: "It is actively used through {via}.", reach_part: "It belongs to {via}. The rest keeps working.", reach_hidden: "Only what is hidden depends on it.", impactWhy_feeds: "something safety-related depends on it" });
 
 // CausesMixin: one note for the common cause behind many "not available" findings (see causes.py).
 class CausesMixin {
@@ -13928,11 +13928,13 @@ class CausesMixin {
   usedWords(findings) {
     const rank = f => ["visible", "active", "safety"].indexOf(f.reach);
     const f = findings.reduce((a, b) => (rank(b) > rank(a) ? b : a));
-    return rank(f) < 0 ? "" : this.reachWords(f);
+    const said = rank(f) < 0 ? findings.find(x => x.used_hidden) : f;
+    return said ? this.reachWords(said) : "";
   }
 
   // What hangs on a finding, as one sentence.
   reachWords(f) {
+    if (f.used_hidden) return this.t("reach_hidden"); // causes.py: what is in use below it was put aside
     const floor = ["config_entry.not_loaded", "config_entry.reauth", "app.stopped_in_use"].includes(f.rule_id) && f.urgency === "soon" && ["none", undefined].includes(f.reach);
     // Seen only by a voice assistant: say so, rather than the general "on a dashboard or used by something off".
     const facts = new Set((f.impact_facts || []).map(x => x.fact));
@@ -13955,7 +13957,7 @@ class CausesMixin {
       return learned ? `${until} ${this.t("watchAfterStart", { n: learned.returns, span: this.spanText(learned.longest / 3600) })}` : until;
     }
     // What is in use is hardly off on purpose, however long.
-    if (f.long_off && hours !== null && !["safety", "active"].includes(f.reach)) return this.t("longOff", { span: this.spanText(hours) });
+    if (f.long_off && !f.used_hidden && hours !== null && !["safety", "active"].includes(f.reach)) return this.t("longOff", { span: this.spanText(hours) });
     return "";
   }
 
@@ -32002,6 +32004,7 @@ class FcRecommendMixin {
     // A helper builds it: what is wrong is found in the helper, used or not.
     if (rec.act === "later" && this.fcHelperOf(this.findObject(key))) return { act: "check", head: this.t("fcCheckHead"), body: this.t("fcRecSelfHelper") };
     if (needed) return this.fcRecNeeded(f);
+    if (f.used_hidden) return { act: "check", head: this.t("fcCheckHead"), body: this.t("reach_hidden") };
     // Many outages hang on it: calling it intended would silence them all, so it is looked at first.
     return follows >= FC_CHAIN ? { act: "check", head: this.t("fcCheckHead"), body: this.t("fcRecSelfFollows", { n: this.formatNumber(follows) }) } : rec;
   }

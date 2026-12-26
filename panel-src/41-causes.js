@@ -597,11 +597,13 @@ class CausesMixin {
   usedWords(findings) {
     const rank = f => ["visible", "active", "safety"].indexOf(f.reach);
     const f = findings.reduce((a, b) => (rank(b) > rank(a) ? b : a));
-    return rank(f) < 0 ? "" : this.reachWords(f);
+    const said = rank(f) < 0 ? findings.find(x => x.used_hidden) : f;
+    return said ? this.reachWords(said) : "";
   }
 
   // What hangs on a finding, as one sentence.
   reachWords(f) {
+    if (f.used_hidden) return this.t("reach_hidden"); // causes.py: what is in use below it was put aside
     const floor = ["config_entry.not_loaded", "config_entry.reauth", "app.stopped_in_use"].includes(f.rule_id) && f.urgency === "soon" && ["none", undefined].includes(f.reach);
     // Seen only by a voice assistant: say so, rather than the general "on a dashboard or used by something off".
     const facts = new Set((f.impact_facts || []).map(x => x.fact));
@@ -624,7 +626,7 @@ class CausesMixin {
       return learned ? `${until} ${this.t("watchAfterStart", { n: learned.returns, span: this.spanText(learned.longest / 3600) })}` : until;
     }
     // What is in use is hardly off on purpose, however long.
-    if (f.long_off && hours !== null && !["safety", "active"].includes(f.reach)) return this.t("longOff", { span: this.spanText(hours) });
+    if (f.long_off && !f.used_hidden && hours !== null && !["safety", "active"].includes(f.reach)) return this.t("longOff", { span: this.spanText(hours) });
     return "";
   }
 

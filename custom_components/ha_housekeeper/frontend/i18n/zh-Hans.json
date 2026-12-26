@@ -8404,5 +8404,6 @@
 "impactFact_shown_indirectly": "通过 {via} 显示在仪表盘上",
 "reach_indirect": "它通过 {via} 被实际使用。",
 "reach_part": "它属于 {via}。其余部分照常工作。",
+"reach_hidden": "只有已隐藏的内容依赖于它。",
 "impactWhy_feeds": "有与安全相关的东西依赖它"
 }

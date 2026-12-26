@@ -8404,5 +8404,6 @@
 "impactFact_shown_indirectly": "sur un tableau de bord via {via}",
 "reach_indirect": "C’est utilisé activement via {via}.",
 "reach_part": "Fait partie de {via}. Le reste continue de fonctionner.",
+"reach_hidden": "Seul ce qui est masqué en dépend.",
 "impactWhy_feeds": "quelque chose lié à la sécurité en dépend"
 }
