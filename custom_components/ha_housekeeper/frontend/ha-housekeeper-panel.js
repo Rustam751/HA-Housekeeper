@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"f0df4de198"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"ea4536f226"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"2dfd04009f"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"d9c3fbb8cd"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"dfb42add4e"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"fd79008222"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"7f98af2e8a"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"7071756f05"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"f6f0bf6e82"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"3b26298d8d"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"0e89c26201"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"f8ec9d8474"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"7789fc8512"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"eabf4cffa2"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"8e03416472"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"0bd291b798"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"68aee56c92"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"0d9d3fb45f"}];
 
 const TEXT = {
   de: {
@@ -392,7 +392,7 @@ const DATABASE_KINDS = ["repair_counter", "repair_range", "purge_statistics", "t
 const PURGE_KINDS = ["purge_statistics", "trim_history", "delete_backup"];
 // The findings of an automation that is unused or switched off, and the facts that say it matters for safety (urgency.py).
 const UNNEEDED_AUTOMATION_RULES = ["automation.never_triggered", "automation.stale", "automation.disabled_long"];
-const SAFETY_FACTS = ["critical", "target_critical", "controls_critical"];
+const SAFETY_FACTS = ["critical", "feeds_critical", "target_critical", "controls_critical"];
 // What the plan cannot bring back as it was (an automation or helper is created anew from its copy): the final button is red.
 const DELETE_KINDS = ["delete_automation", "remove_helper"];
 // Reasons that mean "all is well, there is nothing to do" and not "Housekeeper may not".
@@ -4025,10 +4025,19 @@ class FindingsMixin {
   // Impact first, then how sure the diagnosis is: the fraction keeps the certainty from outranking a level.
   impactScore(f) { return this.levelRank(f) * 10 + (IMPACT_RANK[f.impact] ?? 0) + (f.confidence || 0) / 2; }
 
+  // One fact behind a level as plain text; whoever writes it into HTML escapes it.
+  factText(x) {
+    const id = x.fact === "feeds_critical" ? this.objectName(`entity:${x.id}`) : x.id ?? "";
+    return this.t(`impactFact_${x.fact}`, { n: x.n ?? "", id, via: x.via ? this.objectName(x.via) : "", why: this.t(`impactWhy_${x.why}`) });
+  }
+
+  // The name behind an object key, without one the bare ID.
+  objectName(key) { return this.findObject(key)?.name || key.slice(key.indexOf(":") + 1); }
+
   // The level and the facts behind it, as text: "High impact (critical · used by 3 automations)".
   impactLine(f, withFacts = true) {
     if (!f.impact) return "";
-    const facts = withFacts ? (f.impact_facts || []).filter(x => x.fact !== "outage_age").map(x => this.t(`impactFact_${x.fact}`, { n: x.n ?? "", id: x.id ?? "", why: this.t(`impactWhy_${x.why}`) })) : [];
+    const facts = withFacts ? (f.impact_facts || []).filter(x => x.fact !== "outage_age").map(x => this.factText(x)) : [];
     const level = this.rowLevel(f);
     return `${level ? this.t(`level_${level}`) : ""}${facts.length ? ` (${facts.join(" · ")})` : ""}`;
   }
@@ -4610,7 +4619,7 @@ class FindingsMixin {
   }
 
   // A critical object (label, lock, alarm, detector) keeps "intended" only for a time; the facts say so.
-  findingCritical(f) { return Boolean(f) && (f.impact_facts || []).some(x => x.fact === "critical"); }
+  findingCritical(f) { return Boolean(f) && (f.impact_facts || []).some(x => x.fact === "critical" || x.fact === "feeds_critical"); }
 
   // How long a status holds unless chosen otherwise: "later" 30 days, "intended" looked at again after a year (a critical object: 90 days where the person chooses none), hidden for good.
   defaultDays(kind) { return kind === "snooze" ? 30 : kind === "keep" ? KEEP_DAYS : 0; }
@@ -13315,6 +13324,8 @@ Object.assign(TEXT.en, {
 });
 Object.assign(TEXT.de, { impactFact_rejected: "läuft gar nicht" });
 Object.assign(TEXT.en, { impactFact_rejected: "does not run at all" });
+Object.assign(TEXT.de, { impactFact_feeds_critical: "davon lebt {id}, das sicherheitsrelevant ist", impactFact_used_indirectly: "über {via} aktiv genutzt", impactFact_used_in_part: "eines von mehreren in {via}", impactFact_shown_indirectly: "über {via} auf einem Dashboard", reach_indirect: "Wird über {via} aktiv genutzt.", reach_part: "Gehört zu {via}. Der Rest läuft weiter.", impactWhy_feeds: "etwas Sicherheitsrelevantes hängt davon ab" });
+Object.assign(TEXT.en, { impactFact_feeds_critical: "{id} depends on it, which is safety-related", impactFact_used_indirectly: "actively used through {via}", impactFact_used_in_part: "one of several in {via}", impactFact_shown_indirectly: "on a dashboard through {via}", reach_indirect: "It is actively used through {via}.", reach_part: "It belongs to {via}. The rest keeps working.", impactWhy_feeds: "something safety-related depends on it" });
 
 // CausesMixin: one note for the common cause behind many "not available" findings (see causes.py).
 class CausesMixin {
@@ -13369,7 +13380,7 @@ class CausesMixin {
     const hours = outage && since ? Math.max(0, (Date.now() - since) / 3600000) : null;
     const reasons = [];
     if (hours !== null) reasons.push(this.t("outageFor", { span: this.spanText(hours) }));
-    (finding.impact_facts || []).filter(x => x.fact !== "outage_age").forEach(x => reasons.push(this.t(`impactFact_${x.fact}`, { n: x.n ?? "", id: x.id ?? "", why: this.t(`impactWhy_${x.why}`) })));
+    (finding.impact_facts || []).filter(x => x.fact !== "outage_age").forEach(x => reasons.push(this.factText(x)));
     if (cause) {
       if (this.causeTotal(cause)) reasons.push(this.tCount("ratingFollowers", this.causeTotal(cause)));
       ["automation", "script", "dashboard"].filter(k => cause.consumers?.[k]).forEach(k => reasons.push(this.tCount(`causeUses_${k}`, cause.consumers[k])));
@@ -13902,9 +13913,12 @@ class CausesMixin {
     const floor = ["config_entry.not_loaded", "config_entry.reauth", "app.stopped_in_use"].includes(f.rule_id) && f.urgency === "soon" && ["none", undefined].includes(f.reach);
     // Seen only by a voice assistant: say so, rather than the general "on a dashboard or used by something off".
     const facts = new Set((f.impact_facts || []).map(x => x.fact));
-    const reach = f.reach === "visible" && facts.has("voice") && !facts.has("on_dashboards") ? "reach_voice" : `reach_${f.reach || "none"}`;
+    // Used only through something else: name it.
+    const other = f.reach === "active" && !facts.has("used_by_active") ? "used_indirectly" : f.reach === "visible" && !facts.has("on_dashboards") ? "used_in_part" : "";
+    const via = (f.impact_facts || []).find(x => x.fact === other)?.via;
+    const reach = via ? (other === "used_in_part" ? "reach_part" : "reach_indirect") : f.reach === "visible" && facts.has("voice") && !facts.has("on_dashboards") ? "reach_voice" : `reach_${f.reach || "none"}`;
     const battery = !f.battery_hint ? "" : f.battery_hint.level == null ? this.t("batteryHintLow") : this.t("batteryHint", { level: this.formatNumber(f.battery_hint.level) });
-    return [this.looseReach(f) || this.t(floor ? "reachFloor" : reach), battery, f.guess ? this.t("levelGuess") : ""].filter(Boolean).join(" · ");
+    return [this.looseReach(f) || this.t(floor ? "reachFloor" : reach, { via: via ? this.objectName(via) : "" }), battery, f.guess ? this.t("levelGuess") : ""].filter(Boolean).join(" · ");
   }
 
   // What the length of an outage means now: Housekeeper still waits, or it is off for so long that it is likely on purpose.
@@ -30791,7 +30805,7 @@ class FcInfoMixin {
   // What stands in place of "a leftover" for a gone entity that is still needed (urgency.py); "" for any other finding.
   stillMay(f) {
     if (!f.still_needed) return "";
-    return this.t((f.impact_facts || []).some(x => x.fact === "used_by_active") ? "plainStillNeeded" : "plainStillSafety");
+    return this.t((f.impact_facts || []).some(x => x.fact === "used_by_active" || x.fact === "used_indirectly") ? "plainStillNeeded" : "plainStillSafety");
   }
 
   // A silent device that matters is not one to delete: it has texts of its own.
@@ -30934,7 +30948,7 @@ class FcInfoMixin {
 
   // The reasons behind the impact; the level itself is the chip above and is not said twice.
   fcImpactWhy(f) {
-    return (f.impact_facts || []).filter(x => x.fact !== "outage_age").map(x => this.t(`impactFact_${x.fact}`, { n: x.n ?? "", id: x.id ?? "", why: this.t(`impactWhy_${x.why}`) })).join(" · ");
+    return (f.impact_facts || []).filter(x => x.fact !== "outage_age").map(x => this.factText(x)).join(" · ");
   }
 
   // What the object is and where it belongs, so nobody has to open the detail page to know which one it is.

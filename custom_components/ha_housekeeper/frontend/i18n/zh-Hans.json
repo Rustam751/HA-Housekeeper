@@ -8389,5 +8389,12 @@
 "monitorReason_automation.rejected": "自动化被拒绝",
 "monitorReason_script.rejected": "脚本被拒绝",
 "plainStillNeeded": "仍有内容依赖它。请重新设置，或填写一个替代项。",
-"plainStillSafety": "它属于与安全相关的内容。请检查是否仍然需要。"
+"plainStillSafety": "它属于与安全相关的内容。请检查是否仍然需要。",
+"impactFact_feeds_critical": "与安全相关的 {id} 依赖它",
+"impactFact_used_indirectly": "通过 {via} 被实际使用",
+"impactFact_used_in_part": "是 {via} 中的多个成员之一",
+"impactFact_shown_indirectly": "通过 {via} 显示在仪表盘上",
+"reach_indirect": "它通过 {via} 被实际使用。",
+"reach_part": "它属于 {via}。其余部分照常工作。",
+"impactWhy_feeds": "有与安全相关的东西依赖它"
 }

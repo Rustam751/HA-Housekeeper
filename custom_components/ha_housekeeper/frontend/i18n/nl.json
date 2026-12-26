@@ -8389,5 +8389,12 @@
 "monitorReason_automation.rejected": "Automatisering geweigerd",
 "monitorReason_script.rejected": "Script geweigerd",
 "plainStillNeeded": "Iets rekent er nog op. Stel het opnieuw in of vul een vervanging in.",
-"plainStillSafety": "Dit hoort bij iets dat belangrijk is voor de veiligheid. Controleer of het nog nodig is."
+"plainStillSafety": "Dit hoort bij iets dat belangrijk is voor de veiligheid. Controleer of het nog nodig is.",
+"impactFact_feeds_critical": "{id}, dat met veiligheid te maken heeft, hangt ervan af",
+"impactFact_used_indirectly": "actief gebruikt via {via}",
+"impactFact_used_in_part": "een van meerdere in {via}",
+"impactFact_shown_indirectly": "op een dashboard via {via}",
+"reach_indirect": "Het wordt actief gebruikt via {via}.",
+"reach_part": "Hoort bij {via}. De rest blijft werken.",
+"impactWhy_feeds": "er hangt iets van af dat met veiligheid te maken heeft"
 }

@@ -60,6 +60,48 @@ def test_age_alone_makes_nothing_urgent_and_use_does() -> None:
     assert (shown["urgency"], shown["watching"]) == ("soon", False)
 
 
+def test_an_outage_counts_by_what_it_feeds() -> None:
+    def helper(entry_id: str, domain: str, output: str, source: str) -> tuple[dict, list[dict]]:
+        key = f"config_entry:{entry_id}"
+        entry = {"object_type": "config_entry", "object_id": entry_id, "domain": domain}
+        return {**entry, "status": "active"}, [
+            {"source": key, "target": f"entity:{output}", "relation": "PROVIDES"},
+            {"source": key, "target": f"entity:{source}", "relation": "REFERENCES"},
+        ]
+
+    made = [
+        helper("h", "template", "binary_sensor.made", "sensor.used"),
+        helper("l", "switch_as_x", "lock.door", "switch.relay"),
+        helper("p", "derivative", "sensor.power", "sensor.meter"),
+    ]
+    live = ("binary_sensor.made", "lock.door", "sensor.power", "light.all", "light.other")
+    objects = [
+        *(_entity(x) for x in ("sensor.used", "switch.relay", "sensor.meter", "light.one")),
+        *(_entity(x, status="active", state="on") for x in live),
+        *(entry for entry, _ in made),
+        AUTO,
+    ]
+    edges = [
+        *(edge for _, both in made for edge in both),
+        _uses("automation:automation.x", "binary_sensor.made"),
+        _uses("automation:automation.x", "light.all"),
+        {"source": "entity:light.all", "target": "entity:light.one", "relation": "INCLUDES"},
+        {"source": "entity:light.all", "target": "entity:light.other", "relation": "INCLUDES"},
+        {"source": "dashboard:energy", "target": "entity:sensor.power", "relation": "SHOWS"},
+    ]
+    sources = ("sensor.used", "switch.relay", "light.one", "sensor.meter")
+    found = _run(objects, edges, [_down(x, 30) for x in sources])
+    assert [(f["urgency"], f["reach"]) for f in found] == [
+        ("now", "active"),
+        ("now", "safety"),
+        ("soon", "visible"),
+        ("soon", "visible"),
+    ]
+    used, relay = _run(objects, edges, [_down(x, 0.3) for x in sources[:2]])
+    assert (used["watching"], used["watch_until"]) == (True, _ago(0.3 - 4))
+    assert (relay["watching"], relay["urgency"]) == (False, "now")
+
+
 def test_safety_is_never_watched_and_a_guess_never_calls_now() -> None:
     lock, stale = _run(
         [_entity("lock.door"), _entity("sensor.soil"), AUTO],

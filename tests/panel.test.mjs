@@ -11079,6 +11079,17 @@ test("a row names a voice assistant as its use, and an empty battery with the ti
   assert.ok(el.reachLine(flagged).includes("last reported “battery low”") && el.rowAdvice(flagged) === "Tip: Change the battery");
 });
 
+test("the line under a finding names what it is used through", () => {
+  const { el } = panel("en");
+  el.data = { ...DATA, objects: [{ object_type: "entity", object_id: "binary_sensor.x", name: "Night <i>" }] };
+  const base = { key: "k", rule_id: "entity.state_unavailable", object_id: "sensor.a", urgency: "now", reach: "active" };
+  const used = { ...base, impact_facts: [{ fact: "used_indirectly", n: 1, via: "entity:binary_sensor.x" }] };
+  assert.equal(el.reachLine(used), "It is actively used through Night <i>.");
+  assert.ok(el.reachRow(used).includes("Night &lt;i&gt;") && !el.reachRow(used).includes("<i>"));
+  const part = { ...base, urgency: "soon", reach: "visible", impact_facts: [{ fact: "used_in_part", n: 1, via: "scene:scene.gone" }] };
+  assert.equal(el.reachLine(part), "It belongs to scene.gone. The rest keeps working.");
+});
+
 test("a level tab shows only what is under it, and a watched outage is no empty row under All open", () => {
   const { el, shadow } = panel("en");
   const own = { key: "device.down|d|", rule_id: "device.down", object_id: "d", cause_id: "device_down:d", classification: "unavailable", confidence: 0.9, ignored: false, impact: "low", urgency: "watch", watching: true, evidence: [] };

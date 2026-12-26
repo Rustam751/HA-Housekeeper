@@ -48,10 +48,11 @@ URGENCY_RANK: Final = {"none": 0, "whenever": 1, "soon": 2, "now": 3}
 REACH_RANK: Final = {"none": 0, "visible": 1, "active": 2, "safety": 3}
 # What it acts on; says nothing about safety while the automation or script is switched off.
 ACTING_FACTS: Final = frozenset({"target_critical", "controls_critical"})
-SAFETY_FACTS: Final = ACTING_FACTS | {"critical"}
+SAFETY_FACTS: Final = ACTING_FACTS | {"critical", "feeds_critical"}
 ACTIVE_FACTS: Final = frozenset(
     {
         "used_by_active",
+        "used_indirectly",
         "runs_active",
         "runs_failing",
         "rejected",
@@ -62,6 +63,8 @@ ACTIVE_FACTS: Final = frozenset(
 VISIBLE_FACTS: Final = frozenset(
     {
         "on_dashboards",
+        "used_in_part",
+        "shown_indirectly",
         "many_dependents",
         "runs_inactive",
         "voice",
@@ -157,8 +160,11 @@ def _own_reach(finding: dict[str, Any]) -> str:
 
 
 def _in_use(finding: dict[str, Any]) -> bool:
-    """Whether an automation or script that is on uses the object."""
-    return any(fact["fact"] == "used_by_active" for fact in finding.get("impact_facts") or [])
+    """Whether something on uses the object, directly or through a helper, group or scene."""
+    return any(
+        fact["fact"] in ("used_by_active", "used_indirectly")
+        for fact in finding.get("impact_facts") or []
+    )
 
 
 def _still_needed(finding: dict[str, Any], by_key: dict[str, dict[str, Any]]) -> bool:

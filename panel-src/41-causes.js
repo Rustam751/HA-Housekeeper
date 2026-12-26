@@ -51,7 +51,7 @@ class CausesMixin {
     const hours = outage && since ? Math.max(0, (Date.now() - since) / 3600000) : null;
     const reasons = [];
     if (hours !== null) reasons.push(this.t("outageFor", { span: this.spanText(hours) }));
-    (finding.impact_facts || []).filter(x => x.fact !== "outage_age").forEach(x => reasons.push(this.t(`impactFact_${x.fact}`, { n: x.n ?? "", id: x.id ?? "", why: this.t(`impactWhy_${x.why}`) })));
+    (finding.impact_facts || []).filter(x => x.fact !== "outage_age").forEach(x => reasons.push(this.factText(x)));
     if (cause) {
       if (this.causeTotal(cause)) reasons.push(this.tCount("ratingFollowers", this.causeTotal(cause)));
       ["automation", "script", "dashboard"].filter(k => cause.consumers?.[k]).forEach(k => reasons.push(this.tCount(`causeUses_${k}`, cause.consumers[k])));
@@ -584,9 +584,12 @@ class CausesMixin {
     const floor = ["config_entry.not_loaded", "config_entry.reauth", "app.stopped_in_use"].includes(f.rule_id) && f.urgency === "soon" && ["none", undefined].includes(f.reach);
     // Seen only by a voice assistant: say so, rather than the general "on a dashboard or used by something off".
     const facts = new Set((f.impact_facts || []).map(x => x.fact));
-    const reach = f.reach === "visible" && facts.has("voice") && !facts.has("on_dashboards") ? "reach_voice" : `reach_${f.reach || "none"}`;
+    // Used only through something else: name it.
+    const other = f.reach === "active" && !facts.has("used_by_active") ? "used_indirectly" : f.reach === "visible" && !facts.has("on_dashboards") ? "used_in_part" : "";
+    const via = (f.impact_facts || []).find(x => x.fact === other)?.via;
+    const reach = via ? (other === "used_in_part" ? "reach_part" : "reach_indirect") : f.reach === "visible" && facts.has("voice") && !facts.has("on_dashboards") ? "reach_voice" : `reach_${f.reach || "none"}`;
     const battery = !f.battery_hint ? "" : f.battery_hint.level == null ? this.t("batteryHintLow") : this.t("batteryHint", { level: this.formatNumber(f.battery_hint.level) });
-    return [this.looseReach(f) || this.t(floor ? "reachFloor" : reach), battery, f.guess ? this.t("levelGuess") : ""].filter(Boolean).join(" · ");
+    return [this.looseReach(f) || this.t(floor ? "reachFloor" : reach, { via: via ? this.objectName(via) : "" }), battery, f.guess ? this.t("levelGuess") : ""].filter(Boolean).join(" · ");
   }
 
   // What the length of an outage means now: Housekeeper still waits, or it is off for so long that it is likely on purpose.

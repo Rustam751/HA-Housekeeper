@@ -222,6 +222,7 @@ from .state_returns import read_returns
 from .system_checks import goal_checks, goals_in_use, service_checks
 from .system_usage import has_supervisor, read_resources, supervisor_get
 from .urgency import apply_urgency, chain_keys, linked_devices
+from .usage import Use, indirect_use
 from .view_counts import view_counts
 from .visits import VisitStore
 from .watch import WATCH_KINDS, WatchStore, evaluate, make_before, next_due
@@ -889,9 +890,13 @@ def _trigger_ids(objects: list[dict[str, Any]], registry: er.EntityRegistry) -> 
     return ids | critical.keys()
 
 
-def _keep_safety(objects: list[dict[str, Any]], findings: list[dict[str, Any]]) -> None:
-    """Flag what comes and goes but is safety: the pattern must not hide it."""
-    critical = critical_entities(objects)
+def _keep_safety(
+    objects: list[dict[str, Any]], findings: list[dict[str, Any]], indirect: dict[str, Use]
+) -> None:
+    """Flag what comes and goes but is safety, itself or what lives on it: the pattern must not hide it."""
+    critical = critical_entities(objects).keys() | {
+        e for e, use in indirect.items() if use.critical
+    }
     for finding in findings:
         finding.pop("pattern_kept", None)
         if finding.get("follows_device") and finding["object_id"] in critical:
@@ -2310,7 +2315,8 @@ class InventoryScanner:
                 entry = registry.async_get(item["object_id"])
                 item["labels"] = sorted(entry.labels) if entry is not None else []
         # Only now is it known what hangs on a device, which shortens its limit.
-        weights = device_weights(objects, edges)
+        indirect = indirect_use(objects, edges)
+        weights = device_weights(objects, edges, indirect)
         self.mqtt_silent.annotate(
             mqtt_heard, devices, observed_at, self.mqtt_silent_days, frozenset(weights)
         )
@@ -2422,7 +2428,7 @@ class InventoryScanner:
         findings += device_down_findings(
             entities, devices, findings, observed_at, self.outage_levels
         )
-        _keep_safety(objects, findings)  # before the silent devices: they read the flag
+        _keep_safety(objects, findings, indirect)  # before the silent devices: they read the flag
         if not preliminary:
             findings = self._with_silent_mqtt(findings, entities, devices, observed_at)
         for finding in findings:
@@ -2559,7 +2565,7 @@ class InventoryScanner:
             item.pop("exposed_to", None)
             if item["object_id"] in reach:
                 item["exposed_to"] = reach[item["object_id"]]
-        apply_impact(objects, edges, findings, weights)
+        apply_impact(objects, edges, findings, weights, indirect)
         apply_urgency(objects, findings, observed_at, self.outage_levels)
         levels, present = battery_levels(objects)
         if not preliminary:
@@ -3146,7 +3152,10 @@ class InventoryScanner:
         )
         if finding is None:  # away right now: what was known when it was decided
             return bool((self.ignored.entry(key) or {}).get("critical"))
-        return any(fact.get("fact") == "critical" for fact in finding.get("impact_facts", []))
+        return any(
+            fact.get("fact") in ("critical", "feeds_critical")
+            for fact in finding.get("impact_facts", [])
+        )
 
     def stands_as_left(self, undo: dict[str, Any]) -> bool:
         """Whether the decision or mark of an undo is still the one its action left (older entries: yes)."""

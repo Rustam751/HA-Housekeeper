@@ -28,10 +28,19 @@ class FindingsMixin {
   // Impact first, then how sure the diagnosis is: the fraction keeps the certainty from outranking a level.
   impactScore(f) { return this.levelRank(f) * 10 + (IMPACT_RANK[f.impact] ?? 0) + (f.confidence || 0) / 2; }
 
+  // One fact behind a level as plain text; whoever writes it into HTML escapes it.
+  factText(x) {
+    const id = x.fact === "feeds_critical" ? this.objectName(`entity:${x.id}`) : x.id ?? "";
+    return this.t(`impactFact_${x.fact}`, { n: x.n ?? "", id, via: x.via ? this.objectName(x.via) : "", why: this.t(`impactWhy_${x.why}`) });
+  }
+
+  // The name behind an object key, without one the bare ID.
+  objectName(key) { return this.findObject(key)?.name || key.slice(key.indexOf(":") + 1); }
+
   // The level and the facts behind it, as text: "High impact (critical · used by 3 automations)".
   impactLine(f, withFacts = true) {
     if (!f.impact) return "";
-    const facts = withFacts ? (f.impact_facts || []).filter(x => x.fact !== "outage_age").map(x => this.t(`impactFact_${x.fact}`, { n: x.n ?? "", id: x.id ?? "", why: this.t(`impactWhy_${x.why}`) })) : [];
+    const facts = withFacts ? (f.impact_facts || []).filter(x => x.fact !== "outage_age").map(x => this.factText(x)) : [];
     const level = this.rowLevel(f);
     return `${level ? this.t(`level_${level}`) : ""}${facts.length ? ` (${facts.join(" · ")})` : ""}`;
   }
@@ -613,7 +622,7 @@ class FindingsMixin {
   }
 
   // A critical object (label, lock, alarm, detector) keeps "intended" only for a time; the facts say so.
-  findingCritical(f) { return Boolean(f) && (f.impact_facts || []).some(x => x.fact === "critical"); }
+  findingCritical(f) { return Boolean(f) && (f.impact_facts || []).some(x => x.fact === "critical" || x.fact === "feeds_critical"); }
 
   // How long a status holds unless chosen otherwise: "later" 30 days, "intended" looked at again after a year (a critical object: 90 days where the person chooses none), hidden for good.
   defaultDays(kind) { return kind === "snooze" ? 30 : kind === "keep" ? KEEP_DAYS : 0; }

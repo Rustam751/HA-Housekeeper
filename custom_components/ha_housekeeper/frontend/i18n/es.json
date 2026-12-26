@@ -8389,5 +8389,12 @@
 "monitorReason_automation.rejected": "Automatización rechazada",
 "monitorReason_script.rejected": "Script rechazado",
 "plainStillNeeded": "Algo todavía cuenta con ello. Vuelve a configurarlo o indica un sustituto.",
-"plainStillSafety": "Esto pertenece a algo importante para la seguridad. Comprueba si todavía se necesita."
+"plainStillSafety": "Esto pertenece a algo importante para la seguridad. Comprueba si todavía se necesita.",
+"impactFact_feeds_critical": "{id}, que es relevante para la seguridad, depende de esto",
+"impactFact_used_indirectly": "en uso activo a través de {via}",
+"impactFact_used_in_part": "uno de varios en {via}",
+"impactFact_shown_indirectly": "en un panel a través de {via}",
+"reach_indirect": "Se usa de forma activa a través de {via}.",
+"reach_part": "Forma parte de {via}. El resto sigue funcionando.",
+"impactWhy_feeds": "algo relevante para la seguridad depende de esto"
 }

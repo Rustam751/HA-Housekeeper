@@ -20,10 +20,12 @@ from .usage import (
     CRITICAL_COVERS,  # noqa: F401 - still importable from here
     CRITICAL_DOMAINS,  # noqa: F401 - still importable from here
     USAGE,
+    Use,
     _active_users,
     _kind_critical,
     critical_entities,
     critical_reason,
+    indirect_use,
 )
 
 MANY = 5  # this many dependents make a finding high on their own
@@ -47,6 +49,8 @@ DASHBOARD_RULES = frozenset(
     {"dashboard.missing_entity", "dashboard.missing_card", "dashboard.missing_service"}
 )
 IDLE_RULES = ("automation.never_triggered", "automation.stale")
+# Facts a fact from indirect use goes behind, so that ``_limited`` does not cut it.
+_AHEAD = ("critical", "feeds_critical", "target_critical", "controls_critical", "used_by_active")
 
 
 class DeviceWeight(NamedTuple):
@@ -55,12 +59,22 @@ class DeviceWeight(NamedTuple):
     why: str | None  # why it counts as critical, see ``critical_reason``
     users: tuple[str, ...]  # the automations and scripts that are on and use it
     entities: frozenset[str]  # the entities that are critical or in use
+    through: tuple[str, ...]  # what else uses it, through helpers, groups and scenes, or regulates
+    via: str | None  # the first link to the first of ``through``
+    steady: str  # its level without indirect use, which is no change for a "later"
 
 
 def device_weights(
-    objects: list[dict[str, Any]], edges: list[dict[str, Any]]
+    objects: list[dict[str, Any]],
+    edges: list[dict[str, Any]],
+    indirect: dict[str, Use] | None = None,
 ) -> dict[str, DeviceWeight]:
-    """Per device that is critical or in active use, what makes it so; the others have no entry."""
+    """Per device that is critical or in active use, what makes it so; the others have no entry.
+
+    What an entity is used for in full counts, directly or indirectly; in part or on a dashboard not.
+    """
+    if indirect is None:
+        indirect = indirect_use(objects, edges)
     by_key = {f"{o['object_type']}:{o['object_id']}": o for o in objects}
     users: dict[str, list[str]] = {}
     for edge in edges:
@@ -69,7 +83,8 @@ def device_weights(
     critical = critical_entities(objects)
     devices = {o["object_id"]: o for o in objects if o["object_type"] == "device"}
     areas = {o["object_id"]: o for o in objects if o["object_type"] == "area"}
-    found: dict[str, tuple[list[str], list[str], list[str]]] = {}  # whys, users, entities
+    # Per device: whys, users, entities, indirect users with their via, whether something lives on it.
+    found: dict[str, tuple[list[str], list[str], list[str], dict[str, str | None], list[str]]] = {}
     for o in objects:
         kind, object_id = o["object_type"], o["object_id"]
         device_id = {"device": object_id, "entity": o.get("device_id")}.get(kind)
@@ -79,18 +94,30 @@ def device_weights(
         # A device carries the critical label itself, entities or not.
         why = critical.get(object_id) if kind == "entity" else critical_reason(o, devices, areas)
         active = _active_users(users.get(f"{kind}:{object_id}", []), by_key)
-        if not why and not active:
+        use = indirect.get(object_id) if kind == "entity" else None
+        through = use.full + use.controls if use else ()
+        feeds = use is not None and use.critical is not None
+        if not why and not active and not through and not feeds:
             continue
-        whys, sources, entities = found.setdefault(device_id, ([], [], []))
+        whys, sources, entities, others, fed = found.setdefault(device_id, ([], [], [], {}, []))
         whys += [why] if why else []
         sources += active
         entities += [object_id] if kind == "entity" else []
-    return {
-        device_id: DeviceWeight(
-            next(iter(whys), None), tuple(dict.fromkeys(sources)), frozenset(entities)
+        fed += [object_id] if feeds else []
+        for source in through:
+            others.setdefault(source, use.via if use else None)
+    weights: dict[str, DeviceWeight] = {}
+    for device_id, (whys, sources, entities, others, fed) in found.items():
+        through = tuple(source for source in others if source not in sources)
+        weights[device_id] = DeviceWeight(
+            next(iter(whys), "feeds" if fed else None),
+            tuple(dict.fromkeys(sources)),
+            frozenset(entities),
+            through,
+            others[through[0]] if through else None,
+            "high" if whys else "medium" if sources else "low",
         )
-        for device_id, (whys, sources, entities) in found.items()
-    }
+    return weights
 
 
 def important_devices(objects: list[dict[str, Any]], edges: list[dict[str, Any]]) -> frozenset[str]:
@@ -104,8 +131,10 @@ def apply_impact(
     edges: list[dict[str, Any]],
     findings: list[dict[str, Any]],
     weights: dict[str, DeviceWeight] | None = None,
+    indirect: dict[str, Use] | None = None,
 ) -> None:
-    """Set ``impact`` and ``impact_facts`` on every finding. ``weights``: ``device_weights``, if known."""
+    """Set ``impact`` and ``impact_facts`` on every finding. ``weights``: ``device_weights``,
+    ``indirect``: ``indirect_use``, if known."""
     by_key = {f"{o['object_type']}:{o['object_id']}": o for o in objects}
     critical = critical_entities(objects)
     for o in objects:  # cleanup asks for a separate confirmation of critical objects
@@ -134,8 +163,10 @@ def apply_impact(
         ):
             key = (o["object_type"], path)
             sharing[key] = sharing.get(key, 0) + 1
+    if indirect is None:
+        indirect = indirect_use(objects, edges)
     if weights is None:
-        weights = device_weights(objects, edges)
+        weights = device_weights(objects, edges, indirect)
     for finding in findings:
         used = users
         helper = f"config_entry:{finding['object_id']}"
@@ -150,7 +181,14 @@ def apply_impact(
         level, facts = _judge(finding, by_key, used, controls, critical, weights)
         if finding["rule_id"].endswith(".missing_blueprint"):
             level = _blueprint_shared(finding, by_key, sharing, level, facts)
-        steady = level  # what it is without the age of an outage: only age made it grow, no change of the finding
+        # What it is without the age of an outage and without indirect use: neither is a change of the finding.
+        steady = level
+        if finding["rule_id"] == "device.mqtt_silent":
+            weight = weights.get(finding["object_id"])
+            steady = weight.steady if weight else level
+        elif finding["rule_id"].startswith("entity.") and finding["object_id"] in indirect:
+            floor = _add_indirect(facts, indirect[finding["object_id"]])
+            level = max(level, floor, key=RANK.__getitem__)
         if finding["rule_id"] == OUTAGE_RULE or "outage_level" in finding:
             # the longer something stays down, the more it matters
             aged = finding.pop("outage_level", None) or "info"
@@ -190,6 +228,28 @@ def _limited(facts: list[dict[str, Any]]) -> list[dict[str, Any]]:
     ):
         kept[-1] = told
     return kept
+
+
+def _add_indirect(facts: list[dict[str, Any]], use: Use) -> str:
+    """Add what hangs on an entity through others to the facts; returns the level it is worth at least."""
+    floor = "none"
+
+    def add(fact: dict[str, Any], ahead: tuple[str, ...]) -> None:
+        at = max((i + 1 for i, f in enumerate(facts) if f["fact"] in ahead), default=0)
+        facts.insert(at, fact)
+
+    if use.critical:
+        add({"fact": "feeds_critical", "id": use.critical}, ("critical",))
+        floor = "high"
+    for fact, sources, level in (
+        ("used_indirectly", use.full + use.controls, "medium"),
+        ("used_in_part", use.part, "low"),
+        ("shown_indirectly", use.boards, "low"),
+    ):
+        if sources:  # the strongest says enough
+            add({"fact": fact, "n": len(sources), "via": use.via}, _AHEAD)
+            return max(floor, level, key=RANK.__getitem__)
+    return floor
 
 
 def _own_id(finding: dict[str, Any]) -> str | None:
@@ -340,4 +400,6 @@ def _judge_silent(weight: DeviceWeight | None) -> tuple[str, list[dict[str, Any]
         facts.append({"fact": "critical", "why": weight.why})
     if weight.users:
         facts.append({"fact": "used_by_active", "n": len(weight.users)})
+    if weight.through:
+        facts.append({"fact": "used_indirectly", "n": len(weight.through), "via": weight.via})
     return "high" if weight.why else "medium", facts

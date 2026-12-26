@@ -54,6 +54,9 @@ def test_what_a_helper_feeds_counts_for_its_source() -> None:
     assert use["sensor.source"].via == "entity:binary_sensor.x"
     assert "binary_sensor.x" not in use  # it is used directly
 
+    both = indirect_use(objects, [*edges, _used("sensor.source")])
+    assert "sensor.source" not in both  # who uses it directly is not listed again
+
     off = [*objects[:-1], _auto(status="disabled")]
     assert indirect_use(off, edges) == {}
 
@@ -112,6 +115,13 @@ def test_one_of_several_members_counts_in_part() -> None:
 
     board = _edge("dashboard:home", "entity:light.all", "SHOWS")
     assert indirect_use([*lamps, _entity("light.all")], [*members, board]) == {}
+
+    # The weakest link wins: what a group gets only in part stays so through a helper.
+    chain = [*members, *_helper("h", "binary_sensor.x", "light.all"), _used("binary_sensor.x")]
+    objects = [*lamps, _entity("light.all"), _entity("binary_sensor.x"), _entry("h"), _auto()]
+    use = indirect_use(objects, chain)
+    assert use["light.a"].part == ("automation:automation.a",)
+    assert use["light.a"].full == ()
 
     scene = [
         *(_edge("scene:scene.eve", f"entity:light.{x}", "TARGETS") for x in "ab"),

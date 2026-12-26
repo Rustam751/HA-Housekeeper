@@ -8415,7 +8415,14 @@
 "fcRecSelfSafety": "4e12fe75",
 "fcRecSelfActive": "5c0d0f77",
 "plain_device_mqtt_silent_is_needed": "9a42d95d",
-"plain_device_mqtt_silent_may_needed": "36dbab79"
+"plain_device_mqtt_silent_may_needed": "36dbab79",
+"impactFact_feeds_critical": "fcc65093",
+"impactFact_used_indirectly": "53aa2f5c",
+"impactFact_used_in_part": "24f4fd41",
+"impactFact_shown_indirectly": "9839441e",
+"reach_indirect": "bb481b6f",
+"reach_part": "45bc26dc",
+"impactWhy_feeds": "985819b5"
 },
 "setup": {
 "title": "644c2647",

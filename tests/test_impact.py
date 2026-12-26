@@ -100,6 +100,25 @@ def test_an_important_device_is_critical_or_in_active_use() -> None:
     ]
     assert important_devices(objects, edges) == {"leak", "used", "remote", "marked"}
 
+    # The source of a helper in use makes its device important, one of several members does not.
+    objects += [
+        _entity("sensor.source", device_id="feeding"),
+        _entity("light.one", device_id="member"),
+        _entity("light.other"),
+        _entity("light.all", state="on"),
+        _entity("binary_sensor.made"),
+        {"object_type": "config_entry", "object_id": "h", "domain": "template", "status": "active"},
+    ]
+    edges += [
+        _edge("config_entry:h", "entity:binary_sensor.made", "PROVIDES"),
+        _edge("config_entry:h", "entity:sensor.source", "REFERENCES"),
+        _edge("automation:automation.on", "entity:binary_sensor.made"),
+        _edge("entity:light.all", "entity:light.one", "INCLUDES"),
+        _edge("entity:light.all", "entity:light.other", "INCLUDES"),
+        _edge("automation:automation.on", "entity:light.all", "TARGETS"),
+    ]
+    assert important_devices(objects, edges) == {"leak", "used", "remote", "marked", "feeding"}
+
 
 def test_an_automation_that_does_not_fire_is_not_high_for_guarding_something_critical() -> None:
     objects = [_auto("automation.alarm"), _entity("siren.hall")]
@@ -157,6 +176,30 @@ def test_the_age_of_an_outage_is_not_a_change_of_the_finding_for_a_later() -> No
     findings = [{"rule_id": "config_entry.not_loaded", "object_id": "e1", "outage_level": "high"}]
     apply_impact([], [], findings)
     assert findings[0]["impact"] == "high" and findings[0]["impact_steady"] == "info"
+
+    # What only hangs on it indirectly is no change either, neither above it nor at a silent device.
+    objects = [
+        _entity("sensor.source", device_id="d1"),
+        _entity("binary_sensor.made"),
+        {"object_type": "config_entry", "object_id": "h", "domain": "template", "status": "active"},
+        _auto("automation.x"),
+    ]
+    edges = [
+        _edge("config_entry:h", "entity:binary_sensor.made", "PROVIDES"),
+        _edge("config_entry:h", "entity:sensor.source", "REFERENCES"),
+        _edge("automation:automation.x", "entity:binary_sensor.made"),
+    ]
+    findings = [
+        _unavailable("sensor.source"),
+        {"rule_id": "device.down", "object_id": "d1"},
+        {"rule_id": "device.mqtt_silent", "object_id": "d1"},
+    ]
+    apply_impact(objects, edges, findings)
+    assert [(f["impact"], f["impact_steady"]) for f in findings] == [
+        ("medium", "low"),
+        ("medium", "low"),
+        ("medium", "low"),
+    ]
 
 
 def test_a_gone_blueprint_ranks_higher_when_others_share_it() -> None:

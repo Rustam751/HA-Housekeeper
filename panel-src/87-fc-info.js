@@ -97,7 +97,7 @@ class FcInfoMixin {
   // What stands in place of "a leftover" for a gone entity that is still needed (urgency.py); "" for any other finding.
   stillMay(f) {
     if (!f.still_needed) return "";
-    return this.t((f.impact_facts || []).some(x => x.fact === "used_by_active") ? "plainStillNeeded" : "plainStillSafety");
+    return this.t((f.impact_facts || []).some(x => x.fact === "used_by_active" || x.fact === "used_indirectly") ? "plainStillNeeded" : "plainStillSafety");
   }
 
   // A silent device that matters is not one to delete: it has texts of its own.
@@ -240,7 +240,7 @@ class FcInfoMixin {
 
   // The reasons behind the impact; the level itself is the chip above and is not said twice.
   fcImpactWhy(f) {
-    return (f.impact_facts || []).filter(x => x.fact !== "outage_age").map(x => this.t(`impactFact_${x.fact}`, { n: x.n ?? "", id: x.id ?? "", why: this.t(`impactWhy_${x.why}`) })).join(" · ");
+    return (f.impact_facts || []).filter(x => x.fact !== "outage_age").map(x => this.factText(x)).join(" · ");
   }
 
   // What the object is and where it belongs, so nobody has to open the detail page to know which one it is.

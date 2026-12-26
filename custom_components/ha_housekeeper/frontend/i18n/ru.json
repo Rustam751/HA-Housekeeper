@@ -9799,5 +9799,12 @@
 "monitorReason_automation.rejected": "Автоматизация отклонена",
 "monitorReason_script.rejected": "Скрипт отклонён",
 "plainStillNeeded": "На это всё ещё что-то рассчитывает. Настрой заново или укажи замену.",
-"plainStillSafety": "Это относится к тому, что важно для безопасности. Проверь, нужно ли это ещё."
+"plainStillSafety": "Это относится к тому, что важно для безопасности. Проверь, нужно ли это ещё.",
+"impactFact_feeds_critical": "от этого зависит {id}, связанный с безопасностью",
+"impactFact_used_indirectly": "активно используется через {via}",
+"impactFact_used_in_part": "один из нескольких в {via}",
+"impactFact_shown_indirectly": "на панели управления через {via}",
+"reach_indirect": "Это активно используется через {via}.",
+"reach_part": "Входит в {via}. Остальное продолжает работать.",
+"impactWhy_feeds": "от этого зависит что-то связанное с безопасностью"
 }
