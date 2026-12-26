@@ -588,6 +588,20 @@ class CausesMixin {
   // Why an entry has its level, in one line: what hangs on it, and whether it is a guess.
   reachLine(f) {
     if (f.reach === undefined) return ""; // a snapshot from before the urgency
+    const battery = !f.battery_hint ? "" : f.battery_hint.level == null ? this.t("batteryHintLow") : this.t("batteryHint", { level: this.formatNumber(f.battery_hint.level) });
+    return [this.reachWords(f), battery, f.guess ? this.t("levelGuess") : ""].filter(Boolean).join(" · ");
+  }
+
+  // Where no user can be counted (used through an area, a device or a voice assistant): what the widest reach of these
+  // findings says instead of "nothing"; "" where really nothing depends on them.
+  usedWords(findings) {
+    const rank = f => ["visible", "active", "safety"].indexOf(f.reach);
+    const f = findings.reduce((a, b) => (rank(b) > rank(a) ? b : a));
+    return rank(f) < 0 ? "" : this.reachWords(f);
+  }
+
+  // What hangs on a finding, as one sentence.
+  reachWords(f) {
     const floor = ["config_entry.not_loaded", "config_entry.reauth", "app.stopped_in_use"].includes(f.rule_id) && f.urgency === "soon" && ["none", undefined].includes(f.reach);
     // Seen only by a voice assistant: say so, rather than the general "on a dashboard or used by something off".
     const facts = new Set((f.impact_facts || []).map(x => x.fact));
@@ -600,8 +614,7 @@ class CausesMixin {
     const voice = facts.has("voice") && !f.switch_off;
     const settings = hidden && !voice ? (f.impact_facts || []).find(x => x.fact === "in_integration")?.id : "";
     const reach = via ? (other === "used_in_part" ? "reach_part" : "reach_indirect") : f.reach === "visible" && voice && !facts.has("on_dashboards") ? "reach_voice" : settings ? "reach_in_integration" : `reach_${f.reach || "none"}`;
-    const battery = !f.battery_hint ? "" : f.battery_hint.level == null ? this.t("batteryHintLow") : this.t("batteryHint", { level: this.formatNumber(f.battery_hint.level) });
-    return [this.looseReach(f) || this.t(floor ? "reachFloor" : reach, { via: via ? this.objectName(via) : "", id: settings ? this.objectName(settings) : "" }), battery, f.guess ? this.t("levelGuess") : ""].filter(Boolean).join(" · ");
+    return this.looseReach(f) || this.t(floor ? "reachFloor" : reach, { via: via ? this.objectName(via) : "", id: settings ? this.objectName(settings) : "" });
   }
 
   // What the length of an outage means now: Housekeeper still waits, or it is off for so long that it is likely on purpose.

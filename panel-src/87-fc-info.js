@@ -74,7 +74,7 @@ class FcInfoMixin {
     const followers = cause ? this.causeTotal(cause) : 0, uses = ["automation", "script", "dashboard"].filter(k => cause?.consumers?.[k]).map(k => this.tCount(`causeUses_${k}`, cause.consumers[k]));
     // Only real use counts: that a device or an integration provides an entity is not somebody using it.
     const edges = !obj ? 0 : ["device", "entity"].includes(obj.object_type) ? this.fcUsers(key).length : new Set(this.edgesTo(key).filter(e => USAGE_RELATIONS.includes(e.relation)).map(e => e.source)).size;
-    const links = [followers ? this.t(followers === 1 ? "causeFollowers1" : "causeFollowers", { n: this.formatNumber(followers) }) : "", ...uses, !followers && !uses.length && edges ? this.t(edges === 1 ? "fcInfoUsedBy1" : "fcInfoUsedBy", { n: this.formatNumber(edges) }) : ""].filter(Boolean).join(" · ");
+    const links = [followers ? this.t(followers === 1 ? "causeFollowers1" : "causeFollowers", { n: this.formatNumber(followers) }) : "", ...uses, !followers && !uses.length && edges ? this.t(edges === 1 ? "fcInfoUsedBy1" : "fcInfoUsedBy", { n: this.formatNumber(edges) }) : ""].filter(Boolean).join(" · ") || this.usedWords([f]);
     const row = (id, label, text, tabs, tone = "") => ({ id, label: this.t(label), text: text || none, empty: !text, tone: text ? tone : "", tab: obj && text ? this.fcTabFor(obj, key, tabs) : "" });
     return [
       row("duration", "fcInfoDuration", duration, ["history", "reliability", "overview"]),
@@ -193,7 +193,7 @@ class FcInfoMixin {
   }
 
   // Who uses the object (for a device also its entities), as the list behind a chip of the head; none is a quiet chip.
-  fcUsersList(key, obj, targets = null) {
+  fcUsersList(key, obj, findings, targets = null) {
     const users = this.fcUsers(key, targets);
     const rows = users.map(u => {
       const o = this.findObject(u.source), first = this.findObject(u.targets[0]);
@@ -201,8 +201,9 @@ class FcInfoMixin {
       return this.fcRow(u.source, FC_USER_ICONS[o.object_type] || "mdi:link-variant", "blue", o.name || o.object_id, [this.t(o.object_type), via].filter(Boolean).join(" · "));
     });
     const one = users.length === 1 ? this.findObject(users[0].source) : null;
-    const text = !users.length ? this.t("fcUsedNone") : one ? this.t("fcUsedBy", { name: one.name || one.object_id }) : this.t("fcUsedByN", { n: this.formatNumber(users.length) });
-    return { id: "users", icon: "mdi:cog-outline", text, head: this.t("fcUsersHead"), note: users.length ? this.tCount("fcUsersCount", users.length) : this.t("fcUsersNone"), rows };
+    const other = users.length ? "" : this.usedWords(findings);
+    const text = other ? other.replace(/[.。]$/, "") : !users.length ? this.t("fcUsedNone") : one ? this.t("fcUsedBy", { name: one.name || one.object_id }) : this.t("fcUsedByN", { n: this.formatNumber(users.length) });
+    return { id: "users", icon: "mdi:cog-outline", text, head: this.t("fcUsersHead"), note: users.length ? this.tCount("fcUsersCount", users.length) : other || this.t("fcUsersNone"), rows };
   }
 
   // What a card of several findings says: the sentence of what is wrong, what may be behind it, the findings of the card and
@@ -222,7 +223,7 @@ class FcInfoMixin {
       });
       const counts = g.off && g.none ? ` · ${this.t("fcSilentCounts", { off: this.formatNumber(g.off), none: this.formatNumber(g.none) })}` : "";
       // While the device still delivers, only the use of the silent entities matters.
-      return { what, may, group: g, lists: [{ id: "group", icon: "mdi:format-list-bulleted", text: this.t("fcSilentHead", { n }), head: this.t("fcSilentHead", { n }), note: `${this.t("fcSilentOrder")}${counts}`, rows }, this.fcUsersList(key, obj, g.alive ? g.keys : null)] };
+      return { what, may, group: g, lists: [{ id: "group", icon: "mdi:format-list-bulleted", text: this.t("fcSilentHead", { n }), head: this.t("fcSilentHead", { n }), note: `${this.t("fcSilentOrder")}${counts}`, rows }, this.fcUsersList(key, obj, unit, g.alive ? g.keys : null)] };
     }
     const id = main ? this.fcPlainId(main) : "";
     const same = unit.every(f => f.rule_id === unit[0].rule_id);
@@ -236,7 +237,7 @@ class FcInfoMixin {
       return this.fcRow(k, self ? "mdi:alert-circle-outline" : "mdi:flash-outline", self ? "red" : "mute", name, sub, age(f));
     });
     const head = this.t(main ? "fcGroupHead" : "fcManyHead", { n });
-    return { what, may, group: null, lists: [{ id: "group", icon: "mdi:format-list-bulleted", text: this.t("fcLogN", { n }), head, note: main ? this.t("fcGroupNote") : "", rows }, this.fcUsersList(key, obj)] };
+    return { what, may, group: null, lists: [{ id: "group", icon: "mdi:format-list-bulleted", text: this.t("fcLogN", { n }), head, note: main ? this.t("fcGroupNote") : "", rows }, this.fcUsersList(key, obj, unit)] };
   }
 
   // The reasons behind the impact; the level itself is the chip above and is not said twice.

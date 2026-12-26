@@ -695,11 +695,12 @@ class FirstCleanupMixin {
     const owners = new Set(open.map(f => this.ownerKey(f))).size, followers = open.reduce((sum, f) => sum + this.fcFollowers(f), 0);
     const date = d => new Date(Date.now() + d * 864e5).toLocaleDateString(this.lang), esc = v => this.esc(v);
     this.fcCardCtx = { n: 5, keys: ["rest:5"], f: { key: "", object_id: "" }, key: "" };
-    const is = followers ? `${t("fcRestIs")} ${this.tCount("fcRestHang", followers)}` : t("fcRestIsFree");
+    const used = open.length ? this.usedWords(open) : "";
+    const is = followers ? `${t("fcRestIs")} ${this.tCount("fcRestHang", followers)}` : t(used ? "fcRestIs" : "fcRestIsFree");
     const question = t("fcAskHead", { name: this.tCount("fcRestHead", count), what: is });
     // The facts of "Details" are the object line (level, how many objects) and a chip (what hangs on them).
     const objLine = esc([t("level_whenever"), this.tCount("fcRestAt", owners)].join(" · "));
-    const chips = this.fixChip("link-variant", followers ? t("causeFollowers", { n: this.formatNumber(followers) }) : t("fcInfoNothing"), followers ? "" : "hint", t("fcInfoLinks"));
+    const chips = used && !followers ? "" : this.fixChip("link-variant", followers ? t("causeFollowers", { n: this.formatNumber(followers) }) : t("fcInfoNothing"), followers ? "" : "hint", t("fcInfoLinks"));
     // The usual time is recommended; the other times are answers beside it, each saved by the button of the foot.
     const label = d => `${this.tCount("fcLaterGo", count)} · ${t("decideDays", { n: d })}`;
     const rows = [days, ...[30, 90, 180, 365].filter(d => d !== days)].slice(0, FIX_SHOWN).map(d => ({
@@ -837,7 +838,7 @@ class FirstCleanupMixin {
     const main = many ? this.fcMainFinding(unit, key) : unit[0], f = main || unit[0], obj = this.findObject(key);
     this.ensureAutoPause();
     const facts = many ? this.fcGroupFacts(unit, key, obj, main) : { ...this.fcPlainParts(f, key, obj), group: null, lists: [] };
-    if (!many && facts.outage) facts.lists.push(this.fcUsersList(key, obj));
+    if (!many && facts.outage) facts.lists.push(this.fcUsersList(key, obj, unit));
     const group = facts.group;
     // Several findings of one kind that is no outage (two broken references of one automation) are recommended as a whole, as without a leading one.
     const rec = !many || (main && this.outageRule(main)) ? this.fcRecCard(f, key) : this.fcRecMany(unit, key, obj);

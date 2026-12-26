@@ -10887,6 +10887,11 @@ test("a card of the cleanup shows at most four ways, of fixed kinds; every other
   el.data = { ...el.data, objects: [...el.data.objects, { object_type: "device", object_id: "d", name: "Box" }, { object_type: "automation", object_id: "automation.a", name: "Alarm" }], edges: [{ source: "device:d", target: "entity:sensor.a", relation: "PROVIDES" }] };
   const links = () => el.fcInfoRows(f, "entity:sensor.a", el.findObject("entity:sensor.a")).find(r => r.id === "links");
   assert.ok(!links().text.includes("Used by"), "a device that provides an entity does not use it");
+  const chip = () => el.fcUsersList("entity:sensor.a", el.findObject("entity:sensor.a"), [f]).text;
+  f.reach = "none";
+  assert.deepEqual([links().text, chip()], ["Nothing depends on it", "used by nothing"]);
+  Object.assign(f, { reach: "visible", impact_facts: [{ fact: "voice" }] });
+  assert.deepEqual([links().text, chip()], ["It is exposed to a voice assistant or HomeKit.", "It is exposed to a voice assistant or HomeKit"], "no user to count, but not unused");
 });
 
 test("every rule of a finding has everyday words for what is the matter and what may be behind it", () => {

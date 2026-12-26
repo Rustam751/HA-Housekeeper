@@ -13919,6 +13919,20 @@ class CausesMixin {
   // Why an entry has its level, in one line: what hangs on it, and whether it is a guess.
   reachLine(f) {
     if (f.reach === undefined) return ""; // a snapshot from before the urgency
+    const battery = !f.battery_hint ? "" : f.battery_hint.level == null ? this.t("batteryHintLow") : this.t("batteryHint", { level: this.formatNumber(f.battery_hint.level) });
+    return [this.reachWords(f), battery, f.guess ? this.t("levelGuess") : ""].filter(Boolean).join(" · ");
+  }
+
+  // Where no user can be counted (used through an area, a device or a voice assistant): what the widest reach of these
+  // findings says instead of "nothing"; "" where really nothing depends on them.
+  usedWords(findings) {
+    const rank = f => ["visible", "active", "safety"].indexOf(f.reach);
+    const f = findings.reduce((a, b) => (rank(b) > rank(a) ? b : a));
+    return rank(f) < 0 ? "" : this.reachWords(f);
+  }
+
+  // What hangs on a finding, as one sentence.
+  reachWords(f) {
     const floor = ["config_entry.not_loaded", "config_entry.reauth", "app.stopped_in_use"].includes(f.rule_id) && f.urgency === "soon" && ["none", undefined].includes(f.reach);
     // Seen only by a voice assistant: say so, rather than the general "on a dashboard or used by something off".
     const facts = new Set((f.impact_facts || []).map(x => x.fact));
@@ -13931,8 +13945,7 @@ class CausesMixin {
     const voice = facts.has("voice") && !f.switch_off;
     const settings = hidden && !voice ? (f.impact_facts || []).find(x => x.fact === "in_integration")?.id : "";
     const reach = via ? (other === "used_in_part" ? "reach_part" : "reach_indirect") : f.reach === "visible" && voice && !facts.has("on_dashboards") ? "reach_voice" : settings ? "reach_in_integration" : `reach_${f.reach || "none"}`;
-    const battery = !f.battery_hint ? "" : f.battery_hint.level == null ? this.t("batteryHintLow") : this.t("batteryHint", { level: this.formatNumber(f.battery_hint.level) });
-    return [this.looseReach(f) || this.t(floor ? "reachFloor" : reach, { via: via ? this.objectName(via) : "", id: settings ? this.objectName(settings) : "" }), battery, f.guess ? this.t("levelGuess") : ""].filter(Boolean).join(" · ");
+    return this.looseReach(f) || this.t(floor ? "reachFloor" : reach, { via: via ? this.objectName(via) : "", id: settings ? this.objectName(settings) : "" });
   }
 
   // What the length of an outage means now: Housekeeper still waits, or it is off for so long that it is likely on purpose.
@@ -29724,11 +29737,12 @@ class FirstCleanupMixin {
     const owners = new Set(open.map(f => this.ownerKey(f))).size, followers = open.reduce((sum, f) => sum + this.fcFollowers(f), 0);
     const date = d => new Date(Date.now() + d * 864e5).toLocaleDateString(this.lang), esc = v => this.esc(v);
     this.fcCardCtx = { n: 5, keys: ["rest:5"], f: { key: "", object_id: "" }, key: "" };
-    const is = followers ? `${t("fcRestIs")} ${this.tCount("fcRestHang", followers)}` : t("fcRestIsFree");
+    const used = open.length ? this.usedWords(open) : "";
+    const is = followers ? `${t("fcRestIs")} ${this.tCount("fcRestHang", followers)}` : t(used ? "fcRestIs" : "fcRestIsFree");
     const question = t("fcAskHead", { name: this.tCount("fcRestHead", count), what: is });
     // The facts of "Details" are the object line (level, how many objects) and a chip (what hangs on them).
     const objLine = esc([t("level_whenever"), this.tCount("fcRestAt", owners)].join(" · "));
-    const chips = this.fixChip("link-variant", followers ? t("causeFollowers", { n: this.formatNumber(followers) }) : t("fcInfoNothing"), followers ? "" : "hint", t("fcInfoLinks"));
+    const chips = used && !followers ? "" : this.fixChip("link-variant", followers ? t("causeFollowers", { n: this.formatNumber(followers) }) : t("fcInfoNothing"), followers ? "" : "hint", t("fcInfoLinks"));
     // The usual time is recommended; the other times are answers beside it, each saved by the button of the foot.
     const label = d => `${this.tCount("fcLaterGo", count)} · ${t("decideDays", { n: d })}`;
     const rows = [days, ...[30, 90, 180, 365].filter(d => d !== days)].slice(0, FIX_SHOWN).map(d => ({
@@ -29866,7 +29880,7 @@ class FirstCleanupMixin {
     const main = many ? this.fcMainFinding(unit, key) : unit[0], f = main || unit[0], obj = this.findObject(key);
     this.ensureAutoPause();
     const facts = many ? this.fcGroupFacts(unit, key, obj, main) : { ...this.fcPlainParts(f, key, obj), group: null, lists: [] };
-    if (!many && facts.outage) facts.lists.push(this.fcUsersList(key, obj));
+    if (!many && facts.outage) facts.lists.push(this.fcUsersList(key, obj, unit));
     const group = facts.group;
     // Several findings of one kind that is no outage (two broken references of one automation) are recommended as a whole, as without a leading one.
     const rec = !many || (main && this.outageRule(main)) ? this.fcRecCard(f, key) : this.fcRecMany(unit, key, obj);
@@ -30804,7 +30818,7 @@ class FcInfoMixin {
     const followers = cause ? this.causeTotal(cause) : 0, uses = ["automation", "script", "dashboard"].filter(k => cause?.consumers?.[k]).map(k => this.tCount(`causeUses_${k}`, cause.consumers[k]));
     // Only real use counts: that a device or an integration provides an entity is not somebody using it.
     const edges = !obj ? 0 : ["device", "entity"].includes(obj.object_type) ? this.fcUsers(key).length : new Set(this.edgesTo(key).filter(e => USAGE_RELATIONS.includes(e.relation)).map(e => e.source)).size;
-    const links = [followers ? this.t(followers === 1 ? "causeFollowers1" : "causeFollowers", { n: this.formatNumber(followers) }) : "", ...uses, !followers && !uses.length && edges ? this.t(edges === 1 ? "fcInfoUsedBy1" : "fcInfoUsedBy", { n: this.formatNumber(edges) }) : ""].filter(Boolean).join(" · ");
+    const links = [followers ? this.t(followers === 1 ? "causeFollowers1" : "causeFollowers", { n: this.formatNumber(followers) }) : "", ...uses, !followers && !uses.length && edges ? this.t(edges === 1 ? "fcInfoUsedBy1" : "fcInfoUsedBy", { n: this.formatNumber(edges) }) : ""].filter(Boolean).join(" · ") || this.usedWords([f]);
     const row = (id, label, text, tabs, tone = "") => ({ id, label: this.t(label), text: text || none, empty: !text, tone: text ? tone : "", tab: obj && text ? this.fcTabFor(obj, key, tabs) : "" });
     return [
       row("duration", "fcInfoDuration", duration, ["history", "reliability", "overview"]),
@@ -30923,7 +30937,7 @@ class FcInfoMixin {
   }
 
   // Who uses the object (for a device also its entities), as the list behind a chip of the head; none is a quiet chip.
-  fcUsersList(key, obj, targets = null) {
+  fcUsersList(key, obj, findings, targets = null) {
     const users = this.fcUsers(key, targets);
     const rows = users.map(u => {
       const o = this.findObject(u.source), first = this.findObject(u.targets[0]);
@@ -30931,8 +30945,9 @@ class FcInfoMixin {
       return this.fcRow(u.source, FC_USER_ICONS[o.object_type] || "mdi:link-variant", "blue", o.name || o.object_id, [this.t(o.object_type), via].filter(Boolean).join(" · "));
     });
     const one = users.length === 1 ? this.findObject(users[0].source) : null;
-    const text = !users.length ? this.t("fcUsedNone") : one ? this.t("fcUsedBy", { name: one.name || one.object_id }) : this.t("fcUsedByN", { n: this.formatNumber(users.length) });
-    return { id: "users", icon: "mdi:cog-outline", text, head: this.t("fcUsersHead"), note: users.length ? this.tCount("fcUsersCount", users.length) : this.t("fcUsersNone"), rows };
+    const other = users.length ? "" : this.usedWords(findings);
+    const text = other ? other.replace(/[.。]$/, "") : !users.length ? this.t("fcUsedNone") : one ? this.t("fcUsedBy", { name: one.name || one.object_id }) : this.t("fcUsedByN", { n: this.formatNumber(users.length) });
+    return { id: "users", icon: "mdi:cog-outline", text, head: this.t("fcUsersHead"), note: users.length ? this.tCount("fcUsersCount", users.length) : other || this.t("fcUsersNone"), rows };
   }
 
   // What a card of several findings says: the sentence of what is wrong, what may be behind it, the findings of the card and
@@ -30952,7 +30967,7 @@ class FcInfoMixin {
       });
       const counts = g.off && g.none ? ` · ${this.t("fcSilentCounts", { off: this.formatNumber(g.off), none: this.formatNumber(g.none) })}` : "";
       // While the device still delivers, only the use of the silent entities matters.
-      return { what, may, group: g, lists: [{ id: "group", icon: "mdi:format-list-bulleted", text: this.t("fcSilentHead", { n }), head: this.t("fcSilentHead", { n }), note: `${this.t("fcSilentOrder")}${counts}`, rows }, this.fcUsersList(key, obj, g.alive ? g.keys : null)] };
+      return { what, may, group: g, lists: [{ id: "group", icon: "mdi:format-list-bulleted", text: this.t("fcSilentHead", { n }), head: this.t("fcSilentHead", { n }), note: `${this.t("fcSilentOrder")}${counts}`, rows }, this.fcUsersList(key, obj, unit, g.alive ? g.keys : null)] };
     }
     const id = main ? this.fcPlainId(main) : "";
     const same = unit.every(f => f.rule_id === unit[0].rule_id);
@@ -30966,7 +30981,7 @@ class FcInfoMixin {
       return this.fcRow(k, self ? "mdi:alert-circle-outline" : "mdi:flash-outline", self ? "red" : "mute", name, sub, age(f));
     });
     const head = this.t(main ? "fcGroupHead" : "fcManyHead", { n });
-    return { what, may, group: null, lists: [{ id: "group", icon: "mdi:format-list-bulleted", text: this.t("fcLogN", { n }), head, note: main ? this.t("fcGroupNote") : "", rows }, this.fcUsersList(key, obj)] };
+    return { what, may, group: null, lists: [{ id: "group", icon: "mdi:format-list-bulleted", text: this.t("fcLogN", { n }), head, note: main ? this.t("fcGroupNote") : "", rows }, this.fcUsersList(key, obj, unit)] };
   }
 
   // The reasons behind the impact; the level itself is the chip above and is not said twice.
