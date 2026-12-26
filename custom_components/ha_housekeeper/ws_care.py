@@ -44,7 +44,7 @@ from .policies import evaluated
 from .policies import preview as policy_preview
 from .protection import MODES as PROTECTION_MODES
 from .reminders import ReminderError
-from .safety_notify import async_test
+from .safety_notify import Change, async_test
 from .safety_notify import phones as safety_phones
 from .ws_common import (
     BACKUP_HEALTH_TIMEOUT,
@@ -1136,6 +1136,11 @@ def websocket_safety_notify_set(
     if not known.issuperset(msg["phones"]):
         connection.send_error(msg["id"], "invalid_format", "Not a phone with the companion app")
         return
+    if store.enabled and not msg["enabled"] and store.open:
+        # What still stands there would never be taken back once it is off.
+        hass.async_create_background_task(
+            store.async_tell(hass, Change(), {}), "HA Housekeeper safety message"
+        )
     store.set(msg["enabled"], msg["phones"], scanner.snapshot)
     if scanner.snapshot:
         scanner.snapshot["meta"]["notify_safety"] = store.enabled

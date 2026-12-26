@@ -206,7 +206,7 @@ from .reliability import CACHE_SECONDS, reply_key
 from .reminders import ReminderStore
 from .run_health import run_findings
 from .runs import RunStore
-from .safety_notify import WATCHER_RULES, SafetyNotify, async_send
+from .safety_notify import WATCHER_RULES, SafetyNotify
 from .scan_coverage import (
     RETRY_LIMIT,
     RETRY_MINUTES,
@@ -1828,13 +1828,15 @@ class InventoryScanner:
     def _tell_safety(self, snapshot: dict[str, Any]) -> None:
         """Tell about new safety outages in a task of its own: a slow phone must not hold up a scan."""
         try:
-            change = self.safety_notify.observe(snapshot, datetime.now(UTC))
+            meta = snapshot["meta"]
+            complete = picture_complete(set(meta["unchecked"]), meta["coverage"])
+            change = self.safety_notify.observe(snapshot, datetime.now(UTC), complete)
         except Exception:  # a message that fails must not fail the scan
             _LOGGER.warning("Looking for new safety outages failed", exc_info=True)
             return
         if change is not None:
             self.hass.async_create_background_task(
-                async_send(self.hass, change, snapshot, self.safety_notify.phones),
+                self.safety_notify.async_tell(self.hass, change, snapshot),
                 "HA Housekeeper safety message",
             )
 

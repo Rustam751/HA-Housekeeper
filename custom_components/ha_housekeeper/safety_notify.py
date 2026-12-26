@@ -127,6 +127,36 @@ def _held(findings: list[dict[str, Any]], ignored: bool = False) -> set[str]:
     }
 
 
+def _heads_above(finding: dict[str, Any], causes: dict[str, dict[str, Any]]) -> set[str]:
+    """The findings of the causes a finding hangs on, up to the top."""
+    keys: set[str] = set()
+    cause = causes.get(finding.get("cause_id") or "")
+    for _ in range(len(causes)):
+        if not cause:
+            break
+        if cause.get("finding_key") and not cause.get("watching"):
+            keys.add(cause["finding_key"])
+        cause = causes.get(cause.get("parent_id") or "")
+    return keys
+
+
+def _conditions(snapshot: dict[str, Any]) -> dict[str, str]:
+    """Object -> its status. A device counts as active as long as it has entities, so it takes theirs."""
+    alive = {
+        o.get("device_id")
+        for o in snapshot["objects"]
+        if o["object_type"] == "entity" and o.get("status") == "active"
+    }
+    result = {}
+    for item in snapshot["objects"]:
+        status = item.get("status") or ""
+        silent = item["object_type"] == "device" and item["object_id"] not in alive
+        if item.get("state") == "unavailable" or (status == "active" and silent):
+            status = "unavailable"
+        result[f"{item['object_type']}:{item['object_id']}"] = status
+    return result
+
+
 def alarms(snapshot: dict[str, Any]) -> dict[str, str]:
     """Object -> the finding to name it under: its own, or that of the cause it hangs on."""
     findings = snapshot["findings"]
@@ -135,8 +165,10 @@ def alarms(snapshot: dict[str, Any]) -> dict[str, str]:
     by_key = {f["key"]: f for f in findings}
     held = _held(findings)
     result: dict[str, str] = {}
-    for finding in findings:
-        if not is_now(finding) or not concerns_safety(finding) or follows_cause(finding, causes):
+    urgent = [f for f in findings if is_now(f) and concerns_safety(f)]
+    # What hangs on a cause comes last: it stands on its own when the cause is no safety matter itself.
+    for finding in sorted(urgent, key=lambda f: follows_cause(f, causes)):
+        if follows_cause(finding, causes) and _heads_above(finding, causes) & set(result.values()):
             continue
         needs = finding.get("needs") or []
         if (
@@ -164,6 +196,7 @@ class SafetyNotify:
         self._store: Store[dict[str, Any]] = Store(hass, STORAGE_VERSION, SAFETY_NOTIFY_STORAGE_KEY)
         self.enabled = False
         self.phones: list[str] = []
+        self._sending = asyncio.Lock()  # an older message must not take the place of a newer one
         # object -> {"at": when it was noted, "open": still so, "told": somebody was told}
         self.items: dict[str, dict[str, Any]] = {}
         self._primed = True  # False: what the next full scan finds was there before
@@ -178,7 +211,8 @@ class SafetyNotify:
         self.phones = [p for p in phones if isinstance(p, str)] if isinstance(phones, list) else []
         for key, item in items.items() if isinstance(items, dict) else ():
             at = item.get("at") if isinstance(item, dict) else None
-            if isinstance(at, str) and dt_util.parse_datetime(at) is not None:
+            when = dt_util.parse_datetime(at) if isinstance(at, str) else None
+            if when is not None and when.tzinfo is not None:
                 self.items[key] = {
                     "at": at,
                     "open": item.get("open") is True,
@@ -211,8 +245,14 @@ class SafetyNotify:
         for key in alarms(snapshot):
             self.items[key] = {"at": now.isoformat(), "open": True, "told": False}
 
-    def observe(self, snapshot: dict[str, Any], now: datetime) -> Change | None:
-        """What is new or back since the last scan; ``None`` when there is nothing to tell."""
+    def observe(
+        self, snapshot: dict[str, Any], now: datetime, complete: bool = True
+    ) -> Change | None:
+        """What is new or back since the last scan; ``None`` when there is nothing to tell.
+
+        A finding that is missing says little: right after a restart some are not raised yet, and a scan that
+        is not ``complete`` did not read everything. So an outage ends with its object, not with its finding.
+        """
         if not self.enabled:
             return None
         if not self._primed:
@@ -222,17 +262,17 @@ class SafetyNotify:
             return None
         findings = snapshot["findings"]
         held, hidden = _held(findings), _held(findings, ignored=True)
-        active = {
-            f"{o['object_type']}:{o['object_id']}"
-            for o in snapshot["objects"]
-            if o.get("status") == "active"
-        }
+        conditions = _conditions(snapshot)
         change, dropped = Change(heads=alarms(snapshot)), False
         for key, item in list(self.items.items()):
-            if item["open"] and key not in held:
+            condition = conditions.get(key)
+            if key in hidden or condition in (None, "disabled"):
+                ended = complete  # put aside, removed or switched off: over, but not "back"
+            else:
+                ended = condition == "active" and (complete or key.startswith("entity:"))
+            if item["open"] and key not in held and ended:
                 item["open"] = False
-                # Put aside, removed or switched off is not "back".
-                if item["told"] and key in active and key not in hidden:
+                if item["told"] and condition == "active" and key not in hidden:
                     change.back.append(key)
                 else:
                     dropped = dropped or item["told"]
@@ -247,6 +287,14 @@ class SafetyNotify:
             return None
         self._save()
         return change
+
+    async def async_tell(
+        self, hass: HomeAssistant, change: Change, snapshot: dict[str, Any]
+    ) -> None:
+        """Send a change, one after the other."""
+        targets = list(self.phones)
+        async with self._sending:
+            await async_send(hass, change, snapshot, targets)
 
     @callback
     def renamed(self, old: str, new: str) -> None:
@@ -327,8 +375,10 @@ def compose(hass: HomeAssistant, change: Change, snapshot: dict[str, Any]) -> tu
     lines += broken
     back = [k for k in change.back if not k.startswith("automation:")]
     works = [k for k in change.back if k.startswith("automation:")]
-    if not lines:
+    if not lines and (back or works):
         title = texts["title_back" if back else "title_works"]
+    elif not lines and not all(k.startswith("automation:") for k in change.open):
+        title = texts["title_down"]
     if back:
         lines.append(texts["back"].format(names=_names(back, snapshot, texts)))
     if works:
@@ -346,8 +396,8 @@ async def _push(hass: HomeAssistant, targets: list[str], payload: dict[str, Any]
         try:
             async with asyncio.timeout(30):
                 await hass.services.async_call(domain, action, payload, blocking=True)
-        except Exception:  # noqa: BLE001 - one phone must not keep the others from it; no names in the log
-            _LOGGER.debug("A phone could not be told", exc_info=True)
+        except Exception as err:  # noqa: BLE001 - one phone must not keep the others from it
+            _LOGGER.debug("A phone could not be told: %s", type(err).__name__)  # never its name
             return False
         return True
 

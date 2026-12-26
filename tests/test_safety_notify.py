@@ -12,7 +12,11 @@ pytest.importorskip("pytest_homeassistant_custom_component")
 from homeassistant.core import HomeAssistant  # noqa: E402
 from pytest_homeassistant_custom_component.common import flush_store  # noqa: E402
 
-from custom_components.ha_housekeeper.safety_notify import SafetyNotify, async_send  # noqa: E402
+from custom_components.ha_housekeeper.safety_notify import (  # noqa: E402
+    SafetyNotify,
+    async_send,
+    compose,
+)
 
 NOW = datetime(2026, 12, 26, tzinfo=UTC)
 SMOKE, LOCK = "entity:binary_sensor.smoke", "entity:lock.door"
@@ -150,3 +154,58 @@ async def test_every_phone_and_home_assistant_get_it(hass: HomeAssistant) -> Non
     assert call["data"]["url"].endswith("finding=entity.state_unavailable%7Cbinary_sensor.smoke%7C")
     (note,) = hass.data["persistent_notification"].values()
     assert "Tür \\[EG\\]\\(x\\) B" in note["message"]
+
+
+async def test_a_scan_without_the_finding_ends_nothing_while_the_thing_is_still_down(
+    hass: HomeAssistant,
+) -> None:
+    """Right after a restart what is not provided has no finding yet, and a scan can miss a source."""
+    store = watching(hass)
+    broken = finding("automation.rejected", "automation.water", guards_safety=True)
+    assert len(store.observe(house(outage(SMOKE), broken), NOW).new) == 2
+    quiet = house(broken)
+    quiet["objects"][0]["status"] = "orphaned"
+    assert store.observe(quiet, NOW) is None
+    assert store.observe(house(outage(SMOKE)), NOW, complete=False) is None
+    assert store.observe(house(outage(SMOKE), broken), NOW + timedelta(hours=5)) is None
+    assert store.observe(house(broken), NOW).back == [SMOKE]
+
+
+async def test_a_device_is_back_only_when_an_entity_of_it_is(hass: HomeAssistant) -> None:
+    """A device counts as active as long as it has entities, whatever they report."""
+    store = watching(hass)
+    down = house(outage("device:d", "device.down"))
+    part = {
+        "object_type": "entity",
+        "object_id": "lock.d",
+        "device_id": "d",
+        "status": "unavailable",
+    }
+    down["objects"] += [{"object_type": "device", "object_id": "d", "status": "active"}, part]
+    assert store.observe(down, NOW).new == ["device:d"]
+    assert store.observe({**down, "findings": []}, NOW) is None
+    part["status"] = "active"
+    assert store.observe({**down, "findings": []}, NOW).back == ["device:d"]
+
+
+async def test_a_watching_automation_is_told_when_its_cause_is_no_safety_matter(
+    hass: HomeAssistant,
+) -> None:
+    speaker = finding("device.down", "speaker", reach="active", cause_id="c")
+    water = finding("automation.blocked", "automation.water", guards_safety=True, cause_id="c")
+    cause = {
+        "id": "c",
+        "finding_key": speaker["key"],
+        "follower_keys": [water["key"]],
+        "child_ids": [],
+    }
+    change = watching(hass).observe(house(speaker, water, causes=(cause,)), NOW)
+    assert change.new == ["automation:automation.water"]
+
+
+async def test_putting_one_aside_does_not_say_that_it_works_again(hass: HomeAssistant) -> None:
+    store = watching(hass)
+    assert store.observe(house(outage(SMOKE), outage(LOCK)), NOW)
+    snapshot = house(outage(SMOKE), outage(LOCK, ignored=True))
+    change = store.observe(snapshot, NOW)
+    assert compose(hass, change, snapshot)[0] == "Something safety-related is down"
