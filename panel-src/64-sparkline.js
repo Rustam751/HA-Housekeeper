@@ -25,7 +25,8 @@ class SparklineMixin {
   // (preserveAspectRatio none), which would turn a circle into an ellipse.
   // Line, end point and the change over the period for one key of the series ("objects", "findings",
   // "unavailable"). "rising" says whether more is worse; without it the colour stays neutral.
-  sparkline(key, rising) {
+  // `short` leaves only the change beside the curve ("+1"); the days are said once above.
+  sparkline(key, rising, short = false) {
     // "class:<name>" reads the open findings of one class, "lead:<name>" the same without follow-ups; a day that stored
     // classes without it had none, and a day from before the follow-ups were told apart has no such series at all.
     // "reason:<name>" reads the open findings of one tile of the findings page (all of them, the outage rules as one).
@@ -45,11 +46,11 @@ class SparklineMixin {
     const end = stored.length ? Date.parse(stored[stored.length - 1].at) : 0;
     const points = stored.filter(p => end - Date.parse(p.at) <= SPARK_DAYS * 864e5 + 36e5);
     if (points.length < SPARK_MIN_POINTS) return `<span class="spark-hint">${this.t("sparkBuilding")}</span>`;
-    return this.sparkLine(points.map(p => ({ at: p.at, value: read(p) })), rising, key === "health" ? 1 : undefined);
+    return this.sparkLine(points.map(p => ({ at: p.at, value: read(p) })), rising, key === "health" ? 1 : undefined, short);
   }
 
   // The line itself for any series of { at, value }, oldest first; `least` is the smallest span the scale may have.
-  sparkLine(points, rising, least) {
+  sparkLine(points, rising, least, short = false) {
     const values = points.map(p => p.value), n = values.length;
     const first = values[0], last = values[n - 1], change = last - first;
     const days = Math.max(1, Math.round((new Date(points[n - 1].at) - new Date(points[0].at)) / 864e5));
@@ -62,6 +63,6 @@ class SparklineMixin {
     const sign = change > 0 ? "+" : change < 0 ? "−" : "±";
     const text = this.t("sparkChange", { change: `${sign}${this.formatNumber(Math.abs(change))}`, days: this.formatNumber(days) });
     const label = this.t("sparkLabel", { from: this.formatNumber(first), to: this.formatNumber(last), days: this.formatNumber(days) });
-    return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="${this.esc(label)}"><polyline fill="none" stroke="var(--hk-muted)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" points="${values.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}"/><line class="spark-halo" x1="${x(n - 1).toFixed(1)}" y1="${y(last).toFixed(1)}" x2="${x(n - 1).toFixed(1)}" y2="${y(last).toFixed(1)}"/><line class="spark-end ${tone}" x1="${x(n - 1).toFixed(1)}" y1="${y(last).toFixed(1)}" x2="${x(n - 1).toFixed(1)}" y2="${y(last).toFixed(1)}"/></svg><span class="spark-cap ${tone}">${this.esc(text)}</span>`;
+    return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="${this.esc(label)}"><polyline fill="none" stroke="var(--hk-muted)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" points="${values.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}"/><line class="spark-halo" x1="${x(n - 1).toFixed(1)}" y1="${y(last).toFixed(1)}" x2="${x(n - 1).toFixed(1)}" y2="${y(last).toFixed(1)}"/><line class="spark-end ${tone}" x1="${x(n - 1).toFixed(1)}" y1="${y(last).toFixed(1)}" x2="${x(n - 1).toFixed(1)}" y2="${y(last).toFixed(1)}"/></svg><span class="spark-cap ${tone}"${short ? ` title="${this.esc(text)}"` : ""}>${this.esc(short ? (change ? `${sign}${this.formatNumber(Math.abs(change))}` : "±0") : text)}</span>`;
   }
 }

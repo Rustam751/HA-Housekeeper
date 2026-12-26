@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"5a44d8627b"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"2f0016c9eb"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"0b8e143f40"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"1768e26570"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"72d4e9a403"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"f4a5c3c9fd"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"53ee7e2bb3"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"686d898b2c"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"c6ed9672a1"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"2d7873334d"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"0e32767c28"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"9e67e1db67"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"769a8eb5d1"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"e317aaf3dc"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"0de6f6f2eb"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"84a709e97c"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"606ce95d96"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"f23bead6d8"}];
 
 const TEXT = {
   de: {
@@ -2128,7 +2128,11 @@ class StylesMixin {
       .fxdo{display:grid;gap:10px;padding:14px;border:1px solid color-mix(in srgb,var(--hk-blue) 30%,var(--hk-border));border-radius:12px;background:color-mix(in srgb,var(--hk-blue) 8%,var(--hk-surface))}.fxdo p{margin:0;font-size:calc(12.5px*var(--hk-fs,1));line-height:1.45}.fxdo .btn{justify-content:center;white-space:normal}.fxdo>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
       .fxmembers{border-top:1px solid var(--hk-border)}.fxfl{border-top:1px solid var(--hk-border)}.fxfl summary{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;cursor:pointer;font-size:calc(13px*var(--hk-fs,1));font-weight:600;list-style:none}.fxfl summary::-webkit-details-marker{display:none}.fxfl[open] summary ha-icon{transform:rotate(180deg)}.fxfl button{display:flex;justify-content:space-between;gap:12px;width:100%;padding:7px 16px;border:0;background:none;color:inherit;font:inherit;font-size:calc(12.5px*var(--hk-fs,1));text-align:left;cursor:pointer}.fxfl button:hover{background:var(--hk-soft)}.fxfl button span:last-child,.fxfl p{color:var(--hk-muted)}.fxfl p{margin:0;padding:7px 16px;font-size:calc(12.5px*var(--hk-fs,1))}.fxfl>:last-child{margin-bottom:8px}
       .fxall{display:flex;justify-content:space-between;align-items:center;width:100%;padding:13px 16px;border:0;border-top:1px solid var(--hk-border);background:none;color:var(--hk-blue-text);font:inherit;font-size:calc(13px*var(--hk-fs,1));font-weight:600;cursor:pointer}.fxall:hover{background:var(--hk-soft)}.fxset{display:grid;gap:10px;margin:4px 16px 12px}.fxset p{margin:0;color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1))}
-      .fxkinds .k{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;padding:10px 16px;border:0;border-top:1px solid var(--hk-border);background:none;color:inherit;font:inherit;font-size:calc(14px*var(--hk-fs,1));text-align:left;cursor:pointer}.fxkinds .k:hover{background:var(--hk-soft)}.fxkinds .k[aria-pressed=true]{background:color-mix(in srgb,var(--hk-blue) 11%,var(--hk-surface));box-shadow:inset 3px 0 0 var(--hk-blue)}.fxkinds .k b{font-size:calc(18px*var(--hk-fs,1));font-variant-numeric:tabular-nums}.fxkinds .ovbuild{margin:0;padding:10px 16px 14px;border-top:1px solid var(--hk-border)}.fxspark{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;font-size:calc(12px*var(--hk-fs,1))}.fxspark .spark{display:block;width:100%;height:28px}
+      .fxkinds .k{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 12px;align-items:center;width:100%;padding:10px 16px;border:0;border-top:1px solid var(--hk-border);background:none;color:inherit;font:inherit;font-size:calc(14px*var(--hk-fs,1));text-align:left;cursor:pointer}.fxkinds .k:hover{background:var(--hk-soft)}.fxkinds .k[aria-pressed=true]{background:color-mix(in srgb,var(--hk-blue) 11%,var(--hk-surface));box-shadow:inset 3px 0 0 var(--hk-blue)}.fxkinds .k b{font-size:calc(18px*var(--hk-fs,1));font-variant-numeric:tabular-nums}.fxkinds .ovbuild{margin:0;padding:10px 16px 14px;border-top:1px solid var(--hk-border)}.fxkinds .panelhead p{margin:2px 0 0}.fxkinds .k:has(.spark){grid-template-columns:minmax(0,1fr) 76px 44px 30px}.fxkinds .k .spark{display:block;overflow:visible;grid-column:2;grid-row:1;width:100%;height:24px;margin:0}.fxkinds .k:has(.spark) b{grid-column:3;grid-row:1;min-width:26px;text-align:right}.fxkinds .k .spark-cap{grid-column:4;grid-row:1;margin:0;text-align:right;white-space:nowrap}.fxkinds .k .ibar{grid-column:1/-1;margin:0;height:5px}
+      .fxstep{display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px;align-items:center;padding:14px 16px}.fxstep .btn{grid-column:1/-1;justify-content:center;white-space:normal}.fxstep :is(strong,small),.fxwatched small{white-space:normal}.fxhint,.fxwatched{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:9px 16px;border:0;border-top:1px solid var(--hk-border);background:none;color:inherit;font:inherit;font-size:calc(13px*var(--hk-fs,1));text-align:left;cursor:pointer}.fxhint:first-child{border-top:0}.fxhint span{flex:1;min-width:0}.fxhint ha-icon{flex:none;color:var(--hk-muted);--mdc-icon-size:18px}.fxwatched{gap:12px}.fxhint:hover,.fxwatched:hover{background:var(--hk-soft)}:is(.fxhint,.fxwatched):focus-visible{outline:2px solid var(--hk-blue);outline-offset:-2px}
+      .fxhead{position:relative;flex-wrap:wrap}.fxhead .listbar{position:relative;flex:0 0 auto;flex-wrap:nowrap;align-items:center;justify-content:flex-end;gap:6px;padding:0;border:0}.fxhead .listbar>input{flex:0 1 200px}.fxpage.table .fxhead .listbar,.fxhead:has(.filterchips) .listbar{flex:1 1 100%;flex-wrap:wrap}.fxhead .filterchips{order:10;flex:1 1 100%}
+      @container (max-width:640px){.fxhead{gap:6px}.fxhead .listbar{display:contents}.fxhead .listbar>input{box-sizing:border-box}.fxhead .listbar>input:placeholder-shown:not(:focus){flex:0 0 40px;width:40px;height:40px;padding:0;border-color:transparent;background:linear-gradient(var(--hk-blue-text),var(--hk-blue-text)) center/20px 20px no-repeat;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5L21 21'/%3E%3C/svg%3E") center/20px 20px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5L21 21'/%3E%3C/svg%3E") center/20px 20px no-repeat;cursor:pointer}.fxhead .listbar>input:placeholder-shown:not(:focus)::placeholder{color:transparent}.fxhead .listbar>input:is(:focus,:not(:placeholder-shown)){order:9;flex:1 1 100%}.fxhead :is(.filterbtn,.listmenu>summary.btn){justify-content:center;min-width:40px;min-height:40px;padding:0 8px;gap:0;font-size:0}.fxhead :is(.filterbtn,.listmenu>summary.btn) ha-icon{--mdc-icon-size:22px}.fxhead .listmenu>summary.btn ha-icon+ha-icon{display:none}}
+      @media(max-width:860px){.main:has(.fxhead) .heading{flex-flow:row nowrap;align-items:flex-start}}@media(max-width:600px){.main:has(.fxhead) .heading .head-actions .btn{justify-content:center;width:44px;min-width:44px;height:44px;padding:0;gap:0;font-size:0}.main:has(.fxhead) .heading .head-actions .btn ha-icon{--mdc-icon-size:22px}}
       .fxbars{position:absolute;inset:0;display:flex}.fxbars span{position:relative;flex:1 1 0}.fxbars i{position:absolute;left:50%;width:min(60%,18px);transform:translateX(-50%)}.fxbars .new,.fxkey.new{background:var(--hk-gray,var(--hk-muted))}.fxbars .new{border-radius:4px 4px 0 0}.fxbars .done,.fxkey.done{background:var(--hk-green)}.fxbars .done{border-radius:0 0 4px 4px}.fxkey{width:10px;height:10px;border-radius:3px}
       [data-fx-chart]:empty{display:none}.fxev p{margin:0 0 8px;font-size:calc(14px*var(--hk-fs,1));line-height:1.45}.fxev .cx{margin-top:14px}.fxstrip{position:relative;height:22px;border-radius:6px;overflow:hidden;background:var(--hk-soft);box-shadow:inset 0 0 0 1px var(--hk-border)}.fxstrip i{position:absolute;top:0;bottom:0;min-width:2px;background:var(--hk-red)}.fxx{display:flex;justify-content:space-between;margin-top:5px;color:var(--hk-muted);font-size:11.5px}.fxruns{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.fxruns>span{display:grid;grid-template-rows:1fr auto;gap:5px;text-align:center}.fxruns small{color:var(--hk-muted);font-size:11.5px}.fxruns small b{display:block;color:var(--hk-red);font-weight:600}.fxstack{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}.fxstack i{display:grid;place-items:center;box-sizing:border-box;width:20px;height:20px;border:1.5px solid var(--hk-border);border-radius:5px;background:var(--hk-soft);font-style:normal;font-size:15px;font-weight:700;line-height:1}.fxstack .bad{border-color:var(--hk-red);background:color-mix(in srgb,var(--hk-red) 14%,var(--hk-surface));color:var(--hk-red)}.fxruns.cols .fxstack{height:80px;gap:0}.fxruns.cols i{width:min(70%,26px);border:0;border-radius:0;background:var(--hk-gray,var(--hk-muted))}.fxruns.cols i.bad{background:var(--hk-red)}
       .wltabs{display:flex;align-items:flex-end;justify-content:space-between;gap:8px 16px;border-bottom:1px solid var(--hk-border)}.wltabs .tabs{flex:1 1 auto;min-width:0;margin:0;border-bottom:0}.wlwin{display:flex;flex:none;gap:6px;padding-bottom:7px}
@@ -2505,7 +2509,7 @@ class ListsMixin {
   // "View" of a list, one button behind the search and filters: the list's own groups (`groups`, lists of entries), then compact rows
   // (with `rows` in front of it), the switchable columns (`columns`: { key, label }) and the export. Each part is optional; with
   // none the button is left out. Picking a column keeps the menu open.
-  viewMenu(id, { dense = false, columns = [], files = true, groups: own = [], rows = [] } = {}) {
+  viewMenu(id, { icon = "", dense = false, columns = [], files = true, groups: own = [], rows = [] } = {}) {
     const item = (...args) => this.menuItem(...args);
     const ex = files ? this._exporters?.[id] : null;
     const groups = [
@@ -2515,7 +2519,7 @@ class ListsMixin {
       ex ? [["csv", "xpFmtCsv"], ["md", "xpFmtMd"], ["json", "xpFmtJson"]].map(([fmt, label]) => item(`data-exp-fmt="${id}|${fmt}"`, `${this.t("xpButton")}: ${this.t(label)}`, undefined, fmt === "json" ? " tech" : "")).concat(GUIDED_EXPORT_LISTS.includes(id) ? [item("data-exp-guided", this.t("xpGuided"))] : []) : [],
     ].filter(g => g.length);
     if (!groups.length) return "";
-    return `<details class="rowmenu listmenu" data-lmenu="${this.esc(id)}"${this._listMenu === id ? " open" : ""}><summary class="btn quiet">${this.t("viewTitle")}<ha-icon icon="mdi:chevron-down"></ha-icon></summary><div class="menupop">${groups.map(g => g.join("")).join('<hr class="menusep">')}</div></details>`;
+    return `<details class="rowmenu listmenu" data-lmenu="${this.esc(id)}"${this._listMenu === id ? " open" : ""}><summary class="btn quiet">${icon ? `<ha-icon icon="${icon}"></ha-icon>` : ""}${this.t("viewTitle")}<ha-icon icon="mdi:chevron-down"></ha-icon></summary><div class="menupop">${groups.map(g => g.join("")).join('<hr class="menusep">')}</div></details>`;
   }
 
   // Hidden columns per list, kept in this browser only.
@@ -3774,6 +3778,8 @@ class FindingsListMixin {
     const news = sets?.all.size ? this.fxListed("new") : 0;
     if (news) parts.push(link("new", this.t("fxNewSince", { n: this.formatNumber(news), date: this.fxDay(this.visit.at) })));
     for (const [status, label] of [["due", "stateDue"], ["inwork", "freshInwork"]]) { const k = this.fxListed(status); if (k) parts.push(link(status, `${this.t(label)} (${this.formatNumber(k)})`)); }
+    const scanned = this.data.meta?.scanned_at;
+    if (scanned) parts.push(`<span class="fxscan" title="${this.esc(this.formatDate(scanned))}">${this.t("lastScanAgo", { ago: this.agoText(scanned) })}</span>`);
     return `<span class="sub fxsub">${parts.join(" · ")}</span>`;
   }
 
@@ -3799,18 +3805,18 @@ class FindingsListMixin {
     // The table turns its own, longer list of pages.
     const entries = this.fxEntries(sorted), pg = table ? { rows: entries, footer: "" } : this.paginate("findings", entries), mode = this.fxMode();
     const current = this.findingStatus === "fixed" || (table && !this.findOpen) ? null : this.fxCurrent(entries, pg.rows[0]);
-    const top = `${this.foldOpen("findings_help", false) ? this.findingsHelp() : ""}${this.viewAskCard()}${this.decisionNotice()}${this.firstCleanupOffer()}`;
+    const top = `${this.foldOpen("findings_help", false) ? this.findingsHelp() : ""}${this.viewAskCard()}${this.decisionNotice()}`;
     if (mode === "single" && current) return `<div class="fxpage alone">${this.fxDetail(current, entries)}</div>`;
     const list = this.fxList({ all, sorted, entries, pg, table, current });
     const side = this.fxSide(), detail = current ? this.fxDetail(current, entries) : "";
     const cols = mode === "wide" && detail ? "wide" : mode === "single" ? "single" : "split";
-    return `<div class="fxpage ${cols}${table ? " table" : ""}">${top}${this.fxLevels()}<div class="fxcols"><div class="fxmain">${list}${this.fxHints(all)}</div>${detail}${cols === "wide" || !detail ? `<div class="fxside">${side}</div>` : ""}</div></div>`;
+    return `<div class="fxpage ${cols}${table ? " table" : ""}">${top}${this.fxLevels()}${this.fxHintCards(all)}<div class="fxcols"><div class="fxmain">${list}</div>${detail}${cols === "wide" || !detail ? `<div class="fxside">${side}</div>` : ""}</div></div>`;
   }
 
-  // The hints of the classic page: suggestions, what came after an update, the way into the cleanup.
-  fxHints(all) {
+  // The suggestions and the incidents a row of the card at the side has opened: tables, so they take the whole width.
+  fxHintCards(all) {
     const after = all.filter(f => this.corr?.by_key?.[f.key]);
-    return this.findingHints(after.length, after.filter(f => this.isOutageFollower(f)).length);
+    return `${this.foldOpen("often", false) ? this.oftenCard() : ""}${this.foldOpen("corr", false) ? this.corrGroupsCard(after.length, after.filter(f => this.isOutageFollower(f)).length) : ""}`;
   }
 
   fxLevels() {
@@ -3834,10 +3840,13 @@ class FindingsListMixin {
     }
     const title = this.findingStatus ? (this.findingStatus === "new" ? this.t("freshNew") : this.findingStatus === "inwork" ? this.t("freshInwork") : this.findingStatus === "due" ? this.t("stateDue") : this.t(`state_${this.findingStatus}`)) : this.findingLevel ? this.t(`level_${this.findingLevel}`) : this.t("fxTodo");
     const rows = pg.rows.map((e, i) => `${!this.findingStatus && e.level !== pg.rows[i - 1]?.level ? this.fxGroupHead(e.level, entries) : ""}${this.fxRow(e, e === current)}`).join("");
-    const empty = `<div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.findingStatus === "new" && this.visit?.at ? this.t("visitNothing", { date: this.formatDate(this.visit.at) }) : all.length ? this.noMatches("findings") : this.findingLevel && !this.findingStatus && this.entryTotal() ? this.esc(this.t("levelEmpty", { level: this.t(`level_${this.findingLevel}`) })) : this.t("noFindings")}</div>`;
+    const clear = !this.findingStatus && !this.entryTotal(), quiet = clear ? this.fxQuiet().length : 0;
+    const empty = `<div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.findingStatus === "new" && this.visit?.at ? this.t("visitNothing", { date: this.formatDate(this.visit.at) }) : all.length ? this.noMatches("findings") : this.findingLevel && !this.findingStatus && this.entryTotal() ? this.esc(this.t("levelEmpty", { level: this.t(`level_${this.findingLevel}`) })) : !clear ? this.t("noFindings") : `<strong>${this.t("fxNothing")}</strong>${quiet ? `<span>${this.esc(this.tCount("fxNothingQuiet", quiet))}</span>` : ""}`}</div>`;
     const body = fixed ? this.fixedList() : table ? `${pickBar}${tab.items.length ? tab.html() : empty}${tab.footer}` : `${entries.length ? `<div class="fxrows">${rows}</div>` : empty}${pg.footer}${picking && entries.length ? `<div class="fxselbar">${pickBar}</div>` : ""}`;
+    // Search, filters and view stand in the head of the list; an empty page has nothing to search.
+    const bar = fixed || (!all.length && !this.findingStatus) ? "" : this.listBar("findings", { table: true, dense: table, note: false, sorts: this.findingSorts(), filters, hits: sorted.length, menu: { ...menu, icon: "mdi:tune-variant" } });
     const decisions = ["known", "snoozed", "hidden"].includes(this.findingStatus) ? `<button type="button" class="link" data-goto-decisions>${this.t("decAllLink")} <ha-icon icon="mdi:chevron-right"></ha-icon></button>` : "";
-    return `<section class="panel fxlist${picking ? " sel" : ""}${this.findTech() ? "" : " nodetails"}"><div class="panelhead"><div><h2>${this.esc(title)}</h2>${fixed ? "" : `<p role="status">${this.esc(this.fxPoints(n))}</p>`}</div>${decisions}</div>${this.statusNote()}${fixed ? "" : this.findingNote(filters)}${fixed || (!all.length && !this.findingStatus) ? "" : this.listBar("findings", { table: true, dense: table, note: false, sorts: this.findingSorts(), filters, hits: sorted.length, menu })}${body}${this.leftoverNote()}${this.fxFoot()}</section>`;
+    return `<section class="panel fxlist${picking ? " sel" : ""}${this.findTech() ? "" : " nodetails"}"><div class="panelhead fxhead"><div><h2>${this.esc(title)}</h2>${fixed ? "" : `<p role="status">${this.esc(clear ? this.t("fxNoPoints") : this.fxPoints(n))}</p>`}</div>${decisions}${bar}</div>${this.statusNote()}${fixed ? "" : this.findingNote(filters)}${body}${this.leftoverNote()}${this.fxFoot()}</section>`;
   }
 
   fxGroupHead(level, entries) {
@@ -3904,7 +3913,7 @@ class FindingsListMixin {
     const members = entry.bundle ? `<div class="fxmembers">${entry.bundle.slice(0, 50).map(x => this.findingRow(x, false, false)).join("")}</div>` : "";
     const follows = entry.bundle ? [] : this.fxFollows(f), shown = follows.slice(0, 20);
     const below = follows.length ? `<details class="fxfl" data-fx-fold ${this.folds?.fx_follows === false ? "" : "open"}><summary>${this.esc(this.t("fxFallsOut", { n: this.formatNumber(follows.length) }))}<ha-icon icon="mdi:chevron-down"></ha-icon></summary>${shown.map(x => { const o = this.findObject(this.findingKey(x)); return `<button type="button" data-object="${this.esc(this.findingKey(x))}"><span>${this.esc(o?.name || x.object_id)}</span><span>${this.esc(o ? this.t(o.object_type) : "")}</span></button>`; }).join("")}${follows.length > shown.length ? `<p>${this.t("fxMoreN", { n: this.formatNumber(follows.length - shown.length) })}</p>` : ""}</details>` : "";
-    return `<section class="panel fxdet" aria-label="${this.esc(this.fxTitle(entry))}">${head}<div class="fxdb">${title}${facts}${this.fxDo(entry, f)}${entry.bundle ? "" : this.fxChart(f)}</div>${members}${below}${entry.bundle || !obj ? "" : `<button type="button" class="fxall" data-object="${this.esc(key)}">${this.t("fxAll")}<ha-icon icon="mdi:chevron-right"></ha-icon></button>`}</section>`;
+    return `<section class="panel fxdet" aria-label="${this.esc(this.fxTitle(entry))}">${head}<div class="fxdb">${title}${facts}${entry.bundle ? "" : this.fxChart(f)}${this.fxDo(entry, f)}</div>${members}${below}${entry.bundle || !obj ? "" : `<button type="button" class="fxall" data-object="${this.esc(key)}">${this.t("fxAll")}<ha-icon icon="mdi:chevron-right"></ha-icon></button>`}</section>`;
   }
 
   // The main button carries the advice and opens the page Fix; it changes nothing by itself.
@@ -3926,6 +3935,13 @@ class FindingsListMixin {
     }));
     root.querySelectorAll("[data-fx-go]").forEach(el => el.onclick = () => this.fxStep(Number(el.dataset.fxGo)));
     root.querySelectorAll("[data-fx-close]").forEach(el => el.onclick = () => this.fxClose());
+    root.querySelectorAll("[data-fx-hint]").forEach(el => el.onclick = () => {
+      const id = el.dataset.fxHint, open = !this.foldOpen(id, false);
+      this.folds = { ...this.folds, [id]: open };
+      this.render();
+      // Its card opens above the list, on a phone out of sight.
+      if (open) this.shadowRoot?.querySelector?.(`.fxpage [data-fold="${id}"]`)?.scrollIntoView?.({ block: "nearest" });
+    });
     root.querySelector("[data-fx-pick]")?.addEventListener("click", () => { this.fxPick = !this.fxPick; if (!this.fxPick) this.findSel.clear(); this.render(); });
     root.querySelector("[data-fx-fold]")?.addEventListener("toggle", ev => { (this.folds ||= {}).fx_follows = ev.target.open; });
   }
@@ -3933,7 +3949,7 @@ class FindingsListMixin {
 
 Object.assign(TEXT.de, {
   pagesSect: "Seiten", pagesHint: "„Neu“ zeigt zuerst, was zu tun ist, und daneben die Einzelheiten. „Klassisch“ bringt die bisherigen Seiten mit Kacheln und Tabellen zurück.", pagesFor: "Gilt für:", fxSet_new: "Neu", fxSet_classic: "Klassisch",
-  fxOpen: "{n} offene Punkte", fxOpen1: "1 offener Punkt", fxAllFine: "Alles in Ordnung", fxNewSince: "{n} neu oder schlechter seit {date}", fxPoints: "{n} Punkte, das Wichtigste zuerst", fxPoints1: "1 Punkt", fxTodo: "Zu tun",
+  fxOpen: "{n} offene Punkte", fxOpen1: "1 offener Punkt", fxAllFine: "Alles in Ordnung", fxNewSince: "{n} neu oder schlechter seit {date}", fxPoints: "{n} Punkte, das Wichtigste zuerst", fxPoints1: "1 Punkt", fxNoPoints: "Keine offenen Punkte", fxTodo: "Zu tun", fxNothing: "Nichts zu tun", fxNothingQuiet: "{n} Ausfälle sind noch frisch. Housekeeper wartet noch ab.", fxNothingQuiet1: "1 Ausfall ist noch frisch. Housekeeper wartet noch ab.",
   fxLv_now: "Etwas, das du brauchst, funktioniert nicht", fxLv_soon: "Kaputt, aber im Alltag merkst du wenig", fxLv_whenever: "Stört gerade nicht",
   fxPick: "Auswählen", fxNamesMore: "{names} und {n} weitere", fxBundle: "{n} × {kind}", fxCheckAll: "Gesammelt prüfen", fxCheckAllHint: "Du siehst alle zusammen und entscheidest einmal für alle oder einzeln.", fxDecide: "Behandeln",
   fxFollows: "{n} Folgen", fxFollows1: "1 Folge", fxSafety: "Sicherheit", fxNotHere: "Nicht in der Liste:", fxPos: "{n} von {m}", fxPrev: "Vorheriger Befund", fxNext: "Nächster Befund", fxFound: "erkannt {age}", fxMeans: "Was heißt das für dich?",
@@ -3941,7 +3957,7 @@ Object.assign(TEXT.de, {
 });
 Object.assign(TEXT.en, {
   pagesSect: "Pages", pagesHint: "“New” shows first what to do, with the details beside it. “Classic” brings back the previous pages with tiles and tables.", pagesFor: "Applies to:", fxSet_new: "New", fxSet_classic: "Classic",
-  fxOpen: "{n} open points", fxOpen1: "1 open point", fxAllFine: "Everything is fine", fxNewSince: "{n} new or worse since {date}", fxPoints: "{n} points, the most important first", fxPoints1: "1 point", fxTodo: "To do",
+  fxOpen: "{n} open points", fxOpen1: "1 open point", fxAllFine: "Everything is fine", fxNewSince: "{n} new or worse since {date}", fxPoints: "{n} points, the most important first", fxPoints1: "1 point", fxNoPoints: "No open points", fxTodo: "To do", fxNothing: "Nothing to do", fxNothingQuiet: "{n} outages are still recent. Housekeeper is waiting for now.", fxNothingQuiet1: "1 outage is still recent. Housekeeper is waiting for now.",
   fxLv_now: "Something you need does not work", fxLv_soon: "Broken, but you hardly notice it day to day", fxLv_whenever: "Not in the way right now",
   fxPick: "Select", fxNamesMore: "{names} and {n} more", fxBundle: "{n} × {kind}", fxCheckAll: "Check together", fxCheckAllHint: "You see all of them together and decide once for all or one by one.", fxDecide: "Handle",
   fxFollows: "{n} follow-ups", fxFollows1: "1 follow-up", fxSafety: "Safety", fxNotHere: "Not in the list:", fxPos: "{n} of {m}", fxPrev: "Previous finding", fxNext: "Next finding", fxFound: "found {age}", fxMeans: "What does that mean for you?",
@@ -3954,17 +3970,53 @@ const FX_FLOW_DAYS = 14, FX_FLOW_MIN = 3, FX_CHART_WAIT = 250, FX_RUN_BOXES = 4;
 
 class FindingsSideMixin {
   // The cards at the side of the list; the simple view leaves the curves out.
-  fxSide() { return `${this.fxKinds()}${this.fxFlow()}`; }
+  // With nothing open they make room for what Housekeeper is still watching.
+  fxSide() {
+    if (this.entryTotal()) return `${this.fxStart()}${this.fxKinds()}${this.fxFlow()}`;
+    return `${this.fxStart()}${this.fxWatched()}` || this.fxFlow();
+  }
+
+  // The way into the cleanup, and below it the suggestions and incidents when there are any; without open points only those.
+  fxStart() {
+    this.ensureFirstCleanup?.(); this.ensureStability?.(); this.ensureWatches?.();
+    const n = this.entryTotal(), often = this.oftenSuggestions?.().length || 0, incidents = this.incidents?.().length || 0;
+    const row = (id, icon, text) => `<button type="button" class="fxhint" data-fx-hint="${id}" aria-expanded="${this.foldOpen(id, false)}"><ha-icon icon="${icon}"></ha-icon><span>${this.esc(text)}</span><ha-icon icon="mdi:chevron-${this.foldOpen(id, false) ? "up" : "right"}"></ha-icon></button>`;
+    const start = n ? `<div class="fxstep"><span class="tile"><ha-icon icon="mdi:broom"></ha-icon></span><span class="row-text"><strong>${this.t("fxStepTitle")}</strong><small>${this.esc(this.tCount("fxStepText", n))}</small></span><button type="button" class="btn" data-fc-open>${this.t("fcButton")}</button></div>` : "";
+    const rows = `${often ? row("often", "mdi:lightbulb-on-outline", this.tCount("hintOften", often)) : ""}${incidents ? row("corr", "mdi:update", this.tCount("hintCorr", incidents)) : ""}`;
+    return start || rows ? `<section class="panel fxstart">${start}${rows}</section>` : "";
+  }
+
+  // What is being watched, an outage once at its cause.
+  fxQuiet() {
+    return this.data.findings.filter(f => { const cause = f.cause_id && this.causeById(f.cause_id)?.finding_key; return this.isQuietFinding(f) && (!cause || cause === f.key); });
+  }
+
+  fxWatched() {
+    const list = this.fxQuiet();
+    if (!list.length) return "";
+    const rows = list.slice(0, 5).map(f => {
+      const key = this.findingKey(f), object = this.findObject(key);
+      return `<button type="button" class="fxwatched" data-object="${this.esc(key)}">${this.tile(object?.object_type || "entity", "mute")}<span class="row-text"><strong>${this.esc(object?.name || f.object_id)}</strong><small>${this.esc([f.first_detected_at ? this.t("fxFound", { age: this.relTime(f.first_detected_at) }) : "", this.quietWhy(f)].filter(Boolean).join(" · "))}</small></span></button>`;
+    }).join("");
+    return `<section class="panel"><div class="panelhead"><div><h2>${this.t("state_quiet")}</h2><p>${this.t("fxWatchedHint")}</p></div>${list.length > 5 ? `<button type="button" class="link" data-fstatus="quiet">${this.t("fxMoreN", { n: this.formatNumber(list.length - 5) })}</button>` : ""}</div>${rows}</section>`;
+  }
 
   // The open points by kind, the way the list counts them. A click filters the list to one kind, a second one takes it back.
   fxKinds() {
-    const counts = {};
-    for (const f of this.openFindings()) if (!this.isFollowerEntry(f)) counts[this.findingTopic(f)] = (counts[this.findingTopic(f)] || 0) + 1;
+    const kinds = {}, counts = {};
+    for (const f of this.openFindings()) if (!this.isFollowerEntry(f)) (kinds[this.findingTopic(f)] ||= []).push(f);
+    for (const t of Object.keys(kinds)) counts[t] = kinds[t].length;
     const topics = [...TOPIC_ORDER, ...Object.keys(counts).filter(t => !TOPIC_ORDER.includes(t))].filter(t => counts[t] || this.findingFilter === `topic:${t}`);
     if (!topics.length) return "";
     const lines = !this.isSimple() && (this.series?.points || []).filter(p => p.entry_topics).length >= SPARK_MIN_POINTS;
-    const rows = topics.map(t => `<button type="button" class="k" data-finding-filter="topic:${this.esc(t)}" aria-pressed="${this.findingFilter === `topic:${t}`}"><span>${this.esc(this.t(`topic_${t}`))}</span><b>${this.formatNumber(counts[t] || 0)}</b>${lines ? `<span class="fxspark">${this.sparkline(`entrytopic:${t}`, "bad")}</span>` : ""}</button>`).join("");
-    return `<section class="panel fxkinds"><div class="panelhead"><h2>${this.t("fxKinds")}</h2></div>${rows}${lines || this.isSimple() ? "" : this.ovBuilding("sparkBuilding")}</section>`;
+    const rows = topics.map(t => `<button type="button" class="k" data-finding-filter="topic:${this.esc(t)}" aria-pressed="${this.findingFilter === `topic:${t}`}"><span>${this.esc(this.t(`topic_${t}`))}</span><b>${this.formatNumber(counts[t] || 0)}</b>${lines ? this.sparkline(`entrytopic:${t}`, "bad", true) : ""}${counts[t] ? this.fxLevelBar(kinds[t]) : ""}</button>`).join("");
+    return `<section class="panel fxkinds"><div class="panelhead"><div><h2>${this.t("fxKinds")}</h2><p>${lines ? `${this.t("fxKindsTrend", { n: this.formatNumber(SPARK_DAYS) })} ` : ""}${this.t("fxKindsTap")}</p></div></div>${rows}${lines || this.isSimple() ? "" : this.ovBuilding("sparkBuilding")}</section>`;
+  }
+
+  // How urgent the points of a kind are, counted by level like the list.
+  fxLevelBar(list) {
+    const counts = FX_LEVELS.map(l => [l, list.filter(f => { const at = this.entryLevel(f); return (FX_LEVELS.includes(at) ? at : "whenever") === l; }).length]).filter(([, n]) => n);
+    return `<span class="ibar" role="img" aria-label="${this.esc(counts.map(([l, n]) => `${this.formatNumber(n)} ${this.t(`level_${l}`)}`).join(", "))}">${counts.map(([l, n]) => `<i class="${{ now: "high", soon: "medium", whenever: "low" }[l]}" style="flex:${n}"></i>`).join("")}</span>`;
   }
 
   // What came (up) and went (down) per day. A day that cannot be compared with the one before stays empty and does not count.
@@ -4048,7 +4100,8 @@ class FindingsSideMixin {
 }
 
 Object.assign(TEXT.de, {
-  fxKinds: "Nach Art", fxFlowTitle: "Kommst du voran?", fxFlowLess: "{n} Punkte weniger", fxFlowLess1: "1 Punkt weniger", fxFlowMore: "{n} Punkte mehr", fxFlowMore1: "1 Punkt mehr", fxFlowSame: "Gleich viele Punkte", fxFlowDays: "in {n} Tagen",
+  fxStepTitle: "Lieber der Reihe nach?", fxStepText: "Housekeeper führt dich durch alle {n} Punkte, das Dringendste zuerst.", fxStepText1: "Housekeeper führt dich durch den einen offenen Punkt.", fxWatchedHint: "Kommt oft von selbst zurück",
+  fxKinds: "Nach Art", fxKindsTrend: "Mit Veränderung in {n} Tagen.", fxKindsTap: "Antippen filtert.", fxFlowTitle: "Kommst du voran?", fxFlowLess: "{n} Punkte weniger", fxFlowLess1: "1 Punkt weniger", fxFlowMore: "{n} Punkte mehr", fxFlowMore1: "1 Punkt mehr", fxFlowSame: "Gleich viele Punkte", fxFlowDays: "in {n} Tagen",
   fxFlowNew: "{n} neu", fxFlowDone: "{n} erledigt", fxFlowHint: "Erledigt ist, was nicht mehr in der offenen Liste steht, auch „Später“ und „Passt so“.",
   fxChart_outage: "Erreichbarkeit der letzten 7 Tage", fxChart_runs: "Läufe der letzten 7 Tage", fxChart_battery: "Verlauf der Batterie", fxDownWhole: "Die ganze Zeit nicht erreichbar", fxDownSum: "{n} Ausfälle, zusammen {time} nicht erreichbar", fxDownSum1: "1 Ausfall, {time} nicht erreichbar",
   fxRunsSum: "{n} von {m} mit Fehler", fxBatterySum: "{pct} am {date}, schwach ab {limit}",
@@ -4056,7 +4109,8 @@ Object.assign(TEXT.de, {
   fxHelpFlowT: "Kommst du voran?", fxHelpFlow: "Was von Tag zu Tag in die Liste kam und was sie verließ. Ein Tag bleibt leer, wenn eine Einstellung geändert oder etwas nicht gelesen wurde. Frühere Versionen haben das nicht gezählt.",
 });
 Object.assign(TEXT.en, {
-  fxKinds: "By kind", fxFlowTitle: "Are you getting ahead?", fxFlowLess: "{n} points fewer", fxFlowLess1: "1 point fewer", fxFlowMore: "{n} points more", fxFlowMore1: "1 point more", fxFlowSame: "As many points as before", fxFlowDays: "in {n} days",
+  fxStepTitle: "Rather one by one?", fxStepText: "Housekeeper takes you through all {n} points, the most urgent first.", fxStepText1: "Housekeeper takes you through the one open point.", fxWatchedHint: "Often comes back by itself",
+  fxKinds: "By kind", fxKindsTrend: "With the change over {n} days.", fxKindsTap: "Tap to filter.", fxFlowTitle: "Are you getting ahead?", fxFlowLess: "{n} points fewer", fxFlowLess1: "1 point fewer", fxFlowMore: "{n} points more", fxFlowMore1: "1 point more", fxFlowSame: "As many points as before", fxFlowDays: "in {n} days",
   fxFlowNew: "{n} new", fxFlowDone: "{n} done", fxFlowHint: "Done is what is no longer in the open list, including “Later” and “Fine as is”.",
   fxChart_outage: "Availability in the last 7 days", fxChart_runs: "Runs in the last 7 days", fxChart_battery: "Battery over time", fxDownWhole: "Unavailable the whole time", fxDownSum: "{n} outages, unavailable for {time} in total", fxDownSum1: "1 outage, unavailable for {time}",
   fxRunsSum: "{n} of {m} with an error", fxBatterySum: "{pct} on {date}, low from {limit}",
@@ -22382,7 +22436,8 @@ class SparklineMixin {
   // (preserveAspectRatio none), which would turn a circle into an ellipse.
   // Line, end point and the change over the period for one key of the series ("objects", "findings",
   // "unavailable"). "rising" says whether more is worse; without it the colour stays neutral.
-  sparkline(key, rising) {
+  // `short` leaves only the change beside the curve ("+1"); the days are said once above.
+  sparkline(key, rising, short = false) {
     // "class:<name>" reads the open findings of one class, "lead:<name>" the same without follow-ups; a day that stored
     // classes without it had none, and a day from before the follow-ups were told apart has no such series at all.
     // "reason:<name>" reads the open findings of one tile of the findings page (all of them, the outage rules as one).
@@ -22402,11 +22457,11 @@ class SparklineMixin {
     const end = stored.length ? Date.parse(stored[stored.length - 1].at) : 0;
     const points = stored.filter(p => end - Date.parse(p.at) <= SPARK_DAYS * 864e5 + 36e5);
     if (points.length < SPARK_MIN_POINTS) return `<span class="spark-hint">${this.t("sparkBuilding")}</span>`;
-    return this.sparkLine(points.map(p => ({ at: p.at, value: read(p) })), rising, key === "health" ? 1 : undefined);
+    return this.sparkLine(points.map(p => ({ at: p.at, value: read(p) })), rising, key === "health" ? 1 : undefined, short);
   }
 
   // The line itself for any series of { at, value }, oldest first; `least` is the smallest span the scale may have.
-  sparkLine(points, rising, least) {
+  sparkLine(points, rising, least, short = false) {
     const values = points.map(p => p.value), n = values.length;
     const first = values[0], last = values[n - 1], change = last - first;
     const days = Math.max(1, Math.round((new Date(points[n - 1].at) - new Date(points[0].at)) / 864e5));
@@ -22419,7 +22474,7 @@ class SparklineMixin {
     const sign = change > 0 ? "+" : change < 0 ? "−" : "±";
     const text = this.t("sparkChange", { change: `${sign}${this.formatNumber(Math.abs(change))}`, days: this.formatNumber(days) });
     const label = this.t("sparkLabel", { from: this.formatNumber(first), to: this.formatNumber(last), days: this.formatNumber(days) });
-    return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="${this.esc(label)}"><polyline fill="none" stroke="var(--hk-muted)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" points="${values.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}"/><line class="spark-halo" x1="${x(n - 1).toFixed(1)}" y1="${y(last).toFixed(1)}" x2="${x(n - 1).toFixed(1)}" y2="${y(last).toFixed(1)}"/><line class="spark-end ${tone}" x1="${x(n - 1).toFixed(1)}" y1="${y(last).toFixed(1)}" x2="${x(n - 1).toFixed(1)}" y2="${y(last).toFixed(1)}"/></svg><span class="spark-cap ${tone}">${this.esc(text)}</span>`;
+    return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="${this.esc(label)}"><polyline fill="none" stroke="var(--hk-muted)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" points="${values.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}"/><line class="spark-halo" x1="${x(n - 1).toFixed(1)}" y1="${y(last).toFixed(1)}" x2="${x(n - 1).toFixed(1)}" y2="${y(last).toFixed(1)}"/><line class="spark-end ${tone}" x1="${x(n - 1).toFixed(1)}" y1="${y(last).toFixed(1)}" x2="${x(n - 1).toFixed(1)}" y2="${y(last).toFixed(1)}"/></svg><span class="spark-cap ${tone}"${short ? ` title="${this.esc(text)}"` : ""}>${this.esc(short ? (change ? `${sign}${this.formatNumber(Math.abs(change))}` : "±0") : text)}</span>`;
   }
 }
 
@@ -34670,8 +34725,8 @@ class HAHousekeeperPanel extends HTMLElement {
     return this.t("agoDays", { n: Math.round(seconds / 86400) });
   }
 
-  headActions(ago) {
-    return `<div class="head-actions">${ago}<button class="btn primary" data-action="scan" ${this.busy || this.cleanupRunning() ? 'disabled aria-busy="true"' : ""} title="${this.esc(this.t("scanHint"))}">${this.scanButtonInner()}</button></div>`;
+  headActions(ago, tone = " primary") {
+    return `<div class="head-actions">${ago}<button class="btn${tone}" data-action="scan" ${this.busy || this.cleanupRunning() ? 'disabled aria-busy="true"' : ""} title="${this.esc(this.t("scanHint"))}">${this.scanButtonInner()}</button></div>`;
   }
 
   // The page Fix is built before its head, which shows the steps only where the picked answer has any.
@@ -34735,7 +34790,7 @@ class HAHousekeeperPanel extends HTMLElement {
     // The overview opens with its verdict, which holds the title and the scan button.
     if (this.view === "overview" && this.data && !this.selected && !this.fcWizOn()) return `${back}${this.warmupBanner()}${this.healthBanner()}`;
     return `${back}<div class="heading${this.fcWizOn() ? " fcheading" : ""}"><div>${this.eyebrowFor(this.view) ? `<p class="eyebrow">${this.eyebrowFor(this.view)}</p>` : ""}<h1>${title}${this.view === "findingsNav" && !this.fcWizOn() ? `<button type="button" class="infotip${this.foldOpen("findings_help", false) ? " on" : ""}" data-fold="findings_help" aria-expanded="${this.foldOpen("findings_help", false)}" aria-label="${this.esc(this.t("helpOpen"))}" title="${this.esc(this.t("helpOpen"))}"><ha-icon icon="mdi:information-outline"></ha-icon></button>` : ""}${INFO_SUB_VIEWS.includes(this.view) ? this.infoTip(sub) : ""}${["cleanup", "repair", "journal"].includes(this.view) ? this.infoTip(this.t("cleanupDryRun"), true) : ""}</h1>${this.wlOn() && this.data ? this.wlHeadLine() : this.fxOn() && this.data ? this.fxHeadLine() : VIEW_HINT[this.view] ? `<span class="sub">${this.t(VIEW_HINT[this.view])}</span>` : INFO_SUB_VIEWS.includes(this.view) ? "" : `<span class="sub">${sub}</span>`}</div>
-      ${this.wlOn() && this.data ? this.wlHeadActions() : this.headActions(ago)}</div>${this.warmupBanner()}${this.healthBanner()}`;
+      ${this.wlOn() && this.data ? this.wlHeadActions() : this.fxOn() && this.data ? this.headActions("", "") : this.headActions(ago)}</div>${this.warmupBanner()}${this.healthBanner()}`;
   }
 
   // A failed reload keeps the page and its data: the error stands above it, with a way to try again.

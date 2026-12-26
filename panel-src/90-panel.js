@@ -991,8 +991,8 @@ class HAHousekeeperPanel extends HTMLElement {
     return this.t("agoDays", { n: Math.round(seconds / 86400) });
   }
 
-  headActions(ago) {
-    return `<div class="head-actions">${ago}<button class="btn primary" data-action="scan" ${this.busy || this.cleanupRunning() ? 'disabled aria-busy="true"' : ""} title="${this.esc(this.t("scanHint"))}">${this.scanButtonInner()}</button></div>`;
+  headActions(ago, tone = " primary") {
+    return `<div class="head-actions">${ago}<button class="btn${tone}" data-action="scan" ${this.busy || this.cleanupRunning() ? 'disabled aria-busy="true"' : ""} title="${this.esc(this.t("scanHint"))}">${this.scanButtonInner()}</button></div>`;
   }
 
   // The page Fix is built before its head, which shows the steps only where the picked answer has any.
@@ -1056,7 +1056,7 @@ class HAHousekeeperPanel extends HTMLElement {
     // The overview opens with its verdict, which holds the title and the scan button.
     if (this.view === "overview" && this.data && !this.selected && !this.fcWizOn()) return `${back}${this.warmupBanner()}${this.healthBanner()}`;
     return `${back}<div class="heading${this.fcWizOn() ? " fcheading" : ""}"><div>${this.eyebrowFor(this.view) ? `<p class="eyebrow">${this.eyebrowFor(this.view)}</p>` : ""}<h1>${title}${this.view === "findingsNav" && !this.fcWizOn() ? `<button type="button" class="infotip${this.foldOpen("findings_help", false) ? " on" : ""}" data-fold="findings_help" aria-expanded="${this.foldOpen("findings_help", false)}" aria-label="${this.esc(this.t("helpOpen"))}" title="${this.esc(this.t("helpOpen"))}"><ha-icon icon="mdi:information-outline"></ha-icon></button>` : ""}${INFO_SUB_VIEWS.includes(this.view) ? this.infoTip(sub) : ""}${["cleanup", "repair", "journal"].includes(this.view) ? this.infoTip(this.t("cleanupDryRun"), true) : ""}</h1>${this.wlOn() && this.data ? this.wlHeadLine() : this.fxOn() && this.data ? this.fxHeadLine() : VIEW_HINT[this.view] ? `<span class="sub">${this.t(VIEW_HINT[this.view])}</span>` : INFO_SUB_VIEWS.includes(this.view) ? "" : `<span class="sub">${sub}</span>`}</div>
-      ${this.wlOn() && this.data ? this.wlHeadActions() : this.headActions(ago)}</div>${this.warmupBanner()}${this.healthBanner()}`;
+      ${this.wlOn() && this.data ? this.wlHeadActions() : this.fxOn() && this.data ? this.headActions("", "") : this.headActions(ago)}</div>${this.warmupBanner()}${this.healthBanner()}`;
   }
 
   // A failed reload keeps the page and its data: the error stands above it, with a way to try again.

@@ -8647,5 +8647,15 @@
 "quickCtrl": "Ctrl K",
 "rcEntryWhat0": "Le entità di questa integrazione scrivono insieme {rows} voci al giorno.",
 "rnMeansAway": "Tutto ciò che ne dipende non aveva valori in quel periodo. Controlla se il dispositivo o il servizio che c'è dietro è raggiungibile.",
-"rwRunsUnknown": "Qui le sue esecuzioni non sono note"
+"rwRunsUnknown": "Qui le sue esecuzioni non sono note",
+"fxNoPoints": "Nessun punto aperto",
+"fxNothing": "Niente da fare",
+"fxNothingQuiet": "{n} guasti sono ancora recenti. Housekeeper aspetta ancora.",
+"fxNothingQuiet1": "1 guasto è ancora recente. Housekeeper aspetta ancora.",
+"fxStepTitle": "Meglio uno alla volta?",
+"fxStepText": "Housekeeper ti guida attraverso tutti i {n} punti, prima i più urgenti.",
+"fxStepText1": "Housekeeper ti guida attraverso l’unico punto aperto.",
+"fxWatchedHint": "Spesso torna da solo",
+"fxKindsTrend": "Con la variazione in {n} giorni.",
+"fxKindsTap": "Tocca per filtrare."
 }

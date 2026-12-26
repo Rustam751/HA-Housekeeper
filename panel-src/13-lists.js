@@ -279,7 +279,7 @@ class ListsMixin {
   // "View" of a list, one button behind the search and filters: the list's own groups (`groups`, lists of entries), then compact rows
   // (with `rows` in front of it), the switchable columns (`columns`: { key, label }) and the export. Each part is optional; with
   // none the button is left out. Picking a column keeps the menu open.
-  viewMenu(id, { dense = false, columns = [], files = true, groups: own = [], rows = [] } = {}) {
+  viewMenu(id, { icon = "", dense = false, columns = [], files = true, groups: own = [], rows = [] } = {}) {
     const item = (...args) => this.menuItem(...args);
     const ex = files ? this._exporters?.[id] : null;
     const groups = [
@@ -289,7 +289,7 @@ class ListsMixin {
       ex ? [["csv", "xpFmtCsv"], ["md", "xpFmtMd"], ["json", "xpFmtJson"]].map(([fmt, label]) => item(`data-exp-fmt="${id}|${fmt}"`, `${this.t("xpButton")}: ${this.t(label)}`, undefined, fmt === "json" ? " tech" : "")).concat(GUIDED_EXPORT_LISTS.includes(id) ? [item("data-exp-guided", this.t("xpGuided"))] : []) : [],
     ].filter(g => g.length);
     if (!groups.length) return "";
-    return `<details class="rowmenu listmenu" data-lmenu="${this.esc(id)}"${this._listMenu === id ? " open" : ""}><summary class="btn quiet">${this.t("viewTitle")}<ha-icon icon="mdi:chevron-down"></ha-icon></summary><div class="menupop">${groups.map(g => g.join("")).join('<hr class="menusep">')}</div></details>`;
+    return `<details class="rowmenu listmenu" data-lmenu="${this.esc(id)}"${this._listMenu === id ? " open" : ""}><summary class="btn quiet">${icon ? `<ha-icon icon="${icon}"></ha-icon>` : ""}${this.t("viewTitle")}<ha-icon icon="mdi:chevron-down"></ha-icon></summary><div class="menupop">${groups.map(g => g.join("")).join('<hr class="menusep">')}</div></details>`;
   }
 
   // Hidden columns per list, kept in this browser only.

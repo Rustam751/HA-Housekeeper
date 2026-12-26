@@ -9327,5 +9327,15 @@
 "quickCtrl": "Ctrl K",
 "rcEntryWhat0": "Entity tejto integrácie zapisujú spolu {rows} záznamov denne.",
 "rnMeansAway": "Všetko, čo od nej závisí, nemalo v tom čase žiadne hodnoty. Pozri, či je zariadenie alebo služba za ňou dostupná.",
-"rwRunsUnknown": "Jej spustenia tu nie sú známe"
+"rwRunsUnknown": "Jej spustenia tu nie sú známe",
+"fxNoPoints": "Žiadne otvorené body",
+"fxNothing": "Nie je čo robiť",
+"fxNothingQuiet": "Výpadky sú ešte čerstvé ({n}). Housekeeper zatiaľ čaká.",
+"fxNothingQuiet1": "1 výpadok je ešte čerstvý. Housekeeper zatiaľ čaká.",
+"fxStepTitle": "Radšej po poradí?",
+"fxStepText": "Housekeeper ťa prevedie všetkými bodmi ({n}), najnaliehavejšie najprv.",
+"fxStepText1": "Housekeeper ťa prevedie jediným otvoreným bodom.",
+"fxWatchedHint": "Často sa vráti samo",
+"fxKindsTrend": "So zmenou za {n} dní.",
+"fxKindsTap": "Ťuknutím filtruješ."
 }

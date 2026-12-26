@@ -118,6 +118,8 @@ class FindingsListMixin {
     const news = sets?.all.size ? this.fxListed("new") : 0;
     if (news) parts.push(link("new", this.t("fxNewSince", { n: this.formatNumber(news), date: this.fxDay(this.visit.at) })));
     for (const [status, label] of [["due", "stateDue"], ["inwork", "freshInwork"]]) { const k = this.fxListed(status); if (k) parts.push(link(status, `${this.t(label)} (${this.formatNumber(k)})`)); }
+    const scanned = this.data.meta?.scanned_at;
+    if (scanned) parts.push(`<span class="fxscan" title="${this.esc(this.formatDate(scanned))}">${this.t("lastScanAgo", { ago: this.agoText(scanned) })}</span>`);
     return `<span class="sub fxsub">${parts.join(" · ")}</span>`;
   }
 
@@ -143,18 +145,18 @@ class FindingsListMixin {
     // The table turns its own, longer list of pages.
     const entries = this.fxEntries(sorted), pg = table ? { rows: entries, footer: "" } : this.paginate("findings", entries), mode = this.fxMode();
     const current = this.findingStatus === "fixed" || (table && !this.findOpen) ? null : this.fxCurrent(entries, pg.rows[0]);
-    const top = `${this.foldOpen("findings_help", false) ? this.findingsHelp() : ""}${this.viewAskCard()}${this.decisionNotice()}${this.firstCleanupOffer()}`;
+    const top = `${this.foldOpen("findings_help", false) ? this.findingsHelp() : ""}${this.viewAskCard()}${this.decisionNotice()}`;
     if (mode === "single" && current) return `<div class="fxpage alone">${this.fxDetail(current, entries)}</div>`;
     const list = this.fxList({ all, sorted, entries, pg, table, current });
     const side = this.fxSide(), detail = current ? this.fxDetail(current, entries) : "";
     const cols = mode === "wide" && detail ? "wide" : mode === "single" ? "single" : "split";
-    return `<div class="fxpage ${cols}${table ? " table" : ""}">${top}${this.fxLevels()}<div class="fxcols"><div class="fxmain">${list}${this.fxHints(all)}</div>${detail}${cols === "wide" || !detail ? `<div class="fxside">${side}</div>` : ""}</div></div>`;
+    return `<div class="fxpage ${cols}${table ? " table" : ""}">${top}${this.fxLevels()}${this.fxHintCards(all)}<div class="fxcols"><div class="fxmain">${list}</div>${detail}${cols === "wide" || !detail ? `<div class="fxside">${side}</div>` : ""}</div></div>`;
   }
 
-  // The hints of the classic page: suggestions, what came after an update, the way into the cleanup.
-  fxHints(all) {
+  // The suggestions and the incidents a row of the card at the side has opened: tables, so they take the whole width.
+  fxHintCards(all) {
     const after = all.filter(f => this.corr?.by_key?.[f.key]);
-    return this.findingHints(after.length, after.filter(f => this.isOutageFollower(f)).length);
+    return `${this.foldOpen("often", false) ? this.oftenCard() : ""}${this.foldOpen("corr", false) ? this.corrGroupsCard(after.length, after.filter(f => this.isOutageFollower(f)).length) : ""}`;
   }
 
   fxLevels() {
@@ -178,10 +180,13 @@ class FindingsListMixin {
     }
     const title = this.findingStatus ? (this.findingStatus === "new" ? this.t("freshNew") : this.findingStatus === "inwork" ? this.t("freshInwork") : this.findingStatus === "due" ? this.t("stateDue") : this.t(`state_${this.findingStatus}`)) : this.findingLevel ? this.t(`level_${this.findingLevel}`) : this.t("fxTodo");
     const rows = pg.rows.map((e, i) => `${!this.findingStatus && e.level !== pg.rows[i - 1]?.level ? this.fxGroupHead(e.level, entries) : ""}${this.fxRow(e, e === current)}`).join("");
-    const empty = `<div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.findingStatus === "new" && this.visit?.at ? this.t("visitNothing", { date: this.formatDate(this.visit.at) }) : all.length ? this.noMatches("findings") : this.findingLevel && !this.findingStatus && this.entryTotal() ? this.esc(this.t("levelEmpty", { level: this.t(`level_${this.findingLevel}`) })) : this.t("noFindings")}</div>`;
+    const clear = !this.findingStatus && !this.entryTotal(), quiet = clear ? this.fxQuiet().length : 0;
+    const empty = `<div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.findingStatus === "new" && this.visit?.at ? this.t("visitNothing", { date: this.formatDate(this.visit.at) }) : all.length ? this.noMatches("findings") : this.findingLevel && !this.findingStatus && this.entryTotal() ? this.esc(this.t("levelEmpty", { level: this.t(`level_${this.findingLevel}`) })) : !clear ? this.t("noFindings") : `<strong>${this.t("fxNothing")}</strong>${quiet ? `<span>${this.esc(this.tCount("fxNothingQuiet", quiet))}</span>` : ""}`}</div>`;
     const body = fixed ? this.fixedList() : table ? `${pickBar}${tab.items.length ? tab.html() : empty}${tab.footer}` : `${entries.length ? `<div class="fxrows">${rows}</div>` : empty}${pg.footer}${picking && entries.length ? `<div class="fxselbar">${pickBar}</div>` : ""}`;
+    // Search, filters and view stand in the head of the list; an empty page has nothing to search.
+    const bar = fixed || (!all.length && !this.findingStatus) ? "" : this.listBar("findings", { table: true, dense: table, note: false, sorts: this.findingSorts(), filters, hits: sorted.length, menu: { ...menu, icon: "mdi:tune-variant" } });
     const decisions = ["known", "snoozed", "hidden"].includes(this.findingStatus) ? `<button type="button" class="link" data-goto-decisions>${this.t("decAllLink")} <ha-icon icon="mdi:chevron-right"></ha-icon></button>` : "";
-    return `<section class="panel fxlist${picking ? " sel" : ""}${this.findTech() ? "" : " nodetails"}"><div class="panelhead"><div><h2>${this.esc(title)}</h2>${fixed ? "" : `<p role="status">${this.esc(this.fxPoints(n))}</p>`}</div>${decisions}</div>${this.statusNote()}${fixed ? "" : this.findingNote(filters)}${fixed || (!all.length && !this.findingStatus) ? "" : this.listBar("findings", { table: true, dense: table, note: false, sorts: this.findingSorts(), filters, hits: sorted.length, menu })}${body}${this.leftoverNote()}${this.fxFoot()}</section>`;
+    return `<section class="panel fxlist${picking ? " sel" : ""}${this.findTech() ? "" : " nodetails"}"><div class="panelhead fxhead"><div><h2>${this.esc(title)}</h2>${fixed ? "" : `<p role="status">${this.esc(clear ? this.t("fxNoPoints") : this.fxPoints(n))}</p>`}</div>${decisions}${bar}</div>${this.statusNote()}${fixed ? "" : this.findingNote(filters)}${body}${this.leftoverNote()}${this.fxFoot()}</section>`;
   }
 
   fxGroupHead(level, entries) {
@@ -248,7 +253,7 @@ class FindingsListMixin {
     const members = entry.bundle ? `<div class="fxmembers">${entry.bundle.slice(0, 50).map(x => this.findingRow(x, false, false)).join("")}</div>` : "";
     const follows = entry.bundle ? [] : this.fxFollows(f), shown = follows.slice(0, 20);
     const below = follows.length ? `<details class="fxfl" data-fx-fold ${this.folds?.fx_follows === false ? "" : "open"}><summary>${this.esc(this.t("fxFallsOut", { n: this.formatNumber(follows.length) }))}<ha-icon icon="mdi:chevron-down"></ha-icon></summary>${shown.map(x => { const o = this.findObject(this.findingKey(x)); return `<button type="button" data-object="${this.esc(this.findingKey(x))}"><span>${this.esc(o?.name || x.object_id)}</span><span>${this.esc(o ? this.t(o.object_type) : "")}</span></button>`; }).join("")}${follows.length > shown.length ? `<p>${this.t("fxMoreN", { n: this.formatNumber(follows.length - shown.length) })}</p>` : ""}</details>` : "";
-    return `<section class="panel fxdet" aria-label="${this.esc(this.fxTitle(entry))}">${head}<div class="fxdb">${title}${facts}${this.fxDo(entry, f)}${entry.bundle ? "" : this.fxChart(f)}</div>${members}${below}${entry.bundle || !obj ? "" : `<button type="button" class="fxall" data-object="${this.esc(key)}">${this.t("fxAll")}<ha-icon icon="mdi:chevron-right"></ha-icon></button>`}</section>`;
+    return `<section class="panel fxdet" aria-label="${this.esc(this.fxTitle(entry))}">${head}<div class="fxdb">${title}${facts}${entry.bundle ? "" : this.fxChart(f)}${this.fxDo(entry, f)}</div>${members}${below}${entry.bundle || !obj ? "" : `<button type="button" class="fxall" data-object="${this.esc(key)}">${this.t("fxAll")}<ha-icon icon="mdi:chevron-right"></ha-icon></button>`}</section>`;
   }
 
   // The main button carries the advice and opens the page Fix; it changes nothing by itself.
@@ -270,6 +275,13 @@ class FindingsListMixin {
     }));
     root.querySelectorAll("[data-fx-go]").forEach(el => el.onclick = () => this.fxStep(Number(el.dataset.fxGo)));
     root.querySelectorAll("[data-fx-close]").forEach(el => el.onclick = () => this.fxClose());
+    root.querySelectorAll("[data-fx-hint]").forEach(el => el.onclick = () => {
+      const id = el.dataset.fxHint, open = !this.foldOpen(id, false);
+      this.folds = { ...this.folds, [id]: open };
+      this.render();
+      // Its card opens above the list, on a phone out of sight.
+      if (open) this.shadowRoot?.querySelector?.(`.fxpage [data-fold="${id}"]`)?.scrollIntoView?.({ block: "nearest" });
+    });
     root.querySelector("[data-fx-pick]")?.addEventListener("click", () => { this.fxPick = !this.fxPick; if (!this.fxPick) this.findSel.clear(); this.render(); });
     root.querySelector("[data-fx-fold]")?.addEventListener("toggle", ev => { (this.folds ||= {}).fx_follows = ev.target.open; });
   }
@@ -277,7 +289,7 @@ class FindingsListMixin {
 
 Object.assign(TEXT.de, {
   pagesSect: "Seiten", pagesHint: "„Neu“ zeigt zuerst, was zu tun ist, und daneben die Einzelheiten. „Klassisch“ bringt die bisherigen Seiten mit Kacheln und Tabellen zurück.", pagesFor: "Gilt für:", fxSet_new: "Neu", fxSet_classic: "Klassisch",
-  fxOpen: "{n} offene Punkte", fxOpen1: "1 offener Punkt", fxAllFine: "Alles in Ordnung", fxNewSince: "{n} neu oder schlechter seit {date}", fxPoints: "{n} Punkte, das Wichtigste zuerst", fxPoints1: "1 Punkt", fxTodo: "Zu tun",
+  fxOpen: "{n} offene Punkte", fxOpen1: "1 offener Punkt", fxAllFine: "Alles in Ordnung", fxNewSince: "{n} neu oder schlechter seit {date}", fxPoints: "{n} Punkte, das Wichtigste zuerst", fxPoints1: "1 Punkt", fxNoPoints: "Keine offenen Punkte", fxTodo: "Zu tun", fxNothing: "Nichts zu tun", fxNothingQuiet: "{n} Ausfälle sind noch frisch. Housekeeper wartet noch ab.", fxNothingQuiet1: "1 Ausfall ist noch frisch. Housekeeper wartet noch ab.",
   fxLv_now: "Etwas, das du brauchst, funktioniert nicht", fxLv_soon: "Kaputt, aber im Alltag merkst du wenig", fxLv_whenever: "Stört gerade nicht",
   fxPick: "Auswählen", fxNamesMore: "{names} und {n} weitere", fxBundle: "{n} × {kind}", fxCheckAll: "Gesammelt prüfen", fxCheckAllHint: "Du siehst alle zusammen und entscheidest einmal für alle oder einzeln.", fxDecide: "Behandeln",
   fxFollows: "{n} Folgen", fxFollows1: "1 Folge", fxSafety: "Sicherheit", fxNotHere: "Nicht in der Liste:", fxPos: "{n} von {m}", fxPrev: "Vorheriger Befund", fxNext: "Nächster Befund", fxFound: "erkannt {age}", fxMeans: "Was heißt das für dich?",
@@ -285,7 +297,7 @@ Object.assign(TEXT.de, {
 });
 Object.assign(TEXT.en, {
   pagesSect: "Pages", pagesHint: "“New” shows first what to do, with the details beside it. “Classic” brings back the previous pages with tiles and tables.", pagesFor: "Applies to:", fxSet_new: "New", fxSet_classic: "Classic",
-  fxOpen: "{n} open points", fxOpen1: "1 open point", fxAllFine: "Everything is fine", fxNewSince: "{n} new or worse since {date}", fxPoints: "{n} points, the most important first", fxPoints1: "1 point", fxTodo: "To do",
+  fxOpen: "{n} open points", fxOpen1: "1 open point", fxAllFine: "Everything is fine", fxNewSince: "{n} new or worse since {date}", fxPoints: "{n} points, the most important first", fxPoints1: "1 point", fxNoPoints: "No open points", fxTodo: "To do", fxNothing: "Nothing to do", fxNothingQuiet: "{n} outages are still recent. Housekeeper is waiting for now.", fxNothingQuiet1: "1 outage is still recent. Housekeeper is waiting for now.",
   fxLv_now: "Something you need does not work", fxLv_soon: "Broken, but you hardly notice it day to day", fxLv_whenever: "Not in the way right now",
   fxPick: "Select", fxNamesMore: "{names} and {n} more", fxBundle: "{n} × {kind}", fxCheckAll: "Check together", fxCheckAllHint: "You see all of them together and decide once for all or one by one.", fxDecide: "Handle",
   fxFollows: "{n} follow-ups", fxFollows1: "1 follow-up", fxSafety: "Safety", fxNotHere: "Not in the list:", fxPos: "{n} of {m}", fxPrev: "Previous finding", fxNext: "Next finding", fxFound: "found {age}", fxMeans: "What does that mean for you?",

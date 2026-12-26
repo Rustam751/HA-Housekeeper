@@ -4,17 +4,53 @@ const FX_FLOW_DAYS = 14, FX_FLOW_MIN = 3, FX_CHART_WAIT = 250, FX_RUN_BOXES = 4;
 
 class FindingsSideMixin {
   // The cards at the side of the list; the simple view leaves the curves out.
-  fxSide() { return `${this.fxKinds()}${this.fxFlow()}`; }
+  // With nothing open they make room for what Housekeeper is still watching.
+  fxSide() {
+    if (this.entryTotal()) return `${this.fxStart()}${this.fxKinds()}${this.fxFlow()}`;
+    return `${this.fxStart()}${this.fxWatched()}` || this.fxFlow();
+  }
+
+  // The way into the cleanup, and below it the suggestions and incidents when there are any; without open points only those.
+  fxStart() {
+    this.ensureFirstCleanup?.(); this.ensureStability?.(); this.ensureWatches?.();
+    const n = this.entryTotal(), often = this.oftenSuggestions?.().length || 0, incidents = this.incidents?.().length || 0;
+    const row = (id, icon, text) => `<button type="button" class="fxhint" data-fx-hint="${id}" aria-expanded="${this.foldOpen(id, false)}"><ha-icon icon="${icon}"></ha-icon><span>${this.esc(text)}</span><ha-icon icon="mdi:chevron-${this.foldOpen(id, false) ? "up" : "right"}"></ha-icon></button>`;
+    const start = n ? `<div class="fxstep"><span class="tile"><ha-icon icon="mdi:broom"></ha-icon></span><span class="row-text"><strong>${this.t("fxStepTitle")}</strong><small>${this.esc(this.tCount("fxStepText", n))}</small></span><button type="button" class="btn" data-fc-open>${this.t("fcButton")}</button></div>` : "";
+    const rows = `${often ? row("often", "mdi:lightbulb-on-outline", this.tCount("hintOften", often)) : ""}${incidents ? row("corr", "mdi:update", this.tCount("hintCorr", incidents)) : ""}`;
+    return start || rows ? `<section class="panel fxstart">${start}${rows}</section>` : "";
+  }
+
+  // What is being watched, an outage once at its cause.
+  fxQuiet() {
+    return this.data.findings.filter(f => { const cause = f.cause_id && this.causeById(f.cause_id)?.finding_key; return this.isQuietFinding(f) && (!cause || cause === f.key); });
+  }
+
+  fxWatched() {
+    const list = this.fxQuiet();
+    if (!list.length) return "";
+    const rows = list.slice(0, 5).map(f => {
+      const key = this.findingKey(f), object = this.findObject(key);
+      return `<button type="button" class="fxwatched" data-object="${this.esc(key)}">${this.tile(object?.object_type || "entity", "mute")}<span class="row-text"><strong>${this.esc(object?.name || f.object_id)}</strong><small>${this.esc([f.first_detected_at ? this.t("fxFound", { age: this.relTime(f.first_detected_at) }) : "", this.quietWhy(f)].filter(Boolean).join(" · "))}</small></span></button>`;
+    }).join("");
+    return `<section class="panel"><div class="panelhead"><div><h2>${this.t("state_quiet")}</h2><p>${this.t("fxWatchedHint")}</p></div>${list.length > 5 ? `<button type="button" class="link" data-fstatus="quiet">${this.t("fxMoreN", { n: this.formatNumber(list.length - 5) })}</button>` : ""}</div>${rows}</section>`;
+  }
 
   // The open points by kind, the way the list counts them. A click filters the list to one kind, a second one takes it back.
   fxKinds() {
-    const counts = {};
-    for (const f of this.openFindings()) if (!this.isFollowerEntry(f)) counts[this.findingTopic(f)] = (counts[this.findingTopic(f)] || 0) + 1;
+    const kinds = {}, counts = {};
+    for (const f of this.openFindings()) if (!this.isFollowerEntry(f)) (kinds[this.findingTopic(f)] ||= []).push(f);
+    for (const t of Object.keys(kinds)) counts[t] = kinds[t].length;
     const topics = [...TOPIC_ORDER, ...Object.keys(counts).filter(t => !TOPIC_ORDER.includes(t))].filter(t => counts[t] || this.findingFilter === `topic:${t}`);
     if (!topics.length) return "";
     const lines = !this.isSimple() && (this.series?.points || []).filter(p => p.entry_topics).length >= SPARK_MIN_POINTS;
-    const rows = topics.map(t => `<button type="button" class="k" data-finding-filter="topic:${this.esc(t)}" aria-pressed="${this.findingFilter === `topic:${t}`}"><span>${this.esc(this.t(`topic_${t}`))}</span><b>${this.formatNumber(counts[t] || 0)}</b>${lines ? `<span class="fxspark">${this.sparkline(`entrytopic:${t}`, "bad")}</span>` : ""}</button>`).join("");
-    return `<section class="panel fxkinds"><div class="panelhead"><h2>${this.t("fxKinds")}</h2></div>${rows}${lines || this.isSimple() ? "" : this.ovBuilding("sparkBuilding")}</section>`;
+    const rows = topics.map(t => `<button type="button" class="k" data-finding-filter="topic:${this.esc(t)}" aria-pressed="${this.findingFilter === `topic:${t}`}"><span>${this.esc(this.t(`topic_${t}`))}</span><b>${this.formatNumber(counts[t] || 0)}</b>${lines ? this.sparkline(`entrytopic:${t}`, "bad", true) : ""}${counts[t] ? this.fxLevelBar(kinds[t]) : ""}</button>`).join("");
+    return `<section class="panel fxkinds"><div class="panelhead"><div><h2>${this.t("fxKinds")}</h2><p>${lines ? `${this.t("fxKindsTrend", { n: this.formatNumber(SPARK_DAYS) })} ` : ""}${this.t("fxKindsTap")}</p></div></div>${rows}${lines || this.isSimple() ? "" : this.ovBuilding("sparkBuilding")}</section>`;
+  }
+
+  // How urgent the points of a kind are, counted by level like the list.
+  fxLevelBar(list) {
+    const counts = FX_LEVELS.map(l => [l, list.filter(f => { const at = this.entryLevel(f); return (FX_LEVELS.includes(at) ? at : "whenever") === l; }).length]).filter(([, n]) => n);
+    return `<span class="ibar" role="img" aria-label="${this.esc(counts.map(([l, n]) => `${this.formatNumber(n)} ${this.t(`level_${l}`)}`).join(", "))}">${counts.map(([l, n]) => `<i class="${{ now: "high", soon: "medium", whenever: "low" }[l]}" style="flex:${n}"></i>`).join("")}</span>`;
   }
 
   // What came (up) and went (down) per day. A day that cannot be compared with the one before stays empty and does not count.
@@ -98,7 +134,8 @@ class FindingsSideMixin {
 }
 
 Object.assign(TEXT.de, {
-  fxKinds: "Nach Art", fxFlowTitle: "Kommst du voran?", fxFlowLess: "{n} Punkte weniger", fxFlowLess1: "1 Punkt weniger", fxFlowMore: "{n} Punkte mehr", fxFlowMore1: "1 Punkt mehr", fxFlowSame: "Gleich viele Punkte", fxFlowDays: "in {n} Tagen",
+  fxStepTitle: "Lieber der Reihe nach?", fxStepText: "Housekeeper führt dich durch alle {n} Punkte, das Dringendste zuerst.", fxStepText1: "Housekeeper führt dich durch den einen offenen Punkt.", fxWatchedHint: "Kommt oft von selbst zurück",
+  fxKinds: "Nach Art", fxKindsTrend: "Mit Veränderung in {n} Tagen.", fxKindsTap: "Antippen filtert.", fxFlowTitle: "Kommst du voran?", fxFlowLess: "{n} Punkte weniger", fxFlowLess1: "1 Punkt weniger", fxFlowMore: "{n} Punkte mehr", fxFlowMore1: "1 Punkt mehr", fxFlowSame: "Gleich viele Punkte", fxFlowDays: "in {n} Tagen",
   fxFlowNew: "{n} neu", fxFlowDone: "{n} erledigt", fxFlowHint: "Erledigt ist, was nicht mehr in der offenen Liste steht, auch „Später“ und „Passt so“.",
   fxChart_outage: "Erreichbarkeit der letzten 7 Tage", fxChart_runs: "Läufe der letzten 7 Tage", fxChart_battery: "Verlauf der Batterie", fxDownWhole: "Die ganze Zeit nicht erreichbar", fxDownSum: "{n} Ausfälle, zusammen {time} nicht erreichbar", fxDownSum1: "1 Ausfall, {time} nicht erreichbar",
   fxRunsSum: "{n} von {m} mit Fehler", fxBatterySum: "{pct} am {date}, schwach ab {limit}",
@@ -106,7 +143,8 @@ Object.assign(TEXT.de, {
   fxHelpFlowT: "Kommst du voran?", fxHelpFlow: "Was von Tag zu Tag in die Liste kam und was sie verließ. Ein Tag bleibt leer, wenn eine Einstellung geändert oder etwas nicht gelesen wurde. Frühere Versionen haben das nicht gezählt.",
 });
 Object.assign(TEXT.en, {
-  fxKinds: "By kind", fxFlowTitle: "Are you getting ahead?", fxFlowLess: "{n} points fewer", fxFlowLess1: "1 point fewer", fxFlowMore: "{n} points more", fxFlowMore1: "1 point more", fxFlowSame: "As many points as before", fxFlowDays: "in {n} days",
+  fxStepTitle: "Rather one by one?", fxStepText: "Housekeeper takes you through all {n} points, the most urgent first.", fxStepText1: "Housekeeper takes you through the one open point.", fxWatchedHint: "Often comes back by itself",
+  fxKinds: "By kind", fxKindsTrend: "With the change over {n} days.", fxKindsTap: "Tap to filter.", fxFlowTitle: "Are you getting ahead?", fxFlowLess: "{n} points fewer", fxFlowLess1: "1 point fewer", fxFlowMore: "{n} points more", fxFlowMore1: "1 point more", fxFlowSame: "As many points as before", fxFlowDays: "in {n} days",
   fxFlowNew: "{n} new", fxFlowDone: "{n} done", fxFlowHint: "Done is what is no longer in the open list, including “Later” and “Fine as is”.",
   fxChart_outage: "Availability in the last 7 days", fxChart_runs: "Runs in the last 7 days", fxChart_battery: "Battery over time", fxDownWhole: "Unavailable the whole time", fxDownSum: "{n} outages, unavailable for {time} in total", fxDownSum1: "1 outage, unavailable for {time}",
   fxRunsSum: "{n} of {m} with an error", fxBatterySum: "{pct} on {date}, low from {limit}",

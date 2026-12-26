@@ -8647,5 +8647,15 @@
 "quickCtrl": "Ctrl K",
 "rcEntryWhat0": "De entiteiten van deze integratie schrijven samen {rows} registraties per dag.",
 "rnMeansAway": "Alles wat ervan afhangt had in die tijd geen waarden. Kijk of het apparaat of de dienst erachter bereikbaar is.",
-"rwRunsUnknown": "De uitvoeringen zijn hier niet bekend"
+"rwRunsUnknown": "De uitvoeringen zijn hier niet bekend",
+"fxNoPoints": "Geen open punten",
+"fxNothing": "Niets te doen",
+"fxNothingQuiet": "{n} storingen zijn nog vers. Housekeeper wacht nog even af.",
+"fxNothingQuiet1": "1 storing is nog vers. Housekeeper wacht nog even af.",
+"fxStepTitle": "Liever op volgorde?",
+"fxStepText": "Housekeeper leidt je door alle {n} punten, het dringendste eerst.",
+"fxStepText1": "Housekeeper leidt je door het ene open punt.",
+"fxWatchedHint": "Komt vaak vanzelf terug",
+"fxKindsTrend": "Met de verandering in {n} dagen.",
+"fxKindsTap": "Tik om te filteren."
 }

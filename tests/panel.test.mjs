@@ -12088,6 +12088,21 @@ test("the new findings page groups the points by level and bundles leftovers", (
   assert.ok(el.fxEntries().every(e => !e.bundle) && el.fxEntries().length === 2, "a search shows each one");
 });
 
+test("the side of the findings page starts with the cleanup, and shows what is watched when nothing is open", () => {
+  const { el } = newFindings();
+  el.oftenSuggestions = () => [{}, {}]; el.incidents = () => [{}]; el.fc = { offered: true };
+  el._fxMode = "split";
+  let html = el.findingsView();
+  const side = html.slice(html.indexOf('class="fxside'));
+  assert.equal(html.split("data-fc-open").length - 1, 1, "one way into the cleanup, no offer above the list");
+  assert.ok(side.indexOf("data-fc-open") > 0 && side.indexOf("data-fc-open") < side.indexOf("fxkinds") && !html.includes("hintrow"));
+  assert.ok(side.includes('data-fx-hint="often"') && side.includes('data-fx-hint="corr"'));
+  const watched = { ...el.data.findings[0], watching: true, urgency: "watch", cause_id: null };
+  el.data = { ...el.data, findings: [watched] }; el.isQuietFinding = f => Boolean(f.watching); el.oftenSuggestions = el.incidents = () => [];
+  html = el.findingsView();
+  assert.ok(!html.includes("data-fc-open") && html.includes('class="fxwatched"') && !html.includes("fxkinds"), "nothing open: no cleanup button, but what is being watched");
+});
+
 test("the open finding follows the list and the width", () => {
   const { el, own } = newFindings();
   assert.deepEqual([899, 900, 1599, 1600].map(w => el.fxLayout(w)), ["single", "split", "split", "wide"]);

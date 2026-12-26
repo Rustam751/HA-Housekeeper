@@ -8647,5 +8647,15 @@
 "quickCtrl": "Ctrl K",
 "rcEntryWhat0": "Las entidades de esta integración escriben juntas {rows} entradas al día.",
 "rnMeansAway": "Todo lo que depende de ella no tuvo valores durante ese tiempo. Mira si el dispositivo o el servicio que hay detrás está accesible.",
-"rwRunsUnknown": "Aquí no se conocen sus ejecuciones"
+"rwRunsUnknown": "Aquí no se conocen sus ejecuciones",
+"fxNoPoints": "No hay puntos abiertos",
+"fxNothing": "Nada que hacer",
+"fxNothingQuiet": "{n} caídas son aún recientes. Housekeeper sigue esperando.",
+"fxNothingQuiet1": "1 caída es aún reciente. Housekeeper sigue esperando.",
+"fxStepTitle": "¿Mejor por orden?",
+"fxStepText": "Housekeeper te guía por los {n} puntos, lo más urgente primero.",
+"fxStepText1": "Housekeeper te guía por el único punto abierto.",
+"fxWatchedHint": "Suele volver por sí solo",
+"fxKindsTrend": "Con el cambio en {n} días.",
+"fxKindsTap": "Toca para filtrar."
 }

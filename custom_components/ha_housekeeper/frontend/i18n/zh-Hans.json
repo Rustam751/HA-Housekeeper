@@ -8647,5 +8647,15 @@
 "quickCtrl": "Ctrl K",
 "rcEntryWhat0": "此集成的实体每天共写入 {rows} 条记录。",
 "rnMeansAway": "所有依赖它的内容在这段时间内都没有数值。请检查其背后的设备或服务是否可以访问。",
-"rwRunsUnknown": "此处不知道它的运行情况"
+"rwRunsUnknown": "此处不知道它的运行情况",
+"fxNoPoints": "没有待处理的项目",
+"fxNothing": "无事可做",
+"fxNothingQuiet": "{n} 个故障刚发生不久。Housekeeper 仍在等待。",
+"fxNothingQuiet1": "1 个故障刚发生不久。Housekeeper 仍在等待。",
+"fxStepTitle": "想逐个处理吗？",
+"fxStepText": "Housekeeper 带你逐一处理全部 {n} 项，最紧急的优先。",
+"fxStepText1": "Housekeeper 带你处理这一项。",
+"fxWatchedHint": "通常会自行恢复",
+"fxKindsTrend": "显示 {n} 天内的变化。",
+"fxKindsTap": "点按即可筛选。"
 }
