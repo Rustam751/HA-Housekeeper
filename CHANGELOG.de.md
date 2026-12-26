@@ -50,9 +50,13 @@
   - Machst du den ganzen Plan rückgängig, ist auch sein Rückfall weg, auch bei schon rückgängig gemachten Plänen.
   - „Rückfall als erledigt markieren“ im Journal und im Plan nimmt ihn aus der Übersicht.
   - Eine Entität, die der Plan deaktiviert und du wieder aktiviert hast, zählt nicht mehr als Rückfall.
-  - Rückgängig geht auch, wenn du die Entität oder das Gerät schon selbst wieder aktiviert hast.
-  - Statusleiste und Journal zeigen nach einem Scan den aktuellen Stand, ohne neu zu laden.
-- **Integration neu laden:** Der Plan bleibt nicht mehr bei der Prüfung des Ergebnisses hängen.
+  - Rückgängig geht auch, wenn du die Entität oder das Gerät schon selbst wieder aktiviert und sonst nichts daran geändert hast.
+  - Statusleiste, Journal und ein geöffneter Plan zeigen nach einem Scan den aktuellen Stand, ohne neu zu laden.
+  - Das Journal bleibt nicht mehr leer, wenn du etwas aus der Quarantäne holst.
+- **Integration neu laden:** Der Plan läuft bis zum Ende durch.
+  - Er bleibt nicht mehr bei der Prüfung des Ergebnisses hängen.
+  - Die Nachkontrolle beobachtet auch die Entitäten der Integration.
+  - Rückgängig wird nicht mehr angeboten, weil sich ein Neuladen nicht zurücknehmen lässt.
 - **Oberfläche:** Tooltips mit Name und ID.
   - Sie bleiben nicht mehr stehen, wenn du einen Eintrag öffnest oder die Seite wechselst.
   - Auf Touchscreens erscheinen sie nur noch bei langem Drücken oder beim Tippen auf (i).
