@@ -9,6 +9,7 @@ pytest.importorskip("homeassistant")
 from custom_components.ha_housekeeper.impact import apply_impact  # noqa: E402
 from custom_components.ha_housekeeper.usage import (  # noqa: E402
     Targets,
+    aimed_at,
     call_targets,
     indirect_use,
 )
@@ -246,3 +247,40 @@ def test_an_area_reaches_what_the_action_can_act_on() -> None:
     smoke = _entity("binary_sensor.smoke", area_id="bad", device_class="smoke")
     assert controls("lock.lock", door, smoke) == [1]
     assert controls("light.turn_on", door, smoke, lamps[0]) == []
+
+    # Only steps, triggers and conditions are switched off, not what a call hands over.
+    off = {"action": "light.turn_on", "data": {"area_id": "bad", "enabled": False}}
+    assert len(call_targets([_auto() | {"actions": [off]}], Targets.from_objects(world))) == 2
+
+    # The UI stores a device action, trigger and condition with the registry id of the entity.
+    ids = {x * 32: f"lock.{x}" for x in "abcd"}
+    locks = [_entity(entity_id, device_id="hub") for entity_id in ids.values()]
+
+    def device(x, **extra):
+        return {"device_id": "hub", "domain": "lock", "type": "t", "entity_id": x * 32} | extra
+
+    ui = _auto() | {
+        "triggers": [device("b", trigger="device")],
+        "conditions": [{"condition": "or", "conditions": [device("c", condition="device")]}],
+        "actions": [
+            device("a"),
+            {"wait_for_trigger": [device("d", platform="device")]},
+            {"if": [device("c", condition="device")], "then": []},
+        ],
+    }
+    found = aimed_at([hub, *locks, ui], ids)
+    assert [(t.entity_id, t.full, t.place, t.acts) for t in found] == [
+        ("lock.a", True, "device:hub", True),
+        ("lock.b", True, "device:hub", False),
+        ("lock.c", True, "device:hub", False),
+        ("lock.d", True, "device:hub", False),
+    ]
+    finding = {"rule_id": "automation.missing_entity", "object_id": "automation.a"}
+    apply_impact([hub, *locks, ui], [], [finding], aimed=found)
+    assert {"fact": "controls_critical", "n": 1} in finding["impact_facts"]
+    # An id nobody knows: the action stands for what it may mean, the rest for nothing.
+    found = aimed_at([hub, *locks, ui], {})
+    assert [(t.entity_id, t.full, t.acts) for t in found] == [
+        (f"lock.{x}", False, True) for x in "abcd"
+    ]
+    assert aimed_at([hub, *locks, ui | {"actions": []}], {}) == []

@@ -2315,7 +2315,8 @@ class InventoryScanner:
                 entry = registry.async_get(item["object_id"])
                 item["labels"] = sorted(entry.labels) if entry is not None else []
         # Only now is it known what hangs on a device, which shortens its limit.
-        aimed = aimed_at(objects)
+        registry_ids = {e.id: e.entity_id for e in _registry_entries(entity_registry.entities)}
+        aimed = aimed_at(objects, registry_ids)
         indirect = indirect_use(objects, edges, aimed)
         weights = device_weights(objects, edges, indirect)
         self.mqtt_silent.annotate(

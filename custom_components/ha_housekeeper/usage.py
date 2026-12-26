@@ -10,7 +10,7 @@ What counts as use and as critical lives here too, so that ``impact`` can build 
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable, Iterator, Mapping
 from typing import Any, NamedTuple
 
 from .const import CRITICAL_LABEL
@@ -31,6 +31,10 @@ _PLACES = ("device", "area", "floor", "label")
 # Where the triggers of Home Assistant take other device classes than their name says.
 _TRIGGER_ALSO = {"garage_door": ("garage",), "battery": ("battery_charging",)}
 _AIR_CLASSES = {"gas": "gas", "co": "carbon_monoxide", "smoke": "smoke"}
+# What a call or a trigger hands over: an "enabled" in there switches nothing off.
+_PAYLOAD = frozenset(
+    {"data", "data_template", "service_data", "event_data", "target", "variables", "options"}
+)
 
 
 def _kind_critical(object_id: str, device_class: str | None) -> bool:
@@ -126,7 +130,7 @@ def _enabled(value: Any) -> Any:
     if isinstance(value, dict):
         if value.get("enabled") is False:
             return None
-        return {key: _enabled(inner) for key, inner in value.items()}
+        return {k: v if k in _PAYLOAD else _enabled(v) for k, v in value.items()}
     if isinstance(value, list):
         return [_enabled(inner) for inner in value]
     return value
@@ -145,8 +149,10 @@ class Targets:
         entities: dict[str, dict[str, Any]],
         devices: dict[str, dict[str, Any]],
         areas: list[dict[str, Any]],
+        registry_ids: Mapping[str, str] | None = None,
     ) -> None:
         self.entities, self.areas = entities, areas
+        self.registry_ids = registry_ids or {}  # how the UI names an entity: registry id
         self._by: dict[tuple[str, str], set[str]] = {}
         self._matching: dict[tuple[Any, ...], frozenset[str]] = {}
         for entity_id, item in entities.items():
@@ -160,12 +166,25 @@ class Targets:
                     self._by.setdefault((kind, place), set()).add(entity_id)
 
     @classmethod
-    def from_objects(cls, objects: list[dict[str, Any]]) -> Targets:
+    def from_objects(
+        cls, objects: list[dict[str, Any]], registry_ids: Mapping[str, str] | None = None
+    ) -> Targets:
         by_type: dict[str, dict[str, dict[str, Any]]] = {"entity": {}, "device": {}, "area": {}}
         for item in objects:
             if (found := by_type.get(item["object_type"])) is not None:
                 found[item["object_id"]] = item
-        return cls(by_type["entity"], by_type["device"], list(by_type["area"].values()))
+        areas = list(by_type["area"].values())
+        return cls(by_type["entity"], by_type["device"], areas, registry_ids)
+
+    def resolve(self, node: dict[str, Any]) -> frozenset[str] | None:
+        """The entity a device action, trigger or condition names by registry id, if known;
+        a disabled one is not there."""
+        ids = _ids(node.get("entity_id"))
+        if not (found := [self.registry_ids[i] for i in ids if i in self.registry_ids]):
+            return None
+        return frozenset(
+            e for e in found if e in self.entities and self.entities[e].get("status") != "disabled"
+        )
 
     def _primary(self, entity_ids: Iterable[str], primary: bool) -> set[str]:
         """What a device or an area passes on."""
@@ -262,7 +281,11 @@ def _aims(
         if domain == "device":
             if any("." in i for i in _ids(node.get("entity_id"))):
                 continue  # named: a direct use
+            entity = targets.resolve(node)
             for device in sorted(_named(node, "device_id")):
+                if entity is not None:
+                    yield f"device:{device}", entity, True, True
+                    continue
                 hit = targets.matching("device", device, (str(node.get("domain")),), named=True)
                 yield f"device:{device}", hit, len(hit) == 1, True
             continue
@@ -270,6 +293,14 @@ def _aims(
             hit = targets.matching(kind, place, (domain,))
             yield f"{kind}:{place}", hit, kind == "device" or len(hit) == 1, True
     waits = [node["wait_for_trigger"] for node in _nodes(actions) if "wait_for_trigger" in node]
+    # Device triggers and conditions: what they name by registry id, nothing else of the device.
+    blocks = [_enabled(item.get("triggers") or []), _enabled(item.get("conditions") or []), actions]
+    for node in _nodes(blocks):
+        if "device" not in (node.get("trigger"), node.get("platform"), node.get("condition")):
+            continue
+        if entity := targets.resolve(node):
+            for device in sorted(_named(node, "device_id")):
+                yield f"device:{device}", entity, True, False
     for node in _nodes(_enabled([item.get("triggers") or [], *waits])):
         name = node.get("trigger") or node.get("platform")
         if not isinstance(name, str) or "." not in name:
@@ -305,9 +336,11 @@ def call_targets(items: list[dict[str, Any]], targets: Targets) -> list[CallTarg
     ]
 
 
-def aimed_at(objects: list[dict[str, Any]]) -> list[CallTarget]:
+def aimed_at(
+    objects: list[dict[str, Any]], registry_ids: Mapping[str, str] | None = None
+) -> list[CallTarget]:
     """``call_targets`` of all objects of a scan."""
-    return call_targets(objects, Targets.from_objects(objects))
+    return call_targets(objects, Targets.from_objects(objects, registry_ids))
 
 
 class Use(NamedTuple):

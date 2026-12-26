@@ -157,9 +157,11 @@ def apply_impact(
             controls.setdefault(edge["source"], []).append(edge["target"])
     if aimed is None:
         aimed = aimed_at(objects)
-    for reached in aimed:  # "lock the doors of the floor" controls its locks
+    through: dict[str, list[str]] = {}  # "lock the doors of the floor" controls its locks
+    for reached in aimed:
         if reached.acts:
-            controls.setdefault(reached.user, []).append(f"entity:{reached.entity_id}")
+            through.setdefault(reached.user, []).append(f"entity:{reached.entity_id}")
+    acted = controls | {user: controls.get(user, []) + found for user, found in through.items()}
     sharing: dict[tuple[str, str], int] = {}
     for o in objects:  # active users of one blueprint file
         path = o.get("blueprint")
@@ -186,11 +188,14 @@ def apply_impact(
         ):
             # Nothing uses a helper itself: a dead action matters as much as the use of its entities.
             used = {helper: [s for e in provided.get(helper, []) for s in users.get(e, [])]}
-        level, facts = _judge(finding, by_key, used, controls, critical, weights)
+        level, facts = _judge(finding, by_key, used, acted, critical, weights)
+        # What it is without the age of an outage, indirect use and places: none is a change of the finding.
+        steady = level
+        if f"{finding['rule_id'].split('.', 1)[0]}:{finding['object_id']}" in through:
+            steady = _judge(finding, by_key, used, controls, critical, weights)[0]
         if finding["rule_id"].endswith(".missing_blueprint"):
             level = _blueprint_shared(finding, by_key, sharing, level, facts)
-        # What it is without the age of an outage and without indirect use: neither is a change of the finding.
-        steady = level
+            steady = _blueprint_shared(finding, by_key, sharing, steady, [])
         if finding["rule_id"] == "device.mqtt_silent":
             weight = weights.get(finding["object_id"])
             steady = weight.steady if weight else level

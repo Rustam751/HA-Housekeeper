@@ -201,6 +201,14 @@ def test_the_age_of_an_outage_is_not_a_change_of_the_finding_for_a_later() -> No
         ("medium", "low"),
     ]
 
+    # Nor is what an automation reaches through a place only: it is named, a "later" stays.
+    lock = [_entity("lock.door", area_id="a"), {"object_type": "area", "object_id": "a"}]
+    act = {"action": "lock.lock", "target": {"area_id": "a"}}
+    findings = [{"rule_id": "automation.missing_entity", "object_id": "automation.x"}]
+    apply_impact([*lock, _auto("automation.x") | {"actions": [act]}], [], findings)
+    assert (findings[0]["impact"], findings[0]["impact_steady"]) == ("high", "medium")
+    assert {"fact": "controls_critical", "n": 1} in findings[0]["impact_facts"]
+
 
 def test_a_gone_blueprint_ranks_higher_when_others_share_it() -> None:
     def user(i, status="active"):
