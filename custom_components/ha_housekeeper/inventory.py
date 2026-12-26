@@ -144,13 +144,7 @@ from .hygiene import (
     statistic_continuity,
 )
 from .ignored import KEEP_REVIEW_DAYS, IgnoreStore, due
-from .impact import (
-    ENTITY_OUTAGE_RULES,
-    DeviceWeight,
-    apply_impact,
-    critical_entities,
-    device_weights,
-)
+from .impact import apply_impact, critical_entities, device_weights
 from .issues import (
     async_sync_backup_issue,
     async_sync_database_issue,
@@ -179,7 +173,7 @@ from .marks import (
 from .mcp_access import McpStore
 from .monitor import MonitorStore
 from .moved_entities import MovedEntities, mark_moved
-from .mqtt_silent import MqttSilentStore, read_mqtt
+from .mqtt_silent import MqttSilentStore, read_mqtt, settle_silent
 from .notes import NoteStore
 from .notify import NotifyStore, async_announce
 from .observations import PERSON_GONE_KEY, PERSON_REFS_KEY, ObservationStore
@@ -880,6 +874,11 @@ def _entity_findings(
             finding["after_start"] = {"returns": len(back), "longest": max(back), "last": back[-1]}
         findings.append(finding)
     return findings
+
+
+def _unjudged(left_out: set[str], not_judged: Callable[[str], bool]) -> Callable[[str], bool]:
+    """What a scan did not say anything about, the silent devices left out of it included."""
+    return lambda key: key in left_out or not_judged(key)
 
 
 def _keep_safety(objects: list[dict[str, Any]], findings: list[dict[str, Any]]) -> None:
@@ -2416,7 +2415,7 @@ class InventoryScanner:
             entities, devices, findings, observed_at, self.outage_levels
         )
         if not preliminary:
-            findings = self._with_silent_mqtt(findings, devices, entities, weights, observed_at)
+            findings = self._with_silent_mqtt(findings, devices, observed_at)
         for finding in findings:
             evidence = (finding.get("evidence") or [{}])[0]
             if evidence.get("kind") == "paused" and (
@@ -2472,6 +2471,9 @@ class InventoryScanner:
                 self.activity.record("mark", "auto_cleared", datetime.now(UTC), key=key)
             self._apply_marks(objects, findings)
         step("marks_settle")
+        findings, left_out = settle_silent(
+            findings, entities, {d: w.entities for d, w in weights.items()}
+        )
         await self._mark_yaml_homes(findings, automations)
         blocked = blocked_automation_findings(automations, findings)
         blocked += dead_effect_findings(automations, findings)
@@ -2495,12 +2497,15 @@ class InventoryScanner:
             self.ignored.drop_spent(
                 found,
                 seen_at,
-                partial(
-                    not_looked,
-                    unchecked=self._unchecked,
-                    report=self.scan_coverage.report(),
-                    idle=idle,
-                    open_cards=self._open_cards,
+                _unjudged(
+                    left_out,
+                    partial(
+                        not_looked,
+                        unchecked=self._unchecked,
+                        report=self.scan_coverage.report(),
+                        idle=idle,
+                        open_cards=self._open_cards,
+                    ),
                 ),
             )
         # A blocked or dead automation may be switched off by a plan, though its entity is "working".
@@ -2540,7 +2545,7 @@ class InventoryScanner:
             item.pop("exposed_to", None)
             if item["object_id"] in reach:
                 item["exposed_to"] = reach[item["object_id"]]
-        apply_impact(objects, edges, findings)
+        apply_impact(objects, edges, findings, weights)
         apply_urgency(objects, findings, observed_at, self.outage_levels)
         levels, present = battery_levels(objects)
         if not preliminary:
@@ -2560,10 +2565,12 @@ class InventoryScanner:
             self.ignored.tidy_policies(partial(object_known, there), datetime.now(UTC))
         if not preliminary:
             self.first_seen.update(
-                {f["key"] for f in findings}, datetime.now(UTC), complete=complete
+                {f["key"] for f in findings} | left_out, datetime.now(UTC), complete=complete
             )
         if not preliminary:
-            self.work.update({f["key"] for f in findings}, datetime.now(UTC), complete=complete)
+            self.work.update(
+                {f["key"] for f in findings} | left_out, datetime.now(UTC), complete=complete
+            )
         for finding in findings:
             finding["first_seen_at"] = self.first_seen.get(finding["key"])
             self._mark_work(finding)
@@ -3626,25 +3633,11 @@ class InventoryScanner:
         async_dispatcher_send(self.hass, SIGNAL_SCAN_COMPLETE)
 
     def _with_silent_mqtt(
-        self,
-        findings: list[dict[str, Any]],
-        devices: list[dict[str, Any]],
-        entities: list[dict[str, Any]],
-        weights: dict[str, DeviceWeight],
-        now: datetime,
+        self, findings: list[dict[str, Any]], devices: list[dict[str, Any]], now: datetime
     ) -> list[dict[str, Any]]:
-        """Add the silent MQTT devices; what their sensors no longer report is part of that."""
+        """Add the silent MQTT devices; ``settle_silent`` leaves out what says the same twice."""
         down = {f["object_id"] for f in findings if f["rule_id"] == "device.down"}
-        # Where all that makes a device matter is reported as down already, silence adds nothing.
-        out = {f["object_id"] for f in findings if f["rule_id"] in ENTITY_OUTAGE_RULES}
-        off = {e["object_id"] for e in entities if e["status"] == "disabled"}
-        down |= {d for d, w in weights.items() if w.entities - off and w.entities - off <= out}
-        silent = self.mqtt_silent.findings(devices, down, now)
-        ids = {f["object_id"] for f in silent}
-        covered = {e["object_id"] for e in entities if e.get("device_id") in ids}
-        return [
-            f for f in findings if f["rule_id"] != "entity.stale" or f["object_id"] not in covered
-        ] + silent
+        return findings + self.mqtt_silent.findings(devices, down, now)
 
     def _refresh_marks(self) -> None:
         """Bring the objects and findings of the cached snapshot up to date with the marks."""

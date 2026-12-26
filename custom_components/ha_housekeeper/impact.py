@@ -105,7 +105,8 @@ def device_weights(
     for o in objects:
         kind, object_id = o["object_type"], o["object_id"]
         device_id = {"device": object_id, "entity": o.get("device_id")}.get(kind)
-        if not device_id:
+        # What is switched off matters to nobody.
+        if not device_id or (kind == "entity" and o.get("status") == "disabled"):
             continue
         # A device carries the critical label itself, entities or not.
         why = critical.get(object_id) if kind == "entity" else critical_reason(o, devices, areas)
@@ -125,8 +126,8 @@ def device_weights(
 
 
 def important_devices(objects: list[dict[str, Any]], edges: list[dict[str, Any]]) -> frozenset[str]:
-    """Devices with a critical entity, or one in use by an active automation or script, directly or
-    through an entity."""
+    """Devices that are critical themselves or through an entity, or that an active automation or script
+    uses, directly or through an entity."""
     return frozenset(device_weights(objects, edges))
 
 
@@ -140,9 +141,12 @@ def _active_users(sources: list[str], by_key: dict[str, dict[str, Any]]) -> list
 
 
 def apply_impact(
-    objects: list[dict[str, Any]], edges: list[dict[str, Any]], findings: list[dict[str, Any]]
+    objects: list[dict[str, Any]],
+    edges: list[dict[str, Any]],
+    findings: list[dict[str, Any]],
+    weights: dict[str, DeviceWeight] | None = None,
 ) -> None:
-    """Set ``impact`` and ``impact_facts`` on every finding."""
+    """Set ``impact`` and ``impact_facts`` on every finding. ``weights``: ``device_weights``, if known."""
     by_key = {f"{o['object_type']}:{o['object_id']}": o for o in objects}
     critical = critical_entities(objects)
     for o in objects:  # cleanup asks for a separate confirmation of critical objects
@@ -171,7 +175,8 @@ def apply_impact(
         ):
             key = (o["object_type"], path)
             sharing[key] = sharing.get(key, 0) + 1
-    weights = device_weights(objects, edges)
+    if weights is None:
+        weights = device_weights(objects, edges)
     for finding in findings:
         used = users
         helper = f"config_entry:{finding['object_id']}"

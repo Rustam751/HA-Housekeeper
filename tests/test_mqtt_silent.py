@@ -14,6 +14,7 @@ from custom_components.ha_housekeeper.mqtt_silent import (  # noqa: E402
     Heard,
     MqttSilentStore,
     read_mqtt,
+    settle_silent,
 )
 
 NOW = datetime(2026, 12, 14, 12, tzinfo=UTC)
@@ -123,3 +124,18 @@ def test_an_important_device_is_silent_after_two_days():
         assert device["mqtt"]["limit_days"] == days
     assert found(1, limit=1) and device["mqtt"]["limit_days"] == 1
     assert not found(400, limit=0)
+
+
+def test_a_silent_device_is_only_left_out_while_its_outage_is_shown():
+    entities = [{"object_id": "sensor.a", "device_id": "d"}]
+    silent = {"rule_id": "device.mqtt_silent", "object_id": "d", "key": "silent"}
+    stale = {"rule_id": "entity.stale", "object_id": "sensor.a", "key": "stale"}
+    outage = {"rule_id": "entity.state_unknown", "object_id": "sensor.a", "key": "out"}
+    carriers = {"d": frozenset({"sensor.a"})}
+    for ignored, kept, left in (
+        (False, ["stale", "out"], {"silent"}),
+        (True, ["silent", "out"], set()),
+    ):
+        found = [silent, stale, {**outage, "ignored": ignored}]
+        result, out = settle_silent(found, entities, carriers)
+        assert ([f["key"] for f in result], out) == (kept, left)

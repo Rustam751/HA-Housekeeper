@@ -26,6 +26,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
 
 from .const import IMPORTANT_SILENT_DAYS, MQTT_SILENT_STORAGE_KEY, STORAGE_VERSION
+from .impact import ENTITY_OUTAGE_RULES
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -99,6 +100,40 @@ def _limit_days(limit_days: int, pause: int, important: bool) -> int | None:
     if important:
         return min(max(IMPORTANT_SILENT_DAYS, 2 * pause), limit_days)
     return max(limit_days, 2 * pause)
+
+
+def settle_silent(
+    findings: list[dict[str, Any]],
+    entities: list[dict[str, Any]],
+    carriers: dict[str, frozenset[str]],
+) -> tuple[list[dict[str, Any]], set[str]]:
+    """Leave out what would be said twice, once the decisions are on the findings.
+
+    A silent device whose important entities (``carriers``) all show an outage adds nothing; an outage
+    that is hidden does not count. What the sensors of the others no longer report is part of their
+    silence. Returns the findings and the keys of the silent ones left out, whose decisions are kept.
+    """
+    shown = {
+        f["object_id"]
+        for f in findings
+        if f["rule_id"] in ENTITY_OUTAGE_RULES and not f.get("ignored")
+    }
+    silent, left = set(), set()
+    for finding in findings:
+        if finding["rule_id"] != RULE:
+            continue
+        carried = carriers.get(finding["object_id"])
+        if carried and carried <= shown:
+            left.add(finding["key"])
+        else:
+            silent.add(finding["object_id"])
+    covered = {e["object_id"] for e in entities if e.get("device_id") in silent}
+    return [
+        f
+        for f in findings
+        if not (f["rule_id"] == "entity.stale" and f["object_id"] in covered)
+        and not (f["rule_id"] == RULE and f["key"] in left)
+    ], left
 
 
 class MqttSilentStore:

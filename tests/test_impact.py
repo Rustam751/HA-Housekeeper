@@ -87,6 +87,7 @@ def test_an_important_device_is_critical_or_in_active_use() -> None:
         _entity("sensor.unused", device_id="unused"),
         _auto("automation.on"),
         _auto("automation.off", "disabled"),
+        _entity("lock.old", device_id="retired", status="disabled"),
         {"object_type": "device", "object_id": "remote"},
         {"object_type": "device", "object_id": "old_remote"},
         {"object_type": "device", "object_id": "marked", "labels": ["housekeeper_critical"]},
