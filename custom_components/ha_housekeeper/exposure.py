@@ -172,11 +172,27 @@ def _own_alias(item: dict[str, Any]) -> bool:
     return any(normalize_alias(alias) not in own for alias in item.get("aliases") or [])
 
 
-def deliberate_voice(item: dict[str, Any], assistants: list[str], voice_device: bool) -> list[str]:
+def assist_exposes_new(hass: HomeAssistant) -> bool:
+    """False only when "expose new entities" reads as off for Assist: what it may use then was
+    chosen by hand. Unreadable counts as on, so that the default lists decide."""
+    try:
+        from homeassistant.components.homeassistant.const import DATA_EXPOSED_ENTITIES
+
+        return (
+            hass.data[DATA_EXPOSED_ENTITIES].async_get_expose_new_entities("conversation")
+            is not False
+        )
+    except Exception:  # noqa: BLE001 - another Home Assistant version or not set up
+        return True
+
+
+def deliberate_voice(
+    item: dict[str, Any], assistants: list[str], voice_device: bool, exposes_new: bool = True
+) -> list[str]:
     """The assistants whose use of an entity says something. Home Assistant exposes much to Assist
     by itself and stores it like a choice: without a voice device Assist only counts with a voice
-    name or for what would not have been exposed unasked."""
-    if voice_device or "conversation" not in assistants or _own_alias(item):
+    name or for what would not have been exposed unasked, everything when it exposes nothing new."""
+    if voice_device or not exposes_new or "conversation" not in assistants or _own_alias(item):
         return assistants
     try:
         by_default = _exposed_by_default(item)
@@ -190,6 +206,9 @@ def bridge_reach(hass: HomeAssistant, entity_ids: list[str]) -> set[str]:
     named: set[str] = set()
     for entry in hass.config_entries.async_entries():
         if entry.domain not in BRIDGE_DOMAINS or entry.state is not ConfigEntryState.LOADED:
+            continue
+        # Home Assistant makes these itself for each lock, camera or TV of a picked domain.
+        if entry.source == "accessory":
             continue
         options = entry.options if isinstance(entry.options, Mapping) else {}
         named.update(_clean_filter(options.get("filter")).get("include_entities", []))

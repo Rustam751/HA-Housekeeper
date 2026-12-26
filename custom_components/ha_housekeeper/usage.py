@@ -26,6 +26,7 @@ MEMBER_HELPERS = frozenset({"group", "min_max", "bayesian"})
 # Helpers that act on their own: no automation has to use what they regulate.
 REGULATORS = frozenset({"generic_thermostat", "generic_hygrostat"})
 _DEAD_STATES = ("unavailable", "unknown")
+_LEFT_OUT = ("exclude", "ignore", "blacklist")  # in the path of a setting: named to be left alone
 _CRITICAL = "critical:"
 _PLACES = ("device", "area", "floor", "label")
 # Where the triggers of Home Assistant take other device classes than their name says.
@@ -348,7 +349,8 @@ def settings_use(objects: list[dict[str, Any]], edges: list[dict[str, Any]]) -> 
     of the device of a sub-entry. Of several the first by key.
 
     Helpers are followed by ``indirect_use``, HomeKit counts as exposure, and what a list of
-    exclusions names is not used. An entry's own entities have no such edge.
+    exclusions, ignored or blacklisted entities names is not used. An entry's own entities have no
+    such edge.
     """
     by_key = {f"{o['object_type']}:{o['object_id']}": o for o in objects}
 
@@ -371,7 +373,7 @@ def settings_use(objects: list[dict[str, Any]], edges: list[dict[str, Any]]) -> 
         if (
             kind == "entity"
             and edge.get("relation") == "REFERENCES"
-            and "exclude" not in (edge.get("location") or "").lower()
+            and not any(word in (edge.get("location") or "").lower() for word in _LEFT_OUT)
             and runs(source)
         ):
             found[entity_id] = min(source, found.get(entity_id, source))

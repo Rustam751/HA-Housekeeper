@@ -123,7 +123,13 @@ from .entry_states import EntryStateHistory
 from .events import EventLog
 from .exceptions import ExceptionStore, entry_traits, traits, verdict
 from .exceptions import matches as _hits
-from .exposure import bridge_reach, deliberate_voice, has_voice_device, voice_reach
+from .exposure import (
+    assist_exposes_new,
+    bridge_reach,
+    deliberate_voice,
+    has_voice_device,
+    voice_reach,
+)
 from .finding_topics import apply_topics
 from .first_cleanup import FirstCleanupStore
 from .fix_ways import mark_deletions, mark_quiet_outages
@@ -2565,10 +2571,11 @@ class InventoryScanner:
         # as seen, like a dashboard. Only for the rating; the exposure page reads the full picture itself.
         ids = [o["object_id"] for o in entities]
         reach, homekit = voice_reach(self.hass, ids), bridge_reach(self.hass, ids)
-        voice_device = has_voice_device(entities)
+        voice_device, exposes_new = has_voice_device(entities), assist_exposes_new(self.hass)
         for item in entities:
             item.pop("exposed_to", None)
-            voiced = deliberate_voice(item, reach.get(item["object_id"], []), voice_device)
+            allowed = reach.get(item["object_id"], [])
+            voiced = deliberate_voice(item, allowed, voice_device, exposes_new)
             if item["object_id"] in homekit:
                 voiced = [*voiced, "homekit"]
             if voiced:

@@ -238,7 +238,8 @@ def test_a_sensor_in_the_settings_of_an_integration_is_soon() -> None:
     urgency, facts = judged("active")
     assert urgency == "soon" and {"fact": "in_integration", "id": "config_entry:e1"} in facts
     assert judged("disabled")[0] == "whenever"
-    assert judged("active", "options/exclude_entities/0")[0] == "whenever"
+    for left_out in ("exclude_entities", "ignored_entities", "Blacklist"):
+        assert judged("active", f"options/{left_out}/0")[0] == "whenever", left_out
 
 
 def test_a_silent_device_with_a_low_last_battery_gets_a_hint() -> None:

@@ -10,12 +10,15 @@ import pytest
 pytest.importorskip("homeassistant")
 pytest.importorskip("pytest_homeassistant_custom_component")
 
+from homeassistant.components.homeassistant.const import DATA_EXPOSED_ENTITIES  # noqa: E402
 from homeassistant.config_entries import ConfigEntryState  # noqa: E402
 from homeassistant.core import HomeAssistant  # noqa: E402
+from homeassistant.setup import async_setup_component  # noqa: E402
 from pytest_homeassistant_custom_component.common import MockConfigEntry  # noqa: E402
 
 from custom_components.ha_housekeeper import exposure as module  # noqa: E402
 from custom_components.ha_housekeeper.exposure import (  # noqa: E402
+    assist_exposes_new,
     bridge_reach,
     collect,
     deliberate_voice,
@@ -423,12 +426,28 @@ async def test_what_home_assistant_exposes_by_itself_is_no_use(hass: HomeAssista
     assert assist("light.hall", entity_category="diagnostic")
     assert deliberate_voice(item("light.hall"), ["cloud.alexa"], False) == ["cloud.alexa"]
 
-    entry = MockConfigEntry(
+    # Home Assistant exposes nothing new to Assist: what it may use was chosen by hand.
+    assert assist_exposes_new(hass), "not readable: the default lists decide"
+    await async_setup_component(hass, "homeassistant", {})
+    hass.data[DATA_EXPOSED_ENTITIES].async_set_expose_new_entities("conversation", False)
+    exposes_new = assist_exposes_new(hass)
+    found = deliberate_voice(item("light.hall"), ["conversation"], False, exposes_new)
+    assert found == ["conversation"]
+
+    picked = MockConfigEntry(
         domain="homekit",
         options={"filter": {"include_domains": ["light"], "include_entities": ["switch.a"]}},
     )
-    entry.add_to_hass(hass)
-    entry.mock_state(hass, ConfigEntryState.LOADED)
-    assert bridge_reach(hass, ["switch.a", "light.a"]) == {"switch.a"}
-    # Else the teardown unloads the real HomeKit, which is not installed here.
-    entry.mock_state(hass, ConfigEntryState.NOT_LOADED)
+    # What Home Assistant creates by itself for a lock or a camera of a picked domain.
+    by_itself = MockConfigEntry(
+        domain="homekit",
+        source="accessory",
+        options={"filter": {"include_entities": ["lock.a"]}},
+    )
+    for entry in (picked, by_itself):
+        entry.add_to_hass(hass)
+        entry.mock_state(hass, ConfigEntryState.LOADED)
+    assert bridge_reach(hass, ["switch.a", "light.a", "lock.a"]) == {"switch.a"}
+    for entry in (picked, by_itself):
+        # Else the teardown unloads the real HomeKit, which is not installed here.
+        entry.mock_state(hass, ConfigEntryState.NOT_LOADED)

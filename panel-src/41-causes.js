@@ -589,8 +589,10 @@ class CausesMixin {
     const via = (f.impact_facts || []).find(x => x.fact === other)?.via;
     // What only shows or exposes it says more than the settings of an integration.
     const hidden = f.reach === "visible" && !facts.has("on_dashboards") && !facts.has("shown_indirectly");
-    const settings = hidden && !facts.has("voice") ? (f.impact_facts || []).find(x => x.fact === "in_integration")?.id : "";
-    const reach = via ? (other === "used_in_part" ? "reach_part" : "reach_indirect") : f.reach === "visible" && facts.has("voice") && !facts.has("on_dashboards") ? "reach_voice" : settings ? "reach_in_integration" : `reach_${f.reach || "none"}`;
+    // For a device people switch off the urgency takes no voice assistant into account.
+    const voice = facts.has("voice") && !f.switch_off;
+    const settings = hidden && !voice ? (f.impact_facts || []).find(x => x.fact === "in_integration")?.id : "";
+    const reach = via ? (other === "used_in_part" ? "reach_part" : "reach_indirect") : f.reach === "visible" && voice && !facts.has("on_dashboards") ? "reach_voice" : settings ? "reach_in_integration" : `reach_${f.reach || "none"}`;
     const battery = !f.battery_hint ? "" : f.battery_hint.level == null ? this.t("batteryHintLow") : this.t("batteryHint", { level: this.formatNumber(f.battery_hint.level) });
     return [this.looseReach(f) || this.t(floor ? "reachFloor" : reach, { via: via ? this.objectName(via) : "", id: settings ? this.objectName(settings) : "" }), battery, f.guess ? this.t("levelGuess") : ""].filter(Boolean).join(" · ");
   }
