@@ -49,11 +49,13 @@
   - It says what is still missing for a preview, which findings are repaired together, and which are older than the list.
   - On the phone a tap on the chart only points at a value; ‹ › take you to the exact day or hour, and a large button opens or picks it.
   - The chart can be used with the keyboard and read without telling red from green.
-- **Findings:** what matters is rated earlier and higher.
+- **Findings:** what matters is rated earlier and higher, what is not used lower.
   - Silent MQTT devices are reported sooner, important ones after 2 days.
   - Alarms that never had to fire, such as a water alarm, no longer count as unused.
   - For safety and what is in use Housekeeper advises a look instead of an object note, and deleting is never preselected.
-  - The state of the house may look worse once after the update.
+  - Use through helpers, groups, scenes, areas, devices and labels counts now, one level weaker for just one of several members.
+  - A mere default exposure to Assist no longer counts without a voice device; what is picked one by one for HomeKit and settings of other integrations count.
+  - After the update many findings change their level once, up and down, and with them the state of the house.
 
 ### Fixed
 

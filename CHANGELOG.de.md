@@ -49,11 +49,13 @@
   - Es steht da, was für eine Vorschau noch fehlt, welche Funde zusammen bereinigt werden und welche älter sind als die Liste.
   - Am Handy wählt ein Tippen ins Diagramm nur an; mit ‹ › gehst du genau zum Tag oder zur Stunde, ein großer Knopf öffnet oder wählt.
   - Das Diagramm lässt sich mit der Tastatur bedienen und auch ohne Rot und Grün zu unterscheiden lesen.
-- **Befunde:** Wichtiges wird früher und höher eingestuft.
+- **Befunde:** Wichtiges wird früher und höher eingestuft, Ungenutztes niedriger.
   - Stille MQTT-Geräte werden früher gemeldet, wichtige schon nach 2 Tagen.
   - Alarme, die nie anspringen mussten, etwa ein Wasseralarm, gelten nicht mehr als ungenutzt.
   - Bei Sicherheitsrelevantem und Genutztem rät Housekeeper zum Nachsehen statt zur Objekt-Notiz, und Löschen ist nie vorausgewählt.
-  - Der Zustand des Hauses kann nach dem Update einmalig schlechter aussehen.
+  - Auch Nutzung über Helfer, Gruppen, Szenen, Bereiche, Geräte und Labels zählt jetzt, bei nur einem von mehreren Mitgliedern eine Stufe schwächer.
+  - Eine bloße Standardfreigabe für Assist zählt ohne Sprachgerät nicht mehr; einzeln für HomeKit Ausgewähltes und Einstellungen anderer Integrationen zählen.
+  - Nach dem Update ändern viele Befunde einmalig ihre Stufe, nach oben und nach unten, und damit auch der Zustand des Hauses.
 
 ### Behoben
 
