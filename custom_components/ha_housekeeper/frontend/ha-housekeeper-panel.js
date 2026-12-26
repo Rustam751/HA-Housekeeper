@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"ad1b506cd9"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"69fe26582b"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"f57527eb11"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"1b3f6f471a"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"40abc95867"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"9d04e904a8"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"05123a465e"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"6027196885"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"5b44ef3d03"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"5a44d8627b"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"2f0016c9eb"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"0b8e143f40"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"1768e26570"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"72d4e9a403"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"f4a5c3c9fd"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"53ee7e2bb3"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"686d898b2c"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"c6ed9672a1"}];
 
 const TEXT = {
   de: {
@@ -2146,7 +2146,7 @@ class StylesMixin {
       .wldet .poldetail{margin:0;padding:0;border:0}.wldet .poldetail .polwhy{color:inherit}.wlaside{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.wlaside small{color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1))}
       .fxdb .bhattest{padding:0}.fxdb .bhguide{padding:0}
       @container (max-width:560px){.wllist .wlrow,.wllist.viz .wlrow{grid-template-columns:38px minmax(0,1fr) auto 34px}.wllist .fxgo{grid-column:2;grid-row:1}.wllist .wlval{grid-column:3;grid-row:1;padding-top:4px}.wllist .wlval:has(.pill){grid-column:2/4;grid-row:2;text-align:left}.wllist .wlviz{grid-column:2/5;grid-row:2;padding-right:8px}.wllist .wlrow>:last-child:not(.wlval):not(.wlviz){grid-column:4;grid-row:1}}
-      @media(max-width:700px){.wltabs{display:block}.wlwin{padding-top:8px;flex-wrap:wrap}.wldet .btn,.wlpage .fxdh .iconbtn,.wlpage .fxdh .rowmenu summary,.wllist .rowmenu summary,.wlwin .chip,.wlfold button{min-height:44px}.wlpage .fxdh .iconbtn{width:44px;height:44px}}
+      @media(max-width:700px){.wltabs{display:block}.wlwin{padding-top:8px;flex-wrap:wrap}.head-actions:has(.expbtn){flex-wrap:wrap}.head-actions:has(.expbtn) .scanago{flex:1 1 100%}.wldet .btn,.wlpage .fxdh .iconbtn,.wlpage .fxdh .rowmenu summary,.wllist .rowmenu summary,.wlwin .chip,.wlfold button{min-height:44px}.wlpage .fxdh .iconbtn{width:44px;height:44px}}
       @media(max-width:600px){.fxlv button{display:block;padding:12px 6px 10px;text-align:center}.fxlv b{display:block;margin-bottom:5px;font-size:calc(24px*var(--hk-fs,1))}.fxlv strong{display:block;font-size:calc(12px*var(--hk-fs,1));line-height:1.2}.fxlv small{display:none}.fxdo .btn{min-height:44px}.fxpage>*,.fxpage>.panel{margin-bottom:12px}}
     </style>`;
   }
@@ -5699,8 +5699,8 @@ class SettingsMixin {
 
   // Behind the taps that are still on their way: an answer from before them would undo them on the screen.
   loadSafetyNotify() {
+    const step = this._safetyStep; // of now: a tap that comes while this one waits is sent after it
     this._safetyQueue = (this._safetyQueue || Promise.resolve()).catch(() => {}).then(async () => {
-      const step = this._safetyStep;
       try {
         const now = await this._hass.callWS({ type: "ha_housekeeper/safety_notify_get" });
         this.safetyNotifyFailed = false;
@@ -10165,7 +10165,7 @@ class ReliabilityNewMixin {
     const figures = r.entries.map(e => e.availability).filter(Number.isFinite), th = r.thresholds || {}, cov = r.coverage;
     const count = this.tCount("rnSub", r.entries.length), avg = figures.length ? figures.reduce((n, v) => n + v, 0) / figures.length : null;
     const coverage = cov && cov.observed_share !== null && cov.observed_share !== undefined ? this.coverageNote(this.t("relCoverage", { days: r.window_days, withData: this.formatNumber(cov.with_data), known: this.formatNumber(cov.known), share: this.formatNumber(cov.observed_share) })) : "";
-    const has = { dead: e => Boolean(e.dead), outages: e => !e.dead && this.relOutages(e).n > 0, setup: e => Boolean(e.setup), joint: e => this.relJointOf(r, e.entry_id).length > 0 };
+    const has = { dead: e => Boolean(e.dead), outages: e => !e.dead && this.relOutages(e).n > 0, setup: e => Boolean(e.setup), joint: e => this.relJointOf(r, e.entry_id).length > 0, reauth: e => this.relStatusOf(e, "reauth"), notloaded: e => this.relStatusOf(e, "notloaded") && !this.apPausedItem(e.entry_id), cloud: e => this.relStatusOf(e, "cloud") };
     return this.worklist({
       ...page, title: this.t("rnTitle"), hint: this.t(r.joint?.length ? "rnHintJoint" : "rnHint"), items, sub: avg === null ? count : `${count}, ${this.t("rnAvg", { avg: this.sysPercent(avg) })}`,
       levels: { now: this.t("rnNow", { yellow: this.sysPercent(REL_YELLOW) }), soon: this.t("rnSoon", { green: this.sysPercent(REL_GREEN) }), good: this.t("rnGood", { green: this.sysPercent(REL_GREEN) }) },
@@ -10177,7 +10177,7 @@ class ReliabilityNewMixin {
         { key: "last", label: "relColLast", dir: "desc", get: item => item.entry.last_disruption?.end ?? null },
         ...(r.comparison?.available ? [{ key: "delta", label: "relColDelta", dir: "asc", get: item => item.entry.delta ?? null }] : []),
       ],
-      filters: [{ name: "state", label: "relColStatus", all: this.t("relAllStates"), options: [["dead", this.t("relOnlyDead")], ["outages", this.t("rnOutages")], ["setup", this.t("relOnlySetup")], ["joint", this.t("rnJointFilter")]].filter(([v]) => r.entries.some(has[v])) }],
+      filters: [{ name: "state", label: "relColStatus", all: this.t("relAllStates"), options: [["dead", this.t("relOnlyDead")], ["outages", this.t("rnOutages")], ["setup", this.t("relOnlySetup")], ["joint", this.t("rnJointFilter")], ["reauth", this.t("relReauth")], ["notloaded", this.t("relStNotLoaded")], ["cloud", this.t("relLayerCloud")]].filter(([v]) => r.entries.some(has[v])) }],
       filterFns: { state: (item, v) => has[v]?.(item.entry) },
       menuRows: [this.menuItem("data-rel-compare", this.t("relCompare"), this.relCompare)],
       exporter: { name: "reliability", header: [this.t("utName"), "Domain", this.t("relSortAvail"), this.t("relSortOutages"), this.t("relColLongest")], rows: list => list.map(({ entry: e }) => [e.title, e.domain, e.availability ?? "", e.shared_outages ?? 0, e.longest_outage ?? ""]) },
@@ -10674,7 +10674,7 @@ class RunsNewMixin {
     const idle = !off && !early && row.runs === 0, now = Boolean(red) || dims.some(id => row.dimensions[id].level === "red");
     const level = off ? "good" : now ? "now" : found.length || badDim || idle ? "soon" : "good", finding = red || found[0];
     const reason = badDim ? this.esc(row.dimensions[badDim].reasons.map(x => this.dimReason(x)).join(" · ")) : "", n = v => this.formatNumber(v);
-    const line = off ? this.t("rwOff") : finding ? this.runFindingText(finding) : badDim ? reason : idle ? this.t("rwIdle") : !row.runs ? this.t("rwNoneYet") : row.errors ? this.t("rwSomeErrors", { n: n(row.errors), m: n(row.runs) }) : this.t("rwAllFine");
+    const line = off ? this.t("rwOff") : finding ? this.runFindingText(finding) : badDim ? reason : idle ? this.t("rwIdle") : row.runs === null ? this.t("rwRunsUnknown") : !row.runs ? this.t("rwNoneYet") : row.errors ? this.t("rwSomeErrors", { n: n(row.errors), m: n(row.runs) }) : this.t("rwAllFine");
     return {
       id: row.entity_id, row, run, level, icon: "mdi:robot-outline", name: row.name, search: `${row.name} ${row.entity_id}`, line, ...(off ? { pill: this.t("ovStateOff"), tone: "mute" } : {}),
       value: row.runs === null ? "–" : row.errors ? this.t("rwOf", { n: n(row.errors), m: `${n(row.runs)}${run?.lower_bound ? "+" : ""}` }) : `${n(row.runs)}${run?.lower_bound ? "+" : ""}`, unit: row.errors ? this.t("rwWithError") : this.t(row.runs === 1 ? "rwRun" : "rwRuns"),
@@ -10747,7 +10747,7 @@ Object.assign(TEXT.de, {
   rwTitle: "Wie laufen sie?", rwHint: "Letzte 7 Tage. Jedes Kästchen ist ein Lauf, × heißt Fehler", rwRefreshHint: "Startet einen neuen Scan und zählt danach die Läufe neu, damit diese Seite und die Befunde zusammenpassen.",
   rwSub: "{n} Automationen", rwSub1: "1 Automation", rwSubBad: "{n} davon brauchen dich jetzt", rwSubBad1: "eine davon braucht dich jetzt", rwSubFine: "keine braucht dich jetzt",
   rwNow: "Scheitert oder zeigt ins Leere", rwSoon: "Kein Lauf oder ein Schwachpunkt", rwGood: "Hier ist nichts zu tun", rwNone: "Kein Lauf in 7 Tagen",
-  rwOff: "Ausgeschaltet", rwIdle: "Eingeschaltet, aber kein Lauf in den letzten 7 Tagen", rwNoneYet: "Noch kein Lauf gezählt", rwAllFine: "Alle Läufe ohne Fehler", rwSomeErrors: "{n} von {m} Läufen mit Fehler", rwOf: "{n} von {m}", rwWithError: "mit Fehler", rwRun: "Lauf", rwRuns: "Läufe", rwCount: "{n} Läufe", rwPerDay: "etwa {n} am Tag",
+  rwOff: "Ausgeschaltet", rwIdle: "Eingeschaltet, aber kein Lauf in den letzten 7 Tagen", rwRunsUnknown: "Ihre Läufe sind hier nicht bekannt", rwNoneYet: "Noch kein Lauf gezählt", rwAllFine: "Alle Läufe ohne Fehler", rwSomeErrors: "{n} von {m} Läufen mit Fehler", rwOf: "{n} von {m}", rwWithError: "mit Fehler", rwRun: "Lauf", rwRuns: "Läufe", rwCount: "{n} Läufe", rwPerDay: "etwa {n} am Tag",
   rwSamePoint: "Das ist derselbe Punkt wie unter „Befunde“. Was du hier entscheidest, gilt auch dort.", rwOpen: "In Home Assistant öffnen", rwOpenHint: "Öffnet die Automation in Home Assistant. Housekeeper ändert nichts.", rwChecks: "Sieben Prüfungen",
   rwMeansIdle: "Kaputt geht dadurch nichts. Vielleicht läuft sie nur selten oder nur zu einer Jahreszeit. Wenn nicht, sieh dir den Auslöser an.",
   rwMeans_integrity: "Ein Teil der Automation zeigt auf etwas, das fehlt oder gerade nicht erreichbar ist. Dieser Teil bewirkt nichts.", rwMeans_reliability: "Die Automation tut nicht immer, was sie soll.", rwMeans_effectiveness: "Sie läuft, erreicht aber dein Ziel nicht jedes Mal.", rwMeans_maintainability: "Sie funktioniert, ist später aber schwer zu ändern.", rwMeans_restart_safety: "Startet Home Assistant mitten im Lauf neu, wird der Rest nicht mehr ausgeführt.", rwMeans_efficiency: "Sie startet oft, ohne etwas zu bewirken.", rwMeans_conflicts: "Eine andere Automation schaltet vielleicht dasselbe Gerät anders. Einzelheiten stehen unter der Liste.",
@@ -10757,7 +10757,7 @@ Object.assign(TEXT.en, {
   rwTitle: "How do they run?", rwHint: "Last 7 days. Each box is a run, × means an error", rwRefreshHint: "Starts a new scan and counts the runs again afterwards, so this page and the findings match.",
   rwSub: "{n} automations", rwSub1: "1 automation", rwSubBad: "{n} of them need you now", rwSubBad1: "one of them needs you now", rwSubFine: "none needs you now",
   rwNow: "Fails or points to nothing", rwSoon: "No run or a weak spot", rwGood: "Nothing to do here", rwNone: "No run in 7 days",
-  rwOff: "Switched off", rwIdle: "Switched on, but no run in the last 7 days", rwNoneYet: "No run counted yet", rwAllFine: "All runs without an error", rwSomeErrors: "{n} of {m} runs with an error", rwOf: "{n} of {m}", rwWithError: "with an error", rwRun: "run", rwRuns: "runs", rwCount: "{n} runs", rwPerDay: "about {n} a day",
+  rwOff: "Switched off", rwIdle: "Switched on, but no run in the last 7 days", rwRunsUnknown: "Its runs are not known here", rwNoneYet: "No run counted yet", rwAllFine: "All runs without an error", rwSomeErrors: "{n} of {m} runs with an error", rwOf: "{n} of {m}", rwWithError: "with an error", rwRun: "run", rwRuns: "runs", rwCount: "{n} runs", rwPerDay: "about {n} a day",
   rwSamePoint: "This is the same point as under “Findings”. What you decide here counts there too.", rwOpen: "Open in Home Assistant", rwOpenHint: "Opens the automation in Home Assistant. Housekeeper changes nothing.", rwChecks: "Seven checks",
   rwMeansIdle: "Nothing breaks because of this. Maybe it runs only rarely or only in one season. If not, look at its trigger.",
   rwMeans_integrity: "A part of the automation points to something that is missing or cannot be reached. That part has no effect.", rwMeans_reliability: "The automation does not always do what it should.", rwMeans_effectiveness: "It runs, but does not reach your goal every time.", rwMeans_maintainability: "It works, but will be hard to change later.", rwMeans_restart_safety: "If Home Assistant restarts in the middle of a run, the rest is not carried out.", rwMeans_efficiency: "It starts often without any effect.", rwMeans_conflicts: "Another automation may switch the same device differently. The details are below the list.",
@@ -10997,8 +10997,9 @@ class RecorderNewMixin {
     const state = this.stormsError ? this.notice("err", this.stormsError) : !r ? this.skeleton("stormLoading") : !r.available ? `<p class="factnote">${this.t("relNoRecorder")}</p>` : r.busy ? `${this.skeleton("relBusy")}<p class="factnote">${this.t("relBusy")}</p>` : "";
     Object.assign(page, { windows, state, at: this.isoOf(r?.computed_at) || this.loadedAt("storms"), loading: this.stormsLoading, refresh: "data-storm-refresh" });
     if (state) return this.worklist({ ...page, items: [] });
-    if (tab === "events") return this.worklist({ ...page, windows: "", body: `<div class="wlwin">${windows}</div>${this.recEvents(r, bursts)}` });
     this.stormsExporter(r);
+    page.exportId = "recload"; // findings, entities, integrations and events in one file
+    if (tab === "events") return this.worklist({ ...page, windows: "", body: `<div class="wlwin">${windows}</div>${this.recEvents(r, bursts)}` });
     const n = v => this.formatNumber(v), th = r.thresholds || {}, top = r.entities[0], days = r.window_days || 1;
     const share = top && r.per_day ? Math.round((1000 * top.per_day) / r.per_day) / 10 : 0;
     const entry = this.recEntry(r), of = entry ? items.filter(item => item.type === "entity" && item.entry === entry.entry_id).length : 0;
@@ -12857,7 +12858,7 @@ class WorklistMixin {
   wlAlone() { return Boolean(this.wlOpen) && Boolean(this.data) && this.wlOn() && this.fxMode() === "single"; }
 
   /* The page of one tab.
-     id, tab, tabs [{ id, label, count (to look at; 0 and unknown stay empty), tone }]; sub, at, loading, refresh (data attribute): the head.
+     id, tab, tabs [{ id, label, count (to look at; 0 and unknown stay empty), tone }]; sub, at, loading, refresh (data attribute), exportId (a page exporter): the head.
      body: ready HTML instead of a list (a tab that keeps its content). state: HTML while there is nothing to list (loading, an error).
      items: [{ id, level now|soon|good, icon, name, line, viz, value, unit, what, means, action, menu, chart, facts [[label, value, bad]],
        extra, group, box, search, plus what the filters read }], already in the order of their weight. more: how many the server left out.
@@ -12868,7 +12869,7 @@ class WorklistMixin {
     // Another page or tab starts closed; what the address asked for (no page yet) stays open.
     // While the page loads its tab may still change: nothing is closed then.
     if (this._wlFor !== key && !p.state && !p.pending) { if (this._wlFor) { this.wlOpen = ""; this.wlLevel = ""; this.wlPick = false; } this._wlFor = key; }
-    this._wlHead = { sub: p.state || p.body ? "" : p.sub || "", at: p.at || null, loading: Boolean(p.loading), refresh: p.refresh || "", hint: p.refreshHint || "" };
+    this._wlHead = { sub: p.state || p.body ? "" : p.sub || "", at: p.at || null, loading: Boolean(p.loading), refresh: p.refresh || "", hint: p.refreshHint || "", exportId: p.state ? "" : p.exportId || "" };
     this._wlNav = []; this._wlFull = false;
     const tabs = `<div class="wltabs">${this.viewTabBar(p.id, p.tabs.map(t => ({ ...t, count: t.count || undefined })), p.tab)}${p.windows && !p.body ? `<div class="wlwin">${p.windows}</div>` : ""}</div>`;
     const frame = (inner, cls = "") => `<div class="fxpage wlpage${cls}">${tabs}${inner}</div>`;
@@ -12921,14 +12922,14 @@ class WorklistMixin {
       rows: p.bulk !== undefined ? [this.menuItem("data-wl-pick", this.t("fxPick"), picking)] : [],
       groups: [[`<div class="menuhead">${this.t("sortBy")}</div>`, ...sorts.map(s => this.menuItem(`data-lsort="${id}|${s.key}|${s.dir}"`, this.t(s.label), st.sort === s.key))], ...(p.menuRows?.length ? [p.menuRows] : [])],
     };
-    const bar = p.items.length > 5 || narrowed ? this.listBar(id, { table: true, dense: true, sorts: [], filters: (p.filters || []).filter(f => f.options.length), hits: shown.length, menu }) : "";
+    const bar = p.items.length > 5 || narrowed ? this.listBar(id, { table: true, dense: true, sorts: [], filters: (p.filters || []).filter(f => f.options.length), hits: shown.length, menu }) : "", small = !bar && p.items.length ? this.viewMenu(id, { dense: true, ...menu }) : ""; // a short list needs no search, but its menu
     const head = item => (p.levels ? item.level : item.group);
     const rows = pg.rows.map((item, i) => `${ranked && head(item) !== (pg.rows[i - 1] && head(pg.rows[i - 1])) ? this.wlGroupHead(p, head(item), shown, foldable) : ""}${this.wlRow(p, item, item === current)}`).join("");
     const good = foldable && !unfolded && shown.some(item => item.level === "good") ? this.wlGroupHead(p, "good", shown, true) : "";
     const more = p.more && unfolded && (!this.wlLevel || this.wlLevel === "good") ? `<div class="fxfoot"><span>${this.esc(this.t("wlMore", { n: this.formatNumber(p.more) }))}</span></div>` : "";
     const empty = p.items.length ? this.noMatches(id) : `<ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.esc(p.empty || this.t("wlNothing"))}`;
     const axis = p.axis && shown.length ? `<div class="wlrow wlaxis" aria-hidden="true"><span class="fxlead"></span><span class="fxgo"></span><span class="wlviz">${p.axis}</span></div>` : "";
-    return `<section class="panel fxlist wllist${picking ? " sel" : ""}${p.items.some(item => item.viz) ? " viz" : ""}${this.isDenseList(id) ? " dense" : ""}"><div class="panelhead"><div><h2>${this.esc(title)}</h2>${p.hint ? `<p>${this.esc(p.hint)}</p>` : ""}</div>${this.wlLevel ? `<button type="button" class="link" data-wl-level="${this.wlLevel}">${this.t("showAll")}</button>` : ""}</div>${p.note || ""}${bar}${axis}${shown.length ? `<div class="fxrows">${rows}${good}</div>` : `<div class="emptymsg">${empty}</div>`}${more}${pg.footer}${p.foot || ""}${picking && p.bulk ? `<div class="fxselbar">${this.wlMade(p.bulk, shown)}</div>` : ""}</section>`;
+    return `<section class="panel fxlist wllist${picking ? " sel" : ""}${p.items.some(item => item.viz) ? " viz" : ""}${this.isDenseList(id) ? " dense" : ""}"><div class="panelhead"><div><h2>${this.esc(title)}</h2>${p.hint ? `<p>${this.esc(p.hint)}</p>` : ""}</div>${this.wlLevel ? `<button type="button" class="link" data-wl-level="${this.wlLevel}">${this.t("showAll")}</button>` : ""}${small}</div>${p.note || ""}${bar}${axis}${shown.length ? `<div class="fxrows">${rows}${good}</div>` : `<div class="emptymsg">${empty}</div>`}${more}${pg.footer}${p.foot || ""}${picking && p.bulk ? `<div class="fxselbar">${this.wlMade(p.bulk, shown)}</div>` : ""}</section>`;
   }
 
   wlGroupHead(p, key, shown, foldable) {
@@ -12966,10 +12967,10 @@ class WorklistMixin {
   // The head of the page: one line that says how it stands, and one button, which reads the data of this page again.
   wlHeadLine() { return this._wlHead?.sub ? `<span class="sub">${this.esc(this._wlHead.sub)}</span>` : ""; }
   wlHeadActions() {
-    const { at, loading, refresh, hint } = this._wlHead || {};
+    const { at, loading, refresh, hint, exportId } = this._wlHead || {};
     if (!refresh) return "";
     const stand = loading ? this.t("sysReading") : at ? this.t("sysAsOf", { time: this.formatDate(at) }) : "";
-    return `<div class="head-actions">${stand ? `<span class="scanago">${this.esc(stand)}</span>` : ""}<button type="button" class="btn" ${refresh} title="${this.esc(hint || this.t("sysRefreshHint"))}" ${loading ? 'disabled aria-busy="true"' : ""}><ha-icon icon="mdi:refresh" class="${loading ? "spin" : ""}"></ha-icon>${this.t("sysRefresh")}</button></div>`;
+    return `<div class="head-actions">${stand ? `<span class="scanago">${this.esc(stand)}</span>` : ""}${exportId ? this.exportMenu(exportId) : ""}<button type="button" class="btn" ${refresh} title="${this.esc(hint || this.t("sysRefreshHint"))}" ${loading ? 'disabled aria-busy="true"' : ""}><ha-icon icon="mdi:refresh" class="${loading ? "spin" : ""}"></ha-icon>${this.t("sysRefresh")}</button></div>`;
   }
 
   wlShow(id) {
@@ -15746,7 +15747,7 @@ class DiagnosticsMixin {
     const byId = new Map((this.runs?.items || []).map(r => [r.entity_id, r]));
     return items.map(i => {
       const r = byId.get(i.entity_id);
-      return { ...i, runs: this.runs ? r?.runs ?? 0 : null, errors: this.runs ? r?.errors ?? 0 : null };
+      return { ...i, runs: this.runs ? r?.runs ?? 0 : null, errors: this.runs ? r?.errors ?? 0 : null, mean_ms: r?.mean_ms ?? null, max_ms: r?.max_ms ?? null };
     });
   }
 
@@ -15826,6 +15827,7 @@ class DiagnosticsMixin {
   }
 
   scriptsList(rows) {
+    const timed = !this.isClassic(); // the classic page has the durations in its list of all runs
     const rank = { red: 0, warn: 1, info: 2, ok: 3, unknown: 4 };
     const total = o => o.callers.automation + o.callers.script, problem = o => o.worst === "red" || o.worst === "warn";
     const num = v => (v === null ? "–" : this.esc(this.formatNumber(v)));
@@ -15834,6 +15836,7 @@ class DiagnosticsMixin {
       { key: "name", label: "utName", cell: o => `${this.nameCell(o.name, o.entity_id)}<span class="qlight" aria-hidden="true">${SCRIPT_DIM_ORDER.map(id => `<i class="${QL_TONE[o.dimensions[id].level]}" title="${this.esc(this.t(`dim_${id}`))}"></i>`).join("")}</span>` },
       { key: "runs", label: "runsColRuns", dir: "desc", cell: o => num(o.runs) },
       { key: "errors", label: "runsColErrors", dir: "desc", cell: o => num(o.errors) },
+      ...(timed ? [{ key: "duration", label: "runsColDuration", dir: "desc", cell: o => (o.mean_ms === null ? "–" : `${this.runsDuration(o.mean_ms)} / ${this.runsDuration(o.max_ms)}`) }] : []),
       ...SCRIPT_DIM_ORDER.map(dimCol),
       { key: "callers", label: "scColCallers", dir: "asc", cell: o => this.scriptCallers(o) },
     ];
@@ -15844,6 +15847,7 @@ class DiagnosticsMixin {
         { key: "name", label: "utName", dir: "asc", get: o => o.name },
         { key: "runs", label: "runsColRuns", dir: "desc", get: o => o.runs },
         { key: "errors", label: "runsColErrors", dir: "desc", get: o => o.errors },
+        ...(timed ? [{ key: "duration", label: "runsColDuration", dir: "desc", get: o => o.mean_ms }] : []),
         ...SCRIPT_DIM_ORDER.map(id => ({ key: id, label: `dim_${id}`, dir: "asc", get: o => rank[o.dimensions[id].level] })),
         { key: "callers", label: "scColCallers", dir: "asc", get: total },
       ],
@@ -15859,8 +15863,8 @@ class DiagnosticsMixin {
       },
       text: o => `${o.name} ${o.entity_id}`, tie: o => o.entity_id, empty: "scNone", columns,
       rowAttrs: o => `data-object="${this.esc(`script:${o.entity_id}`)}" tabindex="0" role="button" aria-label="${this.esc(o.name)}"`,
-      exportName: "scripts", header: [this.t("utName"), "ID", this.t("runsColRuns"), this.t("runsColErrors"), ...SCRIPT_DIM_ORDER.map(id => this.t(`dim_${id}`)), this.t("scColCallers")],
-      rows: o => [o.name, o.entity_id, o.runs ?? "", o.errors ?? "", ...SCRIPT_DIM_ORDER.map(id => this.t(`ql_${o.dimensions[id].level}`)), total(o)],
+      exportName: "scripts", header: [this.t("utName"), "ID", this.t("runsColRuns"), this.t("runsColErrors"), ...(timed ? [`${this.t("runsColDuration")} (ms, mean)`, `${this.t("runsColDuration")} (ms, max)`] : []), ...SCRIPT_DIM_ORDER.map(id => this.t(`dim_${id}`)), this.t("scColCallers")],
+      rows: o => [o.name, o.entity_id, o.runs ?? "", o.errors ?? "", ...(timed ? [o.mean_ms ?? "", o.max_ms ?? ""] : []), ...SCRIPT_DIM_ORDER.map(id => this.t(`ql_${o.dimensions[id].level}`)), total(o)],
     });
   }
 

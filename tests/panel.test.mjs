@@ -12572,20 +12572,28 @@ test("an answer of a scan does not undo a tap that still waits, and a failure af
   const wait = ms => new Promise(done => setTimeout(done, ms)), chosen = () => el.safetyNotify.phones.filter(p => p.chosen).map(p => p.id).join();
   let now = [], fail = false;
   const answer = () => ({ enabled: true, open: 0, phones: ["a", "b"].map(id => ({ id, name: id, available: true, chosen: now.includes(id) })) });
+  // The server answers when the test says so, one call after the other: nothing here depends on how fast the computer is.
+  const calls = [], next = async () => {
+    for (let i = 0; i < 1000 && !calls.length; i++) await wait(1);
+    const { msg, done, failed } = calls.shift();
+    if (msg.phones) now = [...msg.phones];
+    if (fail) failed(new Error("x")); else done(answer());
+    await wait(0);
+  };
   el.render = () => { el.notifyCard(); }; el.failed = () => {};
   el.data = { ...DATA, meta: { ...DATA.meta, scanned_at: "1", notify_safety: true } };
-  el._hass = { language: "en", callWS: async msg => { await wait(5); if (fail) throw new Error("x"); if (msg.phones) now = [...msg.phones]; return answer(); } };
+  el._hass = { language: "en", callWS: msg => new Promise((done, failed) => calls.push({ msg, done, failed })) };
   el.notifyCard();
   assert.ok(el.notifyCard().includes(el.t("snLoading")));
-  await wait(20);
+  await next();
   el.setSafetyNotify({ phone: "a", chosen: true }); el.setSafetyNotify({ phone: "b", chosen: true });
   el.data.meta.scanned_at = "2"; el.render();
-  await wait(8);
-  assert.equal(chosen(), "a,b");
+  await next();
+  assert.equal(chosen(), "a,b", "the answer to the first tap knows nothing of the second");
   el.setSafetyNotify({ phone: "a", chosen: false });
-  await wait(50);
-  assert.equal(chosen(), "b"); assert.equal(now.join(), "b");
-  fail = true; el.data.meta.scanned_at = "3"; el.render(); await wait(20);
+  for (let left = 3; left; left--) { await next(); assert.equal(chosen(), "b"); } // the second tap, the scan, the third tap
+  assert.equal(now.join(), "b");
+  fail = true; el.data.meta.scanned_at = "3"; el.render(); await next();
   assert.ok(el.notifyCard().includes("data-safety-retry") && el.notifyCard().includes('data-safety-phone="b"'));
   el.view = "settings"; el.settingsTab = "scan";
   assert.equal(el.liveStatus(), el.t("snLoadFailed"));
@@ -12601,4 +12609,33 @@ test("a page that failed to draw does not keep later taps from being sent", asyn
   await el.setSafetyNotify({ enabled: true }).catch(() => {});
   await el.setSafetyNotify({ enabled: false }).catch(() => {});
   assert.deepEqual(sent, [true, false]);
+});
+
+test("the rebuilt pages lack nothing of the classic ones: menu of a short list, exports, durations and filters", () => {
+  const { el } = panel("en");
+  el.prefs = { ...el.prefs, pages: "new" }; el._fxMode = "split"; el.render = () => {}; el.data = { ...DATA, findings: [] };
+  // A short list has no search, but its menu.
+  el.view = "reliability"; el._relRequested = el.relWindow = 7;
+  const entry = (entry_id, extra = {}) => ({ entry_id, title: entry_id, domain: "x", state: "loaded", entities: 1, permanent: 0, availability: 100, shared_outages: 0, period_total: 0, periods: [], days: [], layer: null, ...extra });
+  el.reliability = { available: true, window_days: 7, start: 0, end: 1, computed_at: 1, unstable: { total: 0, items: [], entities: {} }, entries: [entry("login", { reauth: true }), entry("broken", { state: "setup_error" }), entry("cloud", { shared_outages: 1, longest_outage: 900, availability: 99, layer: "cloud" }), entry("fine")] };
+  let html = el.reliabilityView();
+  assert.ok(html.includes("data-rel-compare") && html.includes('data-exp-fmt="wl_reliability_integrations|csv"') && !html.includes('data-lq="wl_reliability_integrations"'));
+  const rows = () => [...el.reliabilityView().matchAll(/data-wl-row="([^"]*)"/g)].map(m => m[1]).join();
+  for (const [value, id] of [["reauth", "login"], ["notloaded", "broken"], ["cloud", "cloud"]]) { el.lv.wl_reliability_integrations.f = { state: value }; assert.equal(rows(), id); }
+  // The whole load of the recorder can be exported again, from the list and from the events.
+  el.view = "recorder"; el._stormsRequested = el.stormsWindow; el._dbRequested = true; el.dbHealth = { available: false };
+  el.storms = { available: true, window_days: 1, total_rows: 10, per_day: 10, entity_count: 1, event_total: 5, excluded: {}, thresholds: {}, findings: [], entities: [{ entity_id: "sensor.a", name: "a", entry_id: "e1", rows: 10, per_day: 10, no_new_state: 0.1, attr_bytes: 10, peak_hour: 1 }], integrations: [{ entry_id: "e1", title: "Hub", entities: 1, per_day: 10, row_share: 100, load_share: 100 }], events: [{ type: "demo", count: 5 }] };
+  for (const tab of ["load", "events"]) {
+    el.viewTab = { recorder: tab }; el._exporters = {};
+    el.recorderView();
+    assert.ok(el.wlHeadActions().includes('data-exp-menu="recload"'));
+    assert.equal(el._exporters.recload.sections.map(x => x.name).join(), "entities,integrations,events");
+  }
+  // How long a script takes; and an automation whose runs are not known is not said to have none.
+  const dims = Object.fromEntries(["integrity", "reliability", "effectiveness", "maintainability", "restart_safety", "efficiency", "conflicts"].map(id => [id, { level: "ok", reasons: [] }]));
+  el.view = "runs"; el._qualityRequested = el._runsRequested = true;
+  el.diag = { quality: { items: [{ entity_id: "automation.cut", name: "cut", status: "active", worst: "ok", dimensions: dims }], scripts: [{ entity_id: "script.s", name: "s", status: "active", worst: "ok", dimensions: dims, callers: { automation: 1, script: 0 } }] }, loading: false, error: "" };
+  el.runs = { window_days: 7, since: "2026-01-01T00:00:00+00:00", total: 9, items: [{ object_type: "script", entity_id: "script.s", name: "s", runs: 3, errors: 0, conditions: 0, mean_ms: 1500, max_ms: 4000, per_day: [], findings: [] }] };
+  assert.equal(el.runPoints()[0].line, "Its runs are not known here");
+  assert.ok(el.scriptsList(el.overviewRows(el.diag.quality.scripts)).includes(`${el.runsDuration(1500)} / ${el.runsDuration(4000)}`));
 });

@@ -23,8 +23,9 @@ class RecorderNewMixin {
     const state = this.stormsError ? this.notice("err", this.stormsError) : !r ? this.skeleton("stormLoading") : !r.available ? `<p class="factnote">${this.t("relNoRecorder")}</p>` : r.busy ? `${this.skeleton("relBusy")}<p class="factnote">${this.t("relBusy")}</p>` : "";
     Object.assign(page, { windows, state, at: this.isoOf(r?.computed_at) || this.loadedAt("storms"), loading: this.stormsLoading, refresh: "data-storm-refresh" });
     if (state) return this.worklist({ ...page, items: [] });
-    if (tab === "events") return this.worklist({ ...page, windows: "", body: `<div class="wlwin">${windows}</div>${this.recEvents(r, bursts)}` });
     this.stormsExporter(r);
+    page.exportId = "recload"; // findings, entities, integrations and events in one file
+    if (tab === "events") return this.worklist({ ...page, windows: "", body: `<div class="wlwin">${windows}</div>${this.recEvents(r, bursts)}` });
     const n = v => this.formatNumber(v), th = r.thresholds || {}, top = r.entities[0], days = r.window_days || 1;
     const share = top && r.per_day ? Math.round((1000 * top.per_day) / r.per_day) / 10 : 0;
     const entry = this.recEntry(r), of = entry ? items.filter(item => item.type === "entity" && item.entry === entry.entry_id).length : 0;

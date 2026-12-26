@@ -493,8 +493,8 @@ class SettingsMixin {
 
   // Behind the taps that are still on their way: an answer from before them would undo them on the screen.
   loadSafetyNotify() {
+    const step = this._safetyStep; // of now: a tap that comes while this one waits is sent after it
     this._safetyQueue = (this._safetyQueue || Promise.resolve()).catch(() => {}).then(async () => {
-      const step = this._safetyStep;
       try {
         const now = await this._hass.callWS({ type: "ha_housekeeper/safety_notify_get" });
         this.safetyNotifyFailed = false;

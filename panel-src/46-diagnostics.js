@@ -80,7 +80,7 @@ class DiagnosticsMixin {
     const byId = new Map((this.runs?.items || []).map(r => [r.entity_id, r]));
     return items.map(i => {
       const r = byId.get(i.entity_id);
-      return { ...i, runs: this.runs ? r?.runs ?? 0 : null, errors: this.runs ? r?.errors ?? 0 : null };
+      return { ...i, runs: this.runs ? r?.runs ?? 0 : null, errors: this.runs ? r?.errors ?? 0 : null, mean_ms: r?.mean_ms ?? null, max_ms: r?.max_ms ?? null };
     });
   }
 
@@ -160,6 +160,7 @@ class DiagnosticsMixin {
   }
 
   scriptsList(rows) {
+    const timed = !this.isClassic(); // the classic page has the durations in its list of all runs
     const rank = { red: 0, warn: 1, info: 2, ok: 3, unknown: 4 };
     const total = o => o.callers.automation + o.callers.script, problem = o => o.worst === "red" || o.worst === "warn";
     const num = v => (v === null ? "–" : this.esc(this.formatNumber(v)));
@@ -168,6 +169,7 @@ class DiagnosticsMixin {
       { key: "name", label: "utName", cell: o => `${this.nameCell(o.name, o.entity_id)}<span class="qlight" aria-hidden="true">${SCRIPT_DIM_ORDER.map(id => `<i class="${QL_TONE[o.dimensions[id].level]}" title="${this.esc(this.t(`dim_${id}`))}"></i>`).join("")}</span>` },
       { key: "runs", label: "runsColRuns", dir: "desc", cell: o => num(o.runs) },
       { key: "errors", label: "runsColErrors", dir: "desc", cell: o => num(o.errors) },
+      ...(timed ? [{ key: "duration", label: "runsColDuration", dir: "desc", cell: o => (o.mean_ms === null ? "–" : `${this.runsDuration(o.mean_ms)} / ${this.runsDuration(o.max_ms)}`) }] : []),
       ...SCRIPT_DIM_ORDER.map(dimCol),
       { key: "callers", label: "scColCallers", dir: "asc", cell: o => this.scriptCallers(o) },
     ];
@@ -178,6 +180,7 @@ class DiagnosticsMixin {
         { key: "name", label: "utName", dir: "asc", get: o => o.name },
         { key: "runs", label: "runsColRuns", dir: "desc", get: o => o.runs },
         { key: "errors", label: "runsColErrors", dir: "desc", get: o => o.errors },
+        ...(timed ? [{ key: "duration", label: "runsColDuration", dir: "desc", get: o => o.mean_ms }] : []),
         ...SCRIPT_DIM_ORDER.map(id => ({ key: id, label: `dim_${id}`, dir: "asc", get: o => rank[o.dimensions[id].level] })),
         { key: "callers", label: "scColCallers", dir: "asc", get: total },
       ],
@@ -193,8 +196,8 @@ class DiagnosticsMixin {
       },
       text: o => `${o.name} ${o.entity_id}`, tie: o => o.entity_id, empty: "scNone", columns,
       rowAttrs: o => `data-object="${this.esc(`script:${o.entity_id}`)}" tabindex="0" role="button" aria-label="${this.esc(o.name)}"`,
-      exportName: "scripts", header: [this.t("utName"), "ID", this.t("runsColRuns"), this.t("runsColErrors"), ...SCRIPT_DIM_ORDER.map(id => this.t(`dim_${id}`)), this.t("scColCallers")],
-      rows: o => [o.name, o.entity_id, o.runs ?? "", o.errors ?? "", ...SCRIPT_DIM_ORDER.map(id => this.t(`ql_${o.dimensions[id].level}`)), total(o)],
+      exportName: "scripts", header: [this.t("utName"), "ID", this.t("runsColRuns"), this.t("runsColErrors"), ...(timed ? [`${this.t("runsColDuration")} (ms, mean)`, `${this.t("runsColDuration")} (ms, max)`] : []), ...SCRIPT_DIM_ORDER.map(id => this.t(`dim_${id}`)), this.t("scColCallers")],
+      rows: o => [o.name, o.entity_id, o.runs ?? "", o.errors ?? "", ...(timed ? [o.mean_ms ?? "", o.max_ms ?? ""] : []), ...SCRIPT_DIM_ORDER.map(id => this.t(`ql_${o.dimensions[id].level}`)), total(o)],
     });
   }
 

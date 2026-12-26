@@ -17,7 +17,7 @@ class ReliabilityNewMixin {
     const figures = r.entries.map(e => e.availability).filter(Number.isFinite), th = r.thresholds || {}, cov = r.coverage;
     const count = this.tCount("rnSub", r.entries.length), avg = figures.length ? figures.reduce((n, v) => n + v, 0) / figures.length : null;
     const coverage = cov && cov.observed_share !== null && cov.observed_share !== undefined ? this.coverageNote(this.t("relCoverage", { days: r.window_days, withData: this.formatNumber(cov.with_data), known: this.formatNumber(cov.known), share: this.formatNumber(cov.observed_share) })) : "";
-    const has = { dead: e => Boolean(e.dead), outages: e => !e.dead && this.relOutages(e).n > 0, setup: e => Boolean(e.setup), joint: e => this.relJointOf(r, e.entry_id).length > 0 };
+    const has = { dead: e => Boolean(e.dead), outages: e => !e.dead && this.relOutages(e).n > 0, setup: e => Boolean(e.setup), joint: e => this.relJointOf(r, e.entry_id).length > 0, reauth: e => this.relStatusOf(e, "reauth"), notloaded: e => this.relStatusOf(e, "notloaded") && !this.apPausedItem(e.entry_id), cloud: e => this.relStatusOf(e, "cloud") };
     return this.worklist({
       ...page, title: this.t("rnTitle"), hint: this.t(r.joint?.length ? "rnHintJoint" : "rnHint"), items, sub: avg === null ? count : `${count}, ${this.t("rnAvg", { avg: this.sysPercent(avg) })}`,
       levels: { now: this.t("rnNow", { yellow: this.sysPercent(REL_YELLOW) }), soon: this.t("rnSoon", { green: this.sysPercent(REL_GREEN) }), good: this.t("rnGood", { green: this.sysPercent(REL_GREEN) }) },
@@ -29,7 +29,7 @@ class ReliabilityNewMixin {
         { key: "last", label: "relColLast", dir: "desc", get: item => item.entry.last_disruption?.end ?? null },
         ...(r.comparison?.available ? [{ key: "delta", label: "relColDelta", dir: "asc", get: item => item.entry.delta ?? null }] : []),
       ],
-      filters: [{ name: "state", label: "relColStatus", all: this.t("relAllStates"), options: [["dead", this.t("relOnlyDead")], ["outages", this.t("rnOutages")], ["setup", this.t("relOnlySetup")], ["joint", this.t("rnJointFilter")]].filter(([v]) => r.entries.some(has[v])) }],
+      filters: [{ name: "state", label: "relColStatus", all: this.t("relAllStates"), options: [["dead", this.t("relOnlyDead")], ["outages", this.t("rnOutages")], ["setup", this.t("relOnlySetup")], ["joint", this.t("rnJointFilter")], ["reauth", this.t("relReauth")], ["notloaded", this.t("relStNotLoaded")], ["cloud", this.t("relLayerCloud")]].filter(([v]) => r.entries.some(has[v])) }],
       filterFns: { state: (item, v) => has[v]?.(item.entry) },
       menuRows: [this.menuItem("data-rel-compare", this.t("relCompare"), this.relCompare)],
       exporter: { name: "reliability", header: [this.t("utName"), "Domain", this.t("relSortAvail"), this.t("relSortOutages"), this.t("relColLongest")], rows: list => list.map(({ entry: e }) => [e.title, e.domain, e.availability ?? "", e.shared_outages ?? 0, e.longest_outage ?? ""]) },

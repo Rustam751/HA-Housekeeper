@@ -9326,5 +9326,6 @@
 "wlNothing": "Nič tu nie je.",
 "quickCtrl": "Ctrl K",
 "rcEntryWhat0": "Entity tejto integrácie zapisujú spolu {rows} záznamov denne.",
-"rnMeansAway": "Všetko, čo od nej závisí, nemalo v tom čase žiadne hodnoty. Pozri, či je zariadenie alebo služba za ňou dostupná."
+"rnMeansAway": "Všetko, čo od nej závisí, nemalo v tom čase žiadne hodnoty. Pozri, či je zariadenie alebo služba za ňou dostupná.",
+"rwRunsUnknown": "Jej spustenia tu nie sú známe"
 }

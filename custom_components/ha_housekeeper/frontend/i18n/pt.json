@@ -8646,5 +8646,6 @@
 "wlNothing": "Não há nada aqui.",
 "quickCtrl": "Ctrl K",
 "rcEntryWhat0": "As entidades desta integração escrevem juntas {rows} entradas por dia.",
-"rnMeansAway": "Tudo o que depende dela não teve valores durante esse tempo. Vê se o dispositivo ou o serviço por trás está acessível."
+"rnMeansAway": "Tudo o que depende dela não teve valores durante esse tempo. Vê se o dispositivo ou o serviço por trás está acessível.",
+"rwRunsUnknown": "As suas execuções não são conhecidas aqui"
 }
