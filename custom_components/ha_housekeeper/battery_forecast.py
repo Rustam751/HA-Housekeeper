@@ -41,7 +41,9 @@ def _sensors(
         and o.get("status") in statuses
         and o.get("unit") in (None, "", "%")
     }
-    return percent, {k: o for k, o in kept.items() if battery_voltage.is_voltage_battery(o)}
+    return percent, {
+        k: o for k, o in kept.items() if battery_voltage.is_voltage_battery(o, statuses)
+    }
 
 
 async def _read(hass: HomeAssistant, wanted: list[str], refresh: bool) -> QueryResult:
@@ -117,21 +119,22 @@ async def battery_series(
 ) -> dict[str, Any]:
     """The daily means of one battery with its limit, in percent or in volts, for a chart.
 
-    It uses what the forecast read. Only a device that is silent, and so not in the forecast, is
-    asked for alone.
+    It uses what the forecast read. A device that is silent, or was when that was read, is asked for
+    alone. A battery in volts whose type is not known has no limit.
     """
-    percent, volts = _sensors(snapshot, ("active", "unavailable"))
+    percent, volts = _sensors(snapshot, ("active", "unavailable", "unknown"))
     item = percent.get(entity_id) or volts.get(entity_id)
     if item is None or not snapshot["meta"].get("recorder_available"):
         return NONE
     async with asyncio.timeout(timeout):
+        points: list[tuple[float, float]] = []
         if item.get("status") == "active":
-            working, _ = _sensors(snapshot)
-            found = await _read(hass, sorted({*working, *volts}), False)
+            working, working_volts = _sensors(snapshot)
+            found = await _read(hass, sorted({*working, *working_volts}), False)
             if found.busy:
                 return {"busy": True}
             points = found.raw.get(entity_id, [])
-        else:
+        if not points:
             from homeassistant.components.recorder import get_instance
 
             now = time.time()
@@ -146,24 +149,12 @@ async def battery_series(
     if entity_id in percent:
         return {"kind": "battery", "points": points, "limit": limit, "unit": "%"}
     factor = battery_voltage.UNITS[item["unit"]]
-    types = merged_types(snapshot["objects"], [entity_id], scanner.batteries.types)
-    rows = battery_voltage.build(
-        {entity_id: points},
-        {},
-        {entity_id: factor},
-        types,
-        limit,
-        scanner.batteries.volt_classes,
-    )["rows"]
-    if not rows:
-        return NONE
-    curve = battery_voltage.curve_for(types.get(entity_id)) if "cell" in rows[0] else None
-    if curve is not None:
+    cell = merged_types(snapshot["objects"], [entity_id], scanner.batteries.types).get(entity_id)
+    if (curve := battery_voltage.curve_for(cell)) is not None:
         steps = [(t, round(battery_voltage.percent_at(curve[1], v * factor), 1)) for t, v in points]
         return {"kind": "battery", "points": steps, "limit": limit, "unit": "%"}
-    return {
-        "kind": "battery",
-        "points": [(t, round(v * factor, 3)) for t, v in points],
-        "limit": rows[0]["limit"],
-        "unit": "V",
-    }
+    in_volts = [(t, round(v * factor, 3)) for t, v in points]
+    kind = battery_voltage.kind_and_limit(
+        max(v for _, v in in_volts), cell, scanner.batteries.volt_classes.get(entity_id), limit
+    )
+    return {"kind": "battery", "points": in_volts, "limit": kind and kind[1], "unit": "V"}

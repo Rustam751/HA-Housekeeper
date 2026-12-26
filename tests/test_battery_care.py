@@ -390,3 +390,50 @@ async def test_the_series_knows_volts_and_refuses_other_entities(
     for entity_id in ("sensor.few", "sensor.pack", "sensor.temperature", "sensor.unknown"):
         assert await battery_series(hass, scanner, snapshot, entity_id) == {"kind": "none"}
     assert len(asked) == before
+
+
+@pytest.mark.parametrize(
+    ("volts", "unit", "limit"),
+    [
+        ([2580.0] * 20 + [3100.0] * 3, "V", 2.5),  # changed three days ago
+        ([3000.0, 2990.0, 2980.0], "V", 2.5),  # too few days for a forecast
+        ([2000.0 - i for i in range(10)], "V", None),  # fits no type
+    ],
+)
+async def test_the_series_of_volts_does_not_wait_for_a_forecast(
+    hass: HomeAssistant,
+    monkeypatch: pytest.MonkeyPatch,
+    volts: list[float],
+    unit: str,
+    limit: float | None,
+) -> None:
+    key = "sensor.a_battery_voltage"
+    _reads(monkeypatch, {key: _series(*volts)})
+    snapshot = {
+        "meta": {"recorder_available": True, "low_battery_percent": 20},
+        "objects": [_battery(key, "mV")],
+    }
+    found = await battery_series(hass, _series_scanner(), snapshot, key)
+    assert (len(found["points"]), found["unit"], found["limit"]) == (len(volts), unit, limit)
+
+
+async def test_a_silent_volt_sensor_and_one_that_just_came_back_have_a_series(
+    hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    key, back = "sensor.a_battery_voltage", "sensor.back"
+    raw = {key: _series(3000, 2900), back: _series(30, 20)}
+    asked = _reads(monkeypatch, raw)
+    snapshot = {
+        "meta": {"recorder_available": True, "low_battery_percent": 20},
+        "objects": [
+            _battery("sensor.b", "%"),
+            _battery(key, "mV", status="unavailable"),
+            _battery(back, "%", status="unavailable"),
+        ],
+    }
+    scanner = _series_scanner()
+    await battery_forecast(hass, scanner, snapshot)
+    assert len((await battery_series(hass, scanner, snapshot, key))["points"]) == 2
+    snapshot["objects"][2]["status"] = "active"  # the kept answer does not have it yet
+    assert len((await battery_series(hass, scanner, snapshot, back))["points"]) == 2
+    assert asked == [["sensor.b"], [key], [back]]
