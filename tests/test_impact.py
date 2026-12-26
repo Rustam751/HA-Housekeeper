@@ -6,7 +6,7 @@ import pytest
 
 pytest.importorskip("homeassistant")
 
-from custom_components.ha_housekeeper.impact import apply_impact  # noqa: E402
+from custom_components.ha_housekeeper.impact import apply_impact, important_devices  # noqa: E402
 
 
 def _entity(object_id, **extra):
@@ -74,9 +74,25 @@ def test_a_broken_reference_counts_by_what_the_automation_controls_and_whether_i
     )
     assert _impact(objects, edges, broken("automation.off")) == ("low", ["runs_inactive"])
     assert _impact(objects, [], broken("automation.off", affected_object="lock.back")) == (
-        "high",
+        "low",
         ["target_critical", "runs_inactive"],
     )
+
+
+def test_an_important_device_is_critical_or_in_active_use() -> None:
+    objects = [
+        _entity("binary_sensor.leak", device_class="moisture", device_id="leak"),
+        _entity("switch.used", device_id="used"),
+        _entity("switch.paused", device_id="paused"),
+        _entity("sensor.unused", device_id="unused"),
+        _auto("automation.on"),
+        _auto("automation.off", "disabled"),
+    ]
+    edges = [
+        _edge("automation:automation.on", "entity:switch.used", "TARGETS"),
+        _edge("automation:automation.off", "entity:switch.paused", "TARGETS"),
+    ]
+    assert important_devices(objects, edges) == {"leak", "used"}
 
 
 def test_an_automation_that_does_not_fire_is_not_high_for_guarding_something_critical() -> None:

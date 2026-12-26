@@ -41,7 +41,9 @@ from .outage_levels import DIRECT_ENTRY_STATES, Levels
 
 URGENCY_RANK: Final = {"none": 0, "whenever": 1, "soon": 2, "now": 3}
 REACH_RANK: Final = {"none": 0, "visible": 1, "active": 2, "safety": 3}
-SAFETY_FACTS: Final = frozenset({"critical", "target_critical", "controls_critical"})
+# What it acts on; says nothing about safety while the automation or script is switched off.
+ACTING_FACTS: Final = frozenset({"target_critical", "controls_critical"})
+SAFETY_FACTS: Final = ACTING_FACTS | {"critical"}
 ACTIVE_FACTS: Final = frozenset(
     {"used_by_active", "runs_active", "runs_failing", "blueprint_shared", "no_restart"}
 )
@@ -122,6 +124,8 @@ def _own_reach(finding: dict[str, Any]) -> str:
     # Home Assistant exposes media players to Assist unasked: for a device people switch off that says nothing.
     if finding.get("switch_off"):
         facts.discard("voice")
+    if any(fact.get("off") for fact in finding.get("impact_facts") or []):
+        facts -= ACTING_FACTS
     if facts & SAFETY_FACTS:
         return "safety"
     if facts & ACTIVE_FACTS:

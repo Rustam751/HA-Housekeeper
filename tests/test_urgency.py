@@ -69,6 +69,20 @@ def test_safety_is_never_watched_and_a_guess_never_calls_now() -> None:
     assert stale["urgency"] == "soon"
 
 
+def test_a_switched_off_automation_never_calls_now() -> None:
+    def judged(status: str) -> str:
+        finding = {
+            "rule_id": "automation.missing_entity",
+            "object_id": "automation.x",
+            "classification": "broken_reference",
+            "affected_object": "lock.back",
+        }
+        return _run([{**AUTO, "status": status}], [], [finding])[0]["urgency"]
+
+    assert judged("disabled") == "soon"
+    assert judged("active") == "now"
+
+
 def test_an_outage_above_reaches_as_far_as_what_hangs_on_it() -> None:
     objects = [_entity("switch.a", device_id="d1", config_entry_id="e1"), AUTO]
     findings = _run(

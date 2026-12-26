@@ -70,18 +70,52 @@ def critical_reason(
     return None
 
 
+def critical_entities(objects: list[dict[str, Any]]) -> dict[str, str]:
+    """Every critical entity with why it counts as such (see ``critical_reason``)."""
+    devices = {o["object_id"]: o for o in objects if o["object_type"] == "device"}
+    areas = {o["object_id"]: o for o in objects if o["object_type"] == "area"}
+    return {
+        o["object_id"]: reason
+        for o in objects
+        if o["object_type"] == "entity" and (reason := critical_reason(o, devices, areas))
+    }
+
+
+def important_devices(objects: list[dict[str, Any]], edges: list[dict[str, Any]]) -> frozenset[str]:
+    """Devices with a critical entity, or one an active automation or script uses."""
+    by_key = {f"{o['object_type']}:{o['object_id']}": o for o in objects}
+    users: dict[str, list[str]] = {}
+    for edge in edges:
+        if edge["relation"] in USAGE:
+            users.setdefault(edge["target"], []).append(edge["source"])
+    critical = critical_entities(objects)
+    return frozenset(
+        o["device_id"]
+        for o in objects
+        if o["object_type"] == "entity"
+        and o.get("device_id")
+        and (
+            o["object_id"] in critical
+            or _active_users(users.get(f"entity:{o['object_id']}", []), by_key)
+        )
+    )
+
+
+def _active_users(sources: list[str], by_key: dict[str, dict[str, Any]]) -> list[str]:
+    """The automations and scripts among the sources that are on."""
+    return [
+        s
+        for s in sources
+        if s.split(":", 1)[0] in CONSUMERS and (by_key.get(s) or {}).get("status") == "active"
+    ]
+
+
 def apply_impact(
     objects: list[dict[str, Any]], edges: list[dict[str, Any]], findings: list[dict[str, Any]]
 ) -> None:
     """Set ``impact`` and ``impact_facts`` on every finding."""
     by_key = {f"{o['object_type']}:{o['object_id']}": o for o in objects}
-    devices = {o["object_id"]: o for o in objects if o["object_type"] == "device"}
-    areas = {o["object_id"]: o for o in objects if o["object_type"] == "area"}
-    critical = {
-        o["object_id"]: reason
-        for o in objects
-        if o["object_type"] == "entity" and (reason := critical_reason(o, devices, areas))
-    }
+    critical = critical_entities(objects)
     for o in objects:  # cleanup asks for a separate confirmation of critical objects
         o.pop("critical", None)
         if o["object_type"] == "entity" and o["object_id"] in critical:
@@ -138,7 +172,7 @@ def apply_impact(
             floor = "high" if finding["run_level"] == "red" else "medium"
             level = max(level, floor, key=RANK.__getitem__)
             steady = max(steady, floor, key=RANK.__getitem__)
-        finding["impact"], finding["impact_facts"] = level, facts[:FACT_LIMIT]
+        finding["impact"], finding["impact_facts"] = level, _limited(facts)
         # A "later" is lifted when a finding gets worse, not when an outage merely lasts longer.
         finding["impact_steady"] = steady
 
@@ -152,6 +186,14 @@ def apply_impact(
     _lift(findings, ENTITY_OUTAGE_RULES, owner_of("device_id"), (DEVICE_RULE,), _own_id)
     _lift(findings, ENTITY_OUTAGE_RULES, owner_of("config_entry_id"), integration_rules, _own_id)
     _lift(findings, integration_rules, _own_id, (APP_RULE,), lambda f: f.get("affected_object"))
+
+
+def _limited(facts: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The first facts; "switched off" is never cut, the urgency reads it."""
+    kept = facts[:FACT_LIMIT]
+    if off := next((f for f in facts[FACT_LIMIT:] if f.get("off")), None):
+        kept[-1] = off
+    return kept
 
 
 def _own_id(finding: dict[str, Any]) -> str | None:
@@ -240,6 +282,8 @@ def _judge(
     if finding["object_id"] in critical:
         facts.append({"fact": "critical", "why": critical[finding["object_id"]]})
         high = True
+    # What is switched off does nothing: a missing lock in it is no alarm. The facts stay.
+    off = kind in CONSUMERS and item is not None and item.get("status") == "disabled"
     target = finding.get("affected_object")
     # A card that calls a lock's action which is gone locks nothing: the kind of the target counts for what acts.
     acts = finding["rule_id"] != "dashboard.missing_service"
@@ -247,17 +291,13 @@ def _judge(
         acts and target and (target in critical or _kind_critical(target, None))
     ):  # a missing one too
         facts.append({"fact": "target_critical", "id": target})
-        high = True
+        high = high or not off
     controlled = {t[7:] for t in controls.get(key, []) if t.startswith("entity:")} & critical.keys()
     if controlled:
         facts.append({"fact": "controls_critical", "n": len(controlled)})
-        high = True
+        high = high or not off
     sources = list(dict.fromkeys(users.get(key, [])))
-    active = [
-        s
-        for s in sources
-        if s.split(":", 1)[0] in CONSUMERS and (by_key.get(s) or {}).get("status") == "active"
-    ]
+    active = _active_users(sources, by_key)
     boards = [s for s in sources if s.startswith("dashboard:")]
     if active:
         facts.append({"fact": "used_by_active", "n": len(active)})
@@ -275,7 +315,7 @@ def _judge(
     if own_active:
         facts.append({"fact": "runs_active"})
     elif kind in CONSUMERS and item is not None:
-        facts.append({"fact": "runs_inactive"})
+        facts.append({"fact": "runs_inactive", **({"off": True} if off else {})})
     if finding["rule_id"] in IDLE_RULES:
         high = False
     elif high or len(sources) >= MANY:
