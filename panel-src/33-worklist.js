@@ -4,8 +4,8 @@
 const WL_LEVELS = ["now", "soon", "good"], WL_TONE = { now: "red", soon: "warn", good: "ok" };
 
 class WorklistMixin {
-  // A page in the new form is on screen: not the classic one, not the page of an object.
-  wlOn() { return REBUILT_VIEWS.includes(this.view) && this.view !== "findingsNav" && !this.selected && !this.isClassic() && !this.fcWizOn() && !this.bpOpen; }
+  // A page in the new form is on screen: not the classic one, not the page of an object, not an assistant over the full width.
+  wlOn() { return REBUILT_VIEWS.includes(this.view) && this.view !== "findingsNav" && !this.selected && !this.isClassic() && !this.fcWizOn() && !this.bpOpen && !this.phoneSwap && !this.personLeaves; }
   wlAlone() { return Boolean(this.wlOpen) && Boolean(this.data) && this.wlOn() && this.fxMode() === "single"; }
 
   /* The page of one tab.
@@ -13,7 +13,7 @@ class WorklistMixin {
      body: ready HTML instead of a list (a tab that keeps its content). state: HTML while there is nothing to list (loading, an error).
      items: [{ id, level now|soon|good, icon, name, line, viz, value, unit, what, means, action, menu, chart, facts [[label, value, bad]],
        extra, group, box, search, plus what the filters read }], already in the order of their weight. more: how many the server left out.
-     levels: a sentence for each level; without them the rows are grouped by `group`.
+     levels: a sentence for each level; without them the rows are grouped by `group`. goodName: what the third level is called here.
      title, hint, listHint, axis, sorts, filters, filterFns, exporter, picking, bulk, pending (its data is not there yet), menuRows, windows, top, side, below, foot: optional HTML and options of the list. */
   worklist(p) {
     const key = `${p.id}|${p.tab}`;
@@ -21,7 +21,7 @@ class WorklistMixin {
     // While the page loads its tab may still change: nothing is closed then.
     if (this._wlFor !== key && !p.state && !p.pending) { if (this._wlFor) { this.wlOpen = ""; this.wlLevel = ""; this.wlPick = false; } this._wlFor = key; }
     this._wlHead = { sub: p.state || p.body ? "" : p.sub || "", at: p.at || null, loading: Boolean(p.loading), refresh: p.refresh || "", hint: p.refreshHint || "", exportId: p.state ? "" : p.exportId || "" };
-    this._wlNav = []; this._wlFull = false;
+    this._wlNav = []; this._wlFull = false; this._wlGoodName = p.goodName || "";
     const tabs = `<div class="wltabs">${this.viewTabBar(p.id, p.tabs.map(t => ({ ...t, count: t.count || undefined })), p.tab)}${p.windows && !p.body ? `<div class="wlwin">${p.windows}</div>` : ""}</div>`;
     const frame = (inner, cls = "") => `<div class="fxpage wlpage${cls}">${tabs}${inner}</div>`;
     if (p.body) return frame(p.body);
@@ -49,7 +49,7 @@ class WorklistMixin {
   }
 
   wlCount(p, level) { return p.items.filter(item => item.level === level).length + (level === "good" ? p.more || 0 : 0); }
-  wlLevelName(level) { return this.t(level === "good" ? "wlGood" : `level_${level}`); }
+  wlLevelName(level) { return level === "good" ? this._wlGoodName || this.t("wlGood") : this.t(`level_${level}`); }
 
   wlLevels(p) {
     const cells = WL_LEVELS.map(l => { const n = this.wlCount(p, l); return `<button type="button" class="${l === "good" ? "whenever" : l}${n ? "" : " zero"}" data-wl-level="${l}" aria-pressed="${this.wlLevel === l}"><b>${this.formatNumber(n)}</b><strong>${this.wlLevelName(l)}</strong><small>${this.esc(p.levels[l])}</small></button>`; });
@@ -165,9 +165,9 @@ class WorklistMixin {
     root.querySelectorAll("[data-wl-filter]").forEach(el => el.onclick = () => { const [name, value] = el.dataset.wlFilter.split("|"), st = this.lv[this._wlId]; if (!st) return; const on = this.lfList(st.f[name]).includes(value); if (on) delete st.f[name]; else st.f[name] = [value]; this.persistLv(this._wlId); this.wlOpen = ""; this.wlLevel = ""; this.pages = {}; this.render(); });
     root.querySelector("[data-wl-pick]")?.addEventListener("click", () => {
       // Switched off, the choice goes with it: it would keep the boxes on screen.
-      const on = this.wlPick || this.excludeSel.size || this.polSel?.size;
+      const on = this.wlPick || this.excludeSel.size || this.polSel?.size || this.batSel?.size;
       this.wlPick = !on;
-      if (on) { this.excludeSel.clear(); this.polSel?.clear(); }
+      if (on) { this.excludeSel.clear(); this.polSel?.clear(); this.batSel?.clear(); this.batBulk = null; }
       this.render();
     });
   }

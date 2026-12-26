@@ -12361,6 +12361,17 @@ test("the shared page groups the points and opens one beside the list", () => {
   assert.equal(el._wlHead.sub, "", "and nothing is said about it");
 });
 
+test("a page can name its third level and an assistant hides the list", () => {
+  const { el, page } = workPage(), names = html => (html.match(/For the record|In order/g) || []).join();
+  el.wlOpen = "d";
+  const html = page("split", { goodName: "For the record" });
+  assert.equal(names(html), "For the record,For the record,For the record", "the levels, the group and the open point");
+  assert.equal(names(page("split")), "In order,In order,In order", "the name does not stay for the next page");
+  el.view = "recorder";
+  assert.ok(el.wlOn());
+  for (const key of ["phoneSwap", "personLeaves"]) { el[key] = {}; assert.ok(!el.wlOn(), key); el[key] = null; }
+});
+
 test("the header shows an icon per area and the search as an icon", () => {
   const { el, shadow } = panel("en");
   let focused = "", draws = 0, prevented = 0;
