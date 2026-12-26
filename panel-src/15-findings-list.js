@@ -22,7 +22,7 @@ class FindingsListMixin {
 
   // Measures after every render and draws again only when the number of columns changes.
   fxWatch(root) {
-    const shell = this.fxOn() ? root.querySelector?.(".shell") : null;
+    const shell = this.fxOn() || this.wlOn() ? root.querySelector?.(".shell") : null;
     this._fxObserver?.disconnect?.();
     if (!shell?.getBoundingClientRect) return;
     const measure = () => {

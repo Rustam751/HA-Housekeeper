@@ -108,7 +108,7 @@ class SearchPagesMixin {
     this.quickQuery = ""; this.quickOpen = false; this.quickIndex = 0; this.menuOpen = null; this.navOpen = false;
     const view = entry.kind === "filter" ? (entry.objectStatus ? "inventory" : "findingsNav") : entry.view;
     if (view !== this.view) this.noteJump(view);
-    this.view = view; this.findOpen = ""; this.pages = {}; this.selected = null; this.trail = []; this.graphTrail = []; this.graphOrigin = null;
+    this.view = view; this.findOpen = this.wlOpen = ""; this.pages = {}; this.selected = null; this.trail = []; this.graphTrail = []; this.graphOrigin = null;
     if (entry.settingsTab) this.settingsTab = entry.settingsTab;
     if (entry.viewTab) (this.viewTab ||= {})[view] = entry.viewTab;
     // A filter from the search shows what its count said: the list starts without the search and filters kept before.

@@ -12309,3 +12309,39 @@ test("the phones are read once per scan, and a failure is said once with a way t
   el.data.meta.scanned_at = "2"; el.notifyCard(); await settle();
   assert.equal(el.safetyNotify.open, 3);
 });
+
+// A page of the shared frame with six points: two urgent, one for later, three in order.
+function workPage(extra = {}) {
+  const env = panel("en"), { el } = env;
+  el.prefs = { ...el.prefs, pages: "new" };
+  el.render = () => {};
+  const point = (id, level) => ({ id, level, icon: "mdi:eye-outline", name: `Name ${id}`, line: "Line", value: "5", what: "What", means: "Means", menu: el.rowMenuHtml([["mdi:open-in-new", "decOpenObject", 'data-object="x"']]) });
+  const spec = { id: "recorder", title: "To look at", sub: "Sub", refresh: "data-x", tabs: [{ id: "a", label: "A", count: 3, tone: "red" }, { id: "b", label: "B", count: 0 }], tab: "a", levels: { now: "n", soon: "s", good: "g" }, items: [point("a", "now"), point("b", "now"), point("c", "soon"), point("d", "good"), point("e", "good"), point("f", "good")], side: "<i>side</i>", ...extra };
+  const page = (mode, more = {}) => { el._fxMode = mode; return el.worklist({ ...spec, ...more }); };
+  return { ...env, el, spec, page };
+}
+
+test("the shared page groups the points and opens one beside the list", () => {
+  const { el, spec, page } = workPage();
+  const rows = html => [...html.matchAll(/data-wl-row="(\w+)"/g)].map(m => m[1]).join(""), levels = html => [...html.matchAll(/data-wl-level="(\w+)"[^>]*><b>([^<]*)</g)].map(m => m[1] + m[2]).join();
+  let html = page("split");
+  assert.equal(`${rows(html)} ${levels(html)}`, "abcdef now2,soon1,good3");
+  assert.ok(html.includes("<i>side</i>") && !html.includes("fxdet") && !/<em>0/.test(html), "the cards while nothing is open, and no zero in a tab");
+  assert.ok(!html.slice(html.indexOf("data-wl-row"), html.indexOf("fxside")).includes('class="btn') && html.includes('class="rowmenu"'));
+  assert.equal(rows(page("single")), "abc", "on a phone what is in order is folded");
+  el.lv.wl_recorder_a.q = "name e"; assert.equal(rows(page("single")), "e", "a search finds it all the same"); el.lv.wl_recorder_a.q = "";
+  el.wlLevel = "soon"; assert.equal(rows(page("split")), "c"); el.wlLevel = "";
+  html = page("wide");
+  assert.ok(html.includes("fxdet") && html.includes("fxside") && !el.wlOpen, "wide: the first point and the cards");
+  el.wlOpen = "b";
+  html = page("split"); assert.ok(html.includes("fxdet") && !html.includes("fxside"));
+  html = page("single"); assert.ok(html.includes("data-wl-close") && !rows(html), "one column: the point alone");
+  page("split", { items: spec.items.filter(i => i.id !== "b") });
+  assert.equal(el.wlOpen, "c", "the next one takes the place of a point that is gone");
+  el.wlOpen = "";
+  html = page("single", { items: spec.items.slice(3) });
+  assert.ok(html.includes(el.t("fxAllFine")) && rows(html) === "def");
+  html = page("split", { state: "<p>loading</p>" });
+  assert.ok(html.includes("loading") && html.includes('data-view-tab="recorder|a"') && !levels(html), "nothing is counted before it was read");
+  assert.equal(el._wlHead.sub, "", "and nothing is said about it");
+});

@@ -1,0 +1,175 @@
+// WorklistMixin: the shared frame of the rebuilt pages. Tabs, three levels, the list of points and the open point beside it.
+// A page only brings its points and the cards at its side; the look and the behaviour are those of the findings page
+// (15-findings-list.js), whose measuring of the columns this page shares.
+const WL_LEVELS = ["now", "soon", "good"], WL_TONE = { now: "red", soon: "warn", good: "ok" };
+
+class WorklistMixin {
+  // A page in the new form is on screen: not the classic one, not the page of an object.
+  wlOn() { return REBUILT_VIEWS.includes(this.view) && this.view !== "findingsNav" && !this.selected && !this.isClassic() && !this.fcWizOn() && !this.bpOpen; }
+  wlAlone() { return Boolean(this.wlOpen) && Boolean(this.data) && this.wlOn() && this.fxMode() === "single"; }
+
+  /* The page of one tab.
+     id, tab, tabs [{ id, label, count (to look at; 0 and unknown stay empty), tone }]; sub, at, loading, refresh (data attribute): the head.
+     body: ready HTML instead of a list (a tab that keeps its content). state: HTML while there is nothing to list (loading, an error).
+     items: [{ id, level now|soon|good, icon, name, line, viz, value, unit, what, means, action, menu, chart, facts [[label, value, bad]],
+       extra, group, box, search, plus what the filters read }], already in the order of their weight. more: how many the server left out.
+     levels: a sentence for each level; without them the rows are grouped by `group`.
+     title, hint, listHint, axis, sorts, filters, filterFns, exporter, picking, bulk, menuRows, windows, top, side, below, foot: optional HTML and options of the list. */
+  worklist(p) {
+    const key = `${p.id}|${p.tab}`;
+    // Another page or tab starts closed; what the address asked for (no page yet) stays open.
+    if (this._wlFor !== key) { if (this._wlFor) { this.wlOpen = ""; this.wlLevel = ""; this.wlPick = false; } this._wlFor = key; }
+    this._wlHead = { sub: p.state || p.body ? "" : p.sub || "", at: p.at || null, loading: Boolean(p.loading), refresh: p.refresh || "", hint: p.refreshHint || "" };
+    this._wlNav = [];
+    const tabs = `<div class="wltabs">${this.viewTabBar(p.id, p.tabs.map(t => ({ ...t, count: t.count || undefined })), p.tab)}${p.windows && !p.body ? `<div class="wlwin">${p.windows}</div>` : ""}</div>`;
+    const frame = (inner, cls = "") => `<div class="fxpage wlpage${cls}">${tabs}${inner}</div>`;
+    if (p.body) return frame(p.body);
+    if (p.state) return frame(`${p.top || ""}<div class="panel">${p.state}</div>`);
+    const mode = this.fxMode(), id = `wl_${p.id}_${p.tab}`, st = this.lvState(id, "rank", "asc"), at = new Map(p.items.map((item, i) => [item, i]));
+    const sorts = [{ key: "rank", label: p.levels ? "sortImpact" : p.groupLabel || "sortImpact", dir: "asc", get: item => at.get(item) }, { key: "name", label: "sortName", dir: "asc", get: item => item.name }, ...(p.sorts || [])];
+    if (p.exporter) this.setExporter(id, p.exporter.name, p.exporter.header, p.exporter.rows);
+    const filtered = this.refine(id, p.items, { text: item => item.search || item.name, filters: p.filterFns || {}, sorts, tie: item => item.id });
+    const shown = p.levels && this.wlLevel ? filtered.filter(item => item.level === this.wlLevel) : filtered;
+    const open = Object.values(st.f).some(v => this.lfList(v).length), ranked = st.sort === "rank", narrowed = Boolean(st.q.trim() || open || this.wlLevel);
+    const todo = p.items.some(item => item.level !== "good");
+    // What is in order is folded on a phone, unless it is all there is or somebody looks for it.
+    const foldable = Boolean(p.levels) && ranked && !narrowed && todo, unfolded = !foldable || this.foldOpen("wl_good", mode !== "single");
+    let nav = unfolded ? shown : shown.filter(item => item.level !== "good");
+    if (this.wlOpen && !nav.some(item => item.id === this.wlOpen) && shown.some(item => item.id === this.wlOpen)) nav = shown;
+    const pg = this.paginate(id, unfolded ? shown : shown.filter(item => item.level !== "good"));
+    const current = this.wlCurrent(nav, pg.rows[0]);
+    this._wlNav = nav; this._wlId = id;
+    if (mode === "single" && current) return `<div class="fxpage wlpage alone">${this.wlDetail(p, current, nav)}</div>`;
+    const list = this.wlList(p, { id, st, sorts, shown, pg, current, ranked, narrowed, foldable, unfolded });
+    const side = p.side || "", detail = current ? this.wlDetail(p, current, nav) : "", wide = mode === "wide" && (detail || side), bare = !detail && !side;
+    const cols = mode === "single" || bare ? "single" : wide && detail && side ? "wide" : "split";
+    return frame(`${p.top || ""}${p.levels ? this.wlLevels(p) : ""}<div class="fxcols"><div class="fxmain">${list}${p.below || ""}</div>${detail}${side && (!detail || cols === "wide") ? `<div class="fxside">${side}</div>` : ""}</div>`, ` ${cols}`);
+  }
+
+  wlCount(p, level) { return p.items.filter(item => item.level === level).length + (level === "good" ? p.more || 0 : 0); }
+  wlLevelName(level) { return this.t(level === "good" ? "wlGood" : `level_${level}`); }
+
+  wlLevels(p) {
+    const cells = WL_LEVELS.map(l => { const n = this.wlCount(p, l); return `<button type="button" class="${l === "good" ? "whenever" : l}${n ? "" : " zero"}" data-wl-level="${l}" aria-pressed="${this.wlLevel === l}"><b>${this.formatNumber(n)}</b><strong>${this.wlLevelName(l)}</strong><small>${this.esc(p.levels[l])}</small></button>`; });
+    return `<div class="panel fxlv" role="group" aria-label="${this.esc(this.t("sortImpact"))}">${cells.join("")}</div>`;
+  }
+
+  // The open point; one that is gone makes room for the one now in its place. Three columns never leave the middle empty.
+  wlCurrent(items, first) {
+    let at = this.wlOpen ? items.findIndex(item => item.id === this.wlOpen) : -1;
+    if (at < 0 && this.wlOpen && this._wlSeen === this.wlOpen) at = Math.min(this._wlAt ?? 0, items.length - 1);
+    if (this.wlOpen) this._wlSeen = this.wlOpen = items[at]?.id || "";
+    else if (this.fxMode() === "wide" && first) at = items.indexOf(first);
+    if (at >= 0) this._wlAt = at;
+    return items[at] || null;
+  }
+
+  wlList(p, { id, st, sorts, shown, pg, current, ranked, narrowed, foldable, unfolded }) {
+    const calm = Boolean(p.levels) && !p.items.some(item => item.level !== "good"), picking = Boolean(p.bulk !== undefined && (this.wlPick || p.picking));
+    const title = this.wlLevel && p.levels ? this.wlLevelName(this.wlLevel) : calm ? this.t("fxAllFine") : p.title;
+    const menu = {
+      rows: p.bulk !== undefined ? [this.menuItem("data-wl-pick", this.t("fxPick"), picking)] : [],
+      groups: [[`<div class="menuhead">${this.t("sortBy")}</div>`, ...sorts.map(s => this.menuItem(`data-lsort="${id}|${s.key}|${s.dir}"`, this.t(s.label), st.sort === s.key))], ...(p.menuRows?.length ? [p.menuRows] : [])],
+    };
+    const bar = p.items.length > 5 || narrowed ? this.listBar(id, { table: true, dense: true, sorts: [], filters: (p.filters || []).filter(f => f.options.length), hits: shown.length, menu }) : "";
+    const head = item => (p.levels ? item.level : item.group);
+    const rows = pg.rows.map((item, i) => `${ranked && head(item) !== (pg.rows[i - 1] && head(pg.rows[i - 1])) ? this.wlGroupHead(p, head(item), shown, foldable) : ""}${this.wlRow(p, item, item === current)}`).join("");
+    const good = foldable && !unfolded && shown.some(item => item.level === "good") ? this.wlGroupHead(p, "good", shown, true) : "";
+    const more = p.more && unfolded && (!this.wlLevel || this.wlLevel === "good") ? `<div class="fxfoot"><span>${this.esc(this.t("wlMore", { n: this.formatNumber(p.more) }))}</span></div>` : "";
+    const empty = p.items.length ? this.noMatches(id) : `<ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.esc(p.empty || this.t("wlNothing"))}`;
+    const axis = p.axis && shown.length ? `<div class="wlrow wlaxis" aria-hidden="true"><span class="fxlead"></span><span class="fxgo"></span><span class="wlviz">${p.axis}</span></div>` : "";
+    return `<section class="panel fxlist wllist${picking ? " sel" : ""}${p.items.some(item => item.viz) ? " viz" : ""}${this.isDenseList(id) ? " dense" : ""}"><div class="panelhead"><div><h2>${this.esc(title)}</h2>${p.hint ? `<p>${this.esc(p.hint)}</p>` : ""}</div>${this.wlLevel ? `<button type="button" class="link" data-wl-level="${this.wlLevel}">${this.t("showAll")}</button>` : ""}</div>${p.note || ""}${bar}${axis}${shown.length ? `<div class="fxrows">${rows}${good}</div>` : `<div class="emptymsg">${empty}</div>`}${more}${pg.footer}${p.foot || ""}${picking && p.bulk ? `<div class="fxselbar">${p.bulk}</div>` : ""}</section>`;
+  }
+
+  wlGroupHead(p, key, shown, foldable) {
+    const n = p.levels ? (this.lv[this._wlId]?.q || Object.keys(this.lv[this._wlId]?.f || {}).length ? shown.filter(item => item.level === key).length : this.wlCount(p, key)) : shown.filter(item => item.group === key).length;
+    const name = p.levels ? this.wlLevelName(key) : key, tone = p.levels ? WL_TONE[key] : "warn", inner = `${this.esc(name)} <span class="pill ${tone}">${this.formatNumber(n)}</span>`;
+    if (key !== "good" || !foldable) return `<h3 class="foldhd todogrp${key === "now" ? " red" : ""}">${inner}</h3>`;
+    const open = this.foldOpen("wl_good", this.fxMode() !== "single");
+    return `<h3 class="foldhd todogrp wlfold"><button type="button" data-fold="wl_good" aria-expanded="${open}">${inner}<ha-icon icon="mdi:chevron-${open ? "up" : "down"}"></ha-icon></button></h3>`;
+  }
+
+  wlTile(item) { return `<span class="tile ${WL_TONE[item.level] || "warn"}"><ha-icon icon="${item.icon}"></ha-icon></span>`; }
+
+  wlRow(p, item, on) {
+    const id = this.esc(item.id);
+    return `<div class="fxrow wlrow${on ? " on" : ""}" data-wl-row="${id}"><span class="fxlead">${this.wlTile(item)}${p.bulk !== undefined && item.box ? item.box : ""}</span><button type="button" class="fxgo" data-wl-open="${id}"${on ? ' aria-current="true"' : ""}><span class="row-text"><strong><span>${this.esc(item.name)}</span>${item.mark || ""}</strong><small>${item.line || ""}</small></span></button>${item.viz ? `<span class="wlviz">${item.viz}</span>` : ""}<span class="wlval">${item.pill ? `<span class="pill ${WL_TONE[item.level] || "warn"}">${this.esc(item.pill)}</span>` : `<b>${this.esc(item.value ?? "")}</b><small>${this.esc(item.unit || "")}</small>`}</span>${item.menu || '<span class="fxnomenu"></span>'}</div>`;
+  }
+
+  wlDetail(p, item, items) {
+    const at = items.indexOf(item), mode = this.fxMode(), tone = WL_TONE[item.level] || "warn";
+    const nav = (delta, icon, label, off) => `<button type="button" class="iconbtn" data-wl-go="${delta}" aria-label="${this.esc(this.t(label))}" title="${this.esc(this.t(label))}" ${off ? "disabled" : ""}><ha-icon icon="${icon}"></ha-icon></button>`;
+    const close = mode === "split" ? `<button type="button" class="iconbtn" data-wl-close aria-label="${this.esc(this.t("close"))}" title="${this.esc(this.t("close"))}"><ha-icon icon="mdi:close"></ha-icon></button>` : "";
+    const back = mode === "single" ? `<button type="button" class="btn" data-wl-close><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t(p.id)}</button>` : "";
+    const head = `<div class="fxdh">${back}<span>${this.t("fxPos", { n: this.formatNumber(at + 1), m: this.formatNumber(items.length) })}</span><span class="fxnav">${nav(-1, "mdi:chevron-up", "wlPrev", at <= 0)}${nav(1, "mdi:chevron-down", "wlNext", at >= items.length - 1)}${item.menu || ""}${close}</span></div>`;
+    const sect = (label, text) => (text ? `<div class="fxq"><h3>${this.t(label)}</h3>${[].concat(text).filter(Boolean).map(x => `<p>${x}</p>`).join("")}</div>` : "");
+    const facts = (item.facts || []).filter(f => f && f[1] !== "" && f[1] !== null && f[1] !== undefined);
+    const list = facts.length ? `<div class="fxq"><h3>${this.t("wlFacts")}</h3><dl class="wlfacts">${facts.map(([a, b, bad]) => `<dt>${this.esc(a)}</dt><dd${bad ? ' class="bad"' : ""}>${b}</dd>`).join("")}</dl></div>` : "";
+    const figure = item.figure ?? [item.value, item.unit].filter(Boolean).join(" ");
+    const title = `<div class="fxdt">${this.wlTile(item)}<div><h2 tabindex="-1">${this.esc(item.name)}</h2><p><span class="pill ${tone}">${this.esc(p.levels ? this.wlLevelName(item.level) : item.group)}</span>${figure ? `<span>${this.esc(figure)}</span>` : ""}</p></div></div>`;
+    return `<section class="panel fxdet wldet" aria-label="${this.esc(item.name)}">${head}<div class="fxdb">${title}${sect("ratingWhat", item.what)}${sect("fxMeans", item.means)}${item.action ? `<div class="fxdo">${item.action}</div>` : ""}${item.chart || ""}${list}${item.extra || ""}</div>${item.object ? `<button type="button" class="fxall" data-object="${this.esc(item.object)}">${this.t("fxAll")}<ha-icon icon="mdi:chevron-right"></ha-icon></button>` : ""}</section>`;
+  }
+
+  // The head of the page: one line that says how it stands, and one button, which reads the data of this page again.
+  wlHeadLine() { return this._wlHead?.sub ? `<span class="sub">${this.esc(this._wlHead.sub)}</span>` : ""; }
+  wlHeadActions() {
+    const { at, loading, refresh, hint } = this._wlHead || {};
+    if (!refresh) return "";
+    const stand = loading ? this.t("sysReading") : at ? this.t("sysAsOf", { time: this.formatDate(at) }) : "";
+    return `<div class="head-actions">${stand ? `<span class="scanago">${this.esc(stand)}</span>` : ""}<button type="button" class="btn" ${refresh} title="${this.esc(hint || this.t("sysRefreshHint"))}" ${loading ? 'disabled aria-busy="true"' : ""}><ha-icon icon="mdi:refresh" class="${loading ? "spin" : ""}"></ha-icon>${this.t("sysRefresh")}</button></div>`;
+  }
+
+  wlShow(id) {
+    if (this.fxMode() === "single" && !this.wlOpen) this._wlScroll = this.rememberScroll();
+    this.wlOpen = id;
+    this.render();
+    if (this.fxMode() === "single") this.scrollIntoView?.({ block: "start" });
+    this.shadowRoot?.querySelector?.(".fxdet h2")?.focus?.({ preventScroll: true });
+  }
+
+  wlClose() {
+    const id = this.wlOpen;
+    this.wlOpen = "";
+    this.render();
+    if (this.fxMode() === "single") this.restoreScroll(this._wlScroll || 0, true);
+    [...(this.shadowRoot?.querySelectorAll?.("[data-wl-open]") || [])].find(el => el.dataset.wlOpen === id)?.focus?.({ preventScroll: true });
+  }
+
+  // To the next or the previous point; the page of the list goes along.
+  wlStep(delta) {
+    const items = this._wlNav || [], now = this.wlOpen ? items.findIndex(item => item.id === this.wlOpen) : this._wlAt ?? -1, at = Math.max(0, Math.min(items.length - 1, now + delta));
+    if (!items[at]) return;
+    this.wlOpen = items[at].id;
+    this.pages[this._wlId] = Math.floor(at / this.pageSize) + 1;
+    this.render();
+    const arrow = this.shadowRoot?.querySelector?.(`[data-wl-go="${delta}"]`);
+    (arrow && !arrow.disabled ? arrow : this.shadowRoot?.querySelector?.(".fxdet h2"))?.focus?.({ preventScroll: true });
+  }
+
+  bindWorklist(root) {
+    if (!this.wlOn()) return;
+    const rows = [...root.querySelectorAll("[data-wl-open]")];
+    root.querySelectorAll("[data-wl-row]").forEach(el => el.onclick = ev => { if (ev.target.closest("input, a, summary, .menupop, .fxlead, [data-obj-link], [data-jump]")) return; this.wlShow(el.dataset.wlRow); });
+    rows.forEach((el, i) => el.addEventListener("keydown", ev => {
+      const next = ev.key === "ArrowDown" ? rows[i + 1] : ev.key === "ArrowUp" ? rows[i - 1] : null;
+      if (next) { ev.preventDefault(); next.focus(); }
+    }));
+    root.querySelectorAll("[data-wl-go]").forEach(el => el.onclick = () => this.wlStep(Number(el.dataset.wlGo)));
+    root.querySelectorAll("[data-wl-close]").forEach(el => el.onclick = () => this.wlClose());
+    root.querySelectorAll("[data-wl-level]").forEach(el => el.onclick = () => { const l = el.dataset.wlLevel; this.wlLevel = this.wlLevel === l ? "" : l; this.wlOpen = ""; this.pages = {}; this.render(); });
+    root.querySelectorAll("[data-wl-filter]").forEach(el => el.onclick = () => { const [name, value] = el.dataset.wlFilter.split("|"), st = this.lv[this._wlId]; if (!st) return; const on = this.lfList(st.f[name]).includes(value); if (on) delete st.f[name]; else st.f[name] = [value]; this.persistLv(this._wlId); this.wlOpen = ""; this.wlLevel = ""; this.pages = {}; this.render(); });
+    root.querySelector("[data-wl-pick]")?.addEventListener("click", () => { this.wlPick = !this.wlPick; this.render(); });
+  }
+
+  // One bar among others: a name, its number and the share of the largest. With `filter` ("name|value") a click narrows the list.
+  wlBy(name, value, share, tone = "", filter = "") {
+    const on = filter && this.lfList(this.lv[this._wlId]?.f?.[filter.split("|")[0]]).includes(filter.split("|")[1]);
+    const inner = `<span>${this.esc(name)}</span><b>${this.esc(value)}</b>${this.wlBar(share, tone)}`;
+    return filter ? `<button type="button" class="wlby" data-wl-filter="${this.esc(filter)}" aria-pressed="${on}">${inner}</button>` : `<div class="wlby">${inner}</div>`;
+  }
+  wlBar(share, tone = "") { return `<span class="wlbar" aria-hidden="true"><i class="${tone}" style="width:${Math.max(1, Math.min(100, share || 0)).toFixed(1)}%"></i></span>`; }
+  wlCard(title, sub, body) { return `<section class="panel ovchart wlcard"><div class="panelhead"><div><h2>${this.esc(title)}</h2>${sub ? `<p>${this.esc(sub)}</p>` : ""}</div></div>${body}</section>`; }
+}
+
+Object.assign(TEXT.de, { wlGood: "In Ordnung", wlFacts: "Einzelheiten", wlPrev: "Vorheriger Eintrag", wlNext: "Nächster Eintrag", wlMore: "{n} weitere, hier nicht einzeln gezeigt", wlNothing: "Hier ist nichts." });
+Object.assign(TEXT.en, { wlGood: "In order", wlFacts: "Details", wlPrev: "Previous entry", wlNext: "Next entry", wlMore: "{n} more, not listed one by one here", wlNothing: "Nothing here." });

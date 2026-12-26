@@ -1591,7 +1591,7 @@ class ThemeMixin {
     if (key === "details" && this.prefs.details && this.isSimple() && this.prefs.moreUses >= 0) this.prefs.moreUses = Math.min(99, this.prefs.moreUses + 1); // counts how often the simple view is widened by hand
     if (key === "pageSize") { this.pageSize = value; this.pages = {}; }
     if (key === "language") this.ensureLanguage();
-    if (key === "pages") this.findOpen = "";
+    if (key === "pages") this.findOpen = this.wlOpen = "";
     this.savePrefs();
     this.render();
   }
@@ -2125,6 +2125,14 @@ class StylesMixin {
       .fxkinds .k{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;padding:10px 16px;border:0;border-top:1px solid var(--hk-border);background:none;color:inherit;font:inherit;font-size:calc(14px*var(--hk-fs,1));text-align:left;cursor:pointer}.fxkinds .k:hover{background:var(--hk-soft)}.fxkinds .k[aria-pressed=true]{background:color-mix(in srgb,var(--hk-blue) 11%,var(--hk-surface));box-shadow:inset 3px 0 0 var(--hk-blue)}.fxkinds .k b{font-size:calc(18px*var(--hk-fs,1));font-variant-numeric:tabular-nums}.fxkinds .ovbuild{margin:0;padding:10px 16px 14px;border-top:1px solid var(--hk-border)}.fxspark{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;font-size:calc(12px*var(--hk-fs,1))}.fxspark .spark{display:block;width:100%;height:28px}
       .fxbars{position:absolute;inset:0;display:flex}.fxbars span{position:relative;flex:1 1 0}.fxbars i{position:absolute;left:50%;width:min(60%,18px);transform:translateX(-50%)}.fxbars .new,.fxkey.new{background:var(--hk-gray,var(--hk-muted))}.fxbars .new{border-radius:4px 4px 0 0}.fxbars .done,.fxkey.done{background:var(--hk-green)}.fxbars .done{border-radius:0 0 4px 4px}.fxkey{width:10px;height:10px;border-radius:3px}
       [data-fx-chart]:empty{display:none}.fxev p{margin:0 0 8px;font-size:calc(14px*var(--hk-fs,1));line-height:1.45}.fxev .cx{margin-top:14px}.fxstrip{position:relative;height:22px;border-radius:6px;overflow:hidden;background:var(--hk-soft);box-shadow:inset 0 0 0 1px var(--hk-border)}.fxstrip i{position:absolute;top:0;bottom:0;min-width:2px;background:var(--hk-red)}.fxx{display:flex;justify-content:space-between;margin-top:5px;color:var(--hk-muted);font-size:11.5px}.fxruns{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.fxruns>span{display:grid;grid-template-rows:1fr auto;gap:5px;text-align:center}.fxruns small{color:var(--hk-muted);font-size:11.5px}.fxruns small b{display:block;color:var(--hk-red);font-weight:600}.fxstack{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}.fxstack i{display:grid;place-items:center;box-sizing:border-box;width:20px;height:20px;border:1.5px solid var(--hk-border);border-radius:5px;background:var(--hk-soft);font-style:normal;font-size:15px;font-weight:700;line-height:1}.fxstack .bad{border-color:var(--hk-red);background:color-mix(in srgb,var(--hk-red) 14%,var(--hk-surface));color:var(--hk-red)}.fxruns.cols .fxstack{height:80px;gap:0}.fxruns.cols i{width:min(70%,26px);border:0;border-radius:0;background:var(--hk-gray,var(--hk-muted))}.fxruns.cols i.bad{background:var(--hk-red)}
+      .wltabs{display:flex;align-items:flex-end;justify-content:space-between;gap:8px 16px;border-bottom:1px solid var(--hk-border)}.wltabs .tabs{flex:1 1 auto;min-width:0;margin:0;border-bottom:0}.wlwin{display:flex;gap:6px;flex-wrap:wrap;padding-bottom:7px}
+      .wllist .wlrow{grid-template-columns:38px minmax(0,1fr) minmax(84px,auto) 34px}.wllist.viz .wlrow{grid-template-columns:38px minmax(0,1.1fr) minmax(0,1fr) 92px 34px}.wlrow .fxgo small{white-space:normal}.wlval{text-align:right;font-variant-numeric:tabular-nums}.wlval b,.wlval small{display:block}.wlval b{font-size:calc(14px*var(--hk-fs,1))}.wlval small{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.wllist.dense .fxrow{min-height:44px;padding-top:3px;padding-bottom:3px}.fxrow.wlaxis{min-height:0}.wlaxis{display:grid;gap:12px;padding:10px 8px 2px 16px}.wlaxis .fxlead{height:0}
+      .wlfold button{display:flex;align-items:center;gap:8px;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;text-align:left;cursor:pointer}.wlfold button ha-icon{margin-left:auto;--mdc-icon-size:20px}.wlpage :is(.wlfold button,.wlby):focus-visible{outline:2px solid var(--hk-blue);outline-offset:-2px}
+      .wlbar{display:block;height:8px;border-radius:4px;overflow:hidden;background:var(--hk-soft);box-shadow:inset 0 0 0 1px var(--hk-border)}.wlbar i{display:block;height:100%;border-radius:4px;background:var(--hk-gray,var(--hk-muted))}.wlbar .red{background:var(--hk-red)}.wlbar .warn{background:var(--hk-amber)}
+      .wlby{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;width:100%;padding:10px 16px;border:0;border-top:1px solid var(--hk-border);background:none;color:inherit;font:inherit;font-size:calc(13px*var(--hk-fs,1));text-align:left}.wlby>:first-child{overflow:hidden;text-overflow:ellipsis}.wlby b{font-variant-numeric:tabular-nums}.wlby .wlbar{grid-column:1/-1}button.wlby{cursor:pointer}button.wlby:hover{background:var(--hk-soft)}button.wlby[aria-pressed=true]{background:color-mix(in srgb,var(--hk-blue) 11%,var(--hk-surface));box-shadow:inset 3px 0 0 var(--hk-blue)}.wlcard>.factnote{margin:0;padding:10px 16px 14px;border-top:1px solid var(--hk-border)}.wlcard .panelhead p{margin:2px 0 0}
+      .wlfacts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 16px;margin:4px 0 0;font-size:calc(13px*var(--hk-fs,1))}.wlfacts dt,.wlfacts dd{margin:0;padding:7px 0;border-top:1px solid var(--hk-border)}.wlfacts dt{color:var(--hk-muted)}.wlfacts dd{text-align:right;overflow-wrap:anywhere}.wlfacts dd.bad{color:var(--hk-red);font-weight:600}
+      @container (max-width:560px){.wllist .wlrow,.wllist.viz .wlrow{grid-template-columns:38px minmax(0,1fr) auto 34px}.wllist .fxgo{grid-column:2;grid-row:1}.wllist .wlval{grid-column:3;grid-row:1;padding-top:4px}.wllist .wlval:has(.pill){grid-column:2/4;grid-row:2;text-align:left}.wllist .wlviz{grid-column:2/5;grid-row:2;padding-right:8px}.wllist .wlrow>:last-child:not(.wlval):not(.wlviz){grid-column:4;grid-row:1}}
+      @media(max-width:700px){.wltabs{display:block}.wlwin{padding-top:8px}.wldet .btn,.wlpage .fxdh .iconbtn,.wlpage .fxdh .rowmenu summary,.wllist .rowmenu summary,.wlwin .chip,.wlfold button{min-height:44px}.wlpage .fxdh .iconbtn{width:44px;height:44px}}
       @media(max-width:600px){.fxlv button{display:block;padding:12px 6px 10px;text-align:center}.fxlv b{display:block;margin-bottom:5px;font-size:calc(24px*var(--hk-fs,1))}.fxlv strong{display:block;font-size:calc(12px*var(--hk-fs,1));line-height:1.2}.fxlv small{display:none}.fxdo .btn{min-height:44px}.fxpage>*,.fxpage>.panel{margin-bottom:12px}}
     </style>`;
   }
@@ -3654,7 +3662,7 @@ class FindingsListMixin {
 
   // Measures after every render and draws again only when the number of columns changes.
   fxWatch(root) {
-    const shell = this.fxOn() ? root.querySelector?.(".shell") : null;
+    const shell = this.fxOn() || this.wlOn() ? root.querySelector?.(".shell") : null;
     this._fxObserver?.disconnect?.();
     if (!shell?.getBoundingClientRect) return;
     const measure = () => {
@@ -11340,7 +11348,7 @@ class SearchPagesMixin {
     this.quickQuery = ""; this.quickOpen = false; this.quickIndex = 0; this.menuOpen = null; this.navOpen = false;
     const view = entry.kind === "filter" ? (entry.objectStatus ? "inventory" : "findingsNav") : entry.view;
     if (view !== this.view) this.noteJump(view);
-    this.view = view; this.findOpen = ""; this.pages = {}; this.selected = null; this.trail = []; this.graphTrail = []; this.graphOrigin = null;
+    this.view = view; this.findOpen = this.wlOpen = ""; this.pages = {}; this.selected = null; this.trail = []; this.graphTrail = []; this.graphOrigin = null;
     if (entry.settingsTab) this.settingsTab = entry.settingsTab;
     if (entry.viewTab) (this.viewTab ||= {})[view] = entry.viewTab;
     // A filter from the search shows what its count said: the list starts without the search and filters kept before.
@@ -12017,6 +12025,182 @@ class LayoutMixin {
     this.render();
   }
 }
+
+// WorklistMixin: the shared frame of the rebuilt pages. Tabs, three levels, the list of points and the open point beside it.
+// A page only brings its points and the cards at its side; the look and the behaviour are those of the findings page
+// (15-findings-list.js), whose measuring of the columns this page shares.
+const WL_LEVELS = ["now", "soon", "good"], WL_TONE = { now: "red", soon: "warn", good: "ok" };
+
+class WorklistMixin {
+  // A page in the new form is on screen: not the classic one, not the page of an object.
+  wlOn() { return REBUILT_VIEWS.includes(this.view) && this.view !== "findingsNav" && !this.selected && !this.isClassic() && !this.fcWizOn() && !this.bpOpen; }
+  wlAlone() { return Boolean(this.wlOpen) && Boolean(this.data) && this.wlOn() && this.fxMode() === "single"; }
+
+  /* The page of one tab.
+     id, tab, tabs [{ id, label, count (to look at; 0 and unknown stay empty), tone }]; sub, at, loading, refresh (data attribute): the head.
+     body: ready HTML instead of a list (a tab that keeps its content). state: HTML while there is nothing to list (loading, an error).
+     items: [{ id, level now|soon|good, icon, name, line, viz, value, unit, what, means, action, menu, chart, facts [[label, value, bad]],
+       extra, group, box, search, plus what the filters read }], already in the order of their weight. more: how many the server left out.
+     levels: a sentence for each level; without them the rows are grouped by `group`.
+     title, hint, listHint, axis, sorts, filters, filterFns, exporter, picking, bulk, menuRows, windows, top, side, below, foot: optional HTML and options of the list. */
+  worklist(p) {
+    const key = `${p.id}|${p.tab}`;
+    // Another page or tab starts closed; what the address asked for (no page yet) stays open.
+    if (this._wlFor !== key) { if (this._wlFor) { this.wlOpen = ""; this.wlLevel = ""; this.wlPick = false; } this._wlFor = key; }
+    this._wlHead = { sub: p.state || p.body ? "" : p.sub || "", at: p.at || null, loading: Boolean(p.loading), refresh: p.refresh || "", hint: p.refreshHint || "" };
+    this._wlNav = [];
+    const tabs = `<div class="wltabs">${this.viewTabBar(p.id, p.tabs.map(t => ({ ...t, count: t.count || undefined })), p.tab)}${p.windows && !p.body ? `<div class="wlwin">${p.windows}</div>` : ""}</div>`;
+    const frame = (inner, cls = "") => `<div class="fxpage wlpage${cls}">${tabs}${inner}</div>`;
+    if (p.body) return frame(p.body);
+    if (p.state) return frame(`${p.top || ""}<div class="panel">${p.state}</div>`);
+    const mode = this.fxMode(), id = `wl_${p.id}_${p.tab}`, st = this.lvState(id, "rank", "asc"), at = new Map(p.items.map((item, i) => [item, i]));
+    const sorts = [{ key: "rank", label: p.levels ? "sortImpact" : p.groupLabel || "sortImpact", dir: "asc", get: item => at.get(item) }, { key: "name", label: "sortName", dir: "asc", get: item => item.name }, ...(p.sorts || [])];
+    if (p.exporter) this.setExporter(id, p.exporter.name, p.exporter.header, p.exporter.rows);
+    const filtered = this.refine(id, p.items, { text: item => item.search || item.name, filters: p.filterFns || {}, sorts, tie: item => item.id });
+    const shown = p.levels && this.wlLevel ? filtered.filter(item => item.level === this.wlLevel) : filtered;
+    const open = Object.values(st.f).some(v => this.lfList(v).length), ranked = st.sort === "rank", narrowed = Boolean(st.q.trim() || open || this.wlLevel);
+    const todo = p.items.some(item => item.level !== "good");
+    // What is in order is folded on a phone, unless it is all there is or somebody looks for it.
+    const foldable = Boolean(p.levels) && ranked && !narrowed && todo, unfolded = !foldable || this.foldOpen("wl_good", mode !== "single");
+    let nav = unfolded ? shown : shown.filter(item => item.level !== "good");
+    if (this.wlOpen && !nav.some(item => item.id === this.wlOpen) && shown.some(item => item.id === this.wlOpen)) nav = shown;
+    const pg = this.paginate(id, unfolded ? shown : shown.filter(item => item.level !== "good"));
+    const current = this.wlCurrent(nav, pg.rows[0]);
+    this._wlNav = nav; this._wlId = id;
+    if (mode === "single" && current) return `<div class="fxpage wlpage alone">${this.wlDetail(p, current, nav)}</div>`;
+    const list = this.wlList(p, { id, st, sorts, shown, pg, current, ranked, narrowed, foldable, unfolded });
+    const side = p.side || "", detail = current ? this.wlDetail(p, current, nav) : "", wide = mode === "wide" && (detail || side), bare = !detail && !side;
+    const cols = mode === "single" || bare ? "single" : wide && detail && side ? "wide" : "split";
+    return frame(`${p.top || ""}${p.levels ? this.wlLevels(p) : ""}<div class="fxcols"><div class="fxmain">${list}${p.below || ""}</div>${detail}${side && (!detail || cols === "wide") ? `<div class="fxside">${side}</div>` : ""}</div>`, ` ${cols}`);
+  }
+
+  wlCount(p, level) { return p.items.filter(item => item.level === level).length + (level === "good" ? p.more || 0 : 0); }
+  wlLevelName(level) { return this.t(level === "good" ? "wlGood" : `level_${level}`); }
+
+  wlLevels(p) {
+    const cells = WL_LEVELS.map(l => { const n = this.wlCount(p, l); return `<button type="button" class="${l === "good" ? "whenever" : l}${n ? "" : " zero"}" data-wl-level="${l}" aria-pressed="${this.wlLevel === l}"><b>${this.formatNumber(n)}</b><strong>${this.wlLevelName(l)}</strong><small>${this.esc(p.levels[l])}</small></button>`; });
+    return `<div class="panel fxlv" role="group" aria-label="${this.esc(this.t("sortImpact"))}">${cells.join("")}</div>`;
+  }
+
+  // The open point; one that is gone makes room for the one now in its place. Three columns never leave the middle empty.
+  wlCurrent(items, first) {
+    let at = this.wlOpen ? items.findIndex(item => item.id === this.wlOpen) : -1;
+    if (at < 0 && this.wlOpen && this._wlSeen === this.wlOpen) at = Math.min(this._wlAt ?? 0, items.length - 1);
+    if (this.wlOpen) this._wlSeen = this.wlOpen = items[at]?.id || "";
+    else if (this.fxMode() === "wide" && first) at = items.indexOf(first);
+    if (at >= 0) this._wlAt = at;
+    return items[at] || null;
+  }
+
+  wlList(p, { id, st, sorts, shown, pg, current, ranked, narrowed, foldable, unfolded }) {
+    const calm = Boolean(p.levels) && !p.items.some(item => item.level !== "good"), picking = Boolean(p.bulk !== undefined && (this.wlPick || p.picking));
+    const title = this.wlLevel && p.levels ? this.wlLevelName(this.wlLevel) : calm ? this.t("fxAllFine") : p.title;
+    const menu = {
+      rows: p.bulk !== undefined ? [this.menuItem("data-wl-pick", this.t("fxPick"), picking)] : [],
+      groups: [[`<div class="menuhead">${this.t("sortBy")}</div>`, ...sorts.map(s => this.menuItem(`data-lsort="${id}|${s.key}|${s.dir}"`, this.t(s.label), st.sort === s.key))], ...(p.menuRows?.length ? [p.menuRows] : [])],
+    };
+    const bar = p.items.length > 5 || narrowed ? this.listBar(id, { table: true, dense: true, sorts: [], filters: (p.filters || []).filter(f => f.options.length), hits: shown.length, menu }) : "";
+    const head = item => (p.levels ? item.level : item.group);
+    const rows = pg.rows.map((item, i) => `${ranked && head(item) !== (pg.rows[i - 1] && head(pg.rows[i - 1])) ? this.wlGroupHead(p, head(item), shown, foldable) : ""}${this.wlRow(p, item, item === current)}`).join("");
+    const good = foldable && !unfolded && shown.some(item => item.level === "good") ? this.wlGroupHead(p, "good", shown, true) : "";
+    const more = p.more && unfolded && (!this.wlLevel || this.wlLevel === "good") ? `<div class="fxfoot"><span>${this.esc(this.t("wlMore", { n: this.formatNumber(p.more) }))}</span></div>` : "";
+    const empty = p.items.length ? this.noMatches(id) : `<ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.esc(p.empty || this.t("wlNothing"))}`;
+    const axis = p.axis && shown.length ? `<div class="wlrow wlaxis" aria-hidden="true"><span class="fxlead"></span><span class="fxgo"></span><span class="wlviz">${p.axis}</span></div>` : "";
+    return `<section class="panel fxlist wllist${picking ? " sel" : ""}${p.items.some(item => item.viz) ? " viz" : ""}${this.isDenseList(id) ? " dense" : ""}"><div class="panelhead"><div><h2>${this.esc(title)}</h2>${p.hint ? `<p>${this.esc(p.hint)}</p>` : ""}</div>${this.wlLevel ? `<button type="button" class="link" data-wl-level="${this.wlLevel}">${this.t("showAll")}</button>` : ""}</div>${p.note || ""}${bar}${axis}${shown.length ? `<div class="fxrows">${rows}${good}</div>` : `<div class="emptymsg">${empty}</div>`}${more}${pg.footer}${p.foot || ""}${picking && p.bulk ? `<div class="fxselbar">${p.bulk}</div>` : ""}</section>`;
+  }
+
+  wlGroupHead(p, key, shown, foldable) {
+    const n = p.levels ? (this.lv[this._wlId]?.q || Object.keys(this.lv[this._wlId]?.f || {}).length ? shown.filter(item => item.level === key).length : this.wlCount(p, key)) : shown.filter(item => item.group === key).length;
+    const name = p.levels ? this.wlLevelName(key) : key, tone = p.levels ? WL_TONE[key] : "warn", inner = `${this.esc(name)} <span class="pill ${tone}">${this.formatNumber(n)}</span>`;
+    if (key !== "good" || !foldable) return `<h3 class="foldhd todogrp${key === "now" ? " red" : ""}">${inner}</h3>`;
+    const open = this.foldOpen("wl_good", this.fxMode() !== "single");
+    return `<h3 class="foldhd todogrp wlfold"><button type="button" data-fold="wl_good" aria-expanded="${open}">${inner}<ha-icon icon="mdi:chevron-${open ? "up" : "down"}"></ha-icon></button></h3>`;
+  }
+
+  wlTile(item) { return `<span class="tile ${WL_TONE[item.level] || "warn"}"><ha-icon icon="${item.icon}"></ha-icon></span>`; }
+
+  wlRow(p, item, on) {
+    const id = this.esc(item.id);
+    return `<div class="fxrow wlrow${on ? " on" : ""}" data-wl-row="${id}"><span class="fxlead">${this.wlTile(item)}${p.bulk !== undefined && item.box ? item.box : ""}</span><button type="button" class="fxgo" data-wl-open="${id}"${on ? ' aria-current="true"' : ""}><span class="row-text"><strong><span>${this.esc(item.name)}</span>${item.mark || ""}</strong><small>${item.line || ""}</small></span></button>${item.viz ? `<span class="wlviz">${item.viz}</span>` : ""}<span class="wlval">${item.pill ? `<span class="pill ${WL_TONE[item.level] || "warn"}">${this.esc(item.pill)}</span>` : `<b>${this.esc(item.value ?? "")}</b><small>${this.esc(item.unit || "")}</small>`}</span>${item.menu || '<span class="fxnomenu"></span>'}</div>`;
+  }
+
+  wlDetail(p, item, items) {
+    const at = items.indexOf(item), mode = this.fxMode(), tone = WL_TONE[item.level] || "warn";
+    const nav = (delta, icon, label, off) => `<button type="button" class="iconbtn" data-wl-go="${delta}" aria-label="${this.esc(this.t(label))}" title="${this.esc(this.t(label))}" ${off ? "disabled" : ""}><ha-icon icon="${icon}"></ha-icon></button>`;
+    const close = mode === "split" ? `<button type="button" class="iconbtn" data-wl-close aria-label="${this.esc(this.t("close"))}" title="${this.esc(this.t("close"))}"><ha-icon icon="mdi:close"></ha-icon></button>` : "";
+    const back = mode === "single" ? `<button type="button" class="btn" data-wl-close><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t(p.id)}</button>` : "";
+    const head = `<div class="fxdh">${back}<span>${this.t("fxPos", { n: this.formatNumber(at + 1), m: this.formatNumber(items.length) })}</span><span class="fxnav">${nav(-1, "mdi:chevron-up", "wlPrev", at <= 0)}${nav(1, "mdi:chevron-down", "wlNext", at >= items.length - 1)}${item.menu || ""}${close}</span></div>`;
+    const sect = (label, text) => (text ? `<div class="fxq"><h3>${this.t(label)}</h3>${[].concat(text).filter(Boolean).map(x => `<p>${x}</p>`).join("")}</div>` : "");
+    const facts = (item.facts || []).filter(f => f && f[1] !== "" && f[1] !== null && f[1] !== undefined);
+    const list = facts.length ? `<div class="fxq"><h3>${this.t("wlFacts")}</h3><dl class="wlfacts">${facts.map(([a, b, bad]) => `<dt>${this.esc(a)}</dt><dd${bad ? ' class="bad"' : ""}>${b}</dd>`).join("")}</dl></div>` : "";
+    const figure = item.figure ?? [item.value, item.unit].filter(Boolean).join(" ");
+    const title = `<div class="fxdt">${this.wlTile(item)}<div><h2 tabindex="-1">${this.esc(item.name)}</h2><p><span class="pill ${tone}">${this.esc(p.levels ? this.wlLevelName(item.level) : item.group)}</span>${figure ? `<span>${this.esc(figure)}</span>` : ""}</p></div></div>`;
+    return `<section class="panel fxdet wldet" aria-label="${this.esc(item.name)}">${head}<div class="fxdb">${title}${sect("ratingWhat", item.what)}${sect("fxMeans", item.means)}${item.action ? `<div class="fxdo">${item.action}</div>` : ""}${item.chart || ""}${list}${item.extra || ""}</div>${item.object ? `<button type="button" class="fxall" data-object="${this.esc(item.object)}">${this.t("fxAll")}<ha-icon icon="mdi:chevron-right"></ha-icon></button>` : ""}</section>`;
+  }
+
+  // The head of the page: one line that says how it stands, and one button, which reads the data of this page again.
+  wlHeadLine() { return this._wlHead?.sub ? `<span class="sub">${this.esc(this._wlHead.sub)}</span>` : ""; }
+  wlHeadActions() {
+    const { at, loading, refresh, hint } = this._wlHead || {};
+    if (!refresh) return "";
+    const stand = loading ? this.t("sysReading") : at ? this.t("sysAsOf", { time: this.formatDate(at) }) : "";
+    return `<div class="head-actions">${stand ? `<span class="scanago">${this.esc(stand)}</span>` : ""}<button type="button" class="btn" ${refresh} title="${this.esc(hint || this.t("sysRefreshHint"))}" ${loading ? 'disabled aria-busy="true"' : ""}><ha-icon icon="mdi:refresh" class="${loading ? "spin" : ""}"></ha-icon>${this.t("sysRefresh")}</button></div>`;
+  }
+
+  wlShow(id) {
+    if (this.fxMode() === "single" && !this.wlOpen) this._wlScroll = this.rememberScroll();
+    this.wlOpen = id;
+    this.render();
+    if (this.fxMode() === "single") this.scrollIntoView?.({ block: "start" });
+    this.shadowRoot?.querySelector?.(".fxdet h2")?.focus?.({ preventScroll: true });
+  }
+
+  wlClose() {
+    const id = this.wlOpen;
+    this.wlOpen = "";
+    this.render();
+    if (this.fxMode() === "single") this.restoreScroll(this._wlScroll || 0, true);
+    [...(this.shadowRoot?.querySelectorAll?.("[data-wl-open]") || [])].find(el => el.dataset.wlOpen === id)?.focus?.({ preventScroll: true });
+  }
+
+  // To the next or the previous point; the page of the list goes along.
+  wlStep(delta) {
+    const items = this._wlNav || [], now = this.wlOpen ? items.findIndex(item => item.id === this.wlOpen) : this._wlAt ?? -1, at = Math.max(0, Math.min(items.length - 1, now + delta));
+    if (!items[at]) return;
+    this.wlOpen = items[at].id;
+    this.pages[this._wlId] = Math.floor(at / this.pageSize) + 1;
+    this.render();
+    const arrow = this.shadowRoot?.querySelector?.(`[data-wl-go="${delta}"]`);
+    (arrow && !arrow.disabled ? arrow : this.shadowRoot?.querySelector?.(".fxdet h2"))?.focus?.({ preventScroll: true });
+  }
+
+  bindWorklist(root) {
+    if (!this.wlOn()) return;
+    const rows = [...root.querySelectorAll("[data-wl-open]")];
+    root.querySelectorAll("[data-wl-row]").forEach(el => el.onclick = ev => { if (ev.target.closest("input, a, summary, .menupop, .fxlead, [data-obj-link], [data-jump]")) return; this.wlShow(el.dataset.wlRow); });
+    rows.forEach((el, i) => el.addEventListener("keydown", ev => {
+      const next = ev.key === "ArrowDown" ? rows[i + 1] : ev.key === "ArrowUp" ? rows[i - 1] : null;
+      if (next) { ev.preventDefault(); next.focus(); }
+    }));
+    root.querySelectorAll("[data-wl-go]").forEach(el => el.onclick = () => this.wlStep(Number(el.dataset.wlGo)));
+    root.querySelectorAll("[data-wl-close]").forEach(el => el.onclick = () => this.wlClose());
+    root.querySelectorAll("[data-wl-level]").forEach(el => el.onclick = () => { const l = el.dataset.wlLevel; this.wlLevel = this.wlLevel === l ? "" : l; this.wlOpen = ""; this.pages = {}; this.render(); });
+    root.querySelectorAll("[data-wl-filter]").forEach(el => el.onclick = () => { const [name, value] = el.dataset.wlFilter.split("|"), st = this.lv[this._wlId]; if (!st) return; const on = this.lfList(st.f[name]).includes(value); if (on) delete st.f[name]; else st.f[name] = [value]; this.persistLv(this._wlId); this.wlOpen = ""; this.wlLevel = ""; this.pages = {}; this.render(); });
+    root.querySelector("[data-wl-pick]")?.addEventListener("click", () => { this.wlPick = !this.wlPick; this.render(); });
+  }
+
+  // One bar among others: a name, its number and the share of the largest. With `filter` ("name|value") a click narrows the list.
+  wlBy(name, value, share, tone = "", filter = "") {
+    const on = filter && this.lfList(this.lv[this._wlId]?.f?.[filter.split("|")[0]]).includes(filter.split("|")[1]);
+    const inner = `<span>${this.esc(name)}</span><b>${this.esc(value)}</b>${this.wlBar(share, tone)}`;
+    return filter ? `<button type="button" class="wlby" data-wl-filter="${this.esc(filter)}" aria-pressed="${on}">${inner}</button>` : `<div class="wlby">${inner}</div>`;
+  }
+  wlBar(share, tone = "") { return `<span class="wlbar" aria-hidden="true"><i class="${tone}" style="width:${Math.max(1, Math.min(100, share || 0)).toFixed(1)}%"></i></span>`; }
+  wlCard(title, sub, body) { return `<section class="panel ovchart wlcard"><div class="panelhead"><div><h2>${this.esc(title)}</h2>${sub ? `<p>${this.esc(sub)}</p>` : ""}</div></div>${body}</section>`; }
+}
+
+Object.assign(TEXT.de, { wlGood: "In Ordnung", wlFacts: "Einzelheiten", wlPrev: "Vorheriger Eintrag", wlNext: "Nächster Eintrag", wlMore: "{n} weitere, hier nicht einzeln gezeigt", wlNothing: "Hier ist nichts." });
+Object.assign(TEXT.en, { wlGood: "In order", wlFacts: "Details", wlPrev: "Previous entry", wlNext: "Next entry", wlMore: "{n} more, not listed one by one here", wlNothing: "Nothing here." });
 
 // FlowMixin: the "Ablauf" tab of an automation or script: triggers, conditions and actions as a readable tree; mixed in by 99-register.js.
 // The configuration is the one the detail request already delivers; nothing here reads Home Assistant.
@@ -32665,6 +32849,7 @@ class HAHousekeeperPanel extends HTMLElement {
     this._hass = null;
     this.data = null;
     this.view = "overview";
+    this.wlOpen = this.wlLevel = ""; // the open point and the level picked on a page of the shared frame (33-worklist.js)
     this.findOpen = ""; // the open entry of the new findings page: the key of a finding or "bundle:<rule>"
     this.findingFilter = ""; this.findingAfter = false; this.findingFollowers = false; this.findingOutages = false; this.findingHeld = false; this.findingStage = 0; this.findingCause = ""; this.findingCorr = ""; this.showFollowers = false; this.goals = null; this.goalsLoading = false; this.goalForm = null; this.decide = null; this.markForm = null;
     this.findingStatus = ""; this.bulk = null;
@@ -32808,7 +32993,7 @@ class HAHousekeeperPanel extends HTMLElement {
   // The browser's back button steps back inside the panel. One history entry is kept in front of
   // the panel's own back steps while there is somewhere to go back to.
   canGoBack() {
-    return Boolean(this.view === "graph" ? this.graphTrail?.length || this.graphOrigin : this.selected || this.bpOpen || this.fxAlone() || this.viewTrail?.length);
+    return Boolean(this.view === "graph" ? this.graphTrail?.length || this.graphOrigin : this.selected || this.bpOpen || this.fxAlone() || this.wlAlone() || this.viewTrail?.length);
   }
 
   onPopState() {
@@ -32820,6 +33005,7 @@ class HAHousekeeperPanel extends HTMLElement {
     else if (this.selected) this.goBack();
     else if (this.bpOpen) { this.bpOpen = ""; this.render(); }
     else if (this.fxAlone()) this.fxClose();
+    else if (this.wlAlone()) this.wlClose();
     else this.viewBack();
   }
 
@@ -33495,6 +33681,7 @@ class HAHousekeeperPanel extends HTMLElement {
     if (this.view === "findingsNav") { this.clearFindingFilters(); this.findingStatus = ""; }
     if (params.get("filter")) { if (this.view === "monitor") this.monitorFilter = params.get("filter"); else if (this.view === "policies") this.setListFilter("polviol", "age", params.get("filter")); else this.findingFilter = params.get("filter"); }
     if (this.view === "findingsNav" && params.get("finding")) this.findOpen = params.get("finding");
+    if (this.wlOn() && params.get("item")) { this.wlOpen = params.get("item"); this._wlFor = ""; }
     if (this.view === "monitor" && this.monitorFunctions().some(item => item.id === params.get("function"))) this.monitorSelected = params.get("function");
     this._pendingTab = params.get("tab");
     if (view && params.get("tab") && !params.get("object")) (this.viewTab ||= {})[this.view] = params.get("tab");
@@ -33524,6 +33711,7 @@ class HAHousekeeperPanel extends HTMLElement {
       if (this.viewTab?.[this.view]) params.set("tab", this.viewTab[this.view]);
       if (this.view === "findingsNav" && this.findingFilter) params.set("filter", this.findingFilter);
       if (this.fxOn() && this.findOpen) params.set("finding", this.findOpen);
+      if (this.wlOn() && this.wlOpen) params.set("item", this.wlOpen);
       if (this.view === "monitor") { if (this.monitorSelected) params.set("function", this.monitorSelected); else if (this.monitorFilter) params.set("filter", this.monitorFilter); }
     }
     const query = params.toString();
@@ -33649,7 +33837,7 @@ class HAHousekeeperPanel extends HTMLElement {
 
   // The page Fix is built before its head, which shows the steps only where the picked answer has any.
   headAndContent() {
-    const content = this.view === "fix" || this.fxOn() ? this.content() : null, head = this.heading();
+    const content = this.view === "fix" || this.fxOn() || this.wlOn() ? this.content() : null, head = this.heading();
     return `${head}${content ?? this.content()}`;
   }
 
@@ -33704,11 +33892,11 @@ class HAHousekeeperPanel extends HTMLElement {
       return `<div class="heading fixheading">${viewBack}<h1>${title}</h1>${this.fixSteps()}<button class="btn" data-action="scan" ${this.busy || this.cleanupRunning() ? 'disabled aria-busy="true"' : ""} title="${this.esc(scanTitle)}">${this.scanButtonInner()}</button></div>${this.warmupBanner()}${this.healthBanner()}`;
     }
     // A finding that fills the page of a phone brings its own way back.
-    if (this.fxAlone()) return `${this.warmupBanner()}${this.healthBanner()}`;
+    if (this.fxAlone() || this.wlAlone()) return `${this.warmupBanner()}${this.healthBanner()}`;
     // The overview opens with its verdict, which holds the title and the scan button.
     if (this.view === "overview" && this.data && !this.selected && !this.fcWizOn()) return `${back}${this.warmupBanner()}${this.healthBanner()}`;
-    return `${back}<div class="heading${this.fcWizOn() ? " fcheading" : ""}"><div>${this.eyebrowFor(this.view) ? `<p class="eyebrow">${this.eyebrowFor(this.view)}</p>` : ""}<h1>${title}${this.view === "findingsNav" && !this.fcWizOn() ? `<button type="button" class="infotip${this.foldOpen("findings_help", false) ? " on" : ""}" data-fold="findings_help" aria-expanded="${this.foldOpen("findings_help", false)}" aria-label="${this.esc(this.t("helpOpen"))}" title="${this.esc(this.t("helpOpen"))}"><ha-icon icon="mdi:information-outline"></ha-icon></button>` : ""}${INFO_SUB_VIEWS.includes(this.view) ? this.infoTip(sub) : ""}${["cleanup", "repair", "journal"].includes(this.view) ? this.infoTip(this.t("cleanupDryRun"), true) : ""}</h1>${this.fxOn() && this.data ? this.fxHeadLine() : VIEW_HINT[this.view] ? `<span class="sub">${this.t(VIEW_HINT[this.view])}</span>` : INFO_SUB_VIEWS.includes(this.view) ? "" : `<span class="sub">${sub}</span>`}</div>
-      ${this.headActions(ago)}</div>${this.warmupBanner()}${this.healthBanner()}`;
+    return `${back}<div class="heading${this.fcWizOn() ? " fcheading" : ""}"><div>${this.eyebrowFor(this.view) ? `<p class="eyebrow">${this.eyebrowFor(this.view)}</p>` : ""}<h1>${title}${this.view === "findingsNav" && !this.fcWizOn() ? `<button type="button" class="infotip${this.foldOpen("findings_help", false) ? " on" : ""}" data-fold="findings_help" aria-expanded="${this.foldOpen("findings_help", false)}" aria-label="${this.esc(this.t("helpOpen"))}" title="${this.esc(this.t("helpOpen"))}"><ha-icon icon="mdi:information-outline"></ha-icon></button>` : ""}${INFO_SUB_VIEWS.includes(this.view) ? this.infoTip(sub) : ""}${["cleanup", "repair", "journal"].includes(this.view) ? this.infoTip(this.t("cleanupDryRun"), true) : ""}</h1>${this.wlOn() && this.data ? this.wlHeadLine() : this.fxOn() && this.data ? this.fxHeadLine() : VIEW_HINT[this.view] ? `<span class="sub">${this.t(VIEW_HINT[this.view])}</span>` : INFO_SUB_VIEWS.includes(this.view) ? "" : `<span class="sub">${sub}</span>`}</div>
+      ${this.wlOn() && this.data ? this.wlHeadActions() : this.headActions(ago)}</div>${this.warmupBanner()}${this.healthBanner()}`;
   }
 
   // A failed reload keeps the page and its data: the error stands above it, with a way to try again.
@@ -33767,7 +33955,7 @@ class HAHousekeeperPanel extends HTMLElement {
 
   bind() {
     const root = this.shadowRoot;
-    root.querySelectorAll("[data-view]").forEach(el => el.onclick = () => { this.findOpen = ""; const wasFindings = this.view === "findingsNav"; this.fcWizEnd(); this.fixFormsClose(); this.menuOpen = null; this.navOpen = false; this.view = el.dataset.view; if (this.phoneSwap) this.phoneSwapClose(); this.personLeaves = null; if (this.view === "findingsNav" && !wasFindings) { this.findingStatus = this.defaultFindingStatus(); this.findingLevel = ""; } this.pages = {}; this.findingOutages = false; this.findingHeld = false; this.findingStage = 0; this.findingCause = ""; this.findingCorr = ""; this.selected = null; this.trail = []; this.viewTrail = []; this.graphTrail = []; this.graphOrigin = null; this.render(); if (this.view === "changes" && !this.compare) this.loadCompare(); });
+    root.querySelectorAll("[data-view]").forEach(el => el.onclick = () => { this.findOpen = this.wlOpen = ""; const wasFindings = this.view === "findingsNav"; this.fcWizEnd(); this.fixFormsClose(); this.menuOpen = null; this.navOpen = false; this.view = el.dataset.view; if (this.phoneSwap) this.phoneSwapClose(); this.personLeaves = null; if (this.view === "findingsNav" && !wasFindings) { this.findingStatus = this.defaultFindingStatus(); this.findingLevel = ""; } this.pages = {}; this.findingOutages = false; this.findingHeld = false; this.findingStage = 0; this.findingCause = ""; this.findingCorr = ""; this.selected = null; this.trail = []; this.viewTrail = []; this.graphTrail = []; this.graphOrigin = null; this.render(); if (this.view === "changes" && !this.compare) this.loadCompare(); });
     root.querySelectorAll("[data-menu]").forEach(el => el.onclick = () => { this.menuOpen = this.menuOpen === el.dataset.menu ? null : el.dataset.menu; this.render(); });
     this.bindQuick(root);
     root.querySelector("[data-navtoggle]")?.addEventListener("click", () => { this.navOpen = !this.navOpen; this.render(); });
@@ -33829,6 +34017,7 @@ class HAHousekeeperPanel extends HTMLElement {
           if (this.selected) { ev.preventDefault(); this.goBack(); }
           else if (this.plan && this.plan.status === "dry_run") { ev.preventDefault(); root.querySelector("[data-plan-close]")?.click(); }
           else if (this.fxOn() && this.findOpen && this.fxMode() !== "wide") { ev.preventDefault(); this.fxClose(); }
+          else if (this.wlOn() && this.wlOpen && this.fxMode() !== "wide") { ev.preventDefault(); this.wlClose(); }
         }
       });
       root.addEventListener("keydown", ev => {
@@ -34006,6 +34195,7 @@ class HAHousekeeperPanel extends HTMLElement {
     this.bindSystem(root);
     this.bindMonitor(root);
     this.bindFindingsPage(root);
+    this.bindWorklist(root);
     // In the list and on the page of an object a decision opens on the page Fix; elsewhere (cleanup tabs, decided findings) the form opens in place.
     root.querySelectorAll("[data-decide-open]").forEach(el => el.onclick = ev => {
       if (!this.findingsListShown() && !this.selected) return this.openDecide(el.dataset.decideOpen, el.dataset.decidePreset);
@@ -34410,7 +34600,7 @@ class HAHousekeeperPanel extends HTMLElement {
 }
 
 // Mix the grouped methods into the panel element and register it.
-for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, FindingsListMixin, FindingsSideMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, ReliabilityMixin, RunsMixin, StormsMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, SearchMixin, SearchPagesMixin, LayoutMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin]) {
+for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, FindingsListMixin, FindingsSideMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, ReliabilityMixin, RunsMixin, StormsMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, SearchMixin, SearchPagesMixin, LayoutMixin, WorklistMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin]) {
   for (const name of Object.getOwnPropertyNames(mixin.prototype)) {
     if (name !== "constructor") Object.defineProperty(HAHousekeeperPanel.prototype, name, Object.getOwnPropertyDescriptor(mixin.prototype, name));
   }
