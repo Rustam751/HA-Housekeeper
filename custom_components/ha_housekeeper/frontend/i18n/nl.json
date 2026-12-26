@@ -4536,6 +4536,8 @@
 "mqttLimit": "Telt als stil na",
 "plain_device_mqtt_silent_is": "Een MQTT-apparaat heeft al lang geen nieuw bericht gestuurd.",
 "plain_device_mqtt_silent_may": "De aankondiging ervan staat nog in de MQTT-broker. Daarom stelt Home Assistant het na elke herstart opnieuw in, ook als het apparaat niet meer bestaat.",
+"plain_device_mqtt_silent_is_needed": "Een belangrijk MQTT-apparaat heeft al een paar dagen geen nieuw bericht gestuurd.",
+"plain_device_mqtt_silent_may_needed": "Misschien is de batterij leeg, is er geen ontvangst of staat het apparaat uit.",
 "fcRecFixMqtt": "Het apparaat staat uit, is niet meer verbonden of is weg. De waarden ervan in Home Assistant kunnen al lang verouderd zijn.",
 "fixWay_check_mqtt": "Het apparaat controleren",
 "fixWayHint_check_mqtt": "Heeft het stroom, netwerk en het juiste brokeradres? Zodra het weer meldt, verdwijnt de bevinding bij de volgende scan.",

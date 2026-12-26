@@ -8037,6 +8037,8 @@
 "mqttLimit": "超过此时长视为沉默",
 "plain_device_mqtt_silent_is": "一台 MQTT 设备已经很久没有发送新消息。",
 "plain_device_mqtt_silent_may": "它的注册信息仍保存在 MQTT 代理中。因此每次重启后 Home Assistant 都会重新创建它，即使设备已经不存在。",
+"plain_device_mqtt_silent_is_needed": "一台重要的 MQTT 设备已经几天没有发送新消息。",
+"plain_device_mqtt_silent_may_needed": "可能是电池没电了、信号接收不到，或者设备已关闭。",
 "fcRecFixMqtt": "设备已关闭、不再连接或已经不存在。它在 Home Assistant 中的数值可能早已过时。",
 "fixWay_check_mqtt": "检查设备",
 "fixWayHint_check_mqtt": "它有电、有网络、代理地址正确吗？只要它重新发送消息，该发现项会在下次扫描时消失。",

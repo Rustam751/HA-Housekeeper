@@ -13,6 +13,7 @@ pytest.importorskip("homeassistant")
 from custom_components.ha_housekeeper.mqtt_silent import (  # noqa: E402
     Heard,
     MqttSilentStore,
+    down_devices,
     read_mqtt,
     settle_silent,
 )
@@ -137,5 +138,12 @@ def test_a_silent_device_is_only_left_out_while_its_outage_is_shown():
         (True, ["silent", "out"], set()),
     ):
         found = [silent, stale, {**outage, "ignored": ignored}]
-        result, out = settle_silent(found, entities, carriers)
+        result, out = settle_silent(found, entities, carriers, NOW, 24)
         assert ([f["key"] for f in result], out) == (kept, left)
+    # Unknown after a restart, as often: let off for a day, so it says less than the silence, and so does its device.
+    fresh = {**outage, "pattern_kept": True, "first_detected_at": (NOW - DAY / 12).isoformat()}
+    down = {"rule_id": "device.down", "object_id": "d", "key": "down"}
+    assert (
+        settle_silent([silent, fresh], entities, carriers, NOW, 24)[1],
+        down_devices([fresh, down], entities, NOW, 24),
+    ) == (set(), set())

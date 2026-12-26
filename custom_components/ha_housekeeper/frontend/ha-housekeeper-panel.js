@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"737ca0783d"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"a06b95416d"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"01dfa3c45e"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"1df604ac17"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"ac5b1bc2ed"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"a971e84990"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"d68e25a248"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"9270a640c2"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"87d503a93c"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"f0df4de198"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"ea4536f226"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"2dfd04009f"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"d9c3fbb8cd"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"dfb42add4e"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"fd79008222"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"7f98af2e8a"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"7071756f05"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"f6f0bf6e82"}];
 
 const TEXT = {
   de: {
@@ -18593,6 +18593,8 @@ Object.assign(TEXT.de, {
   mqttLimit: "Frist",
   plain_device_mqtt_silent_is: "Von einem MQTT-Gerät kommt schon lange keine neue Nachricht mehr.",
   plain_device_mqtt_silent_may: "Seine Anmeldung liegt noch im MQTT-Broker. Deshalb legt Home Assistant es nach jedem Neustart wieder an, auch wenn es das Gerät nicht mehr gibt.",
+  plain_device_mqtt_silent_is_needed: "Von einem wichtigen MQTT-Gerät kommt seit einigen Tagen keine neue Nachricht mehr.",
+  plain_device_mqtt_silent_may_needed: "Vielleicht ist die Batterie leer, der Empfang fehlt oder das Gerät ist ausgeschaltet.",
   fcRecFixMqtt: "Das Gerät ist aus, nicht mehr verbunden oder es gibt es nicht mehr. Die Werte in Home Assistant können lange veraltet sein.",
   fixWay_check_mqtt: "Gerät prüfen",
   fixWayHint_check_mqtt: "Hat es Strom, Netz und die richtige Broker-Adresse? Sobald es sich wieder meldet, verschwindet der Befund beim nächsten Scan.",
@@ -18613,6 +18615,8 @@ Object.assign(TEXT.en, {
   mqttLimit: "Counts as silent after",
   plain_device_mqtt_silent_is: "An MQTT device has not sent a new message for a long time.",
   plain_device_mqtt_silent_may: "Its announcement is still in the MQTT broker. That is why Home Assistant sets it up again after every restart, even if the device no longer exists.",
+  plain_device_mqtt_silent_is_needed: "An MQTT device that matters has not sent a new message for some days.",
+  plain_device_mqtt_silent_may_needed: "Its battery may be empty, it may have no reception, or it may be switched off.",
   fcRecFixMqtt: "The device is off, no longer connected, or gone. Its values in Home Assistant may be long out of date.",
   fixWay_check_mqtt: "Check the device",
   fixWayHint_check_mqtt: "Does it have power, network and the right broker address? Once it reports again, the finding goes away with the next scan.",
@@ -27133,7 +27137,7 @@ class FixMixin {
         this.fixFailure?.hint ? line("lightbulb-on-outline", this.t("fixFailureHint"), `${this.esc(this.t("fixFailureHintText", { entity: this.fixFailure.hint.entity_id }))} <button type="button" class="link" data-fix-open="${this.esc(this.fixFailure.hint.finding_key)}">${this.t("fixToFinding")}</button>`) : "",
         f.rule_id === "config_entry.missing_attribute" ? line("eye-outline", this.t("fixAttrSeen"), this.fixAttrSeen(f)) : "",
         ...(this.looseGone(f) ? this.looseLines(f, this.looseGone(f), line) : []),
-        ...(object.mqtt && ["device.mqtt_silent", "device.down"].includes(f.rule_id) ? this.mqttRows(object).map(([label, value, icon]) => line(icon, label, icon === "broadcast" && f.rule_id === "device.mqtt_silent" ? `${value}<small class="factnote">${this.esc(this.t("plain_device_mqtt_silent_may"))}</small>` : value)) : []),
+        ...(object.mqtt && ["device.mqtt_silent", "device.down"].includes(f.rule_id) ? this.mqttRows(object).map(([label, value, icon]) => line(icon, label, icon === "broadcast" && f.rule_id === "device.mqtt_silent" ? `${value}<small class="factnote">${this.esc(this.t(this.fcMayKey(f, "device_mqtt_silent")))}</small>` : value)) : []),
         ...(this.choiceGone(f) ? this.choiceLines(f, line) : []),
         ...(this.cardGone(f) ? this.cardGoneLines(this.cardGone(f), line) : []),
         gone ? line({ renamed: "rename-outline", missing: "clock-outline" }[gone.gone] || "delete-outline", this.goneLabel(gone), this.esc(this.settingsFate(gone))) : "",
@@ -30790,9 +30794,13 @@ class FcInfoMixin {
     return this.t((f.impact_facts || []).some(x => x.fact === "used_by_active") ? "plainStillNeeded" : "plainStillSafety");
   }
 
+  // A silent device that matters is not one to delete: it has texts of its own.
+  fcSilentNeeded(f) { return f.rule_id === "device.mqtt_silent" && ["safety", "active"].includes(f.reach) ? "_needed" : ""; }
+
   // Which guess is said about the cause. For safety a missing value is never called normal.
   fcMayKey(f, id, long = false) {
     if (id === "entity_state_unknown" && f.reach === "safety") return `plain_${id}_may_long`;
+    if (this.fcSilentNeeded(f)) return `plain_${id}_may_needed`;
     const has = kind => TEXT.en[`plain_${id}_may_${kind}`];
     return f.value_at_times && has("parts") ? `plain_${id}_may_parts` : long && has("long") ? `plain_${id}_may_long` : `plain_${id}_may`;
   }
@@ -30804,7 +30812,7 @@ class FcInfoMixin {
     // An outage of a device or an entity says how long in its sentence, once.
     const outage = this.outageRule(f) && ["device", "entity"].includes(obj?.object_type), since = Date.parse(f.first_detected_at);
     const hours = since ? Math.max(0, (Date.now() - since) / 3600000) : 0, long = outage && hours >= 24;
-    const head = outage && since && TEXT.en[`plainSince_${id}`] ? this.t(`plainSince_${id}`, { span: this.spanText(hours) }) : this.t(`plain_${id}_is`);
+    const head = outage && since && TEXT.en[`plainSince_${id}`] ? this.t(`plainSince_${id}`, { span: this.spanText(hours) }) : this.t(`plain_${id}_is${this.fcSilentNeeded(f)}`);
     const may = this.fcMayKey(f, id, long);
     const named = id === "missing" && f.affected_object && ["automation", "script", "dashboard"].includes(obj?.object_type) ? obj.object_type : "";
     return { what: named ? this.t(`fcBroken_${named}`, { target: f.affected_object }) : head, may: this.stillMay(f) || this.t(named ? "fcBrokenMay" : may, { target: f.affected_object || "?" }), outage };
@@ -30911,7 +30919,7 @@ class FcInfoMixin {
     }
     const id = main ? this.fcPlainId(main) : "";
     const same = unit.every(f => f.rule_id === unit[0].rule_id);
-    const what = id ? this.t(`plain_${id}_is`) : this.t(same ? "fcManySame" : "fcManyMixed", { n });
+    const what = id ? this.t(`plain_${id}_is${this.fcSilentNeeded(main)}`) : this.t(same ? "fcManySame" : "fcManyMixed", { n });
     const may = id ? this.stillMay(main) || this.t(this.fcMayKey(main, id), { target: main.affected_object || "?" }) : this.t("fcManyMay");
     const ordered = [...unit].sort((a, b) => Number(this.findingKey(b) === key) - Number(this.findingKey(a) === key));
     const rows = ordered.map(f => {
@@ -31917,12 +31925,15 @@ class FcRecommendMixin {
   // safety, or one of something in use unless people switch that device off (fix_ways.py ``_note_fits``).
   fcNeeded(f) { return this.outageRule(f) && (f.reach === "safety" || (f.reach === "active" && !f.switch_off)); }
 
+  // For safety it does not matter that people switch the device off: the advice is the same as without.
+  fcSwitchedOff(f) { return Boolean(f.switch_off) && f.reach !== "safety"; }
+
   fcRecNeeded(f) { return { act: "check", head: this.t("fcCheckHead"), body: this.t(f.reach === "safety" ? "fcRecSelfSafety" : "fcRecSelfActive") }; }
 
   fcRecSelf(rec, f, key) {
     // An entity without a value that something uses: "Fix" would only be switching it off or removing it, which empties
     // the places that show it. It should be running, so it is looked at first.
-    if (rec.act === "fix" && !rec.way && this.fcEntityOutage(f, key) && !f.quiet_outage && !f.switch_off) {
+    if (rec.act === "fix" && !rec.way && this.fcEntityOutage(f, key) && !f.quiet_outage && !this.fcSwitchedOff(f)) {
       const used = this.fcUsers(key).length;
       if (used) return { act: "check", head: this.t("fcCheckHead"), body: this.tCount("fcRecSelf", used) };
     }
@@ -32088,7 +32099,7 @@ class FcRecommendMixin {
     // The same as on the page "Fix": a device that has been off for a week with almost nothing on it is most likely off on purpose.
     if (f.quiet_outage && this.fcCanMark(obj)) return { act: "mark", head: t("fcRecTake"), body: t("fcRecQuiet", { span: this.spanText(Math.max(0, (Date.now() - Date.parse(f.first_detected_at)) / 3600000)) }) };
     // A TV, a computer, a washing machine: most likely switched off, which the object note records once and for all.
-    if (f.switch_off && !f.watching && this.fcCanMark(obj)) return { act: "mark", head: t("fcRecTake"), body: t("fcRecSwitchOff") };
+    if (this.fcSwitchedOff(f) && !f.watching && this.fcCanMark(obj)) return { act: "mark", head: t("fcRecTake"), body: t("fcRecSwitchOff") };
     // Unknown while the device delivers other values: a rule for exactly that, so a real outage is still reported.
     // For safety that is for the person to choose after a look, never the advice.
     if (f.rule_id === "entity.state_unknown" && f.value_at_times && obj && this.excTargetOf(obj)) return f.reach === "safety" ? this.fcRecNeeded(f) : { act: "unknown", head: t("excUnknownFor"), body: t("fcRecUnknown") };

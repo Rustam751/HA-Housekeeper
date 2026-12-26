@@ -187,12 +187,15 @@ class FcRecommendMixin {
   // safety, or one of something in use unless people switch that device off (fix_ways.py ``_note_fits``).
   fcNeeded(f) { return this.outageRule(f) && (f.reach === "safety" || (f.reach === "active" && !f.switch_off)); }
 
+  // For safety it does not matter that people switch the device off: the advice is the same as without.
+  fcSwitchedOff(f) { return Boolean(f.switch_off) && f.reach !== "safety"; }
+
   fcRecNeeded(f) { return { act: "check", head: this.t("fcCheckHead"), body: this.t(f.reach === "safety" ? "fcRecSelfSafety" : "fcRecSelfActive") }; }
 
   fcRecSelf(rec, f, key) {
     // An entity without a value that something uses: "Fix" would only be switching it off or removing it, which empties
     // the places that show it. It should be running, so it is looked at first.
-    if (rec.act === "fix" && !rec.way && this.fcEntityOutage(f, key) && !f.quiet_outage && !f.switch_off) {
+    if (rec.act === "fix" && !rec.way && this.fcEntityOutage(f, key) && !f.quiet_outage && !this.fcSwitchedOff(f)) {
       const used = this.fcUsers(key).length;
       if (used) return { act: "check", head: this.t("fcCheckHead"), body: this.tCount("fcRecSelf", used) };
     }
@@ -358,7 +361,7 @@ class FcRecommendMixin {
     // The same as on the page "Fix": a device that has been off for a week with almost nothing on it is most likely off on purpose.
     if (f.quiet_outage && this.fcCanMark(obj)) return { act: "mark", head: t("fcRecTake"), body: t("fcRecQuiet", { span: this.spanText(Math.max(0, (Date.now() - Date.parse(f.first_detected_at)) / 3600000)) }) };
     // A TV, a computer, a washing machine: most likely switched off, which the object note records once and for all.
-    if (f.switch_off && !f.watching && this.fcCanMark(obj)) return { act: "mark", head: t("fcRecTake"), body: t("fcRecSwitchOff") };
+    if (this.fcSwitchedOff(f) && !f.watching && this.fcCanMark(obj)) return { act: "mark", head: t("fcRecTake"), body: t("fcRecSwitchOff") };
     // Unknown while the device delivers other values: a rule for exactly that, so a real outage is still reported.
     // For safety that is for the person to choose after a look, never the advice.
     if (f.rule_id === "entity.state_unknown" && f.value_at_times && obj && this.excTargetOf(obj)) return f.reach === "safety" ? this.fcRecNeeded(f) : { act: "unknown", head: t("excUnknownFor"), body: t("fcRecUnknown") };

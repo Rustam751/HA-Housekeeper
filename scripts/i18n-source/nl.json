@@ -8413,7 +8413,9 @@
 "plainStillSafety": "99c572c6",
 "fcRecMqttUsed": "7427a161",
 "fcRecSelfSafety": "4e12fe75",
-"fcRecSelfActive": "5c0d0f77"
+"fcRecSelfActive": "5c0d0f77",
+"plain_device_mqtt_silent_is_needed": "9a42d95d",
+"plain_device_mqtt_silent_may_needed": "36dbab79"
 },
 "setup": {
 "title": "644c2647",
@@ -8447,7 +8449,7 @@
 "options.step.init.data_description.low_battery_percent": "a7317f6d",
 "options.step.init.data_description.scan_interval_hours": "b10ec517",
 "options.step.init.data_description.stale_hours": "b71222bf",
-"options.step.init.data_description.mqtt_silent_days": "6cfdfadf",
+"options.step.init.data_description.mqtt_silent_days": "b9d39b3f",
 "options.step.init.data_description.history_days": "ae43e8a8",
 "options.step.init.data_description.orphan_stat_days": "1bbbe737",
 "options.step.init.data_description.watch_hours": "79c184b7",

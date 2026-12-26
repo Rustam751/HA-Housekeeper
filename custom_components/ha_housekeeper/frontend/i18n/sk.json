@@ -8712,6 +8712,8 @@
 "mqttLimit": "Považuje sa za tiché po",
 "plain_device_mqtt_silent_is": "Zariadenie MQTT už dlho neposlalo novú správu.",
 "plain_device_mqtt_silent_may": "Jeho ohlásenie je stále v MQTT brokeri. Preto ho Home Assistant po každom reštarte znova vytvorí, aj keď zariadenie už neexistuje.",
+"plain_device_mqtt_silent_is_needed": "Dôležité zariadenie MQTT už niekoľko dní neposlalo novú správu.",
+"plain_device_mqtt_silent_may_needed": "Možno je vybitá batéria, chýba príjem alebo je zariadenie vypnuté.",
 "fcRecFixMqtt": "Zariadenie je vypnuté, už nie je pripojené alebo už neexistuje. Jeho hodnoty v Home Assistant môžu byť dávno neaktuálne.",
 "fixWay_check_mqtt": "Skontroluj zariadenie",
 "fixWayHint_check_mqtt": "Má prúd, sieť a správnu adresu brokera? Keď sa znova ozve, nález pri ďalšom skenovaní zmizne.",

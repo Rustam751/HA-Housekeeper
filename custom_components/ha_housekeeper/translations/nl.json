@@ -44,7 +44,7 @@
           "low_battery_percent": "Een batterij op of onder dit niveau wordt als laag gemeld.",
           "scan_interval_hours": "Housekeeper scant uit zichzelf met deze tussenpoos; storing en updates voegen extra scans toe.",
           "stale_hours": "Een sensor die zo lang geen nieuwe waarde heeft gestuurd, wordt gemeld als niet meer meldend.",
-          "mqtt_silent_days": "Een MQTT-apparaat dat zo lang geen nieuw bericht heeft gestuurd, wordt als stil gemeld.",
+          "mqtt_silent_days": "Een MQTT-apparaat dat zo lang geen nieuw bericht heeft gestuurd, wordt als stil gemeld. Apparaten die belangrijk zijn voor de veiligheid of door een ingeschakelde automatisering worden gebruikt, worden al na 2 dagen gemeld.",
           "history_days": "Hoe lang de geschiedenis van de scans en van de huisfuncties wordt bewaard.",
           "orphan_stat_days": "Een statistiek zonder entiteit telt na zoveel dagen als verweesd. Hij staat vanaf het begin in de lijst, gemarkeerd als “Wacht nog”.",
           "watch_hours": "Hoe lang er na een update extra scans draaien, om te laten zien wat daardoor niet meer werkt.",

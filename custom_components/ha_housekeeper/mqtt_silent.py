@@ -26,7 +26,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
 
 from .const import IMPORTANT_SILENT_DAYS, MQTT_SILENT_STORAGE_KEY, STORAGE_VERSION
-from .impact import ENTITY_OUTAGE_RULES
+from .impact import DEVICE_RULE, ENTITY_OUTAGE_RULES
+from .urgency import just_started
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -102,21 +103,39 @@ def _limit_days(limit_days: int, pause: int, important: bool) -> int | None:
     return max(limit_days, 2 * pause)
 
 
+def down_devices(
+    findings: list[dict[str, Any]], entities: list[dict[str, Any]], now: datetime, hours: int
+) -> set[str]:
+    """Devices whose own finding stands for their silence.
+
+    Not one with a sensor that is let off for the first day after a restart (``just_started``): its device is
+    let off with it, the silence is not.
+    """
+    device_of = {e["object_id"]: e.get("device_id") for e in entities}
+    waiting = {device_of.get(f["object_id"]) for f in findings if just_started(f, now, hours)}
+    return {f["object_id"] for f in findings if f["rule_id"] == DEVICE_RULE} - waiting
+
+
 def settle_silent(
     findings: list[dict[str, Any]],
     entities: list[dict[str, Any]],
     carriers: dict[str, frozenset[str]],
+    now: datetime,
+    hours: int,
 ) -> tuple[list[dict[str, Any]], set[str]]:
     """Leave out what would be said twice, once the decisions are on the findings.
 
     A silent device whose important entities (``carriers``) all show an outage adds nothing; an outage
-    that is hidden does not count. What the sensors of the others no longer report is part of their
-    silence. Returns the findings and the keys of the silent ones left out, whose decisions are kept.
+    that is hidden does not count, nor one still let off for its first day after a restart. What the
+    sensors of the others no longer report is part of their silence. Returns the findings and the keys of
+    the silent ones left out, whose decisions are kept.
     """
     shown = {
         f["object_id"]
         for f in findings
-        if f["rule_id"] in ENTITY_OUTAGE_RULES and not f.get("ignored")
+        if f["rule_id"] in ENTITY_OUTAGE_RULES
+        and not f.get("ignored")
+        and not just_started(f, now, hours)
     }
     silent, left = set(), set()
     for finding in findings:

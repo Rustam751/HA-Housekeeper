@@ -174,7 +174,7 @@ from .marks import (
 from .mcp_access import McpStore
 from .monitor import MonitorStore
 from .moved_entities import MovedEntities, mark_moved
-from .mqtt_silent import MqttSilentStore, read_mqtt, settle_silent
+from .mqtt_silent import MqttSilentStore, down_devices, read_mqtt, settle_silent
 from .notes import NoteStore
 from .notify import NotifyStore, async_announce
 from .observations import PERSON_GONE_KEY, PERSON_REFS_KEY, ObservationStore
@@ -2422,8 +2422,9 @@ class InventoryScanner:
         findings += device_down_findings(
             entities, devices, findings, observed_at, self.outage_levels
         )
+        _keep_safety(objects, findings)  # before the silent devices: they read the flag
         if not preliminary:
-            findings = self._with_silent_mqtt(findings, devices, observed_at)
+            findings = self._with_silent_mqtt(findings, entities, devices, observed_at)
         for finding in findings:
             evidence = (finding.get("evidence") or [{}])[0]
             if evidence.get("kind") == "paused" and (
@@ -2460,7 +2461,6 @@ class InventoryScanner:
 
         step("quarantine_orphans")
         entity_registry_entries = er.async_get(self.hass)
-        _keep_safety(objects, findings)
         for finding in findings:
             finding["key"] = finding_key(finding)
             self.ignored.carry_over(finding["key"])
@@ -2480,7 +2480,11 @@ class InventoryScanner:
             self._apply_marks(objects, findings)
         step("marks_settle")
         findings, left_out = settle_silent(
-            findings, entities, {d: w.entities for d, w in weights.items()}
+            findings,
+            entities,
+            {d: w.entities for d, w in weights.items()},
+            observed_at,
+            self.outage_levels[2],
         )
         await self._mark_yaml_homes(findings, automations)
         blocked = blocked_automation_findings(automations, findings)
@@ -3643,10 +3647,14 @@ class InventoryScanner:
         async_dispatcher_send(self.hass, SIGNAL_SCAN_COMPLETE)
 
     def _with_silent_mqtt(
-        self, findings: list[dict[str, Any]], devices: list[dict[str, Any]], now: datetime
+        self,
+        findings: list[dict[str, Any]],
+        entities: list[dict[str, Any]],
+        devices: list[dict[str, Any]],
+        now: datetime,
     ) -> list[dict[str, Any]]:
         """Add the silent MQTT devices; ``settle_silent`` leaves out what says the same twice."""
-        down = {f["object_id"] for f in findings if f["rule_id"] == "device.down"}
+        down = down_devices(findings, entities, now, self.outage_levels[2])
         return findings + self.mqtt_silent.findings(devices, down, now)
 
     def _refresh_marks(self) -> None:

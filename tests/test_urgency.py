@@ -97,6 +97,13 @@ def test_an_outage_above_reaches_as_far_as_what_hangs_on_it() -> None:
         ],
     )
     assert [f["urgency"] for f in findings] == ["now", "now", "now", "now"]
+    # A lock that is gone but needed hangs on the device as well, or the device would be advised a note.
+    lock = _entity("lock.door", device_id="d1", status="orphaned", reason="not_provided")
+    gone = [
+        _down("lock.door", 400, rule="entity.not_provided"),
+        _down("d1", 400, rule="device.down"),
+    ]
+    assert _run([lock], [], gone)[1]["reach"] == "safety"
 
 
 def test_an_integration_is_at_least_soon_and_a_device_is_not() -> None:

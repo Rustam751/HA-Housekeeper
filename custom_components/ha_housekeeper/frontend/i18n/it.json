@@ -8037,6 +8037,8 @@
 "mqttLimit": "Considerato silenzioso dopo",
 "plain_device_mqtt_silent_is": "Da molto tempo un dispositivo MQTT non invia messaggi nuovi.",
 "plain_device_mqtt_silent_may": "Il suo annuncio è ancora nel broker MQTT. Per questo Home Assistant lo ricrea dopo ogni riavvio, anche se il dispositivo non esiste più.",
+"plain_device_mqtt_silent_is_needed": "Da alcuni giorni un dispositivo MQTT importante non invia messaggi nuovi.",
+"plain_device_mqtt_silent_may_needed": "Forse la batteria è scarica, manca la ricezione o il dispositivo è spento.",
 "fcRecFixMqtt": "Il dispositivo è spento, non più collegato o non esiste più. I suoi valori in Home Assistant possono essere molto vecchi.",
 "fixWay_check_mqtt": "Controlla il dispositivo",
 "fixWayHint_check_mqtt": "Ha corrente, rete e l’indirizzo giusto del broker? Appena si fa sentire di nuovo, il rilevamento sparisce con la prossima scansione.",

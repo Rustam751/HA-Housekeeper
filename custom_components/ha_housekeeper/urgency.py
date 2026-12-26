@@ -6,7 +6,8 @@ until ``watch_until``) and whether it is off for good (``long_off``, for the gui
 
 - ``reach``: ``safety`` (something critical), ``active`` (an automation or script that is on uses
   it), ``visible`` (only dashboards or things that are off) or ``none`` (no use found). A device,
-  integration or app has at least the reach of the outages that hang on it.
+  integration or app has at least the reach of the outages that hang on it, a device also that of its gone
+  entities that are still needed.
 - ``urgency``: ``now`` for safety and active use, ``soon`` for visible use, ``whenever`` when no use
   is found. A guess (``entity.stale``, a duplicate, a value that is normal at times) with active use
   is ``soon``, not ``now``; safety outweighs a guess. An integration that does not load and a stopped
@@ -191,7 +192,7 @@ def _since(finding: dict[str, Any]) -> datetime | None:
         return None
 
 
-def _just_started(finding: dict[str, Any], now: datetime, hours: int) -> bool:
+def just_started(finding: dict[str, Any], now: datetime, hours: int) -> bool:
     """Whether a safety sensor that is often unknown for a while, as after a restart, has only just become so."""
     if finding["rule_id"] != "entity.state_unknown" or not finding.get("pattern_kept"):
         return False
@@ -282,7 +283,8 @@ def _lift_reach(
     findings: list[dict[str, Any]],
     by_key: dict[str, dict[str, Any]],
 ) -> None:
-    """A device, integration or app reaches at least as far as the outages that hang on it."""
+    """A device, integration or app reaches at least as far as the outages that hang on it, a device also as far as
+    its gone entities that are still needed."""
 
     def owner_of(field: str) -> Callable[[dict[str, Any]], str | None]:
         return lambda f: (by_key.get(f"entity:{f['object_id']}") or {}).get(field)
@@ -299,7 +301,10 @@ def _lift_reach(
         worst: dict[str, str] = {}
         firm: set[str] = set()  # something safety below does not wait
         for finding in findings:
-            below = finding["rule_id"] in below_rules and not finding.get("ignored")
+            below = finding["rule_id"] in below_rules
+            # A gone entity its device is still missed for: a note on the device would hide it too.
+            below = below or (above_rules == (DEVICE_RULE,) and bool(finding.get("still_needed")))
+            below = below and not finding.get("ignored")
             owner = below_owner(finding) if below else None
             if owner and REACH_RANK[finding["reach"]] > REACH_RANK[worst.get(owner, "none")]:
                 worst[owner] = finding["reach"]
@@ -386,7 +391,7 @@ def apply_urgency(
             finding.pop(key, None)
         if _switch_off(finding, by_key, parts):
             finding["switch_off"] = True
-        if _just_started(finding, now, other_hours):
+        if just_started(finding, now, other_hours):
             finding["just_started"] = True
         finding["reach"] = _own_reach(finding)
         finding["guess"] = _guess(finding)

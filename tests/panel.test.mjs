@@ -5897,6 +5897,8 @@ test("what is needed is looked at, not noted as intended", () => {
   el.fcFixable = () => true;
   const card = el.fcOptions({ f: quiet, keys: ["q"], key: "device:q", obj: el.findObject("device:q"), many: false, rec: el.fcRecCard(quiet, "device:q"), chosen: "", kattr: "" });
   assert.match(card, /data-fc-pick="check"[^>]*checked/);
+  // For safety a device people switch off is advised like any other.
+  assert.equal(el.fcRecCard(tv, "device:t").act, el.fcRecCard({ ...tv, switch_off: false }, "device:t").act);
   el.fixKey = "q"; el.fixWays = [];
   assert.match(el.fixDecide(quiet), /data-fix-way="check"[^>]*checked/);
   // "Unknown is normal" is never the advice for safety, and neither is the note on the card of several silent entities.

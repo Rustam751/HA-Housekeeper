@@ -8417,7 +8417,9 @@
 "plainStillSafety": "99c572c6",
 "fcRecMqttUsed": "7427a161",
 "fcRecSelfSafety": "4e12fe75",
-"fcRecSelfActive": "5c0d0f77"
+"fcRecSelfActive": "5c0d0f77",
+"plain_device_mqtt_silent_is_needed": "9a42d95d",
+"plain_device_mqtt_silent_may_needed": "36dbab79"
 },
 "setup": {
 "title": "644c2647",
@@ -8697,7 +8699,7 @@
 "services.replacement_plan.fields.reason.description": "6fd34739",
 "entity.sensor.look_now.name": "117488bd",
 "options.step.init.data.mqtt_silent_days": "cb2188cc",
-"options.step.init.data_description.mqtt_silent_days": "6cfdfadf",
+"options.step.init.data_description.mqtt_silent_days": "b9d39b3f",
 "options.step.init.data.hide_comes_and_goes": "29f43d39",
 "options.step.init.data_description.hide_comes_and_goes": "2b7f80d7"
 },
