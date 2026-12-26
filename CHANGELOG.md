@@ -24,6 +24,8 @@
   - Wide screens are used in full.
   - Under Settings → View, “Classic” brings back the previous table with tiles.
 - **Dutch:** community translation by the-cyberspace.
+- **Rejected automations:** a finding of their own.
+  - If Home Assistant cannot load an automation or script, it now shows at once under “Look now”.
 
 ### Changed
 
@@ -47,6 +49,11 @@
   - It says what is still missing for a preview, which findings are repaired together, and which are older than the list.
   - On the phone a tap on the chart only points at a value; ‹ › take you to the exact day or hour, and a large button opens or picks it.
   - The chart can be used with the keyboard and read without telling red from green.
+- **Findings:** what matters is rated earlier and higher.
+  - Silent MQTT devices are reported sooner, important ones after 2 days.
+  - Alarms that never had to fire, such as a water alarm, no longer count as unused.
+  - For safety and what is in use Housekeeper advises a look instead of an object note, and deleting is never preselected.
+  - The state of the house may look worse once after the update.
 
 ### Fixed
 
@@ -74,6 +81,10 @@
   - They no longer stay on the screen after you open an entry or change the page.
   - On touch screens they only appear on a long press or a tap on (i).
   - Letting go after a long press no longer opens the entry.
+- **Rating of findings:** what matters is no longer rated too low or hidden.
+  - Missing locks, detectors and entities still in use no longer count as unneeded.
+  - Leak sensors are no longer hidden for coming and going, and switched-off automations no longer call for “Look now”.
+  - The duration of an outage no longer starts anew when “unavailable” turns into “unknown”, and blocked automations that concern safety show at once.
 
 ## 2.6.0 - 2026-12-16
 

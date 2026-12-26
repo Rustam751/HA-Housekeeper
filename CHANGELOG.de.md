@@ -24,6 +24,8 @@
   - Breite Bildschirme werden ausgenutzt.
   - Unter Einstellungen → Ansicht bringt „Klassisch“ die bisherige Tabelle mit Kacheln zurück.
 - **Niederländisch:** Übersetzung aus der Community von the-cyberspace.
+- **Abgelehnte Automationen:** eigener Befund.
+  - Kann Home Assistant eine Automation oder ein Skript nicht laden, steht das jetzt sofort unter „Jetzt ansehen“.
 
 ### Geändert
 
@@ -47,6 +49,11 @@
   - Es steht da, was für eine Vorschau noch fehlt, welche Funde zusammen bereinigt werden und welche älter sind als die Liste.
   - Am Handy wählt ein Tippen ins Diagramm nur an; mit ‹ › gehst du genau zum Tag oder zur Stunde, ein großer Knopf öffnet oder wählt.
   - Das Diagramm lässt sich mit der Tastatur bedienen und auch ohne Rot und Grün zu unterscheiden lesen.
+- **Befunde:** Wichtiges wird früher und höher eingestuft.
+  - Stille MQTT-Geräte werden früher gemeldet, wichtige schon nach 2 Tagen.
+  - Alarme, die nie anspringen mussten, etwa ein Wasseralarm, gelten nicht mehr als ungenutzt.
+  - Bei Sicherheitsrelevantem und Genutztem rät Housekeeper zum Nachsehen statt zur Objekt-Notiz, und Löschen ist nie vorausgewählt.
+  - Der Zustand des Hauses kann nach dem Update einmalig schlechter aussehen.
 
 ### Behoben
 
@@ -74,6 +81,10 @@
   - Sie bleiben nicht mehr stehen, wenn du einen Eintrag öffnest oder die Seite wechselst.
   - Auf Touchscreens erscheinen sie nur noch bei langem Drücken oder beim Tippen auf (i).
   - Loslassen nach langem Drücken öffnet den Eintrag nicht mehr.
+- **Einstufung der Befunde:** Wichtiges wird nicht mehr zu niedrig eingestuft oder versteckt.
+  - Fehlende Schlösser, Melder und noch genutzte Entitäten gelten nicht mehr als Überflüssiges.
+  - Wassermelder werden nicht mehr ausgeblendet, weil sie kommen und gehen, und ausgeschaltete Automationen rufen nicht mehr „Jetzt ansehen“.
+  - Die Dauer eines Ausfalls beginnt nicht mehr neu, wenn aus „nicht verfügbar“ „unbekannt“ wird, und blockierte Automationen mit Sicherheitsbezug erscheinen sofort.
 
 ## 2.6.0 - 2026-12-16
 
