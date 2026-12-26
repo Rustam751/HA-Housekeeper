@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"a69fea8bf2"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"47a20754b0"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"4dea1309ed"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"e014323367"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"8f1e6a69db"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"5fd272f483"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"22466317d7"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"446cabf885"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"52cfa13fb5"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"85fed98976"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"345f601f7c"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"66661c78ff"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"fdfdf47ace"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"19a2fb215c"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"604fa62574"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"cff4ab3571"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"f2d524caf8"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"09986cf69f"}];
 
 const TEXT = {
   de: {
@@ -13331,9 +13331,12 @@ Object.assign(TEXT.en, { impactFact_feeds_critical: "{id} depends on it, which i
 class CausesMixin {
   causeList() { return this.data?.causes || []; }
 
+  // The finding of a cause itself, not one that follows it: by its rule, or (a source that fails alone) by the cause.
+  isCauseHead(f) { return CAUSE_OWN_RULES.includes(f.rule_id) || Boolean(f.cause_id) && this.causeById(f.cause_id)?.finding_key === f.key; }
+
   // Follow-up findings of a cause stay out of the list until asked for; the export keeps them.
   // The finding of an outage itself stays when the list is not the grouped one (a status or a filter is set): there it is its own row.
-  collapseFollowers(list, keepOwn = false) { return this.showFollowers ? list : list.filter(f => !f.cause_id || (keepOwn && CAUSE_OWN_RULES.includes(f.rule_id))); }
+  collapseFollowers(list, keepOwn = false) { return this.showFollowers ? list : list.filter(f => !f.cause_id || (keepOwn && this.isCauseHead(f))); }
 
   // "In the HA log: 3 errors, last 2 hours ago" (see log_facts.py: numbers and times, never a text).
   logLine(log) {
@@ -13429,7 +13432,7 @@ class CausesMixin {
     return [entities ? this.tCount("causeDeviceEntities", entities) : this.t("causeNone"), ...(used.length ? used : entities ? [this.t("causeUnused")] : [])].join(" · ");
   }
 
-  causeShort(c) { if (c.kind === "device_down") return this.causeDeviceLine(c); return c.kind === "integration_down" ? [this.causeCounts(c), this.outageLine(c)].filter(Boolean).join(" · ") : [this.causeCounts(c), this.causeLine(c)].filter(Boolean).join(" · "); }
+  causeShort(c) { if (c.kind === "device_down") return this.causeDeviceLine(c); return ["integration_down", "source_down"].includes(c.kind) ? [this.causeCounts(c), this.outageLine(c)].filter(Boolean).join(" · ") : [this.causeCounts(c), this.causeLine(c)].filter(Boolean).join(" · "); }
 
   // One headline per cause with the counts of what it touches; the follow-up findings sit in a fold.
   // A count with its noun; one of a kind takes the text with the suffix 1: "1 follow-up", not "1 follow-ups".
@@ -13453,7 +13456,7 @@ class CausesMixin {
     // One of a kind reads in the singular: "1 integration", not "1 integrations".
     const part = (key, n) => (n ? this.t(n === 1 ? `${key}1` : key, { n }) : "");
     const n = kind => causes.filter(c => c.kind === kind).length, targets = causes.filter(c => c.virtual && c.kind !== "service_missing").length;
-    return [part("outageIntegrations", n("integration_down")), part("outageDevices", n("device_down")), part("outageServices", n("service_missing")), part("outageApps", n("app_down")), part("outageTargets", targets)].filter(Boolean).join(", ");
+    return [part("outageIntegrations", n("integration_down")), part("outageDevices", n("device_down")), part("outageSources", n("source_down")), part("outageServices", n("service_missing")), part("outageApps", n("app_down")), part("outageTargets", targets)].filter(Boolean).join(", ");
   }
 
 
@@ -13708,7 +13711,7 @@ class CausesMixin {
     const byId = id => this.causeList().find(x => x.id === id);
     const own = !includeOwn || c.virtual ? "" : `<div class="rowwrap">${this.causeBox(c)}<button class="row" data-object="${this.esc(link)}">${this.tile(c.object_type, "red")}<span class="row-text"><strong>${this.esc(c.name)}</strong></span>${this.kindChip(this.t("chip_outage"))}${this.impactChip(own1 ? this.levelOf(own1) : "")}</button>${this.causeMenu(c, own1)}</div>${this.rowDecide(own1)}`;
     const below = (c.child_ids || []).map(byId).filter(Boolean).map(x => this.causeEntry(x)).join("");
-    const followers = (this.data.findings || []).filter(f => f.cause_id === c.id && !f.ignored && !CAUSE_OWN_RULES.includes(f.rule_id));
+    const followers = (this.data.findings || []).filter(f => f.cause_id === c.id && !f.ignored && !this.isCauseHead(f));
     const pg = this.paginate(`cause_${c.id}`, followers.map(f => this.findingRow(f)));
     const parts = `${below}${pg.rows.join("")}${pg.footer}`;
     return `${own}${parts ? `<div class="kids">${parts}</div>` : ""}`;
@@ -13748,7 +13751,7 @@ class CausesMixin {
   // Only in the flat view: "Follow-up of Integration Cloud" next to a finding that a cause explains.
   followOf(f) {
     if (!this.showFollowers) return "";
-    const own = this.causeById(f.cause_id), c = this.isFollowUp(f) ? (CAUSE_OWN_RULES.includes(f.rule_id) ? this.causeById(own?.parent_id) : own) : null;
+    const own = this.causeById(f.cause_id), c = this.isFollowUp(f) ? (this.isCauseHead(f) ? this.causeById(own?.parent_id) : own) : null;
     return c && !c.virtual ? ` · ${this.esc(this.t("causeFollowOf", { name: c.name }))}` : "";
   }
 
@@ -13944,7 +13947,7 @@ class CausesMixin {
 Object.assign(TEXT.de, {
   causesTitle: "Ausfälle",
   cause_device_partial: "Das Gerät ist aktiv, aber nicht alle Entitäten liefern Werte. Ohne Wert: {n} von {m}.",
-  cause_device_novalue: "Alle {n} Entitäten des Geräts haben seit {span} keinen Wert mehr. Meist ist das Gerät im Standby oder ausgeschaltet.", hint_device_novalue: "Ist das gewollt, hält eine Objekt-Notiz „Soll offline sein“ am Gerät es fest; dann meldet Housekeeper weder das Gerät noch seine Entitäten.", devAllNoValue: "alle {n} ohne Wert", noValue: "Ohne Wert", sumRiskOutage: "Beim Entfernen (nicht der Ausfall)", cause_device_unavailable: "Alle {n} Entitäten des Geräts sind seit {span} nicht verfügbar. Das Gerät ist registriert, liefert aber keine Werte.", hint_device_unavailable: "Prüfen, ob das Gerät erreichbar ist (Strom, Netzwerk, Cloud-Verbindung), und die Integration neu laden.", devAllDown: "alle {n} nicht verfügbar", causeNone: "keine Entität betroffen", outageIntegrations: "{n} Integrationen", outageIntegrations1: "1 Integration", outageDevices: "{n} Geräte", outageDevices1: "1 Gerät",
+  cause_device_novalue: "Alle {n} Entitäten des Geräts haben seit {span} keinen Wert mehr. Meist ist das Gerät im Standby oder ausgeschaltet.", hint_device_novalue: "Ist das gewollt, hält eine Objekt-Notiz „Soll offline sein“ am Gerät es fest; dann meldet Housekeeper weder das Gerät noch seine Entitäten.", devAllNoValue: "alle {n} ohne Wert", noValue: "Ohne Wert", sumRiskOutage: "Beim Entfernen (nicht der Ausfall)", cause_device_unavailable: "Alle {n} Entitäten des Geräts sind seit {span} nicht verfügbar. Das Gerät ist registriert, liefert aber keine Werte.", hint_device_unavailable: "Prüfen, ob das Gerät erreichbar ist (Strom, Netzwerk, Cloud-Verbindung), und die Integration neu laden.", devAllDown: "alle {n} nicht verfügbar", causeNone: "keine Entität betroffen", outageIntegrations: "{n} Integrationen", outageIntegrations1: "1 Integration", outageDevices: "{n} Geräte", outageDevices1: "1 Gerät", outageSources: "{n} Quellen", outageSources1: "1 Quelle", cause_source_down: "{name} fehlt, davon hängt anderes ab",
   logTitle: "Im HA-Log", logLine: "Im HA-Log: {what}, zuletzt {when}", logLevel_warning: "{n}× Warnung", logLevel_error: "{n}× Fehler", logLevel_critical: "{n}× kritischer Fehler",
   cause_integration_down: "Integration {name} ist nicht geladen", cause_device_down: "Gerät {name} ist ganz ausgefallen", cause_device_down_for: "Gerät {name} ist seit {span} aus", ratingWhat: "Was ist los?", outageHeadline: "Seit {span} aus.", ratingUrgency: "Stufe", ratingMore: "Mehr zur Einstufung", fixRowOutage: "Was tun?", causeDeviceEntities: "{n} Entitäten dadurch nicht verfügbar", causeDeviceEntities1: "1 Entität dadurch nicht verfügbar", causeUnused: "von nichts genutzt",
   causeFollowers: "{n} Folgen", causeFollowers1: "1 Folge", causeExplains: "erklärt {n} weitere Befunde", causeExplains1: "erklärt 1 weiteren Befund", causeFollowOf: "Folge von {name}", withFollowers: "Nur Ursachen mit Folgen", viewGrouped: "Gruppiert", viewFlat: "Einzeln", viewLocked: "Mit einem Filter ist die Liste immer einzeln.", cause_app_down: "App {name} ist gestoppt", cause_entity_missing: "Entität {name} existiert nicht", cause_device_missing: "Gerät {name} existiert nicht", cause_area_missing: "Bereich {name} existiert nicht", causeUsers: "{n} Automationen, Skripte oder Dashboards verweisen darauf", causeBelow: "{n} Integrationen hängen vermutlich daran", outageApps: "{n} Apps", outageApps1: "1 App", outageTargets: "{n} fehlende Ziele", outageTargets1: "1 fehlendes Ziel", cause_service_missing: "Aktion {name} existiert nicht", cause_blueprint_missing: "Blueprint {name} existiert nicht", cause_floor_missing: "Etage {name} existiert nicht", cause_label_missing: "Label {name} existiert nicht", cause_tag_missing: "Tag {name} existiert nicht", causeCallers: "{n} Stellen rufen sie auf", outageServices: "{n} fehlende Aktionen", outageServices1: "1 fehlende Aktion", causeState: "Zustand: {state}", causeUses_automation: "{n} Automationen betroffen", causeUses_script: "{n} Skripte betroffen", causeUses_dashboard: "{n} Dashboards betroffen",
@@ -13953,7 +13956,7 @@ Object.assign(TEXT.de, {
 Object.assign(TEXT.en, {
   causesTitle: "Outages",
   cause_device_partial: "The device is active, but not all entities deliver values. Without a value: {n} of {m}.",
-  cause_device_novalue: "All {n} entities of the device have had no value for {span}. Usually the device is in standby or switched off.", hint_device_novalue: "If that is intended, an object note “Should be offline” on the device records it; then Housekeeper reports neither the device nor its entities.", devAllNoValue: "all {n} without a value", noValue: "No value", sumRiskOutage: "When removed (not the outage)", cause_device_unavailable: "All {n} entities of the device have been unavailable for {span}. The device is registered but delivers no values.", hint_device_unavailable: "Check that the device is reachable (power, network, cloud connection) and reload the integration.", devAllDown: "all {n} unavailable", causeNone: "no entity affected", outageIntegrations: "{n} integrations", outageIntegrations1: "1 integration", outageDevices: "{n} devices", outageDevices1: "1 device",
+  cause_device_novalue: "All {n} entities of the device have had no value for {span}. Usually the device is in standby or switched off.", hint_device_novalue: "If that is intended, an object note “Should be offline” on the device records it; then Housekeeper reports neither the device nor its entities.", devAllNoValue: "all {n} without a value", noValue: "No value", sumRiskOutage: "When removed (not the outage)", cause_device_unavailable: "All {n} entities of the device have been unavailable for {span}. The device is registered but delivers no values.", hint_device_unavailable: "Check that the device is reachable (power, network, cloud connection) and reload the integration.", devAllDown: "all {n} unavailable", causeNone: "no entity affected", outageIntegrations: "{n} integrations", outageIntegrations1: "1 integration", outageDevices: "{n} devices", outageDevices1: "1 device", outageSources: "{n} sources", outageSources1: "1 source", cause_source_down: "{name} is missing, other things depend on it",
   logTitle: "In the HA log", logLine: "In the HA log: {what}, most recently {when}", logLevel_warning: "{n}× warning", logLevel_error: "{n}× error", logLevel_critical: "{n}× critical error",
   cause_integration_down: "Integration {name} is not loaded", cause_device_down: "Device {name} is down completely", cause_device_down_for: "Device {name} has been down for {span}", ratingWhat: "What is going on?", outageHeadline: "Down for {span}.", ratingUrgency: "Level", ratingMore: "More about the rating", fixRowOutage: "What to do?", causeDeviceEntities: "{n} entities unavailable because of it", causeDeviceEntities1: "1 entity unavailable because of it", causeUnused: "used by nothing",
   causeFollowers: "{n} follow-ups", causeFollowers1: "1 follow-up", causeExplains: "explains {n} more findings", causeExplains1: "explains 1 more finding", causeFollowOf: "Follow-up of {name}", withFollowers: "Only causes with follow-ups", viewGrouped: "Grouped", viewFlat: "One by one", viewLocked: "With a filter the list is always one by one.", cause_app_down: "App {name} is stopped", cause_entity_missing: "Entity {name} does not exist", cause_device_missing: "Device {name} does not exist", cause_area_missing: "Area {name} does not exist", causeUsers: "{n} automations, scripts or dashboards point to it", causeBelow: "{n} integrations probably depend on it", outageApps: "{n} apps", outageApps1: "1 app", outageTargets: "{n} missing targets", outageTargets1: "1 missing target", cause_service_missing: "Action {name} does not exist", cause_blueprint_missing: "Blueprint {name} does not exist", cause_floor_missing: "Floor {name} does not exist", cause_label_missing: "Label {name} does not exist", cause_tag_missing: "Tag {name} does not exist", causeCallers: "{n} places call it", outageServices: "{n} missing actions", outageServices1: "1 missing action", causeState: "State: {state}", causeUses_automation: "{n} automations affected", causeUses_script: "{n} scripts affected", causeUses_dashboard: "{n} dashboards affected",
@@ -26750,7 +26753,7 @@ class ObjectGroupsMixin {
   // another one (a device that is down because its integration is). It is not counted again.
   isFollowUp(f) {
     if (!f.cause_id) return false;
-    return !CAUSE_OWN_RULES.includes(f.rule_id) || Boolean(this.causeById(f.cause_id)?.parent_id);
+    return !this.isCauseHead(f) || Boolean(this.causeById(f.cause_id)?.parent_id);
   }
 
   // A follow-up of an outage: below a real cause. The callers of a missing target (a virtual cause) are not: each of them
@@ -26811,9 +26814,11 @@ class ObjectGroupsMixin {
       return n;
     };
     const causeKey = c => `${c.object_type}:${c.object_id}`;
-    for (const f of list) node(this.ownerKey(f)).findings.push(f);
-    for (const f of list) node(this.ownerKey(f)).causes.add(this.outageOf(f)?.id);
-    for (const f of all) { const n = node(this.ownerKey(f)); n.total += 1; n.causes.add(this.outageOf(f)?.id); }
+    // A source that fails alone is the head itself: its finding stands there, not below its device.
+    const home = f => (this.outageOf(f)?.kind === "source_down" && this.isCauseHead(f) ? this.findingKey(f) : this.ownerKey(f));
+    for (const f of list) node(home(f)).findings.push(f);
+    for (const f of list) node(home(f)).causes.add(this.outageOf(f)?.id);
+    for (const f of all) { const n = node(home(f)); n.total += 1; n.causes.add(this.outageOf(f)?.id); }
     for (const c of this.causeList()) if (!c.virtual) node(causeKey(c)).cause = c;
     for (const n of nodes.values()) {
       let above = n.cause?.parent_id && this.causeById(n.cause.parent_id);

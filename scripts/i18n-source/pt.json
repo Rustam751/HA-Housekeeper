@@ -8439,7 +8439,10 @@
 "reach_part": "45bc26dc",
 "impactWhy_feeds": "985819b5",
 "impactFact_in_integration": "90cd142e",
-"reach_in_integration": "eec3ba29"
+"reach_in_integration": "eec3ba29",
+"cause_source_down": "17da3249",
+"outageSources": "edc029e1",
+"outageSources1": "cff521c5"
 },
 "setup": {
 "title": "644c2647",

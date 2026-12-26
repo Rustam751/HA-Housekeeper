@@ -113,7 +113,7 @@ def health_percent(base: int | None, load: float | None) -> float | None:
     return max(0.0, math.floor(round(1000 * (1 - load / base), 6)) / 10)
 
 
-# The rules whose finding is a cause itself; any other finding with a cause_id is a follow-up.
+# The rules whose finding is a cause itself. A source that fails alone is one too, told by the cause (``_is_head``).
 CAUSE_OWN_RULES = {
     "config_entry.not_loaded",
     "config_entry.reauth",
@@ -122,8 +122,16 @@ CAUSE_OWN_RULES = {
 }
 
 
-def _is_follower(finding: dict[str, Any]) -> bool:
-    return bool(finding.get("cause_id")) and finding.get("rule_id") not in CAUSE_OWN_RULES
+def _is_head(finding: dict[str, Any], cause: dict[str, Any] | None) -> bool:
+    """Whether the finding is the one of its cause itself."""
+    return finding.get("rule_id") in CAUSE_OWN_RULES or bool(
+        cause and cause.get("finding_key") and cause["finding_key"] == finding.get("key")
+    )
+
+
+def _is_follower(finding: dict[str, Any], causes: dict[str, dict[str, Any]]) -> bool:
+    cause_id = finding.get("cause_id")
+    return bool(cause_id) and not _is_head(finding, causes.get(cause_id or ""))
 
 
 def _is_follow_up(finding: dict[str, Any], causes: dict[str, dict[str, Any]]) -> bool:
@@ -134,7 +142,7 @@ def _is_follow_up(finding: dict[str, Any], causes: dict[str, dict[str, Any]]) ->
     cause = causes.get(finding.get("cause_id") or "")
     if not finding.get("cause_id") or (cause and cause.get("virtual")):
         return False
-    return finding.get("rule_id") not in CAUSE_OWN_RULES or bool(cause and cause.get("parent_id"))
+    return not _is_head(finding, cause) or bool(cause and cause.get("parent_id"))
 
 
 def _owner(finding: dict[str, Any], devices: set[str], entity_device: dict[str, str]) -> str:
@@ -270,9 +278,10 @@ def make_checkpoint(snapshot: dict[str, Any]) -> dict[str, Any]:
         )
         reasons[name] = reasons.get(name, 0) + 1
     # Without the follow-ups that hang on a cause: kept for the points stored before the reasons.
+    by_id = {str(c.get("id")): c for c in snapshot.get("causes", [])}
     lead_classes: dict[str, int] = {}
     for finding in open_findings:
-        if not _is_follower(finding):
+        if not _is_follower(finding, by_id):
             name = str(finding.get("classification") or "")
             lead_classes[name] = lead_classes.get(name, 0) + 1
     # The open findings of each topic, with and without the follow-ups, for the sparklines of the topic tiles.
@@ -281,7 +290,7 @@ def make_checkpoint(snapshot: dict[str, Any]) -> dict[str, Any]:
     for finding in open_findings:
         name = str(finding.get("topic") or topic_of(finding["rule_id"]))
         topics[name] = topics.get(name, 0) + 1
-        if not _is_follower(finding):
+        if not _is_follower(finding, by_id):
             lead_topics[name] = lead_topics.get(name, 0) + 1
     # The curves of the tiles count what the tiles count: what is still watched and what an integration no longer
     # provides stands in a place of its own and is not in them.

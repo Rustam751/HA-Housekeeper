@@ -41,7 +41,7 @@ class ObjectGroupsMixin {
   // another one (a device that is down because its integration is). It is not counted again.
   isFollowUp(f) {
     if (!f.cause_id) return false;
-    return !CAUSE_OWN_RULES.includes(f.rule_id) || Boolean(this.causeById(f.cause_id)?.parent_id);
+    return !this.isCauseHead(f) || Boolean(this.causeById(f.cause_id)?.parent_id);
   }
 
   // A follow-up of an outage: below a real cause. The callers of a missing target (a virtual cause) are not: each of them
@@ -102,9 +102,11 @@ class ObjectGroupsMixin {
       return n;
     };
     const causeKey = c => `${c.object_type}:${c.object_id}`;
-    for (const f of list) node(this.ownerKey(f)).findings.push(f);
-    for (const f of list) node(this.ownerKey(f)).causes.add(this.outageOf(f)?.id);
-    for (const f of all) { const n = node(this.ownerKey(f)); n.total += 1; n.causes.add(this.outageOf(f)?.id); }
+    // A source that fails alone is the head itself: its finding stands there, not below its device.
+    const home = f => (this.outageOf(f)?.kind === "source_down" && this.isCauseHead(f) ? this.findingKey(f) : this.ownerKey(f));
+    for (const f of list) node(home(f)).findings.push(f);
+    for (const f of list) node(home(f)).causes.add(this.outageOf(f)?.id);
+    for (const f of all) { const n = node(home(f)); n.total += 1; n.causes.add(this.outageOf(f)?.id); }
     for (const c of this.causeList()) if (!c.virtual) node(causeKey(c)).cause = c;
     for (const n of nodes.values()) {
       let above = n.cause?.parent_id && this.causeById(n.cause.parent_id);

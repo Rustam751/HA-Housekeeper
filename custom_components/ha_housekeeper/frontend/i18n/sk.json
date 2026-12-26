@@ -3374,6 +3374,13 @@
 "other": "{n} zariadení"
 },
 "outageDevices1": "1 zariadenie",
+"outageSources": {
+  "one": "{n} zdroj",
+  "few": "{n} zdroje",
+  "many": "{n} zdrojov",
+  "other": "{n} zdroja"
+},
+"outageSources1": "1 zdroj",
 "logTitle": "V denníku HA",
 "logLine": "V denníku HA: {what}, naposledy {when}",
 "logLevel_warning": {
@@ -3388,6 +3395,7 @@
 },
 "logLevel_critical": "{n}× kritická chyba",
 "cause_integration_down": "Integrácia {name} nie je načítaná",
+"cause_source_down": "{name} chýba a závisia od toho ďalšie veci",
 "cause_device_down": "Zariadenie {name} úplne vypadlo",
 "causeFollowers": {
 "one": "1 následný nález",

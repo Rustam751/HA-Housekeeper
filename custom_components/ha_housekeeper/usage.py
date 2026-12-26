@@ -494,6 +494,18 @@ def _links(by_key: dict[str, dict[str, Any]], edges: list[dict[str, Any]]) -> _L
     return found
 
 
+def direct_sources(
+    objects: list[dict[str, Any]], edges: list[dict[str, Any]]
+) -> dict[str, set[str]]:
+    """Per entity of a helper or group the entities it is made of; persons and scenes are left out."""
+    by_key = {f"{o['object_type']}:{o['object_id']}": o for o in objects}
+    return {
+        made: set(sources) - {made}
+        for made, sources in _links(by_key, edges).into.items()
+        if not made.startswith(("person.", "scene."))
+    }
+
+
 def _key(entity_id: str) -> str:
     """The object key of what an entity is made into."""
     return f"scene:{entity_id}" if entity_id.startswith("scene.") else f"entity:{entity_id}"

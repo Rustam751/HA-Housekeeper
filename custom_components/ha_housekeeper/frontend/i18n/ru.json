@@ -3737,6 +3737,13 @@
 "other": "{n} устройства"
 },
 "outageDevices1": "1 устройство",
+"outageSources": {
+  "one": "{n} источник",
+  "few": "{n} источника",
+  "many": "{n} источников",
+  "other": "{n} источника"
+},
+"outageSources1": "1 источник",
 "logTitle": "В журнале HA",
 "logLine": "В журнале HA: {what}, последняя запись {when}",
 "logLevel_warning": {
@@ -3758,6 +3765,7 @@
 "other": "{n}× критической ошибки"
 },
 "cause_integration_down": "Интеграция {name} не загружена",
+"cause_source_down": "{name} отсутствует, от этого зависит другое",
 "cause_device_down": "Устройство {name} полностью недоступно",
 "causeFollowers": {
 "one": "{n} следствие",

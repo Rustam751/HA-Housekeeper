@@ -2892,7 +2892,7 @@ class InventoryScanner:
             return causes
         probe = [dict(f, ignored=False) if f["key"] in held else dict(f) for f in findings]
         followers = {
-            c["finding_key"]: c["total_followers"]
+            c["finding_key"]: c["total_followers"] - c["source_followers"]
             for c in apply_causes(objects, edges, probe)
             if c.get("finding_key")
         }
@@ -3146,9 +3146,19 @@ class InventoryScanner:
         return key if cause and cause["kind"] == kind and not due(cause, now) else None
 
     def _followers_of(self, key: str) -> int:
-        """How many follow-ups hang on the finding right now; 0 for something that is no cause."""
+        """How many follow-ups hang on the finding right now; 0 for something that is no cause.
+
+        Without what came through a helper or group: a "later" is not lifted by indirect use.
+        """
         causes = (self._snapshot or {}).get("causes", [])
-        return next((c["total_followers"] for c in causes if c.get("finding_key") == key), 0)
+        return next(
+            (
+                c["total_followers"] - c.get("source_followers", 0)
+                for c in causes
+                if c.get("finding_key") == key
+            ),
+            0,
+        )
 
     def decision_problem(self, key: str, kind: str, has_days: bool) -> str | None:
         """Why a decision cannot be taken without a time (the same rule for the panel and the service)."""

@@ -195,6 +195,66 @@ def test_an_automation_dead_because_of_one_cause_is_its_follower_and_counts_as_d
     assert causes["device_down:d1"]["follower_count"] == 3
 
 
+def test_a_helper_that_is_down_with_its_source_follows_it() -> None:
+    def helper(name, *sources):
+        key = f"config_entry:{name}"
+        entry = {"object_type": "config_entry", "object_id": name, "status": "active"}
+        edges = [{"source": key, "target": f"entity:sensor.{name}", "relation": "PROVIDES"}]
+        edges += [
+            {"source": key, "target": f"entity:sensor.{source}", "relation": "REFERENCES"}
+            for source in sources
+        ]
+        return [{**entry, "domain": "min_max"}, _entity(f"sensor.{name}")], edges
+
+    def run(helpers, plain, extra=(), urgency=()):
+        objects = [_entity(f"sensor.{n}", **more) for n, more in plain.items()] + list(extra)
+        edges = []
+        for name, sources in helpers.items():
+            made, links = helper(name, *sources)
+            objects += made
+            edges += links
+        rated = dict(urgency)
+        findings = [
+            _finding(f"sensor.{n}", urgency=rated.get(n, "soon")) for n in [*plain, *helpers]
+        ]
+        if any(o["object_type"] == "device" for o in extra):
+            findings.append(_device_finding(urgency="soon"))
+        causes = apply_causes(objects, edges, findings)
+        return {c["id"]: c for c in causes}, {f["object_id"]: f for f in findings}
+
+    # The source hangs on a device that is down: the helper follows that cause.
+    causes, found = run({"h": ["a"]}, {"a": {"device_id": "d1"}}, [DEVICE])
+    assert list(causes) == ["device_down:d1"]
+    assert found["sensor.h"]["cause_id"] == "device_down:d1"
+    assert causes["device_down:d1"]["follower_count"] == 2
+    assert causes["device_down:d1"]["source_followers"] == 1
+
+    # The source fails alone: it is the cause, and as urgent as what follows it.
+    causes, found = run({"h": ["a"]}, {"a": {}}, urgency={"a": "whenever", "h": "now"})
+    cause = causes["source_down:sensor.a"]
+    assert cause["finding_key"] == "k|sensor.a" and cause["follower_keys"] == ["k|sensor.h"]
+    assert found["sensor.a"]["cause_id"] == found["sensor.h"]["cause_id"] == cause["id"]
+    assert found["sensor.a"]["urgency"] == "now"
+    assert cause["total_followers"] == cause["source_followers"] == 1
+
+    # A second helper, listed first, ends at the same cause; so does a circle with a source.
+    for helpers in ({"i": ["h"], "h": ["a"]}, {"h": ["a", "i"], "i": ["h"]}):
+        causes, found = run(helpers, {"a": {}})
+        assert {f["cause_id"] for f in found.values()} == {"source_down:sensor.a"}
+    assert run({"h": ["i"], "i": ["h"]}, {})[0] == {}, "a circle without a source ends"
+
+    # Two sources with different causes, or a source that is hidden: the helper stands for itself.
+    causes, found = run({"h": ["a", "b"]}, {"a": {}, "b": {}})
+    assert causes == {} and "cause_id" not in found["sensor.h"]
+    objects, edges = helper("h", "a")
+    hidden = [_finding("sensor.a", ignored=True), _finding("sensor.h")]
+    assert apply_causes([_entity("sensor.a"), *objects], edges, hidden) == []
+    assert "cause_id" not in hidden[1]
+
+    # The helper is fine: the source is just an entity that is down.
+    assert apply_causes([_entity("sensor.a"), *objects], edges, [_finding("sensor.a")]) == []
+
+
 def test_a_device_is_down_when_all_its_entities_are_and_one_has_a_finding() -> None:
     from custom_components.ha_housekeeper.causes import device_down_findings
 
