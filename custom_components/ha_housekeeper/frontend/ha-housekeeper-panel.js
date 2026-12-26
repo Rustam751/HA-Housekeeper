@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"bc5e8b403f"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"971b998bd6"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"6e6f5ec639"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"c5d1691870"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"6ff0572c27"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"405649b71b"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"4d6ec682d5"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"e9f5047938"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"ea5f12068a"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"5ddb6afdfb"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"e84e5d620d"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"c5bec18031"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"62bcef3d7c"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"ff24629e39"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"7a8c0a67a8"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"a44092a378"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"b5ee1ecda9"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"a70203e21c"}];
 
 const TEXT = {
   de: {
@@ -2255,7 +2255,8 @@ class ListsMixin {
   // A jump to a list with one filter set: the search and the other filters of that list are cleared.
   // A list not shown yet takes it when it is first built (lvState).
   setListFilter(id, name, value) {
-    if (id === "polviol") this.setListFilter(POL_WL, name, value); // the same violations on the new page
+    const same = { polviol: POL_WL, overview: "wl_runs_automations" }[id]; // the same list on its new page
+    if (same) { this.wlLevel = ""; this.setListFilter(same, name, value); }
     const st = this.lv[id];
     if (!st) { (this._lfPending ||= {})[id] = { [name]: value }; return; }
     st.q = ""; st.f = { [name]: value };
@@ -2552,7 +2553,7 @@ class ListsMixin {
   exportList(id, fmt = "csv") {
     const ex = this._exporters?.[id];
     if (!ex) return;
-    const st = this.lv?.[id], filtered = Boolean(!ex.sections && st && (st.q?.trim() || Object.values(st.f || {}).some(Boolean)));
+    const st = this.lv?.[id], filtered = Boolean(!ex.sections && st && (ex.narrowed || st.q?.trim() || Object.values(st.f || {}).some(Boolean)));
     const name = filtered ? `${ex.name}-filtered` : ex.name;
     const parts = this.exportParts(ex).map(p => ({ ...p, rows: typeof p.rows === "function" ? p.rows() : p.rows }));
     if (fmt === "md") {
@@ -9450,21 +9451,22 @@ class MaintenanceNewMixin {
 
   bhPointOf(kind) { return (this.backup?.available ? this.bhPoints(this.backup) : []).find(p => p.forms.includes(kind))?.id || ""; }
 
-  // The last 14 days and whether a backup was made. The list holds only the newest ones, so it starts at the oldest of them.
-  bhDays(list, now = new Date()) {
-    const day = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()), times = (list || []).filter(x => !x.own && x.date && this.bhContent(x) !== "apps").map(x => day(new Date(x.date)).getTime()).filter(Number.isFinite);
-    if (!times.length) return [];
-    const have = new Set(times), oldest = Math.min(...times);
-    return Array.from({ length: BH_DAYS }, (_, i) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - BH_DAYS + 1 + i)).filter(d => d.getTime() >= oldest).map(d => ({ day: d, ok: have.has(d.getTime()) }));
+  // The last 14 days and whether a backup was made. The list holds only the newest ones, so it starts at the oldest of them; where one
+  // is made every day, at the oldest automatic one (the retention deletes those, a manual one stays), and today is still open.
+  bhDays(list, now = new Date(), daily = false) {
+    const day = x => { const d = new Date(x.date); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); }, all = (list || []).filter(x => !x.own && x.date && this.bhContent(x) !== "apps");
+    const have = new Set(all.map(day)), from = all.filter(x => !daily || x.automatic !== false).map(day).filter(Number.isFinite);
+    if (!from.length) return [];
+    const oldest = Math.min(...from), today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    return Array.from({ length: BH_DAYS }, (_, i) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - BH_DAYS + 1 + i)).filter(d => d.getTime() >= oldest).map(d => ({ day: d, ok: have.has(d.getTime()), open: daily && d.getTime() === today && !have.has(today) }));
   }
 
   bhDayCard(b) {
-    const days = this.bhDays(b.backups);
-    if (days.length < 3 || b.checks.some(c => c.id === "external")) return "";
     // A day without a backup is a miss only where one is made every day.
-    const daily = b.checks.find(c => c.id === "newest")?.values?.recurrence === "daily", got = days.filter(d => d.ok).length;
-    const cells = days.map(d => { const text = `${this.shortDate(d.day)}: ${this.t(d.ok ? "mtDayYes" : "mtDayNo")}`; return `<span title="${this.esc(text)}"><i class="${d.ok ? "ok" : daily ? "miss" : ""}"><ha-icon icon="mdi:${d.ok ? "check" : daily ? "close" : "minus"}"></ha-icon></i><small>${d.day.getDate()}</small><span class="sr-only">${this.esc(text)}</span></span>`; });
-    return this.wlCard(this.t("mtDays"), "", `<div class="ovcbody">${this.ovFigure(this.t("mtDaysOf", { n: this.formatNumber(got), m: this.formatNumber(days.length) }))}<div class="wldays">${cells.join("")}</div></div>`);
+    const daily = b.checks.find(c => c.id === "newest")?.values?.recurrence === "daily", days = this.bhDays(b.backups, new Date(), daily), got = days.filter(d => d.ok).length;
+    if (days.length < 3 || b.checks.some(c => c.id === "external")) return "";
+    const cells = days.map(d => { const text = `${this.shortDate(d.day)}: ${this.t(d.ok ? "mtDayYes" : "mtDayNo")}`; return `<span title="${this.esc(text)}"><i class="${d.ok ? "ok" : daily && !d.open ? "miss" : ""}"><ha-icon icon="mdi:${d.ok ? "check" : daily && !d.open ? "close" : "minus"}"></ha-icon></i><small>${d.day.getDate()}</small><span class="sr-only">${this.esc(text)}</span></span>`; });
+    return this.wlCard(this.t("mtDays"), "", `<div class="ovcbody">${this.ovFigure(this.t("mtDaysOf", { n: this.formatNumber(got), m: this.formatNumber(days.filter(d => !d.open).length) }))}<div class="wldays">${cells.join("")}</div></div>`);
   }
 }
 
@@ -10157,7 +10159,7 @@ class ReliabilityNewMixin {
       filters: [{ name: "state", label: "relColStatus", all: this.t("relAllStates"), options: [["dead", this.t("relOnlyDead")], ["outages", this.t("rnOutages")], ["setup", this.t("relOnlySetup")], ["joint", this.t("rnJointFilter")]].filter(([v]) => r.entries.some(has[v])) }],
       filterFns: { state: (item, v) => has[v]?.(item.entry) },
       menuRows: [this.menuItem("data-rel-compare", this.t("relCompare"), this.relCompare)],
-      exporter: { name: "reliability", header: [this.t("utName"), "Domain", this.t("relSortAvail"), this.t("relSortOutages"), this.t("relColLongest")], rows: () => r.entries.map(e => [e.title, e.domain, e.availability ?? "", e.shared_outages ?? 0, e.longest_outage ?? ""]) },
+      exporter: { name: "reliability", header: [this.t("utName"), "Domain", this.t("relSortAvail"), this.t("relSortOutages"), this.t("relColLongest")], rows: list => list.map(({ entry: e }) => [e.title, e.domain, e.availability ?? "", e.shared_outages ?? 0, e.longest_outage ?? ""]) },
       side: `${this.relAwayCard(r)}`,
       foot: `${coverage}${this.keepNote(r)}${this.howCounted("relFootnote", { days: r.window_days, share: th.shared_share_percent ?? 80, entities: th.shared_min_entities ?? 3, minutes: Math.round((th.shared_min_seconds ?? 300) / 60), green: this.formatNumber(REL_GREEN), yellow: this.formatNumber(REL_YELLOW) })}`,
     });
@@ -10185,7 +10187,7 @@ class ReliabilityNewMixin {
     const outText = out.n ? this.tCount("rnOut", out.n, { d: this.relDuration(out.longest) }) : "";
     const line = e.dead ? this.tCount("rnAllAway", e.permanent || 0) : e.reauth ? this.t("rnReauth") : notLoaded ? this.esc(this.entryStateLabel(e.state)) : out.n ? `${outText}${joint.length ? ` · ${this.t("rnTogether", { n: joint[0].entries.length - 1 })}` : ""}` : e.setup?.count ? this.t("rnSetup", { n: this.formatNumber(e.setup.count) }) : e.availability === null || e.availability === undefined ? this.t("rnNoData") : e.availability >= 100 ? this.t("rnAlways") : this.t("rnSingles");
     const names = joint.length ? joint[0].entries.filter(x => x.entry_id !== e.entry_id).map(x => this.relTitle(r, x.entry_id)).join(", ") : "", hint = this.relSetupHint(e);
-    const means = level === "good" && !joint.length ? "" : e.reauth ? this.t("rnMeansReauth") : e.dead ? this.t("rnMeansDead") : names ? this.esc(this.t("rnMeansJoint", { names })) : hint ? this.t(hint, { n: e.setup.count, days: e.setup.days }) : notLoaded ? this.t("rnMeansState") : e.layer === "cloud" ? this.t("rnMeansCloud") : out.n ? this.t("rnMeansLocal") : this.t("rnMeansSingles");
+    const means = level === "good" && !joint.length ? "" : e.reauth ? this.t("rnMeansReauth") : e.dead ? this.t("rnMeansDead") : names ? this.esc(this.t("rnMeansJoint", { names })) : hint ? this.t(hint, { n: e.setup.count, days: e.setup.days }) : notLoaded ? this.t("rnMeansState") : e.layer === "cloud" ? this.t("rnMeansCloud") : out.n ? this.t(e.layer === "local" ? "rnMeansLocal" : "rnMeansAway") : this.t("rnMeansSingles");
     const what = [e.dead ? this.tCount("rnWhatDead", r.window_days) : e.reauth ? this.t("rnReauth") : notLoaded ? this.t("relSetupNow", { state: this.esc(this.entryStateLabel(e.state)) }) : "", !e.dead && (outText || (!e.reauth && !notLoaded)) ? (outText || line) : ""].filter(Boolean).map(x => `${x}.`);
     const action = level === "good" ? "" : `<button type="button" class="btn primary" ${path}>${this.t(e.reauth ? "rnLogin" : "relOpenEntry")}</button><p>${this.t(e.reauth ? "rnLoginHint" : "rnOpenHint")}</p>`;
     const pause = this.apCanPause(e.entry_id, e.state) ? ["mdi:pause-circle-outline", "apSend", `data-ap-send="${this.esc(e.entry_id)}"`] : null;
@@ -10257,7 +10259,7 @@ Object.assign(TEXT.de, {
   rnOut: "{n} Ausfälle, der längste {d}", rnOut1: "1 Ausfall, {d}", rnOutN: "{n} Ausfälle", rnOutN1: "1 Ausfall", rnNoOut: "Kein Ausfall", rnAllAway: "Alle {n} Entitäten weg", rnAllAway1: "Die einzige Entität ist weg", rnReauth: "Verlangt eine neue Anmeldung", rnTogether: "zusammen mit {n} anderen", rnSetup: "Einrichtung {n}-mal gescheitert",
   rnNoData: "Noch keine Daten", rnAlways: "Durchgehend erreichbar", rnSingles: "Nur einzelne Entitäten waren kurz weg", rnWhatDead: "War in den letzten {n} Tagen nie erreichbar", rnWhatDead1: "War in den letzten 24 Stunden nie erreichbar",
   rnMeansReauth: "Von selbst wird das nicht wieder gut: Erst nach der Anmeldung kommen wieder Daten.", rnMeansDead: "Vielleicht ist das Gerät nur ausgeschaltet. Sieh zuerst dort nach: Hat es Strom und Netz? Brauchst du die Integration nicht mehr, kannst du sie entfernen.", rnMeansJoint: "Der Ausfall begann zusammen mit {names}. Das spricht eher für eine gemeinsame Ursache als für diese Integration.", rnMeansState: "Solange sie nicht geladen ist, liefert sie keine Daten.",
-  rnMeansCloud: "Die Integration hängt an einem Dienst im Internet. Vielleicht war er oder deine Internetverbindung kurz nicht erreichbar.", rnMeansLocal: "Alles, was davon abhängt, hatte in dieser Zeit keine Werte. Sieh zuerst nach Strom und Netz des Geräts.", rnMeansSingles: "Die Integration selbst lief. Einzelne Geräte waren zeitweise nicht erreichbar.",
+  rnMeansCloud: "Die Integration hängt an einem Dienst im Internet. Vielleicht war er oder deine Internetverbindung kurz nicht erreichbar.", rnMeansAway: "Alles, was davon abhängt, hatte in dieser Zeit keine Werte. Sieh nach, ob das Gerät oder der Dienst dahinter erreichbar ist.", rnMeansLocal: "Alles, was davon abhängt, hatte in dieser Zeit keine Werte. Sieh zuerst nach Strom und Netz des Geräts.", rnMeansSingles: "Die Integration selbst lief. Einzelne Geräte waren zeitweise nicht erreichbar.",
   rnLogin: "Neu anmelden", rnLoginHint: "Öffnet die Integration in Home Assistant. Dort meldest du dich an.", rnOpenHint: "Öffnet die Integration in Home Assistant.", rnF_entities: "Entitäten", relPermanentShort: "Davon dauerhaft weg", rnF_layer: "Hängt vermutlich ab von", rnLayer_cloud: "Dienst im Internet", rnLayer_local: "Gerät im Heimnetz",
   rnJoint: "{n} Integrationen fielen zur selben Minute aus", rnJointCloud: "Alle hängen an Diensten im Internet. Sieh zuerst nach der Internetverbindung.", rnJointLocal: "Sieh zuerst nach Netz und Strom.", rnJointMore: "Im Zeitraum kam das {n}-mal vor.",
   rnAway: "Wie lange weg?", rnAwaySub: "Summe der Ausfälle, {window}", rnAwayDead: "Ohne die {n} Integrationen, die ganz weg waren.", rnAwayDead1: "Ohne die Integration, die ganz weg war.",
@@ -10268,7 +10270,7 @@ Object.assign(TEXT.en, {
   rnOut: "{n} outages, the longest {d}", rnOut1: "1 outage, {d}", rnOutN: "{n} outages", rnOutN1: "1 outage", rnNoOut: "No outage", rnAllAway: "All {n} entities are gone", rnAllAway1: "Its only entity is gone", rnReauth: "Asks for a new login", rnTogether: "together with {n} others", rnSetup: "Setup failed {n} times",
   rnNoData: "No data yet", rnAlways: "Available all the time", rnSingles: "Only single entities were away for a while", rnWhatDead: "Was never available in the last {n} days", rnWhatDead1: "Was never available in the last 24 hours",
   rnMeansReauth: "This does not mend itself: data comes back only after you log in.", rnMeansDead: "Maybe the device is only switched off. Look there first: does it have power and network? If you no longer need the integration, you can remove it.", rnMeansJoint: "The outage began together with {names}. That points to a common cause rather than to this integration.", rnMeansState: "While it is not loaded, it delivers no data.",
-  rnMeansCloud: "The integration depends on a service on the internet. Maybe that or your internet connection was away for a while.", rnMeansLocal: "Everything that depends on it had no values during that time. Look at power and network of the device first.", rnMeansSingles: "The integration itself was running. Single devices were away for a while.",
+  rnMeansCloud: "The integration depends on a service on the internet. Maybe that or your internet connection was away for a while.", rnMeansAway: "Everything that depends on it had no values during that time. Check whether the device or service behind it can be reached.", rnMeansLocal: "Everything that depends on it had no values during that time. Look at power and network of the device first.", rnMeansSingles: "The integration itself was running. Single devices were away for a while.",
   rnLogin: "Log in again", rnLoginHint: "Opens the integration in Home Assistant. You log in there.", rnOpenHint: "Opens the integration in Home Assistant.", rnF_entities: "Entities", relPermanentShort: "Of these gone for good", rnF_layer: "Probably depends on", rnLayer_cloud: "a service on the internet", rnLayer_local: "a device in your network",
   rnJoint: "{n} integrations went down in the same minute", rnJointCloud: "All of them depend on services on the internet. Look at the internet connection first.", rnJointLocal: "Look at network and power first.", rnJointMore: "This happened {n} times in the period.",
   rnAway: "Away for how long?", rnAwaySub: "Sum of the outages, {window}", rnAwayDead: "Without the {n} integrations that were gone all the time.", rnAwayDead1: "Without the integration that was gone all the time.",
@@ -10625,7 +10627,7 @@ class RunsNewMixin {
         { name: "runs", label: "runsColRuns", all: this.t("ovFilterRuns"), options: [["errors", this.t("ovRunsErrors")], ["never", this.t("rwNone")]] },
       ],
       filterFns: { state: (item, v) => on(item) === (v === "on"), runs: (item, v) => (v === "errors" ? item.row.errors > 0 : item.row.runs === 0) },
-      exporter: { name: "automations", header: [this.t("utName"), "ID", this.t("sysColState"), this.t("runsColRuns"), this.t("runsColErrors"), ...DIM_ORDER.map(id => this.t(`dim_${id}`))], rows: () => items.map(({ row: o }) => [o.name, o.entity_id, o.status || "", o.runs ?? "", o.errors ?? "", ...DIM_ORDER.map(id => this.t(`ql_${o.dimensions[id].level}`))]) },
+      exporter: { name: "automations", header: [this.t("utName"), "ID", this.t("sysColState"), this.t("runsColRuns"), this.t("runsColErrors"), ...DIM_ORDER.map(id => this.t(`dim_${id}`))], rows: list => list.map(({ row: o }) => [o.name, o.entity_id, o.status || "", o.runs ?? "", o.errors ?? "", ...DIM_ORDER.map(id => this.t(`ql_${o.dimensions[id].level}`))]) },
       side: state ? "" : `${this.runErrorCard(items)}${this.runImproveCard(items)}`,
       foot: state ? "" : `<p class="factnote">${this.esc(`${this.t("runsSince", { date: this.formatDate(r.since) })} ${this.excludedText(r.excluded)}`.trim())}</p>${this.howCounted("runsFootnote", this.runsLimits(r))}`,
       below: state ? "" : this.conflictsPanel(r),
@@ -10714,7 +10716,7 @@ class RunsNewMixin {
   runImproveCard(items) {
     const counts = new Map();
     for (const { row } of items) for (const id of DIM_ORDER) if (row.dimensions[id]?.level === "info") for (const x of row.dimensions[id].reasons) counts.set(x.key, [...(counts.get(x.key) || []), row.name]);
-    const list = [...counts].filter(([key]) => TEXT[this.lang][`dr_${key}`] && !/\{/.test(TEXT[this.lang][`dr_${key}`])).sort((a, b) => b[1].length - a[1].length).slice(0, 4);
+    const list = [...counts].filter(([key]) => TEXT.en[`dr_${key}`] && !/\{/.test(TEXT.en[`dr_${key}`])).sort((a, b) => b[1].length - a[1].length).slice(0, 4);
     if (!list.length) return "";
     return this.wlCard(this.t("rwBetter"), this.t("rwBetterSub"), list.map(([key, names]) => `<div class="wlhint"><strong>${this.t(`dr_${key}`)}: ${this.formatNumber(names.length)}</strong><small>${this.esc(names.slice(0, 3).join(", "))}${names.length > 3 ? ", …" : ""}</small></div>`).join(""));
   }
@@ -10998,11 +11000,11 @@ class RecorderNewMixin {
       note: `${entry ? `<p class="factnote">${this.esc(this.t("rcOnlyEntry", { title: entry.title, shown: n(of), total: n(entry.entities) }))}</p>` : ""}${picked ? this.recExcludeCard(items) : ""}`,
       side: `${this.recGrowthCard()}${this.recShareCard(r)}`,
       foot: `${this.keepNote(r)}<details class="howto"><summary>${this.t("rcHow")}</summary><p class="factnote">${this.t("rcHowText", { peak: n(th.storm_peak_rows ?? 3600), day: n(th.storm_rows_per_day ?? 50000), noNew: n(Math.round((th.no_new_state_share ?? 0.8) * 100)), kb: n(Math.round((th.flood_attr_bytes ?? 4096) / 1024)), share: n(th.share_percent ?? 25) })}</p></details>${this.recLeftOut(r)}`,
-      exporter: { name: "recorder", header: [this.t("utName"), "ID", this.t("rcPerDay"), this.t("rcPeak"), `${this.t("rcNoNewCol")} (%)`], rows: () => items.map(item => [item.name, item.type === "entity" ? item.id : "", item.perDay ?? "", item.peak ?? "", item.noNew ?? ""]) },
+      exporter: { name: "recorder", header: [this.t("utName"), "ID", this.t("rcPerDay"), this.t("rcPeak"), `${this.t("rcNoNewCol")} (%)`], rows: list => list.map(item => [item.name, item.type === "entity" ? item.id : "", item.perDay ?? "", item.peak ?? "", item.noNew ?? ""]) },
     });
   }
 
-  recEntry(r) { const id = this.lfList(this.lv.wl_recorder_load?.f?.entry)[0]; return (id && r.integrations.find(g => g.entry_id === id)) || null; }
+  recEntry(r) { const [id, more] = this.lfList(this.lv.wl_recorder_load?.f?.entry); return (id && !more && r.integrations.find(g => g.entry_id === id)) || null; }
   // The text for configuration.yaml stands with the open point while only this one is picked, or while it is all there is to see.
   recCardInside() { return Boolean(this.wlOpen) && this.excludeSel.has(this.wlOpen) && (this.excludeSel.size === 1 || this.wlAlone()); }
   recExcludeCard(items) { return this.excludeCard(items.filter(item => item.suggest).map(item => item.id), { only: false, rule: false }); }
@@ -11112,7 +11114,7 @@ class RecorderNewMixin {
   }
 
   bindRecorderNew(root) {
-    const pick = (el, trim) => { const id = el.dataset.recExclude || el.dataset.recTrim; this.excludeSel.add(id); this.trimOpen = trim; this.wlOpen = id; this.render(); };
+    const pick = (el, trim) => { const id = el.dataset.recExclude || el.dataset.recTrim; this.excludeSel.clear(); this.excludeSel.add(id); this.trimOpen = trim; this.wlOpen = id; this.render(); };
     root.querySelectorAll("[data-rec-exclude]").forEach(el => el.onclick = () => pick(el, false));
     root.querySelectorAll("[data-rec-trim]").forEach(el => el.onclick = () => pick(el, true));
   }
@@ -12169,7 +12171,7 @@ class PoliciesNewMixin {
       { id: "rules", label: this.t("pwTabRules"), count: missed, tone: missed ? "red" : "" },
     ];
     const goals = this.viewTab?.policies === "goals", tab = goals ? "rules" : this.viewTabOf("policies", tabs, violations ? "violations" : "rules");
-    const page = { id: "policies", tab, tabs, at: this.policiesAt, loading: this.policiesLoading, refresh: "data-policy-refresh" };
+    const page = { id: "policies", tab, tabs, at: this.policiesAt, loading: this.policiesLoading, pending: !r, refresh: "data-policy-refresh" };
     const failed = this.policiesError ? this.notice("err", this.policiesError) : "";
     if (tab === "rules") {
       const rules = r ? `${failed}${this.polRules(r)}` : `<div class="panel">${failed || this.skeleton("polLoading")}</div>`, card = this.goalsCard();
@@ -12179,9 +12181,9 @@ class PoliciesNewMixin {
     const state = !r ? failed || this.skeleton("polLoading") : on.length ? "" : none();
     if (state) return this.worklist({ ...page, items: [], state });
     if (on.some(rule => rule.items.some(i => i.object_type === "repository"))) this.sysEnsure("hacs"); // their pages are made from that list
-    const n = v => this.formatNumber(v), picked = this.lfList(this.lvState(POL_WL, "rank", "asc").f.rule)[0], asked = on.filter(rule => !picked || rule.id === picked), hidden = sum("ignored"), show = Boolean(this.policyShowHidden);
+    const n = v => this.formatNumber(v), chosen = this.lfList(this.lvState(POL_WL, "rank", "asc").f.rule), picked = chosen.length === 1 ? chosen[0] : "", asked = on.filter(rule => !chosen.length || chosen.includes(rule.id)), hidden = sum("ignored"), show = Boolean(this.policyShowHidden);
     const listed = this.polPoints(on), items = this.selOnlyOn("areaassign", this.polSel?.size || 0) ? listed.filter(item => this.polSel.has(item.id)) : listed;
-    const all = asked.reduce((x, rule) => x + rule.count + (show ? rule.ignored || 0 : 0), 0), here = listed.filter(item => !picked || item.rule === picked).length, fresh = asked.reduce((x, rule) => x + (rule.new || 0), 0);
+    const all = asked.reduce((x, rule) => x + rule.count + (show ? rule.ignored || 0 : 0), 0), here = listed.filter(item => !chosen.length || chosen.includes(item.rule)).length, fresh = asked.reduce((x, rule) => x + (rule.new || 0), 0);
     const capped = here < all ? `<p class="factnote">${this.t("polCapped", { shown: n(here), n: n(all) })}</p>` : "";
     const left = hidden ? `<p class="factnote">${show ? "" : `${this.t("polHiddenN", { n: n(hidden) })} · `}<button type="button" class="link" data-policy-hidden aria-pressed="${show}">${this.t(show ? "polHideHidden" : "polShowHidden")}</button></p>` : "";
     const news = this.polNews(on);
@@ -12198,7 +12200,7 @@ class PoliciesNewMixin {
       note: `${failed}${picked ? this.polStrip(on, picked) : ""}`, picking: Boolean(this.polSel?.size),
       bulk: shown => { this._polAll = shown.filter(item => !item.item.ignored).map(item => item.id); return this.polSelBar(shown.length); },
       side: this.polRuleCard(on, news), foot: `${capped}${left}`,
-      exporter: { name: "violations", header: [this.t("sortName"), "ID", this.t("polColRule"), this.t("polColNote")], rows: () => listed.map(({ item, group }) => [item.name, item.object_id, group, this.plainText(this.polItemNote(item))]) },
+      exporter: { name: "violations", header: [this.t("sortName"), "ID", this.t("polColRule"), this.t("polColNote")], rows: list => list.map(({ item, group }) => [item.name, item.object_id, group, this.plainText(this.polItemNote(item))]) },
     });
   }
 
@@ -12839,22 +12841,24 @@ class WorklistMixin {
      items: [{ id, level now|soon|good, icon, name, line, viz, value, unit, what, means, action, menu, chart, facts [[label, value, bad]],
        extra, group, box, search, plus what the filters read }], already in the order of their weight. more: how many the server left out.
      levels: a sentence for each level; without them the rows are grouped by `group`.
-     title, hint, listHint, axis, sorts, filters, filterFns, exporter, picking, bulk, menuRows, windows, top, side, below, foot: optional HTML and options of the list. */
+     title, hint, listHint, axis, sorts, filters, filterFns, exporter, picking, bulk, pending (its data is not there yet), menuRows, windows, top, side, below, foot: optional HTML and options of the list. */
   worklist(p) {
     const key = `${p.id}|${p.tab}`;
     // Another page or tab starts closed; what the address asked for (no page yet) stays open.
-    if (this._wlFor !== key) { if (this._wlFor) { this.wlOpen = ""; this.wlLevel = ""; this.wlPick = false; } this._wlFor = key; }
+    // While the page loads its tab may still change: nothing is closed then.
+    if (this._wlFor !== key && !p.state && !p.pending) { if (this._wlFor) { this.wlOpen = ""; this.wlLevel = ""; this.wlPick = false; } this._wlFor = key; }
     this._wlHead = { sub: p.state || p.body ? "" : p.sub || "", at: p.at || null, loading: Boolean(p.loading), refresh: p.refresh || "", hint: p.refreshHint || "" };
-    this._wlNav = [];
+    this._wlNav = []; this._wlFull = false;
     const tabs = `<div class="wltabs">${this.viewTabBar(p.id, p.tabs.map(t => ({ ...t, count: t.count || undefined })), p.tab)}${p.windows && !p.body ? `<div class="wlwin">${p.windows}</div>` : ""}</div>`;
     const frame = (inner, cls = "") => `<div class="fxpage wlpage${cls}">${tabs}${inner}</div>`;
     if (p.body) return frame(p.body);
     if (p.state) return frame(`${p.top || ""}<div class="panel">${p.state}</div>`);
     const mode = this.fxMode(), id = `wl_${p.id}_${p.tab}`, st = this.lvState(id, "rank", "asc"), at = new Map(p.items.map((item, i) => [item, i]));
     const sorts = [{ key: "rank", label: p.levels ? "sortImpact" : p.groupLabel || "sortImpact", dir: "asc", get: item => at.get(item) }, { key: "name", label: "sortName", dir: "asc", get: item => item.name }, ...(p.sorts || [])];
-    if (p.exporter) this.setExporter(id, p.exporter.name, p.exporter.header, p.exporter.rows);
+    if (st.sort === "rank") st.dir = "asc"; // the order of the weight has no other way round
     const filtered = this.refine(id, p.items, { text: item => item.search || item.name, filters: p.filterFns || {}, sorts, tie: item => item.id });
     const shown = p.levels && this.wlLevel ? filtered.filter(item => item.level === this.wlLevel) : filtered;
+    if (p.exporter) { this.setExporter(id, p.exporter.name, p.exporter.header, () => p.exporter.rows(shown)); this._exporters[id].narrowed = Boolean(p.levels && this.wlLevel); }
     const open = Object.values(st.f).some(v => this.lfList(v).length), ranked = st.sort === "rank", narrowed = Boolean(st.q.trim() || open || this.wlLevel);
     const todo = p.items.some(item => item.level !== "good");
     // What is in order is folded on a phone, unless it is all there is or somebody looks for it.
@@ -12864,7 +12868,7 @@ class WorklistMixin {
     const pg = this.paginate(id, unfolded ? shown : shown.filter(item => item.level !== "good"));
     const current = this.wlCurrent(nav, pg.rows[0]);
     this._wlNav = nav; this._wlId = id;
-    if (mode === "single" && current) return `<div class="fxpage wlpage alone">${this.wlDetail(p, current, nav)}</div>`;
+    if (mode === "single" && current) { this._wlFull = true; return `<div class="fxpage wlpage alone">${this.wlDetail(p, current, nav)}</div>`; }
     const list = this.wlList(p, { id, st, sorts, shown, pg, current, ranked, narrowed, foldable, unfolded });
     const side = p.side || "", detail = current ? this.wlDetail(p, current, nav) : "", wide = mode === "wide" && (detail || side), bare = !detail && !side;
     const cols = mode === "single" || bare ? "single" : wide && detail && side ? "wide" : "split";
@@ -12884,7 +12888,7 @@ class WorklistMixin {
     let at = this.wlOpen ? items.findIndex(item => item.id === this.wlOpen) : -1;
     if (at < 0 && this.wlOpen && this._wlSeen === this.wlOpen) at = Math.min(this._wlAt ?? 0, items.length - 1);
     if (this.wlOpen) this._wlSeen = this.wlOpen = items[at]?.id || "";
-    else if (this.fxMode() === "wide" && first) at = items.indexOf(first);
+    if (at < 0 && this.fxMode() === "wide" && first) at = items.indexOf(first);
     if (at >= 0) this._wlAt = at;
     return items[at] || null;
   }
@@ -12986,7 +12990,13 @@ class WorklistMixin {
     root.querySelectorAll("[data-wl-close]").forEach(el => el.onclick = () => this.wlClose());
     root.querySelectorAll("[data-wl-level]").forEach(el => el.onclick = () => { const l = el.dataset.wlLevel; this.wlLevel = this.wlLevel === l ? "" : l; this.wlOpen = ""; this.pages = {}; this.render(); });
     root.querySelectorAll("[data-wl-filter]").forEach(el => el.onclick = () => { const [name, value] = el.dataset.wlFilter.split("|"), st = this.lv[this._wlId]; if (!st) return; const on = this.lfList(st.f[name]).includes(value); if (on) delete st.f[name]; else st.f[name] = [value]; this.persistLv(this._wlId); this.wlOpen = ""; this.wlLevel = ""; this.pages = {}; this.render(); });
-    root.querySelector("[data-wl-pick]")?.addEventListener("click", () => { this.wlPick = !this.wlPick; this.render(); });
+    root.querySelector("[data-wl-pick]")?.addEventListener("click", () => {
+      // Switched off, the choice goes with it: it would keep the boxes on screen.
+      const on = this.wlPick || this.excludeSel.size || this.polSel?.size;
+      this.wlPick = !on;
+      if (on) { this.excludeSel.clear(); this.polSel?.clear(); }
+      this.render();
+    });
   }
 
   // One bar among others: a name, its number and the share of the largest. With `filter` ("name|value") a click narrows the list.
@@ -34695,7 +34705,7 @@ class HAHousekeeperPanel extends HTMLElement {
       return `<div class="heading fixheading">${viewBack}<h1>${title}</h1>${this.fixSteps()}<button class="btn" data-action="scan" ${this.busy || this.cleanupRunning() ? 'disabled aria-busy="true"' : ""} title="${this.esc(scanTitle)}">${this.scanButtonInner()}</button></div>${this.warmupBanner()}${this.healthBanner()}`;
     }
     // A finding that fills the page of a phone brings its own way back.
-    if (this.fxAlone() || this.wlAlone()) return `${this.warmupBanner()}${this.healthBanner()}`;
+    if (this.fxAlone() || (this.wlAlone() && this._wlFull)) return `${this.warmupBanner()}${this.healthBanner()}`;
     // The overview opens with its verdict, which holds the title and the scan button.
     if (this.view === "overview" && this.data && !this.selected && !this.fcWizOn()) return `${back}${this.warmupBanner()}${this.healthBanner()}`;
     return `${back}<div class="heading${this.fcWizOn() ? " fcheading" : ""}"><div>${this.eyebrowFor(this.view) ? `<p class="eyebrow">${this.eyebrowFor(this.view)}</p>` : ""}<h1>${title}${this.view === "findingsNav" && !this.fcWizOn() ? `<button type="button" class="infotip${this.foldOpen("findings_help", false) ? " on" : ""}" data-fold="findings_help" aria-expanded="${this.foldOpen("findings_help", false)}" aria-label="${this.esc(this.t("helpOpen"))}" title="${this.esc(this.t("helpOpen"))}"><ha-icon icon="mdi:information-outline"></ha-icon></button>` : ""}${INFO_SUB_VIEWS.includes(this.view) ? this.infoTip(sub) : ""}${["cleanup", "repair", "journal"].includes(this.view) ? this.infoTip(this.t("cleanupDryRun"), true) : ""}</h1>${this.wlOn() && this.data ? this.wlHeadLine() : this.fxOn() && this.data ? this.fxHeadLine() : VIEW_HINT[this.view] ? `<span class="sub">${this.t(VIEW_HINT[this.view])}</span>` : INFO_SUB_VIEWS.includes(this.view) ? "" : `<span class="sub">${sub}</span>`}</div>
@@ -35004,7 +35014,7 @@ class HAHousekeeperPanel extends HTMLElement {
     this.bindWorklist(root);
     // In the list and on the page of an object a decision opens on the page Fix; elsewhere (cleanup tabs, decided findings) the form opens in place.
     root.querySelectorAll("[data-decide-open]").forEach(el => el.onclick = ev => {
-      if (!this.findingsListShown() && !this.selected) return this.openDecide(el.dataset.decideOpen, el.dataset.decidePreset);
+      if (!this.findingsListShown() && !this.selected && !this.wlOn()) return this.openDecide(el.dataset.decideOpen, el.dataset.decidePreset);
       ev.stopPropagation(); el.closest("details")?.removeAttribute("open");
       this.openFix(el.dataset.decideOpen); this.openDecide(el.dataset.decideOpen, el.dataset.decidePreset);
     });

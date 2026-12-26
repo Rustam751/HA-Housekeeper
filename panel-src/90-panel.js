@@ -1051,7 +1051,7 @@ class HAHousekeeperPanel extends HTMLElement {
       return `<div class="heading fixheading">${viewBack}<h1>${title}</h1>${this.fixSteps()}<button class="btn" data-action="scan" ${this.busy || this.cleanupRunning() ? 'disabled aria-busy="true"' : ""} title="${this.esc(scanTitle)}">${this.scanButtonInner()}</button></div>${this.warmupBanner()}${this.healthBanner()}`;
     }
     // A finding that fills the page of a phone brings its own way back.
-    if (this.fxAlone() || this.wlAlone()) return `${this.warmupBanner()}${this.healthBanner()}`;
+    if (this.fxAlone() || (this.wlAlone() && this._wlFull)) return `${this.warmupBanner()}${this.healthBanner()}`;
     // The overview opens with its verdict, which holds the title and the scan button.
     if (this.view === "overview" && this.data && !this.selected && !this.fcWizOn()) return `${back}${this.warmupBanner()}${this.healthBanner()}`;
     return `${back}<div class="heading${this.fcWizOn() ? " fcheading" : ""}"><div>${this.eyebrowFor(this.view) ? `<p class="eyebrow">${this.eyebrowFor(this.view)}</p>` : ""}<h1>${title}${this.view === "findingsNav" && !this.fcWizOn() ? `<button type="button" class="infotip${this.foldOpen("findings_help", false) ? " on" : ""}" data-fold="findings_help" aria-expanded="${this.foldOpen("findings_help", false)}" aria-label="${this.esc(this.t("helpOpen"))}" title="${this.esc(this.t("helpOpen"))}"><ha-icon icon="mdi:information-outline"></ha-icon></button>` : ""}${INFO_SUB_VIEWS.includes(this.view) ? this.infoTip(sub) : ""}${["cleanup", "repair", "journal"].includes(this.view) ? this.infoTip(this.t("cleanupDryRun"), true) : ""}</h1>${this.wlOn() && this.data ? this.wlHeadLine() : this.fxOn() && this.data ? this.fxHeadLine() : VIEW_HINT[this.view] ? `<span class="sub">${this.t(VIEW_HINT[this.view])}</span>` : INFO_SUB_VIEWS.includes(this.view) ? "" : `<span class="sub">${sub}</span>`}</div>
@@ -1360,7 +1360,7 @@ class HAHousekeeperPanel extends HTMLElement {
     this.bindWorklist(root);
     // In the list and on the page of an object a decision opens on the page Fix; elsewhere (cleanup tabs, decided findings) the form opens in place.
     root.querySelectorAll("[data-decide-open]").forEach(el => el.onclick = ev => {
-      if (!this.findingsListShown() && !this.selected) return this.openDecide(el.dataset.decideOpen, el.dataset.decidePreset);
+      if (!this.findingsListShown() && !this.selected && !this.wlOn()) return this.openDecide(el.dataset.decideOpen, el.dataset.decidePreset);
       ev.stopPropagation(); el.closest("details")?.removeAttribute("open");
       this.openFix(el.dataset.decideOpen); this.openDecide(el.dataset.decideOpen, el.dataset.decidePreset);
     });

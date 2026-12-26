@@ -8644,5 +8644,6 @@
 "wlMore": "Altre {n}, non elencate qui una per una",
 "wlNothing": "Qui non c'è nulla.",
 "quickCtrl": "Ctrl K",
-"rcEntryWhat0": "Le entità di questa integrazione scrivono insieme {rows} voci al giorno."
+"rcEntryWhat0": "Le entità di questa integrazione scrivono insieme {rows} voci al giorno.",
+"rnMeansAway": "Tutto ciò che ne dipende non aveva valori in quel periodo. Controlla se il dispositivo o il servizio che c'è dietro è raggiungibile."
 }

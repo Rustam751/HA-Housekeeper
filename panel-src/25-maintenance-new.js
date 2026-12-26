@@ -98,21 +98,22 @@ class MaintenanceNewMixin {
 
   bhPointOf(kind) { return (this.backup?.available ? this.bhPoints(this.backup) : []).find(p => p.forms.includes(kind))?.id || ""; }
 
-  // The last 14 days and whether a backup was made. The list holds only the newest ones, so it starts at the oldest of them.
-  bhDays(list, now = new Date()) {
-    const day = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()), times = (list || []).filter(x => !x.own && x.date && this.bhContent(x) !== "apps").map(x => day(new Date(x.date)).getTime()).filter(Number.isFinite);
-    if (!times.length) return [];
-    const have = new Set(times), oldest = Math.min(...times);
-    return Array.from({ length: BH_DAYS }, (_, i) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - BH_DAYS + 1 + i)).filter(d => d.getTime() >= oldest).map(d => ({ day: d, ok: have.has(d.getTime()) }));
+  // The last 14 days and whether a backup was made. The list holds only the newest ones, so it starts at the oldest of them; where one
+  // is made every day, at the oldest automatic one (the retention deletes those, a manual one stays), and today is still open.
+  bhDays(list, now = new Date(), daily = false) {
+    const day = x => { const d = new Date(x.date); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); }, all = (list || []).filter(x => !x.own && x.date && this.bhContent(x) !== "apps");
+    const have = new Set(all.map(day)), from = all.filter(x => !daily || x.automatic !== false).map(day).filter(Number.isFinite);
+    if (!from.length) return [];
+    const oldest = Math.min(...from), today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    return Array.from({ length: BH_DAYS }, (_, i) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - BH_DAYS + 1 + i)).filter(d => d.getTime() >= oldest).map(d => ({ day: d, ok: have.has(d.getTime()), open: daily && d.getTime() === today && !have.has(today) }));
   }
 
   bhDayCard(b) {
-    const days = this.bhDays(b.backups);
-    if (days.length < 3 || b.checks.some(c => c.id === "external")) return "";
     // A day without a backup is a miss only where one is made every day.
-    const daily = b.checks.find(c => c.id === "newest")?.values?.recurrence === "daily", got = days.filter(d => d.ok).length;
-    const cells = days.map(d => { const text = `${this.shortDate(d.day)}: ${this.t(d.ok ? "mtDayYes" : "mtDayNo")}`; return `<span title="${this.esc(text)}"><i class="${d.ok ? "ok" : daily ? "miss" : ""}"><ha-icon icon="mdi:${d.ok ? "check" : daily ? "close" : "minus"}"></ha-icon></i><small>${d.day.getDate()}</small><span class="sr-only">${this.esc(text)}</span></span>`; });
-    return this.wlCard(this.t("mtDays"), "", `<div class="ovcbody">${this.ovFigure(this.t("mtDaysOf", { n: this.formatNumber(got), m: this.formatNumber(days.length) }))}<div class="wldays">${cells.join("")}</div></div>`);
+    const daily = b.checks.find(c => c.id === "newest")?.values?.recurrence === "daily", days = this.bhDays(b.backups, new Date(), daily), got = days.filter(d => d.ok).length;
+    if (days.length < 3 || b.checks.some(c => c.id === "external")) return "";
+    const cells = days.map(d => { const text = `${this.shortDate(d.day)}: ${this.t(d.ok ? "mtDayYes" : "mtDayNo")}`; return `<span title="${this.esc(text)}"><i class="${d.ok ? "ok" : daily && !d.open ? "miss" : ""}"><ha-icon icon="mdi:${d.ok ? "check" : daily && !d.open ? "close" : "minus"}"></ha-icon></i><small>${d.day.getDate()}</small><span class="sr-only">${this.esc(text)}</span></span>`; });
+    return this.wlCard(this.t("mtDays"), "", `<div class="ovcbody">${this.ovFigure(this.t("mtDaysOf", { n: this.formatNumber(got), m: this.formatNumber(days.filter(d => !d.open).length) }))}<div class="wldays">${cells.join("")}</div></div>`);
   }
 }
 

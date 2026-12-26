@@ -14,22 +14,24 @@ class WorklistMixin {
      items: [{ id, level now|soon|good, icon, name, line, viz, value, unit, what, means, action, menu, chart, facts [[label, value, bad]],
        extra, group, box, search, plus what the filters read }], already in the order of their weight. more: how many the server left out.
      levels: a sentence for each level; without them the rows are grouped by `group`.
-     title, hint, listHint, axis, sorts, filters, filterFns, exporter, picking, bulk, menuRows, windows, top, side, below, foot: optional HTML and options of the list. */
+     title, hint, listHint, axis, sorts, filters, filterFns, exporter, picking, bulk, pending (its data is not there yet), menuRows, windows, top, side, below, foot: optional HTML and options of the list. */
   worklist(p) {
     const key = `${p.id}|${p.tab}`;
     // Another page or tab starts closed; what the address asked for (no page yet) stays open.
-    if (this._wlFor !== key) { if (this._wlFor) { this.wlOpen = ""; this.wlLevel = ""; this.wlPick = false; } this._wlFor = key; }
+    // While the page loads its tab may still change: nothing is closed then.
+    if (this._wlFor !== key && !p.state && !p.pending) { if (this._wlFor) { this.wlOpen = ""; this.wlLevel = ""; this.wlPick = false; } this._wlFor = key; }
     this._wlHead = { sub: p.state || p.body ? "" : p.sub || "", at: p.at || null, loading: Boolean(p.loading), refresh: p.refresh || "", hint: p.refreshHint || "" };
-    this._wlNav = [];
+    this._wlNav = []; this._wlFull = false;
     const tabs = `<div class="wltabs">${this.viewTabBar(p.id, p.tabs.map(t => ({ ...t, count: t.count || undefined })), p.tab)}${p.windows && !p.body ? `<div class="wlwin">${p.windows}</div>` : ""}</div>`;
     const frame = (inner, cls = "") => `<div class="fxpage wlpage${cls}">${tabs}${inner}</div>`;
     if (p.body) return frame(p.body);
     if (p.state) return frame(`${p.top || ""}<div class="panel">${p.state}</div>`);
     const mode = this.fxMode(), id = `wl_${p.id}_${p.tab}`, st = this.lvState(id, "rank", "asc"), at = new Map(p.items.map((item, i) => [item, i]));
     const sorts = [{ key: "rank", label: p.levels ? "sortImpact" : p.groupLabel || "sortImpact", dir: "asc", get: item => at.get(item) }, { key: "name", label: "sortName", dir: "asc", get: item => item.name }, ...(p.sorts || [])];
-    if (p.exporter) this.setExporter(id, p.exporter.name, p.exporter.header, p.exporter.rows);
+    if (st.sort === "rank") st.dir = "asc"; // the order of the weight has no other way round
     const filtered = this.refine(id, p.items, { text: item => item.search || item.name, filters: p.filterFns || {}, sorts, tie: item => item.id });
     const shown = p.levels && this.wlLevel ? filtered.filter(item => item.level === this.wlLevel) : filtered;
+    if (p.exporter) { this.setExporter(id, p.exporter.name, p.exporter.header, () => p.exporter.rows(shown)); this._exporters[id].narrowed = Boolean(p.levels && this.wlLevel); }
     const open = Object.values(st.f).some(v => this.lfList(v).length), ranked = st.sort === "rank", narrowed = Boolean(st.q.trim() || open || this.wlLevel);
     const todo = p.items.some(item => item.level !== "good");
     // What is in order is folded on a phone, unless it is all there is or somebody looks for it.
@@ -39,7 +41,7 @@ class WorklistMixin {
     const pg = this.paginate(id, unfolded ? shown : shown.filter(item => item.level !== "good"));
     const current = this.wlCurrent(nav, pg.rows[0]);
     this._wlNav = nav; this._wlId = id;
-    if (mode === "single" && current) return `<div class="fxpage wlpage alone">${this.wlDetail(p, current, nav)}</div>`;
+    if (mode === "single" && current) { this._wlFull = true; return `<div class="fxpage wlpage alone">${this.wlDetail(p, current, nav)}</div>`; }
     const list = this.wlList(p, { id, st, sorts, shown, pg, current, ranked, narrowed, foldable, unfolded });
     const side = p.side || "", detail = current ? this.wlDetail(p, current, nav) : "", wide = mode === "wide" && (detail || side), bare = !detail && !side;
     const cols = mode === "single" || bare ? "single" : wide && detail && side ? "wide" : "split";
@@ -59,7 +61,7 @@ class WorklistMixin {
     let at = this.wlOpen ? items.findIndex(item => item.id === this.wlOpen) : -1;
     if (at < 0 && this.wlOpen && this._wlSeen === this.wlOpen) at = Math.min(this._wlAt ?? 0, items.length - 1);
     if (this.wlOpen) this._wlSeen = this.wlOpen = items[at]?.id || "";
-    else if (this.fxMode() === "wide" && first) at = items.indexOf(first);
+    if (at < 0 && this.fxMode() === "wide" && first) at = items.indexOf(first);
     if (at >= 0) this._wlAt = at;
     return items[at] || null;
   }
@@ -161,7 +163,13 @@ class WorklistMixin {
     root.querySelectorAll("[data-wl-close]").forEach(el => el.onclick = () => this.wlClose());
     root.querySelectorAll("[data-wl-level]").forEach(el => el.onclick = () => { const l = el.dataset.wlLevel; this.wlLevel = this.wlLevel === l ? "" : l; this.wlOpen = ""; this.pages = {}; this.render(); });
     root.querySelectorAll("[data-wl-filter]").forEach(el => el.onclick = () => { const [name, value] = el.dataset.wlFilter.split("|"), st = this.lv[this._wlId]; if (!st) return; const on = this.lfList(st.f[name]).includes(value); if (on) delete st.f[name]; else st.f[name] = [value]; this.persistLv(this._wlId); this.wlOpen = ""; this.wlLevel = ""; this.pages = {}; this.render(); });
-    root.querySelector("[data-wl-pick]")?.addEventListener("click", () => { this.wlPick = !this.wlPick; this.render(); });
+    root.querySelector("[data-wl-pick]")?.addEventListener("click", () => {
+      // Switched off, the choice goes with it: it would keep the boxes on screen.
+      const on = this.wlPick || this.excludeSel.size || this.polSel?.size;
+      this.wlPick = !on;
+      if (on) { this.excludeSel.clear(); this.polSel?.clear(); }
+      this.render();
+    });
   }
 
   // One bar among others: a name, its number and the share of the largest. With `filter` ("name|value") a click narrows the list.

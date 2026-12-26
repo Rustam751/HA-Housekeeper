@@ -31,7 +31,7 @@ class RunsNewMixin {
         { name: "runs", label: "runsColRuns", all: this.t("ovFilterRuns"), options: [["errors", this.t("ovRunsErrors")], ["never", this.t("rwNone")]] },
       ],
       filterFns: { state: (item, v) => on(item) === (v === "on"), runs: (item, v) => (v === "errors" ? item.row.errors > 0 : item.row.runs === 0) },
-      exporter: { name: "automations", header: [this.t("utName"), "ID", this.t("sysColState"), this.t("runsColRuns"), this.t("runsColErrors"), ...DIM_ORDER.map(id => this.t(`dim_${id}`))], rows: () => items.map(({ row: o }) => [o.name, o.entity_id, o.status || "", o.runs ?? "", o.errors ?? "", ...DIM_ORDER.map(id => this.t(`ql_${o.dimensions[id].level}`))]) },
+      exporter: { name: "automations", header: [this.t("utName"), "ID", this.t("sysColState"), this.t("runsColRuns"), this.t("runsColErrors"), ...DIM_ORDER.map(id => this.t(`dim_${id}`))], rows: list => list.map(({ row: o }) => [o.name, o.entity_id, o.status || "", o.runs ?? "", o.errors ?? "", ...DIM_ORDER.map(id => this.t(`ql_${o.dimensions[id].level}`))]) },
       side: state ? "" : `${this.runErrorCard(items)}${this.runImproveCard(items)}`,
       foot: state ? "" : `<p class="factnote">${this.esc(`${this.t("runsSince", { date: this.formatDate(r.since) })} ${this.excludedText(r.excluded)}`.trim())}</p>${this.howCounted("runsFootnote", this.runsLimits(r))}`,
       below: state ? "" : this.conflictsPanel(r),
@@ -120,7 +120,7 @@ class RunsNewMixin {
   runImproveCard(items) {
     const counts = new Map();
     for (const { row } of items) for (const id of DIM_ORDER) if (row.dimensions[id]?.level === "info") for (const x of row.dimensions[id].reasons) counts.set(x.key, [...(counts.get(x.key) || []), row.name]);
-    const list = [...counts].filter(([key]) => TEXT[this.lang][`dr_${key}`] && !/\{/.test(TEXT[this.lang][`dr_${key}`])).sort((a, b) => b[1].length - a[1].length).slice(0, 4);
+    const list = [...counts].filter(([key]) => TEXT.en[`dr_${key}`] && !/\{/.test(TEXT.en[`dr_${key}`])).sort((a, b) => b[1].length - a[1].length).slice(0, 4);
     if (!list.length) return "";
     return this.wlCard(this.t("rwBetter"), this.t("rwBetterSub"), list.map(([key, names]) => `<div class="wlhint"><strong>${this.t(`dr_${key}`)}: ${this.formatNumber(names.length)}</strong><small>${this.esc(names.slice(0, 3).join(", "))}${names.length > 3 ? ", …" : ""}</small></div>`).join(""));
   }

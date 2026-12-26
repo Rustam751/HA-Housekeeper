@@ -47,11 +47,11 @@ class RecorderNewMixin {
       note: `${entry ? `<p class="factnote">${this.esc(this.t("rcOnlyEntry", { title: entry.title, shown: n(of), total: n(entry.entities) }))}</p>` : ""}${picked ? this.recExcludeCard(items) : ""}`,
       side: `${this.recGrowthCard()}${this.recShareCard(r)}`,
       foot: `${this.keepNote(r)}<details class="howto"><summary>${this.t("rcHow")}</summary><p class="factnote">${this.t("rcHowText", { peak: n(th.storm_peak_rows ?? 3600), day: n(th.storm_rows_per_day ?? 50000), noNew: n(Math.round((th.no_new_state_share ?? 0.8) * 100)), kb: n(Math.round((th.flood_attr_bytes ?? 4096) / 1024)), share: n(th.share_percent ?? 25) })}</p></details>${this.recLeftOut(r)}`,
-      exporter: { name: "recorder", header: [this.t("utName"), "ID", this.t("rcPerDay"), this.t("rcPeak"), `${this.t("rcNoNewCol")} (%)`], rows: () => items.map(item => [item.name, item.type === "entity" ? item.id : "", item.perDay ?? "", item.peak ?? "", item.noNew ?? ""]) },
+      exporter: { name: "recorder", header: [this.t("utName"), "ID", this.t("rcPerDay"), this.t("rcPeak"), `${this.t("rcNoNewCol")} (%)`], rows: list => list.map(item => [item.name, item.type === "entity" ? item.id : "", item.perDay ?? "", item.peak ?? "", item.noNew ?? ""]) },
     });
   }
 
-  recEntry(r) { const id = this.lfList(this.lv.wl_recorder_load?.f?.entry)[0]; return (id && r.integrations.find(g => g.entry_id === id)) || null; }
+  recEntry(r) { const [id, more] = this.lfList(this.lv.wl_recorder_load?.f?.entry); return (id && !more && r.integrations.find(g => g.entry_id === id)) || null; }
   // The text for configuration.yaml stands with the open point while only this one is picked, or while it is all there is to see.
   recCardInside() { return Boolean(this.wlOpen) && this.excludeSel.has(this.wlOpen) && (this.excludeSel.size === 1 || this.wlAlone()); }
   recExcludeCard(items) { return this.excludeCard(items.filter(item => item.suggest).map(item => item.id), { only: false, rule: false }); }
@@ -161,7 +161,7 @@ class RecorderNewMixin {
   }
 
   bindRecorderNew(root) {
-    const pick = (el, trim) => { const id = el.dataset.recExclude || el.dataset.recTrim; this.excludeSel.add(id); this.trimOpen = trim; this.wlOpen = id; this.render(); };
+    const pick = (el, trim) => { const id = el.dataset.recExclude || el.dataset.recTrim; this.excludeSel.clear(); this.excludeSel.add(id); this.trimOpen = trim; this.wlOpen = id; this.render(); };
     root.querySelectorAll("[data-rec-exclude]").forEach(el => el.onclick = () => pick(el, false));
     root.querySelectorAll("[data-rec-trim]").forEach(el => el.onclick = () => pick(el, true));
   }

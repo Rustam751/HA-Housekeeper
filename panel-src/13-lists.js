@@ -31,7 +31,8 @@ class ListsMixin {
   // A jump to a list with one filter set: the search and the other filters of that list are cleared.
   // A list not shown yet takes it when it is first built (lvState).
   setListFilter(id, name, value) {
-    if (id === "polviol") this.setListFilter(POL_WL, name, value); // the same violations on the new page
+    const same = { polviol: POL_WL, overview: "wl_runs_automations" }[id]; // the same list on its new page
+    if (same) { this.wlLevel = ""; this.setListFilter(same, name, value); }
     const st = this.lv[id];
     if (!st) { (this._lfPending ||= {})[id] = { [name]: value }; return; }
     st.q = ""; st.f = { [name]: value };
@@ -328,7 +329,7 @@ class ListsMixin {
   exportList(id, fmt = "csv") {
     const ex = this._exporters?.[id];
     if (!ex) return;
-    const st = this.lv?.[id], filtered = Boolean(!ex.sections && st && (st.q?.trim() || Object.values(st.f || {}).some(Boolean)));
+    const st = this.lv?.[id], filtered = Boolean(!ex.sections && st && (ex.narrowed || st.q?.trim() || Object.values(st.f || {}).some(Boolean)));
     const name = filtered ? `${ex.name}-filtered` : ex.name;
     const parts = this.exportParts(ex).map(p => ({ ...p, rows: typeof p.rows === "function" ? p.rows() : p.rows }));
     if (fmt === "md") {

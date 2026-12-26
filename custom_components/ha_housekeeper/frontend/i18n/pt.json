@@ -8644,5 +8644,6 @@
 "wlMore": "mais {n}, não mostradas aqui uma a uma",
 "wlNothing": "Não há nada aqui.",
 "quickCtrl": "Ctrl K",
-"rcEntryWhat0": "As entidades desta integração escrevem juntas {rows} entradas por dia."
+"rcEntryWhat0": "As entidades desta integração escrevem juntas {rows} entradas por dia.",
+"rnMeansAway": "Tudo o que depende dela não teve valores durante esse tempo. Vê se o dispositivo ou o serviço por trás está acessível."
 }

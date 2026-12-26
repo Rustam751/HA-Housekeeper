@@ -8644,5 +8644,6 @@
 "wlMore": "另有 {n} 项，此处未逐一列出",
 "wlNothing": "这里没有内容。",
 "quickCtrl": "Ctrl K",
-"rcEntryWhat0": "此集成的实体每天共写入 {rows} 条记录。"
+"rcEntryWhat0": "此集成的实体每天共写入 {rows} 条记录。",
+"rnMeansAway": "所有依赖它的内容在这段时间内都没有数值。请检查其背后的设备或服务是否可以访问。"
 }

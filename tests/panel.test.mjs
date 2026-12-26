@@ -12503,3 +12503,66 @@ test("violations are grouped by rule and open beside the list", () => {
   el.viewTab = { policies: "goals" };
   assert.ok(el.policiesView().includes("polrules"), "the former tab of the goals opens the one of rules and goals");
 });
+
+test("a day without a backup counts only where one was due and would still be listed", () => {
+  const { el } = panel("en");
+  const now = new Date(2026, 11, 26, 1), backup = (n, automatic = true) => ({ date: new Date(2026, 11, 26 - n, 4).toISOString(), automatic });
+  const strip = list => el.bhDays(list, now, true).map(d => (d.ok ? "+" : d.open ? "o" : "-")).join("");
+  assert.equal(strip([backup(1), backup(2), backup(3), backup(40, false)]), "+++o", "older automatic ones were deleted, not missed");
+  assert.equal(strip([backup(2), backup(4)]), "+-+-o");
+  assert.equal(strip([backup(3, false)]), "");
+});
+
+test("on the new pages an action concerns its own row, a jump and an export follow the filter", () => {
+  const { el, shadow } = panel("en");
+  el.prefs = { ...el.prefs, pages: "new" }; el._fxMode = "split"; el.render = () => {}; el.view = "runs";
+  el._qualityRequested = el._runsRequested = true;
+  const dim = { level: "ok", reasons: [] }, dimensions = Object.fromEntries(["integrity", "reliability", "effectiveness", "maintainability", "restart_safety", "efficiency", "conflicts"].map(id => [id, dim]));
+  const ids = ["a", "b", "c", "d", "e", "f"];
+  el.data = { ...DATA, findings: [] };
+  el.diag = { quality: { items: ids.map(i => ({ entity_id: `automation.${i}`, name: i, status: "active", worst: "ok", dimensions })), scripts: [] }, loading: false, error: "" };
+  el.runs = { window_days: 7, since: "2026-01-01T00:00:00+00:00", total: 6, items: ids.map((i, n) => ({ object_type: "automation", entity_id: `automation.${i}`, name: i, runs: 7, errors: n ? 0 : 2, conditions: 0, per_day: [1, 1, 1, 1, 1, 1, 1], errors_per_day: [n ? 0 : 1, n ? 0 : 1, 0, 0, 0, 0, 0], findings: [] })) };
+  const rows = html => [...html.matchAll(/data-wl-row="([^"]*)"/g)].map(m => m[1]).join();
+  el.runsView();
+  el.lv.wl_runs_automations.f = { state: "off" }; el.wlLevel = "now";
+  el.setListFilter("overview", "runs", "errors");
+  assert.equal(rows(el.runsView()), "automation.a", "the jump of the goal shows the automations with errors");
+  assert.equal(el._exporters.wl_runs_automations.rows().map(r => r[1]).join(), "automation.a", "the export holds what the list shows");
+  // "Fine as is" goes through the page Fix, as in the findings list.
+  const button = { dataset: { decideOpen: "K" }, closest: () => null }, opened = [];
+  const query = shadow.querySelectorAll; shadow.querySelectorAll = s => (s === "[data-decide-open]" ? [button] : []);
+  el.openFix = key => opened.push(key); el.openDecide = () => {};
+  el.bind(); shadow.querySelectorAll = query;
+  button.onclick({ stopPropagation() {} });
+  assert.deepEqual(opened, ["K"]);
+  // A phone with an error keeps the head of the page.
+  el._fxMode = "single"; el.wlOpen = "automation.a";
+  assert.ok(!el.headAndContent().includes("<h1"));
+  el.runsError = "broken";
+  assert.ok(el.headAndContent().includes("<h1"));
+  // Leaving out or trimming one entity forgets the one picked before.
+  const click = (key, id) => { const b = { dataset: { [key]: id } }; el.bindRecorderNew({ querySelectorAll: s => (s === (key === "recTrim" ? "[data-rec-trim]" : "[data-rec-exclude]") ? [b] : []) }); b.onclick(); };
+  click("recExclude", "sensor.a"); click("recTrim", "sensor.b");
+  assert.equal([...el.excludeSel].join(), "sensor.b");
+});
+
+test("a point asked for by the address stays open while its page loads, and one filter value is named only when it is alone", () => {
+  const { el } = panel("en");
+  el.prefs = { ...el.prefs, pages: "new" }; el._fxMode = "split"; el.render = () => {}; el.view = "policies";
+  el._policiesRequested = el._goalsRequested = true; el.goals = { goals: [] }; el.data = { ...DATA };
+  const item = (rule, id) => ({ object_type: "entity", object_id: id, name: id, key: `policy.${rule}|${id}|`, ignored: false, by: null });
+  el.policies = null; el.wlOpen = "policy.entity_area|l.b|"; el.policiesView();
+  el.policies = { limits: {}, prefixes: {}, rules: ["entity_area", "entity_id_suffix"].map(id => ({ id, enabled: true, count: 2, ignored: 0, items: [item(id, "l.a"), item(id, "l.b")] })) };
+  el.policiesView();
+  assert.equal(el.wlOpen, "policy.entity_area|l.b|");
+  el.lv.wl_policies_violations.f = { rule: ["entity_area", "entity_id_suffix"] };
+  assert.ok(!el.policiesView().includes("polstrip"));
+  el.lv.wl_policies_violations.f = { rule: ["entity_area"] };
+  assert.ok(el.policiesView().includes("polstrip"));
+  el.lvState("wl_recorder_load", "rank", "asc").f = { entry: ["e1", "e2"] };
+  assert.equal(el.recEntry({ integrations: [{ entry_id: "e1" }, { entry_id: "e2" }] }), null);
+  el._fxMode = "wide"; el.wlOpen = "gone"; el._wlSeen = "";
+  assert.ok(el.policiesView().includes("fxdet"), "three columns never leave the middle empty");
+  const cloud = { entry_id: "w", title: "Weather", domain: "met", state: "loaded", entities: 1, permanent: 0, availability: 98, shared_outages: 1, longest_outage: 900, layer: null, period_total: 1, periods: [], days: [] };
+  assert.ok(!String(el.relPoint({ window_days: 7, start: 0, end: 1, entries: [cloud] }, cloud).means).includes("power"), "without a sign for it nothing is said about the device");
+});

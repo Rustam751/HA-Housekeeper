@@ -8644,5 +8644,6 @@
 "wlMore": "Nog {n}, hier niet apart getoond",
 "wlNothing": "Hier is niets.",
 "quickCtrl": "Ctrl K",
-"rcEntryWhat0": "De entiteiten van deze integratie schrijven samen {rows} registraties per dag."
+"rcEntryWhat0": "De entiteiten van deze integratie schrijven samen {rows} registraties per dag.",
+"rnMeansAway": "Alles wat ervan afhangt had in die tijd geen waarden. Kijk of het apparaat of de dienst erachter bereikbaar is."
 }

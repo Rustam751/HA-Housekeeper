@@ -13,7 +13,7 @@ class PoliciesNewMixin {
       { id: "rules", label: this.t("pwTabRules"), count: missed, tone: missed ? "red" : "" },
     ];
     const goals = this.viewTab?.policies === "goals", tab = goals ? "rules" : this.viewTabOf("policies", tabs, violations ? "violations" : "rules");
-    const page = { id: "policies", tab, tabs, at: this.policiesAt, loading: this.policiesLoading, refresh: "data-policy-refresh" };
+    const page = { id: "policies", tab, tabs, at: this.policiesAt, loading: this.policiesLoading, pending: !r, refresh: "data-policy-refresh" };
     const failed = this.policiesError ? this.notice("err", this.policiesError) : "";
     if (tab === "rules") {
       const rules = r ? `${failed}${this.polRules(r)}` : `<div class="panel">${failed || this.skeleton("polLoading")}</div>`, card = this.goalsCard();
@@ -23,9 +23,9 @@ class PoliciesNewMixin {
     const state = !r ? failed || this.skeleton("polLoading") : on.length ? "" : none();
     if (state) return this.worklist({ ...page, items: [], state });
     if (on.some(rule => rule.items.some(i => i.object_type === "repository"))) this.sysEnsure("hacs"); // their pages are made from that list
-    const n = v => this.formatNumber(v), picked = this.lfList(this.lvState(POL_WL, "rank", "asc").f.rule)[0], asked = on.filter(rule => !picked || rule.id === picked), hidden = sum("ignored"), show = Boolean(this.policyShowHidden);
+    const n = v => this.formatNumber(v), chosen = this.lfList(this.lvState(POL_WL, "rank", "asc").f.rule), picked = chosen.length === 1 ? chosen[0] : "", asked = on.filter(rule => !chosen.length || chosen.includes(rule.id)), hidden = sum("ignored"), show = Boolean(this.policyShowHidden);
     const listed = this.polPoints(on), items = this.selOnlyOn("areaassign", this.polSel?.size || 0) ? listed.filter(item => this.polSel.has(item.id)) : listed;
-    const all = asked.reduce((x, rule) => x + rule.count + (show ? rule.ignored || 0 : 0), 0), here = listed.filter(item => !picked || item.rule === picked).length, fresh = asked.reduce((x, rule) => x + (rule.new || 0), 0);
+    const all = asked.reduce((x, rule) => x + rule.count + (show ? rule.ignored || 0 : 0), 0), here = listed.filter(item => !chosen.length || chosen.includes(item.rule)).length, fresh = asked.reduce((x, rule) => x + (rule.new || 0), 0);
     const capped = here < all ? `<p class="factnote">${this.t("polCapped", { shown: n(here), n: n(all) })}</p>` : "";
     const left = hidden ? `<p class="factnote">${show ? "" : `${this.t("polHiddenN", { n: n(hidden) })} · `}<button type="button" class="link" data-policy-hidden aria-pressed="${show}">${this.t(show ? "polHideHidden" : "polShowHidden")}</button></p>` : "";
     const news = this.polNews(on);
@@ -42,7 +42,7 @@ class PoliciesNewMixin {
       note: `${failed}${picked ? this.polStrip(on, picked) : ""}`, picking: Boolean(this.polSel?.size),
       bulk: shown => { this._polAll = shown.filter(item => !item.item.ignored).map(item => item.id); return this.polSelBar(shown.length); },
       side: this.polRuleCard(on, news), foot: `${capped}${left}`,
-      exporter: { name: "violations", header: [this.t("sortName"), "ID", this.t("polColRule"), this.t("polColNote")], rows: () => listed.map(({ item, group }) => [item.name, item.object_id, group, this.plainText(this.polItemNote(item))]) },
+      exporter: { name: "violations", header: [this.t("sortName"), "ID", this.t("polColRule"), this.t("polColNote")], rows: list => list.map(({ item, group }) => [item.name, item.object_id, group, this.plainText(this.polItemNote(item))]) },
     });
   }
 
