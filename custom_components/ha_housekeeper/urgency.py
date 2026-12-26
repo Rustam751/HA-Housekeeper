@@ -309,7 +309,14 @@ def _lift_reach(
             if owner and REACH_RANK[finding["reach"]] > REACH_RANK[worst.get(owner, "none")]:
                 worst[owner] = finding["reach"]
             # Use by a neighbour is none of it: if it calls, the causes raise the device.
-            if owner and finding["reach"] == "safety" and not finding.get("just_started"):
+            # A gone entity nothing uses is worth a look, but no alarm: neither is its device.
+            unused = finding.get("still_needed") and not _in_use(finding)
+            if (
+                owner
+                and finding["reach"] == "safety"
+                and not finding.get("just_started")
+                and not unused
+            ):
                 firm.add(owner)
         for finding in findings:
             owner = above_owner(finding) if finding["rule_id"] in above_rules else None

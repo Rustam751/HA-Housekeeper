@@ -103,7 +103,8 @@ def test_an_outage_above_reaches_as_far_as_what_hangs_on_it() -> None:
         _down("lock.door", 400, rule="entity.not_provided"),
         _down("d1", 400, rule="device.down"),
     ]
-    assert _run([lock], [], gone)[1]["reach"] == "safety"
+    down = _run([lock], [], gone)[1]
+    assert (down["reach"], down["urgency"]) == ("safety", "soon")
 
 
 def test_an_integration_is_at_least_soon_and_a_device_is_not() -> None:
