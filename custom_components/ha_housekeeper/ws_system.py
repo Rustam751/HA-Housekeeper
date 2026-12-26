@@ -123,6 +123,7 @@ async def websocket_access(
         connection.send_error(msg["id"], "access_failed", f"{type(err).__name__}: {err}")
         return
     scanner.access_state.annotate(result.get("entries", []), datetime.now(UTC))
+    scanner.access_state.annotate_apps(result.get("apps", []), datetime.now(UTC))
     connection.send_result(msg["id"], _versioned(result))
 
 
@@ -133,6 +134,7 @@ async def websocket_access(
         vol.Required("entry_id"): str,
         vol.Required("known"): bool,
         vol.Optional("reason", default=""): vol.All(str, vol.Length(max=REASON_LIMIT)),
+        vol.Optional("kind", default="entry"): vol.In(("entry", "app")),
     }
 )
 @callback
@@ -143,9 +145,9 @@ def websocket_access_known(
     msg: dict[str, Any],
     scanner: InventoryScanner,
 ) -> None:
-    """Say that the access of an integration is meant to be so, or take that back. Housekeeper's own data only."""
+    """Say that the access of an integration or an app (``kind``, by its slug) is meant to be so, or take that back. Housekeeper's own data only."""
     if not scanner.access_state.set_known(
-        msg["entry_id"], msg["known"], msg["reason"], datetime.now(UTC)
+        msg["entry_id"], msg["known"], msg["reason"], datetime.now(UTC), msg["kind"]
     ):
         connection.send_error(msg["id"], "not_found", "Unknown integration entry")
         return

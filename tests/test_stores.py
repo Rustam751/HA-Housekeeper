@@ -80,6 +80,8 @@ GARBAGE = [
     {
         "seen": "no",
         "known": {"a": 5, "b": {"level": "huge"}},
+        "app_seen": {"a": {"level": ["low"]}},
+        "app_known": 5,
         "secret_known": {"a": 5, "b": {"empty": "x"}},
     },
     {"items": {"a": {"at": 5, "seen": "x"}}, "settled": {"a": 5}},

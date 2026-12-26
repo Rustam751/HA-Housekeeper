@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from datetime import UTC, datetime, timedelta
 from unittest.mock import patch
 
 import pytest
@@ -22,7 +23,8 @@ from custom_components.ha_housekeeper.access import (  # noqa: E402
     classify_app,
     matches,
 )
-from custom_components.ha_housekeeper.const import DOMAIN  # noqa: E402
+from custom_components.ha_housekeeper.access_state import AccessState  # noqa: E402
+from custom_components.ha_housekeeper.const import ACCESS_STATE_STORAGE_KEY, DOMAIN  # noqa: E402
 from custom_components.ha_housekeeper.ignored import IgnoreStore  # noqa: E402
 from custom_components.ha_housekeeper.inventory import InventoryScanner  # noqa: E402
 
@@ -354,3 +356,51 @@ async def test_how_home_assistant_is_reached_is_always_checked_and_can_be_left_o
     rows = http_checks(public, store)
     assert [r["state"] for r in rows] == ["unsafe", "unsafe", "left_out"]
     assert _dataflow({"high": 1, "apps": [{"risk": "high"}], "inbound": rows}) == 4
+
+
+NOW = datetime(2026, 12, 26, 12, tzinfo=UTC)
+
+
+def _app(slug: str, risk: str | None = "medium") -> dict:
+    return {"slug": slug, "name": slug, "risk": risk}
+
+
+def _looked(state: AccessState, *apps: dict, days: int = 0) -> dict[str, tuple]:
+    state.annotate_apps(list(apps), NOW + timedelta(days=days))
+    return {a["slug"]: (a["change"], bool(a["known"])) for a in apps}
+
+
+async def test_apps_are_not_new_on_the_first_look(hass: HomeAssistant, hass_storage) -> None:
+    hass_storage[ACCESS_STATE_STORAGE_KEY] = {
+        "version": 1,
+        "key": ACCESS_STATE_STORAGE_KEY,
+        "data": {"seen": {"entry": {"level": "high", "first": "", "raised": ""}}, "known": {}},
+    }
+    state = AccessState(hass)
+    await state.async_load()
+    # No answer from the Supervisor is no first look.
+    assert _looked(state) == {}
+    assert _looked(state, _app("a"), _app("b", None)) == {"a": (None, False), "b": (None, False)}
+    assert _looked(state, _app("a"), _app("b"), _app("c"), days=1) == {
+        "a": (None, False),
+        "b": (None, False),
+        "c": ("new", False),
+    }
+    assert _looked(state, _app("a"), _app("b"), _app("c"), days=16)["c"] == (None, False)
+
+
+async def test_an_app_without_an_answer_keeps_its_decision(hass: HomeAssistant) -> None:
+    state = AccessState(hass)
+    _looked(state, _app("a"))
+    assert state.set_known("a", True, "", NOW, "app")
+    assert not state.set_known("a", True, "", NOW), "an integration of that name is not known"
+    assert _looked(state, _app("a", None)) == {"a": (None, True)}
+    assert _looked(state) == {}
+    assert _looked(state, _app("a")) == {"a": (None, True)}
+
+
+async def test_more_rights_lift_the_decision_of_an_app(hass: HomeAssistant) -> None:
+    state = AccessState(hass)
+    _looked(state, _app("a"))
+    state.set_known("a", True, "", NOW, "app")
+    assert _looked(state, _app("a", "high")) == {"a": ("raised", False)}
