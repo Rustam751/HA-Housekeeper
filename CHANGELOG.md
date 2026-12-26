@@ -10,10 +10,12 @@
   - Concerns counters whose reading is right, but where Home Assistant counted all of it as new consumption, mostly after a gap.
   - A single wrong temperature or air pressure value (85 °C, for example) is now found too.
   - Housekeeper checks once a week by itself, which can be switched off. New findings appear in the overview under Maintenance.
-- **Overview:** three new cards at the bottom.
-  - Starts: how long the last start took, what slowed it down and whether there were crashes.
-  - Sensor errors: what the last check found and is still there.
-  - Batteries: which run out within 30 days and what to buy.
+- **Overview:** rebuilt.
+  - At the very top one sentence says whether something needs you, with the ring, the names and the button for the first task.
+  - “To do” shows urgent findings one by one instead of only as a number. “Coming up” names the next dates.
+  - Six areas say how they are doing and unfold their details, among them the new sensor values and batteries.
+  - Four charts: objects with a finding, starts, load and size of the database.
+  - Wide screens are used in full.
 - **Dutch:** community translation by the-cyberspace.
 
 ### Changed
