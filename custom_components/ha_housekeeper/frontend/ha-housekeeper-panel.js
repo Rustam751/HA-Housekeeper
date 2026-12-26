@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"3800da8f7d"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"48f0df552b"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"67fc2d6cf2"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"546202f01f"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"d9159b3836"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"44d19e5414"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"bf837f0ecf"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"ea01b24dae"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"2308b657a1"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"f666c4ee5c"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"02dfa95269"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"477592a0ee"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"4061e2a7d4"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"69c71806b6"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"0a85508923"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"c6d08118fd"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"f718133a8d"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"0e9151d130"}];
 
 const TEXT = {
   de: {
@@ -3956,12 +3956,16 @@ Object.assign(TEXT.de, {
   fxFlowNew: "{n} neu", fxFlowDone: "{n} erledigt", fxFlowHint: "Erledigt ist, was nicht mehr in der offenen Liste steht, auch „Später“ und „Passt so“.",
   fxChart_outage: "Erreichbarkeit der letzten 7 Tage", fxChart_runs: "Läufe der letzten 7 Tage", fxChart_battery: "Verlauf der Batterie", fxDownWhole: "Die ganze Zeit nicht erreichbar", fxDownSum: "{n} Ausfälle, zusammen {time} nicht erreichbar", fxDownSum1: "1 Ausfall, {time} nicht erreichbar",
   fxRunsSum: "{n} von {m} mit Fehler", fxBatterySum: "{pct} am {date}, schwach ab {limit}",
+  fxHelpPointsT: "n Punkte", fxHelpPoints: "Was zu tun ist. Eine Ausfallkette zählt einmal, bei ihrer Ursache. Gleiche Reste stehen in einer Zeile, zählen aber einzeln.",
+  fxHelpFlowT: "Kommst du voran?", fxHelpFlow: "Was von Tag zu Tag in die Liste kam und was sie verließ. Ein Tag bleibt leer, wenn eine Einstellung geändert oder etwas nicht gelesen wurde. Frühere Versionen haben das nicht gezählt.",
 });
 Object.assign(TEXT.en, {
   fxKinds: "By kind", fxFlowTitle: "Are you getting ahead?", fxFlowLess: "{n} points fewer", fxFlowLess1: "1 point fewer", fxFlowMore: "{n} points more", fxFlowMore1: "1 point more", fxFlowSame: "As many points as before", fxFlowDays: "in {n} days",
   fxFlowNew: "{n} new", fxFlowDone: "{n} done", fxFlowHint: "Done is what is no longer in the open list, including “Later” and “Fine as is”.",
   fxChart_outage: "Availability in the last 7 days", fxChart_runs: "Runs in the last 7 days", fxChart_battery: "Battery over time", fxDownWhole: "Unavailable the whole time", fxDownSum: "{n} outages, unavailable for {time} in total", fxDownSum1: "1 outage, unavailable for {time}",
   fxRunsSum: "{n} of {m} with an error", fxBatterySum: "{pct} on {date}, low from {limit}",
+  fxHelpPointsT: "n points", fxHelpPoints: "What is to be done. A chain of outages counts once, at its cause. Equal leftovers share a row but count one by one.",
+  fxHelpFlowT: "Are you getting ahead?", fxHelpFlow: "What entered the list from day to day and what left it. A day stays empty when a setting was changed or something could not be read. Earlier versions did not count this.",
 });
 
 Object.assign(TEXT.de, { statusFollows1: "diesen Befund und {n} Folgebefund", statusFollows: "diesen Befund und {n} Folgebefunde" });
@@ -4317,7 +4321,9 @@ class FindingsMixin {
   findingsHelp() {
     const t = k => this.t(k);
     const terms = ["Finding", "Followups", "Watch", "Together"].map(k => `<div><h3>${t(`help${k}T`)}</h3><p>${t(`help${k}`)}</p></div>`).join("");
-    const nums = ["All", "Trend", "Tabs", "Follow", "Level", "Cert", "Since", "Watched", "Incidents", "Often"].map(k => `<b>${t(`helpN${k}T`)}</b><span>${t(`helpN${k}`)}</span>`).join("");
+    // The new page has no tiles: it explains its points and what came and went instead.
+    const own = this.fxOn() ? ["Points", "Flow"].map(k => `<b>${t(`fxHelp${k}T`)}</b><span>${t(`fxHelp${k}`)}</span>`).join("") : "";
+    const nums = own + [...(own ? [] : ["All", "Trend"]), "Tabs", "Follow", "Level", "Cert", "Since", "Watched", "Incidents", "Often"].map(k => `<b>${t(`helpN${k}T`)}</b><span>${t(`helpN${k}`)}</span>`).join("");
     return `<section class="panel pad helpcard"><div class="helphead"><strong>${t("helpTitle")}</strong><button class="btn quiet" data-fold="findings_help" aria-expanded="true"><ha-icon icon="mdi:close"></ha-icon>${t("helpClose")}</button></div><div class="helpgrid">${terms}</div><div class="helpnums">${nums}</div></section>`;
   }
 

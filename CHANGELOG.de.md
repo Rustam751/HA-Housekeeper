@@ -16,6 +16,13 @@
   - Sechs Bereiche sagen, wie es steht, und klappen die Einzelheiten auf, darunter neu Sensorwerte und Batterien.
   - Vier Diagramme: Objekte mit Befund, Starts, Auslastung und Größe der Datenbank.
   - Breite Bildschirme werden ausgenutzt.
+- **Befunde:** Seite neu aufgebaut.
+  - Die Liste ist nach „Jetzt ansehen“, „Bei Gelegenheit“ und „Kann warten“ geordnet; jede Zeile nennt den nächsten Schritt. Gleiche Reste stehen in einer Zeile.
+  - Ein Befund öffnet sich neben der Liste: was los ist, was das für dich heißt, was zu tun ist. Mit den Pfeilen geht es weiter.
+  - Diagramme im Befund: Erreichbarkeit, Läufe einer Automation oder Verlauf der Batterie.
+  - „Nach Art“ und „Kommst du voran?“ zeigen, wie sich die offenen Punkte entwickeln. Beide zählen ab diesem Update.
+  - Breite Bildschirme werden ausgenutzt.
+  - Unter Einstellungen → Ansicht bringt „Klassisch“ die bisherige Tabelle mit Kacheln zurück.
 - **Niederländisch:** Übersetzung aus der Community von the-cyberspace.
 
 ### Geändert

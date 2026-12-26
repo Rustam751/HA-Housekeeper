@@ -16,6 +16,13 @@
   - Six areas say how they are doing and unfold their details, among them the new sensor values and batteries.
   - Four charts: objects with a finding, starts, load and size of the database.
   - Wide screens are used in full.
+- **Findings:** page rebuilt.
+  - The list is sorted by “Look now”, “When you get to it” and “Can wait”; every row names the next step. Equal leftovers share one row.
+  - A finding opens beside the list: what is wrong, what it means for you, what to do. The arrows go to the next one.
+  - Charts in the finding: availability, runs of an automation or course of the battery.
+  - “By kind” and “Are you getting ahead?” show how the open points develop. Both start counting with this update.
+  - Wide screens are used in full.
+  - Under Settings → View, “Classic” brings back the previous table with tiles.
 - **Dutch:** community translation by the-cyberspace.
 
 ### Changed

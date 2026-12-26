@@ -351,7 +351,9 @@ class FindingsMixin {
   findingsHelp() {
     const t = k => this.t(k);
     const terms = ["Finding", "Followups", "Watch", "Together"].map(k => `<div><h3>${t(`help${k}T`)}</h3><p>${t(`help${k}`)}</p></div>`).join("");
-    const nums = ["All", "Trend", "Tabs", "Follow", "Level", "Cert", "Since", "Watched", "Incidents", "Often"].map(k => `<b>${t(`helpN${k}T`)}</b><span>${t(`helpN${k}`)}</span>`).join("");
+    // The new page has no tiles: it explains its points and what came and went instead.
+    const own = this.fxOn() ? ["Points", "Flow"].map(k => `<b>${t(`fxHelp${k}T`)}</b><span>${t(`fxHelp${k}`)}</span>`).join("") : "";
+    const nums = own + [...(own ? [] : ["All", "Trend"]), "Tabs", "Follow", "Level", "Cert", "Since", "Watched", "Incidents", "Often"].map(k => `<b>${t(`helpN${k}T`)}</b><span>${t(`helpN${k}`)}</span>`).join("");
     return `<section class="panel pad helpcard"><div class="helphead"><strong>${t("helpTitle")}</strong><button class="btn quiet" data-fold="findings_help" aria-expanded="true"><ha-icon icon="mdi:close"></ha-icon>${t("helpClose")}</button></div><div class="helpgrid">${terms}</div><div class="helpnums">${nums}</div></section>`;
   }
 

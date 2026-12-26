@@ -12038,3 +12038,10 @@ test("the chart of a finding comes later and never blocks it", async () => {
   assert.ok(el.fxChartHtml({ kind: "runs", days }).includes("9 of 14 with an error"));
   assert.ok(el.fxChartHtml({ kind: "battery", points: [[0, 40], [86400, 8]], limit: 20 }).includes("20 %"));
 });
+
+test("the help of the new findings page explains what stands there", () => {
+  const { el } = newFindings();
+  assert.ok(el.findingsHelp().includes(el.t("fxHelpFlow")) && !el.findingsHelp().includes(el.t("helpNAllT")));
+  el.prefs = { ...el.prefs, findings_page: "classic" };
+  assert.ok(el.findingsHelp().includes(el.t("helpNAllT")) && !el.findingsHelp().includes(el.t("fxHelpFlow")));
+});
