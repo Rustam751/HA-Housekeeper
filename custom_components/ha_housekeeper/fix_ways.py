@@ -127,6 +127,11 @@ def deletion_advised(finding: dict[str, Any], snapshot: dict[str, Any]) -> bool:
         lone_call(finding)
         and bool((finding.get("evidence") or [{}])[0].get("in_yaml"))
         and not _used(finding, snapshot)
+        # Switched off for long, but it watches over something safety-related: not one to delete.
+        and not any(
+            f.get("guards") and f["object_id"] == finding["object_id"]
+            for f in snapshot.get("findings", [])
+        )
     )
 
 
