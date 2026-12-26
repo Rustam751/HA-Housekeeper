@@ -510,7 +510,10 @@ def test_a_quiet_device_outage_is_flagged_for_the_cards() -> None:
     mark_quiet_outages(snapshot)
     assert snapshot["findings"][0].get("quiet_outage") is True
     assert "quiet_outage" not in snapshot["findings"][1]
-    snapshot["causes"][0]["total_followers"] = 5
+    snapshot["causes"][0]["reach"] = "visible"
+    mark_quiet_outages(snapshot)
+    assert "quiet_outage" not in snapshot["findings"][0], "used through a helper only"
+    snapshot["causes"][0] |= {"reach": "none", "total_followers": 5}
     mark_quiet_outages(snapshot)
     assert "quiet_outage" not in snapshot["findings"][0], "a flag that no longer holds is taken off"
 

@@ -2561,6 +2561,88 @@ async def test_follow_ups_stay_with_their_outage_through_edits_undo_and_a_worse_
     assert scanner.ignored.is_due("cause") and scanner.ignored.is_due("f0")
 
 
+async def test_what_is_only_kept_for_something_critical_lifts_no_later(hass: HomeAssistant) -> None:
+    from custom_components.ha_housekeeper.causes import apply_causes
+    from custom_components.ha_housekeeper.inventory import _keep_safety
+    from custom_components.ha_housekeeper.usage import indirect_use
+
+    def entity(object_id: str, **extra) -> dict:
+        return {
+            "object_type": "entity",
+            "object_id": object_id,
+            "status": "unavailable",
+            "state": "unavailable",
+        } | extra
+
+    # The switch comes and goes, and a helper makes a lock of it.
+    objects = [
+        {"object_type": "device", "object_id": "d", "status": "active"},
+        {
+            "object_type": "config_entry",
+            "object_id": "h",
+            "domain": "switch_as_x",
+            "status": "active",
+        },
+        *(entity(e, device_id="d") for e in ("switch.a", "sensor.b", "sensor.c")),
+        entity("lock.x", status="active", state="locked"),
+    ]
+    edges = [
+        {"source": "config_entry:h", "target": "entity:lock.x", "relation": "PROVIDES"},
+        {"source": "config_entry:h", "target": "entity:switch.a", "relation": "REFERENCES"},
+    ]
+
+    def found(*entities: str) -> list[dict]:
+        return [
+            {
+                "rule_id": rule,
+                "object_id": object_id,
+                "key": object_id,
+                "classification": "unavailable",
+                "urgency": "soon",
+                "impact": "low",
+                "impact_steady": "low",
+            }
+            for rule, object_id in [
+                ("device.down", "d"),
+                *(("entity.state_unavailable", e) for e in entities),
+            ]
+        ]
+
+    scanner = InventoryScanner(hass)
+    scanner.hide_comes_and_goes = True
+
+    def rate(*entities: str) -> list[dict]:
+        findings = found(*entities)
+        findings[1]["follows_device"] = {"returns": 9}
+        _keep_safety(objects, findings, indirect_use(objects, edges))
+        for finding in findings:
+            scanner._mark_ignored(finding, er.async_get(hass))
+        causes = apply_causes(objects, edges, findings)
+        scanner._snapshot = {
+            "objects": objects,
+            "edges": edges,
+            "findings": findings,
+            "causes": scanner._review_decisions(objects, edges, findings, causes),
+            "meta": {"scanned_at": datetime.now(UTC).isoformat()},
+        }
+        return findings
+
+    now = datetime.now(UTC)
+    until = now + timedelta(days=30)
+    # Put off before the update: the switch was hidden, one follow-up was left.
+    scanner.ignored.decide("d", "snooze", now, until=until, impact="low", followers=1)
+    findings = rate("switch.a", "sensor.b")
+    assert findings[1]["pattern_kept"] and not findings[1]["ignored"]
+    assert findings[0]["ignored"], "the switch that is shown now is no new follow-up"
+    # Put off after it, the switch along: counted alike.
+    scanner.ignored.set_ignored("d", False, now)
+    rate("switch.a", "sensor.b")
+    scanner.decide_many(["d", "switch.a"], "snooze", 30, "", None, along={"switch.a": "d"})
+    assert rate("switch.a", "sensor.b")[0]["ignored"]
+    rate("switch.a", "sensor.b", "sensor.c")
+    assert scanner.ignored.is_due("d"), "more really hangs on it"
+
+
 async def test_a_decision_that_needs_a_time_is_refused_without_one_for_the_panel_and_the_service(
     hass: HomeAssistant, hass_ws_client
 ) -> None:

@@ -892,14 +892,21 @@ def _unjudged(left_out: set[str], not_judged: Callable[[str], bool]) -> Callable
 def _keep_safety(
     objects: list[dict[str, Any]], findings: list[dict[str, Any]], indirect: dict[str, Use]
 ) -> None:
-    """Flag what comes and goes but is safety, itself or what lives on it: the pattern must not hide it."""
-    critical = critical_entities(objects).keys() | {
-        e for e, use in indirect.items() if use.critical
-    }
+    """Flag what comes and goes but is safety, itself or what lives on it: the pattern must not hide it.
+
+    ``kept_for_other``: only for what lives on it; that is indirect use, which lifts no "later".
+    """
+    critical = critical_entities(objects)
     for finding in findings:
         finding.pop("pattern_kept", None)
-        if finding.get("follows_device") and finding["object_id"] in critical:
+        finding.pop("kept_for_other", None)
+        if not finding.get("follows_device"):
+            continue
+        use = indirect.get(finding["object_id"])
+        if finding["object_id"] in critical:
             finding["pattern_kept"] = True
+        elif use is not None and use.critical:
+            finding["pattern_kept"] = finding["kept_for_other"] = True
 
 
 FAILED_ENTRY_STATES = frozenset(
@@ -2893,11 +2900,7 @@ class InventoryScanner:
         if not held:
             return causes
         probe = [dict(f, ignored=False) if f["key"] in held else dict(f) for f in findings]
-        followers = {
-            c["finding_key"]: c["total_followers"] - c["source_followers"]
-            for c in apply_causes(objects, edges, probe)
-            if c.get("finding_key")
-        }
+        followers = self._follower_counts(objects, edges, probe)
         lifted = self.ignored.review(
             {
                 key: (f.get("impact_steady", f.get("impact", "none")), followers.get(key, 0))
@@ -3058,7 +3061,7 @@ class InventoryScanner:
                 by=by,
                 via=via,
                 impact=(finding.get("impact_steady") or finding.get("impact")) if finding else None,
-                followers=self._followers_of(key),
+                followers=self._followers_now().get(key, 0),
                 critical=self.finding_is_critical(key),
                 along=self._kept_along(previous, kind, now),
             )
@@ -3147,19 +3150,34 @@ class InventoryScanner:
         cause = self.ignored.entry(key)
         return key if cause and cause["kind"] == kind and not due(cause, now) else None
 
-    def _followers_of(self, key: str) -> int:
-        """How many follow-ups hang on the finding right now; 0 for something that is no cause.
+    def _follower_counts(
+        self,
+        objects: list[dict[str, Any]],
+        edges: list[dict[str, Any]],
+        findings: list[dict[str, Any]],
+    ) -> dict[str, int]:
+        """Per finding that is a cause how many follow-ups hang on it, as a "later" keeps and reviews it.
 
-        Without what came through a helper or group: a "later" is not lifted by indirect use.
+        Without what is there only by indirect use, which lifts no "later": what came through a helper or
+        group, and what the pattern would hide if nothing safety-related lived on it, with all it brings.
         """
-        causes = (self._snapshot or {}).get("causes", [])
-        return next(
-            (
-                c["total_followers"] - c.get("source_followers", 0)
-                for c in causes
-                if c.get("finding_key") == key
-            ),
-            0,
+        probe = [
+            dict(f, ignored=True)
+            if self.hide_comes_and_goes and f.get("kept_for_other")
+            else dict(f)
+            for f in findings
+        ]
+        return {
+            c["finding_key"]: c["total_followers"] - c["source_followers"]
+            for c in apply_causes(objects, edges, probe)
+            if c.get("finding_key")
+        }
+
+    def _followers_now(self) -> dict[str, int]:
+        """``_follower_counts`` of the last scan."""
+        found = self._snapshot or {}
+        return self._follower_counts(
+            found.get("objects", []), found.get("edges", []), found.get("findings", [])
         )
 
     def decision_problem(self, key: str, kind: str, has_days: bool) -> str | None:
@@ -3257,6 +3275,7 @@ class InventoryScanner:
         now = datetime.now(UTC)
         until = now + timedelta(days=days) if days else None
         found = {f["key"]: f for f in (self._snapshot or {}).get("findings", [])}
+        followers = self._followers_now()
         registry = er.async_get(self.hass)
         put_off: list[tuple[str, dict[str, Any], dict[str, Any] | None, int | None]] = []
         for key in keys:
@@ -3272,7 +3291,7 @@ class InventoryScanner:
                 until=now + timedelta(days=span) if span else None,
                 by=by,
                 impact=finding.get("impact_steady") or finding.get("impact"),
-                followers=self._followers_of(key),
+                followers=followers.get(key, 0),
                 critical=critical,
                 along=(along or {}).get(key),
             ):

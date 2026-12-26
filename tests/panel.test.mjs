@@ -11062,6 +11062,9 @@ test("the tabs, All open and the group heads count and show a chain by its cause
   el.data = { ...DATA, objects: [{ object_type: "device", object_id: "d", name: "Hub" }], edges: [], findings: [own, follow, f("sensor.b")],
     causes: [{ id: "device_down:d", kind: "device_down", object_type: "device", object_id: "d", name: "Hub", finding_key: own.key, follower_keys: [follow.key], follower_count: 1, total_followers: 1, child_ids: [], consumers: {}, impact: "high", urgency: "soon", watching: false }] };
   assert.equal(el.levelCount("soon") + el.levelCount("whenever"), el.entryTotal(), "the tabs add up to All open");
+  assert.match(el.causeShort({ ...el.data.causes[0], reach: "none" }), /used by nothing/);
+  assert.doesNotMatch(el.causeShort({ ...el.data.causes[0], reach: "visible" }), /used by nothing/, "used through a helper");
+  assert.equal(el.waitLine({ long_off: true, reach: "active" }, 264), "", "what is in use is not off on purpose");
   el.findingLevel = "soon";
   assert.deepEqual(el.visibleFindings().map(x => x.key).sort(), [follow.key, own.key].sort(), "a follow-up goes with the tab of its cause");
   assert.equal(el.nodeFacts({ key: "cause:device_down:d", cause: el.data.causes[0], findings: [own, follow], kids: [] }).level, "soon", "the head shows the level, not the old impact");

@@ -244,6 +244,12 @@ class Targets:
             return found
         return {entity_id for entity_id in found if entity_id.split(".", 1)[0] == domain}
 
+    def there(self, hit: frozenset[str]) -> frozenset[str]:
+        """What an action on a device means: a leftover (gone, not merely down) beside a fitting entity
+        that is still there is not missed. If all are gone, all of them are."""
+        left = frozenset(e for e in hit if self.entities[e].get("status") != "orphaned")
+        return left or hit
+
     def matching(
         self,
         kind: str,
@@ -301,11 +307,12 @@ def _aims(
                     yield f"device:{device}", entity, True, True
                     continue
                 hit = targets.matching("device", device, (str(node.get("domain")),), named=True)
-                yield f"device:{device}", hit, len(hit) == 1, True
+                yield f"device:{device}", targets.there(hit), len(hit) == 1, True
             continue
         for kind, place in targets.places(node):
             hit = targets.matching(kind, place, (domain,))
-            yield f"{kind}:{place}", hit, kind == "device" or len(hit) == 1, True
+            full = kind == "device" or len(hit) == 1
+            yield f"{kind}:{place}", targets.there(hit) if kind == "device" else hit, full, True
     waits = [node["wait_for_trigger"] for node in _nodes(actions) if "wait_for_trigger" in node]
     # Device triggers and conditions: what they name by registry id, nothing else of the device.
     blocks = [_enabled(item.get("triggers") or []), _enabled(item.get("conditions") or []), actions]

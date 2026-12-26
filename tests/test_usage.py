@@ -198,6 +198,12 @@ def test_an_area_reaches_what_the_action_can_act_on() -> None:
     on_plug = _entity("light.plugged", device_id="plug", area_id="hall")
     assert acts(label_id="night", entities=[*world, on_plug]) == {"light.plugged": True}
     assert acts(device_id="plug", entities=[*world, on_plug]) == {"light.plugged": True}
+    # A leftover counts only where nothing else fits; what is merely down is no leftover.
+    gone = _entity("light.old", None, device_id="plug", status="orphaned")
+    down = on_plug | {"status": "unavailable"}
+    assert acts(device_id="plug", entities=[plug, gone, down]) == {"light.plugged": True}
+    other = _entity("switch.plug", device_id="plug")
+    assert acts(device_id="plug", entities=[plug, gone, other]) == {"light.old": True}
     # A label on the entity itself reaches a setting too, one on its area does not.
     own = _entity("light.own", labels=["night"], entity_category="config")
     assert acts(label_id="night", entities=[plug, own]) == {"light.own": True}

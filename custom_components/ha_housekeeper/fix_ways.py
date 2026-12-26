@@ -41,9 +41,10 @@ def _note_fits(finding: dict[str, Any]) -> bool:
 
 
 def _quiet_outage(finding: dict[str, Any], snapshot: dict[str, Any]) -> bool:
-    """Whether an outage has lasted a week or more and almost nothing depends on it."""
+    """Whether an outage has lasted a week or more and almost nothing depends on it: no use was found,
+    also none through a helper or group."""
     since = finding.get("first_detected_at")
-    if not since or finding.get("reach") == "safety":
+    if not since or finding.get("reach") not in (None, "none"):
         return False
     try:
         began = datetime.fromisoformat(since)
@@ -59,8 +60,10 @@ def _quiet_outage(finding: dict[str, Any], snapshot: dict[str, Any]) -> bool:
     )
     if cause is None:
         return True
-    return cause.get("total_followers", 0) <= QUIET_OUTAGE_FOLLOWERS and not any(
-        (cause.get("consumers") or {}).values()
+    return (
+        cause.get("total_followers", 0) <= QUIET_OUTAGE_FOLLOWERS
+        and cause.get("reach") in (None, "none")
+        and not any((cause.get("consumers") or {}).values())
     )
 
 

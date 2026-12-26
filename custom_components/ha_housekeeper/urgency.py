@@ -4,8 +4,10 @@ The urgency comes from what hangs on the object (``reach``), never from how long
 lasted. The length of an outage only decides whether Housekeeper still waits (``watching``,
 until ``watch_until``) and whether it is off for good (``long_off``, for the guided cleanup).
 
-- ``reach``: ``safety`` (something critical), ``active`` (an automation or script that is on uses
-  it), ``visible`` (only dashboards or things that are off) or ``none`` (no use found). A device,
+- ``reach``: ``safety`` (something critical, itself or what lives on it), ``active`` (an automation or
+  script that is on uses it, also through a helper, group, scene or place, or a helper regulates with
+  it), ``visible`` (only dashboards, things that are off, an automation that loses just one of several,
+  the settings of an integration, a voice assistant or HomeKit) or ``none`` (no use found). A device,
   integration or app has at least the reach of the outages that hang on it, a device also that of its gone
   entities that are still needed.
 - ``urgency``: ``now`` for safety and active use, ``soon`` for visible use, ``whenever`` when no use

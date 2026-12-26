@@ -99,8 +99,9 @@ class CausesMixin {
   // What a device that is down leaves behind, in one line: the entities that lost their value and who uses them.
   causeDeviceLine(c) {
     const used = ["automation", "script", "dashboard"].filter(k => c.consumers?.[k]).map(k => this.tCount(`causeUses_${k}`, c.consumers[k]));
-    const entities = this.causeEntities(c);
-    return [entities ? this.tCount("causeDeviceEntities", entities) : this.t("causeNone"), ...(used.length ? used : entities ? [this.t("causeUnused")] : [])].join(" · ");
+    // Used through a helper or group: no user to count, but not unused either (a snapshot from before has no reach).
+    const entities = this.causeEntities(c), unused = ["none", undefined].includes(c.reach);
+    return [entities ? this.tCount("causeDeviceEntities", entities) : this.t("causeNone"), ...(used.length ? used : entities && unused ? [this.t("causeUnused")] : [])].join(" · ");
   }
 
   causeShort(c) { if (c.kind === "device_down") return this.causeDeviceLine(c); return ["integration_down", "source_down"].includes(c.kind) ? [this.causeCounts(c), this.outageLine(c)].filter(Boolean).join(" · ") : [this.causeCounts(c), this.causeLine(c)].filter(Boolean).join(" · "); }
@@ -609,7 +610,8 @@ class CausesMixin {
       const until = this.watchUntilText(f.watch_until), learned = f.waits_longer && f.after_start;
       return learned ? `${until} ${this.t("watchAfterStart", { n: learned.returns, span: this.spanText(learned.longest / 3600) })}` : until;
     }
-    if (f.long_off && hours !== null) return this.t("longOff", { span: this.spanText(hours) });
+    // What is in use is hardly off on purpose, however long.
+    if (f.long_off && hours !== null && !["safety", "active"].includes(f.reach)) return this.t("longOff", { span: this.spanText(hours) });
     return "";
   }
 

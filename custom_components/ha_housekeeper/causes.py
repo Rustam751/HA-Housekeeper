@@ -36,7 +36,7 @@ from .const import NO_VALUE_DOMAINS
 from .finding_topics import DOWN, topic_for
 from .impact import ENTITY_OUTAGE_RULES, RANK, USAGE
 from .outage_levels import Levels, outage_level
-from .urgency import GONE_RULES, URGENCY_RANK, top_urgency
+from .urgency import GONE_RULES, REACH_RANK, URGENCY_RANK, top_urgency
 from .usage import direct_sources
 
 OUTAGE_STATES = frozenset({"unavailable", "unknown"})  # an entity without a value
@@ -163,6 +163,12 @@ def _top(levels: list[str]) -> str:
     return max(levels, default="none", key=RANK.__getitem__)
 
 
+def _widest(reaches: list[str | None]) -> str:
+    """The furthest reach of a cause and what follows it: only "none" means that nothing uses it, also
+    not through a helper or group, which ``consumers`` does not count."""
+    return max((r or "none" for r in reaches), default="none", key=REACH_RANK.__getitem__)
+
+
 def _cause(
     kind: str,
     item: dict[str, Any],
@@ -182,6 +188,7 @@ def _cause(
         "consumers": _consumers(entity_ids, users),
         "impact": _top([f.get("impact", "none") for f in [*followers, *(own or [])]]),
         "urgency": top_urgency([*followers, *(own or [])]),
+        "reach": _widest([f.get("reach") for f in [*followers, *(own or [])]]),
         # A chain is watched while its own outage is; one without a finding of its own while all of it is.
         "watching": bool(own[0].get("watching"))
         if own
@@ -222,6 +229,7 @@ def _join(
     if len(cause["follower_keys"]) < KEY_LIMIT:
         cause["follower_keys"].append(finding["key"])
     cause["impact"] = _top([cause["impact"], finding.get("impact", "none")])
+    cause["reach"] = _widest([cause["reach"], finding.get("reach")])
     # The cause keeps what it has (its own figure already leaves out what is watched); only the new one is filtered.
     cause["urgency"] = max(cause["urgency"], top_urgency([finding]), key=URGENCY_RANK.__getitem__)
 
@@ -450,6 +458,7 @@ def apply_causes(
             cause["total_followers"] += child["total_followers"] + bool(child.get("finding_key"))
             cause["source_followers"] += child["source_followers"]
             cause["impact"] = _top([cause["impact"], child["impact"]])
+            cause["reach"] = _widest([cause["reach"], child["reach"]])
             cause["urgency"] = max(cause["urgency"], child["urgency"], key=URGENCY_RANK.__getitem__)
 
     for cause in causes.values():
