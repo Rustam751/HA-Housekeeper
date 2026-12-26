@@ -58,7 +58,7 @@ const OPTION_FIELDS = [
   ["scan_interval_hours", "optScanIntervalTitle", "optScanIntervalHint", "unitHours", 6],
   ["low_battery_percent", "optLowBatteryTitle", "optLowBatteryHint", "unitPercent", 20],
   ["stale_hours", "optStaleTitle", "optStaleHint", "unitHours", 48],
-  ["mqtt_silent_days", "optMqttTitle", "optMqttHint", "unitDays", 30],
+  ["mqtt_silent_days", "optMqttTitle", "optMqttHint", "unitDays", 7],
   ["history_days", "optHistoryDaysTitle", "optHistoryDaysHint", "unitDays", 30],
   ["orphan_stat_days", "optOrphanStatTitle", "optOrphanStatHint", "unitDays", 2],
   ["watch_hours", "optWatchTitle", "optWatchHint", "unitHours", 24],

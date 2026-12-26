@@ -102,3 +102,24 @@ def test_time_without_home_assistant_does_not_count():
     again.observe(silent, {"d"}, NOW + 20 * DAY, NOW + 20 * DAY)
     assert _found(again, silent, NOW + 40 * DAY) == []
     assert len(_found(again, silent, NOW + 51 * DAY)) == 1
+
+
+def test_an_important_device_is_silent_after_two_days():
+    store, silent = _store(), {"d": Heard(None, ("t",))}
+    store.observe(silent, {"d"}, NOW, NOW)
+    device = {"object_id": "d", "status": "active"}
+
+    def found(age, limit=7, important=True):
+        names = frozenset({"d"}) if important else frozenset()
+        store.annotate(silent, [device], NOW + age * DAY, limit, names)
+        return bool(store.findings([device], set(), NOW + age * DAY))
+
+    assert not found(1) and found(3)
+    assert not found(3, important=False) and found(8, important=False)
+    # A learned pause counts twice, but never beyond the limit of the others.
+    for pause, days in ((3, 6), (25, 7)):
+        store.items["d"]["pause"] = [pause, NOW.isoformat()]
+        found(1)
+        assert device["mqtt"]["limit_days"] == days
+    assert found(1, limit=1) and device["mqtt"]["limit_days"] == 1
+    assert not found(400, limit=0)

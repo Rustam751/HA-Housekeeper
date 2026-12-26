@@ -144,7 +144,13 @@ from .hygiene import (
     statistic_continuity,
 )
 from .ignored import KEEP_REVIEW_DAYS, IgnoreStore, due
-from .impact import apply_impact, critical_entities
+from .impact import (
+    ENTITY_OUTAGE_RULES,
+    DeviceWeight,
+    apply_impact,
+    critical_entities,
+    device_weights,
+)
 from .issues import (
     async_sync_backup_issue,
     async_sync_database_issue,
@@ -2257,7 +2263,6 @@ class InventoryScanner:
             self.mqtt_silent.observe(
                 mqtt_heard, {d["object_id"] for d in devices}, observed_at, self._started
             )
-        self.mqtt_silent.annotate(mqtt_heard, devices, observed_at, self.mqtt_silent_days)
         step("status_since_stale")
         statistics = await self._statistics()
         step("statistics_list")
@@ -2297,6 +2302,11 @@ class InventoryScanner:
             if item["object_type"] in ("automation", "script", "scene") and "labels" not in item:
                 entry = registry.async_get(item["object_id"])
                 item["labels"] = sorted(entry.labels) if entry is not None else []
+        # Only now is it known what hangs on a device, which shortens its limit.
+        weights = device_weights(objects, edges)
+        self.mqtt_silent.annotate(
+            mqtt_heard, devices, observed_at, self.mqtt_silent_days, frozenset(weights)
+        )
         entity_by_id = {e["object_id"]: e for e in entities}
         for item in automations:  # what the registry knows of the entity behind it, to show as one
             twin = entity_by_id.get(item["object_id"])
@@ -2406,7 +2416,7 @@ class InventoryScanner:
             entities, devices, findings, observed_at, self.outage_levels
         )
         if not preliminary:
-            findings = self._with_silent_mqtt(findings, devices, entities, observed_at)
+            findings = self._with_silent_mqtt(findings, devices, entities, weights, observed_at)
         for finding in findings:
             evidence = (finding.get("evidence") or [{}])[0]
             if evidence.get("kind") == "paused" and (
@@ -3620,10 +3630,15 @@ class InventoryScanner:
         findings: list[dict[str, Any]],
         devices: list[dict[str, Any]],
         entities: list[dict[str, Any]],
+        weights: dict[str, DeviceWeight],
         now: datetime,
     ) -> list[dict[str, Any]]:
         """Add the silent MQTT devices; what their sensors no longer report is part of that."""
         down = {f["object_id"] for f in findings if f["rule_id"] == "device.down"}
+        # Where all that makes a device matter is reported as down already, silence adds nothing.
+        out = {f["object_id"] for f in findings if f["rule_id"] in ENTITY_OUTAGE_RULES}
+        off = {e["object_id"] for e in entities if e["status"] == "disabled"}
+        down |= {d for d, w in weights.items() if w.entities - off and w.entities - off <= out}
         silent = self.mqtt_silent.findings(devices, down, now)
         ids = {f["object_id"] for f in silent}
         covered = {e["object_id"] for e in entities if e.get("device_id") in ids}

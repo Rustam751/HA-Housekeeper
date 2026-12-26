@@ -11805,6 +11805,15 @@ test("a silent MQTT device says when it was last heard and how to go on", () => 
   assert.ok(el.mqttCard(device).includes(t("mqttLast")) && el.mqttCard({ ...device, mqtt: undefined }) === "");
 });
 
+test("a silent device in use asks to check battery and reception", () => {
+  const { el } = panel("en");
+  const f = { key: "k", rule_id: "device.mqtt_silent", object_id: "d1", classification: "stale", reach: "none", evidence: [{ kind: "mqtt_silent", idle_days: 3 }] };
+  el.data = { ...DATA, objects: [{ object_type: "device", object_id: "d1", name: "Leak", status: "active" }], findings: [f] };
+  assert.equal(el.fcRecByFacts(f, "device:d1").body, el.t("fcRecFixMqtt"));
+  for (const reach of ["safety", "active"])
+    assert.equal(el.fcRecByFacts({ ...f, reach }, "device:d1").body, "No message for 3 days. Check the battery and the reception. The last value can look normal although nothing arrives any more.");
+});
+
 test("an integration with a problem says why, and names the stopped app it seems to hang on", () => {
   const { el } = panel("en");
   const entry = (object_id, more) => ({ object_type: "config_entry", object_id, name: object_id, domain: "evcc_intg", custom: true, status: "problem", state: "setup_retry", error: "no <answer>", ...more });

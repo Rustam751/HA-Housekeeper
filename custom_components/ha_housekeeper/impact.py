@@ -12,7 +12,7 @@ sensors for smoke, gas, carbon monoxide, water leaks and safety.
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import Any
+from typing import Any, NamedTuple
 
 from .const import CRITICAL_LABEL
 
@@ -81,25 +81,53 @@ def critical_entities(objects: list[dict[str, Any]]) -> dict[str, str]:
     }
 
 
-def important_devices(objects: list[dict[str, Any]], edges: list[dict[str, Any]]) -> frozenset[str]:
-    """Devices with a critical entity, or one in use by an active automation or script, directly or
-    through an entity."""
+class DeviceWeight(NamedTuple):
+    """Why a device matters: what hangs on it directly or through its entities."""
+
+    why: str | None  # why it counts as critical, see ``critical_reason``
+    users: tuple[str, ...]  # the automations and scripts that are on and use it
+    entities: frozenset[str]  # the entities that are critical or in use
+
+
+def device_weights(
+    objects: list[dict[str, Any]], edges: list[dict[str, Any]]
+) -> dict[str, DeviceWeight]:
+    """Per device that is critical or in active use, what makes it so; the others have no entry."""
     by_key = {f"{o['object_type']}:{o['object_id']}": o for o in objects}
     users: dict[str, list[str]] = {}
     for edge in edges:
         if edge["relation"] in USAGE:
             users.setdefault(edge["target"], []).append(edge["source"])
     critical = critical_entities(objects)
-    devices: set[str] = set()
+    devices = {o["object_id"]: o for o in objects if o["object_type"] == "device"}
+    areas = {o["object_id"]: o for o in objects if o["object_type"] == "area"}
+    found: dict[str, tuple[list[str], list[str], list[str]]] = {}  # whys, users, entities
     for o in objects:
         kind, object_id = o["object_type"], o["object_id"]
         device_id = {"device": object_id, "entity": o.get("device_id")}.get(kind)
-        if device_id and (
-            (kind == "entity" and object_id in critical)
-            or _active_users(users.get(f"{kind}:{object_id}", []), by_key)
-        ):
-            devices.add(device_id)
-    return frozenset(devices)
+        if not device_id:
+            continue
+        # A device carries the critical label itself, entities or not.
+        why = critical.get(object_id) if kind == "entity" else critical_reason(o, devices, areas)
+        active = _active_users(users.get(f"{kind}:{object_id}", []), by_key)
+        if not why and not active:
+            continue
+        whys, sources, entities = found.setdefault(device_id, ([], [], []))
+        whys += [why] if why else []
+        sources += active
+        entities += [object_id] if kind == "entity" else []
+    return {
+        device_id: DeviceWeight(
+            next(iter(whys), None), tuple(dict.fromkeys(sources)), frozenset(entities)
+        )
+        for device_id, (whys, sources, entities) in found.items()
+    }
+
+
+def important_devices(objects: list[dict[str, Any]], edges: list[dict[str, Any]]) -> frozenset[str]:
+    """Devices with a critical entity, or one in use by an active automation or script, directly or
+    through an entity."""
+    return frozenset(device_weights(objects, edges))
 
 
 def _active_users(sources: list[str], by_key: dict[str, dict[str, Any]]) -> list[str]:
@@ -143,6 +171,7 @@ def apply_impact(
         ):
             key = (o["object_type"], path)
             sharing[key] = sharing.get(key, 0) + 1
+    weights = device_weights(objects, edges)
     for finding in findings:
         used = users
         helper = f"config_entry:{finding['object_id']}"
@@ -154,7 +183,7 @@ def apply_impact(
         ):
             # Nothing uses a helper itself: a dead action matters as much as the use of its entities.
             used = {helper: [s for e in provided.get(helper, []) for s in users.get(e, [])]}
-        level, facts = _judge(finding, by_key, used, controls, critical)
+        level, facts = _judge(finding, by_key, used, controls, critical, weights)
         if finding["rule_id"].endswith(".missing_blueprint"):
             level = _blueprint_shared(finding, by_key, sharing, level, facts)
         steady = level  # what it is without the age of an outage: only age made it grow, no change of the finding
@@ -261,12 +290,11 @@ def _judge(
     users: dict[str, list[str]],
     controls: dict[str, list[str]],
     critical: dict[str, str],
+    weights: dict[str, DeviceWeight],
 ) -> tuple[str, list[dict[str, Any]]]:
-    if finding["rule_id"] in (
-        "config_entry.missing_attribute",
-        "device.not_seen",
-        "device.mqtt_silent",
-    ):
+    if finding["rule_id"] == "device.mqtt_silent":
+        return _judge_silent(weights.get(finding["object_id"]))
+    if finding["rule_id"] in ("config_entry.missing_attribute", "device.not_seen"):
         return "low", []  # an observation, not a proof: never more than a hint
     if finding["rule_id"] == "dashboard.missing_view":
         # Nothing uses a dashboard, but whoever looks at it finds the button.
@@ -337,3 +365,15 @@ def _judge(
     if sources or boards or voice or kind in CONSUMERS:
         return "low", facts
     return "info", facts
+
+
+def _judge_silent(weight: DeviceWeight | None) -> tuple[str, list[dict[str, Any]]]:
+    """A silent device counts by what hangs on it; with nothing there it is only a hint."""
+    if weight is None:
+        return "low", []
+    facts: list[dict[str, Any]] = []
+    if weight.why:
+        facts.append({"fact": "critical", "why": weight.why})
+    if weight.users:
+        facts.append({"fact": "used_by_active", "n": len(weight.users)})
+    return "high" if weight.why else "medium", facts

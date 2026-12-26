@@ -316,9 +316,16 @@ def _lift_reach(
                     finding["just_started"] = True
 
 
+def is_hint(finding: dict[str, Any]) -> bool:
+    """Whether a finding is only an observation; a silent device with something hanging on it is more."""
+    if finding["rule_id"] == "device.mqtt_silent" and finding.get("reach") in ("safety", "active"):
+        return False
+    return finding["rule_id"] in HINT_RULES
+
+
 def _urgency(finding: dict[str, Any]) -> str:
     if (
-        finding["rule_id"] in HINT_RULES
+        is_hint(finding)
         or finding.get("runtime_created")
         or finding.get("topic", topic_of(finding["rule_id"])) == UNNEEDED
     ):
@@ -430,10 +437,9 @@ def apply_urgency(
 
 def quiet(finding: dict[str, Any]) -> bool:
     """Whether a finding is no news yet: watched, still waiting before it counts, or only a hint."""
-    return (
-        bool(finding.get("watching") or finding.get("waiting") or finding.get("runtime_created"))
-        or finding["rule_id"] in HINT_RULES
-    )
+    return bool(
+        finding.get("watching") or finding.get("waiting") or finding.get("runtime_created")
+    ) or is_hint(finding)
 
 
 def chain_keys(cause: dict[str, Any], causes: dict[str, dict[str, Any]]) -> list[str]:

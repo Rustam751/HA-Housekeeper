@@ -10,7 +10,8 @@ Only a message that arrived live counts as a sign of life. One the broker had ke
 delivered after every restart and says nothing. A topic that several devices listen to (the status of a
 bridge) says nothing about a single one either, so a device without a topic of its own is not watched.
 Time without Home Assistant or without the broker does not count against a device, and one that came
-back from a long pause before gets at least twice that pause.
+back from a long pause before gets at least twice that pause. A device with something hanging on it is
+found sooner: after a short time, or twice its pause, but never later than the limit of the others.
 """
 
 from __future__ import annotations
@@ -24,7 +25,7 @@ from typing import Any, Final
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
 
-from .const import MQTT_SILENT_STORAGE_KEY, STORAGE_VERSION
+from .const import IMPORTANT_SILENT_DAYS, MQTT_SILENT_STORAGE_KEY, STORAGE_VERSION
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -89,6 +90,15 @@ def read_mqtt(
     except (AttributeError, KeyError, TypeError):
         _LOGGER.debug("The MQTT integration keeps its messages differently", exc_info=True)
         return None
+
+
+def _limit_days(limit_days: int, pause: int, important: bool) -> int | None:
+    """After how many days of silence a device counts; ``None`` with the detection switched off."""
+    if not limit_days:
+        return None
+    if important:
+        return min(max(IMPORTANT_SILENT_DAYS, 2 * pause), limit_days)
+    return max(limit_days, 2 * pause)
 
 
 class MqttSilentStore:
@@ -182,6 +192,7 @@ class MqttSilentStore:
         devices: list[dict[str, Any]],
         now: datetime,
         limit_days: int,
+        important: frozenset[str] = frozenset(),
     ) -> None:
         """Tell each announced device its last message, its limit and the topic of its announcement."""
         for device in devices:
@@ -196,7 +207,7 @@ class MqttSilentStore:
                 "last_message": item.get("last"),
                 "watched_since": item["since"],
                 "longest_pause_days": pause,
-                "limit_days": max(limit_days, 2 * (pause or 0)) if limit_days else None,
+                "limit_days": _limit_days(limit_days, pause or 0, device["object_id"] in important),
                 "topic": found.topics[0],
                 "topics": len(found.topics),
             }

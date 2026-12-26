@@ -468,3 +468,33 @@ def test_a_blocked_automation_that_guards_something_is_not_watched() -> None:
     assert (lock["watching"], lock["urgency"]) == (False, "now")
     lamp = judged("light.hall")
     assert (lamp["watching"], lamp["watch_until"]) == (True, _ago(0.4 - 4))
+
+
+def test_a_silent_device_counts_by_what_hangs_on_its_entities() -> None:
+    from custom_components.ha_housekeeper.urgency import quiet
+
+    device = lambda i: {"object_type": "device", "object_id": i, "status": "active"}  # noqa: E731
+    found = _run(
+        [
+            device("leak"),
+            device("used"),
+            device("idle"),
+            _entity("binary_sensor.leak", device_class="moisture", device_id="leak"),
+            _entity("sensor.used", device_id="used"),
+            _entity("sensor.idle", device_id="idle"),
+            AUTO,
+        ],
+        [_uses("automation:automation.x", "sensor.used")],
+        [
+            {
+                "rule_id": "device.mqtt_silent",
+                "object_id": i,
+                "classification": "stale",
+                "first_detected_at": _ago(200),
+            }
+            for i in ("leak", "used", "idle")
+        ],
+    )
+    assert [f["urgency"] for f in found] == ["now", "soon", "whenever"]
+    assert [quiet(f) for f in found] == [False, False, True]
+    assert not any(f["watching"] for f in found)

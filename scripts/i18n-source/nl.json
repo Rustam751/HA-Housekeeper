@@ -4563,7 +4563,7 @@
 "fixWay_open_device": "c601815d",
 "fixWayHint_open_device": "739b779e",
 "optMqttTitle": "4f692a0e",
-"optMqttHint": "d2e92576",
+"optMqttHint": "f798dd77",
 "erecTitle": "f7e2e41f",
 "erecHint": "85891b7b",
 "erecCount": "37bac495",
@@ -8410,7 +8410,8 @@
 "monitorReason_automation.rejected": "b8034a58",
 "monitorReason_script.rejected": "886e36d9",
 "plainStillNeeded": "7c625a5b",
-"plainStillSafety": "99c572c6"
+"plainStillSafety": "99c572c6",
+"fcRecMqttUsed": "7427a161"
 },
 "setup": {
 "title": "644c2647",

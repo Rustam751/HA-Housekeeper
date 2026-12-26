@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"873e0886e9"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"2c90997aae"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"e9aaf08cb2"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"47f3f14cd1"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"dda3494f9f"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"7d0906dcd7"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"7e0444e21c"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"d0194f491c"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"eafa1b9595"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"d80bcb6a0d"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"9917f0d54a"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"9b3c7d648c"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"4165d42387"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"e09df5535a"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"7b5f0716ad"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"44b49ccb0d"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"7b7b2efb2d"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"183f0faadd"}];
 
 const TEXT = {
   de: {
@@ -433,7 +433,7 @@ const OPTION_FIELDS = [
   ["scan_interval_hours", "optScanIntervalTitle", "optScanIntervalHint", "unitHours", 6],
   ["low_battery_percent", "optLowBatteryTitle", "optLowBatteryHint", "unitPercent", 20],
   ["stale_hours", "optStaleTitle", "optStaleHint", "unitHours", 48],
-  ["mqtt_silent_days", "optMqttTitle", "optMqttHint", "unitDays", 30],
+  ["mqtt_silent_days", "optMqttTitle", "optMqttHint", "unitDays", 7],
   ["history_days", "optHistoryDaysTitle", "optHistoryDaysHint", "unitDays", 30],
   ["orphan_stat_days", "optOrphanStatTitle", "optOrphanStatHint", "unitDays", 2],
   ["watch_hours", "optWatchTitle", "optWatchHint", "unitHours", 24],
@@ -18575,7 +18575,7 @@ Object.assign(TEXT.de, {
   fixWay_open_device: "Gerät in Home Assistant öffnen",
   fixWayHint_open_device: "Wenn es das Gerät nicht mehr gibt: auf seiner Seite löschen. Home Assistant leert dabei auch die Anmeldung im Broker. Lebt das Gerät doch noch, kann es sich später neu anmelden.",
   optMqttTitle: "Stille MQTT-Geräte",
-  optMqttHint: "Nach so vielen Tagen ohne neue Nachricht erscheint ein MQTT-Gerät als Hinweis. Kam es schon einmal nach einer langen Pause zurück, wartet Housekeeper mindestens doppelt so lange. 0 schaltet die Erkennung aus.",
+  optMqttHint: "Nach so vielen Tagen ohne neue Nachricht erscheint ein MQTT-Gerät als Hinweis. Kam es schon einmal nach einer langen Pause zurück, wartet Housekeeper mindestens doppelt so lange. Geräte, an denen Sicherheit oder eine eingeschaltete Automation hängt, meldet Housekeeper schon nach 2 Tagen. 0 schaltet die Erkennung aus.",
 });
 Object.assign(TEXT.en, {
   "device.mqtt_silent": "MQTT device no longer reports",
@@ -18595,7 +18595,7 @@ Object.assign(TEXT.en, {
   fixWay_open_device: "Open the device in Home Assistant",
   fixWayHint_open_device: "If the device no longer exists: delete it on its page. Home Assistant then also empties the announcement in the broker. If the device is still alive, it can announce itself again later.",
   optMqttTitle: "Silent MQTT devices",
-  optMqttHint: "After this many days without a new message an MQTT device appears as a hint. If it came back from a long pause before, Housekeeper waits at least twice as long. 0 switches the detection off.",
+  optMqttHint: "After this many days without a new message an MQTT device appears as a hint. If it came back from a long pause before, Housekeeper waits at least twice as long. Devices that matter for safety or that an active automation uses are reported after 2 days. 0 switches the detection off.",
 });
 
 class StaleMixin {
@@ -31701,7 +31701,7 @@ class FcQueueMixin {
 Object.assign(TEXT.de, {
   fcRecLabel: "Empfehlung", fcRecTag: "Empfohlen",
   fcRecFix: "Beheben.", fcRecFixRuns: "Gewertet werden die Läufe der letzten 7 Tage. Änderst du die Automation oder das Skript, zählen nur die Läufe ab dem Tag danach.", fcRecLater: "Später.", fcRecTake: "Objekt-Notiz setzen.", fcRecPick: "Zum Entfernen vormerken.", fcRecPickAll: "Alle vormerken.", fcRecMerge: "Zusammenführen.",
-  fcRecLimit: "Limit ändern.", fcRecStale: "Meldet der Sensor bewusst selten, warte länger. Ein echter Ausfall fällt dann trotzdem auf.",
+  fcRecLimit: "Limit ändern.", fcRecMqttUsed: "Seit {span} keine Nachricht. Prüfe Batterie und Empfang. Der letzte Wert kann normal aussehen, obwohl nichts mehr ankommt.", fcRecStale: "Meldet der Sensor bewusst selten, warte länger. Ein echter Ausfall fällt dann trotzdem auf.",
   fcRecLook: "Selbst nachsehen.", fcRecStaleLong: "Seit {span} nichts Neues, weit mehr als ein Sensor erklärt, der selten meldet. Prüfe die Quelle, bei einem SQL-Sensor die Abfrage und die Datenbank.",
   fcStaleHead: "Limit ändern", fcStaleSub: "Ein längeres Limit passt, wenn der Sensor bewusst selten meldet.", fcStaleDone: "Limit gespeichert: der Befund ist weg.",
   fcRecFixRejected: "Öffne den Editor und behebe den Fehler. Vorher lässt sich nichts speichern.",
@@ -31745,7 +31745,7 @@ Object.assign(TEXT.de, {
 Object.assign(TEXT.en, {
   fcRecLabel: "Recommendation", fcRecTag: "Recommended",
   fcRecFix: "Fix.", fcRecFixRuns: "Judged from the runs of the last 7 days. If you change the automation or script, only the runs from the day after count.", fcRecLater: "Later.", fcRecTake: "Set an object note.", fcRecPick: "Mark for removal.", fcRecPickAll: "Mark them all.", fcRecMerge: "Merge.",
-  fcRecLimit: "Change the limit.", fcRecStale: "If the sensor reports rarely on purpose, wait longer. A real outage is still caught then.",
+  fcRecLimit: "Change the limit.", fcRecMqttUsed: "No message for {span}. Check the battery and the reception. The last value can look normal although nothing arrives any more.", fcRecStale: "If the sensor reports rarely on purpose, wait longer. A real outage is still caught then.",
   fcRecLook: "Look yourself.", fcRecStaleLong: "Nothing new for {span}, far more than a sensor that reports rarely explains. Check the source; for an SQL sensor, the query and the database.",
   fcStaleHead: "Change the limit", fcStaleSub: "A longer limit fits when the sensor reports rarely on purpose.", fcStaleDone: "Limit saved: the finding is gone.",
   fcRecFixRejected: "Open the editor and fix the fault. Nothing can be saved before that.",
@@ -31905,7 +31905,7 @@ class FcRecommendMixin {
     if (this.choiceGone(f)) return CHOICE_RULES[f.rule_id];
     if (this.cardGone(f)) return "fcRecFixCard";
     if (this.looseGone(f)) return `fcRecFix_${f.rule_id.split(".")[1]}`;
-    if (f.rule_id === "device.mqtt_silent") return "fcRecFixMqtt";
+    if (f.rule_id === "device.mqtt_silent") return ["safety", "active"].includes(f.reach) ? "fcRecMqttUsed" : "fcRecFixMqtt";
     if (f.rule_id !== "automation.missing_service") return "fcRecFixBroken";
     if (f.delete_advised) return "fcRecFixLoneAdvised";
     // Replacing the action is recommended wherever there is one to switch to (see fixWaysFit); the texts below speak for the editor.
@@ -32025,7 +32025,7 @@ class FcRecommendMixin {
     const outage = Boolean(cause) || this.outageRule(f);
     if (f.rule_id === "entity.stale") return this.fcStaleRec(f, key);
     if (f.rule_id === "device.not_seen") return { act: "fix", head: t("fcRecLook"), body: t("fcRecNotSeen") };
-    if (!outage) return { act: "fix", head: t("fcRecFix"), body: t(this.fcBrokenBody(f)) };
+    if (!outage) return { act: "fix", head: t("fcRecFix"), body: t(this.fcBrokenBody(f), { span: this.spanText((f.evidence?.[0]?.idle_days || 0) * 24) }) };
     // A leftover beside its working twin has two findings; both say the same: merge it.
     const copy = this.fcEntityOutage(f, key) && this.data.findings.some(x => x.rule_id === "entity.possible_duplicate" && x.object_id === f.object_id && !x.ignored) && this.findObject(key).duplicate_of;
     if (copy) return { act: "fix", way: "merge", head: t("fcRecMerge"), body: t("fcRecMergeText", { name: copy }) };

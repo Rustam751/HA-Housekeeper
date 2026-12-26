@@ -33,7 +33,7 @@ Object.assign(TEXT.de, {
   fixWay_open_device: "Gerät in Home Assistant öffnen",
   fixWayHint_open_device: "Wenn es das Gerät nicht mehr gibt: auf seiner Seite löschen. Home Assistant leert dabei auch die Anmeldung im Broker. Lebt das Gerät doch noch, kann es sich später neu anmelden.",
   optMqttTitle: "Stille MQTT-Geräte",
-  optMqttHint: "Nach so vielen Tagen ohne neue Nachricht erscheint ein MQTT-Gerät als Hinweis. Kam es schon einmal nach einer langen Pause zurück, wartet Housekeeper mindestens doppelt so lange. 0 schaltet die Erkennung aus.",
+  optMqttHint: "Nach so vielen Tagen ohne neue Nachricht erscheint ein MQTT-Gerät als Hinweis. Kam es schon einmal nach einer langen Pause zurück, wartet Housekeeper mindestens doppelt so lange. Geräte, an denen Sicherheit oder eine eingeschaltete Automation hängt, meldet Housekeeper schon nach 2 Tagen. 0 schaltet die Erkennung aus.",
 });
 Object.assign(TEXT.en, {
   "device.mqtt_silent": "MQTT device no longer reports",
@@ -53,7 +53,7 @@ Object.assign(TEXT.en, {
   fixWay_open_device: "Open the device in Home Assistant",
   fixWayHint_open_device: "If the device no longer exists: delete it on its page. Home Assistant then also empties the announcement in the broker. If the device is still alive, it can announce itself again later.",
   optMqttTitle: "Silent MQTT devices",
-  optMqttHint: "After this many days without a new message an MQTT device appears as a hint. If it came back from a long pause before, Housekeeper waits at least twice as long. 0 switches the detection off.",
+  optMqttHint: "After this many days without a new message an MQTT device appears as a hint. If it came back from a long pause before, Housekeeper waits at least twice as long. Devices that matter for safety or that an active automation uses are reported after 2 days. 0 switches the detection off.",
 });
 
 class StaleMixin {
