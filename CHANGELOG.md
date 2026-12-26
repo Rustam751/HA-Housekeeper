@@ -56,6 +56,7 @@
 - **Interface:** tooltips with name and ID.
   - They no longer stay on the screen after you open an entry or change the page.
   - On touch screens they only appear on a long press or a tap on (i).
+  - Letting go after a long press no longer opens the entry.
 
 ## 2.6.0 - 2026-12-16
 

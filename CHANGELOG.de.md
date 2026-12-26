@@ -56,6 +56,7 @@
 - **Oberfläche:** Tooltips mit Name und ID.
   - Sie bleiben nicht mehr stehen, wenn du einen Eintrag öffnest oder die Seite wechselst.
   - Auf Touchscreens erscheinen sie nur noch bei langem Drücken oder beim Tippen auf (i).
+  - Loslassen nach langem Drücken öffnet den Eintrag nicht mehr.
 
 ## 2.6.0 - 2026-12-16
 
