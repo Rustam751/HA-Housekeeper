@@ -167,7 +167,11 @@ def test_a_silent_device_with_a_low_last_battery_gets_a_hint() -> None:
     down = _down("d1", 30, rule="device.down")
     kept = {"sensor.door_battery": (8.0, "2026-12-01T10:00:00+00:00")}
     apply_battery_hints(objects, [down], kept.get, 20)
-    assert down["battery_hint"] == {"level": 8, "at": "2026-12-01T10:00:00+00:00"}
+    assert down["battery_hint"] == {
+        "level": 8,
+        "at": "2026-12-01T10:00:00+00:00",
+        "entity_id": "sensor.door_battery",
+    }
     kept["sensor.door_battery"] = (60.0, "2026-12-01T10:00:00+00:00")
     apply_battery_hints(objects, [down], kept.get, 20)
     assert "battery_hint" not in down

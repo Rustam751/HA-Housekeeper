@@ -14,6 +14,7 @@ from . import counter_repair, counter_usage, entity_about, entity_space
 from .const import DOMAIN
 from .db_health import database_first, db_health, recorder_retention, start_check
 from .entity_recorder import entity_recorder
+from .finding_chart import async_finding_chart
 from .inventory import InventoryScanner
 from .maintenance import recorder_costs
 from .meter import recorder_ready
@@ -33,8 +34,32 @@ from .ws_common import (
     with_scanner,
 )
 
+FINDING_CHART_TIMEOUT = 20  # seconds; it reads a few entities only
 PERIOD = {vol.Required("from"): finite_float, vol.Required("to"): finite_float}
 USAGE_LATEST = 4102444800  # 1 January 2100; a time after that is a mistake
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/finding_chart", vol.Required("finding_key"): str}
+)
+@websocket_api.async_response
+@with_scanner
+async def websocket_finding_chart(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    scanner: InventoryScanner,
+) -> None:
+    """The outages, runs or battery of one finding. Read-only."""
+    try:
+        async with asyncio.timeout(FINDING_CHART_TIMEOUT):
+            snapshot = await scanner.async_get_snapshot()
+            result = await async_finding_chart(hass, scanner, snapshot, msg["finding_key"])
+    except Exception as err:
+        connection.send_error(msg["id"], "finding_chart_failed", f"{type(err).__name__}: {err}")
+        return
+    connection.send_result(msg["id"], _versioned(result))
 
 
 @websocket_api.require_admin
@@ -514,6 +539,7 @@ def auto_purge(hass: HomeAssistant) -> bool | None:
 def async_register(hass: HomeAssistant) -> None:
     """Register the commands of this part."""
     websocket_api.async_register_command(hass, websocket_recorder_costs)
+    websocket_api.async_register_command(hass, websocket_finding_chart)
     websocket_api.async_register_command(hass, websocket_reliability)
     websocket_api.async_register_command(hass, websocket_storms)
     websocket_api.async_register_command(hass, websocket_db_health)

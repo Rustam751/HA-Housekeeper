@@ -203,6 +203,45 @@ def object_counts(
     return len(affected), lead_object_topics
 
 
+def _entries(snapshot: dict[str, Any]) -> list[dict[str, Any]]:
+    """The points of the list "Open": a chain of outages once, at the finding of its cause.
+
+    The same rule as ``chainHead`` in the panel: a finding with a cause above it that has a finding of its own and
+    is not only watched counts with that cause.
+    """
+    causes = {c.get("id"): c for c in snapshot.get("causes", [])}
+
+    def follows(finding: dict[str, Any]) -> bool:
+        cause = causes.get(finding.get("cause_id") or "")
+        for _ in range(20):
+            if not cause:
+                return False
+            head = cause.get("finding_key")
+            if head and head != finding.get("key") and not cause.get("watching"):
+                return True
+            cause = causes.get(cause.get("parent_id") or "")
+        return False
+
+    return [
+        f
+        for f in snapshot["findings"]
+        if not f.get("ignored") and not f.get("waiting") and not is_aside(f) and not follows(f)
+    ]
+
+
+def _flow(before: dict[str, Any] | None, after: dict[str, Any]) -> dict[str, int] | None:
+    """How many points came and went between two scans; None when the two cannot be compared.
+
+    Another setting or a source that was not read changes the list without anything having happened in the house.
+    """
+    if before is None or "entries" not in before or "entries" not in after:
+        return None
+    if any((before.get(k) or None) != (after.get(k) or None) for k in ("rules", "unchecked")):
+        return None
+    old, new = set(before["entries"]), set(after["entries"])
+    return {"new": len(new - old), "done": len(old - new)}
+
+
 def make_checkpoint(snapshot: dict[str, Any]) -> dict[str, Any]:
     """Reduce a snapshot to what a later comparison needs."""
     objects: dict[str, dict[str, str]] = {}
@@ -249,6 +288,11 @@ def make_checkpoint(snapshot: dict[str, Any]) -> dict[str, Any]:
         [f for f in open_findings if not is_aside(f)],
         [c for c in snapshot.get("causes", []) if not _quiet_cause(c)],
     )
+    entries = _entries(snapshot)
+    entry_topics: dict[str, int] = {}
+    for finding in entries:
+        name = str(finding.get("topic") or topic_of(finding["rule_id"]))
+        entry_topics[name] = entry_topics.get(name, 0) + 1
     health_base, health_load = _health(snapshot)
     return {
         "at": snapshot["meta"]["scanned_at"],
@@ -265,6 +309,9 @@ def make_checkpoint(snapshot: dict[str, Any]) -> dict[str, Any]:
         "lead_topics": lead_topics,
         "affected": affected,
         "lead_object_topics": lead_object_topics,
+        # The points of the list, for what came and went from day to day and the curve of each kind.
+        "entries": sorted(str(f.get("key") or _finding_key(f)) for f in entries),
+        "entry_topics": entry_topics,
         "health_base": health_base,
         "health_load": health_load,
         # The settings that decide whether some findings exist at all.
@@ -562,6 +609,8 @@ class ScanHistory:
                     "lead_topics": cp.get("lead_topics"),
                     "affected": cp.get("affected"),
                     "lead_object_topics": cp.get("lead_object_topics"),
+                    "entry_topics": cp.get("entry_topics"),
+                    "flow": _flow(before, cp),
                     "health": health_percent(cp.get("health_base"), cp.get("health_load")),
                     "rated": cp.get("health_base"),
                     "unavailable": sum(
@@ -571,7 +620,7 @@ class ScanHistory:
                         if status == "unavailable"
                     ),
                 }
-                for cp in checkpoints
+                for before, cp in zip([None, *checkpoints], checkpoints, strict=False)
             ],
         }
 

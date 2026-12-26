@@ -8,6 +8,7 @@ pytest.importorskip("homeassistant")
 
 from custom_components.ha_housekeeper.history import (  # noqa: E402
     ScanHistory,
+    _flow,
     diff_checkpoints,
     make_checkpoint,
 )
@@ -433,3 +434,57 @@ def test_a_finding_that_still_waits_is_listed_but_not_counted() -> None:
         )
     )
     assert point["classes"] == {"orphaned": 1}
+
+
+def _entry(key: str, **extra) -> dict:
+    return {
+        "key": key,
+        "rule_id": "entity.state_unavailable",
+        "object_id": key,
+        "classification": "unavailable",
+        "urgency": "soon",
+        "topic": "down",
+        **extra,
+    }
+
+
+def test_entries_count_a_chain_once() -> None:
+    own = _entry("hub", rule_id="config_entry.not_loaded", cause_id="c")
+    snapshot = _snapshot(
+        "2026-10-06T08:00:00+00:00",
+        [],
+        [
+            own,
+            *(_entry(k, cause_id="c") for k in ("a", "b", "d")),
+            _entry("watched", watching=True),
+            _entry("hidden", ignored=True),
+            _entry("waits", waiting=True),
+            _entry("old", rule_id="entity.state_missing", topic="unneeded"),
+        ],
+    )
+    snapshot["causes"] = [
+        {"id": "c", "object_type": "config_entry", "object_id": "h", "finding_key": "hub"}
+    ]
+    checkpoint = make_checkpoint(snapshot)
+    assert checkpoint["entries"] == ["hub", "old"]
+    assert checkpoint["entry_topics"] == {"down": 1, "unneeded": 1}
+    # While the cause is only watched, what hangs on it stands for itself, as in the list.
+    snapshot["causes"][0]["watching"] = own["watching"] = True
+    assert make_checkpoint(snapshot)["entries"] == ["a", "b", "d", "old"]
+
+
+def test_flow_counts_what_came_and_went_per_day(hass) -> None:
+    history = ScanHistory(hass)
+    for day, keys in (("05", "ab"), ("06", "bcd")):
+        history.record(_snapshot(f"2026-10-{day}T08:00:00+00:00", [], [_entry(k) for k in keys]))
+    points = history.series()["points"]
+    assert [p["flow"] for p in points] == [None, {"new": 2, "done": 1}]
+    assert points[1]["entry_topics"] == {"down": 3}
+
+
+def test_flow_is_unknown_when_the_days_cannot_be_compared() -> None:
+    base = make_checkpoint(_snapshot("2026-10-05T08:00:00+00:00", [], [_entry("a")]))
+    assert _flow(base, base) == {"new": 0, "done": 0}
+    assert _flow({k: v for k, v in base.items() if k != "entries"}, base) is None
+    assert _flow({**base, "rules": {"stale_hours": 5}}, base) is None
+    assert _flow(base, {**base, "unchecked": ["dashboard"]}) is None

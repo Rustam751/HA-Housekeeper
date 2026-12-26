@@ -54,7 +54,11 @@ THRESHOLDS = {
 
 
 def query_runs(
-    hass: HomeAssistant, start: float, end: float, days: DayCache | None = None
+    hass: HomeAssistant,
+    start: float,
+    end: float,
+    days: DayCache | None = None,
+    only: list[str] | None = None,
 ) -> dict[str, Any]:
     """Blocking: the unavailable intervals per entity in [start, end], and those without a value.
 
@@ -63,9 +67,12 @@ def query_runs(
 
     With ``days`` the finished days are taken from it (or read once and put there) and only the
     rest is read; the pieces are joined so that an outage running over midnight stays one.
+    ``only`` narrows the query to these entities; the day cache holds every entity, so it is left out then.
     """
     from homeassistant.components.recorder.util import session_scope
 
+    if only is not None:
+        days = None
     started = time.monotonic()
     parts: list[tuple[float, float, dict[str, Any]]] = []
     with session_scope(hass=hass, read_only=True) as session:
@@ -74,7 +81,7 @@ def query_runs(
         ):
             part = days.get(begin) if keep and days else None
             if part is None or "blank" not in part:  # a day kept before ``blank`` existed
-                part = _query_piece(session, begin, finish, last=finish >= end)
+                part = _query_piece(session, begin, finish, last=finish >= end, only=only)
                 if keep and days:
                     days.put(begin, part)
             parts.append((begin, finish, part))
@@ -90,7 +97,9 @@ def query_runs(
     }
 
 
-def _query_piece(session: Any, start: float, end: float, *, last: bool) -> dict[str, Any]:
+def _query_piece(
+    session: Any, start: float, end: float, *, last: bool, only: list[str] | None = None
+) -> dict[str, Any]:
     """Blocking: first row, unavailable intervals and an outage still open at the end of a piece.
 
     A piece is [start, end) so a row at midnight belongs to one day only; the last piece of a
@@ -108,6 +117,7 @@ def _query_piece(session: Any, start: float, end: float, *, last: bool) -> dict[
     still: dict[str, set[str]] = {"unavailable": set(), "unknown": set()}
     down = func.sum(case((States.state.in_(("unavailable", "unknown")), 1), else_=0))
     upto = States.last_updated_ts <= end if last else States.last_updated_ts < end
+    named = [] if only is None else [StatesMeta.entity_id.in_(only)]
     rows = session.execute(
         select(
             States.metadata_id,
@@ -116,7 +126,7 @@ def _query_piece(session: Any, start: float, end: float, *, last: bool) -> dict[
             down,
         )
         .join(StatesMeta, States.metadata_id == StatesMeta.metadata_id)
-        .where(States.last_updated_ts >= start, upto)
+        .where(States.last_updated_ts >= start, upto, *named)
         .group_by(States.metadata_id, StatesMeta.entity_id)
     ).all()
     affected: dict[int, str] = {}
