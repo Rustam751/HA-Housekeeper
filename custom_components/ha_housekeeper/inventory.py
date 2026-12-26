@@ -206,6 +206,7 @@ from .reliability import CACHE_SECONDS, reply_key
 from .reminders import ReminderStore
 from .run_health import run_findings
 from .runs import RunStore
+from .safety_notify import WATCHER_RULES, SafetyNotify, async_send
 from .scan_coverage import (
     RETRY_LIMIT,
     RETRY_MINUTES,
@@ -1221,6 +1222,7 @@ STORE_NAMES = (
     "often",
     "auto_pause",
     "sensor_watch",
+    "safety_notify",
 )
 
 
@@ -1280,6 +1282,7 @@ class InventoryScanner:
         self._card_sources = CardSources()
         self._yaml_structure = YamlStructure()
         self.notify = NotifyStore(hass)
+        self.safety_notify = SafetyNotify(hass)
         self.hints = HintStore(hass)
         self.backup_auto = BackupAutoStore(hass)
         hass.data.setdefault(DOMAIN, {})["hints"] = self.hints
@@ -1535,6 +1538,7 @@ class InventoryScanner:
                 if not preliminary:
                     self._sync_issues(snapshot)
                     async_announce(self.hass, self.notify.new(snapshot["findings"]))
+                    self._tell_safety(snapshot)
                     if record:
                         self.history.record(snapshot)
                     self.entry_states.record(
@@ -1820,6 +1824,19 @@ class InventoryScanner:
         self.hass.async_create_background_task(
             self.async_refresh_battery_forecast(snapshot), "HA Housekeeper battery forecast"
         )
+
+    def _tell_safety(self, snapshot: dict[str, Any]) -> None:
+        """Tell about new safety outages in a task of its own: a slow phone must not hold up a scan."""
+        try:
+            change = self.safety_notify.observe(snapshot, datetime.now(UTC))
+        except Exception:  # a message that fails must not fail the scan
+            _LOGGER.warning("Looking for new safety outages failed", exc_info=True)
+            return
+        if change is not None:
+            self.hass.async_create_background_task(
+                async_send(self.hass, change, snapshot, self.safety_notify.phones),
+                "HA Housekeeper safety message",
+            )
 
     async def _announce(self, snapshot: dict[str, Any]) -> None:
         """Fire the events for situations that are new since the last scan."""
@@ -2514,6 +2531,9 @@ class InventoryScanner:
                 finding["guards"] = True
             elif finding["rule_id"] == "automation.missing_service":
                 finding["watches_safety"] = True
+        for finding in (*findings, *blocked):  # for the message to the phone
+            if finding["rule_id"] in WATCHER_RULES and finding["object_id"] in guards:
+                finding["guards_safety"] = True
         idle = stuck_by_outage(automations, findings) | guards
         findings[:] = [
             f
@@ -2710,6 +2730,7 @@ class InventoryScanner:
                 "version": self.version,
                 "notify": self.notify.enabled,
                 "notify_policies": self.policy_watch.notify,
+                "notify_safety": self.safety_notify.enabled,
                 "mcp": self.mcp.meta(),
                 "protection": self.protection.mode,
                 "protection_migrated": self.protection.migrated_from,

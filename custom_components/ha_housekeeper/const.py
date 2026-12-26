@@ -59,6 +59,7 @@ FIRST_CLEANUP_STORAGE_KEY: Final = f"{DOMAIN}.first_cleanup"
 WATCH_STORAGE_KEY: Final = f"{DOMAIN}.watch"
 POLICY_WATCH_STORAGE_KEY: Final = f"{DOMAIN}.policy_watch"
 SENSOR_WATCH_STORAGE_KEY: Final = f"{DOMAIN}.sensor_watch"
+SAFETY_NOTIFY_STORAGE_KEY: Final = f"{DOMAIN}.safety_notify"
 STARTS_STORAGE_KEY: Final = f"{DOMAIN}.starts"
 STORAGE_VERSION: Final = 1
 

@@ -308,6 +308,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HousekeeperConfigEntry) 
             scanner.ignored.renamed(old, event.data["entity_id"])
             scanner.policy_watch.renamed(old, event.data["entity_id"])
             scanner.sensor_watch.renamed(old, event.data["entity_id"])
+            scanner.safety_notify.renamed(old, event.data["entity_id"])
 
     entry.async_on_unload(hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, _entity_renamed))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)

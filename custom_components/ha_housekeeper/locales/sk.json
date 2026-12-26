@@ -105,5 +105,22 @@
    "zabudnuté",
    "odstránené"
   ]
- ]
+ ],
+ "safety_notify.TEXTS": {
+  "title_down": "Výpadok bezpečnostného prvku",
+  "title_broken": "Automatizácia nefunguje",
+  "title_back": "Opäť dostupné",
+  "title_works": "Opäť funguje",
+  "title_test": "Testovacia správa od Housekeeper",
+  "test": "Takto vyzerá správa, keď vypadne niečo dôležité pre bezpečnosť.",
+  "down": "{names}: výpadok.",
+  "down_many": "Výpadok: {names}.",
+  "cause": "{cause}: výpadok. Dotknuté: {names}.",
+  "broken": "{names}: {reason}.",
+  "open": "Stále otvorené: {names}.",
+  "back": "Opäť dostupné: {names}.",
+  "works": "Opäť funguje: {names}.",
+  "more": "{names} a ďalšie ({n})",
+  "link": "Otvoriť v Housekeeper"
+ }
 }

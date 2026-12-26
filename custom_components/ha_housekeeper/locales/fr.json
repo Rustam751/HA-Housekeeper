@@ -105,5 +105,22 @@
    "oublié",
    "supprimé"
   ]
- ]
+ ],
+ "safety_notify.TEXTS": {
+  "title_down": "Panne d'un élément de sécurité",
+  "title_broken": "Une automatisation ne fonctionne pas",
+  "title_back": "De retour",
+  "title_works": "Fonctionne à nouveau",
+  "title_test": "Message de test de Housekeeper",
+  "test": "Voici à quoi ressemble un message quand un élément de sécurité tombe en panne.",
+  "down": "{names} est en panne.",
+  "down_many": "En panne : {names}.",
+  "cause": "{cause} est en panne. Concernés : {names}.",
+  "broken": "{names} : {reason}.",
+  "open": "Toujours ouvert : {names}.",
+  "back": "De retour : {names}.",
+  "works": "Fonctionne à nouveau : {names}.",
+  "more": "{names} et {n} autres",
+  "link": "Ouvrir dans Housekeeper"
+ }
 }

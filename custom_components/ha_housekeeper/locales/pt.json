@@ -105,5 +105,22 @@
    "esquecido",
    "removido"
   ]
- ]
+ ],
+ "safety_notify.TEXTS": {
+  "title_down": "Falha em algo ligado à segurança",
+  "title_broken": "Uma automatização não funciona",
+  "title_back": "De volta",
+  "title_works": "Funciona novamente",
+  "title_test": "Mensagem de teste do Housekeeper",
+  "test": "É assim que uma mensagem aparece quando falha algo ligado à segurança.",
+  "down": "{names} falhou.",
+  "down_many": "Falharam: {names}.",
+  "cause": "{cause} falhou. Afetados: {names}.",
+  "broken": "{names}: {reason}.",
+  "open": "Ainda em aberto: {names}.",
+  "back": "De volta: {names}.",
+  "works": "Funciona novamente: {names}.",
+  "more": "{names} e mais {n}",
+  "link": "Abrir no Housekeeper"
+ }
 }

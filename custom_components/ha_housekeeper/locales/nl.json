@@ -105,5 +105,22 @@
    "vergeten",
    "verwijderd"
   ]
- ]
+ ],
+ "safety_notify.TEXTS": {
+  "title_down": "Iets voor de veiligheid is uitgevallen",
+  "title_broken": "Automatisering werkt niet",
+  "title_back": "Weer terug",
+  "title_works": "Werkt weer",
+  "title_test": "Testmelding van Housekeeper",
+  "test": "Zo ziet een melding eruit als iets voor de veiligheid uitvalt.",
+  "down": "{names} is uitgevallen.",
+  "down_many": "Uitgevallen: {names}.",
+  "cause": "{cause} is uitgevallen. Betrokken: {names}.",
+  "broken": "{names}: {reason}.",
+  "open": "Nog open: {names}.",
+  "back": "Weer terug: {names}.",
+  "works": "Werkt weer: {names}.",
+  "more": "{names} en nog {n}",
+  "link": "Openen in Housekeeper"
+ }
 }
