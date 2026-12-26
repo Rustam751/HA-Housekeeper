@@ -472,3 +472,34 @@ async def test_without_the_option_the_history_is_not_read(hass) -> None:
     ):
         await scanner._add_history_returns(entities)
     assert entities[0]["returns"] == 0
+
+
+async def test_what_comes_and_goes_is_never_hidden_when_it_is_safety(hass) -> None:
+    from datetime import UTC, datetime
+
+    from custom_components.ha_housekeeper.const import IGNORE_LABEL
+    from custom_components.ha_housekeeper.inventory import InventoryScanner
+
+    scanner = InventoryScanner(hass)
+    scanner.hide_comes_and_goes = True
+    entry = SimpleNamespace(labels=set(), device_id=None)
+    registry = SimpleNamespace(async_get=lambda _id: entry)
+
+    def hidden(**extra) -> str | None:
+        finding = {
+            "key": "entity.state_unknown|binary_sensor.leak|",
+            "rule_id": "entity.state_unknown",
+            "object_id": "binary_sensor.leak",
+            "follows_device": {"returns": 2},
+            **extra,
+        }
+        scanner._mark_ignored(finding, registry)
+        return finding["ignored_by"]
+
+    assert hidden() == "pattern"
+    assert hidden(pattern_kept=True) is None
+    entry.labels = {IGNORE_LABEL}
+    assert hidden(pattern_kept=True) == "label"
+    entry.labels = set()
+    scanner.ignored.decide("entity.state_unknown|binary_sensor.leak|", "keep", datetime.now(UTC))
+    assert hidden(pattern_kept=True) == "user"

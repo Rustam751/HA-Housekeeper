@@ -144,7 +144,7 @@ from .hygiene import (
     statistic_continuity,
 )
 from .ignored import KEEP_REVIEW_DAYS, IgnoreStore, due
-from .impact import apply_impact
+from .impact import apply_impact, critical_entities
 from .issues import (
     async_sync_backup_issue,
     async_sync_database_issue,
@@ -874,6 +874,15 @@ def _entity_findings(
             finding["after_start"] = {"returns": len(back), "longest": max(back), "last": back[-1]}
         findings.append(finding)
     return findings
+
+
+def _keep_safety(objects: list[dict[str, Any]], findings: list[dict[str, Any]]) -> None:
+    """Flag what comes and goes but is safety: the pattern must not hide it."""
+    critical = critical_entities(objects)
+    for finding in findings:
+        finding.pop("pattern_kept", None)
+        if finding.get("follows_device") and finding["object_id"] in critical:
+            finding["pattern_kept"] = True
 
 
 FAILED_ENTRY_STATES = frozenset(
@@ -2434,6 +2443,7 @@ class InventoryScanner:
 
         step("quarantine_orphans")
         entity_registry_entries = er.async_get(self.hass)
+        _keep_safety(objects, findings)
         for finding in findings:
             finding["key"] = finding_key(finding)
             self.ignored.carry_over(finding["key"])
@@ -2781,6 +2791,7 @@ class InventoryScanner:
         if (
             finding["ignored_by"] is None
             and finding.get("follows_device")
+            and not finding.get("pattern_kept")
             and self.hide_comes_and_goes
         ):
             finding["ignored_by"] = "pattern"

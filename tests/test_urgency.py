@@ -390,3 +390,26 @@ def test_what_is_still_needed_is_no_leftover() -> None:
     smoke = judged("binary_sensor.smoke", used=False, hours=2, device_class="smoke")
     assert (smoke["watching"], smoke["watch_until"]) == (True, _ago(2 - 4))
     assert not judged("binary_sensor.smoke", used=False, device_class="smoke")["watching"]
+
+
+def test_a_leak_sensor_unknown_after_a_restart_waits_a_day_before_it_calls() -> None:
+    def judged(hours: float, rule: str = "entity.state_unknown") -> list[dict]:
+        leak = _entity("binary_sensor.leak", device_class="moisture", device_id="d1")
+        device = {"object_type": "device", "object_id": "d1", "status": "active"}
+        return _run(
+            [leak, device],
+            [],
+            [
+                _down("binary_sensor.leak", hours, rule=rule, pattern_kept=True),
+                _down("d1", hours, rule="device.down"),
+            ],
+        )
+
+    for finding in judged(2):  # its device, down with it, waits as well
+        assert (finding["reach"], finding["urgency"], finding["watching"]) == (
+            "safety",
+            "soon",
+            False,
+        )
+    assert [f["urgency"] for f in judged(30)] == ["now", "now"]
+    assert [f["urgency"] for f in judged(2, "entity.state_unavailable")] == ["now", "now"]

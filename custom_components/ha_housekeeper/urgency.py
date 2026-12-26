@@ -12,7 +12,8 @@ until ``watch_until``) and whether it is off for good (``long_off``, for the gui
   is ``soon``, not ``now``; safety outweighs a guess. An integration that does not load and a stopped
   app are at least ``soon``: once their wait is over, they do not come back by themselves. What is
   left over (topic ``unneeded``) is always ``whenever``. What the user has put aside (ignored) lifts
-  nothing above it.
+  nothing above it. A safety sensor that is often unknown for a while (``pattern_kept``) is ``soon`` for its first day
+  (the third threshold), and so is a device or integration that is safety only because of it.
 - ``still_needed``: a gone entity (``GONE_RULES``) that something on uses (``now``), or that is safety and has no
   working twin (``soon``), is no leftover: its topic is ``down``.
 - ``watching``: an outage that can come back by itself (an integration Home Assistant retries, an
@@ -183,6 +184,21 @@ def _heals(finding: dict[str, Any]) -> bool:
     return True
 
 
+def _since(finding: dict[str, Any]) -> datetime | None:
+    try:
+        return datetime.fromisoformat(finding.get("first_detected_at") or "")
+    except (TypeError, ValueError):
+        return None
+
+
+def _just_started(finding: dict[str, Any], now: datetime, hours: int) -> bool:
+    """Whether a safety sensor that is often unknown for a while, as after a restart, has only just become so."""
+    if finding["rule_id"] != "entity.state_unknown" or not finding.get("pattern_kept"):
+        return False
+    since = _since(finding)
+    return since is not None and now - since < timedelta(hours=hours)
+
+
 def linked_devices(devices: list[dict[str, Any]]) -> dict[str, list[str]]:
     """Per device the other devices of the same hardware: those that share a network address, over several steps.
 
@@ -281,16 +297,26 @@ def _lift_reach(
     )
     for below_rules, below_owner, above_rules, above_owner in steps:
         worst: dict[str, str] = {}
+        firm: set[str] = set()  # something below calls "now" for reasons that do not wait
         for finding in findings:
             below = finding["rule_id"] in below_rules and not finding.get("ignored")
             owner = below_owner(finding) if below else None
             if owner and REACH_RANK[finding["reach"]] > REACH_RANK[worst.get(owner, "none")]:
                 worst[owner] = finding["reach"]
+            if (
+                owner
+                and REACH_RANK[finding["reach"]] >= REACH_RANK["active"]
+                and not finding.get("just_started")
+            ):
+                firm.add(owner)
         for finding in findings:
             owner = above_owner(finding) if finding["rule_id"] in above_rules else None
             if owner and REACH_RANK[worst.get(owner, "none")] > REACH_RANK[finding["reach"]]:
+                own_calls = REACH_RANK[finding["reach"]] >= REACH_RANK["active"]
                 finding["reach"] = worst[owner]
                 finding["reach_lifted"] = True
+                if owner not in firm and not own_calls:
+                    finding["just_started"] = True
 
 
 def _urgency(finding: dict[str, Any]) -> str:
@@ -318,6 +344,8 @@ def _urgency(finding: dict[str, Any]) -> str:
         and finding["rule_id"] == "config_entry.missing_entity"
         and ((finding.get("evidence") or [{}])[0]).get("integration_settings")
     ):
+        level = "soon"
+    if level == "now" and finding.get("just_started"):
         level = "soon"
     if finding["rule_id"] in FLOOR_RULES and URGENCY_RANK[level] < URGENCY_RANK["soon"]:
         level = "soon"
@@ -354,6 +382,8 @@ def apply_urgency(
             finding.pop(key, None)
         if _switch_off(finding, by_key, parts):
             finding["switch_off"] = True
+        if _just_started(finding, now, other_hours):
+            finding["just_started"] = True
         finding["reach"] = _own_reach(finding)
         finding["guess"] = _guess(finding)
         if finding["rule_id"] in GONE_RULES:
@@ -364,15 +394,9 @@ def apply_urgency(
     for finding in findings:
         finding["urgency"] = _urgency(finding)
         finding["watching"] = False
-        since_text = finding.get("first_detected_at")
+        since = _since(finding)
         heals = _heals(finding)
-        if not (heals or finding["rule_id"] == NOT_PROVIDED_RULE) or not isinstance(
-            since_text, str
-        ):
-            continue
-        try:
-            since = datetime.fromisoformat(since_text)
-        except ValueError:
+        if not (heals or finding["rule_id"] == NOT_PROVIDED_RULE) or since is None:
             continue
         age = now - since
         if heals and age >= timedelta(hours=long_hours):
@@ -400,6 +424,7 @@ def apply_urgency(
     }
     for finding in findings:
         finding.pop("reach_lifted", None)
+        finding.pop("just_started", None)
         until = [waits[e] for e in finding.get("needs", ()) if e in waits]
         if until:
             finding["watching"], finding["watch_until"] = True, max(until)
