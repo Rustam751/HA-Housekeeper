@@ -21,6 +21,8 @@
   - Ein Befund öffnet sich neben der Liste: was los ist, was das für dich heißt, was zu tun ist. Mit den Pfeilen geht es weiter.
   - Diagramme im Befund: Erreichbarkeit, Läufe einer Automation oder Verlauf der Batterie.
   - „Nach Art“ und „Kommst du voran?“ zeigen, wie sich die offenen Punkte entwickeln. Beide zählen ab diesem Update.
+  - Das Aufräumen Schritt für Schritt, Vorschläge für Objekt-Notizen und Vorfälle nach Updates stehen in einer Karte rechts oben.
+  - Ist nichts offen, steht dort, was Housekeeper gerade beobachtet.
   - Breite Bildschirme werden ausgenutzt.
 - **Wartung, Zuverlässigkeit, Automationen, Recorder, Regeln & Ziele:** nach dem Muster der Befunde neu aufgebaut.
   - Jede Seite zeigt zuerst, was zu tun ist. Ein Eintrag öffnet sich neben der Liste.

@@ -21,6 +21,8 @@
   - A finding opens beside the list: what is wrong, what it means for you, what to do. The arrows go to the next one.
   - Charts in the finding: availability, runs of an automation or course of the battery.
   - “By kind” and “Are you getting ahead?” show how the open points develop. Both start counting with this update.
+  - The step-by-step cleanup, suggestions for object notes and incidents after updates stand in one card at the top right.
+  - With nothing open, it shows what Housekeeper is watching.
   - Wide screens are used in full.
 - **Maintenance, Reliability, Automations, Recorder, Rules & goals:** rebuilt like the findings.
   - Every page shows first what to do. An entry opens beside the list.
