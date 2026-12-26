@@ -11771,7 +11771,7 @@ test("drawing the page again hides the tooltip of an entry that is gone and stop
 });
 
 test("a tooltip being read comes back after a drawing of the same page, and a tap shows none by itself (issue 62)", () => {
-  const { el, shadow } = panel("en", { innerWidth: 1000 }), heard = {};
+  const { el, shadow } = panel("en", { innerWidth: 1000, window: {} }), heard = {};
   const chip = { dataset: { tip: "Why", tipPlain: "1" }, closest: () => null, matches: () => true, contains: x => x === chip, hasAttribute: () => true, getBoundingClientRect: () => ({ left: 10, bottom: 20 }) };
   shadow.addEventListener = (name, fn) => { (heard[name] ||= []).push(fn); };
   shadow.querySelectorAll = selector => (selector === "[data-tip]" ? [chip] : []);
@@ -11794,4 +11794,40 @@ test("a tooltip being read comes back after a drawing of the same page, and a ta
   heard.touchend.forEach(fn => fn({}));
   chip.onmouseenter(); chip.onfocus();
   assert.equal(tip.hidden, true, "the hover and focus a touch screen makes up after a tap show nothing");
+  el._touchAt -= 5000;
+  chip.onfocus();
+  assert.equal(tip.hidden, true, "nor does a focus the browser gives back later");
+  heard.keydown.forEach(fn => fn({}));
+  chip.onfocus();
+  assert.equal(tip.hidden, false, "the keyboard shows it again");
+  shadow.elementFromPoint = (x, y) => (x === 5 && y === 6 ? chip : null);
+  heard.mousemove.forEach(fn => fn({ clientX: 5, clientY: 6 }));
+  el.render();
+  assert.equal(tip.hidden, false, "the pointer is still on it");
+  el.showTip(chip, 6000);
+  el.render();
+  assert.ok(el._tipOf.until > 0, "the time that is left still counts");
+  el._tipOf.until = Date.now() - 1;
+  el.render();
+  assert.equal(tip.hidden, true, "time that ran out while drawing does not start an endless one");
+  el.showTip(chip);
+  el.disconnectedCallback();
+  assert.ok(tip.hidden && !el._pointer, "a panel taken out of the page leaves nothing to bring back");
+});
+
+test("letting go after a long press on a name does not open the object, however long it was held (issue 62)", () => {
+  let wait = null;
+  const { el, shadow } = panel("en", { innerWidth: 1000, setTimeout: fn => { wait = fn; return 1; } }), clicks = [];
+  const name = { dataset: { tip: "Lamp", tipSub: "light.lamp" }, closest: () => null, getBoundingClientRect: () => ({ left: 0, bottom: 0 }), addEventListener: (type, fn, capture) => { if (type === "click") clicks.push({ fn, capture }); } };
+  shadow.querySelectorAll = selector => (selector === "[data-tip]" ? [name] : []);
+  el._tip = { hidden: true, style: {}, parentNode: shadow };
+  el.render();
+  const click = () => { let stopped = false; clicks[0].fn({ stopImmediatePropagation: () => { stopped = true; }, preventDefault: () => {} }); return stopped; };
+  assert.equal(clicks[0].capture, true, "it comes before the link inside the entry");
+  name.ontouchstart(); wait();
+  el._tipShownAt -= 3000;
+  name.ontouchend();
+  assert.equal(click(), true);
+  name.ontouchstart(); name.ontouchend();
+  assert.equal(click(), false, "a short tap opens it");
 });
