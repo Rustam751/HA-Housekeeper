@@ -68,6 +68,7 @@
   "automation.blocked": "automatisation bloquée",
   "automation.dead_actions": "une action de l’automatisation a une référence rompue",
   "automation.dead_condition": "une condition de l’automatisation a une référence rompue",
+  "automation.missing_service": "l’automatisation appelle une action qui n’existe pas",
   "automation.never_ok": "l’automatisation ne se termine jamais correctement",
   "automation.rejected": "automatisation rejetée par Home Assistant",
   "automation.run_failing": "l’automatisation échoue souvent",

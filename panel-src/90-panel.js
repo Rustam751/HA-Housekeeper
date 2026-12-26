@@ -1436,6 +1436,7 @@ class HAHousekeeperPanel extends HTMLElement {
     root.querySelectorAll("[data-protection]").forEach(el => el.addEventListener("change", ev => this.setProtection(ev.target.value)));
     root.querySelector("[data-safety-notify]")?.addEventListener("change", ev => this.setSafetyNotify({ enabled: ev.target.checked }));
     root.querySelectorAll("[data-safety-phone]").forEach(el => el.addEventListener("change", () => this.setSafetyNotify({ phone: el.dataset.safetyPhone, chosen: el.checked })));
+    root.querySelector("[data-safety-retry]")?.addEventListener("click", () => this.retrySafetyNotify());
     root.querySelector("[data-safety-test]")?.addEventListener("click", () => this.testSafetyNotify());
     root.querySelectorAll("[data-notify]").forEach(el => el.addEventListener("change", async ev => {
       const enabled = ev.target.checked; // after the await a browser has cleared ev.target (shadow DOM)

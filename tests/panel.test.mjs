@@ -12290,3 +12290,19 @@ test("the phones for safety outages show only while the switch is on, with the h
   for (const key of ["snScansOff", "snGone"]) assert.ok(card.includes(el.t(key)), key);
   assert.ok(card.includes(el.t("snAlready", { n: 2 })) && !card.includes(el.t("snNone")));
 });
+
+test("the phones are read once per scan, and a failure is said once with a way to try again", async () => {
+  const { el } = panel("en", { setTimeout });
+  let calls = 0, fail = true;
+  const settle = () => new Promise(done => setTimeout(done, 5));
+  el.render = () => {};
+  el.data = { ...DATA, meta: { ...DATA.meta, scanned_at: "1", notify_safety: true } };
+  el._hass = { language: "en", callWS: async () => { calls += 1; if (fail) throw new Error("x"); return { enabled: true, open: calls, phones: [] }; } };
+  el.notifyCard(); await settle();
+  assert.ok(el.notifyCard().includes("data-safety-retry")); await settle();
+  assert.equal(calls, 1);
+  fail = false; el.retrySafetyNotify(); el.notifyCard(); await settle();
+  assert.ok(!el.notifyCard().includes("data-safety-retry"));
+  el.data.meta.scanned_at = "2"; el.notifyCard(); await settle();
+  assert.equal(el.safetyNotify.open, 3);
+});

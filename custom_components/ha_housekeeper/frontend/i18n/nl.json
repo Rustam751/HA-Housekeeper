@@ -8412,6 +8412,7 @@
 "snDetail": "Als een rookmelder, lekkagesensor, slot of iets dergelijks uitvalt, of een automatisering die erover waakt niet werkt. Komt meestal zo'n 15 minuten na de uitval en staat altijd ook in Home Assistant. Geen vervanging voor een alarm.",
 "snPhone": "Companion-app",
 "snGone": "Bestaat niet meer in Home Assistant. Krijgt geen bericht.",
+"snLoadFailed": "De telefoons konden niet worden geladen.",
 "snNoPhone": "Geen telefoon met de companion-app gevonden. Meld je in de app aan bij Home Assistant en sta meldingen toe. Tot dan verschijnt de melding alleen in Home Assistant.",
 "snNone": "Geen bereikbare telefoon gekozen. De melding verschijnt alleen in Home Assistant.",
 "snScansOff": "Scans na uitval staan uit. Een melding komt dan pas bij de volgende scan.",

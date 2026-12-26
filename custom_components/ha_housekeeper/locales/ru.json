@@ -68,6 +68,7 @@
   "automation.blocked": "автоматизация заблокирована",
   "automation.dead_actions": "действие автоматизации содержит битую ссылку",
   "automation.dead_condition": "условие автоматизации содержит битую ссылку",
+  "automation.missing_service": "автоматизация вызывает несуществующее действие",
   "automation.never_ok": "автоматизация никогда не завершается успешно",
   "automation.rejected": "автоматизация отклонена Home Assistant",
   "automation.run_failing": "автоматизация часто завершается ошибкой",

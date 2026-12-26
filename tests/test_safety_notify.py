@@ -209,3 +209,18 @@ async def test_putting_one_aside_does_not_say_that_it_works_again(hass: HomeAssi
     snapshot = house(outage(SMOKE), outage(LOCK, ignored=True))
     change = store.observe(snapshot, NOW)
     assert compose(hass, change, snapshot)[0] == "Something safety-related is down"
+
+
+async def test_only_phones_are_loaded_and_a_missing_action_is_named(
+    hass: HomeAssistant, hass_storage
+) -> None:
+    hass_storage["ha_housekeeper.safety_notify"] = {
+        "version": 1,
+        "data": {"enabled": True, "phones": ["light.turn_on", *PHONES]},
+    }
+    store = SafetyNotify(hass)
+    await store.async_load()
+    assert store.phones == PHONES
+    snapshot = house(finding("automation.missing_service", "automation.water", guards_safety=True))
+    message = compose(hass, store.observe(snapshot, NOW), snapshot)[1]
+    assert message == "automation.water: automation calls an action that does not exist."

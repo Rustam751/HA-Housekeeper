@@ -68,6 +68,7 @@
     "automation.blocked": "αυτοματισμός μπλοκαρισμένος",
     "automation.dead_actions": "μια ενέργεια του αυτοματισμού έχει σπασμένη αναφορά",
     "automation.dead_condition": "μια συνθήκη του αυτοματισμού έχει σπασμένη αναφορά",
+    "automation.missing_service": "ο αυτοματισμός καλεί μια ενέργεια που δεν υπάρχει",
     "automation.never_ok": "ο αυτοματισμός δεν τελειώνει ποτέ επιτυχώς",
     "automation.rejected": "ο αυτοματισμός απορρίφθηκε από το Home Assistant",
     "automation.run_failing": "ο αυτοματισμός αποτυγχάνει συχνά",

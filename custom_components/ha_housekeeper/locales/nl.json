@@ -68,6 +68,7 @@
   "automation.blocked": "automatisering geblokkeerd",
   "automation.dead_actions": "actie van de automatisering heeft een kapotte verwijzing",
   "automation.dead_condition": "voorwaarde van de automatisering heeft een kapotte verwijzing",
+  "automation.missing_service": "automatisering roept een actie aan die niet bestaat",
   "automation.never_ok": "automatisering eindigt nooit goed",
   "automation.rejected": "automatisering geweigerd door Home Assistant",
   "automation.run_failing": "automatisering mislukt vaak",

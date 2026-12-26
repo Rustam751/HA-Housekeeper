@@ -483,22 +483,30 @@ class SettingsMixin {
         <button class="row" data-diag-copy><span class="tile mute"><ha-icon icon="mdi:content-copy"></ha-icon></span><span class="row-text"><strong>${this.t("diagCopy")}</strong><small>${this.t("diagCopyHint")}</small></span></button></section></div>`;
   }
 
-  // The phones are read when the card is first shown: which ones there are is no matter of the inventory.
+  // The phones are read when the card is shown, once per scan: which ones there are is no matter of the inventory.
   ensureSafetyNotify() {
-    if (this.safetyNotify || this._safetyNotifyAsked || !this._hass) return;
-    this._safetyNotifyAsked = true;
+    const scan = this.data?.meta?.scanned_at || "", step = this._safetyStep;
+    if (!this._hass || this._safetyNotifyScan === scan) return;
+    this._safetyNotifyScan = scan;
     setTimeout(async () => {
-      try { this.safetyNotify = await this._hass.callWS({ type: "ha_housekeeper/safety_notify_get" }); this.render(); }
-      catch (err) { this._safetyNotifyAsked = false; this.failed(err); }
+      try {
+        const now = await this._hass.callWS({ type: "ha_housekeeper/safety_notify_get" });
+        this.safetyNotifyFailed = false;
+        if (step === this._safetyStep) this.safetyNotify = now; // a tap in between brings its own answer
+      } catch (_) { this.safetyNotifyFailed = true; }
+      this.render();
     }, 0);
   }
+
+  retrySafetyNotify() { this._safetyNotifyScan = null; this.safetyNotifyFailed = false; this.render(); }
 
   safetyNotifyRows() {
     this.ensureSafetyNotify();
     const s = this.safetyNotify, on = Boolean(s ? s.enabled : this.data?.meta?.notify_safety), label = this.esc(this.t("snLabel"));
     const note = (tone, icon, text) => `<div class="snote"><div class="notice ${tone}"><ha-icon icon="mdi:${icon}"></ha-icon><span>${text}</span></div></div>`;
     const head = `<div class="row mcprow"><span class="tile ${on ? "ok" : "mute"}"><ha-icon icon="mdi:shield-alert-outline"></ha-icon></span><span class="row-text"><strong>${label}</strong><small>${this.t("snDetail")}</small></span><input class="policyswitch" type="checkbox" role="switch" aria-label="${label}" data-safety-notify ${on ? "checked" : ""} ${s ? "" : "disabled"}></div>`;
-    if (!on || !s) return head;
+    if (!s) return this.safetyNotifyFailed ? `${head}<div class="fcoffer stest" role="status"><span class="fctext"><small>${this.t("snLoadFailed")}</small></span><button type="button" class="btn" data-safety-retry><ha-icon icon="mdi:refresh"></ha-icon>${this.t("actRetry")}</button></div>` : head;
+    if (!on) return head;
     const phones = s.phones || [], reached = phones.some(p => p.chosen && p.available);
     const rows = phones.map(p => `<label class="row politem sphone"><span class="tile ${!p.available ? "warn" : p.chosen ? "ok" : "mute"}"><ha-icon icon="mdi:${p.available ? "cellphone" : "cellphone-off"}"></ha-icon></span><span class="row-text"><strong>${this.esc(p.name)}</strong><small>${this.t(p.available ? "snPhone" : "snGone")}</small></span><input type="checkbox" class="selbox" data-safety-phone="${this.esc(p.id)}" aria-label="${this.esc(p.name)}" ${p.chosen ? "checked" : ""}></label>`).join("");
     const notes = (!phones.length ? note("warn", "alert-outline", this.t("snNoPhone")) : !reached ? note("warn", "alert-outline", this.t("snNone")) : "")
@@ -521,7 +529,7 @@ class SettingsMixin {
         const now = await this._hass.callWS({ type: "ha_housekeeper/safety_notify_set", enabled, phones: chosen });
         if (this.data?.meta) this.data.meta.notify_safety = now.enabled;
         if (step === this._safetyStep) this.safetyNotify = now;
-      } catch (err) { this.safetyNotify = null; this._safetyNotifyAsked = false; this.failed(err); }
+      } catch (err) { this.safetyNotify = null; this._safetyNotifyScan = null; this.failed(err); }
       this.render();
     });
     return this._safetyQueue;

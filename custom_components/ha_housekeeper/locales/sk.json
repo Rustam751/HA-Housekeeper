@@ -68,6 +68,7 @@
   "automation.blocked": "automatizácia je zablokovaná",
   "automation.dead_actions": "akcia automatizácie má nefunkčný odkaz",
   "automation.dead_condition": "podmienka automatizácie má nefunkčný odkaz",
+  "automation.missing_service": "automatizácia volá akciu, ktorá neexistuje",
   "automation.never_ok": "automatizácia sa nikdy neskončí úspešne",
   "automation.rejected": "automatizácia odmietnutá systémom Home Assistant",
   "automation.run_failing": "automatizácia často zlyháva",

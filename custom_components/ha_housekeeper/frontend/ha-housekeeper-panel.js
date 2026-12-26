@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"40b6a28d21"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"9b593e89d3"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"236d955ee3"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"e429ba3024"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"dc56a27ec9"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"94fb988314"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"19f72f220a"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"e83a3785b5"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"bffe316017"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"64c68b336e"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"3c4c051f8d"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"f6c56920c3"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"7c13845ac7"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"400b46c39f"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"2d867dfcc9"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"aa78902e29"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"a2db21809a"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"5850317629"}];
 
 const TEXT = {
   de: {
@@ -1239,6 +1239,7 @@ Object.assign(TEXT.de, {
   snDetail: "Wenn ein Rauchmelder, Wassermelder, Schloss oder etwas Ähnliches ausfällt oder eine Automation nicht funktioniert, die darüber wacht. Kommt meist etwa 15 Minuten nach dem Ausfall und steht immer auch in Home Assistant. Kein Ersatz für einen Alarm.",
   snPhone: "Companion-App",
   snGone: "Gibt es in Home Assistant nicht mehr. Es bekommt keine Nachricht.",
+  snLoadFailed: "Die Handys konnten nicht geladen werden.",
   snNoPhone: "Kein Handy mit Companion-App gefunden. Melde dich in der App bei Home Assistant an und erlaube Mitteilungen. Bis dahin erscheint die Meldung nur in Home Assistant.",
   snNone: "Kein erreichbares Handy gewählt. Die Meldung erscheint nur in Home Assistant.",
   snScansOff: "Scans nach Ausfällen sind ausgeschaltet. Eine Meldung kommt dann erst mit dem nächsten Scan.",
@@ -1255,6 +1256,7 @@ Object.assign(TEXT.en, {
   snDetail: "When a smoke detector, leak sensor, lock or something similar goes down, or an automation that watches over one does not work. Usually comes about 15 minutes after the outage and is always shown in Home Assistant too. No substitute for an alarm.",
   snPhone: "Companion app",
   snGone: "No longer in Home Assistant. It gets no message.",
+  snLoadFailed: "The phones could not be loaded.",
   snNoPhone: "No phone with the companion app found. Sign in to Home Assistant in the app and allow notifications. Until then the message only shows in Home Assistant.",
   snNone: "No reachable phone chosen. The message only shows in Home Assistant.",
   snScansOff: "Scans after outages are switched off. A message then only comes with the next scan.",
@@ -5657,22 +5659,30 @@ class SettingsMixin {
         <button class="row" data-diag-copy><span class="tile mute"><ha-icon icon="mdi:content-copy"></ha-icon></span><span class="row-text"><strong>${this.t("diagCopy")}</strong><small>${this.t("diagCopyHint")}</small></span></button></section></div>`;
   }
 
-  // The phones are read when the card is first shown: which ones there are is no matter of the inventory.
+  // The phones are read when the card is shown, once per scan: which ones there are is no matter of the inventory.
   ensureSafetyNotify() {
-    if (this.safetyNotify || this._safetyNotifyAsked || !this._hass) return;
-    this._safetyNotifyAsked = true;
+    const scan = this.data?.meta?.scanned_at || "", step = this._safetyStep;
+    if (!this._hass || this._safetyNotifyScan === scan) return;
+    this._safetyNotifyScan = scan;
     setTimeout(async () => {
-      try { this.safetyNotify = await this._hass.callWS({ type: "ha_housekeeper/safety_notify_get" }); this.render(); }
-      catch (err) { this._safetyNotifyAsked = false; this.failed(err); }
+      try {
+        const now = await this._hass.callWS({ type: "ha_housekeeper/safety_notify_get" });
+        this.safetyNotifyFailed = false;
+        if (step === this._safetyStep) this.safetyNotify = now; // a tap in between brings its own answer
+      } catch (_) { this.safetyNotifyFailed = true; }
+      this.render();
     }, 0);
   }
+
+  retrySafetyNotify() { this._safetyNotifyScan = null; this.safetyNotifyFailed = false; this.render(); }
 
   safetyNotifyRows() {
     this.ensureSafetyNotify();
     const s = this.safetyNotify, on = Boolean(s ? s.enabled : this.data?.meta?.notify_safety), label = this.esc(this.t("snLabel"));
     const note = (tone, icon, text) => `<div class="snote"><div class="notice ${tone}"><ha-icon icon="mdi:${icon}"></ha-icon><span>${text}</span></div></div>`;
     const head = `<div class="row mcprow"><span class="tile ${on ? "ok" : "mute"}"><ha-icon icon="mdi:shield-alert-outline"></ha-icon></span><span class="row-text"><strong>${label}</strong><small>${this.t("snDetail")}</small></span><input class="policyswitch" type="checkbox" role="switch" aria-label="${label}" data-safety-notify ${on ? "checked" : ""} ${s ? "" : "disabled"}></div>`;
-    if (!on || !s) return head;
+    if (!s) return this.safetyNotifyFailed ? `${head}<div class="fcoffer stest" role="status"><span class="fctext"><small>${this.t("snLoadFailed")}</small></span><button type="button" class="btn" data-safety-retry><ha-icon icon="mdi:refresh"></ha-icon>${this.t("actRetry")}</button></div>` : head;
+    if (!on) return head;
     const phones = s.phones || [], reached = phones.some(p => p.chosen && p.available);
     const rows = phones.map(p => `<label class="row politem sphone"><span class="tile ${!p.available ? "warn" : p.chosen ? "ok" : "mute"}"><ha-icon icon="mdi:${p.available ? "cellphone" : "cellphone-off"}"></ha-icon></span><span class="row-text"><strong>${this.esc(p.name)}</strong><small>${this.t(p.available ? "snPhone" : "snGone")}</small></span><input type="checkbox" class="selbox" data-safety-phone="${this.esc(p.id)}" aria-label="${this.esc(p.name)}" ${p.chosen ? "checked" : ""}></label>`).join("");
     const notes = (!phones.length ? note("warn", "alert-outline", this.t("snNoPhone")) : !reached ? note("warn", "alert-outline", this.t("snNone")) : "")
@@ -5695,7 +5705,7 @@ class SettingsMixin {
         const now = await this._hass.callWS({ type: "ha_housekeeper/safety_notify_set", enabled, phones: chosen });
         if (this.data?.meta) this.data.meta.notify_safety = now.enabled;
         if (step === this._safetyStep) this.safetyNotify = now;
-      } catch (err) { this.safetyNotify = null; this._safetyNotifyAsked = false; this.failed(err); }
+      } catch (err) { this.safetyNotify = null; this._safetyNotifyScan = null; this.failed(err); }
       this.render();
     });
     return this._safetyQueue;
@@ -34080,6 +34090,7 @@ class HAHousekeeperPanel extends HTMLElement {
     root.querySelectorAll("[data-protection]").forEach(el => el.addEventListener("change", ev => this.setProtection(ev.target.value)));
     root.querySelector("[data-safety-notify]")?.addEventListener("change", ev => this.setSafetyNotify({ enabled: ev.target.checked }));
     root.querySelectorAll("[data-safety-phone]").forEach(el => el.addEventListener("change", () => this.setSafetyNotify({ phone: el.dataset.safetyPhone, chosen: el.checked })));
+    root.querySelector("[data-safety-retry]")?.addEventListener("click", () => this.retrySafetyNotify());
     root.querySelector("[data-safety-test]")?.addEventListener("click", () => this.testSafetyNotify());
     root.querySelectorAll("[data-notify]").forEach(el => el.addEventListener("change", async ev => {
       const enabled = ev.target.checked; // after the await a browser has cleared ev.target (shadow DOM)

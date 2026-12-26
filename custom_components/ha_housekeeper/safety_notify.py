@@ -208,7 +208,11 @@ class SafetyNotify:
         self.enabled = data.get("enabled") is True
         self._primed = data.get("primed") is not False
         phones, items = data.get("phones"), data.get("items")
-        self.phones = [p for p in phones if isinstance(p, str)] if isinstance(phones, list) else []
+        self.phones = [
+            phone
+            for phone in (phones if isinstance(phones, list) else [])
+            if isinstance(phone, str) and phone.startswith(f"notify.{PHONE_DOMAIN}_")
+        ]
         for key, item in items.items() if isinstance(items, dict) else ():
             at = item.get("at") if isinstance(item, dict) else None
             when = dt_util.parse_datetime(at) if isinstance(at, str) else None
