@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"7b154fef62"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"ed2a615a59"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"6d4e0ca741"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"41e18eff72"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"44e3838338"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"cae65272ba"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"67d8c9540b"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"9acd9db5cc"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"4ed3067c61"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"a0e5adee31"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"dd203541ff"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"6b8a18b32c"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"47e27db6dd"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"2772b50091"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"ced78603d1"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"2ea579bbd8"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"de26fa1936"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"91ee1d39ac"}];
 
 const TEXT = {
   de: {
@@ -16534,7 +16534,8 @@ class SensorErrorsMixin {
     try {
       const found = await this._hass.callWS({ type: "ha_housekeeper/sensor_usage", statistic_id: su.id, level: su.level, at: su.at, mode: this.rangeMode || "hold", ...(su.level === "span" ? { until: su.until } : {}), ...(near ? { near: { from: near.from, to: near.to } } : {}), ...(su.facts ? {} : { facts: true }), ...this.usageRepair() });
       if (this.su !== su || run !== su.run) return;
-      if (found.error) su.error = this.t(`reason_${found.error}`); else { su.data = found; su.facts = found.facts || su.facts; su.about = found.about || su.about; }
+      su.about = found.about || su.about;
+      if (found.error) su.error = this.t(`reason_${found.error}`); else { su.data = found; su.facts = found.facts || su.facts; }
     } catch (err) { if (this.su !== su || run !== su.run) return; su.error = this.errText(err); }
     su.loading = false; this.render(); this.focusSlot();
   }
@@ -16959,12 +16960,15 @@ class SensorErrorsMixin {
   // What kind of sensor this is and where: is it still there, does it still measure, who uses it.
   // Returns the pill for the title, the line of facts and, if no values come any more, why.
   sensorEntity() {
-    const su = this.su, id = su.id, d = su.data, object = this.findObject(`entity:${id}`), state = this._hass?.states?.[id];
+    const su = this.su, id = su.id, d = su.data, scanned = this.findObject(`entity:${id}`), object = scanned || su.about?.entry, state = this._hass?.states?.[id];
     if (!this.data || !/^[a-z0-9_]+\.[a-z0-9_]+$/.test(id)) return { pill: "", facts: "", note: "" };
     const link = (key, text) => { const to = this.objLinkKey("", key); return to ? `<span ${this.objLinkAttrs(to)}>${this.esc(text)}</span>` : this.esc(text); };
     const entry = o => this.findObject(`config_entry:${o?.config_entry_id}`), brand = o => entry(o)?.integration_name || o?.platform || "", brandKey = o => (entry(o) ? `config_entry:${o.config_entry_id}` : `integration:${o.platform}`);
     const areaOf = o => this.findObject(`area:${o.area_id || this.findObject(`device:${o.device_id}`)?.area_id}`);
-    const gone = !object && !state, off = object?.status === "disabled", device = object && this.findObject(`device:${object.device_id}`), area = object && areaOf(object);
+    // The state is live and "about" is read on opening; the last scan may be hours old and only fills in until then.
+    const known = su.about?.status ? su.about : scanned || {}, alive = state && !state.attributes?.restored;
+    const status = !alive ? known.status || "" : ["unavailable", "unknown"].includes(state.state) ? state.state : "active", gone = status === "gone";
+    const device = object && this.findObject(`device:${object.device_id}`), area = object && areaOf(object);
     const last = d?.last ? this.serrDate(d.last, { day: "2-digit", month: "2-digit", year: "numeric" }) : "", value = state && state.state !== "" && Number.isFinite(Number(state.state));
     const now = value ? [this.serrNum(Number(state.state), state.attributes?.unit_of_measurement || d?.unit || ""), this.relTime(state.last_reported || state.last_updated)].filter(Boolean).join(" · ") : last ? this.t("serrEntNoValue", { date: last }) : state ? this.statusLabel(state.state) : "";
     const users = [...new Set(this.edgesTo(`entity:${id}`).filter(e => USAGE_RELATIONS.includes(e.relation)).map(e => e.source))];
@@ -16977,11 +16981,13 @@ class SensorErrorsMixin {
       ["serrEntUsed", used || this.t("serrEntNone")],
     ].filter(Boolean);
     const heir = su.about?.runs_as, other = heir && this.findObject(`entity:${heir}`), where = other ? [areaOf(other)?.name, brand(other)].filter(Boolean).join(", ") : "";
-    const runs = heir ? this.t("serrEntRuns", { entity: `${this.idLink(heir)}${where ? ` (${this.esc(where)})` : ""}` }) : "";
-    const why = off ? this.t({ config_entry: "serrEntOffEntry", device: "serrEntOffDevice" }[object.disabled_by] || "serrEntOff", { name: this.esc(brand(object)) }) : gone ? this.t("serrEntGone") : "";
+    const runs = heir ? this.t(["unavailable", "unknown"].includes(this._hass?.states?.[heir]?.state) ? "serrEntRunsOff" : "serrEntRuns", { entity: `${this.idLink(heir)}${where ? ` (${this.esc(where)})` : ""}` }) : "";
+    const by = { integration_disabled: "config_entry", device_disabled: "device" }[known.reason] || known.disabled_by;
+    const reason = { gone: "serrEntGone", orphaned: "serrEntNotProvided", disabled: { config_entry: "serrEntOffEntry", device: "serrEntOffDevice" }[by] || "serrEntOff" }[status];
+    const why = reason ? this.t(reason, { name: this.esc(brand(object)) }) : "";
     const more = runs || (gone ? this.t("serrEntPurge", { link: `<button type="button" class="link" data-jump="cleanup" data-jump-tab="stats">${this.t("orphanStats")}</button>` }) : "");
     return {
-      pill: gone ? `<span class="pill mute">${this.t("gone")}</span>` : object && object.status !== "active" ? this.pill(object.status) : "",
+      pill: gone ? `<span class="pill mute">${this.t("gone")}</span>` : status && status !== "active" ? this.pill(status) : "",
       facts: `<dl class="dsfacts serrent">${rows.map(([key, html]) => `<div><dt>${this.t(key)}</dt><dd>${html}</dd></div>`).join("")}</dl>`,
       note: why ? `<div class="notice info" role="status"><ha-icon icon="mdi:information-outline"></ha-icon><span><strong>${why}</strong>${more ? `<br>${more}` : ""}</span></div>` : "",
     };
@@ -17250,7 +17256,7 @@ Object.assign(TEXT.de, {
   serrWhatJump: "{was} gezählt, richtig sind {right}", serrWhatValue: "{was} gemeldet statt etwa {right}",
   serrTooMuch: "{value} zu viel", serrTooLittle: "{value} zu wenig", serrTooHigh: "{value} zu hoch", serrTooLow: "{value} zu niedrig",
   serrGoMonth: "Monat öffnen", serrGoDay: "Tag öffnen", serrGoHour: "Diese Stunde wählen", serrGoHere: "Diese Stunde ist gewählt", serrGoOnly: "Nur diese Stunde wählen", serrGoWiden: "Zeitraum bis hier erweitern", serrPrevValue: "Vorheriger Wert", serrNextValue: "Nächster Wert",
-  serrEntState: "Zustand", serrEntUsed: "Verwendet in", serrEntNone: "nirgends", serrEntNoArea: "keiner", serrEntNoValue: "kein Wert, letzter am {date}", serrEntOff: "Diese Entität ist deaktiviert, deshalb kommen keine neuen Werte.", serrEntOffDevice: "Das Gerät ist deaktiviert, deshalb kommen keine neuen Werte.", serrEntOffEntry: "Der Eintrag von {name} ist deaktiviert, deshalb kommen keine neuen Werte.", serrEntGone: "Diese Entität gibt es nicht mehr, nur ihre Statistik.", serrEntRuns: "Dasselbe Gerät läuft weiter als {entity}.", serrEntPurge: "Brauchst du den Verlauf nicht mehr, kannst du ihn hier löschen: {link}.",
+  serrEntState: "Zustand", serrEntUsed: "Verwendet in", serrEntNone: "nichts gefunden", serrEntNotProvided: "Die Integration stellt diese Entität derzeit nicht bereit, deshalb kommen keine neuen Werte.", serrEntRunsOff: "Dasselbe Gerät ist jetzt {entity}, liefert dort aber gerade keine Werte.", serrEntNoArea: "keiner", serrEntNoValue: "kein Wert, letzter am {date}", serrEntOff: "Diese Entität ist deaktiviert, deshalb kommen keine neuen Werte.", serrEntOffDevice: "Das Gerät ist deaktiviert, deshalb kommen keine neuen Werte.", serrEntOffEntry: "Der Eintrag von {name} ist deaktiviert, deshalb kommen keine neuen Werte.", serrEntGone: "Diese Entität gibt es nicht mehr, nur ihre Statistik.", serrEntRuns: "Dasselbe Gerät läuft weiter als {entity}.", serrEntPurge: "Brauchst du den Verlauf nicht mehr, kannst du ihn hier löschen: {link}.",
   serrUse: "Verbrauch {period}", serrMax: "Höchstwert {period}", serrMin: "Tiefstwert {period}", serrNoImpact: "Der Verbrauch ändert sich nicht, nur die falschen Werte.", serrNoExtreme: "Höchst- und Tiefstwert des Tages bleiben gleich, nur die gewählten Werte ändern sich.",
   serrOpen: "Ansehen und bereinigen", serrBack: "Alle Funde",
   serrNoteJump: "{when}: {was} gezählt, der Zähler stieg aber nur um {right}.", serrNoteJumpWhy: "Vermutlich hat Home Assistant den ganzen Zählerstand als neuen Verbrauch gewertet, zum Beispiel nach einer Lücke oder einem kurzen Nullwert.",
@@ -17302,7 +17308,7 @@ Object.assign(TEXT.en, {
   serrWhatJump: "{was} counted, {right} is right", serrWhatValue: "{was} reported instead of about {right}",
   serrTooMuch: "{value} too much", serrTooLittle: "{value} too little", serrTooHigh: "{value} too high", serrTooLow: "{value} too low",
   serrGoMonth: "Open month", serrGoDay: "Open day", serrGoHour: "Pick this hour", serrGoHere: "This hour is picked", serrGoOnly: "Pick only this hour", serrGoWiden: "Widen the period to here", serrPrevValue: "Previous value", serrNextValue: "Next value",
-  serrEntState: "State", serrEntUsed: "Used in", serrEntNone: "nowhere", serrEntNoArea: "none", serrEntNoValue: "no value, the last one on {date}", serrEntOff: "This entity is disabled, so no new values arrive.", serrEntOffDevice: "The device is disabled, so no new values arrive.", serrEntOffEntry: "The entry of {name} is disabled, so no new values arrive.", serrEntGone: "This entity no longer exists, only its statistics.", serrEntRuns: "The same device goes on as {entity}.", serrEntPurge: "If you no longer need the history, you can delete it here: {link}.",
+  serrEntState: "State", serrEntUsed: "Used in", serrEntNone: "nothing found", serrEntNotProvided: "The integration does not provide this entity at the moment, so no new values arrive.", serrEntRunsOff: "The same device is now {entity}, but delivers no values there at the moment.", serrEntNoArea: "none", serrEntNoValue: "no value, the last one on {date}", serrEntOff: "This entity is disabled, so no new values arrive.", serrEntOffDevice: "The device is disabled, so no new values arrive.", serrEntOffEntry: "The entry of {name} is disabled, so no new values arrive.", serrEntGone: "This entity no longer exists, only its statistics.", serrEntRuns: "The same device goes on as {entity}.", serrEntPurge: "If you no longer need the history, you can delete it here: {link}.",
   serrUse: "Consumption {period}", serrMax: "Highest value {period}", serrMin: "Lowest value {period}", serrNoImpact: "The consumption stays the same, only the wrong values change.", serrNoExtreme: "The highest and lowest value of the day stay the same, only the picked values change.",
   serrOpen: "View and clean up", serrBack: "All findings",
   serrNoteJump: "{when}: {was} counted, but the counter only rose by {right}.", serrNoteJumpWhy: "Home Assistant probably took the whole reading for new consumption, for example after a gap or a short zero.",

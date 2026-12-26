@@ -153,9 +153,12 @@ async def test_a_sensor_without_a_state_keeps_its_name_and_names_its_successor(h
 
     from custom_components.ha_housekeeper.entity_about import about
 
+    entries: dict = {}
+
     def add(platform: str, unique_id: str, name: str, **more):
-        entry = MockConfigEntry(domain=platform)
-        entry.add_to_hass(hass)
+        entry = entries.setdefault(platform, MockConfigEntry(domain=platform))
+        if entry.entry_id not in hass.config_entries.async_entry_ids():
+            entry.add_to_hass(hass)
         device = dr.async_get(hass).async_get_or_create(
             config_entry_id=entry.entry_id, identifiers={(platform, "1")}, name=name
         )
@@ -172,7 +175,21 @@ async def test_a_sensor_without_a_state_keeps_its_name_and_names_its_successor(h
     )
     new = add("meter_ble", "b0e9fe85986f-temperature", "Meter living room")
     hass.states.async_set(new.entity_id, "21")
-    assert about(hass, old.entity_id) == {"name": "Meter Temperature", "runs_as": new.entity_id}
-    assert about(hass, new.entity_id)["runs_as"] is None
-    er.async_get(hass).async_remove(old.entity_id)
-    assert about(hass, old.entity_id) == {"name": None, "runs_as": new.entity_id}
+
+    def facts(entity_id: str) -> tuple:
+        found = about(hass, entity_id)
+        return found["name"], found["status"], found["runs_as"]
+
+    registry = er.async_get(hass)
+    assert facts(old.entity_id) == ("Meter Temperature", "disabled", new.entity_id)
+    assert facts(new.entity_id)[1:] == ("active", None)
+    # A placeholder of what an integration no longer provides is no successor.
+    hass.states.async_set(new.entity_id, "unavailable", {"restored": True})
+    assert facts(old.entity_id)[2] is None
+    hass.states.async_set(new.entity_id, "21")
+    # Deleted: its given name is left, and another entity of its old device does not hide the successor.
+    add("meter_cloud", "B0E9FE85986F_humidity", "Meter")
+    registry.async_update_entity(old.entity_id, name="Mine")
+    registry.async_remove(old.entity_id)
+    assert facts(old.entity_id) == ("Mine", "gone", new.entity_id)
+    assert facts("tibber:energy") == (None, None, None)

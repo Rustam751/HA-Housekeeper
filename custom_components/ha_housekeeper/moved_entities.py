@@ -64,6 +64,12 @@ def _read(text: str, domain: str, platform: str) -> _Id | None:
     return _Id(address, frozenset(via), telling(text[: found[0].start()]), after - numbers, numbers)
 
 
+def address_of(entry: Any) -> str | None:
+    """The address of the device in the unique ID of an entity, if there is one."""
+    read = _read(str(entry.unique_id), entry.entity_id.partition(".")[0], entry.platform)
+    return read.address if read else None
+
+
 class MovedEntities:
     """The registered entities by the address of their device."""
 
@@ -97,7 +103,7 @@ class MovedEntities:
         """The one entity that does now what ``missing`` did, or None.
 
         ``unique_id`` and ``platform`` are what the registry remembers of it, if it still does.
-        ``device_id`` is the device of an entity that is only switched off: it does not count as another one.
+        ``device_id`` is the device it belongs to, if that is still there: it does not count as another one.
         """
         domain, _, name = missing.partition(".")
         found = set()
