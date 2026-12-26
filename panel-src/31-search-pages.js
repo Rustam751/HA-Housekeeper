@@ -105,7 +105,7 @@ class SearchPagesMixin {
 
   quickGo(entry) {
     if (entry.kind === "object") return this.quickPick(this.objectKey(entry.item));
-    this.quickQuery = ""; this.quickOpen = false; this.quickIndex = 0; this.menuOpen = null; this.navOpen = false;
+    this.quickQuery = ""; this.quickOpen = this.quickShown = false; this.quickIndex = 0; this.menuOpen = null; this.navOpen = false;
     const view = entry.kind === "filter" ? (entry.objectStatus ? "inventory" : "findingsNav") : entry.view;
     if (view !== this.view) this.noteJump(view);
     this.view = view; this.findOpen = this.wlOpen = ""; this.pages = {}; this.selected = null; this.trail = []; this.graphTrail = []; this.graphOrigin = null;

@@ -12345,3 +12345,19 @@ test("the shared page groups the points and opens one beside the list", () => {
   assert.ok(html.includes("loading") && html.includes('data-view-tab="recorder|a"') && !levels(html), "nothing is counted before it was read");
   assert.equal(el._wlHead.sub, "", "and nothing is said about it");
 });
+
+test("the header shows an icon per area and the search as an icon", () => {
+  const { el, shadow } = panel("en");
+  let focused = "", draws = 0, prevented = 0;
+  shadow.querySelector = s => ({ focus() { focused = s; }, select() {} });
+  el.render = () => { draws += 1; };
+  const bar = el.topbar(), menus = [...bar.matchAll(/<button class="nav menubtn[^>]*>(.{0,40})/g)].map(m => m[1]);
+  assert.ok(menus.length >= 5 && menus.every(x => x.startsWith("<ha-icon icon=")), "each group has its icon");
+  assert.ok(bar.includes("data-quick-open") && !/data-quick[ >]/.test(bar), "the field stays away until it is asked for");
+  const key = extra => el.quickKey({ key: "k", preventDefault() { prevented += 1; }, stopPropagation() {}, ...extra });
+  key({}); assert.equal(prevented, 0, "a plain k is a letter");
+  key({ metaKey: true });
+  assert.ok(/data-quick[ >]/.test(el.topbar()) && prevented === 1 && draws === 1 && focused === "[data-quick]");
+  el.quickHide(true);
+  assert.ok(!/data-quick[ >]/.test(el.topbar()) && focused === "[data-quick-open]", "the focus goes back to the icon");
+});

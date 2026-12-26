@@ -25,6 +25,31 @@ class SearchMixin {
     return this.quickQuery.trim().length < 2 ? [] : this.searchObjects(this.quickQuery);
   }
 
+  // The search stands behind an icon in the bar; its field opens over the bar, so nothing in it moves.
+  quickButton() {
+    if (!this.data) return "";
+    const shown = Boolean(this.quickShown || this.quickOpen || this.quickQuery);
+    return `<button type="button" class="nav iconly quickbtn" data-quick-open aria-expanded="${shown}" aria-label="${this.esc(this.t("quickLabel"))}" title="${this.esc(this.t("quickLabel"))} (${/Mac|iP/.test(globalThis.navigator?.platform || "") ? "⌘ K" : this.t("quickCtrl")})"><ha-icon icon="mdi:magnify"></ha-icon><span>${this.t("quickLabel")}</span></button>${shown ? this.quickSearchBox() : ""}`;
+  }
+  quickShow() {
+    if (!this.data) return;
+    this.quickShown = true;
+    this.render();
+    const input = this.shadowRoot?.querySelector?.("[data-quick]");
+    input?.focus?.(); input?.select?.();
+  }
+  quickHide(back = false) {
+    this.quickQuery = ""; this.quickOpen = this.quickShown = false; this.quickIndex = 0;
+    this.render();
+    if (back) this.shadowRoot?.querySelector?.("[data-quick-open]")?.focus?.();
+  }
+  // Ctrl K or ⌘ K opens it from anywhere on the page, before Home Assistant opens its own search.
+  quickKey(ev) {
+    if (!(ev.ctrlKey || ev.metaKey) || ev.altKey || ev.shiftKey || String(ev.key).toLowerCase() !== "k" || !this.data) return;
+    ev.preventDefault(); ev.stopPropagation();
+    this.quickShow();
+  }
+
   quickSearchBox() {
     if (!this.data) return "";
     const entries = this.quickOpen ? this.quickEntries() : [];
@@ -51,7 +76,7 @@ class SearchMixin {
   quickPick(key) {
     const obj = this.findObject(key);
     if (!obj) return;
-    this.quickQuery = ""; this.quickOpen = false; this.quickIndex = 0; this.menuOpen = null; this.navOpen = false;
+    this.quickQuery = ""; this.quickOpen = this.quickShown = false; this.quickIndex = 0; this.menuOpen = null; this.navOpen = false;
     this.openObject(obj);
   }
 
@@ -71,18 +96,19 @@ class SearchMixin {
         } else if (ev.key === "Enter" && results.length) {
           ev.preventDefault();
           this.quickGo(results[Math.min(this.quickIndex, results.length - 1)]);
-        } else if (ev.key === "Escape" && (this.quickOpen || this.quickQuery)) {
+        } else if (ev.key === "Escape") {
           ev.stopPropagation();
-          this.quickQuery = ""; this.quickOpen = false; this.render();
+          this.quickHide(true);
         }
       };
     }
+    root.querySelector("[data-quick-open]")?.addEventListener("click", () => (this.quickShown ? this.quickHide(true) : this.quickShow()));
     root.querySelectorAll("[data-quick-entry]").forEach(el => el.onclick = () => { const entry = this.quickEntries()[Number(el.dataset.quickEntry)]; if (entry) this.quickGo(entry); });
     if (!this._quickBound && root.addEventListener) {
       this._quickBound = true;
       root.addEventListener("click", ev => {
-        if (!this.quickOpen || (ev.composedPath?.() || []).some(node => node.classList?.contains?.("quick"))) return;
-        this.quickOpen = false; this.render();
+        if (!(this.quickOpen || this.quickShown) || (ev.composedPath?.() || []).some(node => node.classList?.contains?.("quick") || node.classList?.contains?.("quickbtn"))) return;
+        this.quickHide();
       });
     }
   }

@@ -585,6 +585,8 @@ const NAV_GROUPS = [
   ["navGroupSecurity", ["exposure", "dataflow", "secrets", "persons"]],
   ["navGroupExplore", ["inventory", "components", "graph", "changes"]],
 ];
+// The icon of each group in the bar.
+const GROUP_ICONS = { navGroupWatch: "mdi:eye-outline", navGroupMaintain: "mdi:wrench-outline", navGroupOperation: "mdi:pulse", navGroupSecurity: "mdi:shield-search", navGroupExplore: "mdi:database-outline" };
 // What the simple view shows in the bar; the full view shows NAV_GROUPS. A page that is open stays in the bar in either view,
 // so a jump (a goal, a notification, the search) never ends on a page the bar hides. Pages outside the bar are never hidden.
 const VIEWS = ["simple", "full"];
@@ -1704,6 +1706,8 @@ function navCompactRules(compact) {
     [".nav.active", "box-shadow:none;background:linear-gradient(var(--hk-blue),var(--hk-blue)) left top/3px 100% no-repeat,color-mix(in srgb,var(--hk-blue) 8%,transparent)"],
     [".navend", "margin:0;display:block"],
     [".navend .nav", "width:100%"],
+    [".navend>.quick", "position:relative;right:auto;top:auto;transform:none;margin:4px 0;box-shadow:none"],
+    [".navend>.quick input", "width:100%"],
     [".nav.iconly span", "display:inline"],
   ];
   const own = selector => (selector === ".top" || selector.startsWith(".top.") ? selector.replace(".top", ".top.compact") : `.top.compact ${selector}`);
@@ -1739,7 +1743,7 @@ class StylesMixin {
       @media(max-width:860px){.safebar{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;padding:6px 12px}}
       .top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:22px;padding:0 clamp(16px,2.4vw,32px);min-height:calc(60px*var(--hk-fs,1));border-bottom:1px solid var(--hk-border);background:var(--hk-surface)}
       .brand{display:flex;align-items:center;gap:10px;flex:none;padding:0;border:0;background:none;color:inherit;text-align:left;cursor:pointer}.brandtext{display:grid;gap:1px}.brand small{font-size:calc(11px*var(--hk-fs,1));line-height:1.1;color:var(--hk-muted);font-weight:500}.brand:hover small{color:var(--hk-text)}.brand.active small{color:var(--hk-blue-text);font-weight:700}.nav.iconly span{display:none}.brandmark{width:34px;height:34px;display:grid;place-items:center;flex:none}.brandmark img{width:34px;height:34px;object-fit:contain}.brandmark ha-icon{display:none}.brandmark.nologo{border-radius:10px;color:#fff;background:linear-gradient(135deg,#0394d5,#087dbb)}.brandmark.nologo ha-icon{display:block}.brand strong{font-weight:600;font-size:calc(17px*var(--hk-fs,1));white-space:nowrap}
-      .topnav{flex:1;min-width:0;display:flex;align-items:stretch;align-self:stretch;gap:2px}.navmenu{position:relative;display:flex;align-items:stretch}.navend{margin-left:auto;display:flex;align-items:stretch;gap:8px}.quick{position:relative;display:flex;align-items:center;align-self:center}.quick>ha-icon{position:absolute;left:8px;--mdc-icon-size:18px;color:var(--hk-muted);pointer-events:none}.quick input{width:190px;max-width:100%;min-height:36px;padding:0 10px 0 32px;border:1px solid var(--hk-border);border-radius:10px;background:var(--hk-surface);color:var(--hk-text);font:inherit}.quick input:focus{outline:2px solid var(--hk-blue);outline-offset:0}.quicklist{position:absolute;top:calc(100% + 6px);right:0;z-index:30;width:min(380px,90vw);max-height:60vh;overflow:auto;margin:0;padding:6px;list-style:none;border:1px solid var(--hk-border);border-radius:12px;background:var(--hk-surface);box-shadow:0 8px 24px rgba(0,0,0,.14)}.quicklist li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;padding:8px;border-radius:8px;cursor:pointer}.quicklist li.on,.quicklist li:hover{background:color-mix(in srgb,var(--hk-blue) 10%,transparent)}.quicklist li.grp{display:block;padding:8px 8px 2px;font-size:calc(11px*var(--hk-fs,1));letter-spacing:.04em;text-transform:uppercase;color:var(--hk-muted);cursor:default}.quicklist li.grp:hover{background:none}.quicklist li.none{display:block;color:var(--hk-muted);cursor:default}.jbtns{display:flex;gap:8px;margin-left:auto}.quicklist .row-text{min-width:0}.quicklist small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:860px){.quick{display:flex;margin:6px 0}.quick input{width:100%}.navend{flex-direction:column;align-items:stretch}}.navhead{display:none;padding:10px 12px 2px;color:var(--hk-muted);font-size:calc(10.5px*var(--hk-fs,1));font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+      .topnav{flex:1;min-width:0;display:flex;align-items:stretch;align-self:stretch;gap:2px}.navmenu{position:relative;display:flex;align-items:stretch}.navend{position:relative;margin-left:auto;display:flex;align-items:stretch;gap:8px}.navend>.quick{position:absolute;right:calc(100% - 44px);top:50%;transform:translateY(-50%);z-index:31;box-shadow:0 0 0 6px var(--hk-surface)}.navend>.quick input{width:min(320px,60vw)}.quick{position:relative;display:flex;align-items:center;align-self:center}.quick>ha-icon{position:absolute;left:8px;--mdc-icon-size:18px;color:var(--hk-muted);pointer-events:none}.quick input{width:190px;max-width:100%;min-height:36px;padding:0 10px 0 32px;border:1px solid var(--hk-border);border-radius:10px;background:var(--hk-surface);color:var(--hk-text);font:inherit}.quick input:focus{outline:2px solid var(--hk-blue);outline-offset:0}.quicklist{position:absolute;top:calc(100% + 6px);right:0;z-index:30;width:min(380px,90vw);max-height:60vh;overflow:auto;margin:0;padding:6px;list-style:none;border:1px solid var(--hk-border);border-radius:12px;background:var(--hk-surface);box-shadow:0 8px 24px rgba(0,0,0,.14)}.quicklist li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;padding:8px;border-radius:8px;cursor:pointer}.quicklist li.on,.quicklist li:hover{background:color-mix(in srgb,var(--hk-blue) 10%,transparent)}.quicklist li.grp{display:block;padding:8px 8px 2px;font-size:calc(11px*var(--hk-fs,1));letter-spacing:.04em;text-transform:uppercase;color:var(--hk-muted);cursor:default}.quicklist li.grp:hover{background:none}.quicklist li.none{display:block;color:var(--hk-muted);cursor:default}.jbtns{display:flex;gap:8px;margin-left:auto}.quicklist .row-text{min-width:0}.quicklist small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:860px){.quick{display:flex;margin:6px 0}.quick input{width:100%}.navend{flex-direction:column;align-items:stretch}}.navhead{display:none;padding:10px 12px 2px;color:var(--hk-muted);font-size:calc(10.5px*var(--hk-fs,1));font-weight:600;letter-spacing:.06em;text-transform:uppercase}
       .delbtn{display:inline-flex;align-items:center;justify-content:center;width:36px;min-width:36px;height:36px;min-height:36px;padding:0}.delbtn.small{width:32px;min-width:32px;height:32px;min-height:32px}.delbtn ha-icon{--mdc-icon-size:18px}.delbtn[disabled]{opacity:.5;cursor:not-allowed}
       .nav{min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 12px;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--hk-muted);background:transparent;font-weight:500;white-space:nowrap}.nav:hover{color:var(--hk-text);background:var(--hk-soft)}.nav ha-icon{--mdc-icon-size:20px}.nav .caret{--mdc-icon-size:16px;margin-left:-2px}
       .navpop{display:none;position:absolute;top:100%;left:0;min-width:210px;padding:6px;border:1px solid var(--hk-border);border-radius:12px;background:var(--hk-surface);box-shadow:0 8px 24px rgba(0,0,0,.14)}.navmenu.open .navpop{display:grid;gap:2px}.navpop .nav{min-height:40px;border-bottom:0;border-radius:8px}.navpop .navst{margin-left:auto;font-weight:500}.navpop em{margin-left:auto}.navpop .nav.active{box-shadow:none;background-image:linear-gradient(var(--hk-blue),var(--hk-blue));background-size:3px 100%;background-repeat:no-repeat;background-position:left top}
@@ -11345,7 +11349,7 @@ class SearchPagesMixin {
 
   quickGo(entry) {
     if (entry.kind === "object") return this.quickPick(this.objectKey(entry.item));
-    this.quickQuery = ""; this.quickOpen = false; this.quickIndex = 0; this.menuOpen = null; this.navOpen = false;
+    this.quickQuery = ""; this.quickOpen = this.quickShown = false; this.quickIndex = 0; this.menuOpen = null; this.navOpen = false;
     const view = entry.kind === "filter" ? (entry.objectStatus ? "inventory" : "findingsNav") : entry.view;
     if (view !== this.view) this.noteJump(view);
     this.view = view; this.findOpen = this.wlOpen = ""; this.pages = {}; this.selected = null; this.trail = []; this.graphTrail = []; this.graphOrigin = null;
@@ -11392,6 +11396,31 @@ class SearchMixin {
     return this.quickQuery.trim().length < 2 ? [] : this.searchObjects(this.quickQuery);
   }
 
+  // The search stands behind an icon in the bar; its field opens over the bar, so nothing in it moves.
+  quickButton() {
+    if (!this.data) return "";
+    const shown = Boolean(this.quickShown || this.quickOpen || this.quickQuery);
+    return `<button type="button" class="nav iconly quickbtn" data-quick-open aria-expanded="${shown}" aria-label="${this.esc(this.t("quickLabel"))}" title="${this.esc(this.t("quickLabel"))} (${/Mac|iP/.test(globalThis.navigator?.platform || "") ? "⌘ K" : this.t("quickCtrl")})"><ha-icon icon="mdi:magnify"></ha-icon><span>${this.t("quickLabel")}</span></button>${shown ? this.quickSearchBox() : ""}`;
+  }
+  quickShow() {
+    if (!this.data) return;
+    this.quickShown = true;
+    this.render();
+    const input = this.shadowRoot?.querySelector?.("[data-quick]");
+    input?.focus?.(); input?.select?.();
+  }
+  quickHide(back = false) {
+    this.quickQuery = ""; this.quickOpen = this.quickShown = false; this.quickIndex = 0;
+    this.render();
+    if (back) this.shadowRoot?.querySelector?.("[data-quick-open]")?.focus?.();
+  }
+  // Ctrl K or ⌘ K opens it from anywhere on the page, before Home Assistant opens its own search.
+  quickKey(ev) {
+    if (!(ev.ctrlKey || ev.metaKey) || ev.altKey || ev.shiftKey || String(ev.key).toLowerCase() !== "k" || !this.data) return;
+    ev.preventDefault(); ev.stopPropagation();
+    this.quickShow();
+  }
+
   quickSearchBox() {
     if (!this.data) return "";
     const entries = this.quickOpen ? this.quickEntries() : [];
@@ -11418,7 +11447,7 @@ class SearchMixin {
   quickPick(key) {
     const obj = this.findObject(key);
     if (!obj) return;
-    this.quickQuery = ""; this.quickOpen = false; this.quickIndex = 0; this.menuOpen = null; this.navOpen = false;
+    this.quickQuery = ""; this.quickOpen = this.quickShown = false; this.quickIndex = 0; this.menuOpen = null; this.navOpen = false;
     this.openObject(obj);
   }
 
@@ -11438,18 +11467,19 @@ class SearchMixin {
         } else if (ev.key === "Enter" && results.length) {
           ev.preventDefault();
           this.quickGo(results[Math.min(this.quickIndex, results.length - 1)]);
-        } else if (ev.key === "Escape" && (this.quickOpen || this.quickQuery)) {
+        } else if (ev.key === "Escape") {
           ev.stopPropagation();
-          this.quickQuery = ""; this.quickOpen = false; this.render();
+          this.quickHide(true);
         }
       };
     }
+    root.querySelector("[data-quick-open]")?.addEventListener("click", () => (this.quickShown ? this.quickHide(true) : this.quickShow()));
     root.querySelectorAll("[data-quick-entry]").forEach(el => el.onclick = () => { const entry = this.quickEntries()[Number(el.dataset.quickEntry)]; if (entry) this.quickGo(entry); });
     if (!this._quickBound && root.addEventListener) {
       this._quickBound = true;
       root.addEventListener("click", ev => {
-        if (!this.quickOpen || (ev.composedPath?.() || []).some(node => node.classList?.contains?.("quick"))) return;
-        this.quickOpen = false; this.render();
+        if (!(this.quickOpen || this.quickShown) || (ev.composedPath?.() || []).some(node => node.classList?.contains?.("quick") || node.classList?.contains?.("quickbtn"))) return;
+        this.quickHide();
       });
     }
   }
@@ -12199,8 +12229,8 @@ class WorklistMixin {
   wlCard(title, sub, body) { return `<section class="panel ovchart wlcard"><div class="panelhead"><div><h2>${this.esc(title)}</h2>${sub ? `<p>${this.esc(sub)}</p>` : ""}</div></div>${body}</section>`; }
 }
 
-Object.assign(TEXT.de, { wlGood: "In Ordnung", wlFacts: "Einzelheiten", wlPrev: "Vorheriger Eintrag", wlNext: "Nächster Eintrag", wlMore: "{n} weitere, hier nicht einzeln gezeigt", wlNothing: "Hier ist nichts." });
-Object.assign(TEXT.en, { wlGood: "In order", wlFacts: "Details", wlPrev: "Previous entry", wlNext: "Next entry", wlMore: "{n} more, not listed one by one here", wlNothing: "Nothing here." });
+Object.assign(TEXT.de, { wlGood: "In Ordnung", wlFacts: "Einzelheiten", wlPrev: "Vorheriger Eintrag", wlNext: "Nächster Eintrag", wlMore: "{n} weitere, hier nicht einzeln gezeigt", wlNothing: "Hier ist nichts.", quickCtrl: "Strg K" });
+Object.assign(TEXT.en, { wlGood: "In order", wlFacts: "Details", wlPrev: "Previous entry", wlNext: "Next entry", wlMore: "{n} more, not listed one by one here", wlNothing: "Nothing here.", quickCtrl: "Ctrl K" });
 
 // FlowMixin: the "Ablauf" tab of an automation or script: triggers, conditions and actions as a readable tree; mixed in by 99-register.js.
 // The configuration is the one the detail request already delivers; nothing here reads Home Assistant.
@@ -32938,6 +32968,8 @@ class HAHousekeeperPanel extends HTMLElement {
     window.addEventListener?.("popstate", this._onPop);
     this._onResize = () => { globalThis.cancelAnimationFrame?.(this._fitFrame); this._fitFrame = globalThis.requestAnimationFrame?.(() => this.fitNav(this.shadowRoot)); };
     window.addEventListener?.("resize", this._onResize);
+    this._onQuickKey = ev => this.quickKey(ev);
+    window.addEventListener?.("keydown", this._onQuickKey, true);
     this.installFonts();
     this.startScanWatch();
     this.render();
@@ -32978,6 +33010,7 @@ class HAHousekeeperPanel extends HTMLElement {
     this.stopScanWatch();
     window.removeEventListener?.("popstate", this._onPop);
     window.removeEventListener?.("resize", this._onResize);
+    window.removeEventListener?.("keydown", this._onQuickKey, true);
     for (const name of ["_warmupTimer", "_searchTimer", "_tipTimer", "_monitorTimer", "_monitorPreviewTimer", "_tipHide", "_fcToastTimer", "_dbCheckTimer", "_spaceTimer", "_fxTimer"]) {
       if (this[name]) globalThis.clearTimeout?.(this[name]);
       this[name] = null;
@@ -33757,11 +33790,11 @@ class HAHousekeeperPanel extends HTMLElement {
     const menu = ([label, views]) => {
       const open = this.menuOpen === label;
       const sum = views.reduce((n, v) => n + (typeof counts[v] === "number" ? counts[v] : 0), 0);
-      return `<div class="navmenu${open ? " open" : ""}"><button class="nav menubtn ${views.includes(this.view) ? "group-active" : ""}" data-menu="${label}" aria-expanded="${open}" aria-controls="menu-${label}"><span>${this.t(label)}</span>${sum ? `<em aria-label="${this.esc(this.t("groupOpen", { count: this.formatNumber(sum) }))}">${this.formatNumber(sum)}</em>` : ""}<ha-icon class="caret" icon="mdi:chevron-down"></ha-icon></button><div class="navpop" id="menu-${label}" role="group" aria-label="${this.esc(this.t(label))}"><p class="navhead" aria-hidden="true">${this.t(label)}</p>${views.map(item).join("")}</div></div>`;
+      return `<div class="navmenu${open ? " open" : ""}"><button class="nav menubtn ${views.includes(this.view) ? "group-active" : ""}" data-menu="${label}" aria-expanded="${open}" aria-controls="menu-${label}"><ha-icon icon="${GROUP_ICONS[label] || "mdi:folder-outline"}"></ha-icon><span>${this.t(label)}</span>${sum ? `<em aria-label="${this.esc(this.t("groupOpen", { count: this.formatNumber(sum) }))}">${this.formatNumber(sum)}</em>` : ""}<ha-icon class="caret" icon="mdi:chevron-down"></ha-icon></button><div class="navpop" id="menu-${label}" role="group" aria-label="${this.esc(this.t(label))}"><p class="navhead" aria-hidden="true">${this.t(label)}</p>${views.map(item).join("")}</div></div>`;
     };
     return `<header class="top${this.navCompact ? " compact" : ""}${this.navOpen ? " open" : ""}">${this.haMenuButton()}<button class="brand${this.view === "overview" ? " active" : ""}" data-view="overview" ${this.view === "overview" ? 'aria-current="page"' : ""}><span class="brandmark"><img src="/ha_housekeeper/logo.png" alt="" onerror="this.parentNode.classList.add('nologo');this.remove()"><ha-icon icon="mdi:broom"></ha-icon></span><span class="brandtext"><strong>${this.t("title")}</strong><small>${this.t("overview")}</small></span></button>
       <button class="navtoggle" data-navtoggle aria-expanded="${Boolean(this.navOpen)}" aria-controls="topnav"><ha-icon icon="mdi:menu"></ha-icon><span>${this.t("navMenu")}</span></button>
-      <nav class="topnav" id="topnav" aria-label="${this.esc(this.t("navMain"))}">${direct[1].filter(view => view !== "overview").map(item).join("")}${menus.map(menu).join("")}<div class="navend">${this.quickSearchBox()}${item("settings")}</div></nav></header>`;
+      <nav class="topnav" id="topnav" aria-label="${this.esc(this.t("navMain"))}">${direct[1].filter(view => view !== "overview").map(item).join("")}${menus.map(menu).join("")}<div class="navend">${this.quickButton()}${item("settings")}</div></nav></header>`;
   }
 
   // The words beside the views of Monitoring: what is due or impaired, or that a function is switched off.
@@ -34011,8 +34044,9 @@ class HAHousekeeperPanel extends HTMLElement {
       root.addEventListener("keydown", ev => {
         const typing = (ev.composedPath?.()[0]?.matches?.("input,select,textarea")) || ev.metaKey || ev.ctrlKey || ev.altKey;
         if (ev.key === "/" && !typing) {
-          const box = root.querySelector("[data-lq]") || root.querySelector("[data-quick]");
-          if (box) { ev.preventDefault(); box.focus(); box.select?.(); }
+          const box = root.querySelector("[data-lq]");
+          ev.preventDefault();
+          if (box) { box.focus(); box.select?.(); } else this.quickShow();
         } else if (ev.key === "Escape" && !ev._hkEsc && !this.menuOpen && !this.navOpen && !(ev.composedPath?.()[0]?.matches?.("input,select,textarea"))) {
           if (this.selected) { ev.preventDefault(); this.goBack(); }
           else if (this.plan && this.plan.status === "dry_run") { ev.preventDefault(); root.querySelector("[data-plan-close]")?.click(); }

@@ -208,6 +208,8 @@ const NAV_GROUPS = [
   ["navGroupSecurity", ["exposure", "dataflow", "secrets", "persons"]],
   ["navGroupExplore", ["inventory", "components", "graph", "changes"]],
 ];
+// The icon of each group in the bar.
+const GROUP_ICONS = { navGroupWatch: "mdi:eye-outline", navGroupMaintain: "mdi:wrench-outline", navGroupOperation: "mdi:pulse", navGroupSecurity: "mdi:shield-search", navGroupExplore: "mdi:database-outline" };
 // What the simple view shows in the bar; the full view shows NAV_GROUPS. A page that is open stays in the bar in either view,
 // so a jump (a goal, a notification, the search) never ends on a page the bar hides. Pages outside the bar are never hidden.
 const VIEWS = ["simple", "full"];
