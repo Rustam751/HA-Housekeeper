@@ -430,14 +430,14 @@ class SensorErrorsMixin {
     const { from, to, marks } = this.serrScale(measure ? Math.min(...all) : Math.min(0, ...all), Math.max(...all));
     // The numbers of the wrong bar stand in a row of their own above the chart, so they never cover another bar.
     const label = bars.filter(b => b.off).sort((a, b) => Math.abs((b.was[1] - b.was[0]) - (b.now[1] - b.now[0])) - Math.abs((a.was[1] - a.was[0]) - (a.now[1] - a.now[0])))[0];
-    const extra = label ? 34 : 0, W = phone ? 360 : 1000, H = (phone ? 220 : 250) + extra, left = phone ? 52 : 64, foot = 24, head = 26 + extra, bw = (W - left) / bars.length;
+    const extra = label ? 20 : 0, W = phone ? 360 : 1000, H = (phone ? 170 : 184) + extra, left = phone ? 52 : 64, foot = 24, head = 18 + extra, bw = (W - left) / bars.length;
     const y = v => H - foot - ((v - from) / (to - from)) * (H - foot - head);
     const text = v => (measure && Array.isArray(v) ? `${this.serrNum(v[0])} – ${this.serrNum(v[1], unit)}` : this.serrNum(v, unit));
     const every = this.serrEvery(bars.length, phone);
     const range = su.whole ? null : this.rangeNow();
     const grid = marks.map(v => `<line class="grid" x1="${left}" x2="${W}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text x="${left - 8}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${this.esc(this.serrNum(v))}</text>`).join("");
     const said = [], drawn = bars.map((b, i) => {
-      const x = left + i * bw, w = Math.min(bw * .68, 54), cx = x + bw / 2;
+      const x = left + i * bw, w = Math.min(bw * .6, 36), cx = x + bw / 2;
       const box = (pair, cls) => { const h = Math.max(2, y(pair[0]) - y(pair[1])); return `<rect class="${cls}" x="${(cx - w / 2).toFixed(1)}" y="${(y(pair[0]) - h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(3, h / 2, w / 2).toFixed(1)}"/>`; };
       const picked = d.level === "day" && range && b.end > range.from && b.start < range.to;
       const name = this.serrSlotName(d.level, b.start, b.end);
@@ -445,8 +445,8 @@ class SensorErrorsMixin {
       if (b.was) said.push([b.start, b.end, name, value]);
       // The longer bar goes behind, so both stay visible whichever is larger.
       const shape = !b.was ? "" : !b.off ? box(b.was, "ubar") : b.was[1] - b.was[0] >= b.now[1] - b.now[0] ? box(b.was, "ubar bad") + box(b.now, "ubar good") : box(b.now, "ubar good") + box(b.was, "ubar bad");
-      const anchor = cx + 90 > W ? "end" : cx - 90 < 0 ? "start" : "middle", tx = (anchor === "end" ? cx + w / 2 : anchor === "start" ? cx - w / 2 : cx).toFixed(1);
-      const note = b === label ? `<line class="grid" x1="${cx.toFixed(1)}" x2="${cx.toFixed(1)}" y1="38" y2="${y(Math.max(b.was[1], b.now[1])).toFixed(1)}"/><text class="val" x="${tx}" y="14" text-anchor="${anchor}">${this.esc(text(b.value))}</text><text x="${tx}" y="31" text-anchor="${anchor}">${this.esc(this.t("serrRight", { value: text(b.after) }))}</text>` : "";
+      const anchor = cx + 135 > W ? "end" : cx - 135 < 0 ? "start" : "middle", tx = (anchor === "end" ? cx + w / 2 : anchor === "start" ? cx - w / 2 : cx).toFixed(1);
+      const note = b === label ? `<line class="grid" x1="${cx.toFixed(1)}" x2="${cx.toFixed(1)}" y1="20" y2="${y(Math.max(b.was[1], b.now[1])).toFixed(1)}"/><text class="val" x="${tx}" y="14" text-anchor="${anchor}">${this.esc(text(b.value))}<tspan class="sub" dx="8">${this.esc(this.t("serrRight", { value: text(b.after) }))}</tspan></text>` : "";
       const tick = b.off || (i % every === 0 && !(every > 1 && (bars[i - 1]?.off || bars[i + 1]?.off))) ? `<text x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="middle">${this.esc(this.serrSlotLabel(d.level, b.start))}</text>` : "";
       const hit = b.was ? this.slotHit(b.off ? " off" : "", b.start, b.end, `x="${x.toFixed(1)}" y="${head - 16}" width="${bw.toFixed(1)}" height="${H - head + 14}"`, say, picked, `<title>${this.esc(say)}</title>`) : "";
       return `${picked ? `<rect class="picked" x="${x.toFixed(1)}" y="${head - 16}" width="${bw.toFixed(1)}" height="${H - foot - head + 16}" rx="4"/>` : ""}${shape}${note}${tick}${hit}`;
@@ -493,8 +493,8 @@ class SensorErrorsMixin {
   lineChart() {
     const su = this.su, d = su.data, unit = d.unit || "", measure = d.kind === "measurement", phone = this.fcPhone(), points = this.linePoints(), list = this.sensorFindings(), multi = list.length > 1;
     if (!points.length) return `<div class="emptymsg info">${this.t("rangeNoData")}</div>`;
-    const flags = list.map((f, i) => ({ f, i })).filter(({ f }) => f.bad_first < d.end && f.bad_last >= d.start), extra = flags.length ? 40 : 0;
-    const W = phone ? 360 : 1000, H = (phone ? 220 : 250) + extra, left = phone ? 52 : 64, foot = 24, head = 26 + extra;
+    const flags = list.map((f, i) => ({ f, i })).filter(({ f }) => f.bad_first < d.end && f.bad_last >= d.start), extra = flags.length ? 22 : 0;
+    const W = phone ? 360 : 1000, H = (phone ? 170 : 184) + extra, left = phone ? 52 : 64, foot = 24, head = 18 + extra;
     const all = points.flatMap(p => [p.n, p.f, p.low ?? p.f, p.high ?? p.f]), { from, to, marks } = this.serrScale(Math.min(...all), Math.max(...all));
     const x = t => left + ((t - d.start) / (d.end - d.start)) * (W - left), y = v => H - foot - ((v - from) / (to - from)) * (H - foot - head), at = (t, v) => `${x(t).toFixed(1)},${y(v).toFixed(1)}`;
     const eps = SERR_EPS * Math.max(1, ...all.map(Math.abs)), differs = p => p.wrong ?? Math.abs(p.n - p.f) > eps, line = (cls, pts) => `<polyline class="${cls}" points="${pts.join(" ")}"/>`;
@@ -517,20 +517,20 @@ class SensorErrorsMixin {
       g += `<polygon class="diff" points="${[...now, ...[...right].reverse()].join(" ")}"/>${line("now", now)}${line("fix", right)}`;
       if (j === points.length - 1 && x(last.t) - x(part[0].t) > (phone ? 90 : 150) && Math.abs(y(last.n) - y(last.f)) > 30) for (const [v, key] of [[last.n, "serrKeyNow"], [last.f, "serrKeyFix"]]) g += `<text class="val" x="${(x(last.t) - 6).toFixed(1)}" y="${(y(v) - 8).toFixed(1)}" text-anchor="end">${this.esc(`${this.t(key)}: ${this.serrNum(v, unit)}`)}</text>`;
     }
-    if (measure) g += points.filter(differs).map(p => `<circle class="dot bad" cx="${x(p.t).toFixed(1)}" cy="${y(p.n).toFixed(1)}" r="4.5"/><circle class="dot good" cx="${x(p.t).toFixed(1)}" cy="${y(p.f).toFixed(1)}" r="4.5"/>`).join("");
+    if (measure) g += points.filter(differs).map(p => `<circle class="dot bad" cx="${x(p.t).toFixed(1)}" cy="${y(p.n).toFixed(1)}" r="3.5"/><circle class="dot good" cx="${x(p.t).toFixed(1)}" cy="${y(p.f).toFixed(1)}" r="3.5"/>`).join("");
     // With an own pick the finding is not corrected, but it stays marked.
-    if (measure) g += flags.map(({ f }) => [points.find(p => f.bad_first < p.b && f.bad_last >= p.a), this.serrValues(f).was]).filter(([p]) => p && !p.wrong).map(([p, v]) => `<circle class="dot bad" cx="${x(p.t).toFixed(1)}" cy="${y(v).toFixed(1)}" r="4.5"/>`).join("");
+    if (measure) g += flags.map(({ f }) => [points.find(p => f.bad_first < p.b && f.bad_last >= p.a), this.serrValues(f).was]).filter(([p]) => p && !p.wrong).map(([p, v]) => `<circle class="dot bad" cx="${x(p.t).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3.5"/>`).join("");
     // The findings stand in a row of their own; without room for its words one keeps its number, or only its place.
     let free = 0;
     const words = d.level === "day" || !multi || !phone, slots = d.slots, slotOf = t => slots.find(([a, b]) => t >= a && t < b) || slots[0];
     for (const { f, i } of flags) {
       const flag = this.serrFlag(f, i, multi, d.level), px = x(d.level === "day" ? (Math.max(f.bad_first, d.start) + Math.min(f.bad_last, d.end)) / 2 : f.bad_first);
-      const wide = Math.max(flag.what.length * 7.6, flag.sub.length * 6.6) + (flag.n ? 24 : 0), start = Math.min(Math.max(px - wide / 2, 2, free), W - wide), full = words && start >= free && start <= px + 4 && start + wide >= px - 4;
+      const wide = flag.what.length * 7.6 + flag.sub.length * 6.6 + 8 + (flag.n ? 22 : 0), start = Math.min(Math.max(px - wide / 2, 2, free), W - wide), full = words && start >= free && start <= px + 4 && start + wide >= px - 4;
       const dot = Math.min(px, W - 10);
       if (!full && (!flag.n || dot - 10 < free)) continue;
-      g += `<line class="grid" x1="${px.toFixed(1)}" x2="${px.toFixed(1)}" y1="${full ? 40 : 22}" y2="${head - 4}"/>`;
-      if (flag.n) g += `<circle class="bdot" cx="${(full ? start + 10 : dot).toFixed(1)}" cy="11" r="9"/><text class="bnum" x="${(full ? start + 10 : dot).toFixed(1)}" y="15" text-anchor="middle">${flag.n}</text>`;
-      if (full) g += `<text class="val" x="${(start + (flag.n ? 24 : 0)).toFixed(1)}" y="15">${this.esc(flag.what)}</text><text x="${(start + (flag.n ? 24 : 0)).toFixed(1)}" y="32">${this.esc(flag.sub)}</text>`;
+      g += `<line class="grid" x1="${px.toFixed(1)}" x2="${px.toFixed(1)}" y1="21" y2="${head - 4}"/>`;
+      if (flag.n) g += `<circle class="bdot" cx="${(full ? start + 10 : dot).toFixed(1)}" cy="11" r="8"/><text class="bnum" x="${(full ? start + 10 : dot).toFixed(1)}" y="15" text-anchor="middle">${flag.n}</text>`;
+      if (full) g += `<text class="val" x="${(start + (flag.n ? 22 : 0)).toFixed(1)}" y="15">${this.esc(flag.what)}<tspan class="sub" dx="8">${this.esc(flag.sub)}</tspan></text>`;
       free = full ? start + wide + 10 : dot + 12;
     }
     const said = [], name = this.lineName(), every = this.serrEvery(slots.length, phone), found = slots.map(([a, b]) => flags.some(({ f }) => f.bad_first < b && f.bad_last >= a));
@@ -581,7 +581,7 @@ class SensorErrorsMixin {
     const head = p.a === undefined ? this.serrDate(p.t, { dateStyle: "medium", timeStyle: "short" }) : this.serrPeriod(d.level === "day" ? "range" : "day", p.a, p.b);
     const rows = p.was ? ["serrHigh", "serrMean", "serrLow"].map((key, i) => row(this.t(key), p.was[i], p.now[i])).join("") : off ? row(this.t("serrKeyNow"), p.n, p.n) + row(this.t("serrKeyFix"), p.f, p.f) : row(this.lineName(), p.f, p.f);
     tip.innerHTML = `<b>${this.esc(head)}</b>${rows}`; tip.hidden = false;
-    cross.innerHTML = `<line x1="${x}" x2="${x}" y1="${c.head - 10}" y2="${c.H - c.foot}"/>${p.was && off ? "" : `<circle class="dot ${off ? "good" : "same"}" cx="${x}" cy="${c.y(p.f)}" r="4.5"/>${off ? `<circle class="dot bad" cx="${x}" cy="${c.y(p.n)}" r="4.5"/>` : ""}`}`;
+    cross.innerHTML = `<line x1="${x}" x2="${x}" y1="${c.head - 10}" y2="${c.H - c.foot}"/>${p.was && off ? "" : `<circle class="dot ${off ? "good" : "same"}" cx="${x}" cy="${c.y(p.f)}" r="3.5"/>${off ? `<circle class="dot bad" cx="${x}" cy="${c.y(p.n)}" r="3.5"/>` : ""}`}`;
     const k = box.width / c.W, room = x * k + 14 + tip.offsetWidth > box.width;
     tip.style.left = `${Math.max(0, room ? x * k - tip.offsetWidth - 14 : x * k + 14)}px`; tip.style.top = `${(c.head + 4) * k}px`;
   }
