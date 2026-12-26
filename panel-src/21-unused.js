@@ -551,6 +551,7 @@ class UnusedMixin {
   lowBatteries() { return this.data ? [...this.batteryRows(), ...this.batteryVoltRows()].filter(r => r.low) : []; }
 
   batteriesView() {
+    if (!this.isClassic()) return this.batteriesViewNew();
     const all = this.batteryTableRows(), low = all.filter(r => r.low);
     this.lvState("batteries", "left", "asc");
     const areas = [...new Set(all.map(r => this.areaName(r.item)).filter(Boolean))].sort();

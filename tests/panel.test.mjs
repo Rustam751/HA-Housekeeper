@@ -12369,7 +12369,12 @@ test("a page can name its third level and an assistant hides the list", () => {
   assert.equal(names(page("split")), "In order,In order,In order", "the name does not stay for the next page");
   el.view = "recorder";
   assert.ok(el.wlOn());
-  for (const key of ["phoneSwap", "personLeaves"]) { el[key] = {}; assert.ok(!el.wlOn(), key); el[key] = null; }
+  for (const key of ["phoneSwap", "personLeaves"]) {
+    el[key] = {};
+    el.view = "persons"; assert.ok(!el.wlOn(), key);
+    el.view = "recorder"; assert.ok(el.wlOn(), `${key} left open does not switch off another page`);
+    el[key] = null;
+  }
 });
 
 test("the header shows an icon per area and the search as an icon", () => {
@@ -12665,3 +12670,77 @@ test("the rebuilt pages lack nothing of the classic ones: menu of a short list, 
   assert.equal(el.runPoints()[0].line, "Its runs are not known here");
   assert.ok(el.scriptsList(el.overviewRows(el.diag.quality.scripts)).includes(`${el.runsDuration(1500)} / ${el.runsDuration(4000)}`));
 });
+
+// The batteries page in its new form: one low, one silent, three with a forecast, one device with three sensors.
+function batteryPage() {
+  const env = panel("en", { setTimeout: () => 0, clearTimeout() {} }), { el } = env;
+  el.prefs = { ...el.prefs, pages: "new" }; el._fxMode = "split"; el.render = () => {}; el.view = "batteries"; el._btRequested = true;
+  const o = (object_id, name, extra) => ({ object_type: "entity", object_id, name, device_class: "battery", unit: "%", status: "active", state: "80", ...extra });
+  const row = (id, days_left, state = "falling") => ({ entity_id: id, level: 80, slope: -1, days_left, state });
+  el.data = { ...DATA, findings: [], meta: { ...DATA.meta, low_battery_percent: 20 }, objects: [
+    { object_type: "device", object_id: "dev", name: "Lock", status: "active" },
+    o("sensor.low", "Low", { state: "20" }), o("sensor.gone", "Gone", { status: "unavailable", state: "unavailable" }), o("sensor.soon", "Soon"), o("sensor.later", "Later"), o("sensor.stable", "Stable"),
+    o("sensor.lock", "Lock level", { device_id: "dev" }), o("sensor.lock_v", "Lock volts", { device_id: "dev", unit: "V", state: "3" }), o("binary_sensor.lock_low", "Lock warning", { device_id: "dev", unit: null, state: "off" }),
+    o("sensor.coin", "Coin", { unit: "V", state: "2.71" }), o("binary_sensor.flag", "Flag", { unit: null, state: "on" }),
+  ] };
+  el.batteryTrend = { available: true, busy: false, unknown: 1, replaced: [], custom_types: [], rows: [row("sensor.soon", 30), row("sensor.later", 31), row("sensor.stable", null, "stable"), row("sensor.lock", null, "far")],
+    types: { "sensor.low": "2× AA", "sensor.gone": "AA", "sensor.soon": "Rechargeable", "sensor.coin": "CR2032" },
+    voltage: { unknown: 0, rows: [{ entity_id: "sensor.lock_v", level: 3, state: "stable", days_left: null, slope: 0, limit: 2.4, type: "coin3" }, { entity_id: "sensor.coin", level: 2.71, state: "stable", days_left: null, slope: 0, limit: 2.4, type: "coin3" }] } };
+  return env;
+}
+
+test("batteries show what is due, what to buy and when", () => {
+  const { el } = batteryPage();
+  const level = html => Object.fromEntries([...html.matchAll(/data-wl-row="([^"]+)"/g)].map(m => [m[1], el._wlNav.find(i => i.id === m[1]).level]));
+  const rowOf = (html, id) => html.split('data-wl-row="').find(x => x.startsWith(id));
+  let html = el.batteriesView();
+  assert.deepEqual(level(html), { "binary_sensor.flag": "now", "sensor.low": "now", "sensor.gone": "now", "sensor.soon": "soon", "sensor.later": "good", "sensor.coin": "good", "sensor.lock": "good", "sensor.stable": "good" }, "one row for a device with three sensors");
+  assert.match(html, /AA<\/span><b>3×/, "2× AA and AA make three");
+  assert.ok(html.includes('data-wl-filter="cell|charge"') && html.includes('data-wl-filter="cell|none"'));
+  assert.ok(rowOf(html, "sensor.coin").includes("2.71 V") && !rowOf(html, "sensor.coin").includes("wlbar"), "volts have no bar");
+  assert.ok(rowOf(html, "binary_sensor.flag").includes(el.t("btnWeak")) && !/null|undefined|NaN/.test(html));
+  el.lv.wl_batteries_list.f = { cell: ["AA"] };
+  assert.deepEqual(Object.keys(level(el.batteriesView())), ["sensor.low", "sensor.gone"]);
+  el.lv.wl_batteries_list.f = {};
+  el.wlOpen = "binary_sensor.flag";
+  html = el.batteriesView();
+  assert.ok(html.includes("fxdet") && html.includes('class="btn primary" data-bt-type="binary_sensor.flag"'), "without a type the one button sets it");
+  el.btEdit = "binary_sensor.flag"; assert.ok(el.batteriesView().includes("data-bt-type-save")); el.btEdit = "";
+  el.wlOpen = "sensor.low";
+  assert.ok(!el.batteriesView().includes('class="btn primary" data-bt-type'));
+  el.batSeries = new Map([["sensor.coin", { kind: "battery", unit: "V", limit: 2.4, points: [[1, 3], [86401, 2.71]] }]]); el._batSeriesFor = el.data; el.wlOpen = "sensor.coin";
+  assert.ok(el.batteriesView().includes("low from 2.40 V"));
+  el.wlOpen = "";
+  const trend = el.batteryTrend;
+  el.batteryTrend = null;
+  html = el.batteriesView();
+  assert.ok(!html.includes("data-wl-level") && html.includes(el.t("btLoading")), "no levels before the forecast is there");
+  for (const [state, error, note] of [[null, "boom", "boom"], [{ ...trend, available: false, rows: [], voltage: null }, "", el.t("btNoRecorder")]]) {
+    el.batteryTrend = state; el.batteryTrendError = error; el._wlFor = "";
+    html = el.batteriesView();
+    assert.ok(html.includes('data-wl-row="sensor.low"') && html.includes(note) && !html.includes(el.t("btnWhen")), note);
+  }
+  el.batteryTrend = trend; el.batteryTrendError = "";
+  el.view = "overview"; el.wlOpen = "x"; el.viewTab = { batteries: "kinds" }; (el.lv.wl_batteries_list ||= {}).q = "old";
+  jumpTo(el, { jump: "batteries", jumpBattery: "low", jumpClear: "batteries" });
+  html = el.batteriesView();
+  assert.deepEqual([...new Set(Object.values(level(html)))], ["now"]);
+});
+
+test("choosing several on one page does not touch the choice of another one", () => {
+  const { el, page } = workPage();
+  el.view = "recorder"; el.batSel = new Set(["sensor.a"]);
+  const button = { addEventListener(_, fn) { button.click = fn; } }, root = { querySelectorAll: () => [], querySelector: s => (s === "[data-wl-pick]" ? button : null) };
+  page("split", { bulk: "", picking: false }); el.bindWorklist(root); button.click();
+  assert.ok(el.wlPick && el.batSel.size === 1);
+  el.excludeSel.add("x");
+  page("split", { bulk: "", picking: true }); el.bindWorklist(root); button.click();
+  assert.ok(!el.wlPick && !el.excludeSel.size && el.batSel.size === 1);
+});
+
+// A click on a link of another page, with the data it carries.
+function jumpTo(el, dataset) {
+  const link = { dataset, addEventListener(_, fn) { link.onclick = fn; } };
+  el.shadowRoot.querySelectorAll = selector => (selector === "[data-jump]" ? [link] : []);
+  el.bind(); link.onclick();
+}

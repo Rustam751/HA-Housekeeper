@@ -83,7 +83,7 @@ const VIEWS = {
   bulk_bat: "view=batteries&bulk=bat", bulk_unref: "view=unreferenced&bulk=unref", bulk_marks_review: "view=exceptions&bulk=marks-review", bulk_marks_kind: "view=exceptions&bulk=marks-kind",
 };
 // The rebuilt pages: as they open, with a point open, and the classic form.
-for (const [name, view] of [["maintenance", "maintenance"], ["reliability", "reliability"], ["runs", "runs"], ["recorder", "recorder"], ["policies", "policies"]]) {
+for (const [name, view] of [["maintenance", "maintenance"], ["reliability", "reliability"], ["runs", "runs"], ["recorder", "recorder"], ["policies", "policies"], ["batteries", "batteries"]]) {
   VIEWS[`${name}_open`] = `view=${view}&wopen=1`;
   VIEWS[`${name}_classic`] = `view=${view}&fpage=classic`;
 }
@@ -271,6 +271,14 @@ const PAGE = `<!doctype html><html lang="${language}"><head><meta charset="utf-8
         const flow = [null, [1, 2], [0, 1], [3, 0], [0, 4], null, [1, 1], [2, 5], [0, 0], [1, 3]];
         return { points: flow.map((v, i) => ({ at: new Date(Date.now() - (9 - i) * 864e5).toISOString(), entry_topics: Object.fromEntries(Object.entries(now).map(([k, n], j) => [k, Math.max(0, n + ((9 - i) * (j % 2 ? 1 : 2)) % 7)])), flow: v && { new: v[0], done: v[1] } })) };
       }
+      // The batteries (their objects are added below): low, silent, soon, later, in volts, a pack that is charged.
+      if (t.endsWith("/battery_trend")) {
+        const row = (n, days_left, slope, state = "falling") => ({ entity_id: "sensor.akku_" + n, level: 50, slope, days_left, state }), many = Array.from({ length: 14 }, (_, i) => row(10 + i, 34 + i * 4, -0.6));
+        return { available: true, busy: false, unknown: 2, replaced: [{ entity_id: "sensor.akku_9", day: "2026-12-20", from: 11, to: 100 }], custom_types: ["LS14250"], volt_classes: {}, rows: [row(1, null, -0.9, "low"), row(3, 9, -0.8), row(4, 21, -0.5), row(5, 28, -0.4), row(6, null, 0, "stable"), row(9, null, -0.1, "far"), ...many],
+          types: { "sensor.akku_1": "2× AA", "sensor.akku_2": "CR2450", "sensor.akku_3": "AA", "sensor.akku_4": "Rechargeable", "sensor.akku_6": "2× AAA", "sensor.akku_7": "CR2032", "sensor.akku_10": "9 V", "sensor.akku_11": "LS14250" },
+          voltage: { unknown: 1, rows: [{ entity_id: "sensor.akku_7", level: 2.71, state: "stable", days_left: null, slope: 0, limit: 2.4, type: "coin3" }, { entity_id: "sensor.akku_8", level: 11.92, state: "falling", days_left: 40, slope: -0.01, limit: 11.8, type: "lead12", manual: true }] } };
+      }
+      if (t.endsWith("/battery_series")) { const end = Date.now() / 1000, volts = msg.entity_id.endsWith("_7"); return { kind: "battery", unit: volts ? "V" : "%", limit: volts ? 2.4 : 20, points: Array.from({ length: 35 }, (_, i) => [end - (34 - i) * 86400, volts ? 3.02 - i * 0.009 : 44 - i * 0.9]) }; }
       if (t.endsWith("/finding_chart")) {
         const kind = q.get("fchart") || "outage", end = Date.now() / 1000, day = 86400, iso = n => new Date((end - n * day) * 1000).toISOString().slice(0, 10);
         if (kind === "runs") return { kind, days: [[2, 1], [2, 2], [3, 2], [2, 1], [2, 1], [2, 1], [1, 1]].map(([runs, errors], i) => ({ day: iso(6 - i), runs, errors })) };
@@ -344,6 +352,16 @@ const PAGE = `<!doctype html><html lang="${language}"><head><meta charset="utf-8
     if (plan === "running") el.planProgress = { done: 1, total: 2 };
   }
   if (q.get("view")) { el.view = q.get("view"); if (el.view === "changes") await el.loadCompare(); }
+  if (q.get("view") === "batteries" && !q.get("bulk")) {
+    const names = ["", "Bewegungsmelder Flur", "Rauchmelder Kinderzimmer", "Türsensor Haustür mit einem ziemlich langen Namen", "Handsender Rollladen", "Fenstersensor Bad", "Thermostat Wohnzimmer", "Tasten-Fernbedienung", "Mähroboter-Ladestation", "Wassermelder Keller"], areas = el.data.objects.filter(o => o.object_type === "area");
+    for (let i = 1; i < 24; i++) {
+      const volts = i === 7 || i === 8, gone = i === 2;
+      el.data.objects.push({ object_type: "device", object_id: "akkudev" + i, name: names[i] || "Sensor " + i, manufacturer: "Aqara", model: "MCCGQ11LM", status: "active", area_id: areas[i % 5]?.object_id });
+      el.data.objects.push({ object_type: "entity", object_id: "sensor.akku_" + i, name: "Batterie", device_id: "akkudev" + i, area_id: areas[i % 5]?.object_id, device_class: "battery", platform: "mqtt", unit: volts ? "V" : "%", status: gone ? "unavailable" : "active", state: gone ? "unavailable" : volts ? "3" : String(i === 1 ? 7 : Math.min(100, 18 + i * 4)) });
+    }
+    el.data = { ...el.data, objects: [...el.data.objects] }; el.batteryTrend = null; el._btRequested = false;
+    el.render(); await wait(200);
+  }
   if (q.get("fopen")) el.findOpen = el.fxEntries()[Number(q.get("fopen")) - 1]?.id || "";
   if (q.get("wopen")) { el.render(); await wait(300); el.render(); el.wlOpen = el._wlNav?.[Number(q.get("wopen")) - 1]?.id || ""; el.render(); }
   if (q.get("settings")) el.settingsTab = q.get("settings");

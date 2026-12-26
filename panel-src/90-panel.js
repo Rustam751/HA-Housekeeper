@@ -1258,7 +1258,13 @@ class HAHousekeeperPanel extends HTMLElement {
       if (el.dataset.jumpTab === "provided") { this.cleanupKind = "remove_entity"; this.cleanupSel = new Set(); }
       if (el.dataset.policyHiddenOn !== undefined) this.policyShowHidden = true;
       if (el.dataset.jumpLf) { const [id, name, value] = el.dataset.jumpLf.split("|"); this.setListFilter(id, name, value); }
-      if (el.dataset.jumpBattery) this.batteryFilter = el.dataset.jumpBattery;
+      if (el.dataset.jumpBattery) {
+        this.batteryFilter = el.dataset.jumpBattery;
+        if (!this.isClassic()) { // the new page: its list, only what is due now, nothing left from before
+          (this.viewTab ||= {}).batteries = "list"; this.wlOpen = this._wlFor = ""; this.wlLevel = el.dataset.jumpBattery === "low" ? "now" : "";
+          const st = this.lv?.wl_batteries_list; if (st) { st.q = ""; st.f = {}; this.persistLv("wl_batteries_list"); } else (this._lfPending ||= {}).wl_batteries_list = {};
+        }
+      }
       // A row of "since the last scan" shows its own section against the last scan, whatever base was chosen there before.
       if (el.dataset.jumpChanges) {
         if (this.compareBaseline !== "previous") { this.compareBaseline = "previous"; this.compare = null; }

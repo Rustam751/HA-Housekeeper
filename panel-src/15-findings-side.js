@@ -126,10 +126,11 @@ class FindingsSideMixin {
     return [this.t("fxChart_runs"), text, `<div class="fxruns${boxes ? "" : " cols"}" role="img" aria-label="${this.esc(text)}">${cols}</div>`];
   }
 
-  fxBattery({ points, limit }) {
-    const pct = v => this.sysPercent(Math.round(v)), last = points[points.length - 1], day = t => this.shortDate(t);
-    const text = this.t("fxBatterySum", { pct: pct(last[1]), date: day(last[0] * 1000), limit: pct(limit) });
-    return [this.t("fxChart_battery"), text, this.ovLines({ times: points.map(p => p[0] * 1000), series: [{ name: "", values: points.map(p => p[1]) }], ticks: [0, 50, 100], format: pct, when: day, from: day(points[0][0] * 1000), to: day(last[0] * 1000), label: text, mark: limit })];
+  // In percent, or in volts for a battery whose percent is not known.
+  fxBattery({ points, limit, unit = "%" }) {
+    const volts = unit === "V", pct = v => (volts ? this.voltNum(v) : this.sysPercent(Math.round(v))), last = points[points.length - 1], day = t => this.shortDate(t);
+    const text = this.t(limit === null ? "fxBatteryLast" : "fxBatterySum", { pct: pct(last[1]), date: day(last[0] * 1000), limit: limit === null ? "" : pct(limit) });
+    return [this.t("fxChart_battery"), text, this.ovLines({ times: points.map(p => p[0] * 1000), series: [{ name: "", values: points.map(p => p[1]) }], ticks: volts ? this.ovTicks(Math.max(limit || 0, ...points.map(p => p[1]))) : [0, 50, 100], format: pct, when: day, from: day(points[0][0] * 1000), to: day(last[0] * 1000), label: text, mark: limit })];
   }
 }
 
@@ -138,7 +139,7 @@ Object.assign(TEXT.de, {
   fxKinds: "Nach Art", fxKindsTrend: "Mit Veränderung in {n} Tagen.", fxKindsTap: "Antippen filtert.", fxFlowTitle: "Kommst du voran?", fxFlowLess: "{n} Punkte weniger", fxFlowLess1: "1 Punkt weniger", fxFlowMore: "{n} Punkte mehr", fxFlowMore1: "1 Punkt mehr", fxFlowSame: "Gleich viele Punkte", fxFlowDays: "in {n} Tagen",
   fxFlowNew: "{n} neu", fxFlowDone: "{n} erledigt", fxFlowHint: "Erledigt ist, was nicht mehr in der offenen Liste steht, auch „Später“ und „Passt so“.",
   fxChart_outage: "Erreichbarkeit der letzten 7 Tage", fxChart_runs: "Läufe der letzten 7 Tage", fxChart_battery: "Verlauf der Batterie", fxDownWhole: "Die ganze Zeit nicht erreichbar", fxDownSum: "{n} Ausfälle, zusammen {time} nicht erreichbar", fxDownSum1: "1 Ausfall, {time} nicht erreichbar",
-  fxRunsSum: "{n} von {m} mit Fehler", fxBatterySum: "{pct} am {date}, schwach ab {limit}",
+  fxRunsSum: "{n} von {m} mit Fehler", fxBatterySum: "{pct} am {date}, schwach ab {limit}", fxBatteryLast: "{pct} am {date}",
   fxHelpPointsT: "n Punkte", fxHelpPoints: "Was zu tun ist. Eine Ausfallkette zählt einmal, bei ihrer Ursache. Gleiche Reste stehen in einer Zeile, zählen aber einzeln.",
   fxHelpFlowT: "Kommst du voran?", fxHelpFlow: "Was von Tag zu Tag in die Liste kam und was sie verließ. Ein Tag bleibt leer, wenn eine Einstellung geändert oder etwas nicht gelesen wurde. Frühere Versionen haben das nicht gezählt.",
 });
@@ -147,7 +148,7 @@ Object.assign(TEXT.en, {
   fxKinds: "By kind", fxKindsTrend: "With the change over {n} days.", fxKindsTap: "Tap to filter.", fxFlowTitle: "Are you getting ahead?", fxFlowLess: "{n} points fewer", fxFlowLess1: "1 point fewer", fxFlowMore: "{n} points more", fxFlowMore1: "1 point more", fxFlowSame: "As many points as before", fxFlowDays: "in {n} days",
   fxFlowNew: "{n} new", fxFlowDone: "{n} done", fxFlowHint: "Done is what is no longer in the open list, including “Later” and “Fine as is”.",
   fxChart_outage: "Availability in the last 7 days", fxChart_runs: "Runs in the last 7 days", fxChart_battery: "Battery over time", fxDownWhole: "Unavailable the whole time", fxDownSum: "{n} outages, unavailable for {time} in total", fxDownSum1: "1 outage, unavailable for {time}",
-  fxRunsSum: "{n} of {m} with an error", fxBatterySum: "{pct} on {date}, low from {limit}",
+  fxRunsSum: "{n} of {m} with an error", fxBatterySum: "{pct} on {date}, low from {limit}", fxBatteryLast: "{pct} on {date}",
   fxHelpPointsT: "n points", fxHelpPoints: "What is to be done. A chain of outages counts once, at its cause. Equal leftovers share a row but count one by one.",
   fxHelpFlowT: "Are you getting ahead?", fxHelpFlow: "What entered the list from day to day and what left it. A day stays empty when a setting was changed or something could not be read. Earlier versions did not count this.",
 });

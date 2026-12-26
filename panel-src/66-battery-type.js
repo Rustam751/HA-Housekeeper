@@ -66,7 +66,7 @@ class BatteryTypeMixin {
   async batterySetClass(entityId, value) {
     try {
       await this._hass.callWS({ type: "ha_housekeeper/battery_class_set", entity_id: entityId, volt_class: value });
-      this.bvEdit = "";
+      this.bvEdit = this.btMessage = ""; this._batSeriesFor = null;
       await this.loadBatteryTrend();
       return;
     } catch (err) { this.btMessage = this.t("btReplFailed", { detail: this.errText(err) }); }
@@ -101,7 +101,7 @@ class BatteryTypeMixin {
     try {
       const reply = await this._hass.callWS({ type: "ha_housekeeper/battery_type_set", entity_id: entityId, battery_type: value });
       this.batteryTrend = { ...this.batteryTrend, types: reply.types, custom_types: reply.custom_types };
-      this.btEdit = "";
+      this.btEdit = this.btMessage = ""; this._batSeriesFor = null; // the type of a coin cell decides its percent
     } catch (err) { this.btMessage = this.t("btReplFailed", { detail: this.errText(err) }); }
     this.render();
   }
@@ -148,10 +148,10 @@ class BatteryTypeMixin {
   }
 
   bindBatteryType(root) {
-    root.querySelectorAll("[data-bv-open]").forEach(el => el.addEventListener("click", () => { this.bvEdit = el.dataset.bvOpen; this.render(); }));
+    root.querySelectorAll("[data-bv-open]").forEach(el => el.addEventListener("click", () => this.batForm("bvEdit", el.dataset.bvOpen)));
     root.querySelectorAll("[data-bv-cancel]").forEach(el => el.addEventListener("click", () => { this.bvEdit = ""; this.render(); }));
     root.querySelectorAll("[data-bv-save]").forEach(el => el.addEventListener("click", () => this.batterySetClass(el.dataset.bvSave, el.closest(".btedit")?.querySelector("[data-bv-select]")?.value || "")));
-    root.querySelectorAll("[data-bt-type]").forEach(el => el.addEventListener("click", () => { this.btEdit = el.dataset.btType; this.render(); }));
+    root.querySelectorAll("[data-bt-type]").forEach(el => el.addEventListener("click", () => this.batForm("btEdit", el.dataset.btType)));
     // The editor can stand in two tables at once (the forecast and "all batteries"): each one works on its own fields.
     root.querySelectorAll("[data-bt-type-cancel]").forEach(el => el.addEventListener("click", () => { this.btEdit = ""; this.render(); }));
     root.querySelectorAll("[data-bt-type-select]").forEach(select => select.addEventListener("change", e => {

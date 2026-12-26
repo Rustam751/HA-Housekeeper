@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"2d7873334d"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"0e32767c28"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"9e67e1db67"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"769a8eb5d1"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"e317aaf3dc"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"0de6f6f2eb"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"84a709e97c"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"606ce95d96"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"f23bead6d8"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"6ad635e8f5"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"e655a64a88"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"700b2eaa54"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"dc6c398cd5"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"244460e5cc"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"5417de3f5b"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"1fee6791ba"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"63e1ea28d3"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"8a97edd73f"}];
 
 const TEXT = {
   de: {
@@ -423,7 +423,7 @@ const PAGE_SIZES = [20, 50, 100, 250];
 const DEFAULT_PREFS = { size: "normal", mode: "auto", scheme: "standard", density: "normal", motion: "auto", pageSize: 20, startView: "overview", graphMode: "list", language: "auto", view: "full", details: true, viewAsked: true, moreUses: 0, pages: "new" };
 
 // The pages that come in two forms: the new one and, by one setting for all of them, the classic one. In the order of the menu.
-const REBUILT_VIEWS = ["findingsNav", "maintenance", "reliability", "runs", "recorder", "policies"];
+const REBUILT_VIEWS = ["findingsNav", "maintenance", "reliability", "runs", "recorder", "policies", "batteries"];
 const USER_DATA_KEY = "ha_housekeeper";
 const OPTION_LIMITS = { outage_info_minutes: [5, 1440], outage_low_hours: [1, 720], outage_medium_hours: [2, 2160], outage_high_hours: [3, 8760], unused_automation_days: [0, 3650], scan_interval_hours: [0, 720], low_battery_percent: [1, 100], stale_hours: [0, 8760], mqtt_silent_days: [0, 365], history_days: [1, 365], orphan_stat_days: [0, 90], watch_hours: [0, 168] };
 // Text scale only; spacing and icons stay put. Normal is a bit larger than the original 1.0.
@@ -2146,7 +2146,7 @@ class StylesMixin {
       .wlnote{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-left:4px solid var(--hk-amber)}.wlnote h2{font-size:calc(15px*var(--hk-fs,1))}.wlnote p{margin:4px 0 0;line-height:1.5}
       .wlruns{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;align-items:center}.wlruns>span{display:flex;flex-wrap:wrap;gap:3px}.wlruns i{display:grid;place-items:center;width:14px;height:14px;border:1.5px solid var(--hk-border);border-radius:4px;background:var(--hk-soft);font-style:normal;font-size:12px;font-weight:700;line-height:1}.wlruns i.bad{border-color:var(--hk-red);background:color-mix(in srgb,var(--hk-red) 14%,var(--hk-surface));color:var(--hk-red)}.wlruns small,.wltxt{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}
       .wlcols{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}.wlcols>span{display:grid;gap:5px;text-align:center}.wlcols small{color:var(--hk-muted);font-size:calc(11.5px*var(--hk-fs,1))}.wlstack{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:110px;border-bottom:1px solid var(--hk-border)}.wlstack em{font-style:normal;font-size:calc(11.5px*var(--hk-fs,1));font-variant-numeric:tabular-nums}.wlstack i{width:min(60%,24px);border-radius:3px}.wlcols .b1,.wlkeys .b1{background:var(--hk-red)}.wlcols .b2,.wlkeys .b2{background:var(--hk-amber)}.wlcols .b3,.wlkeys .b3{background:var(--hk-gray,var(--hk-muted))}.wlkeys{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 0;font-size:calc(12px*var(--hk-fs,1))}.wlkeys i{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px}.wlhint{display:grid;gap:2px;padding:10px 16px;border-top:1px solid var(--hk-border);font-size:calc(13px*var(--hk-fs,1))}.wlhint small{color:var(--hk-muted)}
-      .wlgrow{position:relative;display:flex;gap:3px;height:120px;margin-top:10px;border-bottom:1px solid var(--hk-border)}.wlgrow>span{display:flex;flex:1 1 0;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0}.wlgrow i{width:min(70%,22px);border-radius:3px 3px 0 0;background:var(--hk-gray,var(--hk-muted))}.wlgrow i.hot{background:var(--hk-amber)}.wlgrow em{font-style:normal;font-size:calc(11.5px*var(--hk-fs,1));white-space:nowrap}.wlbase{position:absolute;right:0;left:0;border-top:2px dashed var(--hk-text)}.wlbasekey{display:inline-block;width:18px;margin-right:6px;border-top:2px dashed var(--hk-text);vertical-align:middle}.wlends{display:flex;justify-content:space-between;margin:4px 0 0;color:var(--hk-muted);font-size:calc(11.5px*var(--hk-fs,1))}
+      .wlgrow{position:relative;display:flex;gap:3px;height:120px;margin-top:10px;border-bottom:1px solid var(--hk-border)}.wlgrow>span{display:flex;flex:1 1 0;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0}.wlgrow i{width:min(70%,22px);border-radius:3px 3px 0 0;background:var(--hk-gray,var(--hk-muted))}.wlgrow i.hot{background:var(--hk-amber)}.wlgrow i.red{background:var(--hk-red)}.wlgrowx{display:flex;gap:3px;margin-top:4px;color:var(--hk-muted);font-size:calc(11.5px*var(--hk-fs,1));text-align:center}.wlgrowx span{flex:1 1 0;min-width:0}.wlpage>.btsuggest{margin:0}.wlform{margin-top:12px}.wlform>*{flex-wrap:wrap}.wlgrow em{font-style:normal;font-size:calc(11.5px*var(--hk-fs,1));white-space:nowrap}.wlbase{position:absolute;right:0;left:0;border-top:2px dashed var(--hk-text)}.wlbasekey{display:inline-block;width:18px;margin-right:6px;border-top:2px dashed var(--hk-text);vertical-align:middle}.wlends{display:flex;justify-content:space-between;margin:4px 0 0;color:var(--hk-muted);font-size:calc(11.5px*var(--hk-fs,1))}
       .wldet .poldetail{margin:0;padding:0;border:0}.wldet .poldetail .polwhy{color:inherit}.wlaside{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.wlaside small{color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1))}
       .fxdb .bhattest{padding:0}.fxdb .bhguide{padding:0}
       @container (max-width:560px){.wllist .wlrow,.wllist.viz .wlrow{grid-template-columns:38px minmax(0,1fr) auto 34px}.wllist .fxgo{grid-column:2;grid-row:1}.wllist .wlval{grid-column:3;grid-row:1;padding-top:4px}.wllist .wlval:has(.pill){grid-column:2/4;grid-row:2;text-align:left}.wllist .wlviz{grid-column:2/5;grid-row:2;padding-right:8px}.wllist .wlrow>:last-child:not(.wlval):not(.wlviz){grid-column:4;grid-row:1}}
@@ -4092,10 +4092,11 @@ class FindingsSideMixin {
     return [this.t("fxChart_runs"), text, `<div class="fxruns${boxes ? "" : " cols"}" role="img" aria-label="${this.esc(text)}">${cols}</div>`];
   }
 
-  fxBattery({ points, limit }) {
-    const pct = v => this.sysPercent(Math.round(v)), last = points[points.length - 1], day = t => this.shortDate(t);
-    const text = this.t("fxBatterySum", { pct: pct(last[1]), date: day(last[0] * 1000), limit: pct(limit) });
-    return [this.t("fxChart_battery"), text, this.ovLines({ times: points.map(p => p[0] * 1000), series: [{ name: "", values: points.map(p => p[1]) }], ticks: [0, 50, 100], format: pct, when: day, from: day(points[0][0] * 1000), to: day(last[0] * 1000), label: text, mark: limit })];
+  // In percent, or in volts for a battery whose percent is not known.
+  fxBattery({ points, limit, unit = "%" }) {
+    const volts = unit === "V", pct = v => (volts ? this.voltNum(v) : this.sysPercent(Math.round(v))), last = points[points.length - 1], day = t => this.shortDate(t);
+    const text = this.t(limit === null ? "fxBatteryLast" : "fxBatterySum", { pct: pct(last[1]), date: day(last[0] * 1000), limit: limit === null ? "" : pct(limit) });
+    return [this.t("fxChart_battery"), text, this.ovLines({ times: points.map(p => p[0] * 1000), series: [{ name: "", values: points.map(p => p[1]) }], ticks: volts ? this.ovTicks(Math.max(limit || 0, ...points.map(p => p[1]))) : [0, 50, 100], format: pct, when: day, from: day(points[0][0] * 1000), to: day(last[0] * 1000), label: text, mark: limit })];
   }
 }
 
@@ -4104,7 +4105,7 @@ Object.assign(TEXT.de, {
   fxKinds: "Nach Art", fxKindsTrend: "Mit Veränderung in {n} Tagen.", fxKindsTap: "Antippen filtert.", fxFlowTitle: "Kommst du voran?", fxFlowLess: "{n} Punkte weniger", fxFlowLess1: "1 Punkt weniger", fxFlowMore: "{n} Punkte mehr", fxFlowMore1: "1 Punkt mehr", fxFlowSame: "Gleich viele Punkte", fxFlowDays: "in {n} Tagen",
   fxFlowNew: "{n} neu", fxFlowDone: "{n} erledigt", fxFlowHint: "Erledigt ist, was nicht mehr in der offenen Liste steht, auch „Später“ und „Passt so“.",
   fxChart_outage: "Erreichbarkeit der letzten 7 Tage", fxChart_runs: "Läufe der letzten 7 Tage", fxChart_battery: "Verlauf der Batterie", fxDownWhole: "Die ganze Zeit nicht erreichbar", fxDownSum: "{n} Ausfälle, zusammen {time} nicht erreichbar", fxDownSum1: "1 Ausfall, {time} nicht erreichbar",
-  fxRunsSum: "{n} von {m} mit Fehler", fxBatterySum: "{pct} am {date}, schwach ab {limit}",
+  fxRunsSum: "{n} von {m} mit Fehler", fxBatterySum: "{pct} am {date}, schwach ab {limit}", fxBatteryLast: "{pct} am {date}",
   fxHelpPointsT: "n Punkte", fxHelpPoints: "Was zu tun ist. Eine Ausfallkette zählt einmal, bei ihrer Ursache. Gleiche Reste stehen in einer Zeile, zählen aber einzeln.",
   fxHelpFlowT: "Kommst du voran?", fxHelpFlow: "Was von Tag zu Tag in die Liste kam und was sie verließ. Ein Tag bleibt leer, wenn eine Einstellung geändert oder etwas nicht gelesen wurde. Frühere Versionen haben das nicht gezählt.",
 });
@@ -4113,7 +4114,7 @@ Object.assign(TEXT.en, {
   fxKinds: "By kind", fxKindsTrend: "With the change over {n} days.", fxKindsTap: "Tap to filter.", fxFlowTitle: "Are you getting ahead?", fxFlowLess: "{n} points fewer", fxFlowLess1: "1 point fewer", fxFlowMore: "{n} points more", fxFlowMore1: "1 point more", fxFlowSame: "As many points as before", fxFlowDays: "in {n} days",
   fxFlowNew: "{n} new", fxFlowDone: "{n} done", fxFlowHint: "Done is what is no longer in the open list, including “Later” and “Fine as is”.",
   fxChart_outage: "Availability in the last 7 days", fxChart_runs: "Runs in the last 7 days", fxChart_battery: "Battery over time", fxDownWhole: "Unavailable the whole time", fxDownSum: "{n} outages, unavailable for {time} in total", fxDownSum1: "1 outage, unavailable for {time}",
-  fxRunsSum: "{n} of {m} with an error", fxBatterySum: "{pct} on {date}, low from {limit}",
+  fxRunsSum: "{n} of {m} with an error", fxBatterySum: "{pct} on {date}, low from {limit}", fxBatteryLast: "{pct} on {date}",
   fxHelpPointsT: "n points", fxHelpPoints: "What is to be done. A chain of outages counts once, at its cause. Equal leftovers share a row but count one by one.",
   fxHelpFlowT: "Are you getting ahead?", fxHelpFlow: "What entered the list from day to day and what left it. A day stays empty when a setting was changed or something could not be read. Earlier versions did not count this.",
 });
@@ -8285,6 +8286,7 @@ class UnusedMixin {
   lowBatteries() { return this.data ? [...this.batteryRows(), ...this.batteryVoltRows()].filter(r => r.low) : []; }
 
   batteriesView() {
+    if (!this.isClassic()) return this.batteriesViewNew();
     const all = this.batteryTableRows(), low = all.filter(r => r.low);
     this.lvState("batteries", "left", "asc");
     const areas = [...new Set(all.map(r => this.areaName(r.item)).filter(Boolean))].sort();
@@ -12908,7 +12910,7 @@ const WL_LEVELS = ["now", "soon", "good"], WL_TONE = { now: "red", soon: "warn",
 
 class WorklistMixin {
   // A page in the new form is on screen: not the classic one, not the page of an object, not an assistant over the full width.
-  wlOn() { return REBUILT_VIEWS.includes(this.view) && this.view !== "findingsNav" && !this.selected && !this.isClassic() && !this.fcWizOn() && !this.bpOpen && !this.phoneSwap && !this.personLeaves; }
+  wlOn() { return REBUILT_VIEWS.includes(this.view) && this.view !== "findingsNav" && !this.selected && !this.isClassic() && !this.fcWizOn() && !this.bpOpen && !(this.view === "persons" && (this.phoneSwap || this.personLeaves)); }
   wlAlone() { return Boolean(this.wlOpen) && Boolean(this.data) && this.wlOn() && this.fxMode() === "single"; }
 
   /* The page of one tab.
@@ -12924,7 +12926,7 @@ class WorklistMixin {
     // While the page loads its tab may still change: nothing is closed then.
     if (this._wlFor !== key && !p.state && !p.pending) { if (this._wlFor) { this.wlOpen = ""; this.wlLevel = ""; this.wlPick = false; } this._wlFor = key; }
     this._wlHead = { sub: p.state || p.body ? "" : p.sub || "", at: p.at || null, loading: Boolean(p.loading), refresh: p.refresh || "", hint: p.refreshHint || "", exportId: p.state ? "" : p.exportId || "" };
-    this._wlNav = []; this._wlFull = false; this._wlGoodName = p.goodName || "";
+    this._wlNav = []; this._wlFull = false; this._wlGoodName = p.goodName || ""; this._wlPicking = Boolean(p.picking);
     const tabs = `<div class="wltabs">${this.viewTabBar(p.id, p.tabs.map(t => ({ ...t, count: t.count || undefined })), p.tab)}${p.windows && !p.body ? `<div class="wlwin">${p.windows}</div>` : ""}</div>`;
     const frame = (inner, cls = "") => `<div class="fxpage wlpage${cls}">${tabs}${inner}</div>`;
     if (p.body) return frame(p.body);
@@ -13068,9 +13070,9 @@ class WorklistMixin {
     root.querySelectorAll("[data-wl-filter]").forEach(el => el.onclick = () => { const [name, value] = el.dataset.wlFilter.split("|"), st = this.lv[this._wlId]; if (!st) return; const on = this.lfList(st.f[name]).includes(value); if (on) delete st.f[name]; else st.f[name] = [value]; this.persistLv(this._wlId); this.wlOpen = ""; this.wlLevel = ""; this.pages = {}; this.render(); });
     root.querySelector("[data-wl-pick]")?.addEventListener("click", () => {
       // Switched off, the choice goes with it: it would keep the boxes on screen.
-      const on = this.wlPick || this.excludeSel.size || this.polSel?.size || this.batSel?.size;
+      const on = this.wlPick || this._wlPicking, chosen = { recorder: this.excludeSel, policies: this.polSel, batteries: this.batSel }[this.view];
       this.wlPick = !on;
-      if (on) { this.excludeSel.clear(); this.polSel?.clear(); this.batSel?.clear(); this.batBulk = null; }
+      if (on) { chosen?.clear(); this.batBulk = null; }
       this.render();
     });
   }
@@ -22592,7 +22594,7 @@ class BatteryTypeMixin {
   async batterySetClass(entityId, value) {
     try {
       await this._hass.callWS({ type: "ha_housekeeper/battery_class_set", entity_id: entityId, volt_class: value });
-      this.bvEdit = "";
+      this.bvEdit = this.btMessage = ""; this._batSeriesFor = null;
       await this.loadBatteryTrend();
       return;
     } catch (err) { this.btMessage = this.t("btReplFailed", { detail: this.errText(err) }); }
@@ -22627,7 +22629,7 @@ class BatteryTypeMixin {
     try {
       const reply = await this._hass.callWS({ type: "ha_housekeeper/battery_type_set", entity_id: entityId, battery_type: value });
       this.batteryTrend = { ...this.batteryTrend, types: reply.types, custom_types: reply.custom_types };
-      this.btEdit = "";
+      this.btEdit = this.btMessage = ""; this._batSeriesFor = null; // the type of a coin cell decides its percent
     } catch (err) { this.btMessage = this.t("btReplFailed", { detail: this.errText(err) }); }
     this.render();
   }
@@ -22674,10 +22676,10 @@ class BatteryTypeMixin {
   }
 
   bindBatteryType(root) {
-    root.querySelectorAll("[data-bv-open]").forEach(el => el.addEventListener("click", () => { this.bvEdit = el.dataset.bvOpen; this.render(); }));
+    root.querySelectorAll("[data-bv-open]").forEach(el => el.addEventListener("click", () => this.batForm("bvEdit", el.dataset.bvOpen)));
     root.querySelectorAll("[data-bv-cancel]").forEach(el => el.addEventListener("click", () => { this.bvEdit = ""; this.render(); }));
     root.querySelectorAll("[data-bv-save]").forEach(el => el.addEventListener("click", () => this.batterySetClass(el.dataset.bvSave, el.closest(".btedit")?.querySelector("[data-bv-select]")?.value || "")));
-    root.querySelectorAll("[data-bt-type]").forEach(el => el.addEventListener("click", () => { this.btEdit = el.dataset.btType; this.render(); }));
+    root.querySelectorAll("[data-bt-type]").forEach(el => el.addEventListener("click", () => this.batForm("btEdit", el.dataset.btType)));
     // The editor can stand in two tables at once (the forecast and "all batteries"): each one works on its own fields.
     root.querySelectorAll("[data-bt-type-cancel]").forEach(el => el.addEventListener("click", () => { this.btEdit = ""; this.render(); }));
     root.querySelectorAll("[data-bt-type-select]").forEach(select => select.addEventListener("change", e => {
@@ -23271,7 +23273,7 @@ class BatteryKindMixin {
   }
 
   bindBatteryKind(root) {
-    root.querySelectorAll("[data-bk-open]").forEach(el => el.addEventListener("click", () => { this.bkEdit = el.dataset.bkOpen; this.render(); }));
+    root.querySelectorAll("[data-bk-open]").forEach(el => el.addEventListener("click", () => this.batForm("bkEdit", el.dataset.bkOpen)));
     root.querySelector("[data-bk-cancel]")?.addEventListener("click", () => { this.bkEdit = ""; this.render(); });
     root.querySelector("[data-bk-save]")?.addEventListener("click", e => {
       const id = e.currentTarget.dataset.bkSave;
@@ -24495,6 +24497,183 @@ class SystemMixin {
     });
   }
 }
+
+// BatteriesNewMixin: the batteries in the shared frame (33-worklist.js): which one is due, what to buy and when the next ones
+// follow. The former page is in 21-unused.js and 73-battery-table.js; rows, forecast and forms come from there.
+const BATTERY_WEEKS = 14, BATTERY_LEVEL_ORDER = { now: 0, soon: 1, good: 2 };
+
+class BatteriesNewMixin {
+  batteriesViewNew() {
+    this.ensureBatteryTrend();
+    const b = this.batteryTrend, failed = this.batteryTrendError, ready = Boolean(failed || (b && !b.busy)), n = v => this.formatNumber(v);
+    const all = ready ? this.batPoints() : [], due = all.filter(item => item.level !== "good"), now = due.filter(item => item.level === "now").length, proposed = this.batteryKindItems().proposed.length;
+    const sel = (this.batSel ||= new Set());
+    if (ready) for (const id of [...sel]) if (!all.some(item => item.id === id)) sel.delete(id);
+    const tabs = [{ id: "list", label: this.t("batteries"), count: due.length, tone: now ? "red" : due.length ? "warn" : "" }, { id: "kinds", label: this.t("btnTabKinds"), count: proposed, tone: proposed ? "warn" : "" }], tab = this.viewTabOf("batteries", tabs, "list");
+    const page = { id: "batteries", tabs, tab, at: this.loadedAt("batteries"), loading: this.batteryTrendLoading, refresh: "data-bt-refresh" };
+    if (tab === "kinds") return this.worklist({ ...page, items: [], body: `<div class="stack">${this.batteryKindCard() || `<p class="factnote">${this.t("btnNoKinds")}</p>`}${this.batteryCustomTypes()}</div>` });
+    if (!ready) return this.worklist({ ...page, items: [], state: b?.busy ? `<p class="factnote">${this.t("relBusy")}</p>` : this.skeleton("btLoading") });
+    const items = this.selOnlyOn("batteries", sel.size) ? all.filter(item => sel.has(item.id)) : all, limit = this.data.meta.low_battery_percent ?? 20, known = !failed && b.available;
+    const areas = [...new Set(all.map(item => item.area).filter(Boolean))].sort((x, y) => x.localeCompare(y)), cells = [...new Set(all.map(item => item.cell))].sort((x, y) => this.batCellName(x).localeCompare(this.batCellName(y)));
+    const message = this.btMessage && !b?.replaced?.length ? this.btMessage : this.bkMessage;
+    return this.worklist({
+      ...page, items, empty: this.t("noBatteries"), title: this.t("btnTitle"), hint: this.t(known ? "btnHint" : "btnHintLevel"),
+      sub: this.t("btnSub", { n: n(all.length), now: n(now), soon: n(due.length - now) }),
+      levels: { now: this.t("btnNow", { n: n(limit) }), soon: this.t("btnSoon", { n: n(BATTERY_NEED_DAYS) }), good: this.t("btnGood", { n: n(BATTERY_NEED_DAYS) }) },
+      sorts: [
+        { key: "level", label: "btColLevel", dir: "asc", get: item => item.percent ?? null },
+        { key: "slope", label: "btColSlope", dir: "asc", get: item => item.row.fc?.slope ?? null },
+        { key: "area", label: "btColArea", dir: "asc", get: item => item.area || "~" },
+      ],
+      filters: [{ name: "area", label: "btColArea", all: this.t("allAreas"), options: areas.map(a => [a, a]) }, { name: "cell", label: "btColType", all: this.t("btAllTypes"), options: cells.map(c => [c, this.batCellName(c)]) }],
+      filterFns: { area: (item, v) => item.area === v, cell: (item, v) => item.cell === v },
+      exporter: { name: "batteries", header: [this.t("btColName"), "ID", this.t("btColArea"), this.t("btColType"), this.t("btColLevel"), this.t("btnDaysLeft")], rows: list => list.map(item => [item.name, item.id, item.area, item.row.type ? this.batteryTypeLabel(item.row.type) : "", item.value, item.row.days ?? ""]) },
+      picking: sel.size > 0, bulk: b?.available ? () => this.batSelBar() : undefined,
+      top: known && b.replaced?.length ? this.batterySuggestions() : "",
+      note: message ? this.notice("err", message) : "",
+      side: `${this.batNeedCard(due)}${known ? this.batWhenCard(all) : `<div class="panel">${failed ? this.notice("err", failed) : `<p class="factnote">${this.t("btNoRecorder")}</p>`}</div>`}`,
+      foot: `${known && b.unknown ? `<p class="factnote">${this.t("btTableNote", { unknown: n(b.unknown) })}</p>` : ""}${this.voltNote()}`,
+    });
+  }
+
+  // The cell a type is made of and how many: "2× AA" is AA twice. A pack is charged, a missing type is "none".
+  batCell(type) {
+    if (!type) return ["none", 1];
+    if (isRecharge(type)) return ["charge", 1];
+    const match = /^(\d+)\s*[×x]\s*(.+)$/i.exec(type);
+    return match ? [match[2].trim(), Number(match[1])] : [type, 1];
+  }
+  batCellName(cell) { return cell === "none" ? this.t("btTypeNone") : cell === "charge" ? this.t("btnCharge") : cell; }
+
+  // The points, the most urgent first: low by its level, then silent, then by the days that are left.
+  batPoints() {
+    const order = row => (row.low ? (row.level === null || row.volt ? 0 : row.level / 1000) : row.unavailable ? 0.5 : row.days ?? 1e5);
+    return this.batteryTableRows().map(row => this.batPoint(row, order(row)))
+      .sort((a, b) => BATTERY_LEVEL_ORDER[a.level] - BATTERY_LEVEL_ORDER[b.level] || a.order - b.order || a.name.localeCompare(b.name));
+  }
+
+  batPoint(row, order) {
+    const { item, volt, fc, unavailable } = row, id = item.object_id, eid = this.esc(id), name = this.batteryName(item).title, area = this.areaName(item) || "", [cell, count] = this.batCell(row.type), charge = cell === "charge";
+    const level = row.low || unavailable ? "now" : row.days !== null && row.days <= BATTERY_NEED_DAYS ? "soon" : "good";
+    const percent = volt ? volt.percent ?? null : row.level ?? null;
+    const value = unavailable ? "–" : percent !== null ? this.sysPercent(Math.round(percent)) : volt ? this.voltNum(row.level) : this.t(row.low ? "btnWeak" : "btLevelOk");
+    const unit = unavailable ? this.t("batteryUnavailableShort") : row.low ? this.t(charge ? "btLeftChargeNow" : "btnChange") : row.days !== null ? this.tCount("btnLeft", row.days) : fc?.state === "far" ? this.t("btLeftFar", { n: BATTERY_FAR_DAYS }) : fc?.state === "stable" ? this.t("btSlopeStable") : "";
+    const type = row.type ? this.batteryTypeLabel(row.type) : this.t("btTypeNone"), can = this.batteryTrend?.available;
+    return {
+      id, level, order, name, area, cell, count, row, percent, value, unit, object: this.objectKey(item),
+      icon: unavailable ? "mdi:battery-off-outline" : charge ? "mdi:battery-charging" : level === "good" ? "mdi:battery-outline" : "mdi:battery-alert-variant-outline",
+      line: this.esc([area, type].filter(Boolean).join(" · ")), search: [name, item.name, id, area, row.type].join(" "),
+      viz: unavailable || percent === null ? "&nbsp;" : () => this.wlBar(percent, { now: "red", soon: "warn" }[level] || ""),
+      box: can ? `<input type="checkbox" class="selbox" data-bat-sel="${eid}" ${this.batSel?.has(id) ? "checked" : ""} aria-label="${this.esc(name)}">` : "",
+      menu: () => this.rowMenuHtml([can ? ["mdi:battery-heart-variant", "btnSetType", `data-bt-type="${eid}"`] : null, can && volt ? ["mdi:flash-outline", "bvChange", `data-bv-open="${eid}"`] : null, ["mdi:battery-off-outline", "bkSet", `data-bk-open="${eid}"`]].filter(Boolean)),
+      detail: () => this.batDetail(row, { level, charge, type, area, can }),
+    };
+  }
+
+  batDetail(row, { level, charge, type, area, can }) {
+    const { item, volt, fc, unavailable } = row, id = item.object_id, device = this.batteryName(item).device, limit = this.data.meta.low_battery_percent ?? 20;
+    const bound = volt && volt.percent === undefined ? this.voltNum(volt.limit) : this.sysPercent(limit), date = row.low || row.days === null ? "" : this.formatDay(new Date(Date.now() + row.days * 864e5).toISOString());
+    const now = volt ? this.voltNum(row.level) : row.level === null ? "" : this.sysPercent(Math.round(row.level));
+    const silent = unavailable && this.openFindings().find(f => (f.object_id === id || f.object_id === item.device_id) && ["entity.state_unavailable", "device.down"].includes(f.rule_id) && f.first_detected_at);
+    const days = silent ? this.daysSince(silent.first_detected_at) : 0;
+    const form = this.btEdit === id ? this.batteryTypeControls(id) : volt && this.bvEdit === id ? this.batteryClassControls(row) : this.bkEdit === id ? this.batteryKindForm(item) : "";
+    const need = level === "good" || !row.type ? "" : `<div class="wlaside"><b>${this.esc(charge ? this.t("btnCharge") : this.t("btnNeed", { type }))}</b><small>${this.t(charge ? "btnAfterCharge" : "btnAfterChange")}</small></div>`;
+    const kind = volt ? `${this.t(`bvType_${volt.type}`).split(" (")[0]}${volt.manual ? ` (${this.t("bvManual")})` : ""}` : "";
+    return {
+      figure: unavailable ? this.t("batteryUnavailableShort") : now || this.t(row.low ? "btnWeak" : "btLevelOk"),
+      what: unavailable ? (days ? this.tCount("btnGoneSince", days) : this.t("btnGone")) : row.low ? (now ? this.t("btnLow", { now, limit: bound }) : this.t("btnLowFlag")) : date ? this.t("btnUntil", { date, limit: bound }) : fc?.state === "far" ? this.t("btnFar", { n: BATTERY_FAR_DAYS }) : fc?.state === "stable" ? this.t("btnStable") : this.t("btnUnknown"),
+      means: unavailable ? this.t("btnGoneMeans") : row.low ? this.t(charge ? "btnLowCharge" : "btnLowMeans") : level === "soon" ? this.t(charge ? "btnSoonCharge" : "btnSoonMeans") : "",
+      actionHtml: form ? `<div class="wlform">${form}</div>` : !row.type && can ? `<div class="fxdo"><button type="button" class="btn primary" data-bt-type="${this.esc(id)}">${this.t("btnSetType")}</button><p>${this.t("btnSetTypeHint")}</p></div>` : need,
+      chart: `<div data-bat-chart>${this.batChart(id)}</div>`,
+      facts: [[this.t("btColType"), this.esc(type), !row.type], [this.t("btnVoltKind"), this.esc(kind)], [this.t("btnDate"), this.esc(date)], [this.t("btColSlope"), fc && fc.state !== "stable" && fc.slope ? this.batterySlopeCell(row) : ""], [this.t("btColArea"), this.esc(area)], [this.t("btColName"), this.esc([device?.manufacturer, device?.model].filter(Boolean).join(" "))], ["ID", this.esc(id)]],
+    };
+  }
+
+  // What the due ones need: how many of which cell, the most first. A click shows all batteries of that kind.
+  batNeedCard(due) {
+    const sums = new Map();
+    for (const item of due) sums.set(item.cell, (sums.get(item.cell) || 0) + item.count);
+    if (!sums.size) return this.wlCard(this.t("btnNeedTitle"), "", `<div class="emptymsg"><ha-icon icon="mdi:battery-check-outline"></ha-icon>${this.t("needNone")}</div>`);
+    const last = ["none", "charge"], list = [...sums].sort((x, y) => last.indexOf(y[0]) - last.indexOf(x[0]) || y[1] - x[1] || x[0].localeCompare(y[0])).sort((x, y) => Number(last.includes(x[0])) - Number(last.includes(y[0])));
+    const most = Math.max(...sums.values());
+    this._wlId = "wl_batteries_list"; // the bars show the filter of this list, which is drawn after them
+    return this.wlCard(this.t("btnNeedTitle"), this.t("btnNeedSub", { n: this.formatNumber(BATTERY_NEED_DAYS) }), list.map(([cell, n]) => this.wlBy(this.batCellName(cell), last.includes(cell) ? this.formatNumber(n) : `${this.formatNumber(n)}×`, (100 * n) / most, cell === "none" ? "warn" : "", `cell|${cell}`)).join(""));
+  }
+
+  // How many are due now and in each fortnight of the forecast.
+  batWhenCard(items) {
+    const n = v => this.formatNumber(v), slots = Array.from({ length: Math.ceil(BATTERY_FAR_DAYS / BATTERY_WEEKS) }, (_, i) => ({ to: Math.min((i + 1) * BATTERY_WEEKS, BATTERY_FAR_DAYS), count: 0 }));
+    let now = 0, rest = 0;
+    for (const { level, row } of items) {
+      if (level === "now") now++;
+      else if (row.days === null || row.days > BATTERY_FAR_DAYS) rest++;
+      else slots[Math.max(0, Math.ceil(row.days / BATTERY_WEEKS) - 1)].count++;
+    }
+    const cols = [{ label: this.t("btnColNow"), name: this.t("btnColNow"), count: now, tone: "red" }, ...slots.map((s, i) => ({ label: n(s.to), name: this.t("btnColTo", { from: n(i * BATTERY_WEEKS + 1), to: n(s.to) }), count: s.count, tone: s.to <= BATTERY_NEED_DAYS ? "hot" : "" }))];
+    const most = Math.max(1, ...cols.map(c => c.count)), say = cols.map(c => `${c.name}: ${n(c.count)}`);
+    return this.wlCard(this.t("btnWhen"), this.t("btnWhenSub"), `<div class="ovcbody"><div class="wlgrow" role="img" aria-label="${this.esc(say.join("; "))}">${cols.map((c, i) => `<span title="${this.esc(say[i])}">${c.count ? `<em>${n(c.count)}</em><i class="${c.tone}" style="height:${((78 * c.count) / most).toFixed(1)}%"></i>` : ""}</span>`).join("")}</div><div class="wlgrowx" aria-hidden="true">${cols.map(c => `<span>${this.esc(c.label)}</span>`).join("")}</div>${rest ? `<p class="wlkeys">${this.esc(this.tCount("btnRest", rest))}</p>` : ""}</div>`);
+  }
+
+  // The bar under the list while batteries are picked: one type for all of them.
+  batSelBar() {
+    const n = this.batSel?.size || 0;
+    return `<div class="toolbar${n ? "" : " nosel"}">${this.selTools("batteries", n, "data-bat-clear")}<span class="toolgap"></span><button type="button" class="btn" data-bat-bulk ${n ? "" : "disabled"}><ha-icon icon="mdi:battery-heart-variant"></ha-icon>${this.t("btTypeSetN", { n: this.formatNumber(n) })}</button></div>${n && this.batBulk ? this.batteryBulkForm(this.batBulk, n) : ""}`;
+  }
+
+  // The chart of the open battery, asked for once per scan and only after a moment, like that of a finding (15-findings-side.js).
+  batChart(id) {
+    if (!this.batteryTrend?.available) return "";
+    if (this._batSeriesFor !== this.data) { this._batSeriesFor = this.data; this.batSeries = new Map(); }
+    this._batWant = id;
+    const known = this.batSeries.get(id);
+    if (known) return this.fxChartHtml(known);
+    globalThis.clearTimeout?.(this._batTimer);
+    this._batTimer = globalThis.setTimeout?.(() => this.batLoadChart(id), FX_CHART_WAIT);
+    return "";
+  }
+
+  async batLoadChart(id) {
+    const series = this.batSeries;
+    if (this._batWant !== id || this.view !== "batteries" || !this._hass?.callWS || series.has(id) || this._batAsked === id) return;
+    this._batAsked = id;
+    let chart = null;
+    try { chart = await this._hass.callWS({ type: "ha_housekeeper/battery_series", entity_id: id }); } catch (_) { /* no chart */ }
+    if (this._batAsked === id) this._batAsked = "";
+    if (chart?.busy) return; // asked again when the point is drawn the next time
+    series.set(id, chart || { kind: "none" });
+    const slot = this.batSeries === series && this._batWant === id && this.view === "batteries" && this.wlOn() ? this.shadowRoot?.querySelector?.("[data-bat-chart]") : null;
+    if (slot) slot.innerHTML = this.fxChartHtml(series.get(id));
+  }
+
+  // One of the forms of a battery; in the new form it stands with the open point, one at a time.
+  batForm(field, id) {
+    this.btEdit = this.bvEdit = this.bkEdit = "";
+    this[field] = id;
+    if (this.view === "batteries" && this.wlOn()) this.wlOpen = id;
+    this.render();
+  }
+}
+
+Object.assign(TEXT.de, {
+  btnTabKinds: "Typen und Zuordnung", btnNoKinds: "Alle Batteriesensoren sind Batterien, die du wechselst oder lädst.", btnTitle: "Welche Batterie ist dran?", btnHint: "Stand und wie lange sie noch hält", btnHintLevel: "Nur der Stand, ohne Prognose",
+  btnSub: "{n} Batterien, {now} jetzt und {soon} bald dran", btnNow: "Bis {n} % oder nicht erreichbar", btnSoon: "In den nächsten {n} Tagen", btnGood: "Hält länger als {n} Tage oder ohne Schätzung",
+  btnDaysLeft: "Tage übrig", btnWeak: "schwach", btnChange: "wechseln", btnCharge: "Aufladen", btnLeft: "noch {n} Tage", btnLeft1: "noch 1 Tag",
+  btnSetType: "Batterietyp festlegen", btnSetTypeHint: "Dann steht hier und unter „Was du brauchst“, welche Batterie hineinkommt.", btnNeed: "Du brauchst: {type}", btnAfterCharge: "Nach dem Laden sieht Housekeeper den höheren Stand von selbst.", btnAfterChange: "Nach dem Wechsel sieht Housekeeper den höheren Stand von selbst.",
+  btnGone: "Das Gerät meldet sich gerade nicht.", btnGoneSince: "Das Gerät meldet sich seit {n} Tagen nicht.", btnGoneSince1: "Das Gerät meldet sich seit 1 Tag nicht.", btnGoneMeans: "Oft ist dann die Batterie leer. Es kann auch keinen Empfang haben.",
+  btnLow: "Die Batterie steht bei {now}. Schwach gilt ab {limit}.", btnLowFlag: "Das Gerät meldet selbst, dass die Batterie schwach ist.", btnLowMeans: "Das Gerät kann jederzeit ausfallen, meist ohne Vorwarnung.", btnLowCharge: "Lade den Akku bald, sonst fällt das Gerät aus.",
+  btnUntil: "Bei gleichem Verbrauch erreicht sie am {date} die Grenze von {limit}.", btnFar: "Sie hält voraussichtlich länger als {n} Tage.", btnStable: "Der Stand sinkt kaum. Ein Datum lässt sich daraus nicht berechnen.", btnUnknown: "Es gibt noch zu wenige Werte für eine Schätzung.", btnSoonMeans: "Du hast noch Zeit, Ersatz zu besorgen.", btnSoonCharge: "Du hast noch Zeit, sie zu laden.",
+  btnVoltKind: "Spannungsklasse", btnDate: "Voraussichtlich leer", btnNeedTitle: "Was du brauchst", btnNeedSub: "Für jetzt und die nächsten {n} Tage. Antippen filtert.", btnWhen: "Wann ist welche dran?", btnWhenSub: "Anzahl der Batterien, Tage ab heute", btnColNow: "jetzt", btnColTo: "In {from} bis {to} Tagen", btnRest: "{n} Batterien halten länger oder haben keine Schätzung.", btnRest1: "1 Batterie hält länger oder hat keine Schätzung.",
+});
+Object.assign(TEXT.en, {
+  btnTabKinds: "Types and sorting", btnNoKinds: "All battery sensors are batteries you change or charge.", btnTitle: "Which battery is due?", btnHint: "Level and how long it will last", btnHintLevel: "The level only, without a forecast",
+  btnSub: "{n} batteries, {now} due now and {soon} soon", btnNow: "Up to {n} % or unavailable", btnSoon: "Within the next {n} days", btnGood: "Lasts longer than {n} days or has no estimate",
+  btnDaysLeft: "Days left", btnWeak: "low", btnChange: "change it", btnCharge: "Charge", btnLeft: "{n} days left", btnLeft1: "1 day left",
+  btnSetType: "Set battery type", btnSetTypeHint: "Then this page and “What you need” say which battery goes in.", btnNeed: "You need: {type}", btnAfterCharge: "After charging, Housekeeper sees the higher level by itself.", btnAfterChange: "After the change, Housekeeper sees the higher level by itself.",
+  btnGone: "The device is not reporting right now.", btnGoneSince: "The device has not reported for {n} days.", btnGoneSince1: "The device has not reported for 1 day.", btnGoneMeans: "Often the battery is empty then. It may also be out of reach.",
+  btnLow: "The battery is at {now}. It counts as low from {limit}.", btnLowFlag: "The device itself reports a low battery.", btnLowMeans: "The device can fail at any time, mostly without a warning.", btnLowCharge: "Charge it soon, or the device will fail.",
+  btnUntil: "At the same drain it reaches the limit of {limit} on {date}.", btnFar: "It will probably last longer than {n} days.", btnStable: "The level hardly drops. No date can be worked out from that.", btnUnknown: "There are too few values for an estimate yet.", btnSoonMeans: "There is still time to get a new one.", btnSoonCharge: "There is still time to charge it.",
+  btnVoltKind: "Voltage class", btnDate: "Probably empty", btnNeedTitle: "What you need", btnNeedSub: "For now and the next {n} days. Tap to filter.", btnWhen: "When is which one due?", btnWhenSub: "Number of batteries, days from today", btnColNow: "now", btnColTo: "In {from} to {to} days", btnRest: "{n} batteries last longer or have no estimate.", btnRest1: "1 battery lasts longer or has no estimate.",
+});
 
 // Texts for the choice between the simple and the full view; merged into TEXT.
 Object.assign(TEXT.de, {
@@ -34992,7 +35171,13 @@ class HAHousekeeperPanel extends HTMLElement {
       if (el.dataset.jumpTab === "provided") { this.cleanupKind = "remove_entity"; this.cleanupSel = new Set(); }
       if (el.dataset.policyHiddenOn !== undefined) this.policyShowHidden = true;
       if (el.dataset.jumpLf) { const [id, name, value] = el.dataset.jumpLf.split("|"); this.setListFilter(id, name, value); }
-      if (el.dataset.jumpBattery) this.batteryFilter = el.dataset.jumpBattery;
+      if (el.dataset.jumpBattery) {
+        this.batteryFilter = el.dataset.jumpBattery;
+        if (!this.isClassic()) { // the new page: its list, only what is due now, nothing left from before
+          (this.viewTab ||= {}).batteries = "list"; this.wlOpen = this._wlFor = ""; this.wlLevel = el.dataset.jumpBattery === "low" ? "now" : "";
+          const st = this.lv?.wl_batteries_list; if (st) { st.q = ""; st.f = {}; this.persistLv("wl_batteries_list"); } else (this._lfPending ||= {}).wl_batteries_list = {};
+        }
+      }
       // A row of "since the last scan" shows its own section against the last scan, whatever base was chosen there before.
       if (el.dataset.jumpChanges) {
         if (this.compareBaseline !== "previous") { this.compareBaseline = "previous"; this.compare = null; }
@@ -35498,7 +35683,7 @@ class HAHousekeeperPanel extends HTMLElement {
 }
 
 // Mix the grouped methods into the panel element and register it.
-for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, FindingsListMixin, FindingsSideMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, MaintenanceNewMixin, ReliabilityMixin, ReliabilityNewMixin, RunsMixin, RunsNewMixin, StormsMixin, RecorderNewMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, PoliciesNewMixin, SearchMixin, SearchPagesMixin, LayoutMixin, WorklistMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin]) {
+for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, FindingsListMixin, FindingsSideMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, MaintenanceNewMixin, ReliabilityMixin, ReliabilityNewMixin, RunsMixin, RunsNewMixin, StormsMixin, RecorderNewMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, PoliciesNewMixin, SearchMixin, SearchPagesMixin, LayoutMixin, WorklistMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, BatteriesNewMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin]) {
   for (const name of Object.getOwnPropertyNames(mixin.prototype)) {
     if (name !== "constructor") Object.defineProperty(HAHousekeeperPanel.prototype, name, Object.getOwnPropertyDescriptor(mixin.prototype, name));
   }

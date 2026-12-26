@@ -119,7 +119,7 @@ class BatteryKindMixin {
   }
 
   bindBatteryKind(root) {
-    root.querySelectorAll("[data-bk-open]").forEach(el => el.addEventListener("click", () => { this.bkEdit = el.dataset.bkOpen; this.render(); }));
+    root.querySelectorAll("[data-bk-open]").forEach(el => el.addEventListener("click", () => this.batForm("bkEdit", el.dataset.bkOpen)));
     root.querySelector("[data-bk-cancel]")?.addEventListener("click", () => { this.bkEdit = ""; this.render(); });
     root.querySelector("[data-bk-save]")?.addEventListener("click", e => {
       const id = e.currentTarget.dataset.bkSave;
