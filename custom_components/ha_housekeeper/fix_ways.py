@@ -316,8 +316,12 @@ def _dead_ways(finding: dict[str, Any], snapshot: dict[str, Any]) -> list[dict[s
 
 
 def _noted_last(ways: list[dict[str, Any]], fits: bool) -> list[dict[str, Any]]:
-    """Where the note does not fit it stays a way, but the last one: with nothing recommended the first reads as advice."""
-    return ways if fits else sorted(ways, key=lambda w: w["way"] == "mark")
+    """Where the note does not fit it stays a way, but the last one, and looking at the object comes first.
+
+    With nothing recommended the first way reads as advice: neither "intended" nor "replace it" should.
+    """
+    rank = {"object_actions": 0, "mark": 2}
+    return ways if fits else sorted(ways, key=lambda w: rank.get(w["way"], 1))
 
 
 def ways_for(

@@ -843,7 +843,7 @@ class FirstCleanupMixin {
     const chosen = this.decide?.fc && !this.decide.edit ? this.decide.kind : this.markForm && this.fcMarkCtx ? "mark" : "";
     this.fcCardCtx = { n, keys, f, key };
     this.fcEnsureWays(f, key, obj);
-    const check = Boolean(group || (obj && this.outageRule(f) && (rec?.act === "check" || !this.fcFixable(f, key) || this.fcEntityOutage(f, key))));
+    const check = Boolean(group || (obj && this.fcLooksItself(f, key, rec?.act)));
     const options = this.fcOptions({ f, keys, key, obj, many, rec, chosen, kattr, group, may: check ? facts.may : "" });
     // The head band: the question with the object as its link, the object line in plain type, one line of chips.
     const name = obj ? `<button type="button" class="link" data-object="${this.esc(key)}">${this.esc(obj.name || obj.object_id)}</button>` : this.esc(f.object_id);

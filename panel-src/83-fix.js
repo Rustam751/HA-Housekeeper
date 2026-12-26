@@ -408,7 +408,7 @@ class FixMixin {
       items.filter(it => it.ap).forEach(it => entries.push(this.fixItemEntry(it, key, objectRec?.attr === it.attr)));
       own.forEach(it => entries.push(this.fixItemEntry(it, key, objectRec?.attr === it.attr)));
       // An outage Housekeeper cannot repair (or a silent entity) is looked at by the person: the same questions as in the cleanup, the page of the integration and the look afterwards.
-      const fixable = Boolean(object && this.fcFixable(f, key)), lookTile = Boolean(object && !this.fixAll && this.outageRule(f) && (asked === "check" || !fixable || this.fcEntityOutage(f, key)));
+      const fixable = Boolean(object && this.fcFixable(f, key)), lookTile = Boolean(object && !this.fixAll && this.fcLooksItself(f, key, asked));
       for (const w of list) {
         if (FIX_OBJECT_WAYS.includes(w.way) && object) continue;
         if (lookTile && !fixable && FC_CHECK_WAYS.includes(w.way)) continue;
@@ -714,8 +714,9 @@ class FixMixin {
 
   // W3 for several: "unknown is normal" where it fits all, else what the cleanup recommends for every one of them alike.
   fixManyRec(entries) {
-    if (entries.some(e => e.k === "unknown")) return "unknown";
     const list = [...this.findSel].map(k => this.findingByKey(k)).filter(Boolean);
+    // "Unknown is normal" is offered for all of them, but not advised where one matters for safety.
+    if (entries.some(e => e.k === "unknown")) return list.some(f => f.reach === "safety") ? "" : "unknown";
     if (!list.length || list.length > 50) return "";
     const acts = new Set(list.map(f => (this.findObject(this.findingKey(f)) ? this.fcRecCard(f, this.findingKey(f))?.act || "" : "")));
     return acts.size === 1 ? this.fixSortRec([...acts][0], entries) : "";

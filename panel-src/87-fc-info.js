@@ -100,6 +100,13 @@ class FcInfoMixin {
     return this.t((f.impact_facts || []).some(x => x.fact === "used_by_active") ? "plainStillNeeded" : "plainStillSafety");
   }
 
+  // Which guess is said about the cause. For safety a missing value is never called normal.
+  fcMayKey(f, id, long = false) {
+    if (id === "entity_state_unknown" && f.reach === "safety") return `plain_${id}_may_long`;
+    const has = kind => TEXT.en[`plain_${id}_may_${kind}`];
+    return f.value_at_times && has("parts") ? `plain_${id}_may_parts` : long && has("long") ? `plain_${id}_may_long` : `plain_${id}_may`;
+  }
+
   // What is the matter and what may be behind it, as two sentences; ``outage`` says that it is an outage of a device or an entity.
   fcPlainParts(f, key, obj) {
     const id = this.fcPlainId(f);
@@ -108,7 +115,7 @@ class FcInfoMixin {
     const outage = this.outageRule(f) && ["device", "entity"].includes(obj?.object_type), since = Date.parse(f.first_detected_at);
     const hours = since ? Math.max(0, (Date.now() - since) / 3600000) : 0, long = outage && hours >= 24;
     const head = outage && since && TEXT.en[`plainSince_${id}`] ? this.t(`plainSince_${id}`, { span: this.spanText(hours) }) : this.t(`plain_${id}_is`);
-    const may = f.value_at_times && TEXT.en[`plain_${id}_may_parts`] ? `plain_${id}_may_parts` : long && TEXT.en[`plain_${id}_may_long`] ? `plain_${id}_may_long` : `plain_${id}_may`;
+    const may = this.fcMayKey(f, id, long);
     const named = id === "missing" && f.affected_object && ["automation", "script", "dashboard"].includes(obj?.object_type) ? obj.object_type : "";
     return { what: named ? this.t(`fcBroken_${named}`, { target: f.affected_object }) : head, may: this.stillMay(f) || this.t(named ? "fcBrokenMay" : may, { target: f.affected_object || "?" }), outage };
   }
@@ -215,7 +222,7 @@ class FcInfoMixin {
     const id = main ? this.fcPlainId(main) : "";
     const same = unit.every(f => f.rule_id === unit[0].rule_id);
     const what = id ? this.t(`plain_${id}_is`) : this.t(same ? "fcManySame" : "fcManyMixed", { n });
-    const may = id ? this.stillMay(main) || this.t(main.value_at_times && TEXT.en[`plain_${id}_may_parts`] ? `plain_${id}_may_parts` : `plain_${id}_may`, { target: main.affected_object || "?" }) : this.t("fcManyMay");
+    const may = id ? this.stillMay(main) || this.t(this.fcMayKey(main, id), { target: main.affected_object || "?" }) : this.t("fcManyMay");
     const ordered = [...unit].sort((a, b) => Number(this.findingKey(b) === key) - Number(this.findingKey(a) === key));
     const rows = ordered.map(f => {
       const k = this.findingKey(f), o = this.findObject(k), self = k === key;

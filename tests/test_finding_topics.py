@@ -574,7 +574,7 @@ def test_the_note_is_never_advised_for_what_is_needed() -> None:
             assert any(w["way"] == "mark" and w["recommended"] for w in found) is advised
             if not advised:  # nothing else is preselected, and the note is not the first one named
                 assert not any(w["recommended"] for w in found)
-                assert found[0]["way"] != "mark"
+                assert found[0]["way"] == "object_actions"  # not "replace it" first
 
     finding = {"key": "k", "rule_id": "device.down", "object_id": "d", "first_detected_at": since}
     state = {"findings": [{**finding, "reach": "safety"}], "causes": []}

@@ -109,6 +109,8 @@ class OftenMixin {
     let dismissed;
     const router = d => { const domains = (d.config_entry_ids || []).map(e => this.findObject(`config_entry:${e}`)?.domain); return domains.length > 0 && domains.every(x => OFTEN_ROUTERS.includes(x)); };
     const quiet = id => { const at = (dismissed ||= this.oftenDismissed())[`device:${id}`]; return at && Date.now() - at < OFTEN_QUIET_DAYS * 86400000; };
+    // Hardware that matters for safety is never proposed for the note, whichever of its findings is met first.
+    const needed = new Set((this.data?.findings || []).filter(f => f.reach === "safety" && !f.ignored).map(f => (f.rule_id === "device.down" ? f.object_id : this.findObject(`entity:${f.object_id}`)?.device_id)));
     for (const f of this.data?.findings || []) {
       if (!f.switch_off || f.ignored || f.watching || !OFTEN_RULES.includes(f.rule_id)) continue;
       const id = f.rule_id === "device.down" ? f.object_id : this.findObject(`entity:${f.object_id}`)?.device_id;
@@ -117,7 +119,7 @@ class OftenMixin {
       const group = [device, ...(device.linked || []).map(x => this.findObject(`device:${x}`)).filter(Boolean)];
       group.forEach(d => seen.add(d.object_id));
       const open = group.filter(d => !d.mark);
-      if (!open.length || group.some(d => quiet(d.object_id))) continue;
+      if (!open.length || group.some(d => quiet(d.object_id) || needed.has(d.object_id))) continue;
       // The row is named after a device an integration brings, not after what the router saw of it.
       const main = open.find(d => !router(d)) || open.find(d => d.object_id === id) || open[0];
       const members = open.map(d => d.object_id);

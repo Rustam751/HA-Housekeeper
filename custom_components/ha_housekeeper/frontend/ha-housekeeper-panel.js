@@ -13039,6 +13039,8 @@ class OftenMixin {
     let dismissed;
     const router = d => { const domains = (d.config_entry_ids || []).map(e => this.findObject(`config_entry:${e}`)?.domain); return domains.length > 0 && domains.every(x => OFTEN_ROUTERS.includes(x)); };
     const quiet = id => { const at = (dismissed ||= this.oftenDismissed())[`device:${id}`]; return at && Date.now() - at < OFTEN_QUIET_DAYS * 86400000; };
+    // Hardware that matters for safety is never proposed for the note, whichever of its findings is met first.
+    const needed = new Set((this.data?.findings || []).filter(f => f.reach === "safety" && !f.ignored).map(f => (f.rule_id === "device.down" ? f.object_id : this.findObject(`entity:${f.object_id}`)?.device_id)));
     for (const f of this.data?.findings || []) {
       if (!f.switch_off || f.ignored || f.watching || !OFTEN_RULES.includes(f.rule_id)) continue;
       const id = f.rule_id === "device.down" ? f.object_id : this.findObject(`entity:${f.object_id}`)?.device_id;
@@ -13047,7 +13049,7 @@ class OftenMixin {
       const group = [device, ...(device.linked || []).map(x => this.findObject(`device:${x}`)).filter(Boolean)];
       group.forEach(d => seen.add(d.object_id));
       const open = group.filter(d => !d.mark);
-      if (!open.length || group.some(d => quiet(d.object_id))) continue;
+      if (!open.length || group.some(d => quiet(d.object_id) || needed.has(d.object_id))) continue;
       // The row is named after a device an integration brings, not after what the router saw of it.
       const main = open.find(d => !router(d)) || open.find(d => d.object_id === id) || open[0];
       const members = open.map(d => d.object_id);
@@ -27389,7 +27391,7 @@ class FixMixin {
       items.filter(it => it.ap).forEach(it => entries.push(this.fixItemEntry(it, key, objectRec?.attr === it.attr)));
       own.forEach(it => entries.push(this.fixItemEntry(it, key, objectRec?.attr === it.attr)));
       // An outage Housekeeper cannot repair (or a silent entity) is looked at by the person: the same questions as in the cleanup, the page of the integration and the look afterwards.
-      const fixable = Boolean(object && this.fcFixable(f, key)), lookTile = Boolean(object && !this.fixAll && this.outageRule(f) && (asked === "check" || !fixable || this.fcEntityOutage(f, key)));
+      const fixable = Boolean(object && this.fcFixable(f, key)), lookTile = Boolean(object && !this.fixAll && this.fcLooksItself(f, key, asked));
       for (const w of list) {
         if (FIX_OBJECT_WAYS.includes(w.way) && object) continue;
         if (lookTile && !fixable && FC_CHECK_WAYS.includes(w.way)) continue;
@@ -27695,8 +27697,9 @@ class FixMixin {
 
   // W3 for several: "unknown is normal" where it fits all, else what the cleanup recommends for every one of them alike.
   fixManyRec(entries) {
-    if (entries.some(e => e.k === "unknown")) return "unknown";
     const list = [...this.findSel].map(k => this.findingByKey(k)).filter(Boolean);
+    // "Unknown is normal" is offered for all of them, but not advised where one matters for safety.
+    if (entries.some(e => e.k === "unknown")) return list.some(f => f.reach === "safety") ? "" : "unknown";
     if (!list.length || list.length > 50) return "";
     const acts = new Set(list.map(f => (this.findObject(this.findingKey(f)) ? this.fcRecCard(f, this.findingKey(f))?.act || "" : "")));
     return acts.size === 1 ? this.fixSortRec([...acts][0], entries) : "";
@@ -29809,7 +29812,7 @@ class FirstCleanupMixin {
     const chosen = this.decide?.fc && !this.decide.edit ? this.decide.kind : this.markForm && this.fcMarkCtx ? "mark" : "";
     this.fcCardCtx = { n, keys, f, key };
     this.fcEnsureWays(f, key, obj);
-    const check = Boolean(group || (obj && this.outageRule(f) && (rec?.act === "check" || !this.fcFixable(f, key) || this.fcEntityOutage(f, key))));
+    const check = Boolean(group || (obj && this.fcLooksItself(f, key, rec?.act)));
     const options = this.fcOptions({ f, keys, key, obj, many, rec, chosen, kattr, group, may: check ? facts.may : "" });
     // The head band: the question with the object as its link, the object line in plain type, one line of chips.
     const name = obj ? `<button type="button" class="link" data-object="${this.esc(key)}">${this.esc(obj.name || obj.object_id)}</button>` : this.esc(f.object_id);
@@ -30763,6 +30766,13 @@ class FcInfoMixin {
     return this.t((f.impact_facts || []).some(x => x.fact === "used_by_active") ? "plainStillNeeded" : "plainStillSafety");
   }
 
+  // Which guess is said about the cause. For safety a missing value is never called normal.
+  fcMayKey(f, id, long = false) {
+    if (id === "entity_state_unknown" && f.reach === "safety") return `plain_${id}_may_long`;
+    const has = kind => TEXT.en[`plain_${id}_may_${kind}`];
+    return f.value_at_times && has("parts") ? `plain_${id}_may_parts` : long && has("long") ? `plain_${id}_may_long` : `plain_${id}_may`;
+  }
+
   // What is the matter and what may be behind it, as two sentences; ``outage`` says that it is an outage of a device or an entity.
   fcPlainParts(f, key, obj) {
     const id = this.fcPlainId(f);
@@ -30771,7 +30781,7 @@ class FcInfoMixin {
     const outage = this.outageRule(f) && ["device", "entity"].includes(obj?.object_type), since = Date.parse(f.first_detected_at);
     const hours = since ? Math.max(0, (Date.now() - since) / 3600000) : 0, long = outage && hours >= 24;
     const head = outage && since && TEXT.en[`plainSince_${id}`] ? this.t(`plainSince_${id}`, { span: this.spanText(hours) }) : this.t(`plain_${id}_is`);
-    const may = f.value_at_times && TEXT.en[`plain_${id}_may_parts`] ? `plain_${id}_may_parts` : long && TEXT.en[`plain_${id}_may_long`] ? `plain_${id}_may_long` : `plain_${id}_may`;
+    const may = this.fcMayKey(f, id, long);
     const named = id === "missing" && f.affected_object && ["automation", "script", "dashboard"].includes(obj?.object_type) ? obj.object_type : "";
     return { what: named ? this.t(`fcBroken_${named}`, { target: f.affected_object }) : head, may: this.stillMay(f) || this.t(named ? "fcBrokenMay" : may, { target: f.affected_object || "?" }), outage };
   }
@@ -30878,7 +30888,7 @@ class FcInfoMixin {
     const id = main ? this.fcPlainId(main) : "";
     const same = unit.every(f => f.rule_id === unit[0].rule_id);
     const what = id ? this.t(`plain_${id}_is`) : this.t(same ? "fcManySame" : "fcManyMixed", { n });
-    const may = id ? this.stillMay(main) || this.t(main.value_at_times && TEXT.en[`plain_${id}_may_parts`] ? `plain_${id}_may_parts` : `plain_${id}_may`, { target: main.affected_object || "?" }) : this.t("fcManyMay");
+    const may = id ? this.stillMay(main) || this.t(this.fcMayKey(main, id), { target: main.affected_object || "?" }) : this.t("fcManyMay");
     const ordered = [...unit].sort((a, b) => Number(this.findingKey(b) === key) - Number(this.findingKey(a) === key));
     const rows = ordered.map(f => {
       const k = this.findingKey(f), o = this.findObject(k), self = k === key;
@@ -31529,8 +31539,8 @@ class FcQueueMixin {
   // ``may``: what may be behind it, said in the details of "Check it yourself".
   fcOptions({ f, keys, key, obj, many, rec, chosen, kattr, group = null, may = "" }) {
     const t = (k, p) => this.t(k, p), esc = v => this.esc(v), card = keys.join();
-    const fixable = Boolean(obj && this.fcFixable(f, key)), entity = Boolean(obj && this.fcEntityOutage(f, key));
-    const check = Boolean(group || (obj && this.outageRule(f) && (rec?.act === "check" || !fixable || entity)));
+    const fixable = Boolean(obj && this.fcFixable(f, key));
+    const check = Boolean(group || (obj && this.fcLooksItself(f, key, rec?.act)));
     const critical = keys.some(k => { const x = this.data.findings.find(y => y.key === k); return x && this.findingCritical(x); });
     const outageNote = f.rule_id === "device.down" && this.fcCanMark(obj);
     const ways = fixable || check ? this.fcWayChoices(f, key, obj, fixable && (rec?.act === "editor" ? "editor" : rec?.way === "pause" || rec?.way === "merge" ? rec.way : rec?.act === "fix")) : { entries: [], finding: null, list: [] };
@@ -32056,7 +32066,8 @@ class FcRecommendMixin {
     // A TV, a computer, a washing machine: most likely switched off, which the object note records once and for all.
     if (f.switch_off && !f.watching && this.fcCanMark(obj)) return { act: "mark", head: t("fcRecTake"), body: t("fcRecSwitchOff") };
     // Unknown while the device delivers other values: a rule for exactly that, so a real outage is still reported.
-    if (f.rule_id === "entity.state_unknown" && f.value_at_times && obj && this.excTargetOf(obj)) return { act: "unknown", head: t("excUnknownFor"), body: t("fcRecUnknown") };
+    // For safety that is for the person to choose after a look, never the advice.
+    if (f.rule_id === "entity.state_unknown" && f.value_at_times && obj && this.excTargetOf(obj)) return f.reach === "safety" ? this.fcRecNeeded(f) : { act: "unknown", head: t("excUnknownFor"), body: t("fcRecUnknown") };
     // The same as on the page "Fix": an entity without a value is first a matter for the object note; "Fix" shows the other ways.
     const note = this.entityOutageRule(f) && markable;
     const noted = key => ({ act: "mark", head: t("fcRecTake"), body: key });
@@ -32086,6 +32097,9 @@ class FcRecommendMixin {
     // Removing what is still needed repairs nothing either.
     return plans.length > 0 && plans.every(it => it.plan?.kind === "disable_entity" || (it.plan && !this.adviceable(f, it)));
   }
+
+  // Whether "Check it yourself" is offered: an outage Housekeeper cannot repair, a silent entity, or wherever it is advised.
+  fcLooksItself(f, key, act) { return this.outageRule(f) && (act === "check" || !this.fcFixable(f, key) || this.fcEntityOutage(f, key)); }
 
   // Whether a plan of an object may be recommended or preselected: removing never is for what is still needed.
   adviceable(f, it) { return Boolean(it.plan) && !(f.still_needed && it.plan.kind === "remove_entity"); }

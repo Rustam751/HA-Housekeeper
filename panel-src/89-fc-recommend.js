@@ -360,7 +360,8 @@ class FcRecommendMixin {
     // A TV, a computer, a washing machine: most likely switched off, which the object note records once and for all.
     if (f.switch_off && !f.watching && this.fcCanMark(obj)) return { act: "mark", head: t("fcRecTake"), body: t("fcRecSwitchOff") };
     // Unknown while the device delivers other values: a rule for exactly that, so a real outage is still reported.
-    if (f.rule_id === "entity.state_unknown" && f.value_at_times && obj && this.excTargetOf(obj)) return { act: "unknown", head: t("excUnknownFor"), body: t("fcRecUnknown") };
+    // For safety that is for the person to choose after a look, never the advice.
+    if (f.rule_id === "entity.state_unknown" && f.value_at_times && obj && this.excTargetOf(obj)) return f.reach === "safety" ? this.fcRecNeeded(f) : { act: "unknown", head: t("excUnknownFor"), body: t("fcRecUnknown") };
     // The same as on the page "Fix": an entity without a value is first a matter for the object note; "Fix" shows the other ways.
     const note = this.entityOutageRule(f) && markable;
     const noted = key => ({ act: "mark", head: t("fcRecTake"), body: key });
@@ -390,6 +391,9 @@ class FcRecommendMixin {
     // Removing what is still needed repairs nothing either.
     return plans.length > 0 && plans.every(it => it.plan?.kind === "disable_entity" || (it.plan && !this.adviceable(f, it)));
   }
+
+  // Whether "Check it yourself" is offered: an outage Housekeeper cannot repair, a silent entity, or wherever it is advised.
+  fcLooksItself(f, key, act) { return this.outageRule(f) && (act === "check" || !this.fcFixable(f, key) || this.fcEntityOutage(f, key)); }
 
   // Whether a plan of an object may be recommended or preselected: removing never is for what is still needed.
   adviceable(f, it) { return Boolean(it.plan) && !(f.still_needed && it.plan.kind === "remove_entity"); }

@@ -5899,6 +5899,15 @@ test("what is needed is looked at, not noted as intended", () => {
   assert.match(card, /data-fc-pick="check"[^>]*checked/);
   el.fixKey = "q"; el.fixWays = [];
   assert.match(el.fixDecide(quiet), /data-fix-way="check"[^>]*checked/);
+  // "Unknown is normal" is never the advice for safety, and neither is the note on the card of several silent entities.
+  const ids = ["sensor.a", "sensor.b"], findings = ids.map(id => f(id, "entity.state_unknown", { object_id: id, value_at_times: true, reach: "safety" }));
+  el.data = { ...el.data, findings, objects: [{ object_type: "device", object_id: "d", name: "D" }, ...ids.map(id => ({ object_type: "entity", object_id: id, device_id: "d", status: "active", state: "unknown" }))] };
+  el._objects = el._edges = null; el._rev++;
+  const device = el.findObject("device:d");
+  assert.equal(el.fcRecCard(findings[0], "entity:sensor.a").act, "check");
+  assert.equal(el.fcRecCard({ ...findings[0], reach: "active" }, "entity:sensor.a").act, "unknown");
+  assert.equal(el.fcRecMany(findings, "device:d", device).act, "check");
+  assert.equal(el.fcPlainParts(findings[0], "entity:sensor.a", el.findObject("entity:sensor.a")).may, el.t("plain_entity_state_unknown_may_long"));
 });
 
 test("the card recommends the object note for a quiet outage, as the page Fix does", () => {
