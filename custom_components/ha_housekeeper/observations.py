@@ -39,20 +39,17 @@ PERSON_GONE_KEY = "person_gone:"  # per person and tracker: since when the track
 def _follow_outage(item: dict[str, Any], previous: dict[str, Any] | None) -> None:
     """Keep the age of an outage that began as "unavailable" while it turns into "unknown" and back.
 
-    "unknown" is mostly a normal state, so neither its time nor an "unavailable" coming out of it
-    counts: that one is marked ``False``. Older stores have no mark: there "unavailable" counts as
-    begun.
+    Only for an object that had a value: without one "unknown" is mostly its normal state. The time
+    as "unknown" before the outage does not count. Older stores have no mark: there "unavailable"
+    counts as begun.
     """
-    classification = item["classification"]
-    if classification not in DOWN:
-        return
-    if previous is not None and previous.get("classification") in DOWN:
-        if previous.get("outage", previous["classification"] == "unavailable"):
-            item["since"] = previous["since"]
-            item["outage"] = True
-        elif classification == "unavailable":
-            item["outage"] = False
-    elif classification == "unavailable":
+    if (
+        previous is not None
+        and item.get("had_value")  # only set while the classification is in DOWN
+        and previous.get("classification") in DOWN
+        and (previous.get("outage") or previous["classification"] == "unavailable")
+    ):
+        item["since"] = previous["since"]
         item["outage"] = True
 
 

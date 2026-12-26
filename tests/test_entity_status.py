@@ -390,6 +390,17 @@ async def test_an_outage_keeps_its_age_when_unavailable_turns_unknown(hass) -> N
     assert await seen("unavailable", 1) == day(1)
     assert await seen("unknown", 2) == day(2)
     assert await seen("unavailable", 30) == day(30)
+    # Never a value: not carried on, whichever it was first seen as.
+    key = "entity:sensor.never"
+    assert await seen("unavailable", 0) == day(0)
+    assert await seen("unknown", 1) == day(1)
+    assert await seen("unavailable", 30) == day(30)
+    # An outage that begins out of "unknown" counts from the "unavailable" on.
+    key = "entity:sensor.z"
+    await seen("active", 0)
+    await seen("unknown", 1)
+    assert await seen("unavailable", 2) == day(2)
+    assert await seen("unknown", 5) == day(2)
 
 
 async def test_the_observation_counts_how_often_an_object_came_back(hass) -> None:
