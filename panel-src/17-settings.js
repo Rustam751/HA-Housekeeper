@@ -497,7 +497,7 @@ class SettingsMixin {
     this.ensureSafetyNotify();
     const s = this.safetyNotify, on = Boolean(s ? s.enabled : this.data?.meta?.notify_safety), label = this.esc(this.t("snLabel"));
     const note = (tone, icon, text) => `<div class="snote"><div class="notice ${tone}"><ha-icon icon="mdi:${icon}"></ha-icon><span>${text}</span></div></div>`;
-    const head = `<div class="row"><span class="tile ${on ? "ok" : "mute"}"><ha-icon icon="mdi:shield-alert-outline"></ha-icon></span><span class="row-text"><strong>${label}</strong><small>${this.t("snDetail")}</small></span><input class="policyswitch" type="checkbox" role="switch" aria-label="${label}" data-safety-notify ${on ? "checked" : ""} ${s ? "" : "disabled"}></div>`;
+    const head = `<div class="row mcprow"><span class="tile ${on ? "ok" : "mute"}"><ha-icon icon="mdi:shield-alert-outline"></ha-icon></span><span class="row-text"><strong>${label}</strong><small>${this.t("snDetail")}</small></span><input class="policyswitch" type="checkbox" role="switch" aria-label="${label}" data-safety-notify ${on ? "checked" : ""} ${s ? "" : "disabled"}></div>`;
     if (!on || !s) return head;
     const phones = s.phones || [], reached = phones.some(p => p.chosen && p.available);
     const rows = phones.map(p => `<label class="row politem sphone"><span class="tile ${!p.available ? "warn" : p.chosen ? "ok" : "mute"}"><ha-icon icon="mdi:${p.available ? "cellphone" : "cellphone-off"}"></ha-icon></span><span class="row-text"><strong>${this.esc(p.name)}</strong><small>${this.t(p.available ? "snPhone" : "snGone")}</small></span><input type="checkbox" class="selbox" data-safety-phone="${this.esc(p.id)}" aria-label="${this.esc(p.name)}" ${p.chosen ? "checked" : ""}></label>`).join("");
