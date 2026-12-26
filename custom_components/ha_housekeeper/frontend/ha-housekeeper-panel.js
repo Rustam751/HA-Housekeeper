@@ -390,10 +390,10 @@ const BACKUP_KINDS = ["remove_entity", "remove_device", "forget_device", "replac
 // Kinds that write into the recorder database: their backup cannot be skipped.
 const DATABASE_KINDS = ["repair_counter", "repair_range", "purge_statistics", "trim_history", "migrate_meter"];
 const PURGE_KINDS = ["purge_statistics", "trim_history", "delete_backup"];
-// What the plan cannot bring back as it was (an automation or helper is created anew from its copy): the final button is red.
 // The findings of an automation that is unused or switched off, and the facts that say it matters for safety (urgency.py).
 const UNNEEDED_AUTOMATION_RULES = ["automation.never_triggered", "automation.stale", "automation.disabled_long"];
 const SAFETY_FACTS = ["critical", "target_critical", "controls_critical"];
+// What the plan cannot bring back as it was (an automation or helper is created anew from its copy): the final button is red.
 const DELETE_KINDS = ["delete_automation", "remove_helper"];
 // Reasons that mean "all is well, there is nothing to do" and not "Housekeeper may not".
 const NOTHING_REASONS = ["nothing_found", "nothing_to_do"];
@@ -13035,6 +13035,16 @@ class OftenMixin {
     return ` · <span class="nw">${this.esc(w ? this.t("oftenChipAt", w) : this.t("oftenChip"))}</span>`;
   }
 
+  // The device a finding is about; an entity without one stands for itself.
+  oftenOwner(finding) {
+    return finding.rule_id === "device.down" ? finding.object_id : this.findObject(`entity:${finding.object_id}`)?.device_id || finding.object_id;
+  }
+
+  // Hardware that matters for safety is never proposed for the note, whichever of its findings is met first.
+  oftenNeeded() {
+    return new Set((this.data?.findings || []).filter(f => f.reach === "safety" && !f.ignored).map(f => this.oftenOwner(f)));
+  }
+
   // Devices people switch off (the scan says which) with an open outage and no note: one suggestion per hardware,
   // for all its linked devices that have no note yet.
   oftenSwitchedOff() {
@@ -13042,8 +13052,7 @@ class OftenMixin {
     let dismissed;
     const router = d => { const domains = (d.config_entry_ids || []).map(e => this.findObject(`config_entry:${e}`)?.domain); return domains.length > 0 && domains.every(x => OFTEN_ROUTERS.includes(x)); };
     const quiet = id => { const at = (dismissed ||= this.oftenDismissed())[`device:${id}`]; return at && Date.now() - at < OFTEN_QUIET_DAYS * 86400000; };
-    // Hardware that matters for safety is never proposed for the note, whichever of its findings is met first.
-    const needed = new Set((this.data?.findings || []).filter(f => f.reach === "safety" && !f.ignored).map(f => (f.rule_id === "device.down" ? f.object_id : this.findObject(`entity:${f.object_id}`)?.device_id)));
+    const needed = this.oftenNeeded();
     for (const f of this.data?.findings || []) {
       if (!f.switch_off || f.ignored || f.watching || !OFTEN_RULES.includes(f.rule_id)) continue;
       const id = f.rule_id === "device.down" ? f.object_id : this.findObject(`entity:${f.object_id}`)?.device_id;
@@ -13086,8 +13095,10 @@ class OftenMixin {
   // fail together as one group (the mark goes on each of them, the others stay watched), else one per entity.
   oftenSuggestions() {
     const out = this.oftenSwitchedOff(), off = new Set([...out.values()].flatMap(s => s.members));
+    const needed = this.oftenNeeded();
     for (const f of this.data?.findings || []) {
-      if (off.has(f.rule_id === "device.down" ? f.object_id : this.findObject(`entity:${f.object_id}`)?.device_id)) continue;
+      const owner = this.oftenOwner(f);
+      if (off.has(owner) || [owner, ...(this.findObject(`device:${owner}`)?.linked || [])].some(id => needed.has(id))) continue;
       let often = this.oftenFor(f);
       if (!often) continue;
       let key = f.rule_id === "device.down" ? `device:${f.object_id}` : `entity:${f.object_id}`;

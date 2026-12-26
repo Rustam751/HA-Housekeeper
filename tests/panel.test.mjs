@@ -7549,6 +7549,9 @@ test("the suggestions gather the entities of a device that fail together; the ma
   el.reliability = { available: true, window_days: 7, unstable: { entities: Object.fromEntries(ids.map(id => [id, info])) } };
   const items = el.oftenSuggestions();
   assert.equal(items.map(s => `${s.key}:${s.hides}`).join(), "group:tv:3");
+  el.data.findings[0].reach = "safety";
+  assert.equal(el.oftenSuggestions().length, 0, "no note is proposed for a device that matters for safety");
+  delete el.data.findings[0].reach;
   el.folds = { ...(el.folds || {}), often: true };
   const card = el.oftenCard();
   assert.ok(card.includes('data-often-sel="group:tv"') && card.includes("data-often-page") && !card.includes("data-often-picked"), "a box per row, one for the page, no action before a pick");

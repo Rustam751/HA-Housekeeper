@@ -259,10 +259,10 @@ DISABLEABLE_AUTOMATION_RULES = frozenset({"automation.never_triggered", "automat
 def _unneeded_ways(finding: dict[str, Any]) -> list[dict[str, Any]]:
     """The ways for something unneeded.
 
-    An automation: the careful step first (switched off, it can be switched on again), then deleting it, and the
-    round last, a tool for many objects at once. Deleting is never recommended, and switching off not where the
-    automation acts on something that matters for safety. Anything else: the round first; the note and the actions of the
-    object only where the object has them.
+    An automation: the careful step first (switched off, it can be switched on again), then deleting
+    it, and the round last, a tool for many objects at once. Deleting is never recommended, and
+    switching off not where the automation acts on something that matters for safety. Anything else:
+    the round first; the note and the actions of the object only where the object has them.
     """
     rule_id = finding["rule_id"]
     if rule_id in DELETABLE_AUTOMATION_RULES:
@@ -321,10 +321,15 @@ def _dead_ways(finding: dict[str, Any], snapshot: dict[str, Any]) -> list[dict[s
 def _noted_last(ways: list[dict[str, Any]], fits: bool) -> list[dict[str, Any]]:
     """Where the note does not fit it stays a way, but the last one, and looking at the object comes first.
 
-    With nothing recommended the first way reads as advice: neither "intended" nor "replace it" should.
+    A recommended way stays in front. With nothing recommended the first way reads as advice:
+    neither "intended" nor "replace it" should.
     """
     rank = {"object_actions": 0, "mark": 2}
-    return ways if fits else sorted(ways, key=lambda w: rank.get(w["way"], 1))
+    return (
+        ways
+        if fits
+        else sorted(ways, key=lambda w: -1 if w["recommended"] else rank.get(w["way"], 1))
+    )
 
 
 def ways_for(

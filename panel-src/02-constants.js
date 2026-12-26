@@ -15,10 +15,10 @@ const BACKUP_KINDS = ["remove_entity", "remove_device", "forget_device", "replac
 // Kinds that write into the recorder database: their backup cannot be skipped.
 const DATABASE_KINDS = ["repair_counter", "repair_range", "purge_statistics", "trim_history", "migrate_meter"];
 const PURGE_KINDS = ["purge_statistics", "trim_history", "delete_backup"];
-// What the plan cannot bring back as it was (an automation or helper is created anew from its copy): the final button is red.
 // The findings of an automation that is unused or switched off, and the facts that say it matters for safety (urgency.py).
 const UNNEEDED_AUTOMATION_RULES = ["automation.never_triggered", "automation.stale", "automation.disabled_long"];
 const SAFETY_FACTS = ["critical", "target_critical", "controls_critical"];
+// What the plan cannot bring back as it was (an automation or helper is created anew from its copy): the final button is red.
 const DELETE_KINDS = ["delete_automation", "remove_helper"];
 // Reasons that mean "all is well, there is nothing to do" and not "Housekeeper may not".
 const NOTHING_REASONS = ["nothing_found", "nothing_to_do"];
