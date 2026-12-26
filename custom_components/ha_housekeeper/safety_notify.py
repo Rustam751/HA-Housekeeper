@@ -12,6 +12,7 @@ provided after a restart) is still the same one.
 from __future__ import annotations
 
 import asyncio
+import copy
 import logging
 import re
 from collections.abc import Callable
@@ -25,6 +26,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 from homeassistant.util import slugify
 
+from .automation_blocked import DEAD
 from .causes import counts as says_something
 from .const import DOMAIN, PANEL_URL, SAFETY_NOTIFY_STORAGE_KEY, STORAGE_VERSION
 from .entry_name import entry_name
@@ -150,9 +152,9 @@ def _conditions(snapshot: dict[str, Any]) -> dict[str, str]:
     used: set[str | None] = set()
     alive: set[str | None] = set()
     for item in snapshot["objects"]:
-        if item["object_type"] == "entity" and item.get("status") != "disabled":
+        if item["object_type"] == "entity" and says_something(item):
             used.add(item.get("device_id"))
-            if item.get("status") == "active" and says_something(item):
+            if item.get("status") == "active":
                 alive.add(item.get("device_id"))
     result = {}
     for item in snapshot["objects"]:
@@ -163,6 +165,61 @@ def _conditions(snapshot: dict[str, Any]) -> dict[str, str]:
             status = "unavailable" if object_id in used else "disabled"
         result[f"{item['object_type']}:{object_id}"] = status
     return result
+
+
+def _waits_for(findings: list[dict[str, Any]]) -> dict[str, list[list[str]]]:
+    """Object -> what it needs to work, for those whose own status does not tell: of each group one is enough."""
+    result: dict[str, list[list[str]]] = {}
+    for finding in findings:
+        if finding["rule_id"] in WATCHER_RULES and finding.get("needs"):
+            group = [f"entity:{entity_id}" for entity_id in finding["needs"]]
+        elif finding["rule_id"] == APP_RULE and finding.get("affected_object"):
+            group = [f"{OUTAGE_RULE.partition('.')[0]}:{finding['affected_object']}"]
+        else:
+            continue
+        result.setdefault(_object_key(finding), []).append(group)
+    return result
+
+
+def _works(
+    groups: list[list[str]] | None, conditions: dict[str, str], findings: list[dict[str, Any]]
+) -> bool | None:
+    """Whether what an object needs is there again; ``None`` when nobody can tell any more."""
+    if groups is None:  # noted by a version that did not write it down
+        return None
+    outages = [f for f in findings if f["rule_id"].startswith("entity.")]
+    aside = {_object_key(f) for f in outages if f.get("ignored")}
+    dead = {_object_key(f) for f in outages if f.get("classification") in DEAD} - aside
+    result: bool | None = True
+    for group in groups:
+        # All of them are known to be out, and still the object has no finding: it was changed.
+        if any(conditions.get(key) == "active" for key in group) or dead.issuperset(group):
+            continue
+        if any(conditions.get(key) in DOWN for key in group) and not aside.intersection(group):
+            return False
+        result = None  # removed, switched off or put aside
+    return result
+
+
+def _late_owners(snapshot: dict[str, Any]) -> set[str]:
+    """What has an entity that is out but has no finding yet: how far it reaches is not known so far."""
+    raised = {f["object_id"] for f in snapshot["findings"] if f["rule_id"].startswith("entity.")}
+    late = {
+        f"{kind}:{item[field]}"
+        for item in snapshot["objects"]
+        if item["object_type"] == "entity"
+        and item.get("status") in DOWN
+        and says_something(item)
+        and item["object_id"] not in raised
+        for kind, field in (("device", "device_id"), ("config_entry", "config_entry_id"))
+        if item.get(field)
+    }
+    apps = {
+        _object_key(f)
+        for f in snapshot["findings"]
+        if f["rule_id"] == APP_RULE and f"config_entry:{f.get('affected_object')}" in late
+    }
+    return late | apps
 
 
 def alarms(snapshot: dict[str, Any]) -> dict[str, str]:
@@ -198,6 +255,13 @@ def alarms(snapshot: dict[str, Any]) -> dict[str, str]:
     return result
 
 
+def _groups(value: Any) -> list[list[str]] | None:
+    """The stored ``needs``; ``None`` when an older version did not write them."""
+    if not isinstance(value, list) or not all(isinstance(group, list) for group in value):
+        return None
+    return [[key for key in group if isinstance(key, str)] for group in value]
+
+
 class SafetyNotify:
     """The switch, the chosen phones and what was told already."""
 
@@ -206,7 +270,8 @@ class SafetyNotify:
         self.enabled = False
         self.phones: list[str] = []
         self._sending = asyncio.Lock()  # an older message must not take the place of a newer one
-        # object -> {"at": when it was noted, "open": still so, "told": somebody was told}
+        # object -> {"at": when it was noted, "open": still so, "told": somebody was told,
+        # "needs": see _waits_for, "quiet": out again so soon that nobody was told}
         self.items: dict[str, dict[str, Any]] = {}
         self._primed = True  # False: what the next full scan finds was there before
 
@@ -230,7 +295,8 @@ class SafetyNotify:
                     "at": at,
                     "open": item.get("open") is True,
                     "told": item.get("told") is True,
-                    "needs": [n for n in item.get("needs") or [] if isinstance(n, str)],
+                    "needs": _groups(item.get("needs")),
+                    "quiet": item.get("quiet") is True,
                 }
 
     @property
@@ -256,8 +322,13 @@ class SafetyNotify:
         self._save()
 
     def _note_existing(self, snapshot: dict[str, Any], now: datetime) -> None:
+        waits_for = _waits_for(snapshot["findings"])
         for key in alarms(snapshot):
-            self.items[key] = {"at": now.isoformat(), "open": True, "told": False}
+            self.items[key] = self._item(now, waits_for.get(key, []), told=False)
+
+    @staticmethod
+    def _item(now: datetime, needs: list[list[str]], *, told: bool) -> dict[str, Any]:
+        return {"at": now.isoformat(), "open": True, "told": told, "needs": needs, "quiet": False}
 
     def observe(
         self,
@@ -281,48 +352,51 @@ class SafetyNotify:
         held, hidden = _held(findings), _held(findings, ignored=True)
         # Still out, but no safety matter any more (a label was taken away, say).
         demoted = {
-            _object_key(f)
-            for f in findings
-            if f["rule_id"] in OUTAGES | WATCHER_RULES and not f.get("ignored")
+            _object_key(f) for f in findings if f["rule_id"] in OUTAGES | WATCHER_RULES
         } - held
-        waits_for = {
-            _object_key(f): list(f["needs"])
-            for f in findings
-            if f["rule_id"] == "automation.blocked" and f.get("needs")
-        }
-        conditions = _conditions(snapshot)
+        demoted -= _late_owners(snapshot)
+        waits_for, conditions = _waits_for(findings), _conditions(snapshot)
+        before = copy.deepcopy(self.items)
         change, dropped = Change(heads=alarms(snapshot)), False
         for key, item in list(self.items.items()):
             condition = conditions.get(key)
             if key in held:
                 item["needs"] = waits_for.get(key, [])
             aside = key in hidden or key in demoted
-            # A blocked automation is switched on all the time: what it waits for tells whether it works.
-            stuck = any(conditions.get(f"entity:{e}") in DOWN for e in item.get("needs", []))
-            ended = aside or not (condition in DOWN or stuck or unread(key))
+            # An automation is switched on all the time and an app may stay stopped: what they need tells.
+            asks = key.startswith("automation:") or (
+                key.startswith("app:") and condition != "active"
+            )
+            works = _works(item["needs"], conditions, findings) if asks else True
+            ended = aside or not (condition in DOWN or works is False or unread(key))
             if item["open"] and key not in held and ended:
                 item["open"] = False
                 # Put aside, removed or switched off is over, but not "back".
-                if item["told"] and condition == "active" and not aside:
+                if item["quiet"]:
+                    item["quiet"] = False
+                elif item["told"] and condition == "active" and works and not aside:
                     change.back.append(key)
                 else:
                     dropped = dropped or item["told"]
-            if not item["open"] and now - datetime.fromisoformat(item["at"]) >= COOLDOWN:
+            over = now - datetime.fromisoformat(item["at"]) >= COOLDOWN
+            if over and (not item["open"] or (item["quiet"] and key in change.heads)):
                 del self.items[key]
-        change.open = self.open
         for key in change.heads:
             if key not in self.items:  # neither open nor told about a short while ago
-                self.items[key] = {
-                    "at": now.isoformat(),
-                    "open": True,
-                    "told": True,
-                    "needs": waits_for.get(key, []),
-                }
+                self.items[key] = self._item(now, waits_for.get(key, []), told=True)
                 change.new.append(key)
-        if not (change.new or change.back or dropped):
-            return None
-        self._save()
-        return change
+            elif not self.items[key]["open"]:
+                self.items[key] |= {"open": True, "quiet": True, "needs": waits_for.get(key, [])}
+        change.open = [key for key in self.open if key not in change.new]
+        if (
+            change.new or change.back
+        ):  # the message names all that is open: from now on they are told
+            for key in change.open:
+                if self.items[key]["quiet"]:
+                    self.items[key] |= {"quiet": False, "told": True}
+        if self.items != before:
+            self._save()
+        return change if change.new or change.back or dropped else None
 
     async def async_tell(
         self, hass: HomeAssistant, change: Change, snapshot: dict[str, Any]
@@ -344,6 +418,11 @@ class SafetyNotify:
             if (item := self.items.pop(f"{kind}:{old}", None)) is not None:
                 self.items[f"{kind}:{new}"] = item
                 self._save()
+        for item in self.items.values():
+            for group in item["needs"] or []:
+                if f"entity:{old}" in group:
+                    group[group.index(f"entity:{old}")] = f"entity:{new}"
+                    self._save()
 
     def _data(self) -> dict[str, Any]:
         return {

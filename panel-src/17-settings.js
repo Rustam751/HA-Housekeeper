@@ -493,7 +493,7 @@ class SettingsMixin {
 
   // Behind the taps that are still on their way: an answer from before them would undo them on the screen.
   loadSafetyNotify() {
-    this._safetyQueue = (this._safetyQueue || Promise.resolve()).then(async () => {
+    this._safetyQueue = (this._safetyQueue || Promise.resolve()).catch(() => {}).then(async () => {
       const step = this._safetyStep;
       try {
         const now = await this._hass.callWS({ type: "ha_housekeeper/safety_notify_get" });
@@ -542,7 +542,7 @@ class SettingsMixin {
     this.safetyTest = null;
     const { enabled } = this.safetyNotify, chosen = phones.filter(p => p.chosen).map(p => p.id), step = this._safetyStep = (this._safetyStep || 0) + 1;
     this.render();
-    this._safetyQueue = (this._safetyQueue || Promise.resolve()).then(async () => {
+    this._safetyQueue = (this._safetyQueue || Promise.resolve()).catch(() => {}).then(async () => {
       try {
         const now = await this._hass.callWS({ type: "ha_housekeeper/safety_notify_set", enabled, phones: chosen });
         if (this.data?.meta) this.data.meta.notify_safety = now.enabled;
@@ -557,7 +557,7 @@ class SettingsMixin {
     if (this.safetyTesting) return;
     this.safetyTesting = true; this.safetyTest = null; this.render();
     try {
-      await this._safetyQueue;
+      await this._safetyQueue?.catch(() => {});
       const { failed } = await this._hass.callWS({ type: "ha_housekeeper/safety_notify_test" });
       this.safetyTest = { failed: failed.map(id => this.safetyNotify?.phones?.find(p => p.id === id)?.name || id) };
     } catch (err) { this.failed(err); }

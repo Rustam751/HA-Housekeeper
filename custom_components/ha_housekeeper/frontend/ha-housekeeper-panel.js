@@ -1757,7 +1757,7 @@ class StylesMixin {
       .rem-editor .remgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:16px}.rem-editor .remfield.wide,.rem-editor .remfield.full{grid-column:1/-1}.rem-editor .remfield input{box-sizing:border-box;width:100%;height:40px;padding:8px 10px;border:1px solid var(--hk-border);border-radius:8px;background:var(--hk-surface);color:var(--hk-text);font:inherit}.rem-editor .remfield:focus-within>span:first-child{color:var(--hk-blue-text)}@media(max-width:700px){.rem-editor .remgrid{grid-template-columns:1fr}}
       .exbar{border-top:1px solid var(--hk-border)}.exblock{margin:0;max-height:none;border-radius:0}.exsteps{padding:10px 16px 12px;border-bottom:1px solid var(--hk-border);color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1))}.exsteps ol{margin:4px 0 0;padding-left:20px}.exsteps li{margin:2px 0}.exdone{opacity:.6}.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--hk-border)}.toolgap{flex:1}.btn.quiet{box-shadow:none;border-color:transparent;background:none;color:var(--hk-blue-text);padding:8px 10px}.btn.quiet:hover{background:var(--hk-soft)}.btn.quiet[disabled]{color:var(--hk-muted);opacity:.7;cursor:default}
       /* Buttons: primary = the one main action; plain = a side action; quiet = a text action; dangersoft starts something destructive, danger confirms it. */
-      .btn.primary{border-color:var(--hk-blue-solid);color:var(--hk-on,#fff);background:var(--hk-blue-solid)}.btn.primary:hover{background:#0a8ccf}.btn[disabled]{opacity:.6;cursor:not-allowed}.btn[aria-busy="true"]{cursor:wait}
+      .btn.primary{border-color:var(--hk-blue-solid);color:var(--hk-on,#fff);background:var(--hk-blue-solid)}.btn.primary:hover{background:#0a8ccf}.btn[disabled],.btn[aria-disabled="true"]{opacity:.6;cursor:not-allowed}.btn[aria-busy="true"]{cursor:wait}
       .summary{display:grid;grid-template-columns:repeat(4,1fr) 1.3fr;gap:12px;margin-bottom:14px}
       .card{min-width:0;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px;padding:15px;border:1px solid var(--hk-border);border-radius:12px;background:var(--hk-surface);color:inherit;text-align:left}
       button.card:hover{border-color:var(--hk-blue)}
@@ -5671,7 +5671,7 @@ class SettingsMixin {
 
   // Behind the taps that are still on their way: an answer from before them would undo them on the screen.
   loadSafetyNotify() {
-    this._safetyQueue = (this._safetyQueue || Promise.resolve()).then(async () => {
+    this._safetyQueue = (this._safetyQueue || Promise.resolve()).catch(() => {}).then(async () => {
       const step = this._safetyStep;
       try {
         const now = await this._hass.callWS({ type: "ha_housekeeper/safety_notify_get" });
@@ -5720,7 +5720,7 @@ class SettingsMixin {
     this.safetyTest = null;
     const { enabled } = this.safetyNotify, chosen = phones.filter(p => p.chosen).map(p => p.id), step = this._safetyStep = (this._safetyStep || 0) + 1;
     this.render();
-    this._safetyQueue = (this._safetyQueue || Promise.resolve()).then(async () => {
+    this._safetyQueue = (this._safetyQueue || Promise.resolve()).catch(() => {}).then(async () => {
       try {
         const now = await this._hass.callWS({ type: "ha_housekeeper/safety_notify_set", enabled, phones: chosen });
         if (this.data?.meta) this.data.meta.notify_safety = now.enabled;
@@ -5735,7 +5735,7 @@ class SettingsMixin {
     if (this.safetyTesting) return;
     this.safetyTesting = true; this.safetyTest = null; this.render();
     try {
-      await this._safetyQueue;
+      await this._safetyQueue?.catch(() => {});
       const { failed } = await this._hass.callWS({ type: "ha_housekeeper/safety_notify_test" });
       this.safetyTest = { failed: failed.map(id => this.safetyNotify?.phones?.find(p => p.id === id)?.name || id) };
     } catch (err) { this.failed(err); }

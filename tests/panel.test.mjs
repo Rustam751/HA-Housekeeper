@@ -12330,3 +12330,15 @@ test("an answer of a scan does not undo a tap that still waits, and a failure af
   el.view = "settings"; el.settingsTab = "scan";
   assert.equal(el.liveStatus(), el.t("snLoadFailed"));
 });
+
+test("a page that failed to draw does not keep later taps from being sent", async () => {
+  const { el } = panel("en", { setTimeout });
+  const sent = [];
+  el._hass = { language: "en", callWS: async msg => { sent.push(msg.enabled); return { enabled: msg.enabled, open: 0, phones: [] }; } };
+  el.safetyNotify = { enabled: false, open: 0, phones: [] };
+  let draws = 0;
+  el.render = () => { if (++draws === 2) throw new Error("x"); };
+  await el.setSafetyNotify({ enabled: true }).catch(() => {});
+  await el.setSafetyNotify({ enabled: false }).catch(() => {});
+  assert.deepEqual(sent, [true, false]);
+});
