@@ -413,3 +413,28 @@ def test_a_leak_sensor_unknown_after_a_restart_waits_a_day_before_it_calls() -> 
         )
     assert [f["urgency"] for f in judged(30)] == ["now", "now"]
     assert [f["urgency"] for f in judged(2, "entity.state_unavailable")] == ["now", "now"]
+
+
+def test_a_blocked_automation_that_guards_something_is_not_watched() -> None:
+    def judged(target: str) -> dict:
+        blocked = {
+            "rule_id": "automation.blocked",
+            "object_id": "automation.x",
+            "classification": "problem",
+            "first_detected_at": None,
+            "needs": ["binary_sensor.motion"],
+        }
+        controls = {"source": "automation:automation.x", "target": f"entity:{target}"}
+        return _run(
+            [AUTO, _entity("binary_sensor.motion"), _entity(target, status="active")],
+            [
+                _uses("automation:automation.x", "binary_sensor.motion"),
+                {**controls, "relation": "TARGETS"},
+            ],
+            [_down("binary_sensor.motion", 0.4), blocked],
+        )[1]
+
+    lock = judged("lock.back")
+    assert (lock["watching"], lock["urgency"]) == (False, "now")
+    lamp = judged("light.hall")
+    assert (lamp["watching"], lamp["watch_until"]) == (True, _ago(0.4 - 4))
