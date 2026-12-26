@@ -44,6 +44,8 @@ from .policies import evaluated
 from .policies import preview as policy_preview
 from .protection import MODES as PROTECTION_MODES
 from .reminders import ReminderError
+from .safety_notify import async_test
+from .safety_notify import phones as safety_phones
 from .ws_common import (
     BACKUP_HEALTH_TIMEOUT,
     EXPOSURE_TIMEOUT,
@@ -1089,6 +1091,73 @@ def websocket_notify_set(
     connection.send_result(msg["id"], {"enabled": scanner.notify.enabled})
 
 
+def _safety_notify(hass: HomeAssistant, scanner: InventoryScanner) -> dict[str, Any]:
+    store = scanner.safety_notify
+    return {
+        "enabled": store.enabled,
+        "phones": safety_phones(hass, store.phones),
+        "open": store.untold,
+    }
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/safety_notify_get"})
+@callback
+@with_scanner
+def websocket_safety_notify_get(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    scanner: InventoryScanner,
+) -> None:
+    """The switch of the message about safety outages and the phones it can go to."""
+    connection.send_result(msg["id"], _safety_notify(hass, scanner))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/safety_notify_set",
+        vol.Required("enabled"): bool,
+        vol.Required("phones"): vol.All([str], vol.Length(max=50)),
+    }
+)
+@callback
+@with_scanner
+def websocket_safety_notify_set(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    scanner: InventoryScanner,
+) -> None:
+    """Switch the message and choose its phones: only those of the companion app, no other action."""
+    store = scanner.safety_notify
+    known = {phone["id"] for phone in safety_phones(hass, store.phones)}
+    if not known.issuperset(msg["phones"]):
+        connection.send_error(msg["id"], "invalid_format", "Not a phone with the companion app")
+        return
+    store.set(msg["enabled"], msg["phones"], scanner.snapshot)
+    if scanner.snapshot:
+        scanner.snapshot["meta"]["notify_safety"] = store.enabled
+    connection.send_result(msg["id"], _safety_notify(hass, scanner))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/safety_notify_test"})
+@websocket_api.async_response
+@with_scanner
+async def websocket_safety_notify_test(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    scanner: InventoryScanner,
+) -> None:
+    """Send a test message to the chosen phones; ``failed`` are those that could not be asked."""
+    phones = safety_phones(hass, scanner.safety_notify.phones)
+    there = [p["id"] for p in phones if p["chosen"] and p["available"]]
+    connection.send_result(msg["id"], {"failed": await async_test(hass, there)})
+
+
 @websocket_api.require_admin
 @websocket_api.websocket_command(
     {
@@ -1203,6 +1272,9 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, websocket_exposure)
     websocket_api.async_register_command(hass, websocket_backup_attest)
     websocket_api.async_register_command(hass, websocket_notify_set)
+    websocket_api.async_register_command(hass, websocket_safety_notify_get)
+    websocket_api.async_register_command(hass, websocket_safety_notify_set)
+    websocket_api.async_register_command(hass, websocket_safety_notify_test)
     websocket_api.async_register_command(hass, websocket_battery_type_set)
     websocket_api.async_register_command(hass, websocket_battery_custom_type)
     websocket_api.async_register_command(hass, websocket_battery_class_set)

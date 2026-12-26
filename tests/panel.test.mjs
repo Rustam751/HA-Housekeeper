@@ -12277,3 +12277,16 @@ test("a gone entity that is still needed is shown like an outage and not offered
   const left = el.data.findings[0];
   assert.ok(el.isLeftover(left) && el.notProvidedRows().length === 1 && el.findingSteps(left, item).now);
 });
+
+test("the phones for safety outages show only while the switch is on, with the hint when outage scans are off", () => {
+  const { el } = panel("en");
+  const phone = (id, chosen, available = true) => ({ id, name: `<${id}>`, chosen, available });
+  el.data = { ...DATA, meta: { ...DATA.meta, notify_safety: false, outage_scan_mode: "off" } };
+  el.safetyNotify = { enabled: false, open: 0, phones: [phone("notify.a", false)] };
+  assert.ok(el.notifyCard().includes("data-safety-notify") && !el.notifyCard().includes("data-safety-phone"));
+  el.safetyNotify = { enabled: true, open: 2, phones: [phone("notify.a", true), phone("notify.gone", true, false)] };
+  const card = el.notifyCard();
+  assert.ok(card.includes('data-safety-phone="notify.a"') && card.includes("&lt;notify.a&gt;") && !card.includes("<notify.a>"));
+  for (const key of ["snScansOff", "snGone"]) assert.ok(card.includes(el.t(key)), key);
+  assert.ok(card.includes(el.t("snAlready", { n: 2 })) && !card.includes(el.t("snNone")));
+});

@@ -1434,6 +1434,9 @@ class HAHousekeeperPanel extends HTMLElement {
     root.querySelector("[data-diagnostics]")?.addEventListener("click", () => this.downloadText("diagnostics.json", JSON.stringify(this.diagnosticsData(), null, 2), "application/json"));
     root.querySelectorAll("[data-view-radio]").forEach(el => el.addEventListener("change", ev => this.setPref("view", ev.target.value)));
     root.querySelectorAll("[data-protection]").forEach(el => el.addEventListener("change", ev => this.setProtection(ev.target.value)));
+    root.querySelector("[data-safety-notify]")?.addEventListener("change", ev => this.setSafetyNotify({ enabled: ev.target.checked }));
+    root.querySelectorAll("[data-safety-phone]").forEach(el => el.addEventListener("change", () => this.setSafetyNotify({ phone: el.dataset.safetyPhone, chosen: el.checked })));
+    root.querySelector("[data-safety-test]")?.addEventListener("click", () => this.testSafetyNotify());
     root.querySelectorAll("[data-notify]").forEach(el => el.addEventListener("change", async ev => {
       const enabled = ev.target.checked; // after the await a browser has cleared ev.target (shadow DOM)
       const about = el.dataset.notify;

@@ -24,6 +24,8 @@ READS = [
     {"type": D + "goals"},
     {"type": D + "exceptions"},
     {"type": D + "auto_pause"},
+    {"type": D + "safety_notify_get"},
+    {"type": D + "safety_notify_test"},
 ]
 
 WRITES = [
@@ -134,3 +136,32 @@ async def test_the_preview_of_a_rule_counts_a_config_entry_that_is_not_loaded(
     result = preview(hass, rule, snapshot, datetime.now(UTC))
     assert result["hide"] == 1 and result["objects"] == 1
     assert result["of"] == 0  # no device or entity in this snapshot
+
+
+async def test_only_an_admin_chooses_the_phones_and_only_companion_phones(
+    hass: HomeAssistant, hass_ws_client, hass_admin_user
+) -> None:
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    MockConfigEntry(
+        domain="mobile_app", title="Alex", data={"device_name": "Phone Alex"}
+    ).add_to_hass(hass)
+    for name in ("mobile_app_phone_alex", "alexa"):
+        hass.services.async_register("notify", name, lambda call: None)
+    scanner, client = await _ws_setup(hass, hass_ws_client)
+
+    async def choose(*phones: str) -> dict:
+        await client.send_json_auto_id(
+            {"type": D + "safety_notify_set", "enabled": True, "phones": list(phones)}
+        )
+        return await client.receive_json()
+
+    reply = await choose("notify.mobile_app_phone_alex")
+    assert reply["result"]["phones"][0]["chosen"] and scanner.safety_notify.enabled
+    assert (await choose("notify.alexa"))["error"]["code"] == "invalid_format"
+    hass_admin_user.groups = []
+    for command in ("safety_notify_get", "safety_notify_test"):
+        await client.send_json_auto_id({"type": D + command})
+        assert (await client.receive_json())["error"]["code"] == "unauthorized"
+    assert (await choose())["error"]["code"] == "unauthorized"
+    assert scanner.safety_notify.phones == ["notify.mobile_app_phone_alex"]

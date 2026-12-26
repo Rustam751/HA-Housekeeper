@@ -2,7 +2,7 @@
 const STORE_GROUPS = [
   ["history", ["observations", "history", "events", "runs", "replies", "load", "policy_watch", "sensor_watch", "starts", "entry_states", "stale", "mqtt_silent", "config_changes", "coverage", "scan_health", "signals"]],
   ["proof", ["journal", "activity", "attest"]],
-  ["yours", ["ignored", "access_state", "exceptions", "marks", "often", "notes", "reminders", "goals", "criteria", "batteries", "policies", "notify", "mcp", "protection", "refactor"]],
+  ["yours", ["ignored", "access_state", "exceptions", "marks", "often", "notes", "reminders", "goals", "criteria", "batteries", "policies", "notify", "safety_notify", "mcp", "protection", "refactor"]],
 ];
 
 Object.assign(TEXT.de, {

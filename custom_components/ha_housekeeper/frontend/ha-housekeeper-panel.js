@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"fe98755a33"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"5c819ed27a"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"cf21d7fb42"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"2366e819d1"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"bb92fa0932"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"ec9bf17e6f"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"3dcba7e97e"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"92c0ec7c9f"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"26fdbdf8cb"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"40b6a28d21"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"9b593e89d3"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"236d955ee3"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"e429ba3024"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"dc56a27ec9"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"94fb988314"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"19f72f220a"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"e83a3785b5"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"bffe316017"}];
 
 const TEXT = {
   de: {
@@ -104,7 +104,7 @@ const TEXT = {
     saveOptions: "Speichern", optionsSaved: "Gespeichert. Housekeeper lädt neu …", optionsBusy: "Gerade läuft ein Plan, ein Rückgängigmachen oder eine Löschung. Die Einstellungen lassen sich danach speichern.", optionsInvalid: "Bitte Werte im erlaubten Bereich eingeben.",
     cleanupSubtitle: "Erst deaktivieren, nach der Quarantäne entfernen; Reste in der Datenbank löschen.",
     cleanupCandidates: "Kandidaten", cleanupCandidatesHint: "Verwaiste und lange nicht verfügbare Entitäten.", cleanupNone: "Keine Kandidaten gefunden.",
-    selectPage: "Seite auswählen", successorHint: "Mögliche Nachfolger (nur ein Vorschlag):", purgeTitle: "Statistiken aus dem Recorder löschen", purgeWarn: "{n} Statistik-Reihen werden mit Lang- und Kurzzeitwerten gelöscht. Vorher legt Housekeeper ein Home-Assistant-Backup an und löscht nur, wenn es gelingt. Danach geht es nur noch aus dem Backup zurück. Reihen im Energie-Dashboard sind ausgenommen.", purgeStates: "Auch die gespeicherten Zustände dieser IDs löschen", purgeWord: "LÖSCHEN", purgeRun: "Jetzt löschen", purgeRunning: "Läuft (Backup, dann Löschen) …", purgeDone: "{n} Reihen gelöscht, {skipped} übersprungen.", purgeReason_backup_unavailable: "Backup nicht verfügbar", purgeReason_no_backup_agent: "kein Backup-Ziel eingerichtet", purgeReason_backup_failed: "Backup fehlgeschlagen", purgeReason_failed: "Fehler beim Löschen", purgeReason_busy: "ein Löschvorgang läuft schon", bpTab: "Blueprints", bpMissing: "Blueprint-Datei fehlt", bpBroken: "Blueprint lädt nicht", bpUnused: "wird nicht benutzt", bpFiles: "Dateien", bpNone: "Nichts Auffälliges.", notifyTitle: "Benachrichtigungen", notifyHint: "Meldungen in Home Assistant, die Housekeeper von sich aus schickt. Standardmäßig aus.", notifyLabel: "Bei neuen defekten Referenzen melden", notifyDetail: "Eine Benachrichtigung in Home Assistant, sobald eine Automation oder ein Skript auf etwas zeigt, das nicht existiert. Jeder Fund wird einmal gemeldet; beim Einschalten wird nichts Altes gemeldet.", diagDownload: "Diagnose-Datei herunterladen", diagCopy: "Angaben für eine Fehlermeldung kopieren", diagCopyHint: "Versionen, Browser oder App und die letzten Fehler im Panel, zum Einfügen in ein GitHub-Issue.", diagCopied: "Kopiert", diagHint: "Nur Zahlen und Versionen, keine Namen, IDs oder Attribute. Passend für eine Fehlermeldung auf GitHub.", weeklyBtn: "Wochenbericht", weeklyHint: "Lädt den Vergleich mit dem Stand von vor etwa einer Woche und speichert ihn als Markdown-Datei.", weeklyTitle: "Housekeeper-Bericht", weeklyRecorder: "Lauteste Entitäten im Recorder", clearSelection: "Auswahl aufheben", createPlan: "Vorschau erstellen ({count})", prepareDelete: "Vorschau erstellen ({count})", selectedCount: "{count} ausgewählt",
+    selectPage: "Seite auswählen", successorHint: "Mögliche Nachfolger (nur ein Vorschlag):", purgeTitle: "Statistiken aus dem Recorder löschen", purgeWarn: "{n} Statistik-Reihen werden mit Lang- und Kurzzeitwerten gelöscht. Vorher legt Housekeeper ein Home-Assistant-Backup an und löscht nur, wenn es gelingt. Danach geht es nur noch aus dem Backup zurück. Reihen im Energie-Dashboard sind ausgenommen.", purgeStates: "Auch die gespeicherten Zustände dieser IDs löschen", purgeWord: "LÖSCHEN", purgeRun: "Jetzt löschen", purgeRunning: "Läuft (Backup, dann Löschen) …", purgeDone: "{n} Reihen gelöscht, {skipped} übersprungen.", purgeReason_backup_unavailable: "Backup nicht verfügbar", purgeReason_no_backup_agent: "kein Backup-Ziel eingerichtet", purgeReason_backup_failed: "Backup fehlgeschlagen", purgeReason_failed: "Fehler beim Löschen", purgeReason_busy: "ein Löschvorgang läuft schon", bpTab: "Blueprints", bpMissing: "Blueprint-Datei fehlt", bpBroken: "Blueprint lädt nicht", bpUnused: "wird nicht benutzt", bpFiles: "Dateien", bpNone: "Nichts Auffälliges.", notifyTitle: "Benachrichtigungen", notifyHint: "Was Housekeeper von sich aus meldet. Standardmäßig aus.", notifyLabel: "Bei neuen defekten Referenzen melden", notifyDetail: "Eine Benachrichtigung in Home Assistant, sobald eine Automation oder ein Skript auf etwas zeigt, das nicht existiert. Jeder Fund wird einmal gemeldet; beim Einschalten wird nichts Altes gemeldet.", diagDownload: "Diagnose-Datei herunterladen", diagCopy: "Angaben für eine Fehlermeldung kopieren", diagCopyHint: "Versionen, Browser oder App und die letzten Fehler im Panel, zum Einfügen in ein GitHub-Issue.", diagCopied: "Kopiert", diagHint: "Nur Zahlen und Versionen, keine Namen, IDs oder Attribute. Passend für eine Fehlermeldung auf GitHub.", weeklyBtn: "Wochenbericht", weeklyHint: "Lädt den Vergleich mit dem Stand von vor etwa einer Woche und speichert ihn als Markdown-Datei.", weeklyTitle: "Housekeeper-Bericht", weeklyRecorder: "Lauteste Entitäten im Recorder", clearSelection: "Auswahl aufheben", createPlan: "Vorschau erstellen ({count})", prepareDelete: "Vorschau erstellen ({count})", selectedCount: "{count} ausgewählt",
     stepsLabel: "Ablauf des Plans", stepSelect: "Auswahl", stepAnalysis: "Auswirkungsanalyse", stepConfirm: "Bestätigung", stepBackup: "Backup", stepRun: "Ausführung", stepVerify: "Verifikation",
     stepDone: "erledigt", stepCurrent: "aktuell", stepTodo: "ausstehend", stepSkipped: "entfällt", stepFailed: "fehlgeschlagen",
     stepAnalysisBlocked: "Keine ausführbare Aktion", stepBackupSkipped: "Nicht nötig: alles lässt sich per Housekeeper rückgängig machen", stepBackupDone: "Erstellt am {date}{name}{job}", stepBackupName: " · „{name}“ in der Backup-Liste", stepBackupJob: " · Job {id}",
@@ -288,7 +288,7 @@ const TEXT = {
     saveOptions: "Save", optionsSaved: "Saved. Housekeeper is reloading …", optionsBusy: "A plan, an undo or a purge is running. The settings can be saved afterwards.", optionsInvalid: "Please enter values within the allowed range.",
     cleanupSubtitle: "Disable first, remove after the quarantine; delete leftovers in the database.",
     cleanupCandidates: "Candidates", cleanupCandidatesHint: "Orphaned and long-unavailable entities.", cleanupNone: "No candidates found.",
-    selectPage: "Select page", successorHint: "Possible successors (a suggestion only):", purgeTitle: "Delete statistics from the recorder", purgeWarn: "{n} statistic series are deleted with their long-term and short-term values. Housekeeper creates a Home Assistant backup first and only deletes if it succeeds. Afterwards the backup is the only way back. Series in the Energy dashboard are left out.", purgeStates: "Also delete the stored states of these IDs", purgeWord: "DELETE", purgeRun: "Delete now", purgeRunning: "Running (backup, then delete) …", purgeDone: "{n} series deleted, {skipped} skipped.", purgeReason_backup_unavailable: "backup not available", purgeReason_no_backup_agent: "no backup location set up", purgeReason_backup_failed: "backup failed", purgeReason_failed: "error while deleting", purgeReason_busy: "a purge is already running", bpTab: "Blueprints", bpMissing: "blueprint file is missing", bpBroken: "blueprint fails to load", bpUnused: "not used", bpFiles: "files", bpNone: "Nothing unusual.", notifyTitle: "Notifications", notifyHint: "Messages in Home Assistant that Housekeeper sends on its own. Off by default.", notifyLabel: "Tell about new broken references", notifyDetail: "A notification in Home Assistant when an automation or script points to something that does not exist. Each finding is announced once; switching it on announces nothing old.", diagDownload: "Download diagnostics file", diagCopy: "Copy details for a bug report", diagCopyHint: "Versions, browser or app and the last panel errors, to paste into a GitHub issue.", diagCopied: "Copied", diagHint: "Numbers and versions only, no names, ids or attributes. Fit to attach to an issue on GitHub.", weeklyBtn: "Weekly report", weeklyHint: "Loads the comparison with the state from about a week ago and saves it as a Markdown file.", weeklyTitle: "Housekeeper report", weeklyRecorder: "Loudest entities in the recorder", clearSelection: "Clear selection", createPlan: "Create preview ({count})", prepareDelete: "Create preview ({count})", selectedCount: "{count} selected",
+    selectPage: "Select page", successorHint: "Possible successors (a suggestion only):", purgeTitle: "Delete statistics from the recorder", purgeWarn: "{n} statistic series are deleted with their long-term and short-term values. Housekeeper creates a Home Assistant backup first and only deletes if it succeeds. Afterwards the backup is the only way back. Series in the Energy dashboard are left out.", purgeStates: "Also delete the stored states of these IDs", purgeWord: "DELETE", purgeRun: "Delete now", purgeRunning: "Running (backup, then delete) …", purgeDone: "{n} series deleted, {skipped} skipped.", purgeReason_backup_unavailable: "backup not available", purgeReason_no_backup_agent: "no backup location set up", purgeReason_backup_failed: "backup failed", purgeReason_failed: "error while deleting", purgeReason_busy: "a purge is already running", bpTab: "Blueprints", bpMissing: "blueprint file is missing", bpBroken: "blueprint fails to load", bpUnused: "not used", bpFiles: "files", bpNone: "Nothing unusual.", notifyTitle: "Notifications", notifyHint: "What Housekeeper tells you on its own. Off by default.", notifyLabel: "Tell about new broken references", notifyDetail: "A notification in Home Assistant when an automation or script points to something that does not exist. Each finding is announced once; switching it on announces nothing old.", diagDownload: "Download diagnostics file", diagCopy: "Copy details for a bug report", diagCopyHint: "Versions, browser or app and the last panel errors, to paste into a GitHub issue.", diagCopied: "Copied", diagHint: "Numbers and versions only, no names, ids or attributes. Fit to attach to an issue on GitHub.", weeklyBtn: "Weekly report", weeklyHint: "Loads the comparison with the state from about a week ago and saves it as a Markdown file.", weeklyTitle: "Housekeeper report", weeklyRecorder: "Loudest entities in the recorder", clearSelection: "Clear selection", createPlan: "Create preview ({count})", prepareDelete: "Create preview ({count})", selectedCount: "{count} selected",
     stepsLabel: "Steps of the plan", stepSelect: "Selection", stepAnalysis: "Impact analysis", stepConfirm: "Confirmation", stepBackup: "Backup", stepRun: "Execution", stepVerify: "Verification",
     stepDone: "done", stepCurrent: "current", stepTodo: "pending", stepSkipped: "not needed", stepFailed: "failed",
     stepAnalysisBlocked: "No executable action", stepBackupSkipped: "Not needed: everything can be undone by Housekeeper", stepBackupDone: "Created {date}{name}{job}", stepBackupName: " · “{name}” in the backup list", stepBackupJob: " · job {id}",
@@ -1162,7 +1162,7 @@ Object.assign(TEXT.de, {
   viewsLabel: "Gespeicherte Ansichten", viewsNone: "Ansichten …", viewSave: "Ansicht speichern", viewDelete: "Ansicht löschen", viewName: "Name der Ansicht", viewLocalHint: "Bleibt nur in diesem Browser gespeichert.",
   exclLine: "Nicht mitgezählt: {list}.", exclIgnored: "{n} ausgeblendet", exclDisabled: "{n} deaktiviert", exclPermanent: "{n} dauerhaft ausgefallen",
   setKeptTitle: "Was Housekeeper speichert", setKeptHint: "Alles liegt im Speicher von Home Assistant (.storage) und verlässt deine Instanz nicht.",
-  setPrivacy: "Housekeeper sendet nichts nach außen. Die Auswertung der Datenbank liest nur und merkt sich keine Zustandswerte.",
+  setPrivacy: "Housekeeper sendet nichts nach außen, außer der Meldung aufs Handy, wenn du sie einschaltest. Die Auswertung der Datenbank liest nur und merkt sich keine Zustandswerte.",
   setLinks: "Links",
   hkUpdateTitle: "Housekeeper-Update", hkUpdateHint: "Die tatsächlich geladene Version und der Stand, den HACS über diese Installation gespeichert hat.",
   hkUpdateLoaded: "Geladen", hkUpdateHacsInstalled: "Von HACS installiert", hkUpdateLatest: "Bei HACS verfügbar", hkUpdateChecked: "HACS zuletzt geprüft",
@@ -1193,7 +1193,7 @@ Object.assign(TEXT.en, {
   viewsLabel: "Saved views", viewsNone: "Views …", viewSave: "Save view", viewDelete: "Delete view", viewName: "View name", viewLocalHint: "Saved only in this browser.",
   exclLine: "Not counted: {list}.", exclIgnored: "{n} hidden", exclDisabled: "{n} disabled", exclPermanent: "{n} down all the time",
   setKeptTitle: "What Housekeeper stores", setKeptHint: "Everything lives in Home Assistant's storage (.storage) and does not leave your instance.",
-  setPrivacy: "Housekeeper sends nothing out. The database evaluation only reads and does not remember state values.",
+  setPrivacy: "Housekeeper sends nothing out, except the message to your phone if you switch it on. The database evaluation only reads and does not remember state values.",
   setLinks: "Links",
   hkUpdateTitle: "Housekeeper update", hkUpdateHint: "The version actually loaded and the information HACS has stored about this installation.",
   hkUpdateLoaded: "Loaded", hkUpdateHacsInstalled: "Installed by HACS", hkUpdateLatest: "Available in HACS", hkUpdateChecked: "Last checked by HACS",
@@ -1231,11 +1231,45 @@ Object.assign(TEXT.en, {
   refreshViewsHint: "Keeps reliability, storms, database health and costs current by querying the database in the background (every 30 minutes to once a day), once the view has been opened. Off: they refresh when you open them, which can take a few seconds on a small device.",
 });
 
+// The message about safety outages (settings, Scan).
+Object.assign(TEXT.de, {
+  store_safety_notify: "Sicherheitsmeldung",
+  storeText_safety_notify: "Der Schalter, die gewählten Handys und welche Ausfälle schon gemeldet wurden.",
+  snLabel: "Sicherheitsrelevante Ausfälle aufs Handy",
+  snDetail: "Wenn ein Rauchmelder, Wassermelder, Schloss oder etwas Ähnliches ausfällt oder eine Automation nicht funktioniert, die darüber wacht. Kommt meist etwa 15 Minuten nach dem Ausfall und steht immer auch in Home Assistant. Kein Ersatz für einen Alarm.",
+  snPhone: "Companion-App",
+  snGone: "Gibt es in Home Assistant nicht mehr. Es bekommt keine Nachricht.",
+  snNoPhone: "Kein Handy mit Companion-App gefunden. Melde dich in der App bei Home Assistant an und erlaube Mitteilungen. Bis dahin erscheint die Meldung nur in Home Assistant.",
+  snNone: "Kein erreichbares Handy gewählt. Die Meldung erscheint nur in Home Assistant.",
+  snScansOff: "Scans nach Ausfällen sind ausgeschaltet. Eine Meldung kommt dann erst mit dem nächsten Scan.",
+  snAlready: "Schon ausgefallen: {n}. Dazu kommt keine Nachricht, nur zu neuen Ausfällen.",
+  snSent: "Abgeschickt. Kommt nichts an, prüfe die Mitteilungen der Companion-App.",
+  snFailed: "Nicht abgeschickt an: {names}. Prüfe, ob die Companion-App dort noch angemeldet ist.",
+  snPrivacy: "Die Namen stehen auf dem Sperrbildschirm. Ist das Handy nicht mit Home Assistant verbunden, läuft die Nachricht über einen Server außerhalb deines Hauses.",
+  snTest: "Testmeldung senden",
+});
+Object.assign(TEXT.en, {
+  store_safety_notify: "Safety message",
+  storeText_safety_notify: "The switch, the chosen phones and which outages were already announced.",
+  snLabel: "Safety outages to your phone",
+  snDetail: "When a smoke detector, leak sensor, lock or something similar goes down, or an automation that watches over one does not work. Usually comes about 15 minutes after the outage and is always shown in Home Assistant too. No substitute for an alarm.",
+  snPhone: "Companion app",
+  snGone: "No longer in Home Assistant. It gets no message.",
+  snNoPhone: "No phone with the companion app found. Sign in to Home Assistant in the app and allow notifications. Until then the message only shows in Home Assistant.",
+  snNone: "No reachable phone chosen. The message only shows in Home Assistant.",
+  snScansOff: "Scans after outages are switched off. A message then only comes with the next scan.",
+  snAlready: "Already down: {n}. You get no message about these, only about new outages.",
+  snSent: "Sent. If nothing arrives, check the notifications of the companion app.",
+  snFailed: "Not sent to: {names}. Check whether the companion app is still signed in there.",
+  snPrivacy: "The names show on the lock screen. If the phone is not connected to Home Assistant, the message goes through a server outside your home.",
+  snTest: "Send test message",
+});
+
 // Texts for the list of Housekeeper's own files (Settings, Info); merged into TEXT.
 const STORE_GROUPS = [
   ["history", ["observations", "history", "events", "runs", "replies", "load", "policy_watch", "sensor_watch", "starts", "entry_states", "stale", "mqtt_silent", "config_changes", "coverage", "scan_health", "signals"]],
   ["proof", ["journal", "activity", "attest"]],
-  ["yours", ["ignored", "access_state", "exceptions", "marks", "often", "notes", "reminders", "goals", "criteria", "batteries", "policies", "notify", "mcp", "protection", "refactor"]],
+  ["yours", ["ignored", "access_state", "exceptions", "marks", "often", "notes", "reminders", "goals", "criteria", "batteries", "policies", "notify", "safety_notify", "mcp", "protection", "refactor"]],
 ];
 
 Object.assign(TEXT.de, {
@@ -1961,6 +1995,7 @@ class StylesMixin {
       .optswitch{display:flex;gap:12px;align-items:flex-start;margin:12px 0 0;padding:12px 14px;border:2px solid var(--hk-blue);border-radius:12px;background:var(--hk-soft);cursor:pointer}.optswitch.inpanel{margin:12px 16px}.optswitch.rwold{display:grid;gap:12px;cursor:default}.rwold .rwrow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-start;justify-content:space-between}.rwold .rwrow select{flex:0 0 300px;max-width:100%}.rwold .rwsub{display:grid;gap:12px;padding-top:12px;border-top:1px solid var(--hk-border)}.optswitch .policyswitch{margin-top:2px}.optswitch span{display:grid;gap:2px}.optswitch small{color:var(--hk-muted)}
       .optswitch.serrweekly{margin:12px 16px}
       .mcplog tr.undone td{opacity:.55}.logwhat{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;min-width:0}.logwhat code{overflow-wrap:anywhere}.logwhat small,.logn{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.logdetail{padding:4px 0 8px}.logdetail small{color:var(--hk-muted)}.logdetail pre{margin:4px 0 0;padding:8px 10px;border-radius:8px;background:var(--hk-soft);font-size:calc(12px*var(--hk-fs,1));overflow:auto}.mcpbulk{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid var(--hk-border);font-size:calc(13px*var(--hk-fs,1));color:var(--hk-muted)}.mcprow select,.mcpbulk select{font:inherit;padding:4px 8px;border-radius:8px;border:1px solid var(--hk-border);background:var(--hk-card,transparent);color:var(--hk-text)}
+      .sphone{cursor:pointer}.snote{padding:10px 16px;border-top:1px solid var(--hk-border)}.stest{border-top:1px solid var(--hk-border);border-bottom:1px solid var(--hk-border)}.fcoffer.stest small{font-weight:400;color:var(--hk-muted);line-height:1.5}.stest .btn{display:inline-flex;gap:6px;align-items:center}
       .mcprow .row-text small{white-space:normal;overflow:visible;text-overflow:clip}.mcprow .seg{flex-wrap:nowrap;justify-content:flex-end}@media(max-width:640px){.mcprow .seg{grid-column:1/-1;grid-row:2;justify-content:flex-start;padding-left:52px}}.mcpneeds{color:var(--hk-amber)}.mcpnote{display:flex;gap:10px;align-items:flex-start;margin:12px 16px;padding:10px 12px;border-radius:10px;background:var(--hk-soft);font-size:calc(13px*var(--hk-fs,1));line-height:1.5}.mcpnote ha-icon{--mdc-icon-size:18px;flex:none;margin-top:1px;color:var(--hk-muted)}.mcpcalls{margin-left:8px;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1));font-weight:400}.mcphow .mcpsteps{display:grid;gap:8px;margin:6px 0 0;padding-left:20px;font-size:calc(13px*var(--hk-fs,1));line-height:1.6}.mcpchip{display:inline-block;margin:1px 2px;padding:1px 7px;border-radius:6px;background:var(--hk-soft);border:1px solid var(--hk-border);font-size:calc(12px*var(--hk-fs,1))}
       .statusopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}.statusopt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--hk-border);border-radius:10px;cursor:pointer;background:var(--hk-surface)}.statusopt.on{border-color:var(--hk-blue-solid);box-shadow:0 0 0 1px var(--hk-blue-solid)}.actionarea{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:8px 14px 12px;padding:14px 16px;border:1px solid var(--hk-border);border-radius:12px;background:color-mix(in srgb,var(--hk-soft) 55%,var(--hk-surface))}.actionarea.excform{border-top:1px solid var(--hk-border)}.actionarea .acthead{display:flex;align-items:center;justify-content:space-between;gap:8px}.actionarea .acthead strong{font-size:calc(15px*var(--hk-fs,1))}.actionarea .mbtns{display:flex;justify-content:flex-end;gap:8px;padding-top:12px;border-top:1px solid var(--hk-border)}.actionarea .statusrow select{flex:0 1 auto}.actionarea input:focus-visible{outline:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--hk-blue) 35%,transparent)}.actionarea .excgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 16px;align-items:start}.actionarea .mbtns .btn{flex:none}.actionarea .statusopt{padding:8px 10px}.actionarea .statusopts{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
       .statusopt input{margin:3px 0 0;flex:none}.statusopt .stico{display:inline-flex;align-items:center;justify-content:center;flex:none;width:34px;height:34px;border-radius:10px;background:var(--hk-soft);color:var(--hk-muted);font-style:normal}.statusopt.green .stico{background:color-mix(in srgb,var(--hk-green) 14%,var(--hk-surface));color:var(--hk-green)}.statusopt.amber .stico{background:color-mix(in srgb,var(--hk-amber) 18%,var(--hk-surface));color:var(--hk-amber)}.statusopt.green.on{border-color:var(--hk-green);box-shadow:0 0 0 1px var(--hk-green)}.statusopt.amber.on{border-color:var(--hk-amber);box-shadow:0 0 0 1px var(--hk-amber)}.statusopt span{display:grid;gap:2px;min-width:0}.statusopt small{color:var(--hk-muted);font-size:12.5px;white-space:normal}.statusform{display:grid;gap:10px}.statusrow{display:flex;gap:8px;flex-wrap:wrap}.statusrow input{flex:1 1 220px;min-width:0}.reasonchips{display:flex;gap:6px;flex-wrap:wrap}.reasonchips .btn{font-size:12.5px;padding:2px 10px}.statusform .mbtns{display:flex;gap:8px;justify-content:flex-end}.finding .polform.statusform{grid-template-columns:minmax(0,1fr);align-items:stretch}.menuitem span{display:grid;text-align:left}.menuitem small{color:var(--hk-muted);font-size:12px}.fbtns .btn.ha{background:none;box-shadow:none;border-color:var(--hk-border)}
@@ -5622,11 +5657,65 @@ class SettingsMixin {
         <button class="row" data-diag-copy><span class="tile mute"><ha-icon icon="mdi:content-copy"></ha-icon></span><span class="row-text"><strong>${this.t("diagCopy")}</strong><small>${this.t("diagCopyHint")}</small></span></button></section></div>`;
   }
 
-  // What Housekeeper tells on its own: a new broken reference, a new violation of a rule. Both off until switched on.
+  // The phones are read when the card is first shown: which ones there are is no matter of the inventory.
+  ensureSafetyNotify() {
+    if (this.safetyNotify || this._safetyNotifyAsked || !this._hass) return;
+    this._safetyNotifyAsked = true;
+    setTimeout(async () => {
+      try { this.safetyNotify = await this._hass.callWS({ type: "ha_housekeeper/safety_notify_get" }); this.render(); }
+      catch (err) { this._safetyNotifyAsked = false; this.failed(err); }
+    }, 0);
+  }
+
+  safetyNotifyRows() {
+    this.ensureSafetyNotify();
+    const s = this.safetyNotify, on = Boolean(s ? s.enabled : this.data?.meta?.notify_safety), label = this.esc(this.t("snLabel"));
+    const note = (tone, icon, text) => `<div class="snote"><div class="notice ${tone}"><ha-icon icon="mdi:${icon}"></ha-icon><span>${text}</span></div></div>`;
+    const head = `<div class="row"><span class="tile ${on ? "ok" : "mute"}"><ha-icon icon="mdi:shield-alert-outline"></ha-icon></span><span class="row-text"><strong>${label}</strong><small>${this.t("snDetail")}</small></span><input class="policyswitch" type="checkbox" role="switch" aria-label="${label}" data-safety-notify ${on ? "checked" : ""} ${s ? "" : "disabled"}></div>`;
+    if (!on || !s) return head;
+    const phones = s.phones || [], reached = phones.some(p => p.chosen && p.available);
+    const rows = phones.map(p => `<label class="row politem sphone"><span class="tile ${!p.available ? "warn" : p.chosen ? "ok" : "mute"}"><ha-icon icon="mdi:${p.available ? "cellphone" : "cellphone-off"}"></ha-icon></span><span class="row-text"><strong>${this.esc(p.name)}</strong><small>${this.t(p.available ? "snPhone" : "snGone")}</small></span><input type="checkbox" class="selbox" data-safety-phone="${this.esc(p.id)}" aria-label="${this.esc(p.name)}" ${p.chosen ? "checked" : ""}></label>`).join("");
+    const notes = (!phones.length ? note("warn", "alert-outline", this.t("snNoPhone")) : !reached ? note("warn", "alert-outline", this.t("snNone")) : "")
+      + (this.data?.meta?.outage_scan_mode === "off" ? note("warn", "alert-outline", this.t("snScansOff")) : "")
+      + (s.open ? note("", "information-outline", this.t("snAlready", { n: this.formatNumber(s.open) })) : "")
+      + (this.safetyTest ? note(this.safetyTest.failed.length ? "warn" : "", this.safetyTest.failed.length ? "alert-outline" : "information-outline", this.safetyTest.failed.length ? this.t("snFailed", { names: this.esc(this.safetyTest.failed.join(", ")) }) : this.t("snSent")) : "");
+    const foot = phones.length ? `<div class="fcoffer stest"><span class="fctext"><small>${this.t("snPrivacy")}</small></span><button type="button" class="btn" data-safety-test ${reached && !this.safetyTesting ? "" : "disabled"}><ha-icon icon="mdi:send"></ha-icon>${this.t("snTest")}</button></div>` : "";
+    return head + rows + notes + foot;
+  }
+
+  // One change after the other: two quick taps must not overtake each other on the way.
+  setSafetyNotify(change) {
+    const phones = (this.safetyNotify?.phones || []).map(p => (p.id === change.phone ? { ...p, chosen: change.chosen } : p));
+    this.safetyNotify = { ...this.safetyNotify, phones, enabled: change.enabled ?? this.safetyNotify?.enabled };
+    this.safetyTest = null;
+    const { enabled } = this.safetyNotify, chosen = phones.filter(p => p.chosen).map(p => p.id), step = this._safetyStep = (this._safetyStep || 0) + 1;
+    this.render();
+    this._safetyQueue = (this._safetyQueue || Promise.resolve()).then(async () => {
+      try {
+        const now = await this._hass.callWS({ type: "ha_housekeeper/safety_notify_set", enabled, phones: chosen });
+        if (this.data?.meta) this.data.meta.notify_safety = now.enabled;
+        if (step === this._safetyStep) this.safetyNotify = now;
+      } catch (err) { this.safetyNotify = null; this._safetyNotifyAsked = false; this.failed(err); }
+      this.render();
+    });
+    return this._safetyQueue;
+  }
+
+  async testSafetyNotify() {
+    this.safetyTesting = true; this.safetyTest = null; this.render();
+    try {
+      await this._safetyQueue;
+      const { failed } = await this._hass.callWS({ type: "ha_housekeeper/safety_notify_test" });
+      this.safetyTest = { failed: failed.map(id => this.safetyNotify?.phones?.find(p => p.id === id)?.name || id) };
+    } catch (err) { this.failed(err); }
+    this.safetyTesting = false; this.render();
+  }
+
+  // What Housekeeper tells on its own: a safety outage (also to phones), a new broken reference, a new violation of a rule. All off until switched on.
   notifyCard() {
     const row = (about, on, label, detail) => `<div class="row"><span class="tile ${on ? "ok" : "mute"}"><ha-icon icon="mdi:bell-outline"></ha-icon></span><span class="row-text"><strong>${this.t(label)}</strong><small>${this.t(detail)}</small></span><input class="policyswitch" type="checkbox" role="switch" aria-label="${this.esc(this.t(label))}" data-notify="${about}" ${on ? "checked" : ""}></div>`;
     const m = this.data?.meta || {};
-    return `<section class="panel"><div class="panelhead"><div><h2>${this.t("notifyTitle")}</h2><p>${this.t("notifyHint")}</p></div></div>${row("references", Boolean(m.notify), "notifyLabel", "notifyDetail")}${row("policies", Boolean(m.notify_policies), "notifyPolLabel", "notifyPolDetail")}</section>`;
+    return `<section class="panel"><div class="panelhead"><div><h2>${this.t("notifyTitle")}</h2><p>${this.t("notifyHint")}</p></div></div>${this.safetyNotifyRows()}${row("references", Boolean(m.notify), "notifyLabel", "notifyDetail")}${row("policies", Boolean(m.notify_policies), "notifyPolLabel", "notifyPolDetail")}</section>`;
   }
 
   settingsView() {
@@ -15294,7 +15383,7 @@ Object.assign(TEXT.de, {
   nothingToRun: "Noch nichts zum Ausführen: Setze oben bei den Einträgen, die du geprüft hast, das Häkchen.",
   modeBlockTitle: "Der Schutzmodus „{mode}“ erlaubt diesen Plan nicht", modeBlockText: "{count} Schritte darf Housekeeper in diesem Modus nicht ausführen. Du kannst den Plan ansehen, aber erst nach einer Änderung des Modus bestätigen.", modeBlockText1: "1 Schritt darf Housekeeper in diesem Modus nicht ausführen. Du kannst den Plan ansehen, aber erst nach einer Änderung des Modus bestätigen.", modeBlockLink: "Schutzmodus ändern",
   err_protection_mode: "Der Schutzmodus erlaubt das nicht. Ändere ihn unter Einstellungen → Schutzmodus.",
-  eventsTitle: "Ereignisse für eigene Automationen", eventsHint: "Nach jedem Scan löst Housekeeper für jede neue Lage ein Ereignis aus, einmal je Lage, beim ersten Mal still. Nichts verlässt Home Assistant.", eventColName: "Ereignis", eventColWhen: "Wann", eventCopy: "Namen kopieren",
+  eventsTitle: "Ereignisse für eigene Automationen", eventsHint: "Nach jedem Scan löst Housekeeper für jede neue Lage ein Ereignis aus, einmal je Lage, beim ersten Mal still. Die Ereignisse bleiben in Home Assistant.", eventColName: "Ereignis", eventColWhen: "Wann", eventCopy: "Namen kopieren",
   event_critical_finding: "neuer Befund mit hoher Wirkung", event_backup_overdue: "Backup überfällig", event_quarantine_expired: "Quarantäne abgelaufen", event_followup_regression: "Nachkontrolle: Rückfall", event_integration_down: "Integration nicht geladen",
 });
 Object.assign(TEXT.en, {
@@ -15314,7 +15403,7 @@ Object.assign(TEXT.en, {
   nothingToRun: "Nothing to run yet: tick the entries above that you have checked.",
   modeBlockTitle: "The protection mode “{mode}” does not allow this plan", modeBlockText: "Housekeeper may not run {count} steps in this mode. You can look at the plan, but only confirm it after changing the mode.", modeBlockText1: "Housekeeper may not run 1 step in this mode. You can look at the plan, but only confirm it after changing the mode.", modeBlockLink: "Change protection mode",
   err_protection_mode: "The protection mode does not allow this. Change it under Settings → Protection mode.",
-  eventsTitle: "Events for your own automations", eventsHint: "After each scan Housekeeper fires an event for each new situation, once per situation, silent the first time. Nothing leaves Home Assistant.", eventColName: "Event", eventColWhen: "When", eventCopy: "Copy name",
+  eventsTitle: "Events for your own automations", eventsHint: "After each scan Housekeeper fires an event for each new situation, once per situation, silent the first time. The events stay in Home Assistant.", eventColName: "Event", eventColWhen: "When", eventCopy: "Copy name",
   event_critical_finding: "new finding with high impact", event_backup_overdue: "backup overdue", event_quarantine_expired: "quarantine expired", event_followup_regression: "follow-up: regression", event_integration_down: "integration not loaded",
 });
 
@@ -33989,6 +34078,9 @@ class HAHousekeeperPanel extends HTMLElement {
     root.querySelector("[data-diagnostics]")?.addEventListener("click", () => this.downloadText("diagnostics.json", JSON.stringify(this.diagnosticsData(), null, 2), "application/json"));
     root.querySelectorAll("[data-view-radio]").forEach(el => el.addEventListener("change", ev => this.setPref("view", ev.target.value)));
     root.querySelectorAll("[data-protection]").forEach(el => el.addEventListener("change", ev => this.setProtection(ev.target.value)));
+    root.querySelector("[data-safety-notify]")?.addEventListener("change", ev => this.setSafetyNotify({ enabled: ev.target.checked }));
+    root.querySelectorAll("[data-safety-phone]").forEach(el => el.addEventListener("change", () => this.setSafetyNotify({ phone: el.dataset.safetyPhone, chosen: el.checked })));
+    root.querySelector("[data-safety-test]")?.addEventListener("click", () => this.testSafetyNotify());
     root.querySelectorAll("[data-notify]").forEach(el => el.addEventListener("change", async ev => {
       const enabled = ev.target.checked; // after the await a browser has cleared ev.target (shadow DOM)
       const about = el.dataset.notify;

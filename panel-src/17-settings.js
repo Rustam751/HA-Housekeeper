@@ -483,11 +483,65 @@ class SettingsMixin {
         <button class="row" data-diag-copy><span class="tile mute"><ha-icon icon="mdi:content-copy"></ha-icon></span><span class="row-text"><strong>${this.t("diagCopy")}</strong><small>${this.t("diagCopyHint")}</small></span></button></section></div>`;
   }
 
-  // What Housekeeper tells on its own: a new broken reference, a new violation of a rule. Both off until switched on.
+  // The phones are read when the card is first shown: which ones there are is no matter of the inventory.
+  ensureSafetyNotify() {
+    if (this.safetyNotify || this._safetyNotifyAsked || !this._hass) return;
+    this._safetyNotifyAsked = true;
+    setTimeout(async () => {
+      try { this.safetyNotify = await this._hass.callWS({ type: "ha_housekeeper/safety_notify_get" }); this.render(); }
+      catch (err) { this._safetyNotifyAsked = false; this.failed(err); }
+    }, 0);
+  }
+
+  safetyNotifyRows() {
+    this.ensureSafetyNotify();
+    const s = this.safetyNotify, on = Boolean(s ? s.enabled : this.data?.meta?.notify_safety), label = this.esc(this.t("snLabel"));
+    const note = (tone, icon, text) => `<div class="snote"><div class="notice ${tone}"><ha-icon icon="mdi:${icon}"></ha-icon><span>${text}</span></div></div>`;
+    const head = `<div class="row"><span class="tile ${on ? "ok" : "mute"}"><ha-icon icon="mdi:shield-alert-outline"></ha-icon></span><span class="row-text"><strong>${label}</strong><small>${this.t("snDetail")}</small></span><input class="policyswitch" type="checkbox" role="switch" aria-label="${label}" data-safety-notify ${on ? "checked" : ""} ${s ? "" : "disabled"}></div>`;
+    if (!on || !s) return head;
+    const phones = s.phones || [], reached = phones.some(p => p.chosen && p.available);
+    const rows = phones.map(p => `<label class="row politem sphone"><span class="tile ${!p.available ? "warn" : p.chosen ? "ok" : "mute"}"><ha-icon icon="mdi:${p.available ? "cellphone" : "cellphone-off"}"></ha-icon></span><span class="row-text"><strong>${this.esc(p.name)}</strong><small>${this.t(p.available ? "snPhone" : "snGone")}</small></span><input type="checkbox" class="selbox" data-safety-phone="${this.esc(p.id)}" aria-label="${this.esc(p.name)}" ${p.chosen ? "checked" : ""}></label>`).join("");
+    const notes = (!phones.length ? note("warn", "alert-outline", this.t("snNoPhone")) : !reached ? note("warn", "alert-outline", this.t("snNone")) : "")
+      + (this.data?.meta?.outage_scan_mode === "off" ? note("warn", "alert-outline", this.t("snScansOff")) : "")
+      + (s.open ? note("", "information-outline", this.t("snAlready", { n: this.formatNumber(s.open) })) : "")
+      + (this.safetyTest ? note(this.safetyTest.failed.length ? "warn" : "", this.safetyTest.failed.length ? "alert-outline" : "information-outline", this.safetyTest.failed.length ? this.t("snFailed", { names: this.esc(this.safetyTest.failed.join(", ")) }) : this.t("snSent")) : "");
+    const foot = phones.length ? `<div class="fcoffer stest"><span class="fctext"><small>${this.t("snPrivacy")}</small></span><button type="button" class="btn" data-safety-test ${reached && !this.safetyTesting ? "" : "disabled"}><ha-icon icon="mdi:send"></ha-icon>${this.t("snTest")}</button></div>` : "";
+    return head + rows + notes + foot;
+  }
+
+  // One change after the other: two quick taps must not overtake each other on the way.
+  setSafetyNotify(change) {
+    const phones = (this.safetyNotify?.phones || []).map(p => (p.id === change.phone ? { ...p, chosen: change.chosen } : p));
+    this.safetyNotify = { ...this.safetyNotify, phones, enabled: change.enabled ?? this.safetyNotify?.enabled };
+    this.safetyTest = null;
+    const { enabled } = this.safetyNotify, chosen = phones.filter(p => p.chosen).map(p => p.id), step = this._safetyStep = (this._safetyStep || 0) + 1;
+    this.render();
+    this._safetyQueue = (this._safetyQueue || Promise.resolve()).then(async () => {
+      try {
+        const now = await this._hass.callWS({ type: "ha_housekeeper/safety_notify_set", enabled, phones: chosen });
+        if (this.data?.meta) this.data.meta.notify_safety = now.enabled;
+        if (step === this._safetyStep) this.safetyNotify = now;
+      } catch (err) { this.safetyNotify = null; this._safetyNotifyAsked = false; this.failed(err); }
+      this.render();
+    });
+    return this._safetyQueue;
+  }
+
+  async testSafetyNotify() {
+    this.safetyTesting = true; this.safetyTest = null; this.render();
+    try {
+      await this._safetyQueue;
+      const { failed } = await this._hass.callWS({ type: "ha_housekeeper/safety_notify_test" });
+      this.safetyTest = { failed: failed.map(id => this.safetyNotify?.phones?.find(p => p.id === id)?.name || id) };
+    } catch (err) { this.failed(err); }
+    this.safetyTesting = false; this.render();
+  }
+
+  // What Housekeeper tells on its own: a safety outage (also to phones), a new broken reference, a new violation of a rule. All off until switched on.
   notifyCard() {
     const row = (about, on, label, detail) => `<div class="row"><span class="tile ${on ? "ok" : "mute"}"><ha-icon icon="mdi:bell-outline"></ha-icon></span><span class="row-text"><strong>${this.t(label)}</strong><small>${this.t(detail)}</small></span><input class="policyswitch" type="checkbox" role="switch" aria-label="${this.esc(this.t(label))}" data-notify="${about}" ${on ? "checked" : ""}></div>`;
     const m = this.data?.meta || {};
-    return `<section class="panel"><div class="panelhead"><div><h2>${this.t("notifyTitle")}</h2><p>${this.t("notifyHint")}</p></div></div>${row("references", Boolean(m.notify), "notifyLabel", "notifyDetail")}${row("policies", Boolean(m.notify_policies), "notifyPolLabel", "notifyPolDetail")}</section>`;
+    return `<section class="panel"><div class="panelhead"><div><h2>${this.t("notifyTitle")}</h2><p>${this.t("notifyHint")}</p></div></div>${this.safetyNotifyRows()}${row("references", Boolean(m.notify), "notifyLabel", "notifyDetail")}${row("policies", Boolean(m.notify_policies), "notifyPolLabel", "notifyPolDetail")}</section>`;
   }
 
   settingsView() {
