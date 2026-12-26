@@ -72,9 +72,9 @@ const flag = name => process.argv.includes(`--${name}`);
 const listed = JSON.parse(fs.readFileSync(path.join(root, "custom_components/ha_housekeeper/languages.json"), "utf8")).map(l => l.code);
 const language = listed.includes(arg("lang", "de")) ? arg("lang", "de") : "de"; // any listed language; the sample data stays German except for English
 
-const VIEWPORTS = { desktop: [1280, 1000], tablet: [768, 1100], mobile: [375, 1700] };
+const VIEWPORTS = { wide: [2200, 1300], desktop: [1280, 1000], tablet: [768, 1100], mobile: [375, 1700] };
 const VIEWS = {
-  overview: "view=overview", findings: "view=findingsNav", firstcleanup: "view=firstcleanup", inventory: "view=inventory", changes: "view=changes", monitor_editor: "view=monitor&editor=1",
+  overview: "view=overview", findings: "view=findingsNav", findings_open: "view=findingsNav&fopen=1", findings_classic: "view=findingsNav&fpage=classic", firstcleanup: "view=firstcleanup", inventory: "view=inventory", changes: "view=changes", monitor_editor: "view=monitor&editor=1",
   graph: "view=graph&graph=1&gobj=automation%3Aautomation.a1", detail: "object=entity%3Asensor.beispiel_7&tab=overview",
   attributes: "object=entity%3Asensor.beispiel_7&tab=technical", cleanup: "view=cleanup&plan=running", plan: "view=cleanup&plan=preview", repair: "view=repair", maintenance: "view=maintenance", reliability: "view=reliability", autopause: "view=autopause", checklog: "view=checklog", runs: "view=runs", recorder: "view=recorder", exposure: "view=exposure", policies: "view=policies", storage: "view=storage", dataflow: "view=dataflow", secrets: "view=secrets", persons: "view=persons&tab=people", settings: "view=settings", decisions: "view=exceptions", batteries: "view=batteries", unreferenced: "view=unreferenced",
   fix: "fix=1", actions_tab: "object=entity%3Asensor.beispiel_7&tab=actions", settings_look: "view=settings&settings=look",
@@ -142,7 +142,7 @@ const PAGE = `<!doctype html><html lang="${language}"><head><meta charset="utf-8
 <script>
 (async () => {
   const q = new URLSearchParams(location.search), wait = ms => new Promise(r => setTimeout(r, ms));
-  localStorage.setItem("ha_housekeeper.prefs", JSON.stringify({ mode: q.get("scheme") === "dark" ? "dark" : "light", graphMode: q.get("graph") ? "graph" : "list" }));
+  localStorage.setItem("ha_housekeeper.prefs", JSON.stringify({ mode: q.get("scheme") === "dark" ? "dark" : "light", graphMode: q.get("graph") ? "graph" : "list", ...(q.get("fpage") ? { findings_page: q.get("fpage") } : {}) }));
   const ago = h => new Date(Date.now() - h * 3600000).toISOString(), MB = 1048576;
   const BACKUP = { available: true, overall: "problem", schema: 1, backup_count: 3, counts: { ok: 3, note: 3, problem: 2, unknown: 0 },
     checks: [{ id: "setup", level: "ok", values: { agents: ["hassio.local", "cloud.cloud"], recurrence: "daily" } },
@@ -323,6 +323,7 @@ const PAGE = `<!doctype html><html lang="${language}"><head><meta charset="utf-8
     if (plan === "running") el.planProgress = { done: 1, total: 2 };
   }
   if (q.get("view")) { el.view = q.get("view"); if (el.view === "changes") await el.loadCompare(); }
+  if (q.get("fopen")) el.findOpen = el.fxEntries()[Number(q.get("fopen")) - 1]?.id || "";
   if (q.get("settings")) el.settingsTab = q.get("settings");
   if (q.get("editor")) {
     el.monitorForm = { name: document.documentElement.lang === "en" ? "Front door" : "Haustür", description: "", notify: true, members: [

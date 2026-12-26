@@ -719,8 +719,8 @@ class FindingStatusMixin {
       if (this.findingsListShown()) return this.openFixMany({ label: true, back });  // a way of the page Fix; the picks of the list wait for the way back
       this.bulk = { kind: "label", reason: "", days: 30, markKind: "", error: "", from: this.view }; this.render();
     });
-    root.querySelectorAll("[data-fstatus]").forEach(el => el.onclick = () => { const s = el.dataset.fstatus === "open" ? "" : el.dataset.fstatus; this.findingStatus = this.findingStatus === s ? "" : s; this.findingLevel = ""; this.pages = {}; this.render(); });
-    root.querySelectorAll("[data-flevel]").forEach(el => el.onclick = () => { const l = el.dataset.flevel; this.findingLevel = this.findingLevel === l && !this.findingStatus ? "" : l; this.findingStatus = ""; this.pages = {}; this.render(); });
+    root.querySelectorAll("[data-fstatus]").forEach(el => el.onclick = () => { const s = el.dataset.fstatus === "open" ? "" : el.dataset.fstatus; this.findingStatus = this.findingStatus === s ? "" : s; this.findingLevel = ""; this.findOpen = ""; this.pages = {}; this.render(); });
+    root.querySelectorAll("[data-flevel]").forEach(el => el.onclick = () => { const l = el.dataset.flevel; this.findingLevel = this.findingLevel === l && !this.findingStatus ? "" : l; this.findingStatus = ""; this.findOpen = ""; this.pages = {}; this.render(); });
     root.querySelectorAll("[data-shelf-more]").forEach(el => el.onclick = () => { (this.folds ||= {}).shelf = true; this.render(); });
     root.querySelectorAll("[data-fsel-state]").forEach(el => el.onclick = () => this.openBulkForm(el.dataset.fselState));
     // The head of an object picks the findings of its group (and only those) and opens the same form.

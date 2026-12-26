@@ -28,6 +28,7 @@ class ThemeMixin {
     if (Number.isInteger(saved.moreUses) && saved.moreUses >= -1 && saved.moreUses <= 99) prefs.moreUses = saved.moreUses;
     prefs.details = typeof saved.details === "boolean" ? saved.details : prefs.view === "full"; // the technical details follow the view until they are set by hand
     if ([true, "true"].includes(saved.findings_tech)) prefs.findings_tech = true; // the findings list in its technical depth
+    if (["new", "classic"].includes(saved.findings_page)) prefs.findings_page = saved.findings_page;
     return prefs;
   }
 

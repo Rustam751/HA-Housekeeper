@@ -331,6 +331,7 @@ class FindingsMixin {
 
   // Back to the plain list of the chosen status: the tiles, the notes and the list bar start empty.
   clearFindingFilters() {
+    this.findOpen = "";
     this.findingFilter = ""; this.findingLevel = ""; this.findingFollowers = false; this.findingAfter = false; this.findingOutages = false; this.findingHeld = false; this.findingStage = 0; this.findingCause = ""; this.findingCorr = "";
     const st = this.lvState("findings", "impact", "desc");
     st.q = ""; st.f = {}; this.persistLv("findings");
@@ -354,22 +355,13 @@ class FindingsMixin {
     return `<section class="panel pad helpcard"><div class="helphead"><strong>${t("helpTitle")}</strong><button class="btn quiet" data-fold="findings_help" aria-expanded="true"><ha-icon icon="mdi:close"></ha-icon>${t("helpClose")}</button></div><div class="helpgrid">${terms}</div><div class="helpnums">${nums}</div></section>`;
   }
 
-  findingsView() {
-    this.dropCleanupLabel();
-    const wiz = this.fcWizOn();
-    if (this._impactOnce) { this.visibleFindings(); if (this.lv.findings) { this.lv.findings.f.impact = this._impactOnce; this.persistLv("findings"); } this._impactOnce = ""; }
-    const all = this.sortedFindings(true).filter(f => this.statusMatch(f));
-    const visible = this.visibleFindings();
-    this._findAll = visible.map(f => f.key);
-    const sorted = this.selOnlyOn("findings", this.findSel.size) ? visible.filter(f => this.findSel.has(f.key)) : visible;
-    const st = this.lv.findings;
-    const open = ["", "all"].includes(this.findingStatus) && !this.findingLevel && !this.findingFilter && !this.findingFollowers && !this.findingAfter && !this.findingOutages && !this.findingHeld && !this.findingStage && !this.findingCause && !this.findingCorr && !st.q && !Object.values(st.f || {}).some(Boolean);
-    const grouped = !this.showFollowers;
+  // The filters of the list bar, the same on both findings pages.
+  findingFilterFields(all) {
     const values = pick => [...new Set(all.flatMap(f => [].concat(pick(f))).filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b)));
     // The filters follow the columns, left to right, under their names; the columns of the technical view bring theirs
     // only there. What the object itself is (kind, area, integration, cause) follows as a group of its own.
     const tech = this.findTech();
-    const filters = [
+    return [
       { name: "topic", multi: true, label: "sortTopic", all: this.t("allTopics"), options: TOPIC_ORDER.map(x => [x, this.t(`topic_${x}`)]) },
       { name: "impact", multi: true, label: "sortImpact", all: this.t("allSeverities"), options: ["now", "soon", "whenever", "watch"].map(x => [x, this.t(`level_${x}`)]) },
       ...(tech ? [
@@ -382,9 +374,42 @@ class FindingsMixin {
       { name: "reason", multi: true, label: "causeLabel", all: this.t("allCauseTexts"), options: values(f => this.findingObjectReason(f)).map(r => [r, this.t(r), all.filter(f => this.findingObjectReason(f) === r).length]) },
       ...(["known", "hidden"].includes(this.findingStatus) ? [{ name: "by", all: this.t("hiddenByAll"), options: ["user", "mark", "rule", "label", "pattern"].map(x => [x, this.t(`hiddenBy_${x}`)]) }] : []),
     ];
+  }
+
+  findingsExporter() {
     // The export button of the list bar, as on every list: the rows as shown, or only the selected ones.
     const cols = ["rule_id", "topic", "classification", "confidence", "confidence_level", "level", "impact", "cause", "object_id", "name", "affected_object", "first_detected_at", "location"];
     this.setExporter("findings", "ha-housekeeper-findings", cols, () => this.exportRows().map(r => cols.map(c => r[c])));
+  }
+
+  // The table of the list: grouped by object or one by one, paged by its heads.
+  findingsTablePart(sorted, all, open, grouped) {
+    const nodes = grouped ? this.sortNodes(this.objectTree(sorted, all, open)) : [];
+    this._nodeFoldIds = this.nodeFoldIds(nodes);
+    this._nodeOrder = nodes.map(n => n.key);
+    // Grouped, the pages count the heads at the top; an open head shows everything below it on the same page.
+    const units = grouped ? nodes.map(item => { const [head, ...rows] = this.nodeRows(item).split(/(?=<tr class="finding-data)/); return { item, head, rows }; }) : null;
+    const pg = this.paginate("findings", grouped ? units : sorted);
+    const pageItems = grouped ? pg.rows.map(u => u.item) : pg.rows;
+    return { nodes, items: grouped ? nodes : sorted, pageItems, footer: pg.footer, html: () => this.findingsTable(pageItems, grouped ? pg.rows.map(u => u.head + u.rows.join("")).join("") : null) };
+  }
+
+  // The page of the settings › View: the new one, or the classic table with tiles. Inside the cleanup it stays the table.
+  findingsView() { return this.fxOn() ? this.findingsPage() : this.findingsClassic(); }
+
+  findingsClassic() {
+    this.dropCleanupLabel();
+    const wiz = this.fcWizOn();
+    if (this._impactOnce) { this.visibleFindings(); if (this.lv.findings) { this.lv.findings.f.impact = this._impactOnce; this.persistLv("findings"); } this._impactOnce = ""; }
+    const all = this.sortedFindings(true).filter(f => this.statusMatch(f));
+    const visible = this.visibleFindings();
+    this._findAll = visible.map(f => f.key);
+    const sorted = this.selOnlyOn("findings", this.findSel.size) ? visible.filter(f => this.findSel.has(f.key)) : visible;
+    const st = this.lv.findings;
+    const open = ["", "all"].includes(this.findingStatus) && !this.findingLevel && !this.findingFilter && !this.findingFollowers && !this.findingAfter && !this.findingOutages && !this.findingHeld && !this.findingStage && !this.findingCause && !this.findingCorr && !st.q && !Object.values(st.f || {}).some(Boolean);
+    const grouped = !this.showFollowers;
+    const filters = this.findingFilterFields(all);
+    this.findingsExporter();
     this.ensureSeries();
     const spark = (key, rising) => this.series ? this.sparkline(key, rising) : "";
     this.ensureCorrelations();
@@ -414,10 +439,7 @@ class FindingsMixin {
     const fixedView = this.findingStatus === "fixed";
     // Every head starts folded, however few the filter leaves; a head opened or closed by hand stays so.
     // Grouped: the heads of the objects, sorted by the chosen column. Flat: every finding for itself, in the same order.
-    const nodes = grouped ? this.sortNodes(this.objectTree(sorted, all, open)) : [];
-    this._nodeFoldIds = this.nodeFoldIds(nodes);
-    this._nodeOrder = nodes.map(n => n.key);
-    const items = grouped ? nodes : sorted;
+    const table = this.findingsTablePart(sorted, all, open, grouped), { nodes, items, pageItems } = table;
     // The same count in both views: findings and the objects they belong to.
     const objects = this.countObjects(grouped ? nodes : this.objectTree(sorted, all, open));
     // The head counts what is shown; narrowed further, it names the number of the active tile beside it.
@@ -431,11 +453,7 @@ class FindingsMixin {
     const sites = siteHead ? this.topicSites(sorted).size : 0, siteFollows = siteHead ? sorted.filter(f => this.isOutageFollower(f)).length : 0;
     const count = siteHead ? `${this.t(sites === 1 ? "ogSites1" : "ogSites", { n: this.formatNumber(sites) })} · ${this.t(sorted.length === 1 ? "tileFindings1" : "tileFindings", { n: this.formatNumber(sorted.length) })}${siteFollows ? `, ${this.t("findingsOfFollow", { n: this.formatNumber(siteFollows) })}` : ""}` : outageN ? this.t(outageN === 1 ? (sorted.length === 1 ? "ogViewOutageOne" : "ogViewOutage1") : "ogViewOutages", { o: this.formatNumber(outageN), n: this.formatNumber(sorted.length) })
       : this.t(of ? (objects === 1 ? "ogViewCountOf1" : "ogViewCountOf") : sorted.length === 1 ? "ogViewCountOne" : objects === 1 ? "ogViewCount1" : "ogViewCount", { n: this.formatNumber(sorted.length), m: this.formatNumber(objects), ...of });
-    // Grouped, the pages count the heads at the top; an open head shows everything below it on the same page.
-    const units = grouped ? nodes.map(item => { const [head, ...rows] = this.nodeRows(item).split(/(?=<tr class="finding-data)/); return { item, head, rows }; }) : null;
-    const pg = this.paginate("findings", grouped ? units : items);
-    const pageItems = grouped ? pg.rows.map(u => u.item) : pg.rows;
-    const body = fixedView ? this.fixedList() : `${this.findSelBar(pageItems, count)}${items.length ? this.findingsTable(pageItems, grouped ? pg.rows.map(u => u.head + u.rows.join("")).join("") : null) : `<div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.findingStatus === "new" && this.visit?.at ? this.t("visitNothing", { date: this.formatDate(this.visit.at) }) : all.length ? this.noMatches("findings") : this.findingLevel && !this.findingStatus && this.entryTotal() ? this.esc(this.t("levelEmpty", { level: this.t(`level_${this.findingLevel}`) })) : this.t("noFindings")}</div>`}${pg.footer}`;
+    const body = fixedView ? this.fixedList() : `${this.findSelBar(pageItems, count)}${items.length ? table.html() : `<div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.findingStatus === "new" && this.visit?.at ? this.t("visitNothing", { date: this.formatDate(this.visit.at) }) : all.length ? this.noMatches("findings") : this.findingLevel && !this.findingStatus && this.entryTotal() ? this.esc(this.t("levelEmpty", { level: this.t(`level_${this.findingLevel}`) })) : this.t("noFindings")}</div>`}${table.footer}`;
     const bar = this.listBar("findings", { table: true, dense: true, note: false, sorts: this.findingSorts(), filters, hits: sorted.length, menu: this.listMenu(grouped, nodes.length > 0) });
     const decisions = ["known", "snoozed", "hidden"].includes(this.findingStatus) ? `<button class="link" data-goto-decisions>${this.t("decAllLink")} <ha-icon icon="mdi:chevron-right"></ha-icon></button>` : "";
     return `<div class="stack">${wiz ? "" : `${this.foldOpen("findings_help", false) ? this.findingsHelp() : ""}${this.viewAskCard()}${this.decisionNotice()}${this.firstCleanupOffer()}${tiles}${fixedView ? "" : this.findingHints(afterCount, afterFollows)}`}<div class="panel${this.findTech() ? "" : " nodetails"}"><div class="chips"><span class="seg statusseg">${this.statusChips()}</span>${decisions}</div>

@@ -494,7 +494,8 @@ class CausesMixin {
   entryLevel(f) {
     const head = this.chainHead(f), own = head ? this.findingByKey(head.finding_key) || f : f;
     const level = this.levelOf(own);
-    return level === "watch" ? own.urgency || "whenever" : level;
+    const open = level === "watch" ? own.urgency : level;
+    return ["now", "soon"].includes(open) ? open : "whenever";
   }
 
   // The level a row shows: a watched finding that is open anyway (due again, in work) shows its urgency, as it is counted.
@@ -515,7 +516,13 @@ class CausesMixin {
   rowAdvice(f) {
     if (f.ignored) return "";
     if (f.watching && f.watch_until) return this.watchUntilText(f.watch_until);
-    if (f.battery_hint) return this.t("rowAdvice", { what: this.t("batteryChange") });
+    const what = this.adviceWhat(f);
+    return what ? this.t("rowAdvice", { what }) : "";
+  }
+
+  // The same without its lead: "Replace the target".
+  adviceWhat(f) {
+    if (f.battery_hint) return this.t("batteryChange");
     // What is left over is no fault: it is decided in Cleanup, and "Fix" would promise a repair.
     if (this.findingTopic(f) === "unneeded") return "";
     // Asked for every row of every render: kept per finding until the data or a decision changes.
@@ -525,8 +532,7 @@ class CausesMixin {
     let text = "";
     try {
       const rec = this.fcRecCard(f, this.findingKey(f)), way = rec?.act === "fix" && !rec.way ? this.rowWay(f) : null;
-      const what = way === null ? (rec?.head || "").replace(/[.。]$/, "") : way && this.t(`fixWay_${way}`);
-      text = what ? this.t("rowAdvice", { what }) : "";
+      text = (way === null ? (rec?.head || "").replace(/[.。]$/, "") : way && this.t(`fixWay_${way}`)) || "";
     } catch (_) { text = ""; }
     this._advice.set(f.key, text);
     return text;

@@ -50,6 +50,7 @@ function panel(lang = "en", extra = {}) {
   const el = new env.PanelClass();
   el._hass = { language: lang };
   el.data = DATA;
+  el.prefs = { ...el.prefs, findings_page: "classic" }; // the tests of the table look at the classic page; those of the new one ask for it
   return { el, ...env };
 }
 
@@ -997,7 +998,7 @@ test("display preferences are saved, validated, and turned into theme CSS", () =
   // a fresh panel reads them back; invalid values fall back to defaults
   assert.equal(panel("en", { localStorage: storage }).el.prefs.mode, "dark");
   const broken = panel("en", { localStorage: fakeStorage({ "ha_housekeeper.prefs": JSON.stringify({ size: "huge", mode: "x", scheme: "neon", pageSize: 7, startView: "nope", graphMode: "cube" }) }) }).el;
-  assert.equal(JSON.stringify(broken.prefs), JSON.stringify({ size: "normal", mode: "auto", scheme: "standard", density: "normal", motion: "auto", pageSize: 20, startView: "overview", graphMode: "list", language: "auto", view: "full", details: true, viewAsked: true, moreUses: 0 }));
+  assert.equal(JSON.stringify(broken.prefs), JSON.stringify({ size: "normal", mode: "auto", scheme: "standard", density: "normal", motion: "auto", pageSize: 20, startView: "overview", graphMode: "list", language: "auto", view: "full", details: true, viewAsked: true, moreUses: 0, findings_page: "classic" })); // "classic" comes from panel() here
 });
 
 test("the start view preference applies unless a deep link says otherwise", () => {
@@ -11919,4 +11920,77 @@ test("letting go after a long press on a name does not open the object, however 
   assert.equal(click(), true);
   name.ontouchstart(); name.ontouchend();
   assert.equal(click(), false, "a short tap opens it");
+});
+
+// The new findings page: a hub that is down with a follow-up, two leftovers of one rule, one of another, a broken reference.
+function newFindings() {
+  const env = panel("en"), { el } = env;
+  const f = (key, extra) => ({ key, rule_id: "entity.state_unavailable", object_id: key, classification: "unavailable", confidence: 0.9, ignored: false, impact: "high", urgency: "whenever", watching: false, topic: "down", reach: "none", first_detected_at: "2026-10-01T00:00:00+00:00", evidence: [], ...extra });
+  const own = f("device.down|d|", { rule_id: "device.down", object_id: "d", cause_id: "device_down:d", urgency: "now", reach: "active" });
+  const follow = f("sensor.a", { cause_id: "device_down:d", urgency: "now" });
+  const gone = key => f(key, { rule_id: "entity.state_missing", classification: "orphaned", topic: "unneeded" });
+  const broken = f("ref", { rule_id: "automation.missing_entity", object_id: "automation.c", classification: "broken_reference", topic: "broken_references", affected_object: "light.gone", urgency: "soon", evidence: [{ location: "actions[0]" }] });
+  el.prefs = { ...el.prefs, findings_page: "new" };
+  el.view = "findingsNav";
+  el.data = { ...DATA, objects: [...DATA.objects, { object_type: "device", object_id: "d", name: "Hub" }], edges: [], findings: [gone("sensor.old1"), broken, own, follow, gone("sensor.old2"), f("sensor.x", { rule_id: "entity.not_provided", topic: "unneeded" })],
+    causes: [{ id: "device_down:d", kind: "device_down", object_type: "device", object_id: "d", name: "Hub", finding_key: own.key, follower_keys: [follow.key], follower_count: 1, total_followers: 1, child_ids: [], consumers: {}, impact: "high", urgency: "now", watching: false }] };
+  el.render = () => {};
+  return { ...env, el, own, follow, broken };
+}
+
+test("the findings page is the new one by default and the classic one by a setting", () => {
+  const { el } = newFindings();
+  assert.equal(el.sanitizePrefs({}).findings_page, "new");
+  assert.equal(el.sanitizePrefs({ findings_page: "x" }).findings_page, "new");
+  assert.equal(el.sanitizePrefs({ findings_page: "classic" }).findings_page, "classic");
+  assert.ok(el.findingsView().includes('class="fxpage'));
+  el.prefs = { ...el.prefs, findings_page: "classic" };
+  assert.ok(el.findingsView().includes('class="findsum topics"') && !el.findingsView().includes("fxpage"));
+  assert.ok(el.viewCard().includes('data-pref="findings_page|classic"'));
+});
+
+test("the new findings page groups the points by level and bundles leftovers", () => {
+  const { el, own, follow } = newFindings();
+  const size = list => list.reduce((n, e) => n + (e.bundle?.length || 1), 0);
+  const entries = el.fxEntries();
+  assert.equal(size(entries), el.entryTotal(), "every point once, a follow-up not at all");
+  assert.equal(["now", "soon", "whenever"].join(), [...new Set(entries.map(e => e.level))].join(), "the urgent ones first");
+  assert.deepEqual([...entries.filter(e => e.bundle).map(e => e.id)], ["bundle:entity.state_missing"], "two of one rule are one row, a single one stays a row");
+  const html = el.findingsView(), list = html.slice(html.indexOf('class="panel fxlist'), html.indexOf('class="fxfoot'));
+  assert.ok(list.includes('data-fx-open="bundle:entity.state_missing"') && list.includes('data-fx-open="sensor.x"'));
+  const row = el.fxRow(entries.find(e => e.finding?.key === "ref"));
+  assert.ok(row.includes("Replace the target") && row.includes('class="rowmenu"') && !row.includes('class="btn'), "the advice is a pill, the actions are in the menu");
+  el.findingLevel = "now";
+  assert.deepEqual([...el.fxEntries().map(e => e.id)], [own.key]);
+  el.clearFindingFilters(); el.findingCause = "device_down:d";
+  assert.deepEqual([...el.fxEntries().map(e => e.id)].sort(), [own.key, follow.key].sort(), "a jump to a cause shows all that belongs to it");
+  assert.ok(el.findingsView().includes('data-fclear="cause"'), "and says that the list is filtered");
+  el.clearFindingFilters(); el.lv.findings.q = "sensor.old";
+  assert.ok(el.fxEntries().every(e => !e.bundle) && el.fxEntries().length === 2, "a search shows each one");
+});
+
+test("the open finding follows the list and the width", () => {
+  const { el, own } = newFindings();
+  assert.deepEqual([899, 900, 1599, 1600].map(w => el.fxLayout(w)), ["single", "split", "split", "wide"]);
+  const page = mode => { el._fxMode = mode; return el.findingsView(); };
+  let html = page("wide");
+  assert.ok(html.includes('class="panel fxdet') && html.includes('class="fxside') && !el.findOpen, "wide: the first point stands beside the list, the cards too");
+  assert.ok(!page("split").includes("fxdet"), "split: the cards as long as nothing is open");
+  el.findOpen = "ref";
+  html = page("split");
+  assert.ok(html.includes('class="panel fxdet') && !html.includes('class="fxside') && html.includes('data-fix-open="ref"'));
+  html = page("single");
+  assert.ok(html.includes("data-fx-close") && !html.includes("fxlist"), "single: the finding alone, with the way back");
+  // The open point leaves the list: the one now in its place opens, at the end the last one, and nothing in an empty list.
+  el.findingsView(); el.data.findings = el.data.findings.filter(f => f.key !== "ref");
+  el.findingsView();
+  const ids = el.fxEntries().map(e => e.id);
+  assert.equal(ids.length, 3);
+  assert.equal(el.findOpen, ids[1]);
+  el.fxStep(1); assert.equal(el.findOpen, ids[2]);
+  el.fxStep(1); assert.equal(el.findOpen, ids[2], "the end is the end");
+  el.data.findings = el.data.findings.filter(f => f.key === own.key); el.findingsView();
+  assert.equal(el.findOpen, own.key);
+  el.data = { ...el.data, findings: [] };
+  assert.ok(!page("single").includes("fxdet") && !el.findOpen);
 });
