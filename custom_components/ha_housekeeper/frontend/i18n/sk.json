@@ -8210,6 +8210,7 @@
 "fcRecheckAgain": "Skontrolovať znova",
 "fcRecheckDone": "Hotovo: kontrola už tento nález nenachádza.",
 "fcRecFixDead": "Závisí od vypadnutých entít, a preto nerobí nič.",
+"fcRecFixLoneGuards": "Stráži niečo, čo súvisí s bezpečnosťou. Preto Housekeeper neodporúča ju vymazať.",
 "fcRecFixLoneFile": "Volanie je jej jediná akcia, ale nenachádza sa v súbore automations.yaml, z ktorého Housekeeper vie mazať. Uprav ju v editore.",
 "fcLogFixed": "Urobené samotným",
 "fcLogRan": "Vykonané",

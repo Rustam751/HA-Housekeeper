@@ -290,6 +290,30 @@ def test_the_ways_to_fix_a_broken_reference_replace_an_entity_or_open_the_editor
     assert "remove_reference" not in [w["way"] for w in ways_for(scene, {})]
 
 
+def test_deleting_is_never_advised_for_an_alarm() -> None:
+    from custom_components.ha_housekeeper.fix_ways import mark_deletions, ways_for
+
+    for status in ("active", "disabled"):
+        finding = {
+            "rule_id": "automation.missing_service",
+            "object_id": "a",
+            "topic": "broken_references",
+            "affected_object": "notify.gone",
+            "evidence": [{"only_step": True, "in_yaml": True}],
+            "watches_safety": True,
+        }
+        snapshot = {
+            "findings": [finding],
+            "edges": [],
+            "objects": [{"object_type": "automation", "object_id": "a", "status": status}],
+        }
+        mark_deletions(snapshot)
+        assert finding["delete_held"] == "guards" and "delete_advised" not in finding
+        ways = ways_for(finding, snapshot)
+        assert [w["way"] for w in ways if w["recommended"]] == ["replace_target"]
+        assert "delete_automation" in [w["way"] for w in ways], "by hand it stays possible"
+
+
 def test_the_cleanup_round_sorts_by_what_the_plan_judged() -> None:
     from custom_components.ha_housekeeper.cleanup_round import (
         duplicate_rows,

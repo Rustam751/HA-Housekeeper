@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"092b9eb6f3"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"6069355c3b"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"dfe31d64ee"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"27f8f29731"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"5f5b2b0cb3"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"809c2c775f"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"8a301e9405"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"131617d30d"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"9ab69636cb"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"1c3c8411c8"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"72cc024a85"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"cb87b2220a"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"5b7244dc3d"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"3ec3b2cf8c"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"31cab1576c"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"88a7f2c251"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"cdde6d2d95"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"f9d49ccdbc"}];
 
 const TEXT = {
   de: {
@@ -29706,7 +29706,8 @@ class FirstCleanupMixin {
   // The part still open from the end page: the list of the stage, outside the tour.
   fcOpenList(n) {
     this.fcWiz.on = false; this.selected = null; this.pages = {};
-    if (n === 4) { this.openRound(); return; }
+    // The round takes no switched-off alarm: with nothing else open, the list shows what is.
+    if (n === 4 && this.stageOpen(4).some(f => !f.guards)) { this.openRound(); return; }
     this.noteJump("findingsNav");
     this.view = "findingsNav"; this.clearFindingFilters(); this.findingStatus = "";
     if (n === 2) (this.folds ||= {}).often = true;
@@ -31789,6 +31790,7 @@ Object.assign(TEXT.de, {
   fcRecFixReplace: "Die Aktion gibt es nicht mehr. Mit einer vorhandenen funktioniert der Aufruf wieder.",
   fcRecFixNotLone: "Housekeeper kann nicht sicher sagen, dass dieser Aufruf ihre einzige Aufgabe ist. Passe die Stelle selbst an.",
   fcRecFixLoneFile: "Der Aufruf ist ihre einzige Aktion, aber sie steht nicht in der Datei automations.yaml, aus der Housekeeper löschen kann. Passe sie im Editor an.",
+  fcRecFixLoneGuards: "Sie wacht über etwas Sicherheitsrelevantes. Deshalb rät Housekeeper nicht zum Löschen.",
   fcRecFixDead: "Es hängt an ausgefallenen Entitäten und tut deshalb nichts.",
   fcRecheckAsk: "Selbst erledigt, etwa in Home Assistant?", fcRecheckBtn: "Nachprüfen", fcRecheckOpen: "Noch offen: der Scan findet den Fehler weiterhin.", fcRecheckAgain: "Nochmal prüfen", fcRecheckDone: "Erledigt: der Scan findet den Befund nicht mehr.",
   fcRecFixNoSince: "Seit wann es besteht, ist nicht bekannt; lieber jetzt ansehen.",
@@ -31833,6 +31835,7 @@ Object.assign(TEXT.en, {
   fcRecFixReplace: "The action no longer exists. With an existing one the call works again.",
   fcRecFixNotLone: "Housekeeper cannot say for sure that this call is all it does. Adjust the spot yourself.",
   fcRecFixLoneFile: "The call is its only action, but it is not in the file automations.yaml that Housekeeper can delete from. Adjust it in the editor.",
+  fcRecFixLoneGuards: "It watches over something safety-related, so Housekeeper does not advise deleting it.",
   fcRecFixDead: "It depends on entities that are down and therefore does nothing.",
   fcRecheckAsk: "Did it yourself, in Home Assistant for instance?", fcRecheckBtn: "Check", fcRecheckOpen: "Still open: the scan still finds the fault.", fcRecheckAgain: "Check again", fcRecheckDone: "Done: the scan no longer finds the finding.",
   fcRecFixNoSince: "It is not known since when this has been the case; better to look at it now.",
@@ -32002,6 +32005,7 @@ class FcRecommendMixin {
     if (f.delete_advised) return "fcRecFixLoneAdvised";
     // Replacing the action is recommended wherever there is one to switch to (see fixWaysFit); the texts below speak for the editor.
     if (f.affected_object && this.fixActionOptions(f.affected_object).length) return "fcRecFixReplace";
+    if (f.delete_held === "guards") return "fcRecFixLoneGuards";
     return f.delete_held === "file" ? "fcRecFixLoneFile" : f.lone_call ? "fcRecFixLoneUsed" : "fcRecFixNotLone";
   }
 

@@ -15,7 +15,6 @@ from custom_components.ha_housekeeper.usage import (
     Targets,
     critical_around,
     critical_entities,
-    indirect_use,
 )
 
 NOW = datetime(2026, 10, 7, tzinfo=UTC)
@@ -259,6 +258,9 @@ def test_an_automation_that_waits_for_a_leak_is_not_unused() -> None:
         entity("binary_sensor.any_water"),
         entity("lock.bolt"),
         item("config_entry", "helper", domain="switch_as_x"),
+        entity("light.other"),
+        entity("binary_sensor.house", device_class="safety"),
+        item("config_entry", "house", domain="template"),
     ]
     edges = [
         {
@@ -268,10 +270,23 @@ def test_an_automation_that_waits_for_a_leak_is_not_unused() -> None:
         },
         {"source": "config_entry:helper", "target": "entity:lock.bolt", "relation": "PROVIDES"},
         {"source": "config_entry:helper", "target": "entity:switch.bolt", "relation": "REFERENCES"},
+        {"source": "entity:group.yaml", "target": f"entity:{leak}", "relation": "INCLUDES"},
+        {
+            "source": "config_entry:house",
+            "target": "entity:binary_sensor.house",
+            "relation": "PROVIDES",
+        },
+        {"source": "config_entry:house", "target": "entity:light.cellar", "relation": "REFERENCES"},
+        {"source": "config_entry:house", "target": "entity:light.other", "relation": "REFERENCES"},
     ]
     targets = Targets.from_objects(objects, {"reg-leak": leak, "reg-lamp": "light.cellar"})
-    feeds = critical_around(objects, edges, indirect_use(objects, edges))
-    assert feeds == {"binary_sensor.any_water": leak, "switch.bolt": "lock.bolt"}
+    feeds = critical_around(objects, edges)
+    # One of several lamps of a safety template is not watched over; the switch behind a lock is.
+    assert feeds == {
+        "binary_sensor.any_water": leak,
+        "group.yaml": leak,
+        "switch.bolt": "lock.bolt",
+    }
 
     def wet(**target):
         return {"trigger": "moisture.detected", "target": target}
@@ -294,9 +309,11 @@ def test_an_automation_that_waits_for_a_leak_is_not_unused() -> None:
         "template": template(leak),
         "group": state("binary_sensor.any_water"),
         "source": state("switch.bolt"),
+        "template_group": template("group.yaml"),  # a YAML group is no object of the scan
         # Not watched: another entity of the device, no such kind there, another kind, switched off.
         "other_entity": device("a" * 32, entity_id="reg-lamp"),
         "no_leak_there": wet(area_id="hall"),
+        "one_of_many": state("light.other"),
         "lights": {"trigger": "light.turned_on", "target": {"area_id": "cellar"}},
         "off": state("binary_sensor.any_water", enabled=False),
         "off_area": {**wet(area_id="cellar"), "enabled": False},
@@ -325,5 +342,6 @@ def test_an_automation_that_waits_for_a_leak_is_not_unused() -> None:
             "template",
             "group",
             "source",
+            "template_group",
         )
     }

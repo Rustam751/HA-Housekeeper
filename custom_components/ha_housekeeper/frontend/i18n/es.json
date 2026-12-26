@@ -7530,6 +7530,7 @@
 "fcRecheckAgain": "Comprobar de nuevo",
 "fcRecheckDone": "Hecho: el análisis ya no encuentra este hallazgo.",
 "fcRecFixDead": "Depende de entidades caídas y por eso no hace nada.",
+"fcRecFixLoneGuards": "Vigila algo relacionado con la seguridad. Por eso Housekeeper no aconseja eliminarla.",
 "fcRecFixLoneFile": "La llamada es su única acción, pero no está en el archivo automations.yaml, del que Housekeeper puede eliminar. Ajústala en el editor.",
 "fcLogFixed": "Hecho por ti",
 "fcLogRan": "Ejecutado",

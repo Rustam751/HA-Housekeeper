@@ -86,6 +86,8 @@ def mark_deletions(snapshot: dict[str, Any]) -> None:
             finding["lone_call"] = True
             if deletion_advised(finding, snapshot):
                 finding["delete_advised"] = True
+            elif finding.get("watches_safety"):
+                finding["delete_held"] = "guards"
             else:  # why not: something uses it, or a plan cannot delete it from where it is
                 finding["delete_held"] = "used" if _used(finding, snapshot) else "file"
 
@@ -127,11 +129,8 @@ def deletion_advised(finding: dict[str, Any], snapshot: dict[str, Any]) -> bool:
         lone_call(finding)
         and bool((finding.get("evidence") or [{}])[0].get("in_yaml"))
         and not _used(finding, snapshot)
-        # Switched off for long, but it watches over something safety-related: not one to delete.
-        and not any(
-            f.get("guards") and f["object_id"] == finding["object_id"]
-            for f in snapshot.get("findings", [])
-        )
+        # It watches over something safety-related: not one to delete, on or off.
+        and not finding.get("watches_safety")
     )
 
 

@@ -8073,6 +8073,7 @@
 "fcRecFixLoneUsed": "Andere plekken gebruiken deze automatisering. Pas hem beter zelf aan dan hem te verwijderen.",
 "fcRecFixReplace": "De actie bestaat niet meer. Met een bestaande werkt de aanroep weer.",
 "fcRecFixNotLone": "Housekeeper kan niet zeker zeggen dat deze aanroep alles is wat hij doet. Pas de plek zelf aan.",
+"fcRecFixLoneGuards": "Ze bewaakt iets dat met veiligheid te maken heeft. Daarom raadt Housekeeper niet aan haar te verwijderen.",
 "fcRecFixLoneFile": "De aanroep is de enige actie, maar hij staat niet in het bestand automations.yaml waaruit Housekeeper kan verwijderen. Pas hem aan in de editor.",
 "fcRecFixDead": "Het hangt af van entiteiten die eruit liggen en doet daarom niets.",
 "fcRecheckAsk": "Zelf gedaan, bijvoorbeeld in Home Assistant?",

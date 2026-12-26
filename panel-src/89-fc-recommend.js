@@ -15,6 +15,7 @@ Object.assign(TEXT.de, {
   fcRecFixReplace: "Die Aktion gibt es nicht mehr. Mit einer vorhandenen funktioniert der Aufruf wieder.",
   fcRecFixNotLone: "Housekeeper kann nicht sicher sagen, dass dieser Aufruf ihre einzige Aufgabe ist. Passe die Stelle selbst an.",
   fcRecFixLoneFile: "Der Aufruf ist ihre einzige Aktion, aber sie steht nicht in der Datei automations.yaml, aus der Housekeeper löschen kann. Passe sie im Editor an.",
+  fcRecFixLoneGuards: "Sie wacht über etwas Sicherheitsrelevantes. Deshalb rät Housekeeper nicht zum Löschen.",
   fcRecFixDead: "Es hängt an ausgefallenen Entitäten und tut deshalb nichts.",
   fcRecheckAsk: "Selbst erledigt, etwa in Home Assistant?", fcRecheckBtn: "Nachprüfen", fcRecheckOpen: "Noch offen: der Scan findet den Fehler weiterhin.", fcRecheckAgain: "Nochmal prüfen", fcRecheckDone: "Erledigt: der Scan findet den Befund nicht mehr.",
   fcRecFixNoSince: "Seit wann es besteht, ist nicht bekannt; lieber jetzt ansehen.",
@@ -59,6 +60,7 @@ Object.assign(TEXT.en, {
   fcRecFixReplace: "The action no longer exists. With an existing one the call works again.",
   fcRecFixNotLone: "Housekeeper cannot say for sure that this call is all it does. Adjust the spot yourself.",
   fcRecFixLoneFile: "The call is its only action, but it is not in the file automations.yaml that Housekeeper can delete from. Adjust it in the editor.",
+  fcRecFixLoneGuards: "It watches over something safety-related, so Housekeeper does not advise deleting it.",
   fcRecFixDead: "It depends on entities that are down and therefore does nothing.",
   fcRecheckAsk: "Did it yourself, in Home Assistant for instance?", fcRecheckBtn: "Check", fcRecheckOpen: "Still open: the scan still finds the fault.", fcRecheckAgain: "Check again", fcRecheckDone: "Done: the scan no longer finds the finding.",
   fcRecFixNoSince: "It is not known since when this has been the case; better to look at it now.",
@@ -228,6 +230,7 @@ class FcRecommendMixin {
     if (f.delete_advised) return "fcRecFixLoneAdvised";
     // Replacing the action is recommended wherever there is one to switch to (see fixWaysFit); the texts below speak for the editor.
     if (f.affected_object && this.fixActionOptions(f.affected_object).length) return "fcRecFixReplace";
+    if (f.delete_held === "guards") return "fcRecFixLoneGuards";
     return f.delete_held === "file" ? "fcRecFixLoneFile" : f.lone_call ? "fcRecFixLoneUsed" : "fcRecFixNotLone";
   }
 

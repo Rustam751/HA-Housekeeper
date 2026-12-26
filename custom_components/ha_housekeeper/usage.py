@@ -527,31 +527,36 @@ def direct_sources(
     }
 
 
-def critical_around(
-    objects: list[dict[str, Any]], edges: list[dict[str, Any]], indirect: dict[str, Use]
-) -> dict[str, str]:
-    """Per entity ID the critical entity a trigger on it watches over: one that lives on it
-    (``indirect``), or one inside it, a group or helper, over any number of steps. One of several
-    members is enough here, the trigger still hears of it."""
-    found = {e: use.critical for e, use in indirect.items() if use.critical}
+def critical_around(objects: list[dict[str, Any]], edges: list[dict[str, Any]]) -> dict[str, str]:
+    """Per entity ID the critical entity a trigger on it watches over, over any number of steps:
+    one inside it, a group or helper, or the one it is made into. Inside, one of several members is
+    enough, the trigger still hears of it. The other way round only where each step has this one
+    source (a switch behind a lock helper): one of twenty lamps a safety sensor reads is no alarm."""
+    sources_of = direct_sources(objects, edges)
     made_of: dict[str, list[str]] = {}
-    for made, sources in direct_sources(objects, edges).items():
+    only_source: dict[str, list[str]] = {}
+    for made, sources in sources_of.items():
         for source in sources:
             made_of.setdefault(source, []).append(made)
+        if len(sources) == 1:
+            only_source[made] = list(sources)
     off = {
         o["object_id"]
         for o in objects
         if o["object_type"] == "entity" and o.get("status") == "disabled"
     }
-    todo = [(e, e) for e in critical_entities(objects) if e not in off]
-    seen: set[str] = set()
-    while todo:
-        entity_id, critical = todo.pop()
-        for made in made_of.get(entity_id, ()):
-            if made not in seen:
-                seen.add(made)
-                found[made] = critical
-                todo.append((made, critical))
+    critical = [e for e in critical_entities(objects) if e not in off]
+    found: dict[str, str] = {}
+    for steps in (only_source, made_of):
+        todo = [(e, e) for e in critical]
+        seen: set[str] = set()
+        while todo:
+            entity_id, behind = todo.pop()
+            for step in steps.get(entity_id, ()):
+                if step not in seen:
+                    seen.add(step)
+                    found[step] = behind
+                    todo.append((step, behind))
     return found
 
 

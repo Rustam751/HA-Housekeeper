@@ -679,7 +679,8 @@ class FirstCleanupMixin {
   // The part still open from the end page: the list of the stage, outside the tour.
   fcOpenList(n) {
     this.fcWiz.on = false; this.selected = null; this.pages = {};
-    if (n === 4) { this.openRound(); return; }
+    // The round takes no switched-off alarm: with nothing else open, the list shows what is.
+    if (n === 4 && this.stageOpen(4).some(f => !f.guards)) { this.openRound(); return; }
     this.noteJump("findingsNav");
     this.view = "findingsNav"; this.clearFindingFilters(); this.findingStatus = "";
     if (n === 2) (this.folds ||= {}).often = true;

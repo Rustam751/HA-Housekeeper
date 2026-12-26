@@ -163,10 +163,8 @@ def _watches(item: dict[str, Any], watched: set[str], targets: Targets) -> bool:
     if "triggers" in item:  # read again: without the triggers that are switched off
         references = extract_references({"triggers": triggers})
     # Templates are read here: the scan names an entity once, a condition would hide the trigger.
-    read = extract_entity_references(
-        {"triggers": triggers}, set(targets.entities), frozenset(), "REFERENCES"
-    )
-    if any(ref["object_id"] in watched for ref in read) or any(
+    read = extract_entity_references({"triggers": triggers}, watched, frozenset(), "REFERENCES")
+    if read or any(
         ref.get("relation") == "TRIGGERS_ON"
         and ref["kind"] == "entity"
         and targets.registry_ids.get(ref["object_id"], ref["object_id"]) in watched

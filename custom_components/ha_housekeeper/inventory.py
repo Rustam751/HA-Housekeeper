@@ -2498,14 +2498,15 @@ class InventoryScanner:
         blocked = blocked_automation_findings(automations, findings)
         blocked += dead_effect_findings(automations, findings)
         guards = guarding(
-            automations,
-            critical_entities(objects),
-            targets,
-            critical_around(objects, edges, indirect),
+            automations, critical_entities(objects), targets, critical_around(objects, edges)
         )
-        for finding in findings:  # switched off, it stays a finding; but not one to remove
-            if finding["rule_id"] == "automation.disabled_long" and finding["object_id"] in guards:
+        for finding in findings:  # they stay findings, but no reason to remove the automation
+            if finding["object_id"] not in guards:
+                continue
+            if finding["rule_id"] == "automation.disabled_long":
                 finding["guards"] = True
+            elif finding["rule_id"] == "automation.missing_service":
+                finding["watches_safety"] = True
         idle = stuck_by_outage(automations, findings) | guards
         findings[:] = [
             f
