@@ -87,12 +87,16 @@ def test_an_important_device_is_critical_or_in_active_use() -> None:
         _entity("sensor.unused", device_id="unused"),
         _auto("automation.on"),
         _auto("automation.off", "disabled"),
+        {"object_type": "device", "object_id": "remote"},
+        {"object_type": "device", "object_id": "old_remote"},
     ]
     edges = [
         _edge("automation:automation.on", "entity:switch.used", "TARGETS"),
         _edge("automation:automation.off", "entity:switch.paused", "TARGETS"),
+        _edge("automation:automation.on", "device:remote"),
+        _edge("automation:automation.off", "device:old_remote"),
     ]
-    assert important_devices(objects, edges) == {"leak", "used"}
+    assert important_devices(objects, edges) == {"leak", "used", "remote"}
 
 
 def test_an_automation_that_does_not_fire_is_not_high_for_guarding_something_critical() -> None:

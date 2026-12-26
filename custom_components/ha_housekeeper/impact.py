@@ -82,23 +82,24 @@ def critical_entities(objects: list[dict[str, Any]]) -> dict[str, str]:
 
 
 def important_devices(objects: list[dict[str, Any]], edges: list[dict[str, Any]]) -> frozenset[str]:
-    """Devices with a critical entity, or one an active automation or script uses."""
+    """Devices with a critical entity, or one in use by an active automation or script, directly or
+    through an entity."""
     by_key = {f"{o['object_type']}:{o['object_id']}": o for o in objects}
     users: dict[str, list[str]] = {}
     for edge in edges:
         if edge["relation"] in USAGE:
             users.setdefault(edge["target"], []).append(edge["source"])
     critical = critical_entities(objects)
-    return frozenset(
-        o["device_id"]
-        for o in objects
-        if o["object_type"] == "entity"
-        and o.get("device_id")
-        and (
-            o["object_id"] in critical
-            or _active_users(users.get(f"entity:{o['object_id']}", []), by_key)
-        )
-    )
+    devices: set[str] = set()
+    for o in objects:
+        kind, object_id = o["object_type"], o["object_id"]
+        device_id = {"device": object_id, "entity": o.get("device_id")}.get(kind)
+        if device_id and (
+            (kind == "entity" and object_id in critical)
+            or _active_users(users.get(f"{kind}:{object_id}", []), by_key)
+        ):
+            devices.add(device_id)
+    return frozenset(devices)
 
 
 def _active_users(sources: list[str], by_key: dict[str, dict[str, Any]]) -> list[str]:
