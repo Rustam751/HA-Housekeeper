@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"2faa1b464d"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"dc26ae48f0"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"cd908f40a7"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"69a6175abf"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"87eadad999"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"85f4ccc93d"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"c34c1310e5"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"5c46baa598"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"392c0fa798"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"06054e1269"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"e8e444994f"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"a2d5216dcb"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"4dcde96fdd"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"24de78b546"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"6d40e02b5b"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"35f24964ea"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"a516696a06"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"4da83e8a1e"}];
 
 const TEXT = {
   de: {
@@ -1793,7 +1793,7 @@ class StylesMixin {
       .sumgroups{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:14px;align-items:stretch}.sumgroup{min-width:0;display:flex;flex-direction:column}@media(min-width:1000px){.sumgroups{display:grid;grid-template-columns:repeat(var(--cols,5),minmax(0,1fr));gap:6px 10px;grid-auto-rows:1fr}.sumgroup{grid-column:span var(--n,1);flex:none}.sumgroup.row2{grid-column:1/span var(--n,1)}}.sumgroup .sumtiles{margin-bottom:0;flex:1}.sumgroup .sumtile .spark-row{margin-top:auto;padding-top:4px}.sumgrouphead{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1));margin:0 0 6px 2px}.tilerows{display:grid;gap:10px}.tilerows .sumgrouphead{margin-bottom:-4px}.sumtiles.even{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;margin-bottom:0}.sumtiles.even .sumlabel,.sumtiles.even small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:640px){.sumtiles.even{grid-template-columns:repeat(2,minmax(0,1fr))}}
       .sumtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}.sumtile{display:flex;flex-direction:column;gap:2px;min-width:0;padding:12px 14px;border:1px solid var(--hk-border);border-left:4px solid var(--hk-gray);border-radius:12px;background:var(--hk-surface);text-align:left;font:inherit;color:inherit}button.sumtile{cursor:pointer}button.sumtile:hover{background:var(--hk-soft)}.sumtile.ok{border-left-color:var(--hk-green)}.sumtile.warn{border-left-color:var(--hk-amber)}.sumtile.red{border-left-color:var(--hk-red)}.sumlabel{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.sumvalue{font-size:calc(22px*var(--hk-fs,1));font-weight:600;line-height:1.2;overflow-wrap:anywhere}.sumtile small{color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1));overflow-wrap:anywhere}.sumtile{position:relative}button.sumtile .sumlabel{padding-right:20px}.sumcue{position:absolute;top:10px;right:10px;--mdc-icon-size:16px;color:var(--hk-muted)}div.sumtile,div.sumtile:hover{box-shadow:none;background:var(--hk-soft)}.sumtile.filter[aria-pressed=true]{border-color:var(--hk-blue);background:color-mix(in srgb,var(--hk-blue) 9%,var(--hk-surface));box-shadow:0 0 0 1px var(--hk-blue)}.sumtile.filter[aria-pressed=true] .sumcue{color:var(--hk-blue)}.sumtile.filter[aria-pressed=true] .sumlabel{color:var(--hk-blue-text)}.sumtile.filter[aria-pressed=true] .sumlabel:before{content:"\\2713";margin-right:.4em}.filteron{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 16px;font-size:calc(12px*var(--hk-fs,1));color:var(--hk-muted);background:color-mix(in srgb,var(--hk-blue) 7%,var(--hk-surface));border-bottom:1px solid var(--hk-border)}.filteron ha-icon{--mdc-icon-size:16px;color:var(--hk-blue)}.filteron b{color:var(--hk-text);font-weight:600}.filteron .btn{margin-left:auto}.filteron.statusnote>span:not(.spacer){flex:1 1 280px;min-width:0}.filteron.statusnote>.spacer{display:none}.filteron.statusnote{align-items:flex-start}.filteron.statusnote>ha-icon{margin-top:2px}.filteron.statusnote>.btn{align-self:center}.tabdot{display:inline-block;width:8px;height:8px;margin-left:6px;border-radius:50%;background:var(--hk-gray)}.tabdot.warn{background:var(--hk-amber)}.tabdot.red{background:var(--hk-red)}
       .detailgrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr);gap:14px;align-items:start}.pad{padding:16px}.todofoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px}.visitline{display:inline-flex;align-items:center;gap:6px;color:var(--hk-muted)}.visitline ha-icon{--mdc-icon-size:16px}
-      .facts{display:grid}.fact{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:11px 16px;border-top:1px solid var(--hk-border);font-size:calc(13px*var(--hk-fs,1))}.fact:first-child{border-top:0}.fact span{color:var(--hk-muted)}.fact b{font-weight:600;text-align:right}.fact small{display:block;margin-top:2px;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1));font-weight:400}
+      .facts{display:grid}.fact{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:11px 16px;border-top:1px solid var(--hk-border);font-size:calc(13px*var(--hk-fs,1))}.fact:first-child{border-top:0}.factline{flex:1;min-width:0}.fact span{color:var(--hk-muted)}.fact b{font-weight:600;text-align:right}.fact small{display:block;margin-top:2px;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1));font-weight:400}
       .rangechart{display:block;max-width:640px;margin:6px 0}.rangechart.rc-small{max-width:360px}.lg-red{color:var(--hk-red)}.lg-green{color:var(--hk-green)}.rangesample{width:100%;font-size:12px;border-collapse:collapse;margin:4px 0}.rangeslide{width:100%;max-width:640px;display:block}.rangehead{margin-top:12px}.rangewin{display:flex;gap:8px;flex-wrap:wrap}.w140{max-width:140px}
 .w160{max-width:160px}.w260{max-width:260px}
 .w300{max-width:300px}.w460{max-width:460px}.reportextra{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.code.codefull{max-height:none}.panelhead.topline{border-top:1px solid var(--hk-border)}.planchips{padding:6px 0 0;border:0}.planresult{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.planfootbtns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.panel.ovvis{overflow:visible}.compentry td{padding-left:62px;cursor:pointer}.appfoldersub td:first-child{padding-left:56px}.appfoldername{min-width:0;overflow-wrap:anywhere}.evtable.appfolders th:first-child,.evtable.appfolders td:first-child{width:auto;white-space:normal}.hacsadvice ol{margin:0;padding:0 16px 12px 40px}.hacsadvice li{margin:2px 0}.compname{display:flex;align-items:center;gap:8px}.compname>.namecell{flex:1;min-width:0}.compgap{visibility:hidden}.compentrymeta{display:block;color:var(--hk-muted);font-size:12px}.invsubrow td:first-child{padding-left:28px}.invsubrow .invsub{color:var(--hk-muted)}.hist-bar{margin-top:4px}.hist-hint{margin:10px 16px}.hist-hint0{margin:10px 0 0}.changes-pick{grid-template-columns:auto minmax(220px,360px)}.baselbl{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.u-m0{margin:0!important}.u-block{display:block!important}.u-mb14{margin-bottom:14px!important}.u-pt6{padding:6px 0 0!important}.u-dim{opacity:.8!important}.u-ic14{--mdc-icon-size:14px!important}.u-amber{color:var(--hk-amber)!important}
@@ -2790,6 +2790,108 @@ Object.assign(TEXT.en, {
   flow_action: "Action", flow_choose: "Choose", flow_if: "If-then", flow_repeat: "Repeat", flow_parallel: "Parallel", flow_sequence: "Sequence", flow_wait_template: "Wait for template", flow_wait_for_trigger: "Wait for trigger", flow_delay: "Delay", flow_variables: "Variables", flow_stop: "Stop", flow_scene: "Scene", flow_and: "All of", flow_or: "Any of", flow_not: "None of", flow_condition: "Condition", flow_unknown: "Step",
 });
 
+// OverviewCardsMixin: the last row of the overview (complete view): the starts of Home Assistant, the sensor errors and the
+// batteries that run out next. They only show what other pages already know; they are no to-do and do not count for the ring.
+Object.assign(TEXT.de, {
+  ovStartsHint: "Dauer der letzten Starts", ovStartsAll: "Alle Starts", ovStartsMonth: "Starts in {n} Tagen", ovStartsCrash: "{n} nach Absturz",
+  ovSerrTitle: "Sensorfehler", ovSerrHint: "Falsche Werte in der Statistik", ovSerrOpen: "Bereinigen", ovSerrSensors: "Betroffene Sensoren",
+  ovSerrYear: "{n} Fehler im letzten Jahr", ovSerrCount: "{n} Fehler", ovSerrNew: "{n} neu", ovSerrResult: "Ergebnis", ovSerrOk: "keine Fehler gefunden",
+  ovSerrLast: "Zuletzt geprüft", ovSerrWeekly: "{n} Sensoren, wöchentlich", ovSerrManual: "{n} Sensoren, nur von Hand",
+  ovSerrNever: "Noch nicht geprüft. Die Prüfung läuft einmal pro Woche von selbst.", ovSerrNeverManual: "Noch nicht geprüft. Die wöchentliche Prüfung ist ausgeschaltet.",
+  ovBatHint: "Bald leer, nächste {n} Tage", ovBatLow: "schwach", ovBatIn: "in etwa {n} Tagen", ovBatIn1: "in etwa einem Tag", ovBatMore: "{n} weitere", ovBatBuy: "Einkaufen",
+  ovBatNext: "Nächste {n} Tage", ovBatNone: "kein Wechsel nötig", ovBatThen: "Danach zuerst", ovBatFew: "Für eine Prognose fehlen noch Messwerte.",
+});
+Object.assign(TEXT.en, {
+  ovStartsHint: "How long the last starts took", ovStartsAll: "All starts", ovStartsMonth: "Starts in {n} days", ovStartsCrash: "{n} after a crash",
+  ovSerrTitle: "Sensor errors", ovSerrHint: "Wrong values in the statistics", ovSerrOpen: "Repair", ovSerrSensors: "Affected sensors",
+  ovSerrYear: "{n} errors in the last year", ovSerrYear1: "1 error in the last year", ovSerrCount: "{n} errors", ovSerrCount1: "1 error", ovSerrNew: "{n} new", ovSerrResult: "Result", ovSerrOk: "no errors found",
+  ovSerrLast: "Last checked", ovSerrWeekly: "{n} sensors, weekly", ovSerrManual: "{n} sensors, only by hand",
+  ovSerrNever: "Not checked yet. The check runs once a week by itself.", ovSerrNeverManual: "Not checked yet. The weekly check is switched off.",
+  ovBatHint: "Empty soon, next {n} days", ovBatLow: "low", ovBatIn: "in about {n} days", ovBatIn1: "in about a day", ovBatMore: "{n} more", ovBatBuy: "To buy",
+  ovBatNext: "Next {n} days", ovBatNone: "no change needed", ovBatThen: "First after that", ovBatFew: "There are not enough readings for a forecast yet.",
+});
+Object.assign(TEXT.de, { ovSerrYear1: "1 Fehler im letzten Jahr", ovSerrCount1: "1 Fehler" });
+
+const OV_CARD_DAYS = 30, OV_CARD_ROWS = 3;
+
+class OverviewCardsMixin {
+  ovCard(title, hint, jump, link, body) {
+    return `<div class="panel"><div class="panelhead"><div><h2>${title}</h2><p>${this.esc(hint)}</p></div><button class="link" ${jump}>${link} <ha-icon icon="mdi:chevron-right"></ha-icon></button></div>${body}</div>`;
+  }
+
+  // One line of a card; every text is escaped here, `pill` is [tone, text].
+  ovFact(label, value, { sub = "", pill = null } = {}) {
+    const chip = pill ? `<span class="pill ${pill[0]}">${this.esc(pill[1])}</span>` : "";
+    return `<div class="fact"><span>${this.esc(label)}</span><b>${[this.esc(value), chip].filter(Boolean).join(" ")}${sub ? `<small>${this.esc(sub)}</small>` : ""}</b></div>`;
+  }
+
+  ovMessage(text) { return `<div class="emptymsg">${this.esc(text)}</div>`; }
+
+  // The last start against the usual one, the slowest integration, and how many starts followed a crash.
+  startsCard() {
+    const st = this.sysEnsure("starts"), starts = this.startList(), last = starts[0];
+    const card = body => this.ovCard(this.t("sysByStarts"), this.t("ovStartsHint"), 'data-jump="storage" data-jump-tab="starts"', this.t("ovStartsAll"), body);
+    if (!last) return card(st.error ? this.notice("err", st.error) : st.data ? this.ovMessage(this.t("startsTileNone")) : this.skeleton("exLoading"));
+    const usual = this.startBootUsual(starts), slowest = this.startSlowest(last);
+    const delta = usual ? last.boot_s - usual.avg : 0, x = this.startSeconds(Math.abs(delta));
+    const pill = !usual ? null : usual.slow ? ["warn", this.t("startsVsMore", { x })] : delta < -usual.avg * 0.25 ? ["ok", this.t("startsVsLess", { x })] : ["ok", this.t("startsVsSame")];
+    // No longer than the starts are kept, or the figure would promise days nobody counted.
+    const days = Math.min(OV_CARD_DAYS, this.data?.meta?.history_days || OV_CARD_DAYS);
+    const recent = starts.filter(s => Date.now() - Date.parse(s.at) < days * 864e5), crashes = recent.filter(s => s.unclean).length;
+    const times = starts.map(s => s.boot_s).filter(Number.isFinite).reverse();
+    return card(`<div class="facts">${[
+      this.ovFact(this.t("sysTileStart"), this.startClock(last.boot_s), { pill, sub: [this.relTime(last.at), last.unclean ? this.t("startsCrash") : last.update ? this.t("startsUpdate") : ""].filter(Boolean).join(" · ") }),
+      slowest ? this.ovFact(this.t("startColSlowest"), this.startName(slowest), { sub: this.startSeconds(slowest.seconds) }) : "",
+      this.ovFact(this.t("ovStartsMonth", { n: this.formatNumber(days) }), this.formatNumber(recent.length), { pill: crashes ? ["red", this.t("ovStartsCrash", { n: this.formatNumber(crashes) })] : null }),
+      times.length ? `<div class="fact"><div class="factline">${this.startLine(times, times.reduce((a, b) => a + b, 0) / times.length)}</div></div>` : "",
+    ].join("")}</div>`);
+  }
+
+  // What the last check found and still is there; the to-do card only names what is new. Without a recorder there is no card.
+  sensorErrorsCard() {
+    this.ensureSensorWatch();
+    const w = this.sensorWatch, scan = this.counterScan;
+    if (w?.available === false) return "";
+    const card = body => this.ovCard(this.t("ovSerrTitle"), this.t("ovSerrHint"), 'data-jump="repair" data-jump-task="repair_counter"', this.t("ovSerrOpen"), body);
+    const go = w?.running, running = go ? this.t(go.total ? "serrProgress" : "counterScanning", { done: this.formatNumber(go.done), total: this.formatNumber(go.total) }) : "";
+    if (!scan?.available) return card(this.counterError ? this.notice("err", this.counterError) : running ? this.ovMessage(running) : w ? this.ovMessage(this.t(w.enabled ? "ovSerrNever" : "ovSerrNeverManual")) : this.skeleton("exLoading"));
+    const items = scan.items, worst = i => Math.max(...i.findings.map(f => this.serrRank(f, i.unit)));
+    const top = [...items].sort((a, b) => worst(b) - worst(a)).slice(0, OV_CARD_ROWS - 1); // the order of the page
+    const rows = items.length ? [
+      this.ovFact(this.t("ovSerrSensors"), this.formatNumber(items.length), { sub: this.tCount("ovSerrYear", this.serrTotal()), pill: w?.new ? ["warn", this.t("ovSerrNew", { n: this.formatNumber(w.new) })] : null }),
+      ...top.map(i => this.ovFact(i.name, this.tCount("ovSerrCount", i.findings.length))),
+    ] : [this.ovFact(this.t("ovSerrResult"), "", { pill: ["ok", this.t("ovSerrOk")] })];
+    const checked = this.ovFact(this.t("ovSerrLast"), this.relTime(new Date(this.counterScanAt).toISOString()), { sub: running || this.t(w?.enabled === false ? "ovSerrManual" : "ovSerrWeekly", { n: this.formatNumber(scan.checked) }) });
+    return card(`${this.counterError ? this.notice("err", this.counterError) : ""}<div class="facts">${rows.join("")}${checked}</div>`);
+  }
+
+  // The batteries that are low or run out within the days of the shopping list, and what to buy; else the first one after that.
+  batteryCard() {
+    this.ensureBatteryTrend();
+    const b = this.batteryTrend, all = this.batteryTableRows(), n = this.formatNumber(BATTERY_NEED_DAYS);
+    if (!all.length) return "";
+    const card = body => this.ovCard(this.t("batteries"), this.t("ovBatHint", { n }), 'data-jump="batteries"', this.t("btTitle"), body);
+    const due = all.filter(r => r.low || r.days !== null).sort((x, y) => (x.low ? -1 : x.days) - (y.low ? -1 : y.days) || this.batteryName(x.item).title.localeCompare(this.batteryName(y.item).title));
+    const soon = due.filter(r => r.low || r.days <= BATTERY_NEED_DAYS), later = due.find(r => !soon.includes(r));
+    const when = r => this.tCount(isRecharge(r.type) ? "btLeftCharge" : "ovBatIn", Math.max(1, r.days));
+    const row = (r, label = this.batteryName(r.item).title) => {
+      const level = r.volt ? this.voltNum(r.level) : Number.isFinite(r.level) ? this.sysPercent(r.level) : "";
+      return this.ovFact(label, r.low ? "" : when(r), { sub: [r.type ? this.batteryTypeLabel(r.type) : "", level].filter(Boolean).join(" · "), pill: r.low ? ["warn", this.t(isRecharge(r.type) ? "btLeftChargeNow" : "ovBatLow")] : null });
+    };
+    if (soon.length) {
+      const { counts, toCharge, untyped } = this.batteryShopping(), rest = soon.length - OV_CARD_ROWS;
+      const buy = [...counts.map(([name, count]) => `${this.formatNumber(count)} × ${name}`), toCharge ? `${this.formatNumber(toCharge)} ${this.t("btNeedCharge")}` : ""].filter(Boolean).join(", ");
+      const missing = untyped ? `${this.formatNumber(untyped)} ${this.t("needUntyped")}` : "";
+      return card(`<div class="facts">${soon.slice(0, OV_CARD_ROWS).map(r => row(r)).join("")}${rest > 0 ? this.ovFact(this.t("ovBatMore", { n: this.formatNumber(rest) }), "") : ""}${buy || missing ? this.ovFact(this.t("ovBatBuy"), buy || missing, { sub: buy ? missing : "" }) : ""}</div>`);
+    }
+    if (this.batteryTrendError) return card(this.notice("err", this.batteryTrendError));
+    if (!b) return card(this.skeleton("btLoading"));
+    if (b.busy || !b.available) return card(this.ovMessage(this.t(b.busy ? "relBusy" : "btNoRecorder")));
+    if (!all.some(r => r.fc)) return card(this.ovMessage(this.t("ovBatFew")));
+    return card(`<div class="facts">${this.ovFact(this.t("ovBatNext", { n }), "", { pill: ["ok", this.t("ovBatNone")] })}${later ? this.ovFact(this.t("ovBatThen"), this.batteryName(later.item).title, { sub: when(later) }) : ""}</div>`);
+  }
+}
+
 // OverviewMixin: methods of the panel element, mixed into the class in 99-register.js.
 class OverviewMixin {
   // Hours since the last scan when it is clearly overdue for the configured interval, else null.
@@ -3184,7 +3286,8 @@ class OverviewMixin {
       <div class="statustext"><h2>${headline}</h2><p>${this.statusSubline(health, groups)}</p>${this.ringHint(health)}${this.series ? `<span class="spark-row">${this.sparkline("health", "good")}</span>` : ""}</div>
       <div class="kpis">${[["ratedObjects", health.base, "", "inventory", "", "rated", undefined, "", RATED_TYPE], ["openObjects", openObjects, "", "findingsNav", "", "affected", "bad", [this.t(open.length === 1 ? "tileFindings1" : "tileFindings", { n: this.formatNumber(open.length) })].filter(Boolean).join(" · ")], ...TOPIC_ORDER.map(topicKpi)].map(kpi).join("")}</div>${fresh || due || quiet || gone ? `<p class="kpiline">${[fresh ? `<button type="button" class="link" data-jump="findingsNav" data-jump-status="new">${this.esc(this.t("overviewNew", { n: this.formatNumber(fresh) }))}</button>` : "", due ? `<button type="button" class="link" data-jump="findingsNav" data-jump-status="due">${this.esc(this.t("overviewDue", { n: this.formatNumber(due) }))}</button>` : "", quietLink, goneLink].filter(Boolean).join(" · ")}</p>` : ""}</section>${why}${this.watchBand()}
       ${this.scanCoverageLine()}${this.todoCard()}${this.isSimple() ? `${this.hiddenNotesCard()}<div class="ovzone">${this.backupSummaryCard()}</div>` : `<div class="ovzone">${this.cleanupCard()}${this.trendCard()}${this.inventoryStatusCard()}</div>
-      <div class="ovzone">${this.systemCard()}${this.databaseCard()}${this.backupSummaryCard()}</div>`}`;
+      <div class="ovzone">${this.systemCard()}${this.databaseCard()}${this.backupSummaryCard()}</div>
+      <div class="ovzone">${this.startsCard()}${this.sensorErrorsCard()}${this.batteryCard()}</div>`}`;
   }
 
   // The simple view leaves pages out of the bar; what they would have shown in the bar (a failing function, a paused check, a rule violated) is listed here,
@@ -21697,6 +21800,21 @@ class BatteryTableMixin {
       .sort((x, y) => (x.state === "low" ? -1 : x.days_left) - (y.state === "low" ? -1 : y.days_left) || String(x.name || "").localeCompare(String(y.name || "")));
   }
 
+  // What the next 30 days need: how many of which cell, the most first, how many packs to charge and how many have no type.
+  batteryShopping() {
+    const types = this.batteryTrend?.types || {}, counts = new Map();
+    let untyped = 0, toCharge = 0;
+    for (const r of this.batteryNeedRows()) {
+      const type = types[r.entity_id];
+      if (!type) { untyped++; continue; }
+      if (isRecharge(type)) { toCharge++; continue; } // charged, not bought
+      const match = /^(\d+)\s*[×x]\s*(.+)$/i.exec(type);
+      const [n, name] = match ? [Number(match[1]), match[2].trim()] : [1, type];
+      counts.set(name, (counts.get(name) || 0) + n);
+    }
+    return { counts: [...counts].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0])), toCharge, untyped };
+  }
+
   // When which battery runs out: how many of which cell to buy in the next 30 days (tiles of one size), then the batteries
   // in folds, the low ones first and then a fortnight each up to 90 days, the nearest open.
   batteryNeed(rows = this.batteryTableRows()) {
@@ -21705,19 +21823,9 @@ class BatteryTableMixin {
     if (this.batteryTrendError) return `<div class="panel">${this.notice("err", this.batteryTrendError)}</div>`;
     if (!b) return `<div class="panel">${head}${this.skeleton("btLoading")}</div>`;
     if (b.busy) return `<div class="panel"><p class="factnote">${this.t("relBusy")}</p></div>`;
-    const soon = this.batteryNeedRows();
-    const counts = new Map();
-    let untyped = 0, toCharge = 0;
-    for (const r of soon) {
-      const type = b.types?.[r.entity_id];
-      if (!type) { untyped++; continue; }
-      if (isRecharge(type)) { toCharge++; continue; } // charged, not bought
-      const match = /^(\d+)\s*[×x]\s*(.+)$/i.exec(type);
-      const [n, name] = match ? [Number(match[1]), match[2].trim()] : [1, type];
-      counts.set(name, (counts.get(name) || 0) + n);
-    }
+    const { counts, toCharge, untyped } = this.batteryShopping();
     const tile = (count, name, cls = "") => `<div class="needtile ${cls}"><b>${this.esc(count)}</b><span>${this.esc(name)}</span></div>`;
-    const tiles = [...counts].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0])).map(([name, n]) => tile(`${this.formatNumber(n)}×`, name));
+    const tiles = counts.map(([name, n]) => tile(`${this.formatNumber(n)}×`, name));
     if (toCharge) tiles.push(tile(this.formatNumber(toCharge), this.t("btNeedCharge"), "mute"));
     if (untyped) tiles.push(tile(this.formatNumber(untyped), `${this.t("needUntyped")} · ${this.t("needUntypedHint")}`, "miss"));
     const slots = new Map();
@@ -22827,6 +22935,14 @@ class StartsMixin {
 
   startSlowest(start) { return (start.items || []).find(i => i.seconds > 0) || null; }
 
+  // What a start usually takes: the average of the earlier ones, and whether the last one was clearly slower; null under two.
+  startBootUsual(starts) {
+    const last = starts[0]?.boot_s, before = starts.slice(1).map(s => s.boot_s).filter(Number.isFinite);
+    if (!Number.isFinite(last) || before.length < 2) return null;
+    const avg = before.reduce((a, b) => a + b, 0) / before.length;
+    return { avg, slow: last > avg * 1.25 };
+  }
+
   // The fourth tile of the page: the last start as a figure, a bar against the longest start, the line of the last starts.
   startTile() {
     const starts = this.startList();
@@ -22834,8 +22950,7 @@ class StartsMixin {
     const last = starts[0];
     if (!last || !Number.isFinite(last.boot_s)) return { label, value: "–", sub: this.esc(this.t("startsTileNone")), tone: "mute" };
     const times = starts.map(s => s.boot_s).filter(Number.isFinite).reverse();
-    const before = times.slice(0, -1), avg = times.reduce((a, b) => a + b, 0) / times.length;
-    const tone = before.length >= 2 && last.boot_s > (before.reduce((a, b) => a + b, 0) / before.length) * 1.25 ? "warn" : "ok";
+    const avg = times.reduce((a, b) => a + b, 0) / times.length, tone = this.startBootUsual(starts)?.slow ? "warn" : "ok";
     const width = Math.max(2, Math.round((last.boot_s / Math.max(...times)) * 100));
     const meter = `<span class="sysmeter ${tone}" role="img" aria-label="${this.esc(this.startClock(last.boot_s))}"><i style="width:${width}%"></i></span>`;
     const sub = Number.isFinite(last.loaded_s) ? this.esc(this.t("startsTileLoaded", { x: this.startClock(last.loaded_s) })) : "";
@@ -33416,7 +33531,7 @@ class HAHousekeeperPanel extends HTMLElement {
 }
 
 // Mix the grouped methods into the panel element and register it.
-for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, FindingsMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, ReliabilityMixin, RunsMixin, StormsMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, SearchMixin, SearchPagesMixin, LayoutMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin]) {
+for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, FindingsMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, ReliabilityMixin, RunsMixin, StormsMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, SearchMixin, SearchPagesMixin, LayoutMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin]) {
   for (const name of Object.getOwnPropertyNames(mixin.prototype)) {
     if (name !== "constructor") Object.defineProperty(HAHousekeeperPanel.prototype, name, Object.getOwnPropertyDescriptor(mixin.prototype, name));
   }

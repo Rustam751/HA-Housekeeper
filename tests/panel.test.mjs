@@ -6587,6 +6587,45 @@ test("the overview shows the system card and a disk row from 75 %, red from 90 %
   assert.equal(el.systemCard(), "");
 });
 
+test("the last row of the overview: starts, sensor errors and batteries, quiet when all is well, only in the complete view", () => {
+  const { el } = panel("en");
+  const battery = (id, state) => ({ object_type: "entity", object_id: id, name: id, status: "active", device_class: "battery", unit: "%", state });
+  el.data = { ...DATA, objects: [battery("sensor.low", "5"), battery("sensor.soon", "30"), battery("sensor.later", "80")] };
+  const start = (day, boot_s, extra = {}) => ({ at: new Date(Date.now() - day * 864e5).toISOString(), boot_s, items: [{ domain: "hue", title: "Hue", seconds: 40 }], ...extra });
+  Object.assign(el.sysState("starts"), { requested: true, data: { starts: [start(1, 150, { update: true }), start(3, 100, { unclean: true }), start(5, 100), start(40, 100)] } });
+  let html = el.startsCard();
+  assert.ok(html.includes("50 s slower than usual") && html.includes("Hue") && html.includes("after update") && html.includes("1 after a crash") && html.includes('data-jump-tab="starts"'));
+  el.sysState("starts").data = { starts: [start(1, 100), start(3, 100), start(5, 100)] };
+  html = el.startsCard();
+  assert.ok(html.includes("as usual") && !html.includes("pill warn") && !html.includes("pill red"));
+
+  el._swRequested = true; el._swKey = el.data.meta.scanned_at || "";
+  const watch = items => el.takeWatch({ available: true, enabled: true, running: null, error: "", new: items.length, new_names: [], hidden: [], last: { at: new Date().toISOString(), checked: 12, cycles: 0, items } });
+  watch([{ statistic_id: "sensor.a", name: "<b>Meter", unit: "kWh", findings: [{ type: "dip", impact: 3 }, { type: "jump", impact: 9 }] }]);
+  html = el.sensorErrorsCard();
+  assert.ok(html.includes("2 errors in the last year") && html.includes("1 new") && html.includes("&lt;b&gt;Meter") && html.includes("12 sensors, weekly"));
+  watch([]);
+  assert.ok(el.sensorErrorsCard().includes("no errors found"));
+  el.sensorWatch = { available: false };
+  assert.equal(el.sensorErrorsCard(), "", "nothing to check without a recorder");
+
+  el._btRequested = true;
+  const falling = (entity_id, days_left) => ({ entity_id, name: entity_id, state: "falling", days_left });
+  el.batteryTrend = { available: true, types: { "sensor.low": "2× AA", "sensor.soon": "CR2032" }, rows: [falling("sensor.soon", 12), falling("sensor.later", 60)] };
+  html = el.batteryCard();
+  assert.ok(html.includes("in about 12 days") && html.includes("2 × AA, 1 × CR2032") && !html.includes("sensor.later"));
+  el.data.objects.splice(0, 2); el.batteryTrend = { available: true, types: {}, rows: [falling("sensor.later", 60)] };
+  html = el.batteryCard();
+  assert.ok(html.includes("no change needed") && html.includes("in about 60 days"));
+  el.batteryTrend = { available: true, types: {}, rows: [] };
+  assert.ok(el.batteryCard().includes("not enough readings") && !el.batteryCard().includes("no change needed"), "unknown is not fine");
+
+  el.prefs.view = "full";
+  assert.ok(el.overview().includes('data-jump-tab="starts"'));
+  el.prefs.view = "simple";
+  assert.ok(!el.overview().includes('data-jump-tab="starts"'));
+});
+
 test("the detail page of an integration has an access tab and a red line in its overview for a high risk", () => {
   const { el } = systemPanel("de");
   const zha = { object_type: "config_entry", object_id: "E2", name: "Zigbee" }, demo = { object_type: "config_entry", object_id: "c1", name: "Demo" };

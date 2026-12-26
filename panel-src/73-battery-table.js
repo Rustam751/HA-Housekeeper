@@ -186,6 +186,21 @@ class BatteryTableMixin {
       .sort((x, y) => (x.state === "low" ? -1 : x.days_left) - (y.state === "low" ? -1 : y.days_left) || String(x.name || "").localeCompare(String(y.name || "")));
   }
 
+  // What the next 30 days need: how many of which cell, the most first, how many packs to charge and how many have no type.
+  batteryShopping() {
+    const types = this.batteryTrend?.types || {}, counts = new Map();
+    let untyped = 0, toCharge = 0;
+    for (const r of this.batteryNeedRows()) {
+      const type = types[r.entity_id];
+      if (!type) { untyped++; continue; }
+      if (isRecharge(type)) { toCharge++; continue; } // charged, not bought
+      const match = /^(\d+)\s*[×x]\s*(.+)$/i.exec(type);
+      const [n, name] = match ? [Number(match[1]), match[2].trim()] : [1, type];
+      counts.set(name, (counts.get(name) || 0) + n);
+    }
+    return { counts: [...counts].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0])), toCharge, untyped };
+  }
+
   // When which battery runs out: how many of which cell to buy in the next 30 days (tiles of one size), then the batteries
   // in folds, the low ones first and then a fortnight each up to 90 days, the nearest open.
   batteryNeed(rows = this.batteryTableRows()) {
@@ -194,19 +209,9 @@ class BatteryTableMixin {
     if (this.batteryTrendError) return `<div class="panel">${this.notice("err", this.batteryTrendError)}</div>`;
     if (!b) return `<div class="panel">${head}${this.skeleton("btLoading")}</div>`;
     if (b.busy) return `<div class="panel"><p class="factnote">${this.t("relBusy")}</p></div>`;
-    const soon = this.batteryNeedRows();
-    const counts = new Map();
-    let untyped = 0, toCharge = 0;
-    for (const r of soon) {
-      const type = b.types?.[r.entity_id];
-      if (!type) { untyped++; continue; }
-      if (isRecharge(type)) { toCharge++; continue; } // charged, not bought
-      const match = /^(\d+)\s*[×x]\s*(.+)$/i.exec(type);
-      const [n, name] = match ? [Number(match[1]), match[2].trim()] : [1, type];
-      counts.set(name, (counts.get(name) || 0) + n);
-    }
+    const { counts, toCharge, untyped } = this.batteryShopping();
     const tile = (count, name, cls = "") => `<div class="needtile ${cls}"><b>${this.esc(count)}</b><span>${this.esc(name)}</span></div>`;
-    const tiles = [...counts].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0])).map(([name, n]) => tile(`${this.formatNumber(n)}×`, name));
+    const tiles = counts.map(([name, n]) => tile(`${this.formatNumber(n)}×`, name));
     if (toCharge) tiles.push(tile(this.formatNumber(toCharge), this.t("btNeedCharge"), "mute"));
     if (untyped) tiles.push(tile(this.formatNumber(untyped), `${this.t("needUntyped")} · ${this.t("needUntypedHint")}`, "miss"));
     const slots = new Map();

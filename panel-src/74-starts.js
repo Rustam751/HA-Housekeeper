@@ -71,6 +71,14 @@ class StartsMixin {
 
   startSlowest(start) { return (start.items || []).find(i => i.seconds > 0) || null; }
 
+  // What a start usually takes: the average of the earlier ones, and whether the last one was clearly slower; null under two.
+  startBootUsual(starts) {
+    const last = starts[0]?.boot_s, before = starts.slice(1).map(s => s.boot_s).filter(Number.isFinite);
+    if (!Number.isFinite(last) || before.length < 2) return null;
+    const avg = before.reduce((a, b) => a + b, 0) / before.length;
+    return { avg, slow: last > avg * 1.25 };
+  }
+
   // The fourth tile of the page: the last start as a figure, a bar against the longest start, the line of the last starts.
   startTile() {
     const starts = this.startList();
@@ -78,8 +86,7 @@ class StartsMixin {
     const last = starts[0];
     if (!last || !Number.isFinite(last.boot_s)) return { label, value: "–", sub: this.esc(this.t("startsTileNone")), tone: "mute" };
     const times = starts.map(s => s.boot_s).filter(Number.isFinite).reverse();
-    const before = times.slice(0, -1), avg = times.reduce((a, b) => a + b, 0) / times.length;
-    const tone = before.length >= 2 && last.boot_s > (before.reduce((a, b) => a + b, 0) / before.length) * 1.25 ? "warn" : "ok";
+    const avg = times.reduce((a, b) => a + b, 0) / times.length, tone = this.startBootUsual(starts)?.slow ? "warn" : "ok";
     const width = Math.max(2, Math.round((last.boot_s / Math.max(...times)) * 100));
     const meter = `<span class="sysmeter ${tone}" role="img" aria-label="${this.esc(this.startClock(last.boot_s))}"><i style="width:${width}%"></i></span>`;
     const sub = Number.isFinite(last.loaded_s) ? this.esc(this.t("startsTileLoaded", { x: this.startClock(last.loaded_s) })) : "";
