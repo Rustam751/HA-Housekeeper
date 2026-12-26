@@ -52,7 +52,7 @@ def house(*findings: dict, causes: tuple = (), names: dict | None = None) -> dic
 
 
 def outage(key: str, rule: str = "entity.state_unavailable", **fields) -> dict:
-    return finding(rule, key.partition(":")[2], **fields)
+    return finding(rule, key.partition(":")[2], **{"classification": "unavailable", **fields})
 
 
 def watching(hass: HomeAssistant, *existing: dict) -> SafetyNotify:
@@ -77,9 +77,9 @@ async def test_a_new_outage_is_told_once_and_its_return_too(
     assert again.phones == PHONES
     assert again.observe(house(outage(LOCK), outage(SMOKE)), NOW) is None
     change = again.observe(house(), NOW)
-    assert (change.new, change.back, change.open) == ([], [SMOKE], []), (
-        "nobody was told about the lock"
-    )
+    assert (change.new, change.back, change.open) == ([], [LOCK, SMOKE], [])
+    unnamed = watching(hass, outage(LOCK))
+    assert unnamed.observe(house(), NOW) is None, "nobody was told about the lock"
 
 
 async def test_a_chain_is_one_message_and_repeats_nothing(hass: HomeAssistant) -> None:
@@ -341,9 +341,11 @@ async def test_an_automation_works_again_only_when_that_is_sure(hass: HomeAssist
     dead = [outage(k, classification="unavailable", reach="none") for k in (SMOKE, LOCK)]
     assert told().observe(later("unavailable", "unavailable", *dead), NOW).back == [key]
     aside = [{**f, "ignored": True} for f in dead]
-    for snapshot in (later("unavailable", "unavailable", *aside), later("disabled", "disabled")):
+    assert told().observe(later("unavailable", "unavailable", *aside), NOW).back == [key]
+    waiting = [outage(k, "entity.state_unknown", classification="unknown") for k in (SMOKE, LOCK)]
+    for snapshot in (later("unknown", "unknown", *waiting), later("disabled", "disabled")):
         change = told().observe(snapshot, NOW)
-        assert (change.back, change.open) == ([], []), "over, but nobody knows that it works"
+        assert key not in change.back + change.open, "over, but nobody knows that it works"
     store = told()
     store.renamed("lock.door", "lock.front")
     moved = later("disabled", "disabled")
@@ -356,7 +358,7 @@ async def test_what_an_older_version_noted_is_not_said_to_work_again(
 ) -> None:
     store = watching(hass)
     store.observe(house(finding("automation.blocked", "automation.water", guards_safety=True)), NOW)
-    del store.items["automation:automation.water"]["needs"]
+    del store.items["automation:automation.water"]["known"]
     await flush_store(store._store)
     again = SafetyNotify(hass)
     await again.async_load()
@@ -396,6 +398,8 @@ async def test_put_aside_without_its_label_and_a_device_that_says_nothing_end_qu
         thing("entity", "button.d", "active", device_id="d", state="unknown"),
         thing("entity", "event.d", "orphaned", device_id="d"),
     ]
+    assert store.observe(silent, NOW) is None, "right after a restart it is not judged yet"
+    silent["findings"] = [finding("entity.not_provided", "event.d", reach="none")]
     change = store.observe(silent, NOW)
     assert (change.back, change.open) == ([], [])
 
@@ -417,3 +421,21 @@ async def test_a_restart_does_not_close_an_integration_or_an_app(hass: HomeAssis
     runs = {**house(), "objects": [*house()["objects"], thing("app", "z2m", "stopped")]}
     change = store.observe(runs, NOW)
     assert (change.back, change.open) == (["config_entry:zha"], [])
+
+
+async def test_what_a_message_named_as_open_is_told_when_it_is_back(hass: HomeAssistant) -> None:
+    store = watching(hass, outage(LOCK))
+    assert store.observe(house(outage(LOCK), outage(SMOKE)), NOW).open == [LOCK]
+    assert store.existing == 1
+    assert store.observe(house(outage(SMOKE)), NOW).back == [LOCK]
+    # Out again too soon to be told, but named when something else was put aside.
+    assert store.observe(house(outage(LOCK), outage(SMOKE)), NOW) is None
+    change = store.observe(house(outage(LOCK), outage(SMOKE, ignored=True)), NOW)
+    assert (change.new, change.back, change.open) == ([], [], [LOCK])
+    assert store.observe(house(), NOW).back == [LOCK]
+
+
+async def test_what_was_there_before_is_not_told_after_the_pause(hass: HomeAssistant) -> None:
+    store = watching(hass, outage(LOCK))
+    later = datetime.now(UTC) + timedelta(hours=5)
+    assert store.observe(house(outage(LOCK)), later) is None

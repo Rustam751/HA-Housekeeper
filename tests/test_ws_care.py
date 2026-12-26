@@ -164,7 +164,7 @@ async def test_only_an_admin_chooses_the_phones_and_only_companion_phones(
     reply = await choose("notify.mobile_app_phone_alex")
     assert reply["result"]["phones"][0]["chosen"] and scanner.safety_notify.enabled
     assert (await choose("notify.alexa"))["error"]["code"] == "invalid_format"
-    scanner.safety_notify.items["entity:lock.x"] = {"at": "", "open": True, "told": True}
+    scanner.safety_notify.items["entity:lock.x"] = {"open": True, "known": False}
     await choose()
     await hass.async_block_till_done(wait_background_tasks=True)
     assert calls == ["clear_notification"], (

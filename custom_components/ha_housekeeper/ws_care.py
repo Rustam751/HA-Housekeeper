@@ -1096,7 +1096,7 @@ def _safety_notify(hass: HomeAssistant, scanner: InventoryScanner) -> dict[str, 
     return {
         "enabled": store.enabled,
         "phones": safety_phones(hass, store.phones),
-        "open": store.untold,
+        "open": store.existing,
     }
 
 

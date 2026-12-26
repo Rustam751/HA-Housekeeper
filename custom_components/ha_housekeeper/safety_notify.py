@@ -26,7 +26,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 from homeassistant.util import slugify
 
-from .automation_blocked import DEAD
+from .automation_blocked import dead_entities
 from .causes import counts as says_something
 from .const import DOMAIN, PANEL_URL, SAFETY_NOTIFY_STORAGE_KEY, STORAGE_VERSION
 from .entry_name import entry_name
@@ -149,13 +149,18 @@ def _heads_above(finding: dict[str, Any], causes: dict[str, dict[str, Any]]) -> 
 
 def _conditions(snapshot: dict[str, Any]) -> dict[str, str]:
     """Object -> its status. A device counts as active as long as it has entities, so it takes theirs."""
+    raised = _raised(snapshot["findings"])
     used: set[str | None] = set()
     alive: set[str | None] = set()
     for item in snapshot["objects"]:
-        if item["object_type"] == "entity" and says_something(item):
+        if item["object_type"] != "entity":
+            continue
+        if says_something(item):
             used.add(item.get("device_id"))
             if item.get("status") == "active":
                 alive.add(item.get("device_id"))
+        elif item.get("status") == "orphaned" and item["object_id"] not in raised:
+            used.add(item.get("device_id"))  # not provided yet after a restart
     result = {}
     for item in snapshot["objects"]:
         status, object_id = item.get("status") or "", item["object_id"]
@@ -178,32 +183,41 @@ def _waits_for(findings: list[dict[str, Any]]) -> dict[str, list[list[str]]]:
         else:
             continue
         result.setdefault(_object_key(finding), []).append(group)
-    return result
+    return {key: sorted(groups) for key, groups in result.items()}
+
+
+def _raised(findings: list[dict[str, Any]]) -> set[str]:
+    """The entities with a finding of their own; right after a restart some have none yet."""
+    return {f["object_id"] for f in findings if f["rule_id"].startswith("entity.")}
 
 
 def _works(
-    groups: list[list[str]] | None, conditions: dict[str, str], findings: list[dict[str, Any]]
+    groups: list[list[str]] | None, conditions: dict[str, str], snapshot: dict[str, Any]
 ) -> bool | None:
     """Whether what an object needs is there again; ``None`` when nobody can tell any more."""
     if groups is None:  # noted by a version that did not write it down
         return None
-    outages = [f for f in findings if f["rule_id"].startswith("entity.")]
-    aside = {_object_key(f) for f in outages if f.get("ignored")}
-    dead = {_object_key(f) for f in outages if f.get("classification") in DEAD} - aside
+    findings = snapshot["findings"]
+    # A scan looks for dead entities before it knows what is put aside.
+    dead = dead_entities([{**f, "ignored": False} for f in findings], snapshot["objects"])
+    raised = _raised(findings)
     result: bool | None = True
     for group in groups:
+        ids = {key.partition(":")[2] for key in group}
         # All of them are known to be out, and still the object has no finding: it was changed.
-        if any(conditions.get(key) == "active" for key in group) or dead.issuperset(group):
+        if any(conditions.get(key) == "active" for key in group) or ids <= dead:
             continue
-        if any(conditions.get(key) in DOWN for key in group) and not aside.intersection(group):
+        if any(
+            conditions.get(key) in DOWN and key.partition(":")[2] not in raised for key in group
+        ):
             return False
-        result = None  # removed, switched off or put aside
+        result = None  # removed, switched off, or waiting for a value
     return result
 
 
 def _late_owners(snapshot: dict[str, Any]) -> set[str]:
     """What has an entity that is out but has no finding yet: how far it reaches is not known so far."""
-    raised = {f["object_id"] for f in snapshot["findings"] if f["rule_id"].startswith("entity.")}
+    raised = _raised(snapshot["findings"])
     late = {
         f"{kind}:{item[field]}"
         for item in snapshot["objects"]
@@ -255,11 +269,12 @@ def alarms(snapshot: dict[str, Any]) -> dict[str, str]:
     return result
 
 
-def _groups(value: Any) -> list[list[str]] | None:
-    """The stored ``needs``; ``None`` when an older version did not write them."""
-    if not isinstance(value, list) or not all(isinstance(group, list) for group in value):
+def _groups(item: dict[str, Any]) -> list[list[str]] | None:
+    """The stored ``needs``; ``None`` when a version wrote them that did not know them all."""
+    groups = item.get("needs")
+    if "known" not in item or not isinstance(groups, list):
         return None
-    return [[key for key in group if isinstance(key, str)] for group in value]
+    return [[k for k in group if isinstance(k, str)] for group in groups if isinstance(group, list)]
 
 
 class SafetyNotify:
@@ -270,8 +285,8 @@ class SafetyNotify:
         self.enabled = False
         self.phones: list[str] = []
         self._sending = asyncio.Lock()  # an older message must not take the place of a newer one
-        # object -> {"at": when it was noted, "open": still so, "told": somebody was told,
-        # "needs": see _waits_for, "quiet": out again so soon that nobody was told}
+        # object -> {"at": when it was noted, "open": still so, "told": a message named it,
+        # "known": there when the message was switched on, "needs": see _waits_for}
         self.items: dict[str, dict[str, Any]] = {}
         self._primed = True  # False: what the next full scan finds was there before
 
@@ -295,8 +310,8 @@ class SafetyNotify:
                     "at": at,
                     "open": item.get("open") is True,
                     "told": item.get("told") is True,
-                    "needs": _groups(item.get("needs")),
-                    "quiet": item.get("quiet") is True,
+                    "known": item.get("known") is True,
+                    "needs": _groups(item),
                 }
 
     @property
@@ -304,9 +319,9 @@ class SafetyNotify:
         return [key for key, item in self.items.items() if item["open"]]
 
     @property
-    def untold(self) -> int:
+    def existing(self) -> int:
         """How many were out already when the message was switched on."""
-        return sum(item["open"] and not item["told"] for item in self.items.values())
+        return sum(item["open"] and item["known"] for item in self.items.values())
 
     def set(self, enabled: bool, phones: list[str], snapshot: dict[str, Any] | None) -> None:
         """Switch the message and choose the phones; switching it on tells nothing about what is there."""
@@ -324,11 +339,11 @@ class SafetyNotify:
     def _note_existing(self, snapshot: dict[str, Any], now: datetime) -> None:
         waits_for = _waits_for(snapshot["findings"])
         for key in alarms(snapshot):
-            self.items[key] = self._item(now, waits_for.get(key, []), told=False)
+            self.items[key] = self._item(now, waits_for.get(key, []), known=True)
 
     @staticmethod
-    def _item(now: datetime, needs: list[list[str]], *, told: bool) -> dict[str, Any]:
-        return {"at": now.isoformat(), "open": True, "told": told, "needs": needs, "quiet": False}
+    def _item(now: datetime, needs: list[list[str]], *, known: bool = False) -> dict[str, Any]:
+        return {"at": now.isoformat(), "open": True, "told": False, "known": known, "needs": needs}
 
     def observe(
         self,
@@ -367,36 +382,34 @@ class SafetyNotify:
             asks = key.startswith("automation:") or (
                 key.startswith("app:") and condition != "active"
             )
-            works = _works(item["needs"], conditions, findings) if asks else True
+            works = _works(item["needs"], conditions, snapshot) if asks else True
             ended = aside or not (condition in DOWN or works is False or unread(key))
             if item["open"] and key not in held and ended:
                 item["open"] = False
                 # Put aside, removed or switched off is over, but not "back".
-                if item["quiet"]:
-                    item["quiet"] = False
-                elif item["told"] and condition == "active" and works and not aside:
+                if item["told"] and condition == "active" and works and not aside:
                     change.back.append(key)
                 else:
                     dropped = dropped or item["told"]
             over = now - datetime.fromisoformat(item["at"]) >= COOLDOWN
-            if over and (not item["open"] or (item["quiet"] and key in change.heads)):
+            # Out again so soon that no message named it: now it is new.
+            unnamed = key in change.heads and not item["told"] and not item["known"]
+            if over and (not item["open"] or unnamed):
                 del self.items[key]
         for key in change.heads:
             if key not in self.items:  # neither open nor told about a short while ago
-                self.items[key] = self._item(now, waits_for.get(key, []), told=True)
+                self.items[key] = self._item(now, waits_for.get(key, []))
                 change.new.append(key)
             elif not self.items[key]["open"]:
-                self.items[key] |= {"open": True, "quiet": True, "needs": waits_for.get(key, [])}
+                needs = waits_for.get(key, [])
+                self.items[key] |= {"open": True, "told": False, "known": False, "needs": needs}
         change.open = [key for key in self.open if key not in change.new]
-        if (
-            change.new or change.back
-        ):  # the message names all that is open: from now on they are told
-            for key in change.open:
-                if self.items[key]["quiet"]:
-                    self.items[key] |= {"quiet": False, "told": True}
+        tell = bool(change.new or change.back or dropped)
+        for key in (*change.new, *change.open) if tell else ():
+            self.items[key]["told"] = True
         if self.items != before:
             self._save()
-        return change if change.new or change.back or dropped else None
+        return change if tell else None
 
     async def async_tell(
         self, hass: HomeAssistant, change: Change, snapshot: dict[str, Any]
