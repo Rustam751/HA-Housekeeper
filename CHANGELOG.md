@@ -22,7 +22,14 @@
   - Charts in the finding: availability, runs of an automation or course of the battery.
   - “By kind” and “Are you getting ahead?” show how the open points develop. Both start counting with this update.
   - Wide screens are used in full.
-  - Under Settings → View, “Classic” brings back the previous table with tiles.
+- **Maintenance, Reliability, Automations, Recorder, Rules & goals:** rebuilt like the findings.
+  - Every page shows first what to do. An entry opens beside the list.
+  - Maintenance: what to do about the backups, and the course of the last backups with their size.
+  - Reliability: when an integration was away, and what went down at the same time.
+  - Automations: runs, errors and checks in one list, with the last 14 days of each automation.
+  - Recorder: who writes most, and how the database grows.
+  - Rules & goals: violations sorted by rule; area or name can be set right beside them.
+- **Classic pages:** Under Settings → View, “Classic” brings back all previous pages with tiles and tables, the findings included.
 - **Dutch:** community translation by the-cyberspace.
 - **Rejected automations:** a finding of their own.
   - If Home Assistant cannot load an automation or script, it now shows at once under “Look now”.

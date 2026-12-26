@@ -22,7 +22,14 @@
   - Diagramme im Befund: Erreichbarkeit, Läufe einer Automation oder Verlauf der Batterie.
   - „Nach Art“ und „Kommst du voran?“ zeigen, wie sich die offenen Punkte entwickeln. Beide zählen ab diesem Update.
   - Breite Bildschirme werden ausgenutzt.
-  - Unter Einstellungen → Ansicht bringt „Klassisch“ die bisherige Tabelle mit Kacheln zurück.
+- **Wartung, Zuverlässigkeit, Automationen, Recorder, Regeln & Ziele:** nach dem Muster der Befunde neu aufgebaut.
+  - Jede Seite zeigt zuerst, was zu tun ist. Ein Eintrag öffnet sich neben der Liste.
+  - Wartung: was bei den Backups zu tun ist, und der Verlauf der letzten Backups mit Größe.
+  - Zuverlässigkeit: wann eine Integration weg war, und was gleichzeitig ausgefallen ist.
+  - Automationen: Läufe, Fehler und Prüfungen in einer Liste, mit den letzten 14 Tagen je Automation.
+  - Recorder: wer am meisten schreibt, und wie die Datenbank wächst.
+  - Regeln & Ziele: Verstöße nach Regel geordnet, Bereich oder Name lassen sich gleich daneben setzen.
+- **Klassische Seiten:** Unter Einstellungen → Ansicht bringt „Klassisch“ alle bisherigen Seiten mit Kacheln und Tabellen zurück, auch die Befunde.
 - **Niederländisch:** Übersetzung aus der Community von the-cyberspace.
 - **Abgelehnte Automationen:** eigener Befund.
   - Kann Home Assistant eine Automation oder ein Skript nicht laden, steht das jetzt sofort unter „Jetzt ansehen“.
