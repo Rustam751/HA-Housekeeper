@@ -329,7 +329,8 @@ def test_a_rejected_automation_calls_now_and_is_never_watched() -> None:
             "first_detected_at": _ago(1 / 6),
             **extra,
         }
-        return _run([rejected, _entity("lock.back")], edges, [finding])[0]
+        other = {**AUTO, "object_id": "automation.y"}
+        return _run([rejected, other, _entity("lock.back")], edges, [finding])[0]
 
     plain = judged("automation.rejected", [])
     assert (plain["urgency"], plain["watching"], plain["reach"]) == ("now", False, "active")
@@ -337,3 +338,13 @@ def test_a_rejected_automation_calls_now_and_is_never_watched() -> None:
     lock = judged("automation.rejected", [{**controls, "relation": "TARGETS"}])
     assert (lock["urgency"], lock["reach"]) == ("now", "safety")
     assert judged("automation.missing_blueprint", [])["urgency"] == "now"
+    # Who calls it points at its entity, not at the automation object.
+    called = judged(
+        "automation.rejected",
+        [
+            _uses("automation:automation.y", "automation.x"),
+            _uses("dashboard:d", "automation.x"),
+        ],
+    )
+    facts = {f["fact"] for f in called["impact_facts"]}
+    assert {"used_by_active", "on_dashboards"} <= facts

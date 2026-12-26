@@ -8380,7 +8380,7 @@
 "plain_automation_rejected_may": "Contiene un errore, o un attivatore ha cambiato nome con un aggiornamento.",
 "plain_script_rejected_is": "Uno script non si può caricare.",
 "plain_script_rejected_may": "Contiene un errore, o gli manca qualcosa.",
-"fcRecFixRejected": "Aprila nell'editor. Si può salvare solo quando l'errore è corretto.",
+"fcRecFixRejected": "Apri l'editor e correggi l'errore. Prima non si può salvare nulla.",
 "monitorReason_automation.rejected": "Automazione rifiutata",
 "monitorReason_script.rejected": "Script rifiutato"
 }

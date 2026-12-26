@@ -9790,7 +9790,7 @@
 "plain_automation_rejected_may": "В ней ошибка, или после обновления триггер называется иначе.",
 "plain_script_rejected_is": "Скрипт не удаётся загрузить.",
 "plain_script_rejected_may": "В нём ошибка, или ему чего-то не хватает.",
-"fcRecFixRejected": "Открой её в редакторе. Сохранить можно только после исправления ошибки.",
+"fcRecFixRejected": "Открой редактор и исправь ошибку. До этого ничего нельзя сохранить.",
 "monitorReason_automation.rejected": "Автоматизация отклонена",
 "monitorReason_script.rejected": "Скрипт отклонён"
 }

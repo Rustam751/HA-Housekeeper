@@ -109,3 +109,42 @@ def test_actions_on_dead_entities_and_conditions_that_cannot_hold() -> None:
         ("automation.dead_condition", "automation.never"),
         ("script.dead_actions", "script.silent"),
     ]
+
+
+def test_a_caller_of_a_rejected_script_is_still_told_so() -> None:
+    from custom_components.ha_housekeeper.automation_blocked import dead_effect_findings
+
+    def caller(object_id, script):
+        target = {
+            "kind": "entity",
+            "object_id": script,
+            "relation": "TARGETS",
+            "location": "actions/0/target/entity_id",
+        }
+        return {**_automation(object_id, []), "action_count": 1, "references": [target]}
+
+    def broken(rule, script, ignored=False):
+        return {"rule_id": rule, "object_id": script, "classification": "problem"} | (
+            {"ignored": ignored}
+        )
+
+    rejected = {"object_type": "script", "object_id": "script.rejected", "status": "unavailable"}
+    items = [
+        rejected,
+        {**rejected, "object_id": "script.blueprint"},
+        {**rejected, "object_id": "script.hidden"},
+        {**rejected, "object_id": "script.runs", "status": "active"},
+        caller("automation.a", "script.rejected"),
+        caller("automation.b", "script.blueprint"),
+        caller("automation.c", "script.hidden"),
+        caller("automation.d", "script.runs"),
+    ]
+    findings = [
+        broken("script.rejected", "script.rejected"),
+        broken("script.missing_blueprint", "script.blueprint"),
+        broken("script.rejected", "script.hidden", ignored=True),
+        broken("script.missing_blueprint", "script.runs"),
+    ]
+    found = dead_effect_findings(items, findings)
+    assert [f["object_id"] for f in found] == ["automation.a", "automation.b"]
+    assert stuck_by_outage(items, findings) == {"automation.a", "automation.b", "automation.c"}

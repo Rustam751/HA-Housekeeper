@@ -9055,7 +9055,7 @@
 "plain_automation_rejected_may": "Je v nej chyba, alebo sa spúšťač po aktualizácii volá inak.",
 "plain_script_rejected_is": "Skript sa nedá načítať.",
 "plain_script_rejected_may": "Je v ňom chyba, alebo mu niečo chýba.",
-"fcRecFixRejected": "Otvor ju v editore. Uložiť sa dá až po oprave chyby.",
+"fcRecFixRejected": "Otvor editor a oprav chybu. Predtým sa nedá nič uložiť.",
 "monitorReason_automation.rejected": "Automatizácia odmietnutá",
 "monitorReason_script.rejected": "Skript odmietnutý"
 }

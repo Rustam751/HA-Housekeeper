@@ -8380,7 +8380,7 @@
 "plain_automation_rejected_may": "Er zit een fout in, of een trigger heet sinds een update anders.",
 "plain_script_rejected_is": "Een script kan niet worden geladen.",
 "plain_script_rejected_may": "Er zit een fout in, of het heeft iets nodig wat ontbreekt.",
-"fcRecFixRejected": "Open haar in de editor. Opslaan kan pas als de fout is verholpen.",
+"fcRecFixRejected": "Open de editor en verhelp de fout. Daarvoor kan er niets worden opgeslagen.",
 "monitorReason_automation.rejected": "Automatisering geweigerd",
 "monitorReason_script.rejected": "Script geweigerd"
 }

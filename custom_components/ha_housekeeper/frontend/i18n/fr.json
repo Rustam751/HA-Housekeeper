@@ -8380,7 +8380,7 @@
 "plain_automation_rejected_may": "Elle contient une erreur, ou un déclencheur a changé de nom depuis une mise à jour.",
 "plain_script_rejected_is": "Un script ne peut pas être chargé.",
 "plain_script_rejected_may": "Il contient une erreur, ou il lui manque quelque chose.",
-"fcRecFixRejected": "Ouvre-la dans l’éditeur. Elle ne peut être enregistrée qu’une fois l’erreur corrigée.",
+"fcRecFixRejected": "Ouvre l’éditeur et corrige l’erreur. Rien ne peut être enregistré avant.",
 "monitorReason_automation.rejected": "Automatisation rejetée",
 "monitorReason_script.rejected": "Script rejeté"
 }

@@ -299,7 +299,10 @@ def _judge(
     if controlled:
         facts.append({"fact": "controls_critical", "n": len(controlled)})
         high = high or not off
-    sources = list(dict.fromkeys(users.get(key, [])))
+    named = users.get(key, [])
+    if finding["rule_id"].endswith(".rejected"):  # who calls it points at its entity
+        named = named + users.get(f"entity:{finding['object_id']}", [])
+    sources = list(dict.fromkeys(named))
     active = _active_users(sources, by_key)
     boards = [s for s in sources if s.startswith("dashboard:")]
     if active:

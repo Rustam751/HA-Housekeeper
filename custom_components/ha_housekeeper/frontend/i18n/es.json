@@ -8380,7 +8380,7 @@
 "plain_automation_rejected_may": "Tiene un error, o un disparador ha cambiado de nombre con una actualización.",
 "plain_script_rejected_is": "Un script no se puede cargar.",
 "plain_script_rejected_may": "Tiene un error, o le falta algo.",
-"fcRecFixRejected": "Ábrela en el editor. Solo se puede guardar cuando el error esté corregido.",
+"fcRecFixRejected": "Abre el editor y corrige el error. Antes no se puede guardar nada.",
 "monitorReason_automation.rejected": "Automatización rechazada",
 "monitorReason_script.rejected": "Script rechazado"
 }
