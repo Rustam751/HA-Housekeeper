@@ -17,7 +17,9 @@ from pytest_homeassistant_custom_component.components.recorder.common import (  
 from custom_components.ha_housekeeper.queries import ReplyStore  # noqa: E402
 from custom_components.ha_housekeeper.reliability import (  # noqa: E402
     compute,
+    joint_outages,
     reliability,
+    restart_spans,
     shared_outages,
 )
 
@@ -49,6 +51,34 @@ def test_intervals_that_only_touch_do_not_overlap() -> None:
 def test_overlapping_outages_are_joined_by_the_sweep() -> None:
     members = [[(0, 400)], [(100, 500)], [(100, 400)]]
     assert shared_outages(members) == [(100, 400)]
+
+
+def test_joint_outages_need_three_entries_at_the_same_time() -> None:
+    began = {"a": [(1000.0, 1600.0)], "b": [(1020.0, 9000.0)], "c": [(1050.0, 2000.0)]}
+    assert joint_outages(began, 0.0, []) == [
+        {
+            "start": 1000.0,
+            "end": 9000.0,
+            "entries": [
+                {"entry_id": "a", "seconds": 600},
+                {"entry_id": "b", "seconds": 7980},
+                {"entry_id": "c", "seconds": 950},
+            ],
+        }
+    ]
+    assert joint_outages({**began, "c": [(4600.0, 5000.0)]}, 0.0, []) == []
+    assert joint_outages({k: began[k] for k in ("a", "b")}, 0.0, []) == []
+
+
+def test_joint_outages_ignore_a_restart_and_the_edge() -> None:
+    began = {k: [(1000.0, 1600.0)] for k in "abc"}
+    assert joint_outages(began, 0.0, [(900.0, 1100.0)]) == []
+    assert joint_outages(began, 1000.0, []) == []
+    # The start is noted once Home Assistant is up: the time before it belongs to the restart as well.
+    spans = restart_spans(
+        [{"at": "1970-01-01T01:00:00+00:00", "down_s": 120, "boot_s": 60, "loaded_s": None}]
+    )
+    assert spans == [(3600.0 - 600 - 180, 3600.0 + 600)]
 
 
 def entities(*names: str, entry: str = "e1", status: str = "active") -> list[dict]:

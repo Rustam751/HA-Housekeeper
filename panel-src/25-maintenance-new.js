@@ -47,7 +47,7 @@ class MaintenanceNewMixin {
       offersExternal ? ["mdi:export", "bhExternalOpen", 'data-bh-open="external"'] : null,
       outside ? ["mdi:undo-variant", "bhExternalClear", 'data-bh-clear="external"'] : null,
       checks.some(x => x.id === "last_run") ? ["mdi:timeline-clock-outline", "bhHistory", 'data-jump="checklog" data-jump-cl="backup/last_run"'] : null,
-      ["mdi:open-in-new", "mtOpenBackups", 'href="/config/backup"'],
+      ["mdi:open-in-new", "mtOpenBackups", 'data-ha-path="/config/backup"'],
     ].filter(Boolean);
     const open = [...forms, ...(offersExternal ? [{ id: "external" }] : [])].find(x => x.id === this.bhForm);
     const guide = c.id === "restore_test" ? `<details class="bhguide"><summary>${this.t("bhGuideTitle")}</summary><p class="factnote">${this.t("bhGuideSteps")}</p></details>` : "";
@@ -80,7 +80,7 @@ class MaintenanceNewMixin {
   bhAction(c) {
     if (c.id === "own_backups") return `<button type="button" class="btn primary" data-bkc-open>${this.t("bhOwnOpen")}</button><p>${this.t("mtTidyHint")}</p>`;
     if (c.id === "emergency_kit" || c.id === "restore_test") return `<button type="button" class="btn primary" data-bh-open="${c.id}" aria-expanded="${this.bhForm === c.id}">${this.t(c.values?.at ? "bhAttestAgain" : BH_ATTEST[c.id])}</button><p>${this.t(c.id === "restore_test" ? "mtTestHint" : "mtKitHint")}</p>`;
-    return `<a class="btn primary" href="/config/backup" target="_blank" rel="noopener noreferrer">${this.t("mtOpenBackups")}</a><p>${this.t(c.id === "encryption" ? "mtEncHint" : "mtOpenHint")}</p>`;
+    return `<button type="button" class="btn primary" data-ha-path="/config/backup">${this.t("mtOpenBackups")}</button><p>${this.t(c.id === "encryption" ? "mtEncHint" : "mtOpenHint")}</p>`;
   }
 
   bhFacts(c, others) {

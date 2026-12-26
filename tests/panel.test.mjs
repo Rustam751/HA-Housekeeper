@@ -12385,3 +12385,25 @@ test("maintenance shows one point for one cause", () => {
   assert.equal(strip(3, 15), "+++++++++++---");
   assert.equal(strip(3, 6), "++++---", "nothing is said about days before the oldest one listed");
 });
+
+test("reliability shows when each integration was away", () => {
+  const { el } = panel("en");
+  el.prefs = { ...el.prefs, pages: "new" }; el._fxMode = "split"; el.render = () => {};
+  el.data = { ...DATA, findings: [] }; el.view = "reliability"; el._relRequested = el.relWindow = 7;
+  const end = Date.now() / 1000, start = end - 7 * 86400;
+  const row = (entry_id, availability, extra = {}) => ({ entry_id, title: entry_id.toUpperCase(), domain: "x", state: "loaded", entities: 5, permanent: 0, availability, shared_outages: 0, period_total: 0, periods: [], days: [], layer: null, ...extra });
+  const away = { shared_outages: 22, period_total: 22, longest_outage: 7200, layer: "local", periods: [{ start: end - 9000, end: end - 1800, seconds: 7200, kind: "shared", affected: 5 }], days: [{ date: "2026-10-20", seconds: 7200 }] };
+  const joint = [{ start: end - 9000, end: end - 1800, entries: ["a", "b", "c"].map(entry_id => ({ entry_id, seconds: 7200 })) }];
+  el.reliability = { available: true, window_days: 7, start, end, computed_at: end, joint, unstable: { total: 0, items: [], entities: {} }, entries: [row("dead", null, { dead: true, permanent: 3, entities: 0 }), row("a", 94.9, away), row("b", 95, away), row("c", 99.4, away), row("d", 99.5), row("e", null)] };
+  const points = el.relPoints(el.reliability), of = id => points.find(p => p.id === id);
+  assert.equal(points.map(p => `${p.id}:${p.level}`).join(), "dead:now,a:now,b:soon,c:soon,d:good,e:good");
+  assert.equal(of("dead").value, "Gone"); assert.equal(of("e").value, "–");
+  assert.deepEqual(points.filter(p => p.viz.includes("<u")).map(p => p.id), ["a", "b", "c"]);
+  el.wlOpen = "a";
+  let html = el.reliabilityView();
+  assert.ok(html.includes("3 integrations went down in the same minute") && html.includes("network and power") && html.includes("last 1 of 22"));
+  assert.ok(html.includes("fxlv") && !html.includes("navtile"));
+  el.reliability.joint = undefined;
+  html = el.reliabilityView();
+  assert.ok(!html.includes("in the same minute") && !html.includes("<u"), "an answer kept from before knows nothing of it");
+});

@@ -523,6 +523,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HousekeeperConfigEntry) 
                     refresh=True,
                     compare=rest[1] == "1",
                     store=scanner.replies,
+                    starts=scanner.starts.starts,
                 )
             elif kind == "storms":
                 await storms_module.storms(

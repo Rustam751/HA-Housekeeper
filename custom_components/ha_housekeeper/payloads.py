@@ -103,6 +103,7 @@ class ReliabilityResult(Reply):
     missing: NotRequired[bool]
     entries: list[ReliabilityRow]
     unstable: dict[str, Any]
+    joint: list[dict[str, Any]]
     window_days: int
     coverage: ReliabilityCoverage
     comparison: dict[str, bool]

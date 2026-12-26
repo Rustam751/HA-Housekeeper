@@ -114,6 +114,7 @@ async def websocket_reliability(
                 compare=msg["compare"],
                 store=scanner.replies,
                 cached_only=msg["cached_only"],
+                starts=scanner.starts.starts,
             )
     except Exception as err:
         connection.send_error(msg["id"], "reliability_failed", f"{type(err).__name__}: {err}")

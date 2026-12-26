@@ -120,9 +120,12 @@ class ReliabilityMixin {
     const table = periods.length
       ? `<div class="sectionlabel">${this.t("relPeriods", { n: this.formatNumber(row.period_total ?? periods.length) })}</div><div class="tablewrap"><table class="evtable"><thead><tr><th>${this.t("relColStart")}</th><th>${this.t("relColDuration")}</th><th>${this.t("relColAffected")}</th><th>${this.t("relColKind")}</th></tr></thead><tbody>${periods.map(p => `<tr><td>${this.esc(when(p))}</td><td>${this.esc(this.relDuration(p.seconds))}</td><td>${this.esc(this.t("relOfEntities", { n: p.affected, m: row.entities + row.permanent }))}</td><td><span class="pill ${p.kind === "shared" || p.kind === "down" ? "warn" : "mute"}">${this.t(kinds[p.kind] || "relKindSingle")}</span></td></tr>`).join("")}</tbody></table></div>${(row.period_total || 0) > periods.length ? `<p class="factnote">${this.t("relPeriodsMore", { shown: periods.length, total: row.period_total })}</p>` : ""}`
       : "";
+    return `<div class="avail-tiles">${tiles}</div>${strip}${table}${this.relCarriesLine(row)}`;
+  }
+
+  relCarriesLine(row) {
     const functions = this.relHouseFunctions(row.entry_id);
-    const carries = functions.length ? `<p class="factnote">${this.t("relCarries")}: ${functions.map(fn => `<button class="link" data-monitor-last="${this.esc(fn.id)}">${this.esc(fn.name)}</button>`).join(", ")}</p>` : "";
-    return `<div class="avail-tiles">${tiles}</div>${strip}${table}${carries}`;
+    return functions.length ? `<p class="factnote">${this.t("relCarries")}: ${functions.map(fn => `<button class="link" data-monitor-last="${this.esc(fn.id)}">${this.esc(fn.name)}</button>`).join(", ")}</p>` : "";
   }
 
   // A guess at the cause from the setup failures and the availability, worded as a possibility.
@@ -189,6 +192,7 @@ class ReliabilityMixin {
   reliabilityView() {
     this.ensureReliability();
     this.ensureAutoPause(); // for the line that leads to a running pause
+    if (!this.isClassic()) return this.reliabilityViewNew();
     const r = this.reliability;
     const windows = [[1, "relWindow1"], [7, "relWindow7"], [30, "relWindow30"]].map(([days, key]) => `<button class="chip ${this.relWindow === days ? "active" : ""}" data-rel-window="${days}" aria-pressed="${this.relWindow === days}">${this.t(key)}</button>`).join("") + `<button class="chip ${this.relCompare ? "active" : ""}" data-rel-compare aria-pressed="${this.relCompare}">${this.t("relCompare")}</button>`;
     const aged = Boolean(r?.computed_at && (r.stale || r.age_seconds >= 60)), took = aged ? "" : this.tookNote(r).replace(/^ · /, "");
