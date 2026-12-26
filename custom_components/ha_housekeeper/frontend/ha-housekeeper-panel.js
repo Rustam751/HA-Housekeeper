@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"06054e1269"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"e8e444994f"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"a2d5216dcb"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"4dcde96fdd"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"24de78b546"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"6d40e02b5b"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"35f24964ea"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"a516696a06"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"4da83e8a1e"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"3800da8f7d"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"48f0df552b"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"67fc2d6cf2"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"546202f01f"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"d9159b3836"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"44d19e5414"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"bf837f0ecf"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"ea01b24dae"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"2308b657a1"}];
 
 const TEXT = {
   de: {
@@ -48,11 +48,10 @@ const TEXT = {
     openFindings: "Befunde",
     actTitle: "Was muss ich jetzt tun?", actSub: "Nach Wirkung sortiert", todoNone: "Nichts zu tun. Letzter Scan: {date}.",
     outagesFilter: "Ausfälle aus der Übersicht ({n})", outagesFilterHigh: "Ausfälle ({n})", outagesFilterMedium: "Weitere Ausfälle ({n})", heldFilter: "Im Urlaub zurückgehalten ({n})",
-   
     actQuarantine: "Quarantäne abgelaufen", actQuarantineHint: "Bereit zur Entfernung nach deiner Bestätigung",
-    trendTitle: "Seit dem letzten Scan", trendSince: "Vergleich mit dem Scan vom {date}", trendNewFindings: "Neue Befunde", trendResolved: "Behoben", trendChanged: "Statuswechsel", trendNewObjects: "Neue Objekte", trendNone: "Keine Änderungen seit dem Scan vom {date}.",
+    trendNewFindings: "Neue Befunde", trendResolved: "Behoben", trendChanged: "Statuswechsel", trendNewObjects: "Neue Objekte", 
     allFindings: "Alle Befunde",
-    inventoryStatus: "Inventarstatus", byType: "Nach Objekttyp", noFindings: "Keine Befunde – alles unauffällig.",
+    byType: "Nach Objekttyp", noFindings: "Keine Befunde – alles unauffällig.",
     openInHA: "In HA öffnen", diagnosis: "Ursachendiagnose", present: "Vorhanden", missing: "Fehlt", notInInventory: "Nicht im Inventar", relPlaces: "{n} Stellen",
     certain: "Bestätigt", probable: "Wahrscheinlich", confidence: "Sicherheit", origin: "Herkunft",
     usage: "Verwendung", pathSubtitle: "Herkunft und Verwendung eines Objekts prüfen.",
@@ -123,7 +122,6 @@ const TEXT = {
     longTermStats: "Langzeitstatistik", yes: "Ja", no: "Nein", statsNote: "Für diese Entität gibt es Langzeitstatistiken im Recorder. Beim Entfernen über Housekeeper kannst du sie mitlöschen (Auswahl „Recorder-Daten“). Sonst bleiben sie zurück und gehören zu keiner Entität mehr; du findest sie dann unter „Verwaiste Statistiken“.",
     energyDashboard: "Energie-Dashboard",
     orphanStats: "Verwaiste Statistiken", unreferencedEntities: "Entitäten", noOrphanStats: "Keine verwaisten Statistiken.", noRecorder: "Der Recorder ist nicht verfügbar; es gibt keine Statistiken zu prüfen.",
-   
     kindSum: "Zähler (Summe)", kindMean: "Messwert (Mittelwert)", kindBoth: "Zähler und Messwert", inEnergy: "Im Energie-Dashboard", inEnergyLocked: "Im Energie-Dashboard, darum nicht löschbar", sortUnit: "Einheit", allKinds: "Alle Arten",
     warmupBanner: "Home Assistant startet noch. Die Befunde sind vorläufig und werden nach dem Start neu erhoben; Bereinigen ist bis dahin gesperrt.",
     err_warming_up: "Home Assistant startet noch. Bitte in wenigen Minuten erneut versuchen.",
@@ -149,7 +147,7 @@ const TEXT = {
     abort_backup_failed: "Das Backup ist fehlgeschlagen – es wurde nichts geändert.", abort_backup_small_failed: "Das Backup nur von Home Assistant ist fehlgeschlagen – es wurde nichts geändert.", repeatFull: "Mit vollem Backup wiederholen", repeatFullHint: "Ein volles Backup nach deinen Backup-Einstellungen (mit Apps und Ordnern) dauert länger, zählt aber nicht als automatisches Backup. Oder wiederhole den Plan mit dem kleinen Backup.", backupFullPlanned: "Volles Backup nach deinen Backup-Einstellungen", abort_interrupted: "Der Lauf wurde unterbrochen (Neustart von Home Assistant); dieser Schritt lief nicht.", abort_interrupted_mid: "Der Lauf wurde unterbrochen (Neustart von Home Assistant), während dieser Schritt lief. Prüfe, ob er etwas geändert hat; von hier aus lässt es sich nicht rückgängig machen.", abort_database_corrupt: "Die Recorder-Datenbank ist beschädigt („database disk image is malformed“) – es wurde nichts geändert. Prüfe sie mit PRAGMA integrity_check (zum Beispiel in SQLite Web), repariere betroffene Indizes mit REINDEX oder spiele ein Backup ein.", abort_backup_unverified: "Das Backup wurde gemeldet, ist aber nicht wie erwartet in der Backup-Liste (fehlt, ist leer oder ohne Datenbank) – es wurde nichts geändert. Prüfe Einstellungen → System → Backups.", abort_backup_running: "Home Assistant erstellt gerade selbst ein Backup – es wurde nichts geändert. Versuche es danach noch einmal.", abort_recorder_migrating: "Der Recorder baut gerade die Datenbank um (Migration) – es wurde nichts geändert. Warte, bis er fertig ist.", abort_recorder_backlog: "Der Recorder kommt mit dem Schreiben nicht nach (große Warteschlange) – es wurde nichts geändert. Versuche es später noch einmal.", abort_disk_low: "Auf dem Datenträger der Recorder-Datenbank ist zu wenig Platz frei für das Backup und die Änderung (mindestens 512 MB und etwa die halbe Datenbankgröße) – es wurde nichts geändert. Schaffe zuerst Platz.", abort_no_backup_agent: "Es ist kein Backup-Ziel eingerichtet (Einstellungen → System → Backups) – es wurde nichts geändert.",
     result_removed: "Entfernt", undo_restored: "wiederhergestellt (wieder in Quarantäne)", undo_conflict_taken: "nicht wiederhergestellt: inzwischen wieder da oder ID belegt", undo_conflict_unrestorable: "nicht wiederhergestellt: Integration existiert nicht mehr",
     check_removed: "Entität ist entfernt", plan_status_backup: "Backup läuft", backupRunning: "Backup läuft … das kann etwas dauern.", daysLeftShort: "noch {days} Tage", removalCandidatesHint: "Entitäten in Quarantäne. Entfernen ist erst nach {days} Tagen möglich.", removalReady: "Bereit", waitingShort: "Wartet",
-    perPage: "Pro Seite", cleanup: "Bereinigen", cleanupHint: "Hinweise, die einen Blick wert sind",
+    perPage: "Pro Seite", cleanup: "Bereinigen", 
     unreferenced: "Ohne Verweis", unreferencedSubtitle: "Aktive Entitäten ohne Verwendung in Automationen, Skripten, Szenen, Gruppen, Helfern und Dashboards.",
     unreferencedHint: "Nur ein Hinweis, keine Empfehlung zum Löschen: Entitäten können auch über Sprachassistenten, Apps, das Energie-Dashboard, automatisch erzeugte Dashboards oder externe Systeme genutzt werden. Diagnose- und Konfigurations-Entitäten sind ausgeblendet.",
     noUnreferenced: "Alle aktiven Entitäten werden irgendwo verwendet.", unrefShown: "{shown} von {total} angezeigt – nach Domäne filtern, um weitere zu sehen.", allDomains: "Alle Domains",
@@ -233,11 +231,10 @@ const TEXT = {
     openFindings: "Findings",
     actTitle: "What needs doing now?", actSub: "Sorted by impact", todoNone: "Nothing to do. Last scan: {date}.",
     outagesFilter: "Outages from the overview ({n})", outagesFilterHigh: "Outages ({n})", outagesFilterMedium: "Further outages ({n})", heldFilter: "Held back for the vacation ({n})",
-   
     actQuarantine: "Quarantine over", actQuarantineHint: "Ready for removal once you confirm",
-    trendTitle: "Since the last scan", trendSince: "Compared with the scan of {date}", trendNewFindings: "New findings", trendResolved: "Resolved", trendChanged: "Status changes", trendNewObjects: "New objects", trendNone: "No changes since the scan of {date}.",
+    trendNewFindings: "New findings", trendResolved: "Resolved", trendChanged: "Status changes", trendNewObjects: "New objects", 
     allFindings: "All findings",
-    inventoryStatus: "Inventory status", byType: "By object type", noFindings: "No findings – everything looks fine.",
+    byType: "By object type", noFindings: "No findings – everything looks fine.",
     openInHA: "Open in HA", diagnosis: "Root-cause diagnosis", present: "Present", missing: "Missing", notInInventory: "Not in inventory", relPlaces: "{n} places",
     certain: "Confirmed", probable: "Probable", confidence: "Confidence", origin: "Origin",
     usage: "Usage", pathSubtitle: "Inspect the origin and usage of an object.",
@@ -308,7 +305,6 @@ const TEXT = {
     longTermStats: "Long-term statistics", yes: "Yes", no: "No", statsNote: "This entity has long-term statistics in the recorder. When you remove it through Housekeeper you can delete them as well (choice “Recorder data”). Otherwise they stay behind and belong to no entity any more; you then find them under “Orphaned statistics”.",
     energyDashboard: "Energy dashboard",
     orphanStats: "Orphaned statistics", unreferencedEntities: "Entities", noOrphanStats: "No orphaned statistics.", noRecorder: "The recorder is not available; there are no statistics to check.",
-   
     kindSum: "Counter (sum)", kindMean: "Measurement (mean)", kindBoth: "Counter and measurement", inEnergy: "In the Energy dashboard", inEnergyLocked: "In the Energy dashboard, so it cannot be deleted", sortUnit: "Unit", allKinds: "All kinds",
     warmupBanner: "Home Assistant is still starting. The findings are preliminary and will be collected again after startup; cleanup is locked until then.",
     err_warming_up: "Home Assistant is still starting. Please try again in a few minutes.",
@@ -334,7 +330,7 @@ const TEXT = {
     abort_backup_failed: "The backup failed – nothing was changed.", abort_backup_small_failed: "The backup of Home Assistant only failed – nothing was changed.", repeatFull: "Repeat with a full backup", repeatFullHint: "A full backup as your backup settings say (with apps and folders) takes longer but does not count as an automatic backup. Or repeat the plan with the small backup.", backupFullPlanned: "Full backup as your backup settings say", abort_interrupted: "The run was cut off (Home Assistant restarted); this step did not run.", abort_interrupted_mid: "The run was cut off (Home Assistant restarted) while this step was running. Check whether it changed anything; it cannot be undone from here.", abort_database_corrupt: "The recorder database is damaged (“database disk image is malformed”) – nothing was changed. Check it with PRAGMA integrity_check (for example in SQLite Web), repair the affected indexes with REINDEX or restore a backup.", abort_backup_unverified: "The backup was reported but is not in the backup list as expected (missing, empty or without the database) – nothing was changed. Check Settings → System → Backups.", abort_backup_running: "Home Assistant is making a backup itself – nothing was changed. Try again afterwards.", abort_recorder_migrating: "The recorder is migrating the database – nothing was changed. Wait until it is done.", abort_recorder_backlog: "The recorder cannot keep up with writing (a long queue) – nothing was changed. Try again later.", abort_disk_low: "The disk of the recorder database has too little free space for the backup and the change (at least 512 MB and about half the database size) – nothing was changed. Free some space first.", abort_no_backup_agent: "No backup location is set up (Settings → System → Backups) – nothing was changed.",
     result_removed: "Removed", undo_restored: "restored (back in quarantine)", undo_conflict_taken: "not restored: it is back already, or its ID is taken", undo_conflict_unrestorable: "not restored: the integration no longer exists",
     check_removed: "Entity is removed", plan_status_backup: "Backup running", backupRunning: "Backup running … this can take a while.", daysLeftShort: "{days} days to go", removalCandidatesHint: "Entities in quarantine. Removal is possible only after {days} days.", removalReady: "Ready", waitingShort: "Waiting",
-    perPage: "Per page", cleanup: "Clean up", cleanupHint: "Hints worth a look",
+    perPage: "Per page", cleanup: "Clean up", 
     unreferenced: "Not referenced", unreferencedSubtitle: "Active entities used in no automation, script, scene, group, helper or dashboard.",
     unreferencedHint: "A hint only, not a recommendation to delete: entities can also be used by voice assistants, apps, the energy dashboard, auto-generated dashboards, or external systems. Diagnostic and configuration entities are hidden.",
     noUnreferenced: "Every active entity is used somewhere.", unrefShown: "Showing {shown} of {total} – filter by domain to see more.", allDomains: "All domains",
@@ -779,7 +775,7 @@ Object.assign(TEXT.de, {
   propIntegration: "Integration", propDeviceOf: "Gerät", propArea: "Bereich", propAreaInherited: "{area} (vom Gerät)", propLabels: "Labels", propNone: "–",
   propDomain: "Typ", propDeviceClass: "Geräteklasse", propStateClass: "Zustandsklasse", propUnit: "Einheit", propCategory: "Kategorie", propOriginalName: "Originalname", propAliases: "Aliase", propIcon: "Symbol",
   propDisabledBy: "Deaktiviert durch", propHiddenBy: "Ausgeblendet durch", propEntityId: "Entitäts-ID", propUniqueId: "Eindeutige ID", propPlatform: "Plattform",
-  propCreated: "Angelegt", propModified: "Geändert", propLastChanged: "Letzter Zustandswechsel", propLastUpdated: "Letzte Aktualisierung", propLastChangedShort: "Letzter Wechsel", propLastUpdatedShort: "Aktualisiert", propLastReported: "Letzte Meldung", statLastEntry: "Letzter Statistik-Eintrag", invOk: "Unauffällig", invCheck: "Prüfen", invProblem: "Problematisch", invMarked: "Markiert (erwartet)", invHint: "Alle erfassten Objekte", dbOvTitle: "Datenbank", dbOvHint: "Größe und Wachstum des Recorders.", dbOvSize: "Größe", dbOvWal: "WAL-Datei", dbOvFirst: "Ältester Eintrag", dbOvGrowth: "Wachstum", dbOvPerDay: "{size} pro Tag", dbOvObserving: "wird beobachtet", dbOvNoSize: "nicht messbar ({dialect})", dbOvDetails: "Details",
+  propCreated: "Angelegt", propModified: "Geändert", propLastChanged: "Letzter Zustandswechsel", propLastUpdated: "Letzte Aktualisierung", propLastChangedShort: "Letzter Wechsel", propLastUpdatedShort: "Aktualisiert", propLastReported: "Letzte Meldung", statLastEntry: "Letzter Statistik-Eintrag", invOk: "Unauffällig", invCheck: "Prüfen", invProblem: "Problematisch", invMarked: "Markiert (erwartet)", dbOvTitle: "Datenbank", dbOvPerDay: "{size} pro Tag", dbOvObserving: "wird beobachtet", dbOvNoSize: "nicht messbar ({dialect})", dbOvDetails: "Details",
   propManufacturer: "Hersteller", propModel: "Modell", propSerial: "Seriennummer", propFirmware: "Firmware", propHardware: "Hardware", propEntryType: "Art", propUserName: "Eigener Name", propOriginalDeviceName: "Name laut Integration",
   propKind: "Art", propKindChild: "Untergerät", propParent: "Übergeordnetes Gerät", propCleanupBlock: "Bereinigen gesperrt", propVia: "Verbunden über", propChildren: "Daran hängen", propChildrenCount: "{count} Geräte", propConfigUrl: "Konfigurationsseite", propDeviceId: "Geräte-ID", propIdentifiers: "Kennungen", propConnections: "Verbindungen",
   propNoEntities: "Dieses Gerät hat keine Entitäten.",
@@ -791,7 +787,7 @@ Object.assign(TEXT.en, {
   propIntegration: "Integration", propDeviceOf: "Device", propArea: "Area", propAreaInherited: "{area} (from the device)", propLabels: "Labels", propNone: "–",
   propDomain: "Type", propDeviceClass: "Device class", propStateClass: "State class", propUnit: "Unit", propCategory: "Category", propOriginalName: "Original name", propAliases: "Aliases", propIcon: "Icon",
   propDisabledBy: "Disabled by", propHiddenBy: "Hidden by", propEntityId: "Entity ID", propUniqueId: "Unique ID", propPlatform: "Platform",
-  propCreated: "Created", propModified: "Modified", propLastChanged: "Last state change", propLastUpdated: "Last update", propLastChangedShort: "Last change", propLastUpdatedShort: "Updated", propLastReported: "Last report", statLastEntry: "Last statistics entry", invOk: "Unremarkable", invCheck: "Check", invProblem: "Problematic", invMarked: "Marked (expected)", invHint: "All recorded objects", dbOvTitle: "Database", dbOvHint: "Recorder size and growth.", dbOvSize: "Size", dbOvWal: "WAL file", dbOvFirst: "Oldest entry", dbOvGrowth: "Growth", dbOvPerDay: "{size} a day", dbOvObserving: "being observed", dbOvNoSize: "not measurable ({dialect})", dbOvDetails: "Details",
+  propCreated: "Created", propModified: "Modified", propLastChanged: "Last state change", propLastUpdated: "Last update", propLastChangedShort: "Last change", propLastUpdatedShort: "Updated", propLastReported: "Last report", statLastEntry: "Last statistics entry", invOk: "Unremarkable", invCheck: "Check", invProblem: "Problematic", invMarked: "Marked (expected)", dbOvTitle: "Database", dbOvPerDay: "{size} a day", dbOvObserving: "being observed", dbOvNoSize: "not measurable ({dialect})", dbOvDetails: "Details",
   propManufacturer: "Manufacturer", propModel: "Model", propSerial: "Serial number", propFirmware: "Firmware", propHardware: "Hardware", propEntryType: "Kind", propUserName: "Custom name", propOriginalDeviceName: "Name from the integration",
   propKind: "Kind", propKindChild: "Child device", propParent: "Parent device", propCleanupBlock: "Cleanup blocked", propVia: "Connected via", propChildren: "Attached devices", propChildrenCount: "{count} devices", propConfigUrl: "Configuration page", propDeviceId: "Device ID", propIdentifiers: "Identifiers", propConnections: "Connections",
   propNoEntities: "This device has no entities.",
@@ -1402,7 +1398,7 @@ Object.assign(TEXT.en, {
 
 // Texts for the database card; merged into TEXT.
 Object.assign(TEXT.de, {
-  dbOvKeep: "Aufbewahrung", dbOvKeepDays: "{n} Tage", dbOvPurgeOff: "Die automatische Bereinigung ist in Home Assistant aus: die Datenbank wächst weiter.",
+  dbOvPurgeOff: "Die automatische Bereinigung ist in Home Assistant aus: die Datenbank wächst weiter.",
   dbTitle: "Datenbank", dbLoading: "Die Datenbank wird geprüft. Das kann bei einer großen Datenbank einige Sekunden dauern …",
   dbNone: "Nichts Auffälliges in der Datenbank.", dbWhatToDo: "Was tun?", dbProblem: "Problem", dbHint: "Hinweis",
   dbNoSize: "Größe nicht messbar (Datenbank: {dialect})", dbTileServer: "laut Server ({dialect})", dbTileEstimated: "geschätzt ({dialect})", dbAbout: "etwa {size}", dbTablesTitle: "Größte Tabellen", dbColPct: "Anteil", dbTable_states: "Zustände", dbTable_state_attributes: "Attribute der Zustände", dbTable_states_meta: "Entitäten der Zustände", dbTable_statistics: "Langzeitstatistik (Stunden)", dbTable_statistics_short_term: "Kurzzeitstatistik (5 Minuten)", dbTable_statistics_meta: "Statistik-Reihen", dbTable_statistics_runs: "Statistik-Läufe", dbTable_events: "Ereignisse", dbTable_event_data: "Daten der Ereignisse", dbTable_event_types: "Ereignisarten", dbTable_recorder_runs: "Recorder-Läufe", dbTable_schema_changes: "Schema-Änderungen", dbTable_migration_changes: "Migrationen", dbTablesHint: "Daten und Indizes je Tabelle, laut Server.", dbTablesHintSqlite: "Daten und Indizes je Tabelle; einmal am Tag gemessen.", dbTablesAt: "Stand: {at}.", dbTablesMore: "{n} weitere Tabellen", dbColTable: "Tabelle", dbColBytes: "Bytes", dbGrowthUnknown: "Das Wachstum wird beobachtet; nach einer Woche steht es hier", dbTileSize: "Größe", dbTileWal: "WAL {wal}", dbTileGrowth: "Zuwachs pro Tag", dbTileGrowthShare: "{pct} % der Größe am Tag", dbTileKeep: "Aufbewahrung", dbTileDays: "{n} Tage", dbTilePurge: "Automatisch löschen", dbTileOn: "Ein", dbTileOff: "Aus", dbRestartGaps: "{n} Lücken durch Neustarts (normal)",
@@ -1423,7 +1419,7 @@ Object.assign(TEXT.de, {
   stormTabFindings: "Auffälligkeiten", stormTabEntities: "Lauteste Entitäten", stormTabIntegrations: "Integrationen", stormTabEvents: "Ereignisse", dbMissingShared: "{n} Reihen haben Lücken im Stundenverlauf. Bei allen Reihen zugleich fehlen {hours} Stunden in {count} Zeiträumen; dort wurde keine Statistik berechnet.", dbMissingOwn: "Dazu kommen eigene Lücken einzelner Sensoren (Liste unten).", dbMissingOnlyShared: "Alle Lücken fallen in diese gemeinsamen Zeiträume.", dbMissingOwnOnly: "{n} Sensoren haben Lücken im Stundenverlauf, alle bei den Sensoren selbst. Es gibt keine gemeinsamen Ausfälle.", dbSeriesNone: "Keine Sensoren mit Lücken.", dbGapCause_restart: "Home Assistant stand (Neustart)", dbGapCause_recorder: "Recorder lief nicht oder die Statistik wurde nicht berechnet", dbGapsTitle: "Gemeinsame Lücken (bei allen Reihen)", dbSeriesTitle: "Sensoren mit den meisten Lücken ({n})", dbColOwn: "Eigene", dbColShared: "Gemeinsame", dbColMissing: "Gesamt",
 });
 Object.assign(TEXT.en, {
-  dbOvKeep: "Retention", dbOvKeepDays: "{n} days", dbOvPurgeOff: "Automatic purging is off in Home Assistant: the database keeps growing.",
+  dbOvPurgeOff: "Automatic purging is off in Home Assistant: the database keeps growing.",
   dbTitle: "Database", dbLoading: "Checking the database. On a large database this can take a few seconds …",
   dbNone: "Nothing unusual in the database.", dbWhatToDo: "What to do?", dbProblem: "Problem", dbHint: "Hint",
   dbNoSize: "Size not measurable (database: {dialect})", dbTileServer: "reported by the server ({dialect})", dbTileEstimated: "estimated ({dialect})", dbAbout: "about {size}", dbTablesTitle: "Largest tables", dbColPct: "Share", dbTable_states: "States", dbTable_state_attributes: "State attributes", dbTable_states_meta: "Entities of the states", dbTable_statistics: "Long-term statistics (hours)", dbTable_statistics_short_term: "Short-term statistics (5 minutes)", dbTable_statistics_meta: "Statistics series", dbTable_statistics_runs: "Statistics runs", dbTable_events: "Events", dbTable_event_data: "Event data", dbTable_event_types: "Event types", dbTable_recorder_runs: "Recorder runs", dbTable_schema_changes: "Schema changes", dbTable_migration_changes: "Migrations", dbTablesHint: "Data and indexes per table, as the server reports them.", dbTablesHintSqlite: "Data and indexes per table; measured once a day.", dbTablesAt: "As of {at}.", dbTablesMore: "{n} more tables", dbColTable: "Table", dbColBytes: "Bytes", dbGrowthUnknown: "Growth is being observed; it shows here after a week", dbTileSize: "Size", dbTileWal: "WAL {wal}", dbTileGrowth: "Growth per day", dbTileGrowthShare: "{pct} % of the size a day", dbTileKeep: "Retention", dbTileDays: "{n} days", dbTilePurge: "Purge automatically", dbTileOn: "On", dbTileOff: "Off", dbRestartGaps: "{n} gaps from restarts (normal)",
@@ -1880,12 +1876,7 @@ class StylesMixin {
       .panel,.card,.sumtile,.type,.modeopt{box-shadow:var(--hk-sh1),var(--hk-hi)}
       .panel{margin-bottom:16px}.card[data-jump]:hover,.sumtile:hover,.type:hover{box-shadow:var(--hk-sh2),var(--hk-hi)}
       .card,.sumtile,.type,.taskcard{transition:transform .15s ease,box-shadow .15s ease,background .15s ease,border-color .15s ease}
-      .statushead{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:20px 22px;margin-bottom:16px;border:1px solid var(--hk-border);border-radius:14px;background:var(--hk-surface);box-shadow:var(--hk-sh2),var(--hk-hi)}
-      .statushead .ring{width:84px;height:84px;flex:none;box-shadow:inset 0 0 0 1px var(--hk-border),var(--hk-sh1);background:radial-gradient(circle at center,var(--hk-surface) 66%,transparent 68%),conic-gradient(var(--c) calc(var(--p)*1%),var(--hk-soft) 0)}
-      .ringcol{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none}
-      .statushead .ring b{font-size:calc(22px*var(--hk-fs,1));font-weight:600}.ring b small{font-size:.55em;margin-left:1px}
-      .statustext{min-width:0;flex:1 1 220px}.statustext>.pill{margin-bottom:6px}.statustext h2{font-size:calc(18px*var(--hk-fs,1));font-weight:600}.statustext p{margin-top:3px;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}
-      .kpis{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(120px,1fr);gap:10px;margin-left:auto}@media(max-width:640px){.kpis{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:8px}}
+      .ring b small{font-size:.55em;margin-left:1px}
       .kpi{display:block;min-width:0;text-align:left;padding:9px 14px;border:1px solid var(--hk-border);border-radius:10px;background:var(--hk-soft);color:inherit;font:inherit;cursor:pointer;box-shadow:var(--hk-hi)}.kpi:hover{box-shadow:var(--hk-sh2)}
       .kpi small{display:block;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.kpi strong{font-size:calc(20px*var(--hk-fs,1));font-weight:600}.kpi.red strong{color:var(--hk-red)}.kpi.warn strong{color:var(--hk-amber)}
       .cfgout{display:block;margin-top:4px;white-space:pre-wrap;word-break:break-word}.bhchart{display:grid;grid-template-columns:auto 1fr;grid-template-rows:96px auto;gap:2px 8px;padding:8px 16px 0}.bhaxis{grid-row:1;display:flex;flex-direction:column;justify-content:space-between;font-size:calc(11px*var(--hk-fs,1));color:var(--hk-muted);text-align:right}.bhaxis b,.bhdates b{font-weight:400}.bhdates{grid-column:2;display:flex;justify-content:space-between;font-size:calc(11px*var(--hk-fs,1));color:var(--hk-muted)}.bhsizes{grid-column:2;grid-row:1;display:flex;align-items:flex-end;justify-content:space-between;gap:6px;height:96px;border-bottom:1px solid var(--hk-border);border-left:1px solid var(--hk-border);padding:0 6px}.bhsizes i{flex:1 1 0;max-width:36px;min-width:6px;background:color-mix(in srgb,var(--hk-blue) 45%,transparent);border-radius:3px 3px 0 0;cursor:default}.bhsizes i:hover{background:color-mix(in srgb,var(--hk-blue) 70%,transparent)}.bhsizes i.last{background:var(--hk-blue)}.bhsizes i.last.warn{background:var(--hk-amber)}.spark-row{display:block;margin-top:4px}.spark{display:block;width:100%;height:36px}.sysmeter+.spark,.sysmeter+.spark-hint{margin-top:14px}.sysmeter+.spark polyline{opacity:.65;vector-effect:non-scaling-stroke}.spark-end,.spark-halo{stroke-linecap:round;vector-effect:non-scaling-stroke}.spark-halo{stroke:var(--hk-soft);stroke-width:10}.spark-end{stroke:var(--hk-muted);stroke-width:7}.sys-spark-end{stroke-width:4}.spark-end.red{stroke:var(--hk-red)}.spark-end.ok{stroke:var(--hk-green)}.spark-cap,.spark-hint{display:block;margin-top:2px;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1))}.spark-cap.red{color:var(--hk-red)}.spark-cap.ok{color:var(--hk-green)}
@@ -1926,7 +1917,7 @@ class StylesMixin {
       @media(min-width:761px){.actrow{grid-template-columns:minmax(0,1fr) minmax(0,380px)}.actctl,.actctl form,.actctl .deform{flex-wrap:nowrap;justify-content:flex-end}.actctl select,.actctl .deid{flex:1;width:auto}.actctl .deform .btn,.actctl .btn{width:auto}.actctl form{flex-wrap:wrap}}
       .headpills{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
       .pill.xpcount{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;font-size:calc(13px*var(--hk-fs,1));font-weight:700}
-      .invbody{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px;padding:14px;align-items:center}.invring{width:100%;max-width:260px;margin:auto}.invseg{cursor:pointer}.invseg.dim{opacity:.3}.invseg{transition:opacity .12s,stroke-width .12s}.invbody:has(.invseg:hover) .invseg:not(:hover){opacity:.3}.invseg:hover{stroke-width:32}.invtypes tr[data-seg]:hover td{background:var(--hk-soft)}.invbody:has(tr[data-seg="0"]:hover) .invseg[data-seg="0"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="0"]:hover) .invseg:not([data-seg="0"]){opacity:.3}.invbody:has(.invseg[data-seg="0"]:hover) tr[data-seg="0"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="1"]:hover) .invseg[data-seg="1"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="1"]:hover) .invseg:not([data-seg="1"]){opacity:.3}.invbody:has(.invseg[data-seg="1"]:hover) tr[data-seg="1"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="2"]:hover) .invseg[data-seg="2"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="2"]:hover) .invseg:not([data-seg="2"]){opacity:.3}.invbody:has(.invseg[data-seg="2"]:hover) tr[data-seg="2"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="3"]:hover) .invseg[data-seg="3"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="3"]:hover) .invseg:not([data-seg="3"]){opacity:.3}.invbody:has(.invseg[data-seg="3"]:hover) tr[data-seg="3"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="4"]:hover) .invseg[data-seg="4"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="4"]:hover) .invseg:not([data-seg="4"]){opacity:.3}.invbody:has(.invseg[data-seg="4"]:hover) tr[data-seg="4"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="5"]:hover) .invseg[data-seg="5"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="5"]:hover) .invseg:not([data-seg="5"]){opacity:.3}.invbody:has(.invseg[data-seg="5"]:hover) tr[data-seg="5"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="6"]:hover) .invseg[data-seg="6"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="6"]:hover) .invseg:not([data-seg="6"]){opacity:.3}.invbody:has(.invseg[data-seg="6"]:hover) tr[data-seg="6"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="7"]:hover) .invseg[data-seg="7"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="7"]:hover) .invseg:not([data-seg="7"]){opacity:.3}.invbody:has(.invseg[data-seg="7"]:hover) tr[data-seg="7"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="8"]:hover) .invseg[data-seg="8"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="8"]:hover) .invseg:not([data-seg="8"]){opacity:.3}.invbody:has(.invseg[data-seg="8"]:hover) tr[data-seg="8"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="9"]:hover) .invseg[data-seg="9"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="9"]:hover) .invseg:not([data-seg="9"]){opacity:.3}.invbody:has(.invseg[data-seg="9"]:hover) tr[data-seg="9"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="10"]:hover) .invseg[data-seg="10"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="10"]:hover) .invseg:not([data-seg="10"]){opacity:.3}.invbody:has(.invseg[data-seg="10"]:hover) tr[data-seg="10"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="11"]:hover) .invseg[data-seg="11"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="11"]:hover) .invseg:not([data-seg="11"]){opacity:.3}.invbody:has(.invseg[data-seg="11"]:hover) tr[data-seg="11"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="12"]:hover) .invseg[data-seg="12"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="12"]:hover) .invseg:not([data-seg="12"]){opacity:.3}.invbody:has(.invseg[data-seg="12"]:hover) tr[data-seg="12"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="13"]:hover) .invseg[data-seg="13"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="13"]:hover) .invseg:not([data-seg="13"]){opacity:.3}.invbody:has(.invseg[data-seg="13"]:hover) tr[data-seg="13"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="14"]:hover) .invseg[data-seg="14"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="14"]:hover) .invseg:not([data-seg="14"]){opacity:.3}.invbody:has(.invseg[data-seg="14"]:hover) tr[data-seg="14"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="15"]:hover) .invseg[data-seg="15"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="15"]:hover) .invseg:not([data-seg="15"]){opacity:.3}.invbody:has(.invseg[data-seg="15"]:hover) tr[data-seg="15"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="16"]:hover) .invseg[data-seg="16"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="16"]:hover) .invseg:not([data-seg="16"]){opacity:.3}.invbody:has(.invseg[data-seg="16"]:hover) tr[data-seg="16"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="17"]:hover) .invseg[data-seg="17"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="17"]:hover) .invseg:not([data-seg="17"]){opacity:.3}.invbody:has(.invseg[data-seg="17"]:hover) tr[data-seg="17"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="18"]:hover) .invseg[data-seg="18"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="18"]:hover) .invseg:not([data-seg="18"]){opacity:.3}.invbody:has(.invseg[data-seg="18"]:hover) tr[data-seg="18"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="19"]:hover) .invseg[data-seg="19"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="19"]:hover) .invseg:not([data-seg="19"]){opacity:.3}.invbody:has(.invseg[data-seg="19"]:hover) tr[data-seg="19"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="20"]:hover) .invseg[data-seg="20"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="20"]:hover) .invseg:not([data-seg="20"]){opacity:.3}.invbody:has(.invseg[data-seg="20"]:hover) tr[data-seg="20"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="21"]:hover) .invseg[data-seg="21"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="21"]:hover) .invseg:not([data-seg="21"]){opacity:.3}.invbody:has(.invseg[data-seg="21"]:hover) tr[data-seg="21"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="22"]:hover) .invseg[data-seg="22"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="22"]:hover) .invseg:not([data-seg="22"]){opacity:.3}.invbody:has(.invseg[data-seg="22"]:hover) tr[data-seg="22"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="23"]:hover) .invseg[data-seg="23"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="23"]:hover) .invseg:not([data-seg="23"]){opacity:.3}.invbody:has(.invseg[data-seg="23"]:hover) tr[data-seg="23"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="24"]:hover) .invseg[data-seg="24"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="24"]:hover) .invseg:not([data-seg="24"]){opacity:.3}.invbody:has(.invseg[data-seg="24"]:hover) tr[data-seg="24"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="25"]:hover) .invseg[data-seg="25"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="25"]:hover) .invseg:not([data-seg="25"]){opacity:.3}.invbody:has(.invseg[data-seg="25"]:hover) tr[data-seg="25"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="26"]:hover) .invseg[data-seg="26"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="26"]:hover) .invseg:not([data-seg="26"]){opacity:.3}.invbody:has(.invseg[data-seg="26"]:hover) tr[data-seg="26"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="27"]:hover) .invseg[data-seg="27"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="27"]:hover) .invseg:not([data-seg="27"]){opacity:.3}.invbody:has(.invseg[data-seg="27"]:hover) tr[data-seg="27"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="28"]:hover) .invseg[data-seg="28"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="28"]:hover) .invseg:not([data-seg="28"]){opacity:.3}.invbody:has(.invseg[data-seg="28"]:hover) tr[data-seg="28"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="29"]:hover) .invseg[data-seg="29"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="29"]:hover) .invseg:not([data-seg="29"]){opacity:.3}.invbody:has(.invseg[data-seg="29"]:hover) tr[data-seg="29"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="rest"]:hover) .invseg[data-seg="rest"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="rest"]:hover) .invseg:not([data-seg="rest"]){opacity:.3}.invbody:has(.invseg[data-seg="rest"]:hover) tr[data-seg="rest"] td{background:var(--hk-soft)}.invmid{font-size:24px;font-weight:500;fill:var(--hk-text)}.invsub{font-size:12px;fill:var(--hk-muted)}.invtypes{width:100%;border-collapse:collapse;font-size:calc(13px*var(--hk-fs,1))}.invtypes th{font-weight:400;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1));text-align:right;padding:4px 8px}.invtypes td{padding:6px 8px;text-align:right;border-top:1px solid var(--hk-border)}.invtypes th:first-child,.invtypes td:first-child{text-align:left}.invtypes tr.sel td{background:var(--hk-soft)}.invtypes tr.dim td{color:var(--hk-muted)}.invtypes .invall td{font-weight:600}.invtypes .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:8px}.invtypes .invtype{display:inline-flex;align-items:center}.invtypes+.btn{margin-top:8px}@media(max-width:700px){.invbody{grid-template-columns:1fr}}.grid2.ovmid{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}.ovzone{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:14px;align-items:start;margin-top:14px}.factbar+.factbar{border-top:1px solid var(--hk-border)}.factbar .fact{border-top:0;padding-bottom:4px}.factbar .sysmeter{margin:2px 16px 12px}.exchips{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.exchip{display:inline-flex;align-items:center;gap:6px;padding:3px 12px;border:1px solid var(--hk-border);border-radius:99px;background:var(--hk-surface);color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1));--mdc-icon-size:15px}.filters.invfilters{display:flex;flex-wrap:wrap}.invfilters .listtools{padding:0;flex:0 0 auto;margin-left:auto}.invfilters #query{flex:1 1 220px;min-width:0}.invfilters select{flex:0 1 170px;min-width:0}@media(max-width:700px){.invfilters select{flex:1 1 40%}}.xpbody .filters{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0;margin:0 0 10px;border-bottom:0}@media(max-width:700px){.xpbody .filters{grid-template-columns:minmax(0,1fr)}}.xpbody input[type=search]{margin:0 0 10px}.xpbody .factnote{margin:0 0 8px}.xpbody .chips{padding:0;border:0;margin:10px 0}.xplist{border:1px solid var(--hk-border);border-radius:10px;overflow:hidden}.xplist .row:last-child{border-bottom:0}.xplist .tablefoot{border-radius:0}
+      .invbody{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px;padding:14px;align-items:center}.invring{width:100%;max-width:260px;margin:auto}.invseg{cursor:pointer}.invseg.dim{opacity:.3}.invseg{transition:opacity .12s,stroke-width .12s}.invbody:has(.invseg:hover) .invseg:not(:hover){opacity:.3}.invseg:hover{stroke-width:32}.invtypes tr[data-seg]:hover td{background:var(--hk-soft)}.invbody:has(tr[data-seg="0"]:hover) .invseg[data-seg="0"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="0"]:hover) .invseg:not([data-seg="0"]){opacity:.3}.invbody:has(.invseg[data-seg="0"]:hover) tr[data-seg="0"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="1"]:hover) .invseg[data-seg="1"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="1"]:hover) .invseg:not([data-seg="1"]){opacity:.3}.invbody:has(.invseg[data-seg="1"]:hover) tr[data-seg="1"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="2"]:hover) .invseg[data-seg="2"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="2"]:hover) .invseg:not([data-seg="2"]){opacity:.3}.invbody:has(.invseg[data-seg="2"]:hover) tr[data-seg="2"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="3"]:hover) .invseg[data-seg="3"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="3"]:hover) .invseg:not([data-seg="3"]){opacity:.3}.invbody:has(.invseg[data-seg="3"]:hover) tr[data-seg="3"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="4"]:hover) .invseg[data-seg="4"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="4"]:hover) .invseg:not([data-seg="4"]){opacity:.3}.invbody:has(.invseg[data-seg="4"]:hover) tr[data-seg="4"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="5"]:hover) .invseg[data-seg="5"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="5"]:hover) .invseg:not([data-seg="5"]){opacity:.3}.invbody:has(.invseg[data-seg="5"]:hover) tr[data-seg="5"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="6"]:hover) .invseg[data-seg="6"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="6"]:hover) .invseg:not([data-seg="6"]){opacity:.3}.invbody:has(.invseg[data-seg="6"]:hover) tr[data-seg="6"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="7"]:hover) .invseg[data-seg="7"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="7"]:hover) .invseg:not([data-seg="7"]){opacity:.3}.invbody:has(.invseg[data-seg="7"]:hover) tr[data-seg="7"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="8"]:hover) .invseg[data-seg="8"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="8"]:hover) .invseg:not([data-seg="8"]){opacity:.3}.invbody:has(.invseg[data-seg="8"]:hover) tr[data-seg="8"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="9"]:hover) .invseg[data-seg="9"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="9"]:hover) .invseg:not([data-seg="9"]){opacity:.3}.invbody:has(.invseg[data-seg="9"]:hover) tr[data-seg="9"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="10"]:hover) .invseg[data-seg="10"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="10"]:hover) .invseg:not([data-seg="10"]){opacity:.3}.invbody:has(.invseg[data-seg="10"]:hover) tr[data-seg="10"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="11"]:hover) .invseg[data-seg="11"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="11"]:hover) .invseg:not([data-seg="11"]){opacity:.3}.invbody:has(.invseg[data-seg="11"]:hover) tr[data-seg="11"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="12"]:hover) .invseg[data-seg="12"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="12"]:hover) .invseg:not([data-seg="12"]){opacity:.3}.invbody:has(.invseg[data-seg="12"]:hover) tr[data-seg="12"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="13"]:hover) .invseg[data-seg="13"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="13"]:hover) .invseg:not([data-seg="13"]){opacity:.3}.invbody:has(.invseg[data-seg="13"]:hover) tr[data-seg="13"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="14"]:hover) .invseg[data-seg="14"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="14"]:hover) .invseg:not([data-seg="14"]){opacity:.3}.invbody:has(.invseg[data-seg="14"]:hover) tr[data-seg="14"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="15"]:hover) .invseg[data-seg="15"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="15"]:hover) .invseg:not([data-seg="15"]){opacity:.3}.invbody:has(.invseg[data-seg="15"]:hover) tr[data-seg="15"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="16"]:hover) .invseg[data-seg="16"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="16"]:hover) .invseg:not([data-seg="16"]){opacity:.3}.invbody:has(.invseg[data-seg="16"]:hover) tr[data-seg="16"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="17"]:hover) .invseg[data-seg="17"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="17"]:hover) .invseg:not([data-seg="17"]){opacity:.3}.invbody:has(.invseg[data-seg="17"]:hover) tr[data-seg="17"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="18"]:hover) .invseg[data-seg="18"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="18"]:hover) .invseg:not([data-seg="18"]){opacity:.3}.invbody:has(.invseg[data-seg="18"]:hover) tr[data-seg="18"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="19"]:hover) .invseg[data-seg="19"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="19"]:hover) .invseg:not([data-seg="19"]){opacity:.3}.invbody:has(.invseg[data-seg="19"]:hover) tr[data-seg="19"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="20"]:hover) .invseg[data-seg="20"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="20"]:hover) .invseg:not([data-seg="20"]){opacity:.3}.invbody:has(.invseg[data-seg="20"]:hover) tr[data-seg="20"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="21"]:hover) .invseg[data-seg="21"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="21"]:hover) .invseg:not([data-seg="21"]){opacity:.3}.invbody:has(.invseg[data-seg="21"]:hover) tr[data-seg="21"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="22"]:hover) .invseg[data-seg="22"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="22"]:hover) .invseg:not([data-seg="22"]){opacity:.3}.invbody:has(.invseg[data-seg="22"]:hover) tr[data-seg="22"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="23"]:hover) .invseg[data-seg="23"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="23"]:hover) .invseg:not([data-seg="23"]){opacity:.3}.invbody:has(.invseg[data-seg="23"]:hover) tr[data-seg="23"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="24"]:hover) .invseg[data-seg="24"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="24"]:hover) .invseg:not([data-seg="24"]){opacity:.3}.invbody:has(.invseg[data-seg="24"]:hover) tr[data-seg="24"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="25"]:hover) .invseg[data-seg="25"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="25"]:hover) .invseg:not([data-seg="25"]){opacity:.3}.invbody:has(.invseg[data-seg="25"]:hover) tr[data-seg="25"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="26"]:hover) .invseg[data-seg="26"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="26"]:hover) .invseg:not([data-seg="26"]){opacity:.3}.invbody:has(.invseg[data-seg="26"]:hover) tr[data-seg="26"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="27"]:hover) .invseg[data-seg="27"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="27"]:hover) .invseg:not([data-seg="27"]){opacity:.3}.invbody:has(.invseg[data-seg="27"]:hover) tr[data-seg="27"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="28"]:hover) .invseg[data-seg="28"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="28"]:hover) .invseg:not([data-seg="28"]){opacity:.3}.invbody:has(.invseg[data-seg="28"]:hover) tr[data-seg="28"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="29"]:hover) .invseg[data-seg="29"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="29"]:hover) .invseg:not([data-seg="29"]){opacity:.3}.invbody:has(.invseg[data-seg="29"]:hover) tr[data-seg="29"] td{background:var(--hk-soft)}.invbody:has(tr[data-seg="rest"]:hover) .invseg[data-seg="rest"]{opacity:1;stroke-width:32}.invbody:has(tr[data-seg="rest"]:hover) .invseg:not([data-seg="rest"]){opacity:.3}.invbody:has(.invseg[data-seg="rest"]:hover) tr[data-seg="rest"] td{background:var(--hk-soft)}.invmid{font-size:24px;font-weight:500;fill:var(--hk-text)}.invsub{font-size:12px;fill:var(--hk-muted)}.invtypes{width:100%;border-collapse:collapse;font-size:calc(13px*var(--hk-fs,1))}.invtypes th{font-weight:400;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1));text-align:right;padding:4px 8px}.invtypes td{padding:6px 8px;text-align:right;border-top:1px solid var(--hk-border)}.invtypes th:first-child,.invtypes td:first-child{text-align:left}.invtypes tr.sel td{background:var(--hk-soft)}.invtypes tr.dim td{color:var(--hk-muted)}.invtypes .invall td{font-weight:600}.invtypes .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:8px}.invtypes .invtype{display:inline-flex;align-items:center}.invtypes+.btn{margin-top:8px}@media(max-width:700px){.invbody{grid-template-columns:1fr}}.exchips{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.exchip{display:inline-flex;align-items:center;gap:6px;padding:3px 12px;border:1px solid var(--hk-border);border-radius:99px;background:var(--hk-surface);color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1));--mdc-icon-size:15px}.filters.invfilters{display:flex;flex-wrap:wrap}.invfilters .listtools{padding:0;flex:0 0 auto;margin-left:auto}.invfilters #query{flex:1 1 220px;min-width:0}.invfilters select{flex:0 1 170px;min-width:0}@media(max-width:700px){.invfilters select{flex:1 1 40%}}.xpbody .filters{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0;margin:0 0 10px;border-bottom:0}@media(max-width:700px){.xpbody .filters{grid-template-columns:minmax(0,1fr)}}.xpbody input[type=search]{margin:0 0 10px}.xpbody .factnote{margin:0 0 8px}.xpbody .chips{padding:0;border:0;margin:10px 0}.xplist{border:1px solid var(--hk-border);border-radius:10px;overflow:hidden}.xplist .row:last-child{border-bottom:0}.xplist .tablefoot{border-radius:0}
       .xpclose{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
       button.ring{border:0;padding:0;cursor:pointer;color:inherit;font:inherit}button.ring:focus-visible{outline:2px solid var(--hk-blue);outline-offset:3px}.healthwhy{display:grid;gap:6px;max-width:560px;margin:-4px 0 14px;padding:14px 16px;border:1px solid var(--hk-border);border-radius:12px;background:var(--hk-soft)}.healthwhy .row{display:flex;justify-content:space-between;gap:16px;padding:0;border:0;background:transparent}.healthwhy .row.minus{color:var(--hk-muted)}.healthwhy .row.total{border-top:1px solid var(--hk-border);padding-top:6px;font-weight:700}.healthwhy small{color:var(--hk-muted)}.healthwhy .btn{justify-self:start}
       .btn.small{padding:5px 11px;font-size:calc(13px*var(--hk-fs,1))}.notehint{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px}.notehint small{display:block;color:var(--hk-muted)}.row.seeall{justify-content:flex-start;color:var(--hk-blue-text);font-weight:600}.logsuggest{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin:12px 16px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--hk-blue) 9%,transparent)}
@@ -1965,9 +1956,9 @@ class StylesMixin {
       .mcprow .row-text small{white-space:normal;overflow:visible;text-overflow:clip}.mcprow .seg{flex-wrap:nowrap;justify-content:flex-end}@media(max-width:640px){.mcprow .seg{grid-column:1/-1;grid-row:2;justify-content:flex-start;padding-left:52px}}.mcpneeds{color:var(--hk-amber)}.mcpnote{display:flex;gap:10px;align-items:flex-start;margin:12px 16px;padding:10px 12px;border-radius:10px;background:var(--hk-soft);font-size:calc(13px*var(--hk-fs,1));line-height:1.5}.mcpnote ha-icon{--mdc-icon-size:18px;flex:none;margin-top:1px;color:var(--hk-muted)}.mcpcalls{margin-left:8px;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1));font-weight:400}.mcphow .mcpsteps{display:grid;gap:8px;margin:6px 0 0;padding-left:20px;font-size:calc(13px*var(--hk-fs,1));line-height:1.6}.mcpchip{display:inline-block;margin:1px 2px;padding:1px 7px;border-radius:6px;background:var(--hk-soft);border:1px solid var(--hk-border);font-size:calc(12px*var(--hk-fs,1))}
       .statusopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}.statusopt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--hk-border);border-radius:10px;cursor:pointer;background:var(--hk-surface)}.statusopt.on{border-color:var(--hk-blue-solid);box-shadow:0 0 0 1px var(--hk-blue-solid)}.actionarea{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:8px 14px 12px;padding:14px 16px;border:1px solid var(--hk-border);border-radius:12px;background:color-mix(in srgb,var(--hk-soft) 55%,var(--hk-surface))}.actionarea.excform{border-top:1px solid var(--hk-border)}.actionarea .acthead{display:flex;align-items:center;justify-content:space-between;gap:8px}.actionarea .acthead strong{font-size:calc(15px*var(--hk-fs,1))}.actionarea .mbtns{display:flex;justify-content:flex-end;gap:8px;padding-top:12px;border-top:1px solid var(--hk-border)}.actionarea .statusrow select{flex:0 1 auto}.actionarea input:focus-visible{outline:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--hk-blue) 35%,transparent)}.actionarea .excgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 16px;align-items:start}.actionarea .mbtns .btn{flex:none}.actionarea .statusopt{padding:8px 10px}.actionarea .statusopts{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
       .statusopt input{margin:3px 0 0;flex:none}.statusopt .stico{display:inline-flex;align-items:center;justify-content:center;flex:none;width:34px;height:34px;border-radius:10px;background:var(--hk-soft);color:var(--hk-muted);font-style:normal}.statusopt.green .stico{background:color-mix(in srgb,var(--hk-green) 14%,var(--hk-surface));color:var(--hk-green)}.statusopt.amber .stico{background:color-mix(in srgb,var(--hk-amber) 18%,var(--hk-surface));color:var(--hk-amber)}.statusopt.green.on{border-color:var(--hk-green);box-shadow:0 0 0 1px var(--hk-green)}.statusopt.amber.on{border-color:var(--hk-amber);box-shadow:0 0 0 1px var(--hk-amber)}.statusopt span{display:grid;gap:2px;min-width:0}.statusopt small{color:var(--hk-muted);font-size:12.5px;white-space:normal}.statusform{display:grid;gap:10px}.statusrow{display:flex;gap:8px;flex-wrap:wrap}.statusrow input{flex:1 1 220px;min-width:0}.reasonchips{display:flex;gap:6px;flex-wrap:wrap}.reasonchips .btn{font-size:12.5px;padding:2px 10px}.statusform .mbtns{display:flex;gap:8px;justify-content:flex-end}.finding .polform.statusform{grid-template-columns:minmax(0,1fr);align-items:stretch}.menuitem span{display:grid;text-align:left}.menuitem small{color:var(--hk-muted);font-size:12px}.fbtns .btn.ha{background:none;box-shadow:none;border-color:var(--hk-border)}
-      .statustext h2 .headlink{text-decoration:underline;text-decoration-thickness:2px;text-decoration-color:color-mix(in srgb,currentColor 25%,transparent);text-underline-offset:5px}.statustext p .link{font-size:inherit}.todogrp{display:flex;gap:8px;align-items:center}.foldhd small{text-transform:none;letter-spacing:0;font-weight:400;margin-left:6px}.todogrp.red{color:var(--hk-red)}.relpills{display:flex;flex-wrap:wrap;gap:4px;max-width:240px}.btctl .btn.miss,.btn.quiet.miss{border:1px dashed color-mix(in srgb,var(--hk-amber) 60%,var(--hk-border));padding:2px 8px;gap:4px}@media(max-width:560px){.listbar{gap:8px}.listbar>input{flex:1 1 100%}.listbar .sortgroup{flex:1 1 calc(100% - 120px);min-width:0;margin-left:0}.listbar .sortgroup select{flex:1 1 auto}.listbar-actions{flex:none;margin-left:0}}@media(max-width:640px){.tablewrap.lt.objs tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:10px 12px}.tablewrap.lt.objs td{display:block;padding:0;border:0;margin:0}.tablewrap.lt.objs td.selcol{flex:0 0 24px;width:24px;min-width:24px;max-width:24px}.tablewrap.lt.objs td:nth-child(2){flex:1 1 calc(100% - 44px);min-width:0}.tablewrap.lt.objs td:nth-child(n+3){display:inline-flex;align-items:center;gap:6px;font-size:calc(12px*var(--hk-fs,1));color:var(--hk-muted)}.tablewrap.lt.objs td:nth-child(3){margin-left:32px}.tablewrap.lt.objs tr:has(>td.selcol:first-child:not(:last-child)){position:relative;padding-left:44px}.tablewrap.lt.objs tr:has(>td.selcol:first-child:not(:last-child))>td.selcol:first-child{position:absolute;left:12px;top:12px}.tablewrap.lt.objs tr:has(>td.selcol:first-child:not(:last-child))>td:nth-child(2){flex:1 1 100%}.tablewrap.lt.objs tr:has(>td.selcol:first-child:not(:last-child))>td:nth-child(3){margin-left:0}.tablewrap.lt.objs td.selcol:first-child .selbox{margin:0}.tablewrap.lt.objs td[data-label]::before{display:none}.tablewrap.lt.objs .agestamp{display:none}}.levelsrow .row-text small{white-space:normal;overflow:visible;text-overflow:clip}.row.zero{opacity:.75;cursor:default}.row.zero:hover{background:none}.todogrp .todofold{display:inline-flex;align-items:center;gap:8px;padding:0;border:0;background:none;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}.todogrp .todofold ha-icon{--mdc-icon-size:16px;margin-left:-2px}.todogrp.care{margin-top:18px;margin-bottom:10px;padding-top:12px;border-top:1px solid var(--hk-border)}.whygroups{display:grid;gap:4px;margin-bottom:10px}.whygroups p{margin:0}.why-red{color:var(--hk-red)}.why-open{color:var(--hk-amber)}.why-care{color:var(--hk-muted)}
+      .ovsay p .headlink{text-decoration:underline;text-decoration-thickness:2px;text-decoration-color:color-mix(in srgb,currentColor 25%,transparent);text-underline-offset:5px}.todogrp{display:flex;gap:8px;align-items:center}.foldhd small{text-transform:none;letter-spacing:0;font-weight:400;margin-left:6px}.todogrp.red{color:var(--hk-red)}.relpills{display:flex;flex-wrap:wrap;gap:4px;max-width:240px}.btctl .btn.miss,.btn.quiet.miss{border:1px dashed color-mix(in srgb,var(--hk-amber) 60%,var(--hk-border));padding:2px 8px;gap:4px}@media(max-width:560px){.listbar{gap:8px}.listbar>input{flex:1 1 100%}.listbar .sortgroup{flex:1 1 calc(100% - 120px);min-width:0;margin-left:0}.listbar .sortgroup select{flex:1 1 auto}.listbar-actions{flex:none;margin-left:0}}@media(max-width:640px){.tablewrap.lt.objs tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:10px 12px}.tablewrap.lt.objs td{display:block;padding:0;border:0;margin:0}.tablewrap.lt.objs td.selcol{flex:0 0 24px;width:24px;min-width:24px;max-width:24px}.tablewrap.lt.objs td:nth-child(2){flex:1 1 calc(100% - 44px);min-width:0}.tablewrap.lt.objs td:nth-child(n+3){display:inline-flex;align-items:center;gap:6px;font-size:calc(12px*var(--hk-fs,1));color:var(--hk-muted)}.tablewrap.lt.objs td:nth-child(3){margin-left:32px}.tablewrap.lt.objs tr:has(>td.selcol:first-child:not(:last-child)){position:relative;padding-left:44px}.tablewrap.lt.objs tr:has(>td.selcol:first-child:not(:last-child))>td.selcol:first-child{position:absolute;left:12px;top:12px}.tablewrap.lt.objs tr:has(>td.selcol:first-child:not(:last-child))>td:nth-child(2){flex:1 1 100%}.tablewrap.lt.objs tr:has(>td.selcol:first-child:not(:last-child))>td:nth-child(3){margin-left:0}.tablewrap.lt.objs td.selcol:first-child .selbox{margin:0}.tablewrap.lt.objs td[data-label]::before{display:none}.tablewrap.lt.objs .agestamp{display:none}}.levelsrow .row-text small{white-space:normal;overflow:visible;text-overflow:clip}.row.zero{opacity:.75;cursor:default}.row.zero:hover{background:none}.todogrp .todofold{display:inline-flex;align-items:center;gap:8px;padding:0;border:0;background:none;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}.todogrp .todofold ha-icon{--mdc-icon-size:16px;margin-left:-2px}.todogrp.care{margin-top:18px;margin-bottom:10px;padding-top:12px;border-top:1px solid var(--hk-border)}.whygroups{display:grid;gap:4px;margin-bottom:10px}.whygroups p{margin:0}.why-red{color:var(--hk-red)}.why-open{color:var(--hk-amber)}.why-care{color:var(--hk-muted)}
       .decbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}.decbar .kpi{text-align:left}.decbar .warntext{color:var(--hk-amber)}@media(max-width:640px){.decbar{grid-template-columns:repeat(2,minmax(0,1fr))}}.row.duerow{background:color-mix(in srgb,var(--hk-amber) 7%,transparent)}.rowacts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.link.strong{font-weight:600;color:inherit;text-align:left}
-      .findsum{display:grid;grid-template-columns:minmax(150px,200px) 1fr;gap:10px 14px;align-items:start;margin-bottom:12px}.sumall{display:grid;gap:4px;margin-top:22px}.sumrows{display:grid;gap:8px;min-width:0}.findsum .sumgroup{display:grid;gap:4px}.findsum .sumgrouphead{margin:0 0 0 2px;font-weight:600}.sumtile.zero{background:transparent;border-style:dashed;border-left-style:solid;box-shadow:none}.sumtile.zero .sumvalue{color:var(--hk-muted);font-weight:500}.findsum .sumgrouphead.zero{color:var(--hk-muted)}.dbfold{display:grid;gap:6px;padding:8px 16px 12px}.dbfold .sectionlabel{margin-top:4px}.dbshare{display:flex;align-items:center;gap:10px;min-width:140px}.foldhead .dbshare{width:260px}@media(max-width:600px){.foldhead .dbshare{width:140px}}.dbshare .sysshare{flex:1}.dbshare b{min-width:3.2em;text-align:right;font-weight:500}.findsum{grid-template-columns:repeat(calc(var(--k,5) + 1),minmax(0,1fr));grid-template-rows:auto 1fr auto 1fr;gap:6px 8px;align-items:stretch}.findsum .sumall{grid-column:1;grid-row:2/5;margin-top:0;display:grid}.findsum .sumhead{grid-column:2/-1;display:flex;align-items:end}.findsum .sumrow{display:contents}.findsum .sumrow>.sumtile{grid-row:var(--r)}.findsum .sumtile{grid-template-rows:auto auto 1fr 12px auto}.findsum .sumtile>.ibar{grid-row:4;align-self:end;margin-top:0}.findsum .sumtile>.spark-row{grid-row:5}.findsum .sumtile .sumlabel{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:640px){.findsum .sumtile .sumlabel{white-space:normal;overflow:visible}}.sumtotal{position:relative}.sumtotal .sumstretch{position:absolute;inset:0;border:0;border-radius:inherit;background:none;cursor:pointer;padding:0}.sumtotal:hover{background:var(--hk-soft)}.sumtotal>.sumsubs{grid-row:3;align-self:start;display:grid;gap:2px;justify-items:start;position:relative;z-index:1;pointer-events:none}.sumtotal>.sumsubs .sumfollow{pointer-events:auto;text-align:left;padding:0;margin:0}@media(max-width:760px){.findsum{display:block}.findsum .sumall{margin-bottom:8px}.findsum .sumhead{margin:8px 0 4px}.findsum .sumrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:6px}.findsum .sumrow>.sumtile{grid-row:auto}}.findsum button.sumgrouphead{justify-self:start;display:inline-flex;align-items:center;gap:4px;padding:1px 9px 1px 7px;border:1px solid var(--hk-border);border-radius:999px;background:var(--hk-surface);box-shadow:var(--hk-sh1);font:inherit;font-size:calc(12px*var(--hk-fs,1));font-weight:600;cursor:pointer;margin-left:0}.findsum button.sumgrouphead:hover{background:var(--hk-soft)}.findsum button.sumgrouphead[aria-pressed=true]{border-color:var(--hk-blue);color:var(--hk-blue-text);background:color-mix(in srgb,var(--hk-blue) 9%,var(--hk-surface))}.findsum button.sumgrouphead ha-icon{--mdc-icon-size:14px}.findsum button.sumgrouphead[aria-pressed=true] ha-icon{display:none}.findsum button.sumgrouphead[aria-pressed=true]:before{content:"\\2713";margin-right:.2em}.findsum .sumgrouphead.red{color:color-mix(in srgb,var(--hk-red) 75%,var(--hk-muted))}.findsum .sumgrouphead.warn{color:color-mix(in srgb,var(--hk-amber) 75%,var(--hk-muted))}.sumtiles.compact{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.sumtiles.compact .sumtile{padding:8px 10px;gap:0}.sumtiles.compact .sumvalue{font-size:calc(19px*var(--hk-fs,1))}.sumtiles.compact .spark{height:24px}.sumtiles.compact .spark-row{padding-top:2px}.sumtiles.compact small{font-size:calc(11.5px*var(--hk-fs,1))}/* Every tile of a row shares four lines: title, figure, the text that may run over several lines, and the curve at the bottom; the free space sits between text and curve. */.sumtiles,.sumtiles.even{grid-auto-rows:auto}.sumtile{display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:2px;align-content:start}.sumtiles.compact .sumtile{row-gap:0}.sumtile>.sumlabel{grid-row:1}.sumtile>.sumvalue{grid-row:2}.sumtile>small{grid-row:3;align-self:start}.sumtile>.spark-row{grid-row:4;align-self:end;margin-top:0}.kpis{grid-auto-rows:auto}.kpis>.kpi{display:grid;grid-row:span 5;grid-template-rows:subgrid;row-gap:2px;align-content:start}.kpis>.kpi>.kpilabel{grid-row:1}.kpis>.kpi>strong{grid-row:2}.kpis>.kpi>.kpisub{grid-row:3;align-self:start}.kpis>.kpi>.ibar{grid-row:4;align-self:end}.kpis>.kpi>.spark-row{grid-row:5;align-self:end;margin-top:0}.navtiles.compact{grid-auto-rows:auto}.navtiles.compact .taskcard{grid-row:span 4;grid-template-rows:subgrid;align-content:start;align-items:start}.navtiles.compact .taskcard>ha-icon{align-self:center}.navtiles.compact .taskcard>strong{grid-row:1}.navtiles.compact .taskcard>.setpill{grid-row:2}.navtiles.compact .taskcard>small{grid-row:3}.navtiles.compact .taskcard>.navfacts{grid-row:4;align-self:start}.navtiles.compact.equal{grid-auto-rows:1fr}.navtiles.compact.equal .taskcard{grid-row:auto;grid-template-rows:auto auto auto auto;align-content:start;align-items:start}.sumfollow{justify-self:start;font-size:calc(12.5px*var(--hk-fs,1))}.sumfollow.on{text-decoration:underline}@media(max-width:700px){.findsum{grid-template-columns:1fr}.sumall{margin-top:0}}.hintrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;margin-bottom:0}.hintbtn .hshort{display:none}@media(max-width:600px){.hintrow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}.hintrow::-webkit-scrollbar{display:none}.hintlabel{display:none}.hintbtn{flex:none}.hintbtn .hlong{display:none}.hintbtn .hshort{display:inline}}.hintlabel{font-size:calc(12px*var(--hk-fs,1));font-weight:600;color:var(--hk-muted);text-transform:uppercase;letter-spacing:.04em}.hintbtn{display:inline-flex;gap:6px;align-items:center;padding:5px 12px;border-radius:99px;border:1px solid var(--hk-border);background:var(--hk-soft);font:inherit;color:inherit;cursor:pointer}.hintbtn.warn{background:color-mix(in srgb,var(--hk-amber) 14%,var(--hk-surface))}.hintbtn.act{border-color:var(--hk-blue-solid);background:var(--hk-blue-solid);color:var(--hk-on);font-weight:600}.hintbtn.on{border-color:var(--hk-blue-solid)}.hintbtn ha-icon{--mdc-icon-size:18px}.chip.sub{border-style:dashed}.chip.sub:not(.active){color:var(--hk-text)}
+      .findsum{display:grid;grid-template-columns:minmax(150px,200px) 1fr;gap:10px 14px;align-items:start;margin-bottom:12px}.sumall{display:grid;gap:4px;margin-top:22px}.sumrows{display:grid;gap:8px;min-width:0}.findsum .sumgroup{display:grid;gap:4px}.findsum .sumgrouphead{margin:0 0 0 2px;font-weight:600}.sumtile.zero{background:transparent;border-style:dashed;border-left-style:solid;box-shadow:none}.sumtile.zero .sumvalue{color:var(--hk-muted);font-weight:500}.findsum .sumgrouphead.zero{color:var(--hk-muted)}.dbfold{display:grid;gap:6px;padding:8px 16px 12px}.dbfold .sectionlabel{margin-top:4px}.dbshare{display:flex;align-items:center;gap:10px;min-width:140px}.foldhead .dbshare{width:260px}@media(max-width:600px){.foldhead .dbshare{width:140px}}.dbshare .sysshare{flex:1}.dbshare b{min-width:3.2em;text-align:right;font-weight:500}.findsum{grid-template-columns:repeat(calc(var(--k,5) + 1),minmax(0,1fr));grid-template-rows:auto 1fr auto 1fr;gap:6px 8px;align-items:stretch}.findsum .sumall{grid-column:1;grid-row:2/5;margin-top:0;display:grid}.findsum .sumhead{grid-column:2/-1;display:flex;align-items:end}.findsum .sumrow{display:contents}.findsum .sumrow>.sumtile{grid-row:var(--r)}.findsum .sumtile{grid-template-rows:auto auto 1fr 12px auto}.findsum .sumtile>.ibar{grid-row:4;align-self:end;margin-top:0}.findsum .sumtile>.spark-row{grid-row:5}.findsum .sumtile .sumlabel{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:640px){.findsum .sumtile .sumlabel{white-space:normal;overflow:visible}}.sumtotal{position:relative}.sumtotal .sumstretch{position:absolute;inset:0;border:0;border-radius:inherit;background:none;cursor:pointer;padding:0}.sumtotal:hover{background:var(--hk-soft)}.sumtotal>.sumsubs{grid-row:3;align-self:start;display:grid;gap:2px;justify-items:start;position:relative;z-index:1;pointer-events:none}.sumtotal>.sumsubs .sumfollow{pointer-events:auto;text-align:left;padding:0;margin:0}@media(max-width:760px){.findsum{display:block}.findsum .sumall{margin-bottom:8px}.findsum .sumhead{margin:8px 0 4px}.findsum .sumrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:6px}.findsum .sumrow>.sumtile{grid-row:auto}}.findsum button.sumgrouphead{justify-self:start;display:inline-flex;align-items:center;gap:4px;padding:1px 9px 1px 7px;border:1px solid var(--hk-border);border-radius:999px;background:var(--hk-surface);box-shadow:var(--hk-sh1);font:inherit;font-size:calc(12px*var(--hk-fs,1));font-weight:600;cursor:pointer;margin-left:0}.findsum button.sumgrouphead:hover{background:var(--hk-soft)}.findsum button.sumgrouphead[aria-pressed=true]{border-color:var(--hk-blue);color:var(--hk-blue-text);background:color-mix(in srgb,var(--hk-blue) 9%,var(--hk-surface))}.findsum button.sumgrouphead ha-icon{--mdc-icon-size:14px}.findsum button.sumgrouphead[aria-pressed=true] ha-icon{display:none}.findsum button.sumgrouphead[aria-pressed=true]:before{content:"\\2713";margin-right:.2em}.findsum .sumgrouphead.red{color:color-mix(in srgb,var(--hk-red) 75%,var(--hk-muted))}.findsum .sumgrouphead.warn{color:color-mix(in srgb,var(--hk-amber) 75%,var(--hk-muted))}.sumtiles.compact{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.sumtiles.compact .sumtile{padding:8px 10px;gap:0}.sumtiles.compact .sumvalue{font-size:calc(19px*var(--hk-fs,1))}.sumtiles.compact .spark{height:24px}.sumtiles.compact .spark-row{padding-top:2px}.sumtiles.compact small{font-size:calc(11.5px*var(--hk-fs,1))}/* Every tile of a row shares four lines: title, figure, the text that may run over several lines, and the curve at the bottom; the free space sits between text and curve. */.sumtiles,.sumtiles.even{grid-auto-rows:auto}.sumtile{display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:2px;align-content:start}.sumtiles.compact .sumtile{row-gap:0}.sumtile>.sumlabel{grid-row:1}.sumtile>.sumvalue{grid-row:2}.sumtile>small{grid-row:3;align-self:start}.sumtile>.spark-row{grid-row:4;align-self:end;margin-top:0}.navtiles.compact{grid-auto-rows:auto}.navtiles.compact .taskcard{grid-row:span 4;grid-template-rows:subgrid;align-content:start;align-items:start}.navtiles.compact .taskcard>ha-icon{align-self:center}.navtiles.compact .taskcard>strong{grid-row:1}.navtiles.compact .taskcard>.setpill{grid-row:2}.navtiles.compact .taskcard>small{grid-row:3}.navtiles.compact .taskcard>.navfacts{grid-row:4;align-self:start}.navtiles.compact.equal{grid-auto-rows:1fr}.navtiles.compact.equal .taskcard{grid-row:auto;grid-template-rows:auto auto auto auto;align-content:start;align-items:start}.sumfollow{justify-self:start;font-size:calc(12.5px*var(--hk-fs,1))}.sumfollow.on{text-decoration:underline}@media(max-width:700px){.findsum{grid-template-columns:1fr}.sumall{margin-top:0}}.hintrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;margin-bottom:0}.hintbtn .hshort{display:none}@media(max-width:600px){.hintrow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}.hintrow::-webkit-scrollbar{display:none}.hintlabel{display:none}.hintbtn{flex:none}.hintbtn .hlong{display:none}.hintbtn .hshort{display:inline}}.hintlabel{font-size:calc(12px*var(--hk-fs,1));font-weight:600;color:var(--hk-muted);text-transform:uppercase;letter-spacing:.04em}.hintbtn{display:inline-flex;gap:6px;align-items:center;padding:5px 12px;border-radius:99px;border:1px solid var(--hk-border);background:var(--hk-soft);font:inherit;color:inherit;cursor:pointer}.hintbtn.warn{background:color-mix(in srgb,var(--hk-amber) 14%,var(--hk-surface))}.hintbtn.act{border-color:var(--hk-blue-solid);background:var(--hk-blue-solid);color:var(--hk-on);font-weight:600}.hintbtn.on{border-color:var(--hk-blue-solid)}.hintbtn ha-icon{--mdc-icon-size:18px}.chip.sub{border-style:dashed}.chip.sub:not(.active){color:var(--hk-text)}
       .chip.warn:not(.active){border-color:var(--hk-amber)}
       .ibar{display:flex;gap:2px;height:6px;margin-top:6px;border-radius:3px;overflow:hidden}.ibar i{display:block;min-width:4px;border-radius:2px;background:var(--hk-muted)}.ibar .high{background:var(--hk-red)}.ibar .medium{background:var(--hk-amber)}.ibar .low{background:var(--hk-gray)}
       .findsum.topics{grid-template-rows:auto}.findsum.topics .sumall{grid-row:1;margin-top:0}.findsum.topics .sumrow>.sumtile{grid-row:1}@media(max-width:760px){.findsum.topics .sumall,.findsum.topics .sumrow>.sumtile{grid-row:auto}}.ctxrow{opacity:.7}.ctxnote .factnote{margin:0;display:block;padding-left:44px}.listmenu{margin:0}.listmenu .menuitem[aria-pressed="true"]{font-weight:600;color:var(--hk-blue)}.listmenu>summary.btn{display:inline-flex;align-items:center;gap:4px;width:auto;height:auto;padding:7px 10px;list-style:none;white-space:nowrap;border-radius:8px;color:var(--hk-blue-text)}.listmenu>summary::-webkit-details-marker{display:none}.listmenu .menupop{right:0;left:auto;min-width:220px}@media(max-width:560px){.listbar:has(.listmenu){position:relative}.listmenu{position:static}.listmenu .menupop{left:12px;right:12px;min-width:0}}.menuhead{padding:6px 14px 2px 42px;font-size:calc(11.5px*var(--hk-fs,1));font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--hk-muted)}.chipsep{width:1px;align-self:stretch;background:var(--hk-border);margin:0 4px}.fnotes{flex-wrap:wrap;gap:6px}.fchip{display:inline-flex;gap:4px;align-items:center}.fchip ha-icon{--mdc-icon-size:14px}
@@ -2043,6 +2034,28 @@ class StylesMixin {
       @container (max-width:480px){.markmorebody .mfield,.markmorebody .mfield.wide{grid-template-columns:minmax(0,1fr)}.markpane .markmorebody>.factnote{margin-left:0}}
       @media(max-width:600px){.markmorebody .mfield,.markmorebody .mfield.wide{grid-template-columns:minmax(0,1fr)}.markpane .markmorebody>.factnote{margin-left:0}.markmore>summary{flex-wrap:wrap}.markmore>summary span{flex:1 1 100%;order:3;white-space:normal}}
       .stormtable .namecell{max-width:none}.stormtable .namecell .cut{white-space:normal;overflow:visible;overflow-wrap:anywhere}@media(min-width:861px){.tablewrap th.numcol,.tablewrap td.numcol{text-align:right;font-variant-numeric:tabular-nums}}
+      .main:has(.ovpage){max-width:2400px}.ovwrap{container-type:inline-size}.ovpage .panel{margin:0}.ovpage>*,.ovpage>.panel{margin-bottom:16px}
+      .ovverdict{--c:var(--hk-green);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;padding:20px 22px;border:1px solid color-mix(in srgb,var(--c) 34%,var(--hk-border));border-radius:14px;background:color-mix(in srgb,var(--c) 7%,var(--hk-surface))}.ovverdict.red{--c:var(--hk-red)}.ovverdict.warn{--c:var(--hk-amber)}
+      .ovsay{min-width:0}.ovsay h1{margin:0;font-size:calc(26px*var(--hk-fs,1));line-height:1.2;letter-spacing:-.01em;overflow-wrap:anywhere}.ovsay p{margin:4px 0 0;font-size:calc(15px*var(--hk-fs,1));overflow-wrap:anywhere}.ovsay .ovmeta{color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1))}.ovmeta .link{display:inline;padding:0;min-height:0;font-size:inherit}.ovact{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+      .ovring{--r:46px;position:relative;width:calc(2*var(--r));height:calc(2*var(--r));padding:0;border:0;border-radius:50%;cursor:pointer;color:var(--hk-text);font:inherit;background:radial-gradient(circle,color-mix(in srgb,var(--c) 7%,var(--hk-surface)) 0 calc(var(--r) - 8px),transparent calc(var(--r) - 7.4px)),conic-gradient(var(--c) calc(var(--p)*1%),color-mix(in srgb,var(--c) 22%,var(--hk-surface)) 0)}.ovring:focus-visible{outline:2px solid var(--hk-blue);outline-offset:3px}
+      .ovring>span{display:grid;place-content:center;height:100%;text-align:center}.ovring b{font-size:calc(27px*var(--hk-fs,1));font-weight:650;line-height:1}.ovring small{margin-top:2px;font-size:calc(11px*var(--hk-fs,1));color:var(--hk-muted)}.ovring>i{position:absolute;right:-2px;bottom:-2px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:var(--hk-surface);background:var(--c);border:3px solid var(--hk-surface);--mdc-icon-size:16px}
+      .ovmid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(290px,1fr);gap:16px;align-items:start}.ovside{display:grid;gap:16px;min-width:0}.calm .ovmid,.simple .ovmid{grid-template-columns:minmax(0,1fr)}.calm .ovside{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}.ovmid:empty{display:none}.ovjob:focus{outline:none}.ovjob{border-bottom:1px solid var(--hk-border)}.ovjob .row{border-bottom:0}.ovjob.warn .tile.red{color:var(--hk-amber);background:color-mix(in srgb,var(--hk-amber) 14%,transparent)}.ovmore{justify-content:center;color:var(--hk-blue-text)}.ovlinks{margin:0;padding:12px 16px;border-top:1px solid var(--hk-border);font-size:calc(13px*var(--hk-fs,1));color:var(--hk-muted)}.ovlinks .link{display:inline;padding:0;min-height:0;font-size:inherit}
+      .ovnext ol{list-style:none;margin:0;padding:6px 8px 10px}.ovnext li{position:relative}.ovnext li button{display:grid;grid-template-columns:86px 28px minmax(0,1fr);gap:10px;align-items:start;width:100%;padding:8px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.ovnext li button:hover{background:var(--hk-soft)}.ovnext li button:focus-visible,.ovahead:focus-visible{outline:2px solid var(--hk-blue);outline-offset:-2px}
+      .ovwhen b,.ovwhen small{display:block}.ovwhen b{font-size:calc(13px*var(--hk-fs,1));font-weight:600}.ovwhen small{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.ovdot{position:relative;z-index:1;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--hk-soft);color:var(--hk-muted);--mdc-icon-size:16px}.ovnext li:not(:last-child)::before{content:"";position:absolute;left:117px;top:36px;bottom:-8px;width:2px;background:var(--hk-border)}
+      .ovagrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.ovarea{border-bottom:1px solid var(--hk-border)}.ovarea:nth-child(even){border-left:1px solid var(--hk-border)}.simple .ovagrid{grid-template-columns:minmax(0,1fr)}
+      .ovahead{display:grid;grid-template-columns:38px minmax(0,1fr) auto 18px;gap:12px;align-items:center;width:100%;min-height:64px;padding:10px 16px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.ovahead:hover{background:var(--hk-soft)}.ovahead>ha-icon{color:var(--hk-muted);--mdc-icon-size:18px}.ovahead .tile.mute{color:var(--hk-muted);background:var(--hk-soft)}
+      .ovstate{display:inline-flex;align-items:center;gap:7px;font-size:calc(12.5px*var(--hk-fs,1));font-weight:600;white-space:nowrap}.ovstate i{width:9px;height:9px;border-radius:50%;background:var(--hk-green)}.ovstate.ok,.ovstate.mute{font-weight:400;color:var(--hk-muted)}.ovstate.warn i{background:var(--hk-amber);border-radius:2px;transform:rotate(45deg)}.ovstate.red{color:var(--hk-red)}.ovstate.red i{background:var(--hk-red);border-radius:2px}.ovstate.mute i{background:none;border:2px solid var(--hk-muted);box-sizing:border-box}
+      .ovabody{border-top:1px solid var(--hk-border);background:color-mix(in srgb,var(--hk-soft) 45%,transparent)}.ovafoot{display:flex;justify-content:flex-end;padding:4px 12px 8px}.factlink{width:100%;border-left:0;border-right:0;border-bottom:0;background:none;color:inherit;font-family:inherit;text-align:left;cursor:pointer}.factlink:hover{background:var(--hk-soft)}.factlink b ha-icon{--mdc-icon-size:16px;color:var(--hk-muted)}.facts>.fact:first-child{border-top:0}
+      .ovinv{display:grid;grid-template-columns:auto minmax(80px,1fr) auto;gap:14px;align-items:center;padding:12px 16px;font-size:calc(13px*var(--hk-fs,1));color:var(--hk-muted)}.ovinv .bar{height:8px;margin:0;gap:2px}.ovinv>span:last-child{display:flex;flex-wrap:wrap;gap:4px 14px}.ovinv>span:last-child span{display:inline-flex;align-items:center;gap:6px}
+      .ovcharts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:16px}.ovchart .panelhead,.ovnext .panelhead{min-height:48px;padding:8px 16px}.ovcbody{padding:12px 16px 14px}.ovfig{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}.ovfig strong{font-size:calc(17px*var(--hk-fs,1))}.ovfig span{font-size:calc(13px*var(--hk-fs,1));color:var(--hk-muted)}.ovfig span.warn{color:var(--hk-text);font-weight:600}.ovbuild{margin:12px 0 0;font-size:calc(13px*var(--hk-fs,1));color:var(--hk-muted)}
+      .ovflow{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 0;font-size:calc(13px*var(--hk-fs,1))}.ovflow.muted,.ovflow .muted{color:var(--hk-muted)}.ovflow span:not(.pill),.ovflow .link{display:inline-flex;align-items:center;gap:5px;padding:0;min-height:0;font-size:inherit}.ovflow ha-icon{--mdc-icon-size:15px;color:var(--hk-muted)}.cx-line{width:14px;height:2px;border-radius:2px;background:var(--hk-blue)}.cx-line.s1{background:var(--hk-muted)}
+      .cx{margin-top:16px}.cx-plot{position:relative;height:110px;margin-right:58px}.cx-plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.cx polyline{fill:none;stroke:var(--hk-blue);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}.cx polyline.s1{stroke:var(--hk-muted)}.cx polygon{fill:var(--hk-blue);opacity:.1}
+      .cx-grid{position:absolute;left:0;right:0;height:1px;background:var(--hk-border)}.cx-grid small{position:absolute;left:calc(100% + 8px);top:-8px;font-size:11px;line-height:16px;color:var(--hk-muted);white-space:nowrap;font-variant-numeric:tabular-nums}.cx-dot{position:absolute;right:-5px;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--hk-blue);box-shadow:0 0 0 2px var(--hk-surface)}.cx-dot.s1{background:var(--hk-muted)}
+      .cx-bars{position:absolute;inset:0;display:flex;align-items:flex-end}.cx-bars span{flex:1 1 0;max-width:36px;margin:0 clamp(2px,3%,10px);border-radius:4px 4px 0 0;background:color-mix(in srgb,var(--hk-blue) 45%,var(--hk-surface))}.cx-bars span:last-child{background:var(--hk-blue)}.cx-bars span.warn{background:var(--hk-amber)}.cx-avg{position:absolute;left:0;right:0;border-top:1.5px dashed var(--hk-muted)}.cx-key{display:inline-block;width:16px;margin-right:6px;border-top:1.5px dashed var(--hk-muted);vertical-align:middle}.cx-x{display:flex;justify-content:space-between;gap:10px;margin:7px 58px 0 0;font-size:11.5px;color:var(--hk-muted)}
+      .cx-hits{position:absolute;inset:0}.cx-hits i{position:absolute;top:0;bottom:0;font-style:normal}.cx-hits i:hover{background:linear-gradient(var(--hk-muted),var(--hk-muted)) center/1px 100% no-repeat}.cx-hits i:hover::after{content:attr(data-cx);position:absolute;top:-6px;z-index:3;padding:4px 8px;border:1px solid var(--hk-border);border-radius:7px;font-size:12px;white-space:nowrap;color:var(--hk-text);background:var(--hk-surface);box-shadow:0 2px 8px rgba(0,0,0,.18);pointer-events:none}.cx-hits .l:hover::after{left:calc(50% + 8px)}.cx-hits .r:hover::after{right:calc(50% + 8px)}
+      @container (min-width:1400px){.ovpage:not(.simple){display:grid;grid-template-columns:minmax(0,3.6fr) repeat(6,minmax(0,1fr));gap:16px}.ovpage:not(.simple)>*{grid-column:1/-1;margin:0}.ovpage:not(.simple) :is(.ovmid,.ovside,.ovcharts){display:contents}.ovpage .ovtodo{grid-column:1;grid-row:span 2}.ovpage:not(.simple) .ovside>.panel{grid-column:span 3}.ovpage:not(.simple) .ovcharts>.panel{grid-column:span 2}.ovpage.calm:not(.simple){grid-template-columns:repeat(30,minmax(0,1fr))}.ovpage.calm:not(.simple) :is(.ovside,.ovcharts)>.panel{grid-column:span 6}.ovpage:not(.simple) .ovareas{order:1}.ovpage:not(.simple) .ovagrid{grid-template-columns:repeat(3,minmax(0,1fr))}.ovpage:not(.simple) .ovarea{border-left:0}.ovpage:not(.simple) .ovarea:not(:nth-child(3n+1)){border-left:1px solid var(--hk-border)}}
+      @container (max-width:820px){.ovmid,.ovagrid{grid-template-columns:minmax(0,1fr)}.ovarea:nth-child(even){border-left:0}}
+      @container (max-width:640px){.ovverdict{grid-template-columns:auto minmax(0,1fr);gap:12px 14px;padding:16px;align-items:start}.ovring{--r:37px}.ovring b{font-size:calc(22px*var(--hk-fs,1))}.ovring small{font-size:calc(10px*var(--hk-fs,1))}.ovring>i{width:25px;height:25px}.ovsay h1{font-size:calc(21px*var(--hk-fs,1))}.ovsay p{font-size:calc(14px*var(--hk-fs,1))}.ovact{grid-column:1/-1;display:grid;grid-auto-flow:column;grid-auto-columns:1fr}.ovact .btn{justify-content:center}.ovahead{gap:10px;padding:10px 12px}.ovinv{grid-template-columns:minmax(0,1fr);gap:8px}.ovinv>span:first-child{display:none}}
     </style>`;
   }
 }
@@ -2790,35 +2803,45 @@ Object.assign(TEXT.en, {
   flow_action: "Action", flow_choose: "Choose", flow_if: "If-then", flow_repeat: "Repeat", flow_parallel: "Parallel", flow_sequence: "Sequence", flow_wait_template: "Wait for template", flow_wait_for_trigger: "Wait for trigger", flow_delay: "Delay", flow_variables: "Variables", flow_stop: "Stop", flow_scene: "Scene", flow_and: "All of", flow_or: "Any of", flow_not: "None of", flow_condition: "Condition", flow_unknown: "Step",
 });
 
-// OverviewCardsMixin: the last row of the overview (complete view): the starts of Home Assistant, the sensor errors and the
-// batteries that run out next. They only show what other pages already know; they are no to-do and do not count for the ring.
+// OverviewCardsMixin: the areas of the overview (one row each: state in a word, its key fact, the details on a click) and the
+// list of what comes next. They only show what other pages already know; they are no to-do and do not count for the ring.
 Object.assign(TEXT.de, {
-  ovStartsHint: "Dauer der letzten Starts", ovStartsAll: "Alle Starts", ovStartsMonth: "Starts in {n} Tagen", ovStartsCrash: "{n} nach Absturz",
-  ovSerrTitle: "Sensorfehler", ovSerrHint: "Falsche Werte in der Statistik", ovSerrOpen: "Bereinigen", ovSerrSensors: "Betroffene Sensoren",
+  ovAreas: "Bereiche", ovAreasSub: "Antippen zeigt die Einzelheiten", ovArDevices: "Geräte und Integrationen", ovArAutomations: "Automationen", ovArSensors: "Sensorwerte", ovArOrder: "Ordnung",
+  ovLook: "Ansehen", ovUnknown: "Unbekannt", ovInventory: "Inventar",
+  ovDevDown: "{n} ausgefallen", ovDevOk: "nichts ausgefallen", ovAutBad: "{a} fehlerhaft, {b} mit kaputtem Verweis", ovAutOk: "keine Fehler, keine kaputten Verweise",
+  ovBackupLast: "letztes {ago}", ovOrderLine: "{a} überflüssig, {b} ohne Verweis", ovOrderOk: "nichts aufzuräumen",
+  ovSerrLine: "{n} Sensoren mit Fehlern", ovSerrLine1: "1 Sensor mit Fehlern", ovBatLine: "{a} schwach, {b} weitere in {n} Tagen", ovBatOk: "kein Wechsel in den nächsten {n} Tagen",
+  ovNext: "Demnächst", ovNextNone: "Nichts geplant", ovNextRetry: "nächster Versuch nach der Pause", ovNextReminder: "Erinnerung", ovNextSensors: "Sensorwerte werden geprüft", ovNextAuto: "läuft von selbst",
+  ovNextBattery: "{name}: Batterie leer", ovNextWatch: "Beobachtung endet", ovNextQuarantine: "{n} Objekte können gelöscht werden", ovNextQuarantine1: "1 Objekt kann gelöscht werden", ovNextQuarantineSub: "Wartezeit der Quarantäne endet",
+  ovStartsAll: "Alle Starts", ovStartsMonth: "Starts in {n} Tagen", ovStartsCrash: "{n} nach Absturz",
+  ovSerrOpen: "Bereinigen", ovSerrSensors: "Betroffene Sensoren",
   ovSerrYear: "{n} Fehler im letzten Jahr", ovSerrCount: "{n} Fehler", ovSerrNew: "{n} neu", ovSerrResult: "Ergebnis", ovSerrOk: "keine Fehler gefunden",
   ovSerrLast: "Zuletzt geprüft", ovSerrWeekly: "{n} Sensoren, wöchentlich", ovSerrManual: "{n} Sensoren, nur von Hand",
   ovSerrNever: "Noch nicht geprüft. Die Prüfung läuft einmal pro Woche von selbst.", ovSerrNeverManual: "Noch nicht geprüft. Die wöchentliche Prüfung ist ausgeschaltet.",
-  ovBatHint: "Bald leer, nächste {n} Tage", ovBatLow: "schwach", ovBatIn: "in etwa {n} Tagen", ovBatIn1: "in etwa einem Tag", ovBatMore: "{n} weitere", ovBatBuy: "Einkaufen",
+  ovBatLow: "schwach", ovBatIn: "in etwa {n} Tagen", ovBatIn1: "in etwa einem Tag", ovBatMore: "{n} weitere", ovBatBuy: "Einkaufen",
   ovBatNext: "Nächste {n} Tage", ovBatNone: "kein Wechsel nötig", ovBatThen: "Danach zuerst", ovBatFew: "Für eine Prognose fehlen noch Messwerte.",
 });
 Object.assign(TEXT.en, {
-  ovStartsHint: "How long the last starts took", ovStartsAll: "All starts", ovStartsMonth: "Starts in {n} days", ovStartsCrash: "{n} after a crash",
-  ovSerrTitle: "Sensor errors", ovSerrHint: "Wrong values in the statistics", ovSerrOpen: "Repair", ovSerrSensors: "Affected sensors",
+  ovAreas: "Areas", ovAreasSub: "Tap one to see its details", ovArDevices: "Devices and integrations", ovArAutomations: "Automations", ovArSensors: "Sensor values", ovArOrder: "Tidiness",
+  ovLook: "Take a look", ovUnknown: "Unknown", ovInventory: "Inventory",
+  ovDevDown: "{n} down", ovDevOk: "nothing is down", ovAutBad: "{a} failing, {b} with a broken reference", ovAutOk: "no errors, no broken references",
+  ovBackupLast: "last one {ago}", ovOrderLine: "{a} unneeded, {b} without a reference", ovOrderOk: "nothing to tidy up",
+  ovSerrLine: "{n} sensors with errors", ovSerrLine1: "1 sensor with errors", ovBatLine: "{a} low, {b} more within {n} days", ovBatOk: "no change in the next {n} days",
+  ovNext: "Coming up", ovNextNone: "Nothing planned", ovNextRetry: "next try after the pause", ovNextReminder: "Reminder", ovNextSensors: "Sensor values are checked", ovNextAuto: "runs by itself",
+  ovNextBattery: "{name}: battery empty", ovNextWatch: "Watching ends", ovNextQuarantine: "{n} objects can be deleted", ovNextQuarantine1: "1 object can be deleted", ovNextQuarantineSub: "The waiting time of the quarantine ends",
+  ovStartsAll: "All starts", ovStartsMonth: "Starts in {n} days", ovStartsCrash: "{n} after a crash",
+  ovSerrOpen: "Repair", ovSerrSensors: "Affected sensors",
   ovSerrYear: "{n} errors in the last year", ovSerrYear1: "1 error in the last year", ovSerrCount: "{n} errors", ovSerrCount1: "1 error", ovSerrNew: "{n} new", ovSerrResult: "Result", ovSerrOk: "no errors found",
   ovSerrLast: "Last checked", ovSerrWeekly: "{n} sensors, weekly", ovSerrManual: "{n} sensors, only by hand",
   ovSerrNever: "Not checked yet. The check runs once a week by itself.", ovSerrNeverManual: "Not checked yet. The weekly check is switched off.",
-  ovBatHint: "Empty soon, next {n} days", ovBatLow: "low", ovBatIn: "in about {n} days", ovBatIn1: "in about a day", ovBatMore: "{n} more", ovBatBuy: "To buy",
+  ovBatLow: "low", ovBatIn: "in about {n} days", ovBatIn1: "in about a day", ovBatMore: "{n} more", ovBatBuy: "To buy",
   ovBatNext: "Next {n} days", ovBatNone: "no change needed", ovBatThen: "First after that", ovBatFew: "There are not enough readings for a forecast yet.",
 });
 Object.assign(TEXT.de, { ovSerrYear1: "1 Fehler im letzten Jahr", ovSerrCount1: "1 Fehler" });
 
-const OV_CARD_DAYS = 30, OV_CARD_ROWS = 3;
+const OV_CARD_DAYS = 30, OV_CARD_ROWS = 3, OV_NEXT_ROWS = 4;
 
 class OverviewCardsMixin {
-  ovCard(title, hint, jump, link, body) {
-    return `<div class="panel"><div class="panelhead"><div><h2>${title}</h2><p>${this.esc(hint)}</p></div><button class="link" ${jump}>${link} <ha-icon icon="mdi:chevron-right"></ha-icon></button></div>${body}</div>`;
-  }
-
   // One line of a card; every text is escaped here, `pill` is [tone, text].
   ovFact(label, value, { sub = "", pill = null } = {}) {
     const chip = pill ? `<span class="pill ${pill[0]}">${this.esc(pill[1])}</span>` : "";
@@ -2827,34 +2850,14 @@ class OverviewCardsMixin {
 
   ovMessage(text) { return `<div class="emptymsg">${this.esc(text)}</div>`; }
 
-  // The last start against the usual one, the slowest integration, and how many starts followed a crash.
-  startsCard() {
-    const st = this.sysEnsure("starts"), starts = this.startList(), last = starts[0];
-    const card = body => this.ovCard(this.t("sysByStarts"), this.t("ovStartsHint"), 'data-jump="storage" data-jump-tab="starts"', this.t("ovStartsAll"), body);
-    if (!last) return card(st.error ? this.notice("err", st.error) : st.data ? this.ovMessage(this.t("startsTileNone")) : this.skeleton("exLoading"));
-    const usual = this.startBootUsual(starts), slowest = this.startSlowest(last);
-    const delta = usual ? last.boot_s - usual.avg : 0, x = this.startSeconds(Math.abs(delta));
-    const pill = !usual ? null : usual.slow ? ["warn", this.t("startsVsMore", { x })] : delta < -usual.avg * 0.25 ? ["ok", this.t("startsVsLess", { x })] : ["ok", this.t("startsVsSame")];
-    // No longer than the starts are kept, or the figure would promise days nobody counted.
-    const days = Math.min(OV_CARD_DAYS, this.data?.meta?.history_days || OV_CARD_DAYS);
-    const recent = starts.filter(s => Date.now() - Date.parse(s.at) < days * 864e5), crashes = recent.filter(s => s.unclean).length;
-    const times = starts.map(s => s.boot_s).filter(Number.isFinite).reverse();
-    return card(`<div class="facts">${[
-      this.ovFact(this.t("sysTileStart"), this.startClock(last.boot_s), { pill, sub: [this.relTime(last.at), last.unclean ? this.t("startsCrash") : last.update ? this.t("startsUpdate") : ""].filter(Boolean).join(" · ") }),
-      slowest ? this.ovFact(this.t("startColSlowest"), this.startName(slowest), { sub: this.startSeconds(slowest.seconds) }) : "",
-      this.ovFact(this.t("ovStartsMonth", { n: this.formatNumber(days) }), this.formatNumber(recent.length), { pill: crashes ? ["red", this.t("ovStartsCrash", { n: this.formatNumber(crashes) })] : null }),
-      times.length ? `<div class="fact"><div class="factline">${this.startLine(times, times.reduce((a, b) => a + b, 0) / times.length)}</div></div>` : "",
-    ].join("")}</div>`);
-  }
-
-  // What the last check found and still is there; the to-do card only names what is new. Without a recorder there is no card.
-  sensorErrorsCard() {
+  // What the last check found and still is there; the to-do card only names what is new. Without a recorder there is no area.
+  sensorArea() {
     this.ensureSensorWatch();
     const w = this.sensorWatch, scan = this.counterScan;
-    if (w?.available === false) return "";
-    const card = body => this.ovCard(this.t("ovSerrTitle"), this.t("ovSerrHint"), 'data-jump="repair" data-jump-task="repair_counter"', this.t("ovSerrOpen"), body);
+    if (w?.available === false) return null;
+    const area = (tone, line, body) => ({ id: "sensors", icon: "mdi:chart-line-variant", name: "ovArSensors", tone, line, body, jump: 'data-jump="repair" data-jump-task="repair_counter"', link: "ovSerrOpen" });
     const go = w?.running, running = go ? this.t(go.total ? "serrProgress" : "counterScanning", { done: this.formatNumber(go.done), total: this.formatNumber(go.total) }) : "";
-    if (!scan?.available) return card(this.counterError ? this.notice("err", this.counterError) : running ? this.ovMessage(running) : w ? this.ovMessage(this.t(w.enabled ? "ovSerrNever" : "ovSerrNeverManual")) : this.skeleton("exLoading"));
+    if (!scan?.available) return area("mute", "", this.counterError ? this.notice("err", this.counterError) : running ? this.ovMessage(running) : w ? this.ovMessage(this.t(w.enabled ? "ovSerrNever" : "ovSerrNeverManual")) : this.skeleton("exLoading"));
     const items = scan.items, worst = i => Math.max(...i.findings.map(f => this.serrRank(f, i.unit)));
     const top = [...items].sort((a, b) => worst(b) - worst(a)).slice(0, OV_CARD_ROWS - 1); // the order of the page
     const rows = items.length ? [
@@ -2862,15 +2865,15 @@ class OverviewCardsMixin {
       ...top.map(i => this.ovFact(i.name, this.tCount("ovSerrCount", i.findings.length))),
     ] : [this.ovFact(this.t("ovSerrResult"), "", { pill: ["ok", this.t("ovSerrOk")] })];
     const checked = this.ovFact(this.t("ovSerrLast"), this.relTime(new Date(this.counterScanAt).toISOString()), { sub: running || this.t(w?.enabled === false ? "ovSerrManual" : "ovSerrWeekly", { n: this.formatNumber(scan.checked) }) });
-    return card(`${this.counterError ? this.notice("err", this.counterError) : ""}<div class="facts">${rows.join("")}${checked}</div>`);
+    return area(items.length ? "warn" : "ok", items.length ? this.tCount("ovSerrLine", items.length) : this.t("ovSerrOk"), `${this.counterError ? this.notice("err", this.counterError) : ""}<div class="facts">${rows.join("")}${checked}</div>`);
   }
 
   // The batteries that are low or run out within the days of the shopping list, and what to buy; else the first one after that.
-  batteryCard() {
+  batteryArea() {
     this.ensureBatteryTrend();
     const b = this.batteryTrend, all = this.batteryTableRows(), n = this.formatNumber(BATTERY_NEED_DAYS);
-    if (!all.length) return "";
-    const card = body => this.ovCard(this.t("batteries"), this.t("ovBatHint", { n }), 'data-jump="batteries"', this.t("btTitle"), body);
+    if (!all.length) return null;
+    const area = (tone, line, body) => ({ id: "batteries", icon: "mdi:battery-alert-variant-outline", name: "batteries", tone, line, body, jump: 'data-jump="batteries"', link: "btTitle" });
     const due = all.filter(r => r.low || r.days !== null).sort((x, y) => (x.low ? -1 : x.days) - (y.low ? -1 : y.days) || this.batteryName(x.item).title.localeCompare(this.batteryName(y.item).title));
     const soon = due.filter(r => r.low || r.days <= BATTERY_NEED_DAYS), later = due.find(r => !soon.includes(r));
     const when = r => this.tCount(isRecharge(r.type) ? "btLeftCharge" : "ovBatIn", Math.max(1, r.days));
@@ -2882,17 +2885,277 @@ class OverviewCardsMixin {
       const { counts, toCharge, untyped } = this.batteryShopping(), rest = soon.length - OV_CARD_ROWS;
       const buy = [...counts.map(([name, count]) => `${this.formatNumber(count)} × ${name}`), toCharge ? `${this.formatNumber(toCharge)} ${this.t("btNeedCharge")}` : ""].filter(Boolean).join(", ");
       const missing = untyped ? `${this.formatNumber(untyped)} ${this.t("needUntyped")}` : "";
-      return card(`<div class="facts">${soon.slice(0, OV_CARD_ROWS).map(r => row(r)).join("")}${rest > 0 ? this.ovFact(this.t("ovBatMore", { n: this.formatNumber(rest) }), "") : ""}${buy || missing ? this.ovFact(this.t("ovBatBuy"), buy || missing, { sub: buy ? missing : "" }) : ""}</div>`);
+      const low = soon.filter(r => r.low).length;
+      return area("warn", this.t("ovBatLine", { a: this.formatNumber(low), b: this.formatNumber(soon.length - low), n }), `<div class="facts">${soon.slice(0, OV_CARD_ROWS).map(r => row(r)).join("")}${rest > 0 ? this.ovFact(this.t("ovBatMore", { n: this.formatNumber(rest) }), "") : ""}${buy || missing ? this.ovFact(this.t("ovBatBuy"), buy || missing, { sub: buy ? missing : "" }) : ""}</div>`);
     }
-    if (this.batteryTrendError) return card(this.notice("err", this.batteryTrendError));
-    if (!b) return card(this.skeleton("btLoading"));
-    if (b.busy || !b.available) return card(this.ovMessage(this.t(b.busy ? "relBusy" : "btNoRecorder")));
-    if (!all.some(r => r.fc)) return card(this.ovMessage(this.t("ovBatFew")));
-    return card(`<div class="facts">${this.ovFact(this.t("ovBatNext", { n }), "", { pill: ["ok", this.t("ovBatNone")] })}${later ? this.ovFact(this.t("ovBatThen"), this.batteryName(later.item).title, { sub: when(later) }) : ""}</div>`);
+    if (this.batteryTrendError) return area("mute", "", this.notice("err", this.batteryTrendError));
+    if (!b) return area("mute", "", this.skeleton("btLoading"));
+    if (b.busy || !b.available) return area("mute", "", this.ovMessage(this.t(b.busy ? "relBusy" : "btNoRecorder")));
+    if (!all.some(r => r.fc)) return area("mute", "", this.ovMessage(this.t("ovBatFew")));
+    return area("ok", this.t("ovBatOk", { n }), `<div class="facts">${this.ovFact(this.t("ovBatNext", { n }), "", { pill: ["ok", this.t("ovBatNone")] })}${later ? this.ovFact(this.t("ovBatThen"), this.batteryName(later.item).title, { sub: when(later) }) : ""}</div>`);
+  }
+
+  // What is down, by name: the worst first, each a way to its page.
+  deviceArea(open) {
+    const f = this.topicFigures("down", open), jump = 'data-jump="findingsNav" data-filter="topic:down"';
+    const rows = this.findingEntries().filter(e => (e.cause ? e.cause.object_type !== "automation" && !e.cause.virtual : this.findingTopic(e.finding) === "down")).slice(0, OV_CARD_ROWS);
+    const body = f.objects ? rows.map(e => this.ovEntry(e, true)).join("") : this.ovMessage(this.t("ovDevOk"));
+    return { id: "devices", icon: "mdi:puzzle-outline", name: "ovArDevices", tone: this.ovTopicTone([f]), line: f.objects ? this.t("ovDevDown", { n: this.formatNumber(f.objects) }) : this.t("ovDevOk"), body, jump, link: "findings" };
+  }
+
+  automationArea(open) {
+    const topics = ["failing_automations", "broken_references"].map(name => [name, this.topicFigures(name, open)]), [bad, refs] = topics.map(([, f]) => f);
+    const body = topics.map(([name, f]) => this.ovLink(this.t(`topic_${name}`), f.objects, `data-jump="findingsNav" data-filter="topic:${name}"`, f.mine.length ? this.topicSub(f, name) : "")).join("");
+    const any = bad.objects || refs.objects;
+    return { id: "automations", icon: "mdi:robot-outline", name: "ovArAutomations", tone: this.ovTopicTone([bad, refs]), line: any ? this.t("ovAutBad", { a: this.formatNumber(bad.objects), b: this.formatNumber(refs.objects) }) : this.t("ovAutOk"), body: `<div class="facts">${body}</div>`, jump: 'data-jump="reliability"', link: "reliability" };
+  }
+
+  // The newest backup, the last automatic run and the overall result. The rest is in Maintenance.
+  backupArea() {
+    const b = this.backup;
+    if (!b?.available) return null;
+    const checks = b.checks || [], by = id => checks.find(c => c.id === id), newest = by("newest"), run = by("last_run"), external = by("external");
+    const problems = checks.filter(c => c.level === "problem").length, notes = checks.filter(c => c.level === "note").length;
+    const tone = level => ({ ok: "ok", note: "warn", problem: "red" })[level] || "mute", pill = level => (level ? [tone(level), this.t(`bhLevel_${level}`)] : null);
+    const age = newest?.values?.age_hours, none = age === null || age === undefined;
+    const ago = none ? this.t("safeNoBackup") : this.t("backupAgo", { age: this.bhAge(age, true) });
+    const rows = [
+      this.ovFact(this.t("bh_newest"), external ? this.t("bhExternalShort") : ago, { pill: external ? null : pill(newest?.level) }),
+      run ? this.ovFact(this.t("bh_last_run"), run.values?.completed ? this.formatDate(run.values.completed) : this.t("bhNever"), { pill: pill(run.level) }) : "",
+      this.ovFact(this.t("bhResult"), problems ? this.t(problems === 1 ? "mtProblems_1" : "mtProblems_n", { n: problems }) : notes ? this.t(notes === 1 ? "mtNotes_1" : "mtNotes_n", { n: notes }) : this.t("bhLevel_ok")),
+    ].join("");
+    return { id: "backup", icon: "mdi:backup-restore", name: "backupTitle", tone: problems ? "red" : notes ? "warn" : "ok", line: external ? this.t("bhExternalShort") : none ? ago : this.t("ovBackupLast", { ago }), body: `<div class="facts">${rows}</div>`, jump: 'data-jump="maintenance" data-jump-tab="backup"', link: "backupOpen" };
+  }
+
+  // What could go or be tidied up; none of it is urgent. Counts exclude hidden findings.
+  orderArea(open) {
+    this.ensurePolicies();
+    const unneeded = this.topicFigures("unneeded", open), visible = this.data.findings.filter(f => !f.ignored);
+    const rules = (this.policies?.rules || []).filter(rule => rule.enabled), loose = this.unreferencedRows().length;
+    const rows = [
+      ["topic_unneeded", unneeded.objects, 'data-jump="findingsNav" data-filter="topic:unneeded"', unneeded.mine.length ? this.topicSub(unneeded, "unneeded") : ""],
+      ["possible_duplicate", visible.filter(f => f.classification === "possible_duplicate").length, 'data-jump="findingsNav" data-filter="possible_duplicate"'],
+      ["unused", visible.filter(f => f.classification === "unused").length, 'data-jump="findingsNav" data-filter="unused"'],
+      ["unreferenced", loose, 'data-jump="cleanup" data-jump-tab="unused" data-jump-clear="unreferenced"'],
+      ["quarantine", (this.data.quarantine || []).length, 'data-jump="cleanup" data-jump-tab="quarantine" data-jump-clear="cleanup"'],
+      ...(this.policies?.available ? [["polOverviewViolations", rules.reduce((n, rule) => n + (rule.count || 0), 0), 'data-jump="policies"', this.t(rules.length === 1 ? "polOverviewRuleOne" : "polOverviewRules", { n: this.formatNumber(rules.length) })]] : []),
+    ];
+    const any = rows.some(([, n]) => n);
+    return { id: "order", icon: "mdi:broom", name: "ovArOrder", tone: any ? "mute" : "ok", word: any ? "level_whenever" : "", line: any ? this.t("ovOrderLine", { a: this.formatNumber(unneeded.objects), b: this.formatNumber(loose) }) : this.t("ovOrderOk"), body: `<div class="facts">${rows.map(([label, n, jump, sub]) => this.ovLink(this.t(label), n, jump, sub)).join("")}</div>`, jump: 'data-jump="cleanup"', link: "cleanup" };
+  }
+
+  // A line with a number that opens what it counts; with nothing to show it leads nowhere.
+  ovLink(label, n, jump, sub = "") {
+    const inner = `<span>${this.esc(label)}${sub ? `<small>${this.esc(sub)}</small>` : ""}</span><b>${this.formatNumber(n)}${n ? '<ha-icon icon="mdi:chevron-right"></ha-icon>' : ""}</b>`;
+    return n ? `<button type="button" class="fact factlink" ${jump}>${inner}</button>` : `<div class="fact zero">${inner}</div>`;
+  }
+
+  ovTopicTone(figures) {
+    const rank = Math.max(0, ...figures.flatMap(f => f.mine).map(f => this.levelRank(f)));
+    return rank >= URGENCY_RANK.now ? "red" : rank >= URGENCY_RANK.soon ? "warn" : figures.some(f => f.objects) ? "mute" : "ok";
+  }
+
+  // Every area is a row, a quiet one too: "fine" must not look like "not checked".
+  areasCard(simple, notes = "") {
+    const open = this.openFindings(), areas = (simple ? [this.backupArea()] : [this.deviceArea(open), this.automationArea(open), this.backupArea(), this.batteryArea(), this.sensorArea(), this.orderArea(open)]).filter(Boolean);
+    const row = a => {
+      const fold = `ov_${a.id}`, on = this.foldOpen(fold, false), waits = a.id === "devices" || a.id === "automations";
+      const word = this.t(a.word || { red: "bhLevel_problem", warn: "ovLook", ok: "bhLevel_ok" }[a.tone] || (waits ? "level_whenever" : "ovUnknown"));
+      return `<div class="ovarea${on ? " on" : ""}"><button type="button" class="ovahead" data-fold="${fold}" aria-expanded="${on}"><span class="tile ${a.tone === "ok" ? "mute" : a.tone}"><ha-icon icon="${a.icon}"></ha-icon></span><span class="row-text"><strong>${this.t(a.name)}</strong>${a.line ? `<small>${this.esc(a.line)}</small>` : ""}</span><span class="ovstate ${a.tone}"><i></i>${word}</span><ha-icon icon="mdi:chevron-${on ? "up" : "down"}"></ha-icon></button>${on ? `<div class="ovabody">${a.body}<div class="ovafoot"><button type="button" class="link" ${a.jump}>${this.t(a.link)} <ha-icon icon="mdi:chevron-right"></ha-icon></button></div></div>` : ""}</div>`;
+    };
+    if (!areas.length && !notes) return "";
+    return `<section class="panel ovareas"><div class="panelhead"><div><h2>${this.t("ovAreas")}</h2><p>${this.t("ovAreasSub")}</p></div></div><div class="ovagrid">${areas.map(row).join("")}</div>${simple ? "" : this.inventoryBar()}${notes}</section>`;
+  }
+
+  // Three groups instead of seven raw statuses: what is fine, what to look at, what is broken; marked objects are a fourth.
+  inventoryBar() {
+    const m = this.data.meta, raw = m.status_counts || {}, marked = m.marked_status_counts || {};
+    const groups = [["invOk", "ok", ["active"]], ["invCheck", "warn", ["unknown", "disabled", "empty"]], ["invProblem", "red", ["unavailable", "orphaned", "problem"]]]
+      .map(([label, tone, statuses]) => ({ label, tone, detail: statuses.filter(s => raw[s] - (marked[s] || 0) > 0).map(s => `${this.formatNumber(raw[s] - (marked[s] || 0))} ${this.t(s)}`).join(" · "), n: statuses.reduce((sum, s) => sum + (raw[s] || 0) - (marked[s] || 0), 0) }));
+    groups.push({ label: "invMarked", tone: "mute", detail: "", n: Object.values(marked).reduce((sum, n) => sum + n, 0) });
+    const shown = groups.filter(g => g.n > 0);
+    if (!shown.length) return "";
+    return `<div class="ovinv"><span>${this.t("ovInventory")}</span><div class="bar" aria-hidden="true">${shown.map(g => `<i class="${g.tone}" style="flex:${g.n}"></i>`).join("")}</div><span>${shown.map(g => `<span title="${this.esc(g.detail)}"><i class="dot ${g.tone}"></i>${this.formatNumber(g.n)} ${this.t(g.label)}</span>`).join("")}</span></div>`;
+  }
+
+  // What has a date ahead: a paused integration, reminders, the weekly check, a battery, the quarantine, a running watch.
+  ovNextItems() {
+    const now = Date.now(), items = [], add = (at, icon, text, sub, jump) => { if (Number.isFinite(at)) items.push({ at, icon, text, sub, jump }); };
+    this.ensureAutoPause(); this.ensureSensorWatch(); this.ensureBatteryTrend();
+    for (const p of (this.autoPause?.paused || []).filter(p => !p.exhausted && p.next)) add(Math.max(Date.parse(p.next), now), "mdi:pause-circle-outline", this.apLabel(p), this.t("ovNextRetry"), 'data-jump="autopause"');
+    for (const r of (this.data.reminders || []).filter(r => r.days_left > 0)) add(Date.parse(`${r.due}T12:00:00`), "mdi:wrench-clock", r.name, this.t("ovNextReminder"), 'data-jump="reminders"');
+    const w = this.sensorWatch, checked = Date.parse(w?.last?.at);
+    if (w?.available && w.enabled) add(Math.max(checked + 7 * 864e5, now), "mdi:chart-line-variant", this.t("ovNextSensors"), this.t("ovNextAuto"), 'data-jump="repair" data-jump-task="repair_counter"');
+    const battery = this.batteryTableRows().filter(r => !r.low && r.days > 0).sort((a, b) => a.days - b.days)[0];
+    if (battery) add(now + battery.days * 864e5, "mdi:battery-alert-variant-outline", this.t("ovNextBattery", { name: this.batteryName(battery.item).title }), battery.type ? this.batteryTypeLabel(battery.type) : "", 'data-jump="batteries"');
+    const limit = this.data.meta.quarantine_days ?? 14, ends = (this.data.quarantine || []).map(q => Date.parse(q.since) + limit * 864e5).filter(t => t > now).sort((a, b) => a - b);
+    if (ends.length) add(ends[0], "mdi:archive-clock-outline", this.tCount("ovNextQuarantine", ends.filter(t => t - ends[0] < 864e5).length), this.t("ovNextQuarantineSub"), 'data-jump="cleanup" data-jump-tab="quarantine" data-jump-clear="cleanup"');
+    const watch = this.data.meta.watch;
+    if (watch && Date.parse(watch.until) > now) add(Date.parse(watch.until), "mdi:eye-check-outline", this.t("ovNextWatch"), this.watchWhat(watch), 'data-jump="journal"');
+    return items.sort((a, b) => a.at - b.at);
+  }
+
+  // "in 3 hours", "tomorrow", "in 12 days"; whole days count by the calendar.
+  ovWhen(at) {
+    const ms = at - Date.now(), day = t => new Date(t).setHours(0, 0, 0, 0), days = Math.round((day(at) - day(Date.now())) / 864e5);
+    const rtf = this.formatter("ovwhen", lang => new Intl.RelativeTimeFormat(lang, { numeric: "auto" }));
+    if (ms < 90000) return this.t("ovNow");
+    if (days > 0) return rtf.format(days, "day");
+    return ms < 3300000 ? rtf.format(Math.round(ms / 60000), "minute") : rtf.format(Math.round(ms / 3600000), "hour");
+  }
+
+  nextCard(items) {
+    const row = i => `<li><button type="button" ${i.jump}><span class="ovwhen"><b>${this.esc(this.ovWhen(i.at))}</b><small>${this.esc(this.shortDate(i.at))}</small></span><span class="ovdot"><ha-icon icon="${i.icon}"></ha-icon></span><span class="row-text"><strong>${this.esc(i.text)}</strong>${i.sub ? `<small>${this.esc(i.sub)}</small>` : ""}</span></button></li>`;
+    return `<section class="panel ovnext"><div class="panelhead"><h2>${this.t("ovNext")}</h2></div>${items.length ? `<ol>${items.slice(0, OV_NEXT_ROWS).map(row).join("")}</ol>` : this.ovMessage(this.t("ovNextNone"))}</section>`;
+  }
+}
+
+// OverviewChartsMixin: the four charts of the overview (complete view): the objects with a finding, the starts, the load and the
+// size of the database. They draw what Housekeeper already stores; a hover names the value of each point.
+Object.assign(TEXT.de, {
+  ovTrendTitle: "Verlauf", ovTrendObjects: "{n} Objekte mit Befund", ovTrendObjects1: "1 Objekt mit Befund", ovTrendFixed: "{n} behoben", ovTrendFresh: "{n} neu", ovTrendSince: "seit dem Scan vom {date}",
+  ovLoadTitle: "Auslastung", ovLoadDisk: "Datenträger {pct} voll", ovLoadFree: "{n} frei", ovNow: "jetzt", ovToday: "heute", ovStartAvg: "Schnitt {x}", ovStartLast: "letzter Start", ovStartSlow: "Am langsamsten: {name}, {s}", ovDbKeep: "Aufbewahrung: {n} Tage",
+});
+Object.assign(TEXT.en, {
+  ovTrendTitle: "History", ovTrendObjects: "{n} objects with a finding", ovTrendObjects1: "1 object with a finding", ovTrendFixed: "{n} fixed", ovTrendFresh: "{n} new", ovTrendSince: "since the scan of {date}",
+  ovLoadTitle: "Load", ovLoadDisk: "Disk {pct} full", ovLoadFree: "{n} free", ovNow: "now", ovToday: "today", ovStartAvg: "Average {x}", ovStartLast: "last start", ovStartSlow: "Slowest: {name}, {s}", ovDbKeep: "Kept for {n} days",
+});
+const OV_CHART_MIN = 3, OV_TREND_DAYS = 30, OV_START_BARS = 12;
+
+class OverviewChartsMixin {
+  // Round grid steps from 0: at most three above it, in units of 1, 2 or 5 (or of `steps`), so that the highest value fits.
+  ovTicks(max, steps = null) {
+    const top = Math.max(max, 1e-9), base = 10 ** Math.floor(Math.log10(top / 3));
+    const step = (steps || [1, 2, 5, 10].map(n => n * base)).find(s => top / s <= 3) || Math.ceil(top / 3);
+    return Array.from({ length: Math.ceil(top / step - 1e-9) + 1 }, (_, i) => i * step);
+  }
+
+  ovGrid(ticks, format) {
+    const hi = ticks[ticks.length - 1];
+    return ticks.map(v => `<span class="cx-grid" style="top:${(100 - (100 * v) / hi).toFixed(1)}%"><small>${this.esc(format(v))}</small></span>`).join("");
+  }
+
+  // Invisible columns over the plot, each as wide as its point has room: [left, right, text], in percent.
+  ovHits(cells) {
+    return `<div class="cx-hits" aria-hidden="true">${cells.map(([a, b, text]) => `<i class="${a + b < 100 ? "l" : "r"}" style="left:${a.toFixed(2)}%;width:${(b - a).toFixed(2)}%" data-cx="${this.esc(text)}"></i>`).join("")}</div>`;
+  }
+
+  // Lines over time. `series` is [{ name, values }] on the shared `times`; the first one is filled, a second one is grey.
+  ovLines({ times, series, ticks, format, when, from, to, label }) {
+    const hi = ticks[ticks.length - 1], t0 = times[0], span = times[times.length - 1] - t0 || 1;
+    const x = times.map(t => (100 * (t - t0)) / span), y = v => 100 - (100 * Math.min(v, hi)) / hi;
+    const drawn = series.map(({ values }, k) => {
+      const pts = values.map((v, i) => (Number.isFinite(v) ? `${x[i].toFixed(2)},${y(v).toFixed(2)}` : "")).filter(Boolean).join(" ");
+      return `${k ? "" : `<polygon points="0,100 ${pts} 100,100"/>`}<polyline class="s${k}" points="${pts}"/>`;
+    }).join("");
+    const dots = series.map(({ values }, k) => { const last = values[values.length - 1]; return Number.isFinite(last) ? `<b class="cx-dot s${k}" style="top:${y(last).toFixed(1)}%"></b>` : ""; }).join("");
+    const text = i => `${when(times[i])}: ${series.map(s => `${series.length > 1 ? `${s.name} ` : ""}${Number.isFinite(s.values[i]) ? format(s.values[i]) : "–"}`).join(" · ")}`;
+    const cells = x.map((c, i) => [i ? (x[i - 1] + c) / 2 : 0, i < x.length - 1 ? (c + x[i + 1]) / 2 : 100, text(i)]);
+    return `<div class="cx" role="img" aria-label="${this.esc(label)}"><div class="cx-plot">${this.ovGrid(ticks, format)}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${drawn}</svg>${dots}${this.ovHits(cells)}</div><div class="cx-x"><span>${this.esc(from)}</span><span>${this.esc(to)}</span></div></div>`;
+  }
+
+  ovChartCard(title, jump, link, body) {
+    return `<section class="panel ovchart"><div class="panelhead"><h2>${title}</h2><button class="link" ${jump}>${link} <ha-icon icon="mdi:chevron-right"></ha-icon></button></div><div class="ovcbody">${body}</div></section>`;
+  }
+
+  // The figure a chart leads with; `tone` colours the note where it says that something is off.
+  ovFigure(value, note = "", tone = "") {
+    return `<div class="ovfig"><strong>${this.esc(value)}</strong>${note ? `<span${tone ? ` class="${tone}"` : ""}>${this.esc(note)}</span>` : ""}</div>`;
+  }
+
+  ovBuilding(key) { return `<p class="ovbuild">${this.t(key)}</p>`; }
+
+  shortDate(value) {
+    return this.formatter("ovday", lang => new Intl.DateTimeFormat(lang, { day: "numeric", month: "short" })).format(new Date(value));
+  }
+
+  // The objects with an open finding per day, as the findings page counts them, and what the last scan changed.
+  trendChart() {
+    const open = this.openFindings(), n = this.countObjects(this.objectTree(open, open, true)), c = this.trend;
+    const points = (this.series?.points || []).filter(p => Number.isFinite(p.affected)).map(p => [Date.parse(p.at), p.affected]);
+    const since = points.length ? points[points.length - 1][0] - OV_TREND_DAYS * 864e5 : 0, shown = points.filter(([t]) => t >= since);
+    const change = shown.length < OV_CHART_MIN ? "" : this.t("sparkChange", { change: (d => `${d > 0 ? "+" : d < 0 ? "−" : "±"}${this.formatNumber(Math.abs(d))}`)(shown[shown.length - 1][1] - shown[0][1]), days: this.formatNumber(Math.max(1, Math.round((shown[shown.length - 1][0] - shown[0][0]) / 864e5))) });
+    const whole = v => this.formatNumber(Math.round(v)), title = this.tCount("ovTrendObjects", n);
+    const chart = shown.length < OV_CHART_MIN ? this.ovBuilding("sparkBuilding") : this.ovLines({
+      times: shown.map(p => p[0]), series: [{ name: "", values: shown.map(p => p[1]) }], ticks: this.ovTicks(Math.max(3, ...shown.map(p => p[1])), null), format: whole,
+      when: t => this.shortDate(t), from: this.shortDate(shown[0][0]), to: this.t("ovToday"), label: `${title}, ${change}`,
+    });
+    const flow = c?.available ? `<p class="ovflow">${[["resolved_findings", "ovTrendFixed", "down", "resolvedFindings"], ["new_findings", "ovTrendFresh", "up", "newFindings"]].map(([key, text, dir, section]) => {
+      const inner = `<ha-icon icon="mdi:arrow-${dir}-bold"></ha-icon>${this.t(text, { n: `<b>${this.formatNumber(c[key]?.total || 0)}</b>` })}`;
+      return c[key]?.total ? `<button type="button" class="link" data-jump="changes" data-jump-changes="${section}">${inner}</button>` : `<span>${inner}</span>`;
+    }).join("")}<span class="muted">${this.esc(this.t("ovTrendSince", { date: this.formatDate(c.baseline_at) }))}</span></p>` : "";
+    return this.ovChartCard(this.t("ovTrendTitle"), 'data-jump="changes"', this.t("changes"), `${this.ovFigure(title, change)}${chart}${flow}`);
+  }
+
+  // The last starts as columns against their average; a last start that took clearly longer stands out.
+  startsChart() {
+    const st = this.sysEnsure("starts"), starts = this.startList(), last = starts[0];
+    const card = body => this.ovChartCard(this.t("sysByStarts"), 'data-jump="storage" data-jump-tab="starts"', this.t("ovStartsAll"), body);
+    if (!last) return card(st.error ? this.notice("err", st.error) : st.data ? this.ovBuilding("startsTileNone") : this.skeleton("exLoading"));
+    const usual = this.startBootUsual(starts), slowest = this.startSlowest(last), delta = usual ? last.boot_s - usual.avg : 0, x = this.startSeconds(Math.abs(delta));
+    const note = !usual ? "" : this.t(usual.slow ? "startsVsMore" : delta < -usual.avg * 0.25 ? "startsVsLess" : "startsVsSame", { x });
+    const rows = starts.filter(s => Number.isFinite(s.boot_s)).slice(0, OV_START_BARS).reverse(), n = rows.length;
+    let chart = this.ovBuilding("startsBuilding");
+    if (n >= OV_CHART_MIN) {
+      const ticks = this.ovTicks(Math.max(...rows.map(s => s.boot_s)), [5, 10, 20, 30, 60, 120, 300, 600, 1200, 1800, 3600]), hi = ticks[ticks.length - 1];
+      const bars = rows.map((s, i) => `<span class="${usual?.slow && i === n - 1 ? "warn" : ""}" style="height:${((100 * s.boot_s) / hi).toFixed(1)}%"></span>`).join("");
+      const cells = rows.map((s, i) => [(100 * i) / n, (100 * (i + 1)) / n, `${this.shortDate(s.at)}: ${this.startClock(s.boot_s)}${s.unclean ? ` · ${this.t("startsCrash")}` : s.update ? ` · ${this.t("startsUpdate")}` : ""}`]);
+      const avg = usual ? `<span class="cx-avg" style="top:${(100 - (100 * Math.min(usual.avg, hi)) / hi).toFixed(1)}%"></span>` : "";
+      chart = `<div class="cx" role="img" aria-label="${this.esc(this.t("startsTileCap", { n: this.formatNumber(n), avg: this.startClock(usual ? usual.avg : last.boot_s) }))}"><div class="cx-plot">${this.ovGrid(ticks, v => this.startClock(v))}<div class="cx-bars">${bars}</div>${avg}${this.ovHits(cells)}</div><div class="cx-x"><span>${usual ? `<i class="cx-key"></i>${this.esc(this.t("ovStartAvg", { x: this.startClock(usual.avg) }))}` : ""}</span><span>${this.t("ovStartLast")}</span></div></div>`;
+    }
+    // No longer than the starts are kept, or the figure would promise days nobody counted.
+    const days = Math.min(OV_CARD_DAYS, this.data?.meta?.history_days || OV_CARD_DAYS);
+    const crashes = starts.filter(s => s.unclean && Date.now() - Date.parse(s.at) < days * 864e5).length;
+    const foot = [slowest ? this.esc(this.t("ovStartSlow", { name: this.startName(slowest), s: this.startSeconds(slowest.seconds) })) : "", crashes ? `<span class="pill red" title="${this.esc(this.t("ovStartsMonth", { n: this.formatNumber(days) }))}">${this.t("ovStartsCrash", { n: this.formatNumber(crashes) })}</span>` : ""].filter(Boolean).join(" ");
+    return card(`${this.ovFigure(this.startClock(last.boot_s), note, usual?.slow ? "warn" : "")}${chart}${foot ? `<p class="ovflow">${foot}</p>` : ""}`);
+  }
+
+  // Memory and CPU of the last days on one scale; how full the disk is stands as a figure, because it hardly moves.
+  loadChart() {
+    const r = this.sysLight;
+    if (!r) return "";
+    const disk = r.disk || {}, h = r.history, rows = h?.points || [], known = v => v !== null && v !== undefined;
+    const pct = v => this.sysPercent(v), names = [this.t("sysRam"), this.t("sysCpu")];
+    const when = this.formatter("ovhour", lang => new Intl.DateTimeFormat(lang, { weekday: "short", hour: "numeric", minute: "2-digit" }));
+    const hours = Math.round((h?.span || 0) / 3600), from = hours < 48 ? this.t("sysLineHours", { n: this.formatNumber(hours) }) : this.t("sysLineDays", { n: this.formatNumber(Math.round(hours / 24)) });
+    const chart = rows.length < OV_CHART_MIN || (h?.span || 0) < 3600 ? this.ovBuilding("sysLineBuilding") : this.ovLines({
+      times: rows.map(p => p[0] * 1000), series: [2, 3].map((col, k) => ({ name: names[k], values: rows.map(p => p[col] ?? NaN) })), ticks: [0, 50, 100], format: pct,
+      when: t => when.format(new Date(t)), from, to: this.t("ovNow"), label: `${names.join(", ")}, ${from}`,
+    });
+    const legend = `<p class="ovflow">${[r.ram, r.cpu].map((part, k) => (known(part?.percent) ? `<span><i class="cx-line s${k}"></i>${names[k]} ${this.esc(pct(part.percent))}</span>` : "")).join("")}</p>`;
+    const figure = known(disk.percent) ? this.ovFigure(this.t("ovLoadDisk", { pct: pct(disk.percent) }), known(disk.free) ? this.t("ovLoadFree", { n: this.formatBytes(disk.free) }) : "") : "";
+    return this.ovChartCard(this.t("ovLoadTitle"), 'data-jump="storage"', this.t("sysOvTitle"), `${figure}${chart}${legend}`);
+  }
+
+  // The size of the recorder database per day, from the sizes the scans noted; the tables stay on the Recorder page.
+  databaseChart() {
+    const d = this.data.meta.database;
+    if (!d) return "";
+    const card = body => this.ovChartCard(this.t("dbOvTitle"), 'data-jump="recorder"', this.t("dbOvDetails"), body);
+    if (d.db_bytes === null || d.db_bytes === undefined) return card(`<p class="ovbuild">${this.esc(this.t("dbOvNoSize", { dialect: this.dbDialect(d.dialect) }))}</p>`);
+    const size = v => this.formatBytes(v), growth = d.per_day !== null && d.per_day !== undefined ? this.t("dbOvPerDay", { size: this.dbGrowthSize(d.per_day) }) : this.t("dbOvObserving");
+    const rows = (this.sysLight?.db_sizes || []).map(([day, bytes]) => [Date.parse(`${day}T12:00:00`), bytes]).filter(([t, b]) => Number.isFinite(t) && Number.isFinite(b));
+    let chart = this.ovBuilding("sparkBuilding");
+    if (rows.length >= OV_CHART_MIN) {
+      const max = Math.max(...rows.map(r => r[1])), unit = 1024 ** Math.max(0, Math.floor(Math.log(Math.max(max, 1)) / Math.log(1024)));
+      chart = this.ovLines({ times: rows.map(r => r[0]), series: [{ name: "", values: rows.map(r => r[1]) }], ticks: this.ovTicks(max / unit).map(v => v * unit), format: size, when: t => this.shortDate(t), from: this.shortDate(rows[0][0]), to: this.shortDate(rows[rows.length - 1][0]), label: `${this.t("dbOvTitle")}: ${size(rows[0][1])} – ${size(rows[rows.length - 1][1])}` });
+    }
+    const foot = d.auto_purge === false ? this.t("dbOvPurgeOff") : d.keep_days ? this.t("ovDbKeep", { n: this.formatNumber(d.keep_days) }) : "";
+    return card(`${this.ovFigure(d.estimated ? this.t("dbAbout", { size: size(d.db_bytes) }) : size(d.db_bytes), growth)}${chart}${foot ? `<p class="ovflow muted">${foot}</p>` : ""}`);
   }
 }
 
 // OverviewMixin: methods of the panel element, mixed into the class in 99-register.js.
+Object.assign(TEXT.de, {
+  ovNeeds: "{n} Dinge brauchen dich jetzt", ovNeeds1: "Eine Sache braucht dich jetzt", ovOf100: "von 100", ovChecked: "{n} Objekte geprüft", ovActBackup: "Backup prüfen", ovNextLine: "Nächster Termin: {what}, {when}",
+  ovTodo: "Zu tun", ovTodoSub: "Das Wichtigste zuerst",
+});
+Object.assign(TEXT.en, {
+  ovNeeds: "{n} things need you now", ovNeeds1: "One thing needs you now", ovOf100: "of 100", ovChecked: "{n} objects checked", ovActBackup: "Check the backup", ovNextLine: "Next date: {what}, {when}",
+  ovTodo: "To do", ovTodoSub: "The most important first",
+});
+const OV_JOB_ROWS = 5; // rows of one group of the to-do card before "n more"
+
 class OverviewMixin {
   // Hours since the last scan when it is clearly overdue for the configured interval, else null.
   staleScan() {
@@ -3127,27 +3390,37 @@ class OverviewMixin {
 
   todoName(it) { return `${it.text || this.t(it.label)}${it.count !== undefined ? ` (${this.formatNumber(it.count)})` : ""}`; }
 
-  // The headline names what is urgent instead of counting topics: one or two by name, more as the first and a number.
-  // With `link` each name is a button to its row of the to-do card.
-  statusHeadline(groups = this.todoGroups(), link = false) {
-    const name = it => (link ? `<button type="button" class="headlink" data-todo-go="${this.esc(it.key)}" title="${this.esc(this.t("statusTasksJump"))}">${this.esc(this.todoName(it))}</button>` : this.esc(this.todoName(it)));
-    const red = groups.red;
-    if (red.length === 1) return name(red[0]);
-    if (red.length === 2) return this.t("statusAnd", { a: name(red[0]), b: name(red[1]) });
-    if (red.length > 2) return this.t("statusMoreUrgent", { first: name(red[0]), n: this.formatNumber(red.length - 1) });
-    return this.esc(this.t(groups.open.length ? "statusNothingUrgent" : "statusAllGood"));
+  // The names of the urgent rows: one or two in full, more as the first and a number. Each is a button to its row.
+  statusNames(jobs) {
+    const name = j => `<button type="button" class="headlink" data-todo-go="${this.esc(j.key)}" title="${this.esc(this.t("statusTasksJump"))}">${this.esc(j.name)}</button>`;
+    if (jobs.length < 2) return jobs.map(name).join("");
+    return jobs.length === 2 ? this.t("statusAnd", { a: name(jobs[0]), b: name(jobs[1]) }) : this.t("statusMoreUrgent", { first: name(jobs[0]), n: this.formatNumber(jobs.length - 1) });
   }
 
-  // Below the headline: what is open besides the urgent rows and the objects with a finding.
-  statusSubline(health, groups = this.todoGroups()) {
-    const rest = [groups.open.length ? this.t("statusPartOpen", { n: this.formatNumber(groups.open.length) }) : "", groups.care.length ? this.t("statusPartCare", { n: this.formatNumber(groups.care.length) }) : ""].filter(Boolean);
-    const restText = rest.length ? (groups.red.length ? this.t("statusAlso", { what: rest.join(this.t("statusJoin")) }) : rest.join(this.t("statusJoin"))) : "";
-    return [restText, this.t("statusObjects", { affected: this.formatNumber(health.affected), base: this.formatNumber(health.base) })].filter(Boolean).map(x => this.esc(x)).join(" · ");
+  // The rows of the to-do card. What to look at now and when you get to it stands one by one, so the rows that only count
+  // outages and missing targets are left out here; the ring and the sensors still use them.
+  ovJobs() {
+    const groups = this.todoGroups(), pinned = new Set(this.reauthFindings().map(f => f.object_id));
+    const own = items => items.filter(i => !["outages", "outages_open", "missing_targets"].includes(i.key)).map(item => ({ key: item.key, name: this.todoName(item), item }));
+    const entries = this.findingEntries().filter(e => !(pinned.has(e.finding?.object_id) && e.finding?.rule_id === "config_entry.reauth") && !(e.cause?.kind === "integration_down" && pinned.has(e.cause.object_id)) && !(e.finding?.rule_id === "config_entry.not_loaded" && this.apPausedItem(e.finding.object_id)) && e.finding?.rule_id !== "automation.goal_missed");
+    const at = level => entries.filter(e => this.levelOf(e.cause || e.finding) === level).map(entry => ({ key: entry.cause ? `cause:${entry.cause.id}` : `finding:${entry.finding.key || this.findingKey(entry.finding)}`, name: entry.cause ? entry.cause.name : this.findingRowContent(entry.finding).title, entry }));
+    return { now: [...own(groups.red), ...at("now")], soon: [...own(groups.open), ...at("soon")], care: own(groups.care) };
   }
 
-  // A high number in a red ring looks like a contradiction: the colour follows the urgent rows, the points only the findings.
-  ringHint(health) {
-    return health.tone === "red" && health.red && health.percent >= 90 ? `<p>${this.esc(this.tCount("statusRingRed", health.red))}</p>` : "";
+  ovEntry(entry, chip = false) { return entry.cause ? this.overviewCause(entry.cause, chip) : this.overviewFinding(entry.finding, chip); }
+
+  // The answer first: does something need you, what, and the way there. The ring stands beside it; its colour follows the sentence.
+  verdictCard(jobs, health, next) {
+    const n = jobs.now.length, tone = n ? "red" : jobs.soon.length || health.tone === "warn" ? "warn" : "ok", first = jobs.now[0];
+    const rest = [jobs.soon.length ? this.t("statusPartOpen", { n: this.formatNumber(jobs.soon.length) }) : "", jobs.care.length ? this.t("statusPartCare", { n: this.formatNumber(jobs.care.length) }) : ""].filter(Boolean).join(this.t("statusJoin"));
+    const line = n ? [this.statusNames(jobs.now), rest ? this.esc(this.t("statusAlso", { what: rest })) : ""].filter(Boolean).join(" · ") : [this.esc(rest), next ? this.esc(this.t("ovNextLine", { what: next.text, when: this.ovWhen(next.at) })) : ""].filter(Boolean).join(" · ");
+    const target = first?.item ? this.todoTarget(first.item) : first ? `data-todo-go="${this.esc(first.key)}"` : "";
+    const act = !first || first.item?.scan ? "" : `<button type="button" class="btn primary" ${target}>${this.t({ backup: "ovActBackup", reauth: "todoReauthPill" }[first.key] || "ovLook")}</button>`;
+    const scanned = this.data.meta.scanned_at, busy = this.busy || this.cleanupRunning();
+    const label = `${this.t(health.label)} · ${this.t("pointsOf100", { n: this.formatNumber(health.percent) })} · ${this.t("healthWhy")}`;
+    return `<section class="ovverdict ${tone}"><button type="button" class="ovring" style="--p:${health.percent}" data-health-why aria-expanded="${Boolean(this.healthWhy)}" aria-label="${this.esc(label)}" title="${this.esc(this.t("healthTip", { affected: health.affected, base: health.base }))}"><span><b>${Math.floor(health.percent)}</b><small>${this.t("ovOf100")}</small></span><i><ha-icon icon="mdi:${tone === "red" ? "exclamation-thick" : tone === "warn" ? "eye-outline" : "check-bold"}"></ha-icon></i></button>
+      <div class="ovsay"><h1>${this.esc(n ? this.tCount("ovNeeds", n) : this.t(tone === "warn" ? "statusNothingUrgent" : "statusAllGood"))}</h1>${line ? `<p>${line}</p>` : ""}<p class="ovmeta"><button type="button" class="link" data-jump="inventory" data-status="" data-type="${RATED_TYPE}">${this.esc(this.t("ovChecked", { n: this.formatNumber(health.base) }))}</button>${scanned ? ` · <span title="${this.esc(this.formatDate(scanned))}">${this.esc(this.t("lastScanAgo", { ago: this.agoText(scanned) }))}</span>` : ""}</p></div>
+      <div class="ovact">${act}<button type="button" class="btn${act ? "" : " primary"}" data-action="scan" ${busy ? 'disabled aria-busy="true"' : ""} title="${this.esc(this.t("scanHint"))}">${this.scanButtonInner()}</button></div></section>${this.healthWhy ? this.healthWhyCard(health) : ""}`;
   }
 
   // The calculation behind the ring: the rated objects, minus the weight of each object with a finding, by its worst level,
@@ -3161,7 +3434,7 @@ class OverviewMixin {
     }
     lines.push(row(this.t("whyTotal"), health.load ? `− ${this.formatNumber(health.load)}` : "0", "total"));
     lines.push(row(this.t("whyShare"), this.t("pointsOf100", { n: this.formatNumber(health.percent) })));
-    const groups = ["red", "open", "care"].map(g => `<p><b class="why-${g}">${this.t(`group_${g}`)}</b> ${this.t(`whyGroup_${g}`)}</p>`).join("");
+    const groups = [["red", "level_now"], ["open", "level_soon"], ["care", "group_care"]].map(([g, label]) => `<p><b class="why-${g}">${this.t(label)}</b> ${this.t(`whyGroup_${g}`)}</p>`).join("");
     return `<div class="healthwhy" role="region" aria-label="${this.esc(this.t("healthWhy"))}"><div class="whygroups"><strong>${this.t("whyHeadTitle")}</strong>${groups}</div><strong>${this.t("whyRingTitle")}</strong><small>${this.t("whyRingIntro")}</small>${lines.join("")}<small>${this.t("whyNote")}</small></div>`;
   }
 
@@ -3171,37 +3444,28 @@ class OverviewMixin {
     return unit ? `${this.formatNumber(it.count)} ${this.t(`unit_${unit}_${it.count === 1 ? "1" : "n"}`)}` : this.formatNumber(it.count);
   }
 
-  // "What do I have to do now?" in up to three areas: Findings (the first entries of the findings list), State (backup, disk,
-  // scan: urgent ones take points off the status) and Maintenance (goals, reminders, quarantine: never urgent, folded
-  // while something else needs attention). An area without rows is left out.
-  todoCard() {
-    const items = this.todoItems(), LIMIT = 5;
-    const row = it => {
+  // Where a row of the to-do card leads.
+  todoTarget(it) {
+    return it.jump || `data-jump="${it.view}"${it.filter !== undefined ? ` data-filter="${it.filter}"` : ""}${it.type ? ` data-type="${it.type}"` : ""}${it.status ? ` data-status="${it.status}"` : ""}`;
+  }
+
+  // What to do, the most important first: now, when you get to it, and maintenance (never urgent, folded while something
+  // else is open). Long groups end in a link to the rest; with nothing to do there is no card.
+  todoCard(jobs = this.ovJobs(), notes = "") {
+    if (!jobs.now.length && !jobs.soon.length && !jobs.care.length) return "";
+    const itemRow = it => {
       const inner = `<span class="tile ${it.tone}"><ha-icon icon="${it.icon}"></ha-icon></span><span class="row-text"><strong>${this.esc(it.text || this.t(it.label))}</strong>${it.hint || it.hintText ? `<small>${this.esc(it.hintText || this.t(it.hint))}</small>` : ""}</span>`;
       if (it.scan) return `<div class="row todo" data-todo="${it.key}">${inner}<button class="btn" data-action="scan">${this.t("scan")}</button></div>`;
-      const target = it.jump || `data-jump="${it.view}"${it.filter !== undefined ? ` data-filter="${it.filter}"` : ""}${it.type ? ` data-type="${it.type}"` : ""}${it.status ? ` data-status="${it.status}"` : ""}`;
       const pill = it.count !== undefined ? this.todoCount(it) : it.pill;
-      return `<button class="row todo" data-todo="${it.key}" ${target}>${inner}${pill ? `<span class="pill ${it.tone}">${this.esc(pill)}</span>` : ""}</button>`;
+      return `<button class="row todo" data-todo="${it.key}" ${this.todoTarget(it)}>${inner}${pill ? `<span class="pill ${it.tone}">${this.esc(pill)}</span>` : ""}</button>`;
     };
-    const groups = this.todoGroups(items);
-    const pinned = new Set(this.reauthFindings().map(f => f.object_id));
-    const entries = this.findingEntries().filter(e => !(pinned.has(e.finding?.object_id) && e.finding?.rule_id === "config_entry.reauth") && !(e.cause?.kind === "integration_down" && pinned.has(e.cause.object_id)) && !(e.finding?.rule_id === "config_entry.not_loaded" && this.apPausedItem(e.finding.object_id)));
-    const entryRow = e => (e.cause ? this.overviewCause(e.cause) : this.overviewFinding(e.finding));
+    const row = (j, tone) => (j.item ? itemRow(j.item) : `<div class="ovjob ${tone}" data-todo="${this.esc(j.key)}" tabindex="-1">${this.ovEntry(j.entry)}</div>`);
+    const more = list => (list.length > OV_JOB_ROWS ? `<button type="button" class="row ovmore" data-jump="findingsNav" data-filter="">${this.esc(this.t("ovBatMore", { n: this.formatNumber(list.length - OV_JOB_ROWS) }))}<ha-icon icon="mdi:chevron-right"></ha-icon></button>` : "");
+    const group = (list, tone, label) => (list.length ? `<h3 class="foldhd todogrp ${tone === "red" ? "red" : "open"}">${this.t(label)} <span class="pill ${tone}">${this.formatNumber(list.length)}</span></h3>${list.slice(0, OV_JOB_ROWS).map(j => row(j, tone)).join("")}${more(list)}` : "");
+    const urgent = jobs.now.length + jobs.soon.length, open = this.foldOpen("todo_care", !urgent);
+    const care = jobs.care.length ? `<h3 class="foldhd todogrp care"><button type="button" class="todofold" data-fold="todo_care" aria-expanded="${open}"><ha-icon icon="mdi:chevron-${open ? "down" : "right"}"></ha-icon>${this.t("areaCare")} <span class="pill warn">${this.formatNumber(jobs.care.length)}</span><small>${this.t("areaCareSub")}</small></button></h3>${open ? jobs.care.map(j => row(j, "warn")).join("") : ""}` : "";
     const all = `<button class="link" data-jump="findingsNav">${this.t("allFindings")} (${this.formatNumber(this.entryTotal())}) <ha-icon icon="mdi:chevron-right"></ha-icon></button>`;
-    const head = (g, n) => `<h3 class="foldhd todogrp ${g}">${this.t(`group_${g}`)} <span class="pill ${g === "red" ? "red" : "warn"}">${this.formatNumber(n)}</span></h3>`;
-    const sections = [];
-    if (groups.red.length) sections.push(`${head("red", groups.red.length)}${groups.red.map(row).join("")}`);
-    if (groups.open.length) sections.push(`${head("open", groups.open.length)}${groups.open.map(row).join("")}`);
-    // Maintenance is a group of its own with a head like the others, folded while something else is open.
-    if (groups.care.length) {
-      const open = this.foldOpen("todo_care", !sections.length);
-      sections.push(`<h3 class="foldhd todogrp care"><button type="button" class="todofold" data-fold="todo_care" aria-expanded="${open}"><ha-icon icon="mdi:chevron-${open ? "down" : "right"}"></ha-icon>${this.t("areaCare")} <span class="pill warn">${this.formatNumber(groups.care.length)}</span><small>${this.t("areaCareSub")}</small></button></h3>${open ? groups.care.map(row).join("") : ""}`);
-    }
-    // The first entries of the findings list: a look at what matters most, not counted as rows of the headline.
-    const top = entries.slice(0, LIMIT).map(entryRow);
-    if (top.length) sections.push(`<h3 class="foldhd">${this.t("topFindings")} <small class="muted">${this.t("topFindingsSub")}</small></h3>${top.join("")}`);
-    const body = sections.length ? sections.join("") : `<div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.esc(this.t("todoNone", { date: this.formatDate(this.data.meta.scanned_at) }))}</div>`;
-    return `<section class="panel u-mb14" aria-labelledby="hk-todo" id="hk-todo-card" tabindex="-1"><div class="panelhead"><div><h2 id="hk-todo">${this.t("actTitle")}</h2><p>${this.t("actSub")}</p></div>${all}</div>${body}${this.todoFoot()}</section>`;
+    return `<section class="panel ovtodo" aria-labelledby="hk-todo" id="hk-todo-card" tabindex="-1"><div class="panelhead"><div><h2 id="hk-todo">${this.t("ovTodo")}</h2><p>${this.t("ovTodoSub")}</p></div>${all}</div>${group(jobs.now, "red", "level_now")}${group(jobs.soon, "warn", "level_soon")}${care}${notes}</section>`;
   }
 
   // The comparison with the previous scan is fetched once per data set; the overview shows it when it is there.
@@ -3218,22 +3482,6 @@ class OverviewMixin {
       this.trend = result?.available === true ? result : null;
       this.render(); // the status number counts new critical findings, in every view
     } catch (_) { if (this.data === data) this.trend = null; }
-  }
-
-  trendCard() {
-    const c = this.trend;
-    if (!c?.available) return "";
-    const date = this.formatDate(c.baseline_at);
-    const rows = [
-      ["trendNewFindings", c.new_findings?.total, "mdi:arrow-up-bold", "red", "+", "newFindings"],
-      ["trendResolved", c.resolved_findings?.total, "mdi:arrow-down-bold", "ok", "−", "resolvedFindings"],
-      ["trendChanged", c.status_changes?.total, "mdi:swap-horizontal", "warn", "", "statusChanges"],
-      ["trendNewObjects", c.new_objects?.total, "mdi:plus-circle-outline", "mute", "+", "newObjects"],
-    ].filter(([, n]) => n);
-    const body = rows.length
-      ? rows.map(([label, n, icon, tone, sign, section]) => `<button class="row" data-jump="changes" data-jump-changes="${section}"><span class="tile ${tone}"><ha-icon icon="${icon}"></ha-icon></span><span class="row-text"><strong>${this.t(label)}</strong></span><span class="pill ${tone}">${sign}${this.formatNumber(n)}</span></button>`).join("")
-      : `<div class="emptymsg">${this.esc(this.t("trendNone", { date }))}</div>`;
-    return `<div class="panel"><div class="panelhead"><div><h2>${this.t("trendTitle")}</h2><p>${this.esc(this.t("trendSince", { date }))}</p></div></div>${body}</div>`;
   }
 
   // What changed since the last visit of this browser: new and gone findings against the state kept then.
@@ -3259,35 +3507,24 @@ class OverviewMixin {
     return `<small class="visitline"><ha-icon icon="mdi:history"></ha-icon>${this.t("visitSince", { ago: this.agoText(new Date(v.at).toISOString()) })}: ${parts}</small>`;
   }
 
+  // Ways into the findings that are no job: new since the last visit, due again, watched, no longer provided; then goals and visit.
+  ovNotes() {
+    const open = this.openFindings(), fresh = this.visitSets().all.size, due = open.filter(f => f.resurfaced).length, quiet = this.quietCount(), gone = this.leftoverCount();
+    const link = (n, key, jump) => (n ? `<button type="button" class="link" ${jump}>${this.esc(this.t(key, { n: this.formatNumber(n) }))}</button>` : "");
+    const links = [
+      link(fresh, "overviewNew", 'data-jump="findingsNav" data-jump-status="new"'), link(due, "overviewDue", 'data-jump="findingsNav" data-jump-status="due"'),
+      link(quiet, "overviewQuiet", 'data-jump="findingsNav" data-jump-status="quiet"'), link(gone, "overviewProvided", 'data-jump="cleanup" data-jump-tab="provided"'),
+    ].filter(Boolean).join(" · ");
+    return `${links ? `<p class="ovlinks">${links}</p>` : ""}${this.todoFoot()}`;
+  }
+
+  // The questions in their order: is all well, what is to do, how did it develop and what comes, how is each area.
   overview() {
-    const m = this.data.meta, counts = m.status_counts || {}, health = this.health();
-    const findings = this.sortedFindings(), total = this.findingTotal();
-    this.ensureTrend();
-    this.ensureSeries();
-    this.ensureBackup();
-    const quiet = this.quietCount();
-    // The four topics of the findings page, with the follow-ups of a cause counted in; a click opens the list of that topic.
-    const open = this.openFindings();
-    const topicKpi = name => {
-      const figures = this.topicFigures(name, open), mine = figures.mine;
-      const worst = mine.reduce((m, f) => Math.max(m, this.levelRank(f)), 0);
-      return [`topic_${name}`, figures.objects, worst >= URGENCY_RANK.now ? "red" : worst >= URGENCY_RANK.soon ? "warn" : "", "findingsNav", "", `objtopic:${name}`, "bad", mine.length ? this.topicSub(figures, name) : "", `topic:${name}`, mine.length ? this.impactBar(mine) : ""];
-    };
-    const openObjects = this.countObjects(this.objectTree(open, open, true));
-    const due = open.filter(f => f.resurfaced).length;
-    const quietLink = quiet ? `<button type="button" class="link" data-jump="findingsNav" data-jump-status="quiet">${this.esc(this.t("overviewQuiet", { n: this.formatNumber(quiet) }))}</button>` : "";
-    const gone = this.leftoverCount();
-    const goneLink = gone ? `<button type="button" class="link" data-jump="cleanup" data-jump-tab="provided">${this.esc(this.t("overviewProvided", { n: this.formatNumber(gone) }))}</button>` : "";
-    const fresh = this.visitSets().all.size;
-    const kpi = ([label, value, tone, view, status, key, rising, extra, filter, bar]) => `<button class="kpi ${tone}" data-jump="${view}" data-status="${status || ""}"${filter ? ` data-${view === "inventory" ? "type" : "filter"}="${filter}"` : ""}><small class="kpilabel">${this.t(label)}</small><strong>${this.formatNumber(value)}</strong>${extra ? `<small class="kpisub">${this.esc(extra)}</small>` : ""}${bar || ""}${this.series ? `<span class="spark-row">${this.sparkline(key, rising)}</span>` : ""}</button>`;
-    const groups = this.todoGroups(), headline = this.statusHeadline(groups, true);
-    const why = this.healthWhy ? this.healthWhyCard(health) : "";
-    return `${this.viewAskCard()}${this.levelsBanner()}<section class="statushead" title="${this.esc(this.t("healthTip", { affected: health.affected, base: health.base }))}"><div class="ringcol"><button type="button" class="ring ${health.tone}" style="--p:${health.percent}" data-health-why aria-expanded="${Boolean(this.healthWhy)}" aria-label="${this.esc(`${this.t(health.label)} · ${this.t("pointsOf100", { n: this.formatNumber(health.percent) })} · ${this.t("healthWhy")}`)}"><b>${Math.floor(health.percent)}</b></button><button type="button" class="link" data-health-why aria-expanded="${Boolean(this.healthWhy)}" title="${this.esc(this.t("healthWhy"))}">${this.t("healthInfo")}</button></div>
-      <div class="statustext"><h2>${headline}</h2><p>${this.statusSubline(health, groups)}</p>${this.ringHint(health)}${this.series ? `<span class="spark-row">${this.sparkline("health", "good")}</span>` : ""}</div>
-      <div class="kpis">${[["ratedObjects", health.base, "", "inventory", "", "rated", undefined, "", RATED_TYPE], ["openObjects", openObjects, "", "findingsNav", "", "affected", "bad", [this.t(open.length === 1 ? "tileFindings1" : "tileFindings", { n: this.formatNumber(open.length) })].filter(Boolean).join(" · ")], ...TOPIC_ORDER.map(topicKpi)].map(kpi).join("")}</div>${fresh || due || quiet || gone ? `<p class="kpiline">${[fresh ? `<button type="button" class="link" data-jump="findingsNav" data-jump-status="new">${this.esc(this.t("overviewNew", { n: this.formatNumber(fresh) }))}</button>` : "", due ? `<button type="button" class="link" data-jump="findingsNav" data-jump-status="due">${this.esc(this.t("overviewDue", { n: this.formatNumber(due) }))}</button>` : "", quietLink, goneLink].filter(Boolean).join(" · ")}</p>` : ""}</section>${why}${this.watchBand()}
-      ${this.scanCoverageLine()}${this.todoCard()}${this.isSimple() ? `${this.hiddenNotesCard()}<div class="ovzone">${this.backupSummaryCard()}</div>` : `<div class="ovzone">${this.cleanupCard()}${this.trendCard()}${this.inventoryStatusCard()}</div>
-      <div class="ovzone">${this.systemCard()}${this.databaseCard()}${this.backupSummaryCard()}</div>
-      <div class="ovzone">${this.startsCard()}${this.sensorErrorsCard()}${this.batteryCard()}</div>`}`;
+    this.ensureTrend(); this.ensureSeries(); this.ensureBackup();
+    const simple = this.isSimple(), jobs = this.ovJobs(), next = this.ovNextItems(), notes = this.ovNotes(), todo = this.todoCard(jobs, notes);
+    const side = simple ? "" : `${this.trendChart()}${this.nextCard(next)}`, charts = simple ? "" : `${this.startsChart()}${this.loadChart()}${this.databaseChart()}`;
+    return `${this.viewAskCard()}${this.levelsBanner()}<div class="ovwrap"><div class="ovpage${todo ? "" : " calm"}${simple ? " simple" : ""}">${this.verdictCard(jobs, this.health(), next[0])}${this.watchBand()}${this.scanCoverageLine()}
+      <div class="ovmid">${todo}${side ? `<div class="ovside">${side}</div>` : ""}</div>${simple ? this.hiddenNotesCard() : ""}${this.areasCard(simple, todo ? "" : notes)}${charts ? `<div class="ovcharts">${charts}</div>` : ""}</div></div>`;
   }
 
   // The simple view leaves pages out of the bar; what they would have shown in the bar (a failing function, a paused check, a rule violated) is listed here,
@@ -3305,60 +3542,7 @@ class OverviewMixin {
     return `<section class="panel"><div class="panelhead"><div><h2>${this.t("hiddenNotesTitle")}</h2><p>${this.t("hiddenNotesHint")}</p></div></div>${rows.map(([view, tone, text, hint]) => `<button class="row" data-jump="${view}"><span class="tile ${tone}"><ha-icon icon="${NAV_ICONS[view]}"></ha-icon></span><span class="row-text"><strong>${this.t(view)}</strong><small>${this.esc(hint)}</small></span><span class="pill ${tone}">${this.esc(text)}</span></button>`).join("")}</section>`;
   }
 
-  // The backup in three lines: the newest backup, the last automatic run and the overall result. The rest is in Maintenance.
-  backupSummaryCard() {
-    const b = this.backup;
-    if (!b?.available) return "";
-    const checks = b.checks || [], by = id => checks.find(c => c.id === id);
-    const newest = by("newest"), run = by("last_run"), external = by("external");
-    const problems = checks.filter(c => c.level === "problem").length, notes = checks.filter(c => c.level === "note").length;
-    const tone = level => ({ ok: "ok", note: "warn", problem: "red" })[level] || "mute";
-    const fact = (label, value, level) => `<div class="fact"><span>${this.t(label)}</span><b>${value}${level ? ` <span class="pill ${tone(level)}">${this.t(`bhLevel_${level}`)}</span>` : ""}</b></div>`;
-    const age = newest?.values?.age_hours;
-    const rows = [
-      external ? fact("bh_newest", this.t("bhExternalShort"), "") : fact("bh_newest", age === null || age === undefined ? this.t("safeNoBackup") : this.esc(this.t("backupAgo", { age: this.bhAge(age, true) })), newest?.level),
-      run ? fact("bh_last_run", run.values?.completed ? this.esc(this.formatDate(run.values.completed)) : this.t("bhNever"), run.level) : "",
-      fact("bhResult", problems ? this.t(problems === 1 ? "mtProblems_1" : "mtProblems_n", { n: problems }) : notes ? this.t(notes === 1 ? "mtNotes_1" : "mtNotes_n", { n: notes }) : this.t("bhLevel_ok"), ""),
-    ].join("");
-    return `<div class="panel"><div class="panelhead"><div><h2>${this.t("backupTitle")}</h2><p>${this.t("maintHintBackup")}</p></div><button class="link" data-jump="maintenance">${this.t("backupOpen")} <ha-icon icon="mdi:chevron-right"></ha-icon></button></div><div class="facts">${rows}</div></div>`;
-  }
-
-  // Three groups instead of seven raw statuses: what is fine, what to look at, what is broken.
-  inventoryStatusCard() {
-    const m = this.data.meta, raw = m.status_counts || {}, marked = m.marked_status_counts || {}, total = Math.max(1, m.object_count);
-    const counts = Object.fromEntries(Object.keys(raw).map(s => [s, raw[s] - (marked[s] || 0)])); // marked objects have their own row
-    const markedN = Object.values(marked).reduce((sum, n) => sum + n, 0);
-    const groups = [
-      ["invOk", "ok", ["active"]],
-      ["invCheck", "warn", ["unknown", "disabled", "empty"]],
-      ["invProblem", "red", ["unavailable", "orphaned", "problem"]],
-    ].map(([label, tone, statuses]) => ({ label, tone, statuses, n: statuses.reduce((sum, s) => sum + (counts[s] || 0), 0) }));
-    const known = groups.reduce((sum, g) => sum + g.n, 0) + markedN;
-    const percent = n => `${new Intl.NumberFormat(this.lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(100 * n / total)} %`;
-    const detail = g => g.statuses.filter(s => counts[s]).map(s => `${this.formatNumber(counts[s])} ${this.t(s)}`).join(" · ");
-    const row = (g, title) => `<div title="${this.esc(title)}"><span><i class="dot ${g.tone}"></i>${this.t(g.label)}</span><span class="nums"><b>${this.formatNumber(g.n)}</b><em class="pct">${percent(g.n)}</em></span></div>`;
-    const markedGroup = { label: "invMarked", tone: "mute", n: markedN };
-    const markedDetail = Object.entries(marked).filter(([, n]) => n).map(([s, n]) => `${this.formatNumber(n)} ${this.t(s)}`).join(" · ");
-    const rows = groups.map(g => row(g, detail(g))).join("") + (markedN ? row(markedGroup, markedDetail) : "");
-    const bar = [...groups, ...(markedN ? [markedGroup] : [])].filter(g => g.n).map(g => `<i class="${g.tone}" style="width:${(100 * g.n / Math.max(1, known)).toFixed(2)}%"></i>`).join("");
-    return `<div class="panel"><div class="panelhead"><div><h2>${this.t("inventoryStatus")}</h2><p>${this.t("invHint")}</p></div></div><div class="legend invlegend">${rows}</div><div class="bar">${bar}</div></div>`;
-  }
-
-  // The start of the oldest recorder data, read once (the backend keeps it for an hour); the card shows it when it arrives.
-  ensureDbFirst() {
-    if (this._dbFirstAsked) return;
-    this._dbFirstAsked = true;
-    setTimeout(async () => {
-      try {
-        const r = await this._hass.callWS({ type: "ha_housekeeper/database_first" });
-        if (r?.busy) { this._dbFirstAsked = false; return; }
-        this.dbFirst = r?.first || 0;
-      } catch (_) { return; }
-      if (this.dbFirst && this.view === "overview") this.render();
-    }, 0);
-  }
-
-  // Disk, memory and CPU in three bars; read once per data set with a command that walks no folder.
+  // Disk, memory and CPU with their history; read once per data set with a command that walks no folder.
   ensureSysLight() {
     if (this._sysLightFor === this.data || !this._hass?.callWS) return;
     this._sysLightFor = this.data;
@@ -3372,62 +3556,6 @@ class OverviewMixin {
       this.sysLight = result;
       this.render(); // the to-do list and the ring count a nearly full disk, in every view
     } catch (_) { if (this.data === data) this.sysLight = null; }
-  }
-
-  systemCard() {
-    const r = this.sysLight;
-    if (!r) return "";
-    const disk = r.disk || {}, ram = r.ram || {}, cpu = r.cpu || {};
-    const bar = (label, part, sub) => part.percent === null || part.percent === undefined ? "" : `<div class="factbar"><div class="fact"><span>${this.esc(label)}</span><b>${this.esc(this.sysPercent(part.percent))}${sub ? `<small>${this.esc(sub)}</small>` : ""}</b></div>${this.sysMeter(part.percent)}</div>`;
-    const rows = [
-      bar(this.t("sysDiskUsed"), disk, disk.free !== undefined && disk.free !== null ? this.t("sysFreeOf", { free: this.formatBytes(disk.free), total: this.formatBytes(disk.total) }) : ""),
-      bar(this.t("sysRam"), ram, ram.total ? this.t("sysOf", { used: this.formatBytes(ram.used), total: this.formatBytes(ram.total) }) : ""),
-      bar(this.t("sysCpu"), cpu, ""),
-    ].join("");
-    if (!rows) return "";
-    return `<div class="panel"><div class="panelhead"><div><h2>${this.t("sysOvTitle")}</h2><p>${this.t("sysOvHint")}</p></div><button class="link" data-jump="storage">${this.t("dbOvDetails")} <ha-icon icon="mdi:chevron-right"></ha-icon></button></div><div class="facts">${rows}</div></div>`;
-  }
-
-  // Size of the recorder database from two file stats (SQLite) or one size query to the server taken during the scan; the table queries stay in the Recorder view.
-  databaseCard() {
-    const d = this.data.meta.database;
-    if (!d) return "";
-    this.ensureDbFirst();
-    const measured = d.db_bytes !== null && d.db_bytes !== undefined;
-    const rows = measured ? [
-      [this.t("dbOvSize"), d.estimated ? this.t("dbAbout", { size: this.formatBytes(d.db_bytes) }) : this.formatBytes(d.db_bytes)],
-      ...(d.dialect === "sqlite" ? [[this.t("dbOvWal"), this.formatBytes(d.wal_bytes || 0)]] : []),
-      ...(d.keep_days ? [[this.t("dbOvKeep"), this.t("dbOvKeepDays", { n: this.formatNumber(d.keep_days) })]] : []),
-      ...(this.dbFirst ? [[this.t("dbOvFirst"), `${this.esc(this.formatDate(new Date(this.dbFirst * 1000).toISOString()))}<small>${this.esc(this.relTime(new Date(this.dbFirst * 1000).toISOString()))}</small>`]] : []),
-      [this.t("dbOvGrowth"), d.per_day !== null && d.per_day !== undefined ? this.t("dbOvPerDay", { size: this.dbGrowthSize(d.per_day) }) : this.t("dbOvObserving")],
-    ] : [[this.t("dbOvSize"), this.t("dbOvNoSize", { dialect: this.esc(this.dbDialect(d.dialect)) })]];
-    const purgeOff = d.auto_purge === false ? `<p class="factnote">${this.t("dbOvPurgeOff")}</p>` : "";
-    return `<div class="panel"><div class="panelhead"><div><h2>${this.t("dbOvTitle")}</h2><p>${this.t("dbOvHint")}</p></div><button class="link" data-jump="recorder">${this.t("dbOvDetails")} <ha-icon icon="mdi:chevron-right"></ha-icon></button></div><div class="facts">${rows.map(([k, v]) => `<div class="fact"><span>${k}</span><b>${v}</b></div>`).join("")}</div>${purgeOff}</div>`;
-  }
-
-  // Quick links to the hint views; counts exclude hidden findings.
-  cleanupCard() {
-    this.ensureBatteryTrend();
-    this.ensurePolicies();
-    const open = this.data.findings.filter(f => !f.ignored);
-    const activeRules = (this.policies?.rules || []).filter(rule => rule.enabled);
-    const policyViolations = activeRules.reduce((count, rule) => count + (rule.count || 0), 0);
-    const items = [
-      ["batteries", "mdi:battery-alert-variant-outline", "batteries", this.lowBatteries().length, "batteries"],
-      ["possible_duplicate", "mdi:content-duplicate", "findingsNav", open.filter(f => f.classification === "possible_duplicate").length, "possible_duplicate"],
-      ["unused", "mdi:sleep", "findingsNav", open.filter(f => f.classification === "unused").length, "unused"],
-      ["unreferenced", "mdi:link-variant-off", "cleanup", this.unreferencedRows().length, undefined],
-      ["quarantine", "mdi:archive-clock-outline", "cleanup", (this.data.quarantine || []).length, undefined],
-      ...(this.policies?.available ? [["polOverviewViolations", "mdi:clipboard-alert-outline", "policies", policyViolations, undefined, activeRules.length === 1 ? this.t("polOverviewRuleOne") : this.t("polOverviewRules", { n: this.formatNumber(activeRules.length) })]] : []),
-    ];
-    // Each row lands where it counted: the low batteries, the unused tab and the quarantine tab, with their lists cleared.
-    const land = { batteries: ' data-jump-battery="low" data-jump-clear="batteries"', unreferenced: ' data-jump-tab="unused" data-jump-clear="unreferenced"', quarantine: ' data-jump-tab="quarantine" data-jump-clear="cleanup"' };
-    // A row with nothing to show is a quiet line that leads nowhere, like a tile with 0 on the findings page.
-    const rows = items.map(([label, icon, view, count, filter, hint]) => {
-      const inner = `<span class="tile ${count ? "warn" : "mute"}"><ha-icon icon="${icon}"></ha-icon></span><span class="row-text"><strong>${this.t(label)}</strong>${hint ? `<small>${this.esc(hint)}</small>` : ""}</span><span class="pill ${count ? "warn" : "mute"}">${this.formatNumber(count)}</span>`;
-      return count ? `<button class="row" data-jump="${view}"${land[label] || ""}${filter !== undefined && view === "findingsNav" ? ` data-filter="${filter}"` : ""}>${inner}</button>` : `<div class="row zero">${inner}</div>`;
-    }).join("");
-    return `<div class="panel"><div class="panelhead"><div><h2>${this.t("hintsTitle")}</h2><p>${this.t("cleanupHint")}</p></div></div>${rows}</div>`;
   }
 }
 
@@ -12669,7 +12797,7 @@ Object.assign(TEXT.de, {
   levelEmpty: "Unter „{level}“ steht gerade nichts.", levelAll: "Alle offen", shelfMore: "Mehr", statusNoteWrong: "Hier liegt, was Housekeeper falsch gemeldet hat. So siehst du, wo die Regeln danebenliegen.", techSwitch: "Tiefe der Liste", techSimple: "Einfach", techFull: "Technik",
   level_now: "Jetzt ansehen", level_soon: "Bei Gelegenheit", level_whenever: "Kann warten", level_watch: "Wird beobachtet", reach_safety: "Betrifft etwas Sicherheitsrelevantes.", reach_active: "Eine eingeschaltete Automation oder ein Skript verwendet das.", reach_visible: "Steht auf einem Dashboard oder wird nur von Ausgeschaltetem verwendet.", reach_none: "Housekeeper findet keine Verwendung.", reachFloor: "Housekeeper findet keine Verwendung, aber von selbst wird das nicht wieder gut.", levelGuess: "Vermutung", watchAfterStart: "Kam nach den letzten {n} Neustarts von selbst zurück, spätestens nach {span}. Deshalb wartet Housekeeper länger.", watchUntil: "Housekeeper wartet bis {time}.", watchDue: "Wird gleich eingeordnet.", longOff: "Seit {span} aus, vermutlich Absicht.", whyWeight_now: "je 5", whyWeight_soon: "je 2", whyWeight_whenever: "je 1", whyWeight_watch: "je 0,5",
   levelsHintTitle: "Dringlich ist, woran etwas hängt", levelsHintText: "Wie dringend ein Befund ist, hängt davon ab, was daran hängt: Sicherheit oder eine eingeschaltete Automation heißt „Jetzt ansehen“, ein Dashboard „Bei Gelegenheit“, keine Verwendung „Kann warten“. Die Dauer macht nichts dringender: Ein frischer Ausfall wird erst beobachtet. Wie lange Housekeeper wartet, stellst du in den Einstellungen ein.", levelsHintSettings: "Wartezeiten ansehen", levelsHintOk: "Verstanden", changesNewRating: "Neue Bewertung: Seit dieser Version werden Ausfälle nach Dauer gestuft. Befunde, die dadurch anders gelten, stehen unter „Ohne Reparatur beendet“, nicht als erledigt.",
-  ogSites: "{n} Objekte", ogSites1: "1 Objekt", tileFindings: "{n} Befunde", tileFindings1: "1 Befund", tileObjects: "Objekte", tileOutages: "{o} Ausfälle mit {n} Folgen", tileOutages1: "1 Ausfall mit {n} Folgen", allObjectsTile: "Objekte mit Befunden", openObjects: "Objekte mit Befunden",
+  ogSites: "{n} Objekte", ogSites1: "1 Objekt", tileFindings: "{n} Befunde", tileFindings1: "1 Befund", tileObjects: "Objekte", tileOutages: "{o} Ausfälle mit {n} Folgen", tileOutages1: "1 Ausfall mit {n} Folgen", allObjectsTile: "Objekte mit Befunden", 
   overviewQuiet: "{n} werden beobachtet", whyOpenLevel: "Befunde dieser Stufe anzeigen",
   sortImpact: "Stufe", allSeverities: "Alle Stufen", allTopics: "Alle Themen", allCertainties: "Alle Gewissheiten", allFindingKinds: "Alle Befunde", lfGroupObject: "Objekt", invAllReasons: "Alle Begründungen", utAllStats: "Statistik: alle", utAllEnergy: "Energie-Dashboard: alle", notInEnergy: "Nicht im Energie-Dashboard", bhAllContent: "Alle Inhalte", sysAllCardTypes: "Alle Typen", accAllIot: "Alle IoT-Klassen", viewsClear: "Keine Ansicht", outageFor: "seit {span}", unitMin: "Min.", unitHour: "Std.", unitDay: "Tagen", chip_outage: "Ausfall", reasonProblem: "Automation gestört", allObjectTypes: "Alle Objektarten", followersFilter: "Folgen von Ausfällen", filterRemove: "Filter {name} entfernen", filterResetAll: "Alle Filter zurücksetzen", hintsLabel: "Nächste Schritte", hintOften: "{n} Vorschläge für Objekt-Notizen", hintCorr: "{n} Vorfälle nach Updates", hintOftenShort: "{n} Notiz-Vorschläge", hintCorrShort: "{n} Update-Vorfälle", allReasons: "Alle Gründe", rowMenu: "Aktionen für diese Zeile", 
   impactFact_outage_age: "Dauer des Ausfalls", impactFact_followers: "so wichtig wie seine wichtigste Folge",impactFact_critical: "kritisch: {why}", impactFact_target_critical: "fehlendes Ziel {id} ist kritisch", impactFact_controls_critical: "steuert {n} kritische Objekte", impactFact_used_by_active: "von {n} aktiven Automationen oder Skripten genutzt", impactFact_on_dashboards: "auf {n} Dashboards", impactFact_many_dependents: "{n} Abhängige", impactFact_blueprint_shared: "{n} weitere nutzen denselben Blueprint", impactFact_runs_failing: "Läufe schlagen fehl", impactFact_runs_active: "läuft aktiv", impactFact_runs_inactive: "ist deaktiviert",
@@ -12684,7 +12812,7 @@ Object.assign(TEXT.en, {
   levelEmpty: "Nothing is under “{level}” right now.", levelAll: "All open", shelfMore: "More", statusNoteWrong: "Here is what Housekeeper reported wrongly. It shows you where the rules are off.", techSwitch: "Depth of the list", techSimple: "Simple", techFull: "Technical",
   level_now: "Look now", level_soon: "When you get to it", level_whenever: "Can wait", level_watch: "Being watched", reach_safety: "It concerns something safety-related.", reach_active: "An automation or script that is on uses it.", reach_visible: "It is on a dashboard or only used by something that is off.", reach_none: "Housekeeper finds no use for it.", reachFloor: "Housekeeper finds no use for it, but it does not heal by itself.", levelGuess: "a guess", watchAfterStart: "Came back by itself after the last {n} restarts, within {span} at the latest. So Housekeeper waits longer.", watchUntil: "Housekeeper waits until {time}.", watchDue: "Being rated now.", longOff: "Off for {span}, likely on purpose.", whyWeight_now: "5 each", whyWeight_soon: "2 each", whyWeight_whenever: "1 each", whyWeight_watch: "0.5 each",
   levelsHintTitle: "What is urgent is what something depends on", levelsHintText: "How urgent a finding is depends on what hangs on it: safety or an automation that is on means “Look now”, a dashboard “When you get to it”, no use found “Can wait”. Time makes nothing more urgent: a fresh outage is watched first. How long Housekeeper waits, you set in the settings.", levelsHintSettings: "See waiting times", levelsHintOk: "Got it", changesNewRating: "New rating: since this version outages are graded by duration. Findings that read differently now are listed under “Ended without a repair”, not as resolved.",
-  ogSites: "{n} objects", ogSites1: "1 object", tileFindings: "{n} findings", tileFindings1: "1 finding", tileObjects: "objects", tileOutages: "{o} outages with {n} follow-ups", tileOutages1: "1 outage with {n} follow-ups", allObjectsTile: "Objects with findings", openObjects: "Objects with findings",
+  ogSites: "{n} objects", ogSites1: "1 object", tileFindings: "{n} findings", tileFindings1: "1 finding", tileObjects: "objects", tileOutages: "{o} outages with {n} follow-ups", tileOutages1: "1 outage with {n} follow-ups", allObjectsTile: "Objects with findings", 
   overviewQuiet: "{n} being watched", whyOpenLevel: "Show the findings of this level",
   sortImpact: "Level", allSeverities: "All levels", allTopics: "All topics", allCertainties: "All certainties", allFindingKinds: "All findings", lfGroupObject: "Object", invAllReasons: "All reasons", utAllStats: "Statistics: all", utAllEnergy: "Energy dashboard: all", notInEnergy: "Not in the Energy dashboard", bhAllContent: "All contents", sysAllCardTypes: "All types", accAllIot: "All IoT classes", viewsClear: "No view", outageFor: "for {span}", unitMin: "min", unitHour: "h", unitDay: "days", chip_outage: "Outage", reasonProblem: "Automation impaired", allObjectTypes: "All object types", followersFilter: "Follow-ups of outages", filterRemove: "Remove filter {name}", filterResetAll: "Reset all filters", hintsLabel: "Next steps", hintOften: "{n} suggestions for object notes", hintCorr: "{n} incidents after updates", hintOftenShort: "{n} note suggestions", hintCorrShort: "{n} update incidents", allReasons: "All reasons", rowMenu: "Actions for this row", 
   impactFact_outage_age: "length of the outage", impactFact_followers: "as important as its most important follow-up",impactFact_critical: "critical: {why}", impactFact_target_critical: "the missing target {id} is critical", impactFact_controls_critical: "controls {n} critical objects", impactFact_used_by_active: "used by {n} active automations or scripts", impactFact_on_dashboards: "on {n} dashboards", impactFact_many_dependents: "{n} dependents", impactFact_blueprint_shared: "{n} others use the same blueprint", impactFact_runs_failing: "its runs fail", impactFact_runs_active: "runs actively", impactFact_runs_inactive: "is disabled",
@@ -13097,24 +13225,25 @@ class CausesMixin {
   }
 
   // A cause as a compact row of the overview: the counter says how many findings it explains.
-  overviewCause(c) {
+  overviewCause(c, chip = true) {
     // The level stands as a chip at the right, like on a finding row, not again in the text.
     const total = this.causeTotal(c), sub = [this.causeCounts(c), this.causeLine({ ...c, impact: null })].filter(Boolean).join(" · ");
     // A missing target has no page of its own: its row opens the findings filtered to it and what it explains.
     const target = c.virtual ? `data-jump="findingsNav" data-jump-cause="${this.esc(c.id)}"` : `data-object="${this.esc(`${c.object_type}:${c.object_id}`)}"`;
     const down = c.kind === "integration_down" && !c.virtual && c.object_type === "config_entry";
     const hint = down && this.apWouldPause(c.object_id) ? this.t("apWouldPause") : "", act = down && this.apPausedItem(c.object_id) ? this.apRowAction(c.object_id, "not_loaded") : "", menu = down ? this.apRowMenu(c.object_id) : "";
-    const row = `<button class="row rel" ${target}>${this.tile(c.object_type, "red")}<span class="row-text"><strong>${this.esc(this.causeTitle(c))}</strong><small>${this.esc(sub)}</small>${hint ? `<small class="aphint">${this.esc(hint)}</small>` : ""}</span>${this.impactChip(this.levelOf(c))}${total && !c.virtual ? `<span class="pill red">${this.esc(this.tCount("causeFollowers", total))}</span>` : ""}</button>`;
+    const row = `<button class="row rel" ${target}>${this.tile(c.object_type, "red")}<span class="row-text"><strong>${this.esc(this.causeTitle(c))}</strong><small>${this.esc(sub)}</small>${hint ? `<small class="aphint">${this.esc(hint)}</small>` : ""}</span>${chip ? this.impactChip(this.levelOf(c)) : ""}${total && !c.virtual ? `<span class="pill red">${this.esc(this.tCount("causeFollowers", total))}</span>` : ""}</button>`;
     return `<div class="rowwrap">${row}${act ? `<span class="apact">${act}</span>` : ""}${menu || '<span class="rowmenu rowslot"></span>'}</div>`;
   }
 
   // A single finding as a plain row of the overview: it opens the object; deciding and selecting happen on the Findings page.
   // The overview says what the finding is in words and since when; where in a config it sits stays on the Findings page.
-  overviewFinding(finding) {
+  overviewFinding(finding, chip = true) {
     const { key, object, title } = this.findingRowContent(finding);
-    const what = this.esc(object?.reason && !finding.affected_object ? this.t(object.reason) : this.findingTitle(finding));
+    const run = /\.(run_failing|never_ok)$/.test(finding.rule_id) && finding.evidence?.[0]?.runs;
+    const what = this.esc(run ? this.runLine(finding) : object?.reason && !finding.affected_object && object.object_type !== "automation" ? this.t(object.reason) : this.findingTitle(finding));
     const since = finding.first_detected_at ? this.esc(this.t("ovFoundAt", { age: this.relTime(finding.first_detected_at) })) : "";
-    const row = `<button class="row" data-object="${this.esc(key)}">${this.tile(object?.object_type || "entity", this.tone(finding.classification))}<span class="row-text"><strong>${this.esc(title)}</strong><small>${[what, since].filter(Boolean).join(" · ")}</small></span>${this.impactChip(this.levelOf(finding))}</button>`;
+    const row = `<button class="row" data-object="${this.esc(key)}">${this.tile(object?.object_type || "entity", this.tone(finding.classification))}<span class="row-text"><strong>${this.esc(title)}</strong><small>${[what, since].filter(Boolean).join(" · ")}</small></span>${chip ? this.impactChip(this.levelOf(finding)) : ""}</button>`;
     return `<div class="rowwrap">${row}<span class="rowmenu rowslot"></span></div>`;
   }
 
@@ -16334,15 +16463,15 @@ Object.assign(TEXT.de, {
   planResultDone: "Plan", undoYes: "Ja, rückgängig machen", undoAskOne: "Diese Änderung zurücksetzen?", undoAskAll: "Alles rückgängig machen?",
   undoNoneHint: "Nichts davon lässt sich per Housekeeper zurücksetzen: Die zusammengeführte Statistik geht nur mit einem Backup zurück, und für diesen Plan gibt es keines.", undoAllKeepsStats: "Housekeeper macht rückgängig, was dieser Plan an Zuordnungen geändert hat. Die zusammengeführte Statistik bleibt, denn für diesen Plan gibt es kein Backup.", undoAskAllKeepsStats: "Housekeeper stellt die Zuordnungen zurück, soweit sie unverändert sind. Die zusammengeführte Statistik bleibt bestehen, denn es gibt kein Backup.",
   undoAskAllHint: "Housekeeper macht rückgängig, was dieser Plan geändert hat, soweit es unverändert ist.", undoAllHint: "Housekeeper kann rückgängig machen, was dieser Plan geändert hat, solange es unverändert ist.", reportTitle: "Prüfbericht",
-  statusAnd: "{a} und {b}", statusMoreUrgent: "{first} und {n} weitere dringende Punkte", statusRingRed: "Der Ring ist rot, weil {n} Aufgaben dringend sind. Die Punkte zählen nur Befunde an Objekten.", statusRingRed1: "Der Ring ist rot, weil eine Aufgabe dringend ist. Die Punkte zählen nur Befunde an Objekten.", statusNothingUrgent: "Nichts dringend",
+  statusAnd: "{a} und {b}", statusMoreUrgent: "{first} und {n} weitere dringende Punkte", statusNothingUrgent: "Nichts dringend",
   statusPartOpen: "{n} offen", statusPartCare: "{n} in der Wartung", statusJoin: " und ", statusAlso: "Dazu {what}",
-  group_red: "Dringend", group_open: "Offen", group_care: "Wartung", topFindings: "Wichtigste Befunde", topFindingsSub: "zählen nicht als eigener Punkt",
+  group_care: "Wartung", 
   whyHeadTitle: "Die Kopfzeile", whyRingTitle: "Der Ring",
-  whyGroup_red: "ist, was jetzt etwas kaputt macht: Ausfälle zum „Jetzt ansehen“ (etwas Kritisches oder eine laufende Automation hängt daran), eine Anmeldung, die erneuert werden muss, eine gestörte überwachte Funktion, Rückfälle nach einem Plan, ein Backup- oder Datenbankproblem, eine fast volle Platte.",
+  whyGroup_red: "ist, was jetzt etwas kaputt macht: Befunde zum „Jetzt ansehen“ (etwas Kritisches oder eine laufende Automation hängt daran), eine Anmeldung, die erneuert werden muss, eine gestörte überwachte Funktion, Rückfälle nach einem Plan, ein Backup- oder Datenbankproblem, eine fast volle Platte.",
   whyGroup_open: "ist, was du bei Gelegenheit prüfen solltest: Ausfälle „Bei Gelegenheit“ (etwa an einem Dashboard oder Sprachassistenten), fehlende Ziele, auf die etwas zeigt, ein alter Scan, eine unklare überwachte Funktion, eine Platte, die voll wird.",
   whyGroup_care: "sind Updates, Erinnerungen, Ziele von Automationen, Vorschläge des KI-Zugangs, fällige Regeln, Quarantäne und entfernte HACS-Repositorys. Sie färben den Ring nie.",
-  whyRingIntro: "Der Ring zählt alle Befunde, jedes Objekt einmal; die Kopfzeile nennt davon nur Ausfälle und fehlende Ziele. Ein Ausfall „Jetzt ansehen“ steht oben unter Dringend, einer „Bei Gelegenheit“ unter Offen; was warten kann, zählt nur hier.",
-  statusObjects: "{affected} von {base} Objekten mit Befund", statusHealth: "Zustand {percent} Punkte", healthWhy: "Wie kommt das zustande?", healthInfo: "Info",
+  whyRingIntro: "Der Ring zählt alle Befunde, jedes Objekt einmal, also auch, was warten kann; die Kopfzeile nennt nur, was dich jetzt braucht.",
+  statusHealth: "Zustand {percent} Punkte", healthWhy: "Wie kommt das zustande?", 
   ratedObjects: "Geprüfte Objekte", pointsOf100: "{n} von 100", whyStart: "Ausgangswert · geprüfte Objekte", whyLevel: "{n} Objekte · {level} · {weight}", whyTotal: "Abzug gesamt", whyShare: "Zustand", whyNote: "Jedes Objekt zählt einmal, mit seiner dringendsten Stufe, und zieht 5 (Jetzt ansehen), 2 (Bei Gelegenheit), 1 (Kann warten) oder 0,5 (Wird beobachtet) ab; auch die Folgen einer Ursache sind Objekte und zählen mit ihrer eigenen Stufe. Der Zustand ist der Rest, umgerechnet auf 100 Punkte, mindestens 0. Die Farbe zeigt, ob etwas zu tun ist: rot bei dringenden Punkten, gelb bei offenen Punkten oder Objekten, die du jetzt oder bei Gelegenheit ansehen solltest, sonst grün; Wartung (Ziele, Erinnerungen, Quarantäne) färbt nicht. Abgelegte Befunde zählen nicht.",
   unit_outages_1: "Ausfall", unit_outages_n: "Ausfälle", unit_followup_1: "Plan", unit_followup_n: "Pläne", unit_reminders_1: "Erinnerung", unit_reminders_n: "Erinnerungen", unit_criteria_1: "Ziel", unit_criteria_n: "Ziele", unit_critical_1: "Befund", unit_critical_n: "Befunde", unit_backup_1: "Problem", unit_backup_n: "Probleme", unit_quarantine_1: "Objekt", unit_quarantine_n: "Objekte",
   statusTasks: "{count} Aufgaben warten auf dich", statusTasksJump: "Zur Liste der Aufgaben springen", statusAllGood: "Alles in Ordnung",
@@ -16359,7 +16488,7 @@ Object.assign(TEXT.de, {
   navSt_goals_1: "1 Ziel verfehlt", navSt_goals_n: "{n} Ziele verfehlt", navSt_exceptions: "{n} zu prüfen", navStOff: "aus", navStVacation: "Urlaub an",
   navStHint_monitor: "{n} Hausfunktionen beeinträchtigt", navStHint_autopause: "{n} Integrationen pausiert", navStHintOff_autopause: "Auto-Pause ist ausgeschaltet", navStHintVacation: "Der Urlaubsmodus ist an",
   err_cleanup_busy: "Ein Plan läuft gerade. Housekeeper lädt die Ansicht neu, sobald er fertig ist.",
-  goalsLine: "Wartungsziele: {met} von {total} erfüllt", goalsUnknown: "{n} noch nicht messbar", hintsTitle: "Hinweise",
+  goalsLine: "Wartungsziele: {met} von {total} erfüllt", goalsUnknown: "{n} noch nicht messbar", 
   healthScore: "Zustand {percent} Punkte", healthTasks: "{count} Aufgaben offen", healthNoTasks: "keine offenen Aufgaben", healthTip: "Zustand in Punkten von 100: Jedes Objekt mit Befund zieht je nach Stufe 5, 2, 1 oder 0,5 ab. Die Farbe zeigt, ob etwas zu tun ist. {affected} von {base} Objekten haben einen Befund. Mehr per Klick auf den Ring.",
   repair: "Reparieren", repairSubtitle: "Bestehende Daten und Verweise korrigieren oder auf etwas Neues umstellen. Housekeeper zeigt erst eine Vorschau; geschrieben wird erst nach deiner Bestätigung.", repairDryRun: "Nichts wird geändert, bis du die Vorschau bestätigst.",
   journalSubtitle: "Alle Pläne aus Bereinigen und Reparieren: was geändert und geprüft wurde und was sich rückgängig machen lässt.",
@@ -16388,15 +16517,15 @@ Object.assign(TEXT.en, {
   planResultDone: "Plan", undoYes: "Yes, undo", undoAskOne: "Undo this change?", undoAskAll: "Undo everything?",
   undoNoneHint: "Housekeeper cannot put any of this back: the merged statistics only return from a backup, and this plan has none.", undoAllKeepsStats: "Housekeeper undoes what this plan changed in assignments. The merged statistics stay, because this plan has no backup.", undoAskAllKeepsStats: "Housekeeper puts the assignments back as far as they are unchanged. The merged statistics stay, because there is no backup.",
   undoAskAllHint: "Housekeeper undoes what this plan changed, as far as it is still unchanged.", undoAllHint: "Housekeeper can undo what this plan changed, as long as it is unchanged.", reportTitle: "Audit report",
-  statusAnd: "{a} and {b}", statusMoreUrgent: "{first} and {n} more urgent items", statusRingRed: "The ring is red because {n} tasks are urgent. The points only count findings on objects.", statusRingRed1: "The ring is red because one task is urgent. The points only count findings on objects.", statusNothingUrgent: "Nothing urgent",
+  statusAnd: "{a} and {b}", statusMoreUrgent: "{first} and {n} more urgent items", statusNothingUrgent: "Nothing urgent",
   statusPartOpen: "{n} open", statusPartCare: "{n} in maintenance", statusJoin: " and ", statusAlso: "Plus {what}",
-  group_red: "Urgent", group_open: "Open", group_care: "Maintenance", topFindings: "Most important findings", topFindingsSub: "not counted as items of their own",
+  group_care: "Maintenance", 
   whyHeadTitle: "The headline", whyRingTitle: "The ring",
-  whyGroup_red: "is what breaks something now: outages to “Look now” (something critical or an automation that is on depends on them), a login that needs renewing, a monitored function with a fault, setbacks after a plan, a backup or database problem, a nearly full disk.",
+  whyGroup_red: "is what breaks something now: findings to “Look now” (something critical or an automation that is on depends on them), a login that needs renewing, a monitored function with a fault, setbacks after a plan, a backup or database problem, a nearly full disk.",
   whyGroup_open: "is what you should check when you get to it: outages “When you get to it” (on a dashboard or a voice assistant, say), missing targets something points to, an old scan, a monitored function that is unclear, a disk that is filling up.",
   whyGroup_care: "are updates, reminders, goals of automations, proposals of the AI access, rules that are due, quarantine and removed HACS repositories. They never colour the ring.",
-  whyRingIntro: "The ring counts all findings, each object once; the header names only outages and missing targets of them. An outage “Look now” is under Urgent above, one “When you get to it” under Open; what can wait counts only here.",
-  statusObjects: "{affected} of {base} objects with a finding", statusHealth: "State {percent} points", healthWhy: "How does this come about?", healthInfo: "Info",
+  whyRingIntro: "The ring counts all findings, each object once, so also what can wait; the header names only what needs you now.",
+  statusHealth: "State {percent} points", healthWhy: "How does this come about?", 
   ratedObjects: "Checked objects", pointsOf100: "{n} of 100", whyStart: "Starting value · checked objects", whyLevel: "{n} objects · {level} · {weight}", whyTotal: "Total deduction", whyShare: "State", whyNote: "Every object counts once, with its most urgent level, and takes off 5 (Look now), 2 (When you get to it), 1 (Can wait) or 0.5 (Being watched); the follow-ups of a cause are objects too and count with their own level. The state is what remains, scaled to 100 points, never below 0. The colour shows whether something needs doing: red for urgent items, yellow for open items or objects to look at now or when you get to it, green otherwise; maintenance (goals, reminders, quarantine) does not colour it. Findings put aside do not count.",
   unit_outages_1: "outage", unit_outages_n: "outages", unit_followup_1: "plan", unit_followup_n: "plans", unit_reminders_1: "reminder", unit_reminders_n: "reminders", unit_criteria_1: "goal", unit_criteria_n: "goals", unit_critical_1: "finding", unit_critical_n: "findings", unit_backup_1: "problem", unit_backup_n: "problems", unit_quarantine_1: "object", unit_quarantine_n: "objects",
   statusTasks: "{count} tasks are waiting for you", statusTasksJump: "Jump to the list of tasks", statusAllGood: "All good",
@@ -16413,7 +16542,7 @@ Object.assign(TEXT.en, {
   navSt_goals_1: "1 goal missed", navSt_goals_n: "{n} goals missed", navSt_exceptions: "{n} to review", navStOff: "off", navStVacation: "Vacation on",
   navStHint_monitor: "{n} house functions impaired", navStHint_autopause: "{n} integrations paused", navStHintOff_autopause: "Auto-pause is switched off", navStHintVacation: "Vacation mode is on",
   err_cleanup_busy: "A plan is running. Housekeeper reloads the view as soon as it has finished.",
-  goalsLine: "Maintenance goals: {met} of {total} met", goalsUnknown: "{n} cannot be measured yet", hintsTitle: "Hints",
+  goalsLine: "Maintenance goals: {met} of {total} met", goalsUnknown: "{n} cannot be measured yet", 
   healthScore: "State {percent} points", healthTasks: "{count} tasks open", healthNoTasks: "no open tasks", healthTip: "State in points out of 100: every object with a finding takes off 5, 2, 1 or 0.5, by its level. The colour shows whether something needs doing. {affected} of {base} objects have a finding. More with a click on the ring.",
   repair: "Repair", repairSubtitle: "Correct existing data and references, or switch them over to something new. Housekeeper shows a preview first; nothing is written until you confirm.", repairDryRun: "Nothing is changed until you confirm the preview.",
   journalSubtitle: "Every plan from Clean up and Repair: what changed, what was checked and what can be undone.",
@@ -21442,7 +21571,7 @@ Object.assign(TEXT.de, {
   storage: "Speicher & System", storageSubtitle: "Belegung von Datenträger, Arbeitsspeicher und CPU, die größten Speicherverbraucher und die Dauer der letzten Starts. Die Seite liest nur und speichert die Startzeiten; tote Karten-Ressourcen lassen sich über einen Plan mit Vorschau und Rückgängig entfernen.",
   dataflow: "Zugriffe & Datenfluss", dataflowSubtitle: "Welche Integrationen auf System, Funk, Kameras oder den Standort zugreifen, welche Daten ins Internet schicken und welche Rechte die Apps haben. Liest nur.",
   sysRefresh: "Aktualisieren", sysRefreshHint: "Liest nur die Daten dieser Seite neu. Der Inventar-Scan oben bleibt unberührt.", sysReading: "Wird gelesen …", sysAsOf: "Stand {time}", sysFree: "{n} frei", sysSwapLabel: "Swap", sysChecked: "{n} Integrationen geprüft", accTabHigh: "{n} hoch", accTabOpen: "{n} offen",
-  sysOvTitle: "System", sysOvHint: "Datenträger, Speicher und Prozessor jetzt", sysFreeOf: "{free} frei von {total}",
+  sysOvTitle: "System", 
   todoDiskFull: "Datenträger fast voll", todoDiskNear: "Datenträger füllt sich", todoDiskHint: "{pct} belegt, {free} frei. Was den Platz braucht, zeigt Speicher & System.",
 
   sysHint: "Datenträger, Arbeitsspeicher und CPU", sysLoading: "Speicher und System werden gelesen …",
@@ -21530,7 +21659,7 @@ Object.assign(TEXT.en, {
   storage: "Storage & system", storageSubtitle: "Use of disk, memory and CPU, the largest consumers of space and how long the last starts took. The page only reads and stores the start times; dead card resources can be removed through a plan with preview and undo.",
   dataflow: "Access & data flow", dataflowSubtitle: "Which integrations reach the system, radios, cameras or the location, which send data to the internet and which rights the apps have. Only reads.",
   sysRefresh: "Refresh", sysRefreshHint: "Reads only the data of this page again. The inventory scan above is not touched.", sysReading: "Reading …", sysAsOf: "As of {time}", sysFree: "{n} free", sysSwapLabel: "Swap", sysChecked: "{n} integrations checked", accTabHigh: "{n} high", accTabOpen: "{n} open",
-  sysOvTitle: "System", sysOvHint: "Disk, memory and processor right now", sysFreeOf: "{free} free of {total}",
+  sysOvTitle: "System", 
   todoDiskFull: "Disk almost full", todoDiskNear: "Disk is filling up", todoDiskHint: "{pct} used, {free} free. Storage & system shows what takes the space.",
 
   sysHint: "Disk, memory and CPU", sysLoading: "Reading storage and system …",
@@ -32834,6 +32963,8 @@ class HAHousekeeperPanel extends HTMLElement {
       const scanTitle = scanned ? `${this.t("lastScanAgo", { ago: this.agoText(scanned) })} (${this.formatDate(scanned)})` : this.t("scanHint");
       return `<div class="heading fixheading">${viewBack}<h1>${title}</h1>${this.fixSteps()}<button class="btn" data-action="scan" ${this.busy || this.cleanupRunning() ? 'disabled aria-busy="true"' : ""} title="${this.esc(scanTitle)}">${this.scanButtonInner()}</button></div>${this.warmupBanner()}${this.healthBanner()}`;
     }
+    // The overview opens with its verdict, which holds the title and the scan button.
+    if (this.view === "overview" && this.data && !this.selected && !this.fcWizOn()) return `${back}${this.warmupBanner()}${this.healthBanner()}`;
     return `${back}<div class="heading${this.fcWizOn() ? " fcheading" : ""}"><div>${this.eyebrowFor(this.view) ? `<p class="eyebrow">${this.eyebrowFor(this.view)}</p>` : ""}<h1>${title}${this.view === "findingsNav" && !this.fcWizOn() ? `<button type="button" class="infotip${this.foldOpen("findings_help", false) ? " on" : ""}" data-fold="findings_help" aria-expanded="${this.foldOpen("findings_help", false)}" aria-label="${this.esc(this.t("helpOpen"))}" title="${this.esc(this.t("helpOpen"))}"><ha-icon icon="mdi:information-outline"></ha-icon></button>` : ""}${INFO_SUB_VIEWS.includes(this.view) ? this.infoTip(sub) : ""}${["cleanup", "repair", "journal"].includes(this.view) ? this.infoTip(this.t("cleanupDryRun"), true) : ""}</h1>${VIEW_HINT[this.view] ? `<span class="sub">${this.t(VIEW_HINT[this.view])}</span>` : INFO_SUB_VIEWS.includes(this.view) ? "" : `<span class="sub">${sub}</span>`}</div>
       ${this.headActions(ago)}</div>${this.warmupBanner()}${this.healthBanner()}`;
   }
@@ -33531,7 +33662,7 @@ class HAHousekeeperPanel extends HTMLElement {
 }
 
 // Mix the grouped methods into the panel element and register it.
-for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, FindingsMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, ReliabilityMixin, RunsMixin, StormsMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, SearchMixin, SearchPagesMixin, LayoutMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin]) {
+for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, ReliabilityMixin, RunsMixin, StormsMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, SearchMixin, SearchPagesMixin, LayoutMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin]) {
   for (const name of Object.getOwnPropertyNames(mixin.prototype)) {
     if (name !== "constructor") Object.defineProperty(HAHousekeeperPanel.prototype, name, Object.getOwnPropertyDescriptor(mixin.prototype, name));
   }

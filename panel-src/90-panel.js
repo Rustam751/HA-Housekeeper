@@ -1037,6 +1037,8 @@ class HAHousekeeperPanel extends HTMLElement {
       const scanTitle = scanned ? `${this.t("lastScanAgo", { ago: this.agoText(scanned) })} (${this.formatDate(scanned)})` : this.t("scanHint");
       return `<div class="heading fixheading">${viewBack}<h1>${title}</h1>${this.fixSteps()}<button class="btn" data-action="scan" ${this.busy || this.cleanupRunning() ? 'disabled aria-busy="true"' : ""} title="${this.esc(scanTitle)}">${this.scanButtonInner()}</button></div>${this.warmupBanner()}${this.healthBanner()}`;
     }
+    // The overview opens with its verdict, which holds the title and the scan button.
+    if (this.view === "overview" && this.data && !this.selected && !this.fcWizOn()) return `${back}${this.warmupBanner()}${this.healthBanner()}`;
     return `${back}<div class="heading${this.fcWizOn() ? " fcheading" : ""}"><div>${this.eyebrowFor(this.view) ? `<p class="eyebrow">${this.eyebrowFor(this.view)}</p>` : ""}<h1>${title}${this.view === "findingsNav" && !this.fcWizOn() ? `<button type="button" class="infotip${this.foldOpen("findings_help", false) ? " on" : ""}" data-fold="findings_help" aria-expanded="${this.foldOpen("findings_help", false)}" aria-label="${this.esc(this.t("helpOpen"))}" title="${this.esc(this.t("helpOpen"))}"><ha-icon icon="mdi:information-outline"></ha-icon></button>` : ""}${INFO_SUB_VIEWS.includes(this.view) ? this.infoTip(sub) : ""}${["cleanup", "repair", "journal"].includes(this.view) ? this.infoTip(this.t("cleanupDryRun"), true) : ""}</h1>${VIEW_HINT[this.view] ? `<span class="sub">${this.t(VIEW_HINT[this.view])}</span>` : INFO_SUB_VIEWS.includes(this.view) ? "" : `<span class="sub">${sub}</span>`}</div>
       ${this.headActions(ago)}</div>${this.warmupBanner()}${this.healthBanner()}`;
   }

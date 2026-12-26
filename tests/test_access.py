@@ -116,6 +116,29 @@ async def test_access_needs_an_administrator(
         assert answer["success"] is False and answer["error"]["code"] == "unauthorized", command
 
 
+async def test_system_light_carries_the_load_history_and_the_daily_database_sizes(
+    hass: HomeAssistant, hass_ws_client
+) -> None:
+    from homeassistant.setup import async_setup_component
+
+    from custom_components.ha_housekeeper import async_setup
+
+    assert await async_setup(hass, {})
+    scanner = InventoryScanner(hass)
+    scanner.events.sizes = {
+        f"2026-{8 + day // 30:02d}-{day % 30 + 1:02d}": day for day in range(40)
+    }
+    attach_scanner(hass, scanner)
+    assert await async_setup_component(hass, "websocket_api", {})
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": f"{DOMAIN}/system_light"})
+    result = (await client.receive_json())["result"]
+    assert result["history"]["points"] == []
+    assert [size for _, size in result["db_sizes"]] == list(range(10, 40)), (
+        "the last 30 days, oldest first"
+    )
+
+
 def test_classify_app_levels_follow_the_rights() -> None:
     ssh = classify_app(
         {

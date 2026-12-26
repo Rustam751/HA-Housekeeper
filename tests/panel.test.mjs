@@ -55,8 +55,9 @@ function panel(lang = "en", extra = {}) {
 
 test("the overview has one findings link and shows active policy violations among hints", () => {
   const { el } = panel("de");
-  el.findingEntries = () => Array.from({ length: 6 }, (_, i) => ({ finding: { id: i } }));
+  el.findingEntries = () => Array.from({ length: 6 }, (_, i) => ({ finding: { key: `k${i}`, rule_id: "entity.x", object_id: "sensor.a" } }));
   el.overviewFinding = () => '<div class="row">Befund</div>';
+  el.levelOf = () => "now";
   el.entryTotal = () => 6; // the link counts entries, a chain once
   el.todoItems = () => [];
   const todo = el.todoCard();
@@ -67,10 +68,9 @@ test("the overview has one findings link and shows active policy violations amon
     { enabled: true, count: 3, ignored: 2 },
     { enabled: false, count: 8, ignored: 0 },
   ] };
-  const hints = el.cleanupCard();
-  assert.match(hints, /data-jump="policies"[^>]*>[\s\S]*?Regelverstöße[\s\S]*?1 Regel aktiv[\s\S]*?>3<\/span>/);
-  assert.ok(!hints.includes('>8</span>'), "disabled rules do not contribute violations");
-  assert.equal(el.t("dbOvHint"), "Größe und Wachstum des Recorders.");
+  const hints = el.orderArea([]).body;
+  assert.match(hints, /data-jump="policies"[^>]*>[\s\S]*?Regelverstöße[\s\S]*?1 Regel aktiv[\s\S]*?<b>3</);
+  assert.ok(!hints.includes("<b>8<"), "disabled rules do not contribute violations");
 });
 
 test("German and English texts define the same keys", () => {
@@ -1404,7 +1404,7 @@ test("navigation marks the current page and progress is announced to screen read
 test("the scan button is disabled while a plan runs", () => {
   const { el } = panel("en");
   el.data = { ...DATA };
-  const disabled = () => /data-action="scan"\s+disabled/.test(el.heading());
+  const disabled = () => /data-action="scan"\s+disabled/.test(el.verdictCard(el.ovJobs(), el.health()));
   el.plan = null;
   assert.equal(disabled(), false);
   for (const status of ["backup", "running"]) { el.plan = { status }; assert.equal(disabled(), true, status); }
@@ -2139,11 +2139,10 @@ test("the overview starts with what needs doing, most urgent first", () => {
 
   el.view = "overview"; el.folds = { todo_later: true }; el.render();
   const html = shadow.innerHTML;
-  assert.ok(html.indexOf("What needs doing now?") > html.indexOf('class="summary"'), "the list comes after the key figures");
-  assert.ok(html.indexOf('data-todo="outages"') < html.indexOf('data-todo="stale"'));
+  const at = ['class="ovverdict red"', 'data-todo="backup"', 'data-todo="cause:integration_down:e1"', 'data-todo="stale"', 'class="panel ovareas"'].map(part => html.indexOf(part));
+  assert.ok(at.every((n, i) => n > 0 && (!i || n > at[i - 1])), "the verdict, what is urgent, what can wait a little, then the areas");
   assert.equal(html.split("Integration Hub is not loaded").length - 1, 1, "an outage appears once on the overview, not as a second card");
   assert.ok(html.includes("no entity affected") && !html.includes("Integrations with problems"));
-  assert.ok(html.indexOf('class="summary"') < html.indexOf('class="ring') && html.indexOf('class="ring') < html.indexOf('data-jump="inventory" data-status'), "the health card is the first card of the statistics row");
 });
 
 test("jumping from a to-do row to the inventory sets its type and status filter", () => {
@@ -4452,8 +4451,8 @@ test("the health card names the score and the count; the safety line shows backu
   ];
   el.render();
   const html = shadow.innerHTML;
-  assert.ok(html.includes("class=\"statushead\"") && /data-todo-go=|Nothing urgent|All good/.test(html));
-  assert.ok(/of \d+ objects with a finding/.test(html));
+  assert.ok(html.includes('class="ovverdict') && /data-todo-go=|Nothing urgent|All good/.test(html));
+  assert.ok(/\d+ objects checked/.test(html));
   assert.ok(html.includes("Last backup: 5 h ago") && html.includes("undo available") && html.includes("1 plan is being watched") && html.includes("1 regression after a change"));
   el.journal = [{ plan_id: "c", status: "verified", finished_at: "2026-10-08T10:00:00+00:00", undoable: false }];
   assert.ok(el.safetyBar().includes("Last plan: ") && el.safetyBar().includes("· final"));
@@ -5544,8 +5543,6 @@ test("the status is a state in points: each object once by its worst level, weig
   assert.equal(h.percent, 57.5);
   assert.equal(h.affected, 4, "the objects with a finding are the rows of the calculation, the watched one included");
   assert.equal(h.tone, "warn", "an object with high impact is yellow while no urgent topic is open");
-  assert.equal(el.statusHeadline(), "All good", "maintenance alone is nothing to name in the headline");
-  assert.ok(el.statusSubline(h).includes("1 in maintenance"));
   el.data = { ...el.data, causes: [], findings: Array.from({ length: 3 }, (_, i) => f(`x.${i}`, "high")) };
   items.push({ tone: "red", key: "disk", area: "state" }, { tone: "red", key: "backup", area: "state" });
   h = el.health();
@@ -5563,10 +5560,9 @@ test("the status is a state in points: each object once by its worst level, weig
   // the calculation opens from the ring
   el.view = "overview"; el.render();
   assert.ok(shadow.innerHTML.includes("data-health-why") && !shadow.innerHTML.includes('class="healthwhy"'));
-  assert.ok(shadow.innerHTML.includes(el.t("statusRingRed1")), "a full score in a red ring is explained");
-  assert.equal(el.ringHint({ tone: "red", red: 2, percent: 60 }) + el.ringHint({ tone: "ok", red: 0, percent: 100 }), "");
+  assert.ok(shadow.innerHTML.includes('class="ovverdict red"') && shadow.innerHTML.includes("One thing needs you now"), "a full score in a red ring stands beside its reason");
   el.healthWhy = true; el.render();
-  assert.ok(shadow.innerHTML.includes('class="healthwhy"') && shadow.innerHTML.includes("Total deduction") && shadow.innerHTML.includes("100 of 100") && shadow.innerHTML.includes("Urgent"));
+  assert.ok(shadow.innerHTML.includes('class="healthwhy"') && shadow.innerHTML.includes("Total deduction") && shadow.innerHTML.includes("100 of 100") && shadow.innerHTML.includes("Look now"));
   // the rows say what they count
   assert.equal(el.todoCount({ key: "outages", count: 8 }), "8 outages"); assert.equal(el.todoCount({ key: "quarantine", count: 1 }), "1 object");
 });
@@ -5838,7 +5834,7 @@ test("the certainty tooltip names the level, the adjustments and that it is an e
   assert.equal(el.certaintyText({}), "", "a finding from before the levels says nothing");
 });
 
-test("the topic tiles carry a sparkline for the total and each topic, the status line of the overview the one for the score", () => {
+test("the topic tiles carry a sparkline for the total and each topic, the overview a chart of the objects with a finding", () => {
   const { el } = panel("en");
   const day = (n, share, open, unused) => ({ at: `2026-10-0${n}T08:00:00+00:00`, objects: 10, findings: open, open, share, classes: { unused }, lead: open, lead_classes: { unused }, reasons: { unused }, topics: { unneeded: unused }, lead_topics: { unneeded: unused }, affected: open, lead_object_topics: { unneeded: unused } });
   el.series = { points: [day(1, 90, 4, 2), day(2, 80, 6, 3), day(3, 70, 8, 5)] };
@@ -5853,8 +5849,10 @@ test("the topic tiles carry a sparkline for the total and each topic, the status
   assert.ok(el.sparkline("affected", "bad").includes("+4"));
   assert.ok(el.sparkline("topic:down", "bad").includes("±0"));
   assert.ok(!html.includes(`${el.health().percent} %`), "the score is not a tile of this page any more");
-  el.view = "overview"; el.render();
-  assert.ok(el.shadowRoot.innerHTML.includes("statustext") && /statustext[\s\S]*?class="spark"/.test(el.shadowRoot.innerHTML), "the score history sits under the headline");
+  const chart = el.trendChart();
+  assert.ok(chart.includes("<polyline") && chart.includes("+4 in 2 days") && (chart.match(/data-cx=/g) || []).length === 3);
+  el.series = { points: [day(1, 90, 4, 2)] };
+  assert.ok(!el.trendChart().includes("<polyline"), "one point is no line");
 });
 
 test("an entity row shows the id in mono under the name and the extra facts in a line of their own", () => {
@@ -6577,48 +6575,50 @@ test("the overview shows the system card and a disk row from 75 %, red from 90 %
   const { el } = panel("en");
   el.data = DATA; el._sysLightFor = el.data;
   el.sysLight = { disk: { percent: 60, free: 4e9, total: 1e10 }, ram: { percent: 40, used: 1e9, total: 2e9 }, cpu: { percent: 12 } };
-  assert.ok(el.systemCard().includes("System") && el.systemCard().includes("60 %") && el.systemCard().includes('data-jump="storage"'));
+  assert.ok(el.loadChart().includes("60 %") && el.loadChart().includes('data-jump="storage"') && !el.loadChart().includes("<polyline"));
+  el.sysLight.history = { span: 7 * 86400, points: Array.from({ length: 5 }, (_, i) => [1760000000 + i * 86400, 60, i === 2 ? null : 40 + i, 10, 0, 20]) };
+  assert.ok((el.loadChart().match(/<polyline/g) || []).length === 2 && !el.loadChart().includes("NaN"), "a gap in the readings is left out");
   assert.ok(!el.todoItems().some(i => i.key === "disk"));
   el.sysLight.disk.percent = 80;
   assert.equal(el.todoItems().find(i => i.key === "disk").tone, "warn");
   el.sysLight.disk.percent = 92;
   assert.equal(el.todoItems().find(i => i.key === "disk").tone, "red");
   el.sysLight = null;
-  assert.equal(el.systemCard(), "");
+  assert.equal(el.loadChart(), "");
 });
 
-test("the last row of the overview: starts, sensor errors and batteries, quiet when all is well, only in the complete view", () => {
+test("the starts, the sensor values and the batteries on the overview: quiet when all is well, only in the complete view", () => {
   const { el } = panel("en");
   const battery = (id, state) => ({ object_type: "entity", object_id: id, name: id, status: "active", device_class: "battery", unit: "%", state });
   el.data = { ...DATA, objects: [battery("sensor.low", "5"), battery("sensor.soon", "30"), battery("sensor.later", "80")] };
   const start = (day, boot_s, extra = {}) => ({ at: new Date(Date.now() - day * 864e5).toISOString(), boot_s, items: [{ domain: "hue", title: "Hue", seconds: 40 }], ...extra });
   Object.assign(el.sysState("starts"), { requested: true, data: { starts: [start(1, 150, { update: true }), start(3, 100, { unclean: true }), start(5, 100), start(40, 100)] } });
-  let html = el.startsCard();
+  let html = el.startsChart();
   assert.ok(html.includes("50 s slower than usual") && html.includes("Hue") && html.includes("after update") && html.includes("1 after a crash") && html.includes('data-jump-tab="starts"'));
   el.sysState("starts").data = { starts: [start(1, 100), start(3, 100), start(5, 100)] };
-  html = el.startsCard();
+  html = el.startsChart();
   assert.ok(html.includes("as usual") && !html.includes("pill warn") && !html.includes("pill red"));
 
   el._swRequested = true; el._swKey = el.data.meta.scanned_at || "";
   const watch = items => el.takeWatch({ available: true, enabled: true, running: null, error: "", new: items.length, new_names: [], hidden: [], last: { at: new Date().toISOString(), checked: 12, cycles: 0, items } });
   watch([{ statistic_id: "sensor.a", name: "<b>Meter", unit: "kWh", findings: [{ type: "dip", impact: 3 }, { type: "jump", impact: 9 }] }]);
-  html = el.sensorErrorsCard();
+  html = el.sensorArea().body;
   assert.ok(html.includes("2 errors in the last year") && html.includes("1 new") && html.includes("&lt;b&gt;Meter") && html.includes("12 sensors, weekly"));
   watch([]);
-  assert.ok(el.sensorErrorsCard().includes("no errors found"));
+  assert.ok(el.sensorArea().tone === "ok");
   el.sensorWatch = { available: false };
-  assert.equal(el.sensorErrorsCard(), "", "nothing to check without a recorder");
+  assert.equal(el.sensorArea(), null, "nothing to check without a recorder");
 
   el._btRequested = true;
   const falling = (entity_id, days_left) => ({ entity_id, name: entity_id, state: "falling", days_left });
   el.batteryTrend = { available: true, types: { "sensor.low": "2× AA", "sensor.soon": "CR2032" }, rows: [falling("sensor.soon", 12), falling("sensor.later", 60)] };
-  html = el.batteryCard();
+  html = el.batteryArea().body;
   assert.ok(html.includes("in about 12 days") && html.includes("2 × AA, 1 × CR2032") && !html.includes("sensor.later"));
   el.data.objects.splice(0, 2); el.batteryTrend = { available: true, types: {}, rows: [falling("sensor.later", 60)] };
-  html = el.batteryCard();
+  html = el.batteryArea().body;
   assert.ok(html.includes("no change needed") && html.includes("in about 60 days"));
   el.batteryTrend = { available: true, types: {}, rows: [] };
-  assert.ok(el.batteryCard().includes("not enough readings") && !el.batteryCard().includes("no change needed"), "unknown is not fine");
+  assert.ok(el.batteryArea().body.includes("not enough readings") && el.batteryArea().tone === "mute", "unknown is not fine");
 
   el.prefs.view = "full";
   assert.ok(el.overview().includes('data-jump-tab="starts"'));
@@ -7914,14 +7914,17 @@ test("the status of the selection is set in one form; an exception from a findin
 test("the headline names what is urgent, the to-do card has the same groups, and both add up", () => {
   const { el } = panel("en");
   el.data = { ...DATA, regressions: [], criteria_alerts: [] };
-  const items = [{ key: "outages", tone: "red", area: "findings", label: "actOutages", count: 5 }, { key: "critical", tone: "red", area: "findings", label: "actMissingTargets", count: 6 }, { key: "stale", tone: "warn", area: "state", text: "Old scan", scan: true }, { key: "updates", tone: "warn", area: "care", text: "Updates" }];
+  const items = [{ key: "outages", tone: "red", area: "findings", label: "actOutages", count: 5 }, { key: "missing_targets", tone: "warn", area: "findings", label: "actMissingTargets", count: 6 }, { key: "stale", tone: "warn", area: "state", text: "Old scan", scan: true }, { key: "updates", tone: "warn", area: "care", text: "Updates" }];
   el.todoItems = () => items;
-  assert.equal(el.statusHeadline(), "Outages (5) and Missing targets (6)");
-  assert.ok(el.statusSubline(el.health()).includes("Plus 1 open and 1 in maintenance"));
+  el.findingEntries = () => [];
+  const verdict = () => el.verdictCard(el.ovJobs(), el.health()).replace(/<[^>]+>/g, "");
+  assert.ok(verdict().includes("Nothing urgent") && verdict().includes("1 open and 1 in maintenance"), "the rows that only count outages are no job of their own");
+  items.push({ key: "backup", tone: "red", area: "state", text: "Backup", jump: 'data-jump="maintenance"' }, { key: "disk", tone: "red", area: "state", text: "Disk" });
+  assert.ok(verdict().includes("2 things need you now") && verdict().includes("Backup and Disk") && verdict().includes("Plus 1 open and 1 in maintenance") && verdict().includes("Check the backup"));
   const card = el.todoCard();
-  assert.ok(card.includes('data-todo="outages"') && card.includes("todogrp red") && card.includes("todogrp open") && card.includes('data-fold="todo_care"'), "every counted item is a row of its group");
-  items.push({ key: "disk", tone: "red", area: "state", text: "Disk" });
-  assert.equal(el.statusHeadline(), "Outages (5) and 2 more urgent items");
+  assert.ok(card.includes('data-todo="backup"') && card.includes("todogrp red") && card.includes("todogrp open") && card.includes('data-fold="todo_care"'), "every counted item is a row of its group");
+  items.push({ key: "critical2", tone: "red", area: "state", text: "Third" });
+  assert.ok(verdict().includes("Backup and 2 more urgent items"));
 });
 
 test("the findings page shows four topic tiles in a fixed order, each with its count and a bar by impact", () => {
@@ -8020,7 +8023,7 @@ test("the outages row of the overview jumps to exactly the chains it counts, qui
     findings: [f("own_loud", "device.down", "problem", { cause_id: "device_down:loud" }), f("s1", "entity.state_unavailable", "unavailable", { cause_id: "device_down:loud" }),
       f("own_calm", "device.down", "problem", { cause_id: "device_down:calm", impact: "low" }), f("s2", "entity.state_unavailable", "unavailable", { cause_id: "device_down:calm", impact: "low" }), f("x", "entity.stale", "stale")] };
   el.series = null; el._seriesFor = el.data; el._corrRequested = true; el._corrKey = el.data.meta.scanned_at || "";
-  assert.ok(el.todoCard().includes("data-jump-outages"), "the row carries its own filter, not an empty one");
+  assert.ok(el.todoItems().find(i => i.key === "outages").jump.includes("data-jump-outages"), "the row carries its own filter, not an empty one");
   el.findingOutages = true;
   assert.equal(el.visibleFindings().map(x => x.key).sort().join(), "own_loud,s1");
   assert.ok(el.findingsView().includes("Outages from the overview (1)"));
@@ -8055,7 +8058,7 @@ test("a label from a row keeps the picks of the list and shows its plan in the p
 test("a jump from the overview into the findings starts from the plain open list, then sets its own filter", () => {
   const { el, shadow } = panel("en");
   el.data = { ...DATA, findings: [{ key: "u1", rule_id: "automation.never_triggered", object_id: "automation.a", classification: "unused", confidence: 0.8, ignored: false }] };
-  el.view = "overview"; el.render();
+  el.view = "overview"; el.folds = { ov_order: true }; el.render();
   el.findingStatus = "hidden"; el.findingAfter = true;
   const st = el.lvState("findings", "impact", "desc"); st.q = "kitchen"; st.f.area = "Kitchen";
   assert.ok(shadow.innerHTML.includes('data-jump="findingsNav" data-filter="unused"'), "the overview offers the jump");
@@ -8070,8 +8073,8 @@ test("the rows of the overview land where they counted: low batteries, the quara
   const { el, shadow } = panel("en");
   const low = { object_type: "entity", object_id: "sensor.low_battery", name: "Low", status: "active", device_class: "battery", state: "5", unit: "%" };
   el.data = { ...DATA, meta: { ...DATA.meta, low_battery_percent: 20 }, objects: [...DATA.objects, low], quarantine: [{ object_id: "sensor.q", object_type: "entity", since: "2020-01-01T00:00:00+00:00" }] };
-  const card = el.cleanupCard();
-  assert.ok(card.includes('data-jump-battery="low" data-jump-clear="batteries"') && card.includes('data-jump-tab="quarantine" data-jump-clear="cleanup"') && card.includes('data-jump-tab="unused" data-jump-clear="unreferenced"'));
+  const card = el.orderArea(el.openFindings()).body;
+  assert.ok(card.includes('data-jump-tab="quarantine" data-jump-clear="cleanup"') && card.includes('data-jump-tab="unused" data-jump-clear="unreferenced"'));
   assert.ok(el.todoItems().find(i => i.key === "quarantine").jump.includes('data-jump-tab="quarantine" data-jump-lf="cleanup|readiness|ready"'), "ready for removal opens the quarantine filtered to the ready ones");
   el.backup = { available: true, overall: "problem", checks: [{ id: "newest", level: "problem" }] };
   assert.ok(el.todoItems().find(i => i.key === "backup").jump.includes('data-jump-tab="backup"'));
@@ -8207,7 +8210,7 @@ test("a bulk action of the exception rules reaches the save, and a save from a r
 test("a row of since the last scan opens its own section against the last scan", () => {
   const { el, shadow } = panel("en");
   el.trend = { available: true, baseline_at: "2026-10-19T08:00:00+00:00", new_findings: { total: 2, items: [] }, resolved_findings: { total: 0 }, status_changes: { total: 0 }, new_objects: { total: 0 } };
-  assert.ok(el.trendCard().includes('data-jump="changes" data-jump-changes="newFindings"'));
+  assert.ok(el.trendChart().includes('data-jump="changes" data-jump-changes="newFindings"'));
   el.compareBaseline = "2026-10-01T08:00:00+00:00"; el.compare = { available: true };
   el._hass = { language: "en", callWS: async () => ({ available: false }) };
   const jump = { dataset: { jump: "changes", jumpChanges: "newFindings" } };
@@ -8294,17 +8297,26 @@ test("a topic tile filters the list to its topic, and the note names it", () => 
   assert.ok(el.findingNote().includes("Down"));
 });
 
-test("the overview tiles count every finding and the four topics, jump to their list, and name what is due", () => {
+test("the areas of the overview say their state in a word, count like the findings page and open in place", () => {
   const { el, shadow } = panel("en");
-  const f = (key, topic, impact, extra = {}) => ({ key, rule_id: "entity.x", object_id: `sensor.${key}`, classification: "unavailable", topic, confidence: 0.9, ignored: false, impact, ...extra });
-  el.data = { ...DATA, findings: [f("a", "down", "high"), f("b", "down", "low"), f("c", "unneeded", "info"), f("d", "unneeded", "info", { resurfaced: true })] };
-  el.series = { points: [{ at: "2026-10-18T00:00:00+00:00", lead_object_topics: { down: 1, unneeded: 3 } }, { at: "2026-10-19T00:00:00+00:00", lead_object_topics: { down: 2, unneeded: 2 } }, { at: "2026-10-20T00:00:00+00:00", lead_object_topics: { down: 2, unneeded: 2 } }] };
-  el._seriesFor = el.data; el.view = "overview"; el.render();
-  const html = shadow.innerHTML, tile = name => html.slice(html.indexOf(`data-filter="topic:${name}"`), html.indexOf("</button>", html.indexOf(`data-filter="topic:${name}"`)));
-  assert.ok(html.includes(">Objects with findings</small><strong>4</strong>"), "the objects with findings, four here");
-  assert.ok(tile("down").includes("Down") && tile("down").includes("<strong>2</strong>") && tile("down").includes("+1 in 2 days") && tile("down").includes('class="ibar"'));
-  assert.ok(tile("unneeded").includes("Unneeded") && tile("unneeded").includes("<strong>2</strong>") && tile("unneeded").includes("−1 in 2 days"));
-  assert.ok(html.includes('data-jump-status="due"') && html.includes("1 due"), "a line leads to the findings that are due");
+  const f = (key, topic, urgency, extra = {}) => ({ key, rule_id: "entity.x", object_id: `sensor.${key}`, classification: "unavailable", topic, confidence: 0.9, ignored: false, impact: "high", urgency, ...extra });
+  el.data = { ...DATA, causes: [], findings: [f("a", "down", "now"), f("b", "down", "whenever"), f("c", "unneeded", "whenever"), f("d", "unneeded", "whenever", { resurfaced: true })] };
+  el._seriesFor = el.data; el.view = "overview"; el.prefs.view = "full"; el.render();
+  const area = id => { const html = shadow.innerHTML, at = html.indexOf(`data-fold="ov_${id}"`); return html.slice(at, html.indexOf("</button>", at)); };
+  assert.ok(area("devices").includes("2 down") && area("devices").includes("Problem") && area("automations").includes("no errors") && area("order").includes("Can wait"));
+  assert.ok(!shadow.innerHTML.includes('class="ovabody"'), "closed at first");
+  assert.ok(shadow.innerHTML.includes('data-jump-status="due"') && shadow.innerHTML.includes("1 due"), "a line leads to the findings that are due");
+  el.folds = { ov_devices: true }; el.render();
+  assert.ok(shadow.innerHTML.includes('class="ovabody"') && shadow.innerHTML.includes('data-filter="topic:down"'));
+});
+
+test("what comes next is sorted by date and leaves out what is over", () => {
+  const { el } = panel("en");
+  const ahead = days => new Date(Date.now() + days * 864e5).toISOString();
+  el.data = { ...DATA, meta: { ...DATA.meta, quarantine_days: 14, watch: { until: ahead(-1) } }, quarantine: [{ object_id: "sensor.q", object_type: "entity", since: ahead(-9) }, { object_id: "sensor.z", object_type: "entity", since: ahead(-30) }],
+    reminders: [{ id: "r", name: "Filter", due: ahead(2).slice(0, 10), days_left: 2 }, { id: "o", name: "Old", due: ahead(-2).slice(0, 10), days_left: -2 }] };
+  assert.equal(el.ovNextItems().map(i => i.text).join(), "Filter,1 object can be deleted");
+  assert.ok(el.nextCard([]).includes("Nothing planned"));
 });
 
 test("a sparkline shows at most the last seven days", () => {
@@ -8438,9 +8450,8 @@ test("a top finding of the overview says what it is and since when, without the 
 test("a hint row with nothing to show is a quiet line without a jump", () => {
   const { el } = panel("en");
   el.data = { ...DATA, findings: [] };
-  const html = el.cleanupCard();
-  const dup = html.slice(html.lastIndexOf("<", html.indexOf("Possible duplicate")) - 400, html.indexOf("Possible duplicate"));
-  assert.ok(dup.includes('class="row zero"') && !dup.slice(dup.lastIndexOf('class="row')).includes("data-jump"));
+  const html = el.orderArea([]).body, at = html.indexOf("Possible duplicate");
+  assert.ok(at > 0 && html.slice(html.lastIndexOf('class="fact', at), at).startsWith('class="fact zero"'));
 });
 
 test("the cleanup list offers its selection tools only with the first tick", () => {
@@ -9328,7 +9339,7 @@ test("the task list of the overview counts the outages without the missing targe
   assert.equal(el.countedTargets().length, 1);
   el.view = "overview"; el.render();
   const html = shadow.innerHTML;
-  assert.ok(html.includes("Missing targets") && html.includes('data-filter="topic:broken_references"'), "its own row leads to the topic");
+  assert.ok(html.includes('data-todo="cause:device_down:d"') && html.includes('data-todo="cause:entity_missing:sensor.gone"'), "each stands in the list by itself");
 });
 
 test("the activity tab groups the entries by day, offers undo only where an entry carries it and asks for older ones", () => {

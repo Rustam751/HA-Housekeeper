@@ -6,7 +6,7 @@ Object.assign(TEXT.de, {
   storage: "Speicher & System", storageSubtitle: "Belegung von Datenträger, Arbeitsspeicher und CPU, die größten Speicherverbraucher und die Dauer der letzten Starts. Die Seite liest nur und speichert die Startzeiten; tote Karten-Ressourcen lassen sich über einen Plan mit Vorschau und Rückgängig entfernen.",
   dataflow: "Zugriffe & Datenfluss", dataflowSubtitle: "Welche Integrationen auf System, Funk, Kameras oder den Standort zugreifen, welche Daten ins Internet schicken und welche Rechte die Apps haben. Liest nur.",
   sysRefresh: "Aktualisieren", sysRefreshHint: "Liest nur die Daten dieser Seite neu. Der Inventar-Scan oben bleibt unberührt.", sysReading: "Wird gelesen …", sysAsOf: "Stand {time}", sysFree: "{n} frei", sysSwapLabel: "Swap", sysChecked: "{n} Integrationen geprüft", accTabHigh: "{n} hoch", accTabOpen: "{n} offen",
-  sysOvTitle: "System", sysOvHint: "Datenträger, Speicher und Prozessor jetzt", sysFreeOf: "{free} frei von {total}",
+  sysOvTitle: "System", 
   todoDiskFull: "Datenträger fast voll", todoDiskNear: "Datenträger füllt sich", todoDiskHint: "{pct} belegt, {free} frei. Was den Platz braucht, zeigt Speicher & System.",
 
   sysHint: "Datenträger, Arbeitsspeicher und CPU", sysLoading: "Speicher und System werden gelesen …",
@@ -94,7 +94,7 @@ Object.assign(TEXT.en, {
   storage: "Storage & system", storageSubtitle: "Use of disk, memory and CPU, the largest consumers of space and how long the last starts took. The page only reads and stores the start times; dead card resources can be removed through a plan with preview and undo.",
   dataflow: "Access & data flow", dataflowSubtitle: "Which integrations reach the system, radios, cameras or the location, which send data to the internet and which rights the apps have. Only reads.",
   sysRefresh: "Refresh", sysRefreshHint: "Reads only the data of this page again. The inventory scan above is not touched.", sysReading: "Reading …", sysAsOf: "As of {time}", sysFree: "{n} free", sysSwapLabel: "Swap", sysChecked: "{n} integrations checked", accTabHigh: "{n} high", accTabOpen: "{n} open",
-  sysOvTitle: "System", sysOvHint: "Disk, memory and processor right now", sysFreeOf: "{free} free of {total}",
+  sysOvTitle: "System", 
   todoDiskFull: "Disk almost full", todoDiskNear: "Disk is filling up", todoDiskHint: "{pct} used, {free} free. Storage & system shows what takes the space.",
 
   sysHint: "Disk, memory and CPU", sysLoading: "Reading storage and system …",

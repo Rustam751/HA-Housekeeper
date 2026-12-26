@@ -27,6 +27,7 @@ from .ws_common import _versioned, with_scanner
 SYSTEM_TIMEOUT = 90  # seconds; the Supervisor's disk walk and the size of www can take a while
 LIGHT_TIMEOUT = 20  # the Supervisor's host info and a short CPU sample
 ACCESS_TIMEOUT = 45  # the Supervisor answers for every app
+DB_SIZE_DAYS = 30  # daily sizes behind the chart of the overview
 
 
 @websocket_api.require_admin
@@ -70,10 +71,12 @@ async def websocket_system_light(
     msg: dict[str, Any],
     scanner: InventoryScanner,
 ) -> None:
-    """Disk, memory and CPU for the overview, without the slow folder walk. Read-only."""
+    """Disk, memory and CPU with their history and the daily database sizes for the overview. Read-only."""
     try:
         async with asyncio.timeout(LIGHT_TIMEOUT):
             result = await system_light(hass)
+        result["history"] = scanner.load.series()
+        result["db_sizes"] = sorted(scanner.events.sizes.items())[-DB_SIZE_DAYS:]
     except Exception as err:
         connection.send_error(msg["id"], "system_failed", f"{type(err).__name__}: {err}")
         return

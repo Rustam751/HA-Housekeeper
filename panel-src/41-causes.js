@@ -385,24 +385,25 @@ class CausesMixin {
   }
 
   // A cause as a compact row of the overview: the counter says how many findings it explains.
-  overviewCause(c) {
+  overviewCause(c, chip = true) {
     // The level stands as a chip at the right, like on a finding row, not again in the text.
     const total = this.causeTotal(c), sub = [this.causeCounts(c), this.causeLine({ ...c, impact: null })].filter(Boolean).join(" · ");
     // A missing target has no page of its own: its row opens the findings filtered to it and what it explains.
     const target = c.virtual ? `data-jump="findingsNav" data-jump-cause="${this.esc(c.id)}"` : `data-object="${this.esc(`${c.object_type}:${c.object_id}`)}"`;
     const down = c.kind === "integration_down" && !c.virtual && c.object_type === "config_entry";
     const hint = down && this.apWouldPause(c.object_id) ? this.t("apWouldPause") : "", act = down && this.apPausedItem(c.object_id) ? this.apRowAction(c.object_id, "not_loaded") : "", menu = down ? this.apRowMenu(c.object_id) : "";
-    const row = `<button class="row rel" ${target}>${this.tile(c.object_type, "red")}<span class="row-text"><strong>${this.esc(this.causeTitle(c))}</strong><small>${this.esc(sub)}</small>${hint ? `<small class="aphint">${this.esc(hint)}</small>` : ""}</span>${this.impactChip(this.levelOf(c))}${total && !c.virtual ? `<span class="pill red">${this.esc(this.tCount("causeFollowers", total))}</span>` : ""}</button>`;
+    const row = `<button class="row rel" ${target}>${this.tile(c.object_type, "red")}<span class="row-text"><strong>${this.esc(this.causeTitle(c))}</strong><small>${this.esc(sub)}</small>${hint ? `<small class="aphint">${this.esc(hint)}</small>` : ""}</span>${chip ? this.impactChip(this.levelOf(c)) : ""}${total && !c.virtual ? `<span class="pill red">${this.esc(this.tCount("causeFollowers", total))}</span>` : ""}</button>`;
     return `<div class="rowwrap">${row}${act ? `<span class="apact">${act}</span>` : ""}${menu || '<span class="rowmenu rowslot"></span>'}</div>`;
   }
 
   // A single finding as a plain row of the overview: it opens the object; deciding and selecting happen on the Findings page.
   // The overview says what the finding is in words and since when; where in a config it sits stays on the Findings page.
-  overviewFinding(finding) {
+  overviewFinding(finding, chip = true) {
     const { key, object, title } = this.findingRowContent(finding);
-    const what = this.esc(object?.reason && !finding.affected_object ? this.t(object.reason) : this.findingTitle(finding));
+    const run = /\.(run_failing|never_ok)$/.test(finding.rule_id) && finding.evidence?.[0]?.runs;
+    const what = this.esc(run ? this.runLine(finding) : object?.reason && !finding.affected_object && object.object_type !== "automation" ? this.t(object.reason) : this.findingTitle(finding));
     const since = finding.first_detected_at ? this.esc(this.t("ovFoundAt", { age: this.relTime(finding.first_detected_at) })) : "";
-    const row = `<button class="row" data-object="${this.esc(key)}">${this.tile(object?.object_type || "entity", this.tone(finding.classification))}<span class="row-text"><strong>${this.esc(title)}</strong><small>${[what, since].filter(Boolean).join(" · ")}</small></span>${this.impactChip(this.levelOf(finding))}</button>`;
+    const row = `<button class="row" data-object="${this.esc(key)}">${this.tile(object?.object_type || "entity", this.tone(finding.classification))}<span class="row-text"><strong>${this.esc(title)}</strong><small>${[what, since].filter(Boolean).join(" · ")}</small></span>${chip ? this.impactChip(this.levelOf(finding)) : ""}</button>`;
     return `<div class="rowwrap">${row}<span class="rowmenu rowslot"></span></div>`;
   }
 

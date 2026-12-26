@@ -1,4 +1,14 @@
 // OverviewMixin: methods of the panel element, mixed into the class in 99-register.js.
+Object.assign(TEXT.de, {
+  ovNeeds: "{n} Dinge brauchen dich jetzt", ovNeeds1: "Eine Sache braucht dich jetzt", ovOf100: "von 100", ovChecked: "{n} Objekte geprüft", ovActBackup: "Backup prüfen", ovNextLine: "Nächster Termin: {what}, {when}",
+  ovTodo: "Zu tun", ovTodoSub: "Das Wichtigste zuerst",
+});
+Object.assign(TEXT.en, {
+  ovNeeds: "{n} things need you now", ovNeeds1: "One thing needs you now", ovOf100: "of 100", ovChecked: "{n} objects checked", ovActBackup: "Check the backup", ovNextLine: "Next date: {what}, {when}",
+  ovTodo: "To do", ovTodoSub: "The most important first",
+});
+const OV_JOB_ROWS = 5; // rows of one group of the to-do card before "n more"
+
 class OverviewMixin {
   // Hours since the last scan when it is clearly overdue for the configured interval, else null.
   staleScan() {
@@ -233,27 +243,37 @@ class OverviewMixin {
 
   todoName(it) { return `${it.text || this.t(it.label)}${it.count !== undefined ? ` (${this.formatNumber(it.count)})` : ""}`; }
 
-  // The headline names what is urgent instead of counting topics: one or two by name, more as the first and a number.
-  // With `link` each name is a button to its row of the to-do card.
-  statusHeadline(groups = this.todoGroups(), link = false) {
-    const name = it => (link ? `<button type="button" class="headlink" data-todo-go="${this.esc(it.key)}" title="${this.esc(this.t("statusTasksJump"))}">${this.esc(this.todoName(it))}</button>` : this.esc(this.todoName(it)));
-    const red = groups.red;
-    if (red.length === 1) return name(red[0]);
-    if (red.length === 2) return this.t("statusAnd", { a: name(red[0]), b: name(red[1]) });
-    if (red.length > 2) return this.t("statusMoreUrgent", { first: name(red[0]), n: this.formatNumber(red.length - 1) });
-    return this.esc(this.t(groups.open.length ? "statusNothingUrgent" : "statusAllGood"));
+  // The names of the urgent rows: one or two in full, more as the first and a number. Each is a button to its row.
+  statusNames(jobs) {
+    const name = j => `<button type="button" class="headlink" data-todo-go="${this.esc(j.key)}" title="${this.esc(this.t("statusTasksJump"))}">${this.esc(j.name)}</button>`;
+    if (jobs.length < 2) return jobs.map(name).join("");
+    return jobs.length === 2 ? this.t("statusAnd", { a: name(jobs[0]), b: name(jobs[1]) }) : this.t("statusMoreUrgent", { first: name(jobs[0]), n: this.formatNumber(jobs.length - 1) });
   }
 
-  // Below the headline: what is open besides the urgent rows and the objects with a finding.
-  statusSubline(health, groups = this.todoGroups()) {
-    const rest = [groups.open.length ? this.t("statusPartOpen", { n: this.formatNumber(groups.open.length) }) : "", groups.care.length ? this.t("statusPartCare", { n: this.formatNumber(groups.care.length) }) : ""].filter(Boolean);
-    const restText = rest.length ? (groups.red.length ? this.t("statusAlso", { what: rest.join(this.t("statusJoin")) }) : rest.join(this.t("statusJoin"))) : "";
-    return [restText, this.t("statusObjects", { affected: this.formatNumber(health.affected), base: this.formatNumber(health.base) })].filter(Boolean).map(x => this.esc(x)).join(" · ");
+  // The rows of the to-do card. What to look at now and when you get to it stands one by one, so the rows that only count
+  // outages and missing targets are left out here; the ring and the sensors still use them.
+  ovJobs() {
+    const groups = this.todoGroups(), pinned = new Set(this.reauthFindings().map(f => f.object_id));
+    const own = items => items.filter(i => !["outages", "outages_open", "missing_targets"].includes(i.key)).map(item => ({ key: item.key, name: this.todoName(item), item }));
+    const entries = this.findingEntries().filter(e => !(pinned.has(e.finding?.object_id) && e.finding?.rule_id === "config_entry.reauth") && !(e.cause?.kind === "integration_down" && pinned.has(e.cause.object_id)) && !(e.finding?.rule_id === "config_entry.not_loaded" && this.apPausedItem(e.finding.object_id)) && e.finding?.rule_id !== "automation.goal_missed");
+    const at = level => entries.filter(e => this.levelOf(e.cause || e.finding) === level).map(entry => ({ key: entry.cause ? `cause:${entry.cause.id}` : `finding:${entry.finding.key || this.findingKey(entry.finding)}`, name: entry.cause ? entry.cause.name : this.findingRowContent(entry.finding).title, entry }));
+    return { now: [...own(groups.red), ...at("now")], soon: [...own(groups.open), ...at("soon")], care: own(groups.care) };
   }
 
-  // A high number in a red ring looks like a contradiction: the colour follows the urgent rows, the points only the findings.
-  ringHint(health) {
-    return health.tone === "red" && health.red && health.percent >= 90 ? `<p>${this.esc(this.tCount("statusRingRed", health.red))}</p>` : "";
+  ovEntry(entry, chip = false) { return entry.cause ? this.overviewCause(entry.cause, chip) : this.overviewFinding(entry.finding, chip); }
+
+  // The answer first: does something need you, what, and the way there. The ring stands beside it; its colour follows the sentence.
+  verdictCard(jobs, health, next) {
+    const n = jobs.now.length, tone = n ? "red" : jobs.soon.length || health.tone === "warn" ? "warn" : "ok", first = jobs.now[0];
+    const rest = [jobs.soon.length ? this.t("statusPartOpen", { n: this.formatNumber(jobs.soon.length) }) : "", jobs.care.length ? this.t("statusPartCare", { n: this.formatNumber(jobs.care.length) }) : ""].filter(Boolean).join(this.t("statusJoin"));
+    const line = n ? [this.statusNames(jobs.now), rest ? this.esc(this.t("statusAlso", { what: rest })) : ""].filter(Boolean).join(" · ") : [this.esc(rest), next ? this.esc(this.t("ovNextLine", { what: next.text, when: this.ovWhen(next.at) })) : ""].filter(Boolean).join(" · ");
+    const target = first?.item ? this.todoTarget(first.item) : first ? `data-todo-go="${this.esc(first.key)}"` : "";
+    const act = !first || first.item?.scan ? "" : `<button type="button" class="btn primary" ${target}>${this.t({ backup: "ovActBackup", reauth: "todoReauthPill" }[first.key] || "ovLook")}</button>`;
+    const scanned = this.data.meta.scanned_at, busy = this.busy || this.cleanupRunning();
+    const label = `${this.t(health.label)} · ${this.t("pointsOf100", { n: this.formatNumber(health.percent) })} · ${this.t("healthWhy")}`;
+    return `<section class="ovverdict ${tone}"><button type="button" class="ovring" style="--p:${health.percent}" data-health-why aria-expanded="${Boolean(this.healthWhy)}" aria-label="${this.esc(label)}" title="${this.esc(this.t("healthTip", { affected: health.affected, base: health.base }))}"><span><b>${Math.floor(health.percent)}</b><small>${this.t("ovOf100")}</small></span><i><ha-icon icon="mdi:${tone === "red" ? "exclamation-thick" : tone === "warn" ? "eye-outline" : "check-bold"}"></ha-icon></i></button>
+      <div class="ovsay"><h1>${this.esc(n ? this.tCount("ovNeeds", n) : this.t(tone === "warn" ? "statusNothingUrgent" : "statusAllGood"))}</h1>${line ? `<p>${line}</p>` : ""}<p class="ovmeta"><button type="button" class="link" data-jump="inventory" data-status="" data-type="${RATED_TYPE}">${this.esc(this.t("ovChecked", { n: this.formatNumber(health.base) }))}</button>${scanned ? ` · <span title="${this.esc(this.formatDate(scanned))}">${this.esc(this.t("lastScanAgo", { ago: this.agoText(scanned) }))}</span>` : ""}</p></div>
+      <div class="ovact">${act}<button type="button" class="btn${act ? "" : " primary"}" data-action="scan" ${busy ? 'disabled aria-busy="true"' : ""} title="${this.esc(this.t("scanHint"))}">${this.scanButtonInner()}</button></div></section>${this.healthWhy ? this.healthWhyCard(health) : ""}`;
   }
 
   // The calculation behind the ring: the rated objects, minus the weight of each object with a finding, by its worst level,
@@ -267,7 +287,7 @@ class OverviewMixin {
     }
     lines.push(row(this.t("whyTotal"), health.load ? `− ${this.formatNumber(health.load)}` : "0", "total"));
     lines.push(row(this.t("whyShare"), this.t("pointsOf100", { n: this.formatNumber(health.percent) })));
-    const groups = ["red", "open", "care"].map(g => `<p><b class="why-${g}">${this.t(`group_${g}`)}</b> ${this.t(`whyGroup_${g}`)}</p>`).join("");
+    const groups = [["red", "level_now"], ["open", "level_soon"], ["care", "group_care"]].map(([g, label]) => `<p><b class="why-${g}">${this.t(label)}</b> ${this.t(`whyGroup_${g}`)}</p>`).join("");
     return `<div class="healthwhy" role="region" aria-label="${this.esc(this.t("healthWhy"))}"><div class="whygroups"><strong>${this.t("whyHeadTitle")}</strong>${groups}</div><strong>${this.t("whyRingTitle")}</strong><small>${this.t("whyRingIntro")}</small>${lines.join("")}<small>${this.t("whyNote")}</small></div>`;
   }
 
@@ -277,37 +297,28 @@ class OverviewMixin {
     return unit ? `${this.formatNumber(it.count)} ${this.t(`unit_${unit}_${it.count === 1 ? "1" : "n"}`)}` : this.formatNumber(it.count);
   }
 
-  // "What do I have to do now?" in up to three areas: Findings (the first entries of the findings list), State (backup, disk,
-  // scan: urgent ones take points off the status) and Maintenance (goals, reminders, quarantine: never urgent, folded
-  // while something else needs attention). An area without rows is left out.
-  todoCard() {
-    const items = this.todoItems(), LIMIT = 5;
-    const row = it => {
+  // Where a row of the to-do card leads.
+  todoTarget(it) {
+    return it.jump || `data-jump="${it.view}"${it.filter !== undefined ? ` data-filter="${it.filter}"` : ""}${it.type ? ` data-type="${it.type}"` : ""}${it.status ? ` data-status="${it.status}"` : ""}`;
+  }
+
+  // What to do, the most important first: now, when you get to it, and maintenance (never urgent, folded while something
+  // else is open). Long groups end in a link to the rest; with nothing to do there is no card.
+  todoCard(jobs = this.ovJobs(), notes = "") {
+    if (!jobs.now.length && !jobs.soon.length && !jobs.care.length) return "";
+    const itemRow = it => {
       const inner = `<span class="tile ${it.tone}"><ha-icon icon="${it.icon}"></ha-icon></span><span class="row-text"><strong>${this.esc(it.text || this.t(it.label))}</strong>${it.hint || it.hintText ? `<small>${this.esc(it.hintText || this.t(it.hint))}</small>` : ""}</span>`;
       if (it.scan) return `<div class="row todo" data-todo="${it.key}">${inner}<button class="btn" data-action="scan">${this.t("scan")}</button></div>`;
-      const target = it.jump || `data-jump="${it.view}"${it.filter !== undefined ? ` data-filter="${it.filter}"` : ""}${it.type ? ` data-type="${it.type}"` : ""}${it.status ? ` data-status="${it.status}"` : ""}`;
       const pill = it.count !== undefined ? this.todoCount(it) : it.pill;
-      return `<button class="row todo" data-todo="${it.key}" ${target}>${inner}${pill ? `<span class="pill ${it.tone}">${this.esc(pill)}</span>` : ""}</button>`;
+      return `<button class="row todo" data-todo="${it.key}" ${this.todoTarget(it)}>${inner}${pill ? `<span class="pill ${it.tone}">${this.esc(pill)}</span>` : ""}</button>`;
     };
-    const groups = this.todoGroups(items);
-    const pinned = new Set(this.reauthFindings().map(f => f.object_id));
-    const entries = this.findingEntries().filter(e => !(pinned.has(e.finding?.object_id) && e.finding?.rule_id === "config_entry.reauth") && !(e.cause?.kind === "integration_down" && pinned.has(e.cause.object_id)) && !(e.finding?.rule_id === "config_entry.not_loaded" && this.apPausedItem(e.finding.object_id)));
-    const entryRow = e => (e.cause ? this.overviewCause(e.cause) : this.overviewFinding(e.finding));
+    const row = (j, tone) => (j.item ? itemRow(j.item) : `<div class="ovjob ${tone}" data-todo="${this.esc(j.key)}" tabindex="-1">${this.ovEntry(j.entry)}</div>`);
+    const more = list => (list.length > OV_JOB_ROWS ? `<button type="button" class="row ovmore" data-jump="findingsNav" data-filter="">${this.esc(this.t("ovBatMore", { n: this.formatNumber(list.length - OV_JOB_ROWS) }))}<ha-icon icon="mdi:chevron-right"></ha-icon></button>` : "");
+    const group = (list, tone, label) => (list.length ? `<h3 class="foldhd todogrp ${tone === "red" ? "red" : "open"}">${this.t(label)} <span class="pill ${tone}">${this.formatNumber(list.length)}</span></h3>${list.slice(0, OV_JOB_ROWS).map(j => row(j, tone)).join("")}${more(list)}` : "");
+    const urgent = jobs.now.length + jobs.soon.length, open = this.foldOpen("todo_care", !urgent);
+    const care = jobs.care.length ? `<h3 class="foldhd todogrp care"><button type="button" class="todofold" data-fold="todo_care" aria-expanded="${open}"><ha-icon icon="mdi:chevron-${open ? "down" : "right"}"></ha-icon>${this.t("areaCare")} <span class="pill warn">${this.formatNumber(jobs.care.length)}</span><small>${this.t("areaCareSub")}</small></button></h3>${open ? jobs.care.map(j => row(j, "warn")).join("") : ""}` : "";
     const all = `<button class="link" data-jump="findingsNav">${this.t("allFindings")} (${this.formatNumber(this.entryTotal())}) <ha-icon icon="mdi:chevron-right"></ha-icon></button>`;
-    const head = (g, n) => `<h3 class="foldhd todogrp ${g}">${this.t(`group_${g}`)} <span class="pill ${g === "red" ? "red" : "warn"}">${this.formatNumber(n)}</span></h3>`;
-    const sections = [];
-    if (groups.red.length) sections.push(`${head("red", groups.red.length)}${groups.red.map(row).join("")}`);
-    if (groups.open.length) sections.push(`${head("open", groups.open.length)}${groups.open.map(row).join("")}`);
-    // Maintenance is a group of its own with a head like the others, folded while something else is open.
-    if (groups.care.length) {
-      const open = this.foldOpen("todo_care", !sections.length);
-      sections.push(`<h3 class="foldhd todogrp care"><button type="button" class="todofold" data-fold="todo_care" aria-expanded="${open}"><ha-icon icon="mdi:chevron-${open ? "down" : "right"}"></ha-icon>${this.t("areaCare")} <span class="pill warn">${this.formatNumber(groups.care.length)}</span><small>${this.t("areaCareSub")}</small></button></h3>${open ? groups.care.map(row).join("") : ""}`);
-    }
-    // The first entries of the findings list: a look at what matters most, not counted as rows of the headline.
-    const top = entries.slice(0, LIMIT).map(entryRow);
-    if (top.length) sections.push(`<h3 class="foldhd">${this.t("topFindings")} <small class="muted">${this.t("topFindingsSub")}</small></h3>${top.join("")}`);
-    const body = sections.length ? sections.join("") : `<div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.esc(this.t("todoNone", { date: this.formatDate(this.data.meta.scanned_at) }))}</div>`;
-    return `<section class="panel u-mb14" aria-labelledby="hk-todo" id="hk-todo-card" tabindex="-1"><div class="panelhead"><div><h2 id="hk-todo">${this.t("actTitle")}</h2><p>${this.t("actSub")}</p></div>${all}</div>${body}${this.todoFoot()}</section>`;
+    return `<section class="panel ovtodo" aria-labelledby="hk-todo" id="hk-todo-card" tabindex="-1"><div class="panelhead"><div><h2 id="hk-todo">${this.t("ovTodo")}</h2><p>${this.t("ovTodoSub")}</p></div>${all}</div>${group(jobs.now, "red", "level_now")}${group(jobs.soon, "warn", "level_soon")}${care}${notes}</section>`;
   }
 
   // The comparison with the previous scan is fetched once per data set; the overview shows it when it is there.
@@ -324,22 +335,6 @@ class OverviewMixin {
       this.trend = result?.available === true ? result : null;
       this.render(); // the status number counts new critical findings, in every view
     } catch (_) { if (this.data === data) this.trend = null; }
-  }
-
-  trendCard() {
-    const c = this.trend;
-    if (!c?.available) return "";
-    const date = this.formatDate(c.baseline_at);
-    const rows = [
-      ["trendNewFindings", c.new_findings?.total, "mdi:arrow-up-bold", "red", "+", "newFindings"],
-      ["trendResolved", c.resolved_findings?.total, "mdi:arrow-down-bold", "ok", "−", "resolvedFindings"],
-      ["trendChanged", c.status_changes?.total, "mdi:swap-horizontal", "warn", "", "statusChanges"],
-      ["trendNewObjects", c.new_objects?.total, "mdi:plus-circle-outline", "mute", "+", "newObjects"],
-    ].filter(([, n]) => n);
-    const body = rows.length
-      ? rows.map(([label, n, icon, tone, sign, section]) => `<button class="row" data-jump="changes" data-jump-changes="${section}"><span class="tile ${tone}"><ha-icon icon="${icon}"></ha-icon></span><span class="row-text"><strong>${this.t(label)}</strong></span><span class="pill ${tone}">${sign}${this.formatNumber(n)}</span></button>`).join("")
-      : `<div class="emptymsg">${this.esc(this.t("trendNone", { date }))}</div>`;
-    return `<div class="panel"><div class="panelhead"><div><h2>${this.t("trendTitle")}</h2><p>${this.esc(this.t("trendSince", { date }))}</p></div></div>${body}</div>`;
   }
 
   // What changed since the last visit of this browser: new and gone findings against the state kept then.
@@ -365,35 +360,24 @@ class OverviewMixin {
     return `<small class="visitline"><ha-icon icon="mdi:history"></ha-icon>${this.t("visitSince", { ago: this.agoText(new Date(v.at).toISOString()) })}: ${parts}</small>`;
   }
 
+  // Ways into the findings that are no job: new since the last visit, due again, watched, no longer provided; then goals and visit.
+  ovNotes() {
+    const open = this.openFindings(), fresh = this.visitSets().all.size, due = open.filter(f => f.resurfaced).length, quiet = this.quietCount(), gone = this.leftoverCount();
+    const link = (n, key, jump) => (n ? `<button type="button" class="link" ${jump}>${this.esc(this.t(key, { n: this.formatNumber(n) }))}</button>` : "");
+    const links = [
+      link(fresh, "overviewNew", 'data-jump="findingsNav" data-jump-status="new"'), link(due, "overviewDue", 'data-jump="findingsNav" data-jump-status="due"'),
+      link(quiet, "overviewQuiet", 'data-jump="findingsNav" data-jump-status="quiet"'), link(gone, "overviewProvided", 'data-jump="cleanup" data-jump-tab="provided"'),
+    ].filter(Boolean).join(" · ");
+    return `${links ? `<p class="ovlinks">${links}</p>` : ""}${this.todoFoot()}`;
+  }
+
+  // The questions in their order: is all well, what is to do, how did it develop and what comes, how is each area.
   overview() {
-    const m = this.data.meta, counts = m.status_counts || {}, health = this.health();
-    const findings = this.sortedFindings(), total = this.findingTotal();
-    this.ensureTrend();
-    this.ensureSeries();
-    this.ensureBackup();
-    const quiet = this.quietCount();
-    // The four topics of the findings page, with the follow-ups of a cause counted in; a click opens the list of that topic.
-    const open = this.openFindings();
-    const topicKpi = name => {
-      const figures = this.topicFigures(name, open), mine = figures.mine;
-      const worst = mine.reduce((m, f) => Math.max(m, this.levelRank(f)), 0);
-      return [`topic_${name}`, figures.objects, worst >= URGENCY_RANK.now ? "red" : worst >= URGENCY_RANK.soon ? "warn" : "", "findingsNav", "", `objtopic:${name}`, "bad", mine.length ? this.topicSub(figures, name) : "", `topic:${name}`, mine.length ? this.impactBar(mine) : ""];
-    };
-    const openObjects = this.countObjects(this.objectTree(open, open, true));
-    const due = open.filter(f => f.resurfaced).length;
-    const quietLink = quiet ? `<button type="button" class="link" data-jump="findingsNav" data-jump-status="quiet">${this.esc(this.t("overviewQuiet", { n: this.formatNumber(quiet) }))}</button>` : "";
-    const gone = this.leftoverCount();
-    const goneLink = gone ? `<button type="button" class="link" data-jump="cleanup" data-jump-tab="provided">${this.esc(this.t("overviewProvided", { n: this.formatNumber(gone) }))}</button>` : "";
-    const fresh = this.visitSets().all.size;
-    const kpi = ([label, value, tone, view, status, key, rising, extra, filter, bar]) => `<button class="kpi ${tone}" data-jump="${view}" data-status="${status || ""}"${filter ? ` data-${view === "inventory" ? "type" : "filter"}="${filter}"` : ""}><small class="kpilabel">${this.t(label)}</small><strong>${this.formatNumber(value)}</strong>${extra ? `<small class="kpisub">${this.esc(extra)}</small>` : ""}${bar || ""}${this.series ? `<span class="spark-row">${this.sparkline(key, rising)}</span>` : ""}</button>`;
-    const groups = this.todoGroups(), headline = this.statusHeadline(groups, true);
-    const why = this.healthWhy ? this.healthWhyCard(health) : "";
-    return `${this.viewAskCard()}${this.levelsBanner()}<section class="statushead" title="${this.esc(this.t("healthTip", { affected: health.affected, base: health.base }))}"><div class="ringcol"><button type="button" class="ring ${health.tone}" style="--p:${health.percent}" data-health-why aria-expanded="${Boolean(this.healthWhy)}" aria-label="${this.esc(`${this.t(health.label)} · ${this.t("pointsOf100", { n: this.formatNumber(health.percent) })} · ${this.t("healthWhy")}`)}"><b>${Math.floor(health.percent)}</b></button><button type="button" class="link" data-health-why aria-expanded="${Boolean(this.healthWhy)}" title="${this.esc(this.t("healthWhy"))}">${this.t("healthInfo")}</button></div>
-      <div class="statustext"><h2>${headline}</h2><p>${this.statusSubline(health, groups)}</p>${this.ringHint(health)}${this.series ? `<span class="spark-row">${this.sparkline("health", "good")}</span>` : ""}</div>
-      <div class="kpis">${[["ratedObjects", health.base, "", "inventory", "", "rated", undefined, "", RATED_TYPE], ["openObjects", openObjects, "", "findingsNav", "", "affected", "bad", [this.t(open.length === 1 ? "tileFindings1" : "tileFindings", { n: this.formatNumber(open.length) })].filter(Boolean).join(" · ")], ...TOPIC_ORDER.map(topicKpi)].map(kpi).join("")}</div>${fresh || due || quiet || gone ? `<p class="kpiline">${[fresh ? `<button type="button" class="link" data-jump="findingsNav" data-jump-status="new">${this.esc(this.t("overviewNew", { n: this.formatNumber(fresh) }))}</button>` : "", due ? `<button type="button" class="link" data-jump="findingsNav" data-jump-status="due">${this.esc(this.t("overviewDue", { n: this.formatNumber(due) }))}</button>` : "", quietLink, goneLink].filter(Boolean).join(" · ")}</p>` : ""}</section>${why}${this.watchBand()}
-      ${this.scanCoverageLine()}${this.todoCard()}${this.isSimple() ? `${this.hiddenNotesCard()}<div class="ovzone">${this.backupSummaryCard()}</div>` : `<div class="ovzone">${this.cleanupCard()}${this.trendCard()}${this.inventoryStatusCard()}</div>
-      <div class="ovzone">${this.systemCard()}${this.databaseCard()}${this.backupSummaryCard()}</div>
-      <div class="ovzone">${this.startsCard()}${this.sensorErrorsCard()}${this.batteryCard()}</div>`}`;
+    this.ensureTrend(); this.ensureSeries(); this.ensureBackup();
+    const simple = this.isSimple(), jobs = this.ovJobs(), next = this.ovNextItems(), notes = this.ovNotes(), todo = this.todoCard(jobs, notes);
+    const side = simple ? "" : `${this.trendChart()}${this.nextCard(next)}`, charts = simple ? "" : `${this.startsChart()}${this.loadChart()}${this.databaseChart()}`;
+    return `${this.viewAskCard()}${this.levelsBanner()}<div class="ovwrap"><div class="ovpage${todo ? "" : " calm"}${simple ? " simple" : ""}">${this.verdictCard(jobs, this.health(), next[0])}${this.watchBand()}${this.scanCoverageLine()}
+      <div class="ovmid">${todo}${side ? `<div class="ovside">${side}</div>` : ""}</div>${simple ? this.hiddenNotesCard() : ""}${this.areasCard(simple, todo ? "" : notes)}${charts ? `<div class="ovcharts">${charts}</div>` : ""}</div></div>`;
   }
 
   // The simple view leaves pages out of the bar; what they would have shown in the bar (a failing function, a paused check, a rule violated) is listed here,
@@ -411,60 +395,7 @@ class OverviewMixin {
     return `<section class="panel"><div class="panelhead"><div><h2>${this.t("hiddenNotesTitle")}</h2><p>${this.t("hiddenNotesHint")}</p></div></div>${rows.map(([view, tone, text, hint]) => `<button class="row" data-jump="${view}"><span class="tile ${tone}"><ha-icon icon="${NAV_ICONS[view]}"></ha-icon></span><span class="row-text"><strong>${this.t(view)}</strong><small>${this.esc(hint)}</small></span><span class="pill ${tone}">${this.esc(text)}</span></button>`).join("")}</section>`;
   }
 
-  // The backup in three lines: the newest backup, the last automatic run and the overall result. The rest is in Maintenance.
-  backupSummaryCard() {
-    const b = this.backup;
-    if (!b?.available) return "";
-    const checks = b.checks || [], by = id => checks.find(c => c.id === id);
-    const newest = by("newest"), run = by("last_run"), external = by("external");
-    const problems = checks.filter(c => c.level === "problem").length, notes = checks.filter(c => c.level === "note").length;
-    const tone = level => ({ ok: "ok", note: "warn", problem: "red" })[level] || "mute";
-    const fact = (label, value, level) => `<div class="fact"><span>${this.t(label)}</span><b>${value}${level ? ` <span class="pill ${tone(level)}">${this.t(`bhLevel_${level}`)}</span>` : ""}</b></div>`;
-    const age = newest?.values?.age_hours;
-    const rows = [
-      external ? fact("bh_newest", this.t("bhExternalShort"), "") : fact("bh_newest", age === null || age === undefined ? this.t("safeNoBackup") : this.esc(this.t("backupAgo", { age: this.bhAge(age, true) })), newest?.level),
-      run ? fact("bh_last_run", run.values?.completed ? this.esc(this.formatDate(run.values.completed)) : this.t("bhNever"), run.level) : "",
-      fact("bhResult", problems ? this.t(problems === 1 ? "mtProblems_1" : "mtProblems_n", { n: problems }) : notes ? this.t(notes === 1 ? "mtNotes_1" : "mtNotes_n", { n: notes }) : this.t("bhLevel_ok"), ""),
-    ].join("");
-    return `<div class="panel"><div class="panelhead"><div><h2>${this.t("backupTitle")}</h2><p>${this.t("maintHintBackup")}</p></div><button class="link" data-jump="maintenance">${this.t("backupOpen")} <ha-icon icon="mdi:chevron-right"></ha-icon></button></div><div class="facts">${rows}</div></div>`;
-  }
-
-  // Three groups instead of seven raw statuses: what is fine, what to look at, what is broken.
-  inventoryStatusCard() {
-    const m = this.data.meta, raw = m.status_counts || {}, marked = m.marked_status_counts || {}, total = Math.max(1, m.object_count);
-    const counts = Object.fromEntries(Object.keys(raw).map(s => [s, raw[s] - (marked[s] || 0)])); // marked objects have their own row
-    const markedN = Object.values(marked).reduce((sum, n) => sum + n, 0);
-    const groups = [
-      ["invOk", "ok", ["active"]],
-      ["invCheck", "warn", ["unknown", "disabled", "empty"]],
-      ["invProblem", "red", ["unavailable", "orphaned", "problem"]],
-    ].map(([label, tone, statuses]) => ({ label, tone, statuses, n: statuses.reduce((sum, s) => sum + (counts[s] || 0), 0) }));
-    const known = groups.reduce((sum, g) => sum + g.n, 0) + markedN;
-    const percent = n => `${new Intl.NumberFormat(this.lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(100 * n / total)} %`;
-    const detail = g => g.statuses.filter(s => counts[s]).map(s => `${this.formatNumber(counts[s])} ${this.t(s)}`).join(" · ");
-    const row = (g, title) => `<div title="${this.esc(title)}"><span><i class="dot ${g.tone}"></i>${this.t(g.label)}</span><span class="nums"><b>${this.formatNumber(g.n)}</b><em class="pct">${percent(g.n)}</em></span></div>`;
-    const markedGroup = { label: "invMarked", tone: "mute", n: markedN };
-    const markedDetail = Object.entries(marked).filter(([, n]) => n).map(([s, n]) => `${this.formatNumber(n)} ${this.t(s)}`).join(" · ");
-    const rows = groups.map(g => row(g, detail(g))).join("") + (markedN ? row(markedGroup, markedDetail) : "");
-    const bar = [...groups, ...(markedN ? [markedGroup] : [])].filter(g => g.n).map(g => `<i class="${g.tone}" style="width:${(100 * g.n / Math.max(1, known)).toFixed(2)}%"></i>`).join("");
-    return `<div class="panel"><div class="panelhead"><div><h2>${this.t("inventoryStatus")}</h2><p>${this.t("invHint")}</p></div></div><div class="legend invlegend">${rows}</div><div class="bar">${bar}</div></div>`;
-  }
-
-  // The start of the oldest recorder data, read once (the backend keeps it for an hour); the card shows it when it arrives.
-  ensureDbFirst() {
-    if (this._dbFirstAsked) return;
-    this._dbFirstAsked = true;
-    setTimeout(async () => {
-      try {
-        const r = await this._hass.callWS({ type: "ha_housekeeper/database_first" });
-        if (r?.busy) { this._dbFirstAsked = false; return; }
-        this.dbFirst = r?.first || 0;
-      } catch (_) { return; }
-      if (this.dbFirst && this.view === "overview") this.render();
-    }, 0);
-  }
-
-  // Disk, memory and CPU in three bars; read once per data set with a command that walks no folder.
+  // Disk, memory and CPU with their history; read once per data set with a command that walks no folder.
   ensureSysLight() {
     if (this._sysLightFor === this.data || !this._hass?.callWS) return;
     this._sysLightFor = this.data;
@@ -478,61 +409,5 @@ class OverviewMixin {
       this.sysLight = result;
       this.render(); // the to-do list and the ring count a nearly full disk, in every view
     } catch (_) { if (this.data === data) this.sysLight = null; }
-  }
-
-  systemCard() {
-    const r = this.sysLight;
-    if (!r) return "";
-    const disk = r.disk || {}, ram = r.ram || {}, cpu = r.cpu || {};
-    const bar = (label, part, sub) => part.percent === null || part.percent === undefined ? "" : `<div class="factbar"><div class="fact"><span>${this.esc(label)}</span><b>${this.esc(this.sysPercent(part.percent))}${sub ? `<small>${this.esc(sub)}</small>` : ""}</b></div>${this.sysMeter(part.percent)}</div>`;
-    const rows = [
-      bar(this.t("sysDiskUsed"), disk, disk.free !== undefined && disk.free !== null ? this.t("sysFreeOf", { free: this.formatBytes(disk.free), total: this.formatBytes(disk.total) }) : ""),
-      bar(this.t("sysRam"), ram, ram.total ? this.t("sysOf", { used: this.formatBytes(ram.used), total: this.formatBytes(ram.total) }) : ""),
-      bar(this.t("sysCpu"), cpu, ""),
-    ].join("");
-    if (!rows) return "";
-    return `<div class="panel"><div class="panelhead"><div><h2>${this.t("sysOvTitle")}</h2><p>${this.t("sysOvHint")}</p></div><button class="link" data-jump="storage">${this.t("dbOvDetails")} <ha-icon icon="mdi:chevron-right"></ha-icon></button></div><div class="facts">${rows}</div></div>`;
-  }
-
-  // Size of the recorder database from two file stats (SQLite) or one size query to the server taken during the scan; the table queries stay in the Recorder view.
-  databaseCard() {
-    const d = this.data.meta.database;
-    if (!d) return "";
-    this.ensureDbFirst();
-    const measured = d.db_bytes !== null && d.db_bytes !== undefined;
-    const rows = measured ? [
-      [this.t("dbOvSize"), d.estimated ? this.t("dbAbout", { size: this.formatBytes(d.db_bytes) }) : this.formatBytes(d.db_bytes)],
-      ...(d.dialect === "sqlite" ? [[this.t("dbOvWal"), this.formatBytes(d.wal_bytes || 0)]] : []),
-      ...(d.keep_days ? [[this.t("dbOvKeep"), this.t("dbOvKeepDays", { n: this.formatNumber(d.keep_days) })]] : []),
-      ...(this.dbFirst ? [[this.t("dbOvFirst"), `${this.esc(this.formatDate(new Date(this.dbFirst * 1000).toISOString()))}<small>${this.esc(this.relTime(new Date(this.dbFirst * 1000).toISOString()))}</small>`]] : []),
-      [this.t("dbOvGrowth"), d.per_day !== null && d.per_day !== undefined ? this.t("dbOvPerDay", { size: this.dbGrowthSize(d.per_day) }) : this.t("dbOvObserving")],
-    ] : [[this.t("dbOvSize"), this.t("dbOvNoSize", { dialect: this.esc(this.dbDialect(d.dialect)) })]];
-    const purgeOff = d.auto_purge === false ? `<p class="factnote">${this.t("dbOvPurgeOff")}</p>` : "";
-    return `<div class="panel"><div class="panelhead"><div><h2>${this.t("dbOvTitle")}</h2><p>${this.t("dbOvHint")}</p></div><button class="link" data-jump="recorder">${this.t("dbOvDetails")} <ha-icon icon="mdi:chevron-right"></ha-icon></button></div><div class="facts">${rows.map(([k, v]) => `<div class="fact"><span>${k}</span><b>${v}</b></div>`).join("")}</div>${purgeOff}</div>`;
-  }
-
-  // Quick links to the hint views; counts exclude hidden findings.
-  cleanupCard() {
-    this.ensureBatteryTrend();
-    this.ensurePolicies();
-    const open = this.data.findings.filter(f => !f.ignored);
-    const activeRules = (this.policies?.rules || []).filter(rule => rule.enabled);
-    const policyViolations = activeRules.reduce((count, rule) => count + (rule.count || 0), 0);
-    const items = [
-      ["batteries", "mdi:battery-alert-variant-outline", "batteries", this.lowBatteries().length, "batteries"],
-      ["possible_duplicate", "mdi:content-duplicate", "findingsNav", open.filter(f => f.classification === "possible_duplicate").length, "possible_duplicate"],
-      ["unused", "mdi:sleep", "findingsNav", open.filter(f => f.classification === "unused").length, "unused"],
-      ["unreferenced", "mdi:link-variant-off", "cleanup", this.unreferencedRows().length, undefined],
-      ["quarantine", "mdi:archive-clock-outline", "cleanup", (this.data.quarantine || []).length, undefined],
-      ...(this.policies?.available ? [["polOverviewViolations", "mdi:clipboard-alert-outline", "policies", policyViolations, undefined, activeRules.length === 1 ? this.t("polOverviewRuleOne") : this.t("polOverviewRules", { n: this.formatNumber(activeRules.length) })]] : []),
-    ];
-    // Each row lands where it counted: the low batteries, the unused tab and the quarantine tab, with their lists cleared.
-    const land = { batteries: ' data-jump-battery="low" data-jump-clear="batteries"', unreferenced: ' data-jump-tab="unused" data-jump-clear="unreferenced"', quarantine: ' data-jump-tab="quarantine" data-jump-clear="cleanup"' };
-    // A row with nothing to show is a quiet line that leads nowhere, like a tile with 0 on the findings page.
-    const rows = items.map(([label, icon, view, count, filter, hint]) => {
-      const inner = `<span class="tile ${count ? "warn" : "mute"}"><ha-icon icon="${icon}"></ha-icon></span><span class="row-text"><strong>${this.t(label)}</strong>${hint ? `<small>${this.esc(hint)}</small>` : ""}</span><span class="pill ${count ? "warn" : "mute"}">${this.formatNumber(count)}</span>`;
-      return count ? `<button class="row" data-jump="${view}"${land[label] || ""}${filter !== undefined && view === "findingsNav" ? ` data-filter="${filter}"` : ""}>${inner}</button>` : `<div class="row zero">${inner}</div>`;
-    }).join("");
-    return `<div class="panel"><div class="panelhead"><div><h2>${this.t("hintsTitle")}</h2><p>${this.t("cleanupHint")}</p></div></div>${rows}</div>`;
   }
 }
