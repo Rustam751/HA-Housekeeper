@@ -125,6 +125,7 @@ class RunsRow(TypedDict, total=False):
     mean_ms: int | None
     max_ms: int | None
     per_day: list[int]
+    errors_per_day: list[int]
     lower_bound: bool
     change: dict[str, Any] | None
     findings: list[dict[str, Any]]

@@ -161,6 +161,7 @@ class RunsMixin {
 
   // Two tabs: the counted runs, and the quality of each automation (46-diagnostics.js).
   runsView() {
+    if (!this.isClassic()) return this.runsViewNew();
     const tabs = [
       { id: "overview", icon: "mdi:clipboard-pulse-outline", label: this.t("qualityTab"), hint: this.t("runsTileQualityHint"), tone: "mute" },
       { id: "runs", icon: "mdi:run-fast", label: this.t("runsTabRuns"), hint: this.t("runsTileRunsHint"), tone: "mute" },

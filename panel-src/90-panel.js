@@ -1521,6 +1521,7 @@ class HAHousekeeperPanel extends HTMLElement {
         await this.loadRuns();
       } catch (err) { this.failed(err); this.render(); }
     });
+    root.querySelector("[data-runs-scan]")?.addEventListener("click", () => this.load(true));
     root.querySelector("[data-runs-refresh]")?.addEventListener("click", () => this.loadRuns());
     root.querySelector("[data-rel-compare]")?.addEventListener("click", () => { this.relCompare = !this.relCompare; this.reliability = null; this.loadReliability(); });
     root.querySelectorAll("[data-rel-window]").forEach(el => el.onclick = () => { this.relWindow = Number(el.dataset.relWindow); this.reliability = null; this.pages.relentries = 1; this.pages.relunstable = 1; this.loadReliability(); });

@@ -12407,3 +12407,28 @@ test("reliability shows when each integration was away", () => {
   html = el.reliabilityView();
   assert.ok(!html.includes("in the same minute") && !html.includes("<u"), "an answer kept from before knows nothing of it");
 });
+
+test("automations show their runs and what fails", () => {
+  const { el } = panel("en");
+  el.prefs = { ...el.prefs, pages: "new" }; el._fxMode = "split"; el.render = () => {}; el.view = "runs";
+  const found = { key: "automation.a|run_failing", rule_id: "automation.run_failing", object_id: "automation.a", classification: "problem", confidence: 0.9, ignored: false, evidence: [] };
+  el.data = { ...DATA, findings: [found] }; el._qualityRequested = el._runsRequested = true;
+  const dim = (level, key = "no_runs") => ({ level, reasons: [{ key, count: 3 }] });
+  const auto = (id, over = {}, status = "active") => ({ entity_id: `automation.${id}`, name: id, status, worst: "ok", dimensions: { integrity: dim("ok"), reliability: dim("ok"), effectiveness: dim("unknown", "no_criteria"), maintainability: dim("info", "no_description"), restart_safety: dim("ok"), efficiency: dim("ok"), conflicts: dim("ok"), ...over } });
+  const run = (id, per_day, errors_per_day, findings = []) => ({ object_type: "automation", entity_id: `automation.${id}`, name: id, runs: per_day.reduce((a, b) => a + b), errors: (errors_per_day || [3]).reduce((a, b) => a + b), conditions: 0, per_day, errors_per_day, findings });
+  el.diag = { quality: { items: [auto("a", { reliability: dim("red", "failing") }), auto("busy"), auto("idle"), auto("old"), auto("off", {}, "disabled"), auto("wait", { restart_safety: dim("warn", "long_wait") })], scripts: [] }, loading: false, error: "" };
+  assert.ok(!el.runsView().includes("fxlv"), "without the run counts nothing is claimed");
+  el.runs = { window_days: 7, since: "2026-01-01T00:00:00+00:00", total: 4, items: [run("a", [2, 2, 2, 2, 2, 2, 2], [0, 0, 1, 2, 2, 2, 2], [{ kind: "failing", level: "red", errors: 9, runs: 14 }]), run("busy", [40, 40, 40, 40, 40, 40, 40], [0, 0, 0, 0, 0, 0, 0]), run("old", [1, 1, 1, 1, 1, 1, 1], undefined), run("wait", [1, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0])] };
+  const points = el.runPoints(), of = id => points.find(p => p.id === `automation.${id}`), viz = id => of(id).viz();
+  assert.equal(points.map(p => `${p.name}:${p.level}`).sort().join(), "a:now,busy:good,idle:soon,off:good,old:good,wait:soon");
+  assert.equal((viz("a").match(/<i/g) || []).length, 14); assert.equal((viz("a").match(/>×</g) || []).length, 9);
+  assert.ok(`${of("a").value} ${of("a").unit}` === "9 of 14 with an error" && viz("busy").includes("about 40 a day") && !viz("old").includes("<i"));
+  el.wlOpen = "automation.a";
+  let html = el.runsView();
+  for (const id of ["integrity", "reliability", "effectiveness", "maintainability", "restart_safety", "efficiency", "conflicts"]) assert.ok(html.includes(`<dt>${el.t(`dim_${id}`)}</dt>`));
+  assert.ok(html.includes("Many errors") && html.includes('data-fix-open="automation.a|run_failing"') && html.includes("data-quick-later") && html.includes("data-decide-open") && html.includes("same point"));
+  el.wlOpen = "automation.wait"; html = el.runsView();
+  assert.ok(!/data-fix-open|data-quick-later|data-decide-open/.test(html));
+  el.runs.since = new Date().toISOString();
+  assert.equal(el.runPoints().find(p => p.name === "idle").level, "good", "counting began today: no run says nothing yet");
+});

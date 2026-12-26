@@ -298,3 +298,13 @@ def test_a_run_that_stopped_at_a_condition_of_the_actions_is_not_a_failure() -> 
     actions = [{"action": "script.a"}, {"condition": "template", "value_template": "{{ x }}"}]
     assert "never_ok" not in kinds(rate(days, actions=actions))
     assert "never_ok" in kinds(rate(days, actions=[{"action": "script.a"}, {"delay": 5}]))
+
+
+def test_errors_per_day_follow_the_days_of_the_runs() -> None:
+    days: dict = {}
+    put(days, 4, runs=3, ok=1, err=2)
+    put(days, 0, runs=2, ok=1, err=1)
+    result = evaluate({"automation.demo": {"days": days}}, [OBJ], {}, set(), [], NOW, None)
+    row = result["items"][0]
+    assert row["errors_per_day"] == [0, 0, 2, 0, 0, 0, 1]
+    assert sum(row["errors_per_day"]) == row["errors"]
