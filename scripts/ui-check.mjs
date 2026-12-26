@@ -74,7 +74,7 @@ const language = listed.includes(arg("lang", "de")) ? arg("lang", "de") : "de"; 
 
 const VIEWPORTS = { wide: [2200, 1300], desktop: [1280, 1000], tablet: [768, 1100], mobile: [375, 1700] };
 const VIEWS = {
-  overview: "view=overview", findings: "view=findingsNav", findings_open: "view=findingsNav&fopen=1", findings_classic: "view=findingsNav&fpage=classic", firstcleanup: "view=firstcleanup", inventory: "view=inventory", changes: "view=changes", monitor_editor: "view=monitor&editor=1",
+  overview: "view=overview", findings: "view=findingsNav", findings_open: "view=findingsNav&fopen=1", findings_classic: "view=findingsNav&fpage=classic", findings_runs: "view=findingsNav&fopen=2&fchart=runs", findings_battery: "view=findingsNav&fopen=3&fchart=battery", firstcleanup: "view=firstcleanup", inventory: "view=inventory", changes: "view=changes", monitor_editor: "view=monitor&editor=1",
   graph: "view=graph&graph=1&gobj=automation%3Aautomation.a1", detail: "object=entity%3Asensor.beispiel_7&tab=overview",
   attributes: "object=entity%3Asensor.beispiel_7&tab=technical", cleanup: "view=cleanup&plan=running", plan: "view=cleanup&plan=preview", repair: "view=repair", maintenance: "view=maintenance", reliability: "view=reliability", autopause: "view=autopause", checklog: "view=checklog", runs: "view=runs", recorder: "view=recorder", exposure: "view=exposure", policies: "view=policies", storage: "view=storage", dataflow: "view=dataflow", secrets: "view=secrets", persons: "view=persons&tab=people", settings: "view=settings", decisions: "view=exceptions", batteries: "view=batteries", unreferenced: "view=unreferenced",
   fix: "fix=1", actions_tab: "object=entity%3Asensor.beispiel_7&tab=actions", settings_look: "view=settings&settings=look",
@@ -257,6 +257,20 @@ const PAGE = `<!doctype html><html lang="${language}"><head><meta charset="utf-8
         { domain: "automation", unused: [{ path: "homeassistant/motion_light.yaml", name: "Motion-activated Light", bytes: 1800 }], missing: [{ path: "custom/old_light.yaml", count: 1, users: [{ id: "automation.a1", name: "Automation 1" }] }], broken: [] },
         { domain: "script", unused: [], missing: [], broken: [] }] };
       // The Starts tab of Storage & system: three starts, the newest first.
+      // Ten days of the list by kind; one day is missing its comparison (a changed setting).
+      if (t.endsWith("/history_series")) {
+        const now = {};
+        for (const f of el.openFindings()) if (!el.isFollowerEntry(f)) now[el.findingTopic(f)] = (now[el.findingTopic(f)] || 0) + 1;
+        const flow = [null, [1, 2], [0, 1], [3, 0], [0, 4], null, [1, 1], [2, 5], [0, 0], [1, 3]];
+        return { points: flow.map((v, i) => ({ at: new Date(Date.now() - (9 - i) * 864e5).toISOString(), entry_topics: Object.fromEntries(Object.entries(now).map(([k, n], j) => [k, Math.max(0, n + ((9 - i) * (j % 2 ? 1 : 2)) % 7)])), flow: v && { new: v[0], done: v[1] } })) };
+      }
+      if (t.endsWith("/finding_chart")) {
+        const kind = q.get("fchart") || "outage", end = Date.now() / 1000, day = 86400, iso = n => new Date((end - n * day) * 1000).toISOString().slice(0, 10);
+        if (kind === "runs") return { kind, days: [[2, 1], [2, 2], [3, 2], [2, 1], [2, 1], [2, 1], [1, 1]].map(([runs, errors], i) => ({ day: iso(6 - i), runs, errors })) };
+        if (kind === "manyruns") return { kind: "runs", days: [[24, 1], [31, 2], [18, 9], [22, 0], [25, 4], [27, 12], [9, 9]].map(([runs, errors], i) => ({ day: iso(6 - i), runs, errors })) };
+        if (kind === "battery") return { kind, limit: 20, points: Array.from({ length: 30 }, (_, i) => [end - (29 - i) * day, 62 - i * 1.8]) };
+        return { kind: "outage", start: end - 7 * day, end, spans: [[end - 6.2 * day, end - 5.9 * day], [end - 3 * day, end - 2.8 * day], [end - 1.4 * day, end]] };
+      }
       if (t.endsWith("/starts")) return { schema: 1, starts: [
         { at: "2026-12-08T06:10:00+00:00", version: "2026.10.0", boot_s: 62.4, loaded_s: 118.9, boot_from: "process", update: false, items: [{ domain: "hue", title: "Philips Hue", seconds: 21.4, state: "loaded" }, { domain: "zha", title: "Zigbee", seconds: 12.1, state: "loaded" }] },
         { at: "2026-12-01T06:05:00+00:00", version: "2026.10.0", boot_s: 48.0, loaded_s: 90.2, boot_from: "process", update: false, items: [{ domain: "hue", title: "Philips Hue", seconds: 15.0, state: "loaded" }] },

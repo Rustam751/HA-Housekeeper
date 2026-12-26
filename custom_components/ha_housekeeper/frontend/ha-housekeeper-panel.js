@@ -2062,17 +2062,20 @@ class StylesMixin {
       .fxlv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.fxlv button{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1px 14px;align-items:center;padding:14px 18px;border:0;border-left:1px solid var(--hk-border);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;box-shadow:inset 0 3px 0 var(--c)}.fxlv button:first-child{border-left:0}.fxlv .now{--c:var(--hk-red)}.fxlv .soon{--c:var(--hk-amber)}.fxlv .whenever{--c:var(--hk-gray,var(--hk-muted))}.fxlv .zero{--c:var(--hk-border)}
       .fxlv b{grid-row:span 2;font-size:calc(30px*var(--hk-fs,1));line-height:1;font-weight:650;font-variant-numeric:tabular-nums}.fxlv .now:not(.zero) b{color:var(--hk-red)}.fxlv .zero b{color:var(--hk-muted)}.fxlv strong{align-self:end;font-size:calc(14px*var(--hk-fs,1))}.fxlv small{align-self:start;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.fxlv button:hover{background-color:var(--hk-soft)}.fxlv button[aria-pressed=true]{background-color:color-mix(in srgb,var(--hk-blue) 11%,var(--hk-surface))}
       .fxpage :is(.fxlv button,.fxgo,.fxall,.fxkinds .k,.fxfl button,.fxfl summary):focus-visible{outline:2px solid var(--hk-blue);outline-offset:-2px}
-      .fxlist{overflow:visible;container-type:inline-size}.fxpage:not(.table) .fxlist .sortgroup{display:none}.fxlist .panelhead p{margin:2px 0 0}.fxrow{display:grid;grid-template-columns:34px minmax(0,1fr) auto minmax(84px,auto) 34px;gap:12px;align-items:center;min-height:62px;padding:8px 8px 8px 16px;border-top:1px solid var(--hk-border);cursor:pointer}.foldhd+.fxrow,.fxrows>.fxrow:first-child{border-top:0}.fxrow:hover{background:var(--hk-soft)}.fxrow.on{background:color-mix(in srgb,var(--hk-blue) 11%,var(--hk-surface));box-shadow:inset 3px 0 0 var(--hk-blue)}.fxrow .rowmenu{margin:0}.fxrow.dim .fxlead{opacity:.6}
-      .fxlead{display:grid;place-items:center;width:34px;height:34px}.fxlead>*{grid-area:1/1;margin:0}.fxlead .selbox{width:18px;height:18px;margin:0;opacity:0;pointer-events:none}.sel .fxlead .tile{visibility:hidden}.sel .fxlead .selbox,.fxlead .selbox:focus-visible{opacity:1;pointer-events:auto}.fxlead:has(.selbox:focus-visible) .tile{visibility:hidden}@media(hover:hover){.fxrow:hover .fxlead .tile{visibility:hidden}.fxrow:hover .selbox{opacity:1;pointer-events:auto}}
-      .fxgo{display:block;min-width:0;padding:4px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.fxgo strong{display:flex;gap:7px;align-items:center;font-size:calc(14px*var(--hk-fs,1))}.fxgo strong>span:first-child{overflow:hidden;text-overflow:ellipsis}.fxgo small{font-size:calc(12px*var(--hk-fs,1))}.fxnew{flex:none;width:8px;height:8px;border-radius:50%;background:var(--hk-blue)}.fxsafe{flex:none;display:inline-flex;gap:3px;align-items:center;font-size:calc(11px*var(--hk-fs,1));font-weight:600;color:var(--hk-red);--mdc-icon-size:14px}.fxage{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1));text-align:right;white-space:nowrap}.fxarea{display:none;overflow:hidden;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1));text-overflow:ellipsis;white-space:nowrap}
-      @container (min-width:900px){.fxrow{grid-template-columns:34px minmax(0,1fr) 130px auto minmax(84px,auto) 34px}.fxarea{display:block}}@container (max-width:560px){.fxrow{grid-template-columns:34px minmax(0,1fr) auto 34px;gap:2px 12px;padding:10px 6px 10px 14px;align-items:start}.fxgo{grid-column:2/4;grid-row:1}.fxgo strong{flex-wrap:wrap;white-space:normal}.fxgo small{white-space:normal}.fxpill{grid-column:2;grid-row:2;min-width:0}.fxpill .pill{max-width:100%;white-space:normal;box-sizing:border-box}.fxage{grid-column:3;grid-row:2;align-self:center}.fxrow>:last-child{grid-column:4;grid-row:1}}
+      .fxlist{overflow:visible;container-type:inline-size}.fxpage:not(.table) .fxlist .sortgroup{display:none}.fxlist .panelhead p{margin:2px 0 0}.fxrow{display:grid;grid-template-columns:38px minmax(0,1fr) auto minmax(84px,auto) 34px;gap:12px;align-items:center;min-height:62px;padding:8px 8px 8px 16px;border-top:1px solid var(--hk-border);cursor:pointer}.foldhd+.fxrow,.fxrows>.fxrow:first-child{border-top:0}.fxrow:hover{background:var(--hk-soft)}.fxrow.on{background:color-mix(in srgb,var(--hk-blue) 11%,var(--hk-surface));box-shadow:inset 3px 0 0 var(--hk-blue)}.fxrow .rowmenu{margin:0}.fxrow.dim .fxlead{opacity:.6}
+      .fxlead{display:grid;place-items:center;width:38px;height:38px}.fxlead>*{grid-area:1/1;margin:0}.fxlead .selbox{width:18px;height:18px;margin:0;opacity:0;pointer-events:none}.sel .fxlead .tile{visibility:hidden}.sel .fxlead .selbox,.fxlead .selbox:focus-visible{opacity:1;pointer-events:auto}.fxlead:has(.selbox:focus-visible) .tile{visibility:hidden}@media(hover:hover){.fxrow:hover .fxlead .tile{visibility:hidden}.fxrow:hover .selbox{opacity:1;pointer-events:auto}}
+      .fxgo{display:block;min-width:0;padding:4px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.fxgo strong{display:flex;gap:7px;align-items:center;font-size:calc(14px*var(--hk-fs,1))}.fxgo strong>span:first-child{overflow:hidden;text-overflow:ellipsis}.fxgo small{font-size:calc(12px*var(--hk-fs,1))}.fxnew{flex:none;width:8px;height:8px;border-radius:50%;background:var(--hk-blue)}.fxsafe{flex:none;display:inline-flex;gap:3px;align-items:center;font-size:calc(11px*var(--hk-fs,1));font-weight:600;color:var(--hk-red);--mdc-icon-size:14px}.fxpill{text-align:right}.fxage{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1));text-align:right;white-space:nowrap}.fxarea{display:none;overflow:hidden;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1));text-overflow:ellipsis;white-space:nowrap}
+      @container (min-width:900px){.fxrow{grid-template-columns:38px minmax(0,1fr) 130px auto minmax(84px,auto) 34px}.fxarea{display:block}}@container (max-width:560px){.fxrow{grid-template-columns:38px minmax(0,1fr) auto 34px;gap:2px 12px;padding:10px 6px 10px 14px;align-items:start}.fxgo{grid-column:2/4;grid-row:1}.fxgo strong{flex-wrap:wrap;white-space:normal}.fxgo small{white-space:normal}.fxpill{grid-column:2;grid-row:2;min-width:0;text-align:left}.fxpill .pill{max-width:100%;white-space:normal;box-sizing:border-box}.fxage{grid-column:3;grid-row:2;align-self:center}.fxrow>:last-child{grid-column:4;grid-row:1}}
       .fxfoot{display:flex;gap:4px 16px;flex-wrap:wrap;align-items:center;padding:12px 16px;border-top:1px solid var(--hk-border);color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.fxfoot .link.on{text-decoration:underline;text-underline-offset:4px}.fxselbar{position:sticky;bottom:0;z-index:4;border-top:1px solid var(--hk-border);background:color-mix(in srgb,var(--hk-blue) 9%,var(--hk-surface))}.fxselbar .toolbar{border-bottom:0}.fxselbar .menupop{top:auto;bottom:calc(100% + 6px)}
       .fxdet{min-width:0}.split .fxdet,.wide .fxdet{position:sticky;top:var(--fx-top,68px);max-height:calc(100vh - var(--fx-top,68px) - 12px);overflow:auto}.fxdh{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 8px 6px 16px;border-bottom:1px solid var(--hk-border);background:var(--hk-surface);color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.fxnav{display:flex;align-items:center;gap:2px}.fxdh .iconbtn{display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:none;color:var(--hk-muted);--mdc-icon-size:20px}.fxdh .iconbtn:hover:not(:disabled){background:var(--hk-soft)}.fxdh .iconbtn:disabled{opacity:.35}.fxdh .rowmenu{margin:0}
-      .fxdb{display:grid;gap:16px;padding:16px}.fxdt{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start}.fxdt h2{margin:0 0 5px;font-size:calc(18px*var(--hk-fs,1));line-height:1.25;overflow-wrap:anywhere}.fxdt h2:focus{outline:none}.fxdt p{display:flex;gap:4px 8px;flex-wrap:wrap;align-items:center;margin:0;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.fxdt p span:empty{display:none}
+      .fxdb{display:grid;gap:16px;padding:16px}.fxdt{display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px;align-items:start}.fxdt h2{margin:0 0 5px;font-size:calc(18px*var(--hk-fs,1));line-height:1.25;overflow-wrap:anywhere}.fxdt h2:focus{outline:none}.fxdt p{display:flex;gap:4px 8px;flex-wrap:wrap;align-items:center;margin:0;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.fxdt p span:empty{display:none}
       .fxq h3,.fxev h3{margin:0 0 3px;font-size:calc(12px*var(--hk-fs,1));font-weight:600;color:var(--hk-muted)}.fxq p{margin:0;font-size:calc(14px*var(--hk-fs,1));line-height:1.45;overflow-wrap:anywhere}.fxq p+p{margin-top:4px}.fxexact{color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1))}
       .fxdo{display:grid;gap:10px;padding:14px;border:1px solid color-mix(in srgb,var(--hk-blue) 30%,var(--hk-border));border-radius:12px;background:color-mix(in srgb,var(--hk-blue) 8%,var(--hk-surface))}.fxdo p{margin:0;font-size:calc(12.5px*var(--hk-fs,1));line-height:1.45}.fxdo .btn{justify-content:center;white-space:normal}.fxdo>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
       .fxmembers{border-top:1px solid var(--hk-border)}.fxfl{border-top:1px solid var(--hk-border)}.fxfl summary{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;cursor:pointer;font-size:calc(13px*var(--hk-fs,1));font-weight:600;list-style:none}.fxfl summary::-webkit-details-marker{display:none}.fxfl[open] summary ha-icon{transform:rotate(180deg)}.fxfl button{display:flex;justify-content:space-between;gap:12px;width:100%;padding:7px 16px;border:0;background:none;color:inherit;font:inherit;font-size:calc(12.5px*var(--hk-fs,1));text-align:left;cursor:pointer}.fxfl button:hover{background:var(--hk-soft)}.fxfl button span:last-child,.fxfl p{color:var(--hk-muted)}.fxfl p{margin:0;padding:7px 16px;font-size:calc(12.5px*var(--hk-fs,1))}.fxfl>:last-child{margin-bottom:8px}
       .fxall{display:flex;justify-content:space-between;align-items:center;width:100%;padding:13px 16px;border:0;border-top:1px solid var(--hk-border);background:none;color:var(--hk-blue-text);font:inherit;font-size:calc(13px*var(--hk-fs,1));font-weight:600;cursor:pointer}.fxall:hover{background:var(--hk-soft)}.fxset{display:grid;gap:10px;margin:4px 16px 12px}.fxset p{margin:0;color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1))}
+      .fxkinds .k{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;padding:10px 16px;border:0;border-top:1px solid var(--hk-border);background:none;color:inherit;font:inherit;font-size:calc(14px*var(--hk-fs,1));text-align:left;cursor:pointer}.fxkinds .k:hover{background:var(--hk-soft)}.fxkinds .k[aria-pressed=true]{background:color-mix(in srgb,var(--hk-blue) 11%,var(--hk-surface));box-shadow:inset 3px 0 0 var(--hk-blue)}.fxkinds .k b{font-size:calc(18px*var(--hk-fs,1));font-variant-numeric:tabular-nums}.fxkinds .ovbuild{margin:0;padding:10px 16px 14px;border-top:1px solid var(--hk-border)}.fxspark{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;font-size:calc(12px*var(--hk-fs,1))}.fxspark .spark{display:block;width:100%;height:28px}
+      .fxbars{position:absolute;inset:0;display:flex}.fxbars span{position:relative;flex:1 1 0}.fxbars i{position:absolute;left:50%;width:min(60%,18px);transform:translateX(-50%)}.fxbars .new,.fxkey.new{background:var(--hk-gray,var(--hk-muted))}.fxbars .new{border-radius:4px 4px 0 0}.fxbars .done,.fxkey.done{background:var(--hk-green)}.fxbars .done{border-radius:0 0 4px 4px}.fxkey{width:10px;height:10px;border-radius:3px}
+      .fxev p{margin:0 0 8px;font-size:calc(14px*var(--hk-fs,1));line-height:1.45}.fxev .cx{margin-top:14px}.fxstrip{position:relative;height:22px;border-radius:6px;overflow:hidden;background:var(--hk-soft);box-shadow:inset 0 0 0 1px var(--hk-border)}.fxstrip i{position:absolute;top:0;bottom:0;min-width:2px;background:var(--hk-red)}.fxx{display:flex;justify-content:space-between;margin-top:5px;color:var(--hk-muted);font-size:11.5px}.fxruns{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.fxruns>span{display:grid;grid-template-rows:1fr auto;gap:5px;text-align:center}.fxruns small{color:var(--hk-muted);font-size:11.5px}.fxruns small b{display:block;color:var(--hk-red);font-weight:600}.fxstack{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}.fxstack i{display:grid;place-items:center;box-sizing:border-box;width:20px;height:20px;border:1.5px solid var(--hk-border);border-radius:5px;background:var(--hk-soft);font-style:normal;font-size:15px;font-weight:700;line-height:1}.fxstack .bad{border-color:var(--hk-red);background:color-mix(in srgb,var(--hk-red) 14%,var(--hk-surface));color:var(--hk-red)}.fxruns.cols .fxstack{height:80px;gap:0}.fxruns.cols i{width:min(70%,26px);border:0;border-radius:0;background:var(--hk-gray,var(--hk-muted))}.fxruns.cols i.bad{background:var(--hk-red)}
       @media(max-width:600px){.fxlv button{display:block;padding:12px 6px 10px;text-align:center}.fxlv b{display:block;margin-bottom:5px;font-size:calc(24px*var(--hk-fs,1))}.fxlv strong{display:block;font-size:calc(12px*var(--hk-fs,1));line-height:1.2}.fxlv small{display:none}.fxdo .btn{min-height:44px}.fxpage>*,.fxpage>.panel{margin-bottom:12px}}
     </style>`;
   }
@@ -3059,7 +3062,8 @@ class OverviewChartsMixin {
   }
 
   // Lines over time. `series` is [{ name, values }] on the shared `times`; the first one is filled, a second one is grey.
-  ovLines({ times, series, ticks, format, when, from, to, label }) {
+  // `mark` draws a dashed line at a limit.
+  ovLines({ times, series, ticks, format, when, from, to, label, mark = null }) {
     const hi = ticks[ticks.length - 1], t0 = times[0], span = times[times.length - 1] - t0 || 1;
     const x = times.map(t => (100 * (t - t0)) / span), y = v => 100 - (100 * Math.min(v, hi)) / hi;
     const drawn = series.map(({ values }, k) => {
@@ -3069,7 +3073,7 @@ class OverviewChartsMixin {
     const dots = series.map(({ values }, k) => { const last = values[values.length - 1]; return Number.isFinite(last) ? `<b class="cx-dot s${k}" style="top:${y(last).toFixed(1)}%"></b>` : ""; }).join("");
     const text = i => `${when(times[i])}: ${series.map(s => `${series.length > 1 ? `${s.name} ` : ""}${Number.isFinite(s.values[i]) ? format(s.values[i]) : "–"}`).join(" · ")}`;
     const cells = x.map((c, i) => [i ? (x[i - 1] + c) / 2 : 0, i < x.length - 1 ? (c + x[i + 1]) / 2 : 100, text(i)]);
-    return `<div class="cx" role="img" aria-label="${this.esc(label)}"><div class="cx-plot">${this.ovGrid(ticks, format)}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${drawn}</svg>${dots}${this.ovHits(cells)}</div><div class="cx-x"><span>${this.esc(from)}</span><span>${this.esc(to)}</span></div></div>`;
+    return `<div class="cx" role="img" aria-label="${this.esc(label)}"><div class="cx-plot">${this.ovGrid(ticks, format)}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${drawn}</svg>${mark === null ? "" : `<span class="cx-avg" style="top:${y(mark).toFixed(1)}%"></span>`}${dots}${this.ovHits(cells)}</div><div class="cx-x"><span>${this.esc(from)}</span><span>${this.esc(to)}</span></div></div>`;
   }
 
   ovChartCard(title, jump, link, body) {
@@ -3692,6 +3696,7 @@ class FindingsListMixin {
 
   findingsPage() {
     this.dropCleanupLabel();
+    this._fxWant = "";
     if (this._impactOnce) { this.visibleFindings(); if (this.lv.findings) { this.lv.findings.f.impact = this._impactOnce; this.persistLv("findings"); } this._impactOnce = ""; }
     this.ensureSeries(); this.ensureCorrelations();
     const all = this.sortedFindings(true).filter(f => this.statusMatch(f)), visible = this.visibleFindings();
@@ -3807,7 +3812,7 @@ class FindingsListMixin {
     const members = entry.bundle ? `<div class="fxmembers">${entry.bundle.slice(0, 50).map(x => this.findingRow(x, false, false)).join("")}</div>` : "";
     const follows = entry.bundle ? [] : this.fxFollows(f), shown = follows.slice(0, 20);
     const below = follows.length ? `<details class="fxfl" data-fx-fold ${this.folds?.fx_follows === false ? "" : "open"}><summary>${this.esc(this.t("fxFallsOut", { n: this.formatNumber(follows.length) }))}<ha-icon icon="mdi:chevron-down"></ha-icon></summary>${shown.map(x => { const o = this.findObject(this.findingKey(x)); return `<button type="button" data-object="${this.esc(this.findingKey(x))}"><span>${this.esc(o?.name || x.object_id)}</span><span>${this.esc(o ? this.t(o.object_type) : "")}</span></button>`; }).join("")}${follows.length > shown.length ? `<p>${this.t("fxMoreN", { n: this.formatNumber(follows.length - shown.length) })}</p>` : ""}</details>` : "";
-    return `<section class="panel fxdet" aria-label="${this.esc(this.fxTitle(entry))}">${head}<div class="fxdb">${title}${facts}${this.fxDo(entry, f)}</div>${members}${below}${entry.bundle || !obj ? "" : `<button type="button" class="fxall" data-object="${this.esc(key)}">${this.t("fxAll")}<ha-icon icon="mdi:chevron-right"></ha-icon></button>`}</section>`;
+    return `<section class="panel fxdet" aria-label="${this.esc(this.fxTitle(entry))}">${head}<div class="fxdb">${title}${facts}${this.fxDo(entry, f)}${entry.bundle ? "" : this.fxChart(f)}</div>${members}${below}${entry.bundle || !obj ? "" : `<button type="button" class="fxall" data-object="${this.esc(key)}">${this.t("fxAll")}<ha-icon icon="mdi:chevron-right"></ha-icon></button>`}</section>`;
   }
 
   // The main button carries the advice and opens the page Fix; it changes nothing by itself.
@@ -3818,9 +3823,6 @@ class FindingsListMixin {
     const key = this.esc(f.key), what = this.adviceWhat(f), own = ["snooze", "keep", "ignore"].some(k => what === this.t(`decideKind_${k}`));
     return `<div class="fxdo"><button type="button" class="btn primary" data-fix-open="${key}">${this.esc(own || !what ? this.t("fxDecide") : what)}</button><p>${own ? `${this.esc(this.rowAdvice(f))}. ` : ""}${this.t("fxDoHint")}</p><div><button type="button" class="btn" data-quick-later="${key}" title="${this.esc(this.t("fxLaterHint"))}">${this.t("decideKind_snooze")}</button><button type="button" class="btn" data-decide-open="${key}" data-decide-preset="keep">${this.t("decideKind_keep")}</button></div></div>`;
   }
-
-  // The cards at the side.
-  fxSide() { return ""; }
 
   bindFindingsPage(root) {
     if (!this.fxOn()) return;
@@ -3852,6 +3854,114 @@ Object.assign(TEXT.en, {
   fxPick: "Select", fxNamesMore: "{names} and {n} more", fxBundle: "{n} × {kind}", fxCheckAll: "Check together", fxCheckAllHint: "You see all of them together and decide once for all or one by one.", fxDecide: "Handle",
   fxFollows: "{n} follow-ups", fxFollows1: "1 follow-up", fxSafety: "Safety", fxNotHere: "Not in the list:", fxPos: "{n} of {m}", fxPrev: "Previous finding", fxNext: "Next finding", fxFound: "found {age}", fxMeans: "What does that mean for you?",
   fxDoHint: "Opens the page “Fix”. Nothing changes until you confirm it there.", fxLaterHint: "Put off for 30 days", fxFallsOut: "Depends on it ({n})", fxMoreN: "and {n} more", fxAll: "All details",
+});
+
+// FindingsSideMixin: the charts of the new findings page. At the side the kinds of the open points and what came and went
+// per day; in the open finding what proves it: when it was down, how its runs went, or how its battery drained.
+const FX_FLOW_DAYS = 14, FX_FLOW_MIN = 3, FX_CHART_WAIT = 250, FX_RUN_BOXES = 4;
+
+class FindingsSideMixin {
+  // The cards at the side of the list; the simple view leaves the curves out.
+  fxSide() { return `${this.fxKinds()}${this.fxFlow()}`; }
+
+  // The open points by kind, the way the list counts them. A click filters the list to one kind, a second one takes it back.
+  fxKinds() {
+    const counts = {};
+    for (const f of this.openFindings()) if (!this.isFollowerEntry(f)) counts[this.findingTopic(f)] = (counts[this.findingTopic(f)] || 0) + 1;
+    const topics = [...TOPIC_ORDER, ...Object.keys(counts).filter(t => !TOPIC_ORDER.includes(t))].filter(t => counts[t] || this.findingFilter === `topic:${t}`);
+    if (!topics.length) return "";
+    const lines = !this.isSimple() && (this.series?.points || []).filter(p => p.entry_topics).length >= SPARK_MIN_POINTS;
+    const rows = topics.map(t => `<button type="button" class="k" data-finding-filter="topic:${this.esc(t)}" aria-pressed="${this.findingFilter === `topic:${t}`}"><span>${this.esc(this.t(`topic_${t}`))}</span><b>${this.formatNumber(counts[t] || 0)}</b>${lines ? `<span class="fxspark">${this.sparkline(`entrytopic:${t}`, "bad")}</span>` : ""}</button>`).join("");
+    return `<section class="panel fxkinds"><div class="panelhead"><h2>${this.t("fxKinds")}</h2></div>${rows}${lines || this.isSimple() ? "" : this.ovBuilding("sparkBuilding")}</section>`;
+  }
+
+  // What came (up) and went (down) per day. A day that cannot be compared with the one before stays empty and does not count.
+  fxFlow() {
+    if (this.isSimple()) return "";
+    const days = (this.series?.points || []).slice(-FX_FLOW_DAYS), known = days.filter(p => p.flow), sum = key => known.reduce((n, p) => n + p.flow[key], 0);
+    const card = body => this.ovChartCard(this.t("fxFlowTitle"), 'data-jump="changes"', this.t("changes"), body);
+    if (known.length < FX_FLOW_MIN) return card(this.ovBuilding("sparkBuilding"));
+    const fresh = sum("new"), done = sum("done"), net = fresh - done, num = n => this.formatNumber(n);
+    const up = Math.max(1, ...known.map(p => p.flow.new)), down = Math.max(1, ...known.map(p => p.flow.done)), zero = (100 * up) / (up + down);
+    const texts = [this.t("fxFlowNew", { n: num(fresh) }), this.t("fxFlowDone", { n: num(done) })];
+    const title = net ? this.tCount(net < 0 ? "fxFlowLess" : "fxFlowMore", Math.abs(net)) : this.t("fxFlowSame"), note = this.t("fxFlowDays", { n: num(known.length) });
+    const bars = days.map(p => `<span>${p.flow ? `<i class="new" style="bottom:${(100 - zero).toFixed(1)}%;height:${((100 * p.flow.new) / (up + down)).toFixed(1)}%"></i><i class="done" style="top:${zero.toFixed(1)}%;height:${((100 * p.flow.done) / (up + down)).toFixed(1)}%"></i>` : ""}</span>`).join("");
+    const n = days.length, cells = days.map((p, i) => p.flow && [(100 * i) / n, (100 * (i + 1)) / n, `${this.shortDate(p.at)}: ${this.t("fxFlowNew", { n: num(p.flow.new) })} · ${this.t("fxFlowDone", { n: num(p.flow.done) })}`]).filter(Boolean);
+    const grid = [[0, up], [zero, 0], [100, down]].map(([top, v]) => `<span class="cx-grid" style="top:${top.toFixed(1)}%"><small>${num(v)}</small></span>`).join("");
+    return card(`${this.ovFigure(title, note)}<div class="cx" role="img" aria-label="${this.esc([title, note, ...texts].join(", "))}"><div class="cx-plot">${grid}<div class="fxbars">${bars}</div>${this.ovHits(cells)}</div><div class="cx-x"><span>${this.esc(this.shortDate(days[0].at))}</span><span>${this.t("ovToday")}</span></div></div><p class="ovflow"><span><i class="fxkey new"></i>${this.esc(texts[0])}</span><span><i class="fxkey done"></i>${this.esc(texts[1])}</span></p><p class="ovflow muted">${this.t("fxFlowHint")}</p>`);
+  }
+
+  // The chart of the open finding: asked for once per scan, and only after a moment, so that leafing through does not load the
+  // recorder. The finding never waits for it; without data and after an error there is simply no chart.
+  fxChart(f) {
+    if (this._fxChartFor !== this.data) { this._fxChartFor = this.data; this.fxCharts = new Map(); }
+    this._fxWant = f.key;
+    const known = this.fxCharts.get(f.key);
+    if (known) return this.fxChartHtml(known);
+    globalThis.clearTimeout?.(this._fxTimer);
+    this._fxTimer = globalThis.setTimeout?.(() => this.fxLoadChart(f.key), FX_CHART_WAIT);
+    return "";
+  }
+
+  async fxLoadChart(key) {
+    const data = this.data, charts = this.fxCharts;
+    if (this._fxWant !== key || !this._hass?.callWS || charts.has(key) || this._fxAsked === key) return;
+    this._fxAsked = key;
+    let chart = null;
+    try { chart = await this._hass.callWS({ type: "ha_housekeeper/finding_chart", finding_key: key }); } catch (_) { /* no chart */ }
+    if (this._fxAsked === key) this._fxAsked = "";
+    charts.set(key, chart || { kind: "none" });
+    if (this.data === data && this._fxWant === key && this.fxOn() && this.fxChartHtml(charts.get(key))) this.render();
+  }
+
+  fxChartHtml(c) {
+    const draw = { outage: "fxOutage", runs: "fxRuns", battery: "fxBattery" }[c?.kind];
+    if (!draw) return "";
+    const [title, text, body] = this[draw](c);
+    return `<div class="fxev"><h3>${title}</h3><p>${this.esc(text)}</p>${body}</div>`;
+  }
+
+  // One band over the window: what is filled was unavailable.
+  fxOutage({ start, end, spans }) {
+    const wide = end - start || 1, at = t => Math.max(0, Math.min(100, (100 * (t - start)) / wide)), hours = list => list.reduce((n, [a, b]) => n + (b - a), 0) / 3600;
+    const whole = spans.length === 1 && spans[0][0] <= start && spans[0][1] >= end;
+    const text = whole ? this.t("fxDownWhole") : this.tCount("fxDownSum", spans.length, { time: this.spanText(hours(spans)) });
+    const when = t => this.formatDate(new Date(t * 1000).toISOString());
+    const bars = spans.map(([a, b]) => `<i style="left:${at(a).toFixed(2)}%;width:${(at(b) - at(a)).toFixed(2)}%" title="${this.esc(`${when(a)} – ${b >= end ? this.t("ovNow") : when(b)} · ${this.spanText(hours([[a, b]]))}`)}"></i>`).join("");
+    return [this.t("fxChart_outage"), text, `<div class="fxstrip" role="img" aria-label="${this.esc(text)}">${bars}</div><div class="fxx"><span>${this.esc(this.shortDate(start * 1000))}</span><span>${this.t("ovNow")}</span></div>`];
+  }
+
+  // Each run a box, one with an error with a cross; with many runs a day a column instead, its errors named below it.
+  fxRuns({ days }) {
+    const sum = key => days.reduce((n, d) => n + d[key], 0), num = n => this.formatNumber(n), most = Math.max(1, ...days.map(d => d.runs));
+    const text = this.t("fxRunsSum", { n: num(sum("errors")), m: num(sum("runs")) }), boxes = most <= FX_RUN_BOXES;
+    const cols = days.map(d => {
+      const day = this.formatter("fxwd", lang => new Intl.DateTimeFormat(lang, { weekday: "short", timeZone: "UTC" })).format(new Date(`${d.day}T00:00:00Z`));
+      const inner = boxes ? Array.from({ length: d.runs }, (_, i) => `<i class="${i < d.errors ? "bad" : ""}">${i < d.errors ? "×" : ""}</i>`).join("")
+        : `<i class="col" style="height:${((100 * (d.runs - d.errors)) / most).toFixed(1)}%"></i><i class="col bad" style="height:${((100 * d.errors) / most).toFixed(1)}%"></i>`;
+      return `<span title="${this.esc(`${day}: ${this.t("fxRunsSum", { n: num(d.errors), m: num(d.runs) })}`)}"><span class="fxstack">${inner}</span><small>${this.esc(day)}${!boxes && d.errors ? `<b>× ${num(d.errors)}</b>` : ""}</small></span>`;
+    }).join("");
+    return [this.t("fxChart_runs"), text, `<div class="fxruns${boxes ? "" : " cols"}" role="img" aria-label="${this.esc(text)}">${cols}</div>`];
+  }
+
+  fxBattery({ points, limit }) {
+    const pct = v => this.sysPercent(Math.round(v)), last = points[points.length - 1], day = t => this.shortDate(t);
+    const text = this.t("fxBatterySum", { pct: pct(last[1]), date: day(last[0] * 1000), limit: pct(limit) });
+    return [this.t("fxChart_battery"), text, this.ovLines({ times: points.map(p => p[0] * 1000), series: [{ name: "", values: points.map(p => p[1]) }], ticks: [0, 50, 100], format: pct, when: day, from: day(points[0][0] * 1000), to: day(last[0] * 1000), label: text, mark: limit })];
+  }
+}
+
+Object.assign(TEXT.de, {
+  fxKinds: "Nach Art", fxFlowTitle: "Kommst du voran?", fxFlowLess: "{n} Punkte weniger", fxFlowLess1: "1 Punkt weniger", fxFlowMore: "{n} Punkte mehr", fxFlowMore1: "1 Punkt mehr", fxFlowSame: "Gleich viele Punkte", fxFlowDays: "in {n} Tagen",
+  fxFlowNew: "{n} neu", fxFlowDone: "{n} erledigt", fxFlowHint: "Erledigt ist, was nicht mehr in der offenen Liste steht, auch „Später“ und „Passt so“.",
+  fxChart_outage: "Erreichbarkeit der letzten 7 Tage", fxChart_runs: "Läufe der letzten 7 Tage", fxChart_battery: "Verlauf der Batterie", fxDownWhole: "Die ganze Zeit nicht erreichbar", fxDownSum: "{n} Ausfälle, zusammen {time} nicht erreichbar", fxDownSum1: "1 Ausfall, {time} nicht erreichbar",
+  fxRunsSum: "{n} von {m} mit Fehler", fxBatterySum: "{pct} am {date}, schwach ab {limit}",
+});
+Object.assign(TEXT.en, {
+  fxKinds: "By kind", fxFlowTitle: "Are you getting ahead?", fxFlowLess: "{n} points fewer", fxFlowLess1: "1 point fewer", fxFlowMore: "{n} points more", fxFlowMore1: "1 point more", fxFlowSame: "As many points as before", fxFlowDays: "in {n} days",
+  fxFlowNew: "{n} new", fxFlowDone: "{n} done", fxFlowHint: "Done is what is no longer in the open list, including “Later” and “Fine as is”.",
+  fxChart_outage: "Availability in the last 7 days", fxChart_runs: "Runs in the last 7 days", fxChart_battery: "Battery over time", fxDownWhole: "Unavailable the whole time", fxDownSum: "{n} outages, unavailable for {time} in total", fxDownSum1: "1 outage, unavailable for {time}",
+  fxRunsSum: "{n} of {m} with an error", fxBatterySum: "{pct} on {date}, low from {limit}",
 });
 
 Object.assign(TEXT.de, { statusFollows1: "diesen Befund und {n} Folgebefund", statusFollows: "diesen Befund und {n} Folgebefunde" });
@@ -21035,11 +21145,13 @@ class SparklineMixin {
     // "reason:<name>" reads the open findings of one tile of the findings page (all of them, the outage rules as one).
     // "topic:<name>" reads the open
     // findings of one topic, "leadtopic:<name>" the same without follow-ups (points from before the topics lack that). "objtopic:<name>" reads
-    // the objects with a finding of their own in one topic, "affected" every object with an open finding (older points lack both).
+    // the objects with a finding of their own in one topic, "affected" every object with an open finding (older points lack both),
+    // "entrytopic:<name>" the points of the list in one topic.
     const read = p => key.startsWith("reason:") ? (p.reasons ? p.reasons[key.slice(7)] || 0 : undefined)
       : key.startsWith("class:") ? (p.classes ? p.classes[key.slice(6)] || 0 : undefined)
       : key.startsWith("topic:") ? (p.topics ? p.topics[key.slice(6)] || 0 : undefined)
       : key.startsWith("objtopic:") ? (p.lead_object_topics ? p.lead_object_topics[key.slice(9)] || 0 : undefined)
+      : key.startsWith("entrytopic:") ? (p.entry_topics ? p.entry_topics[key.slice(11)] || 0 : undefined)
       : key.startsWith("leadtopic:") ? (p.lead_topics ? p.lead_topics[key.slice(10)] || 0 : undefined)
       : key.startsWith("lead:") ? (p.lead_classes ? p.lead_classes[key.slice(5)] || 0 : undefined) : p[key];
     const stored = (this.series?.points || []).filter(p => Number.isFinite(read(p)));
@@ -32380,7 +32492,7 @@ class HAHousekeeperPanel extends HTMLElement {
     this.stopScanWatch();
     window.removeEventListener?.("popstate", this._onPop);
     window.removeEventListener?.("resize", this._onResize);
-    for (const name of ["_warmupTimer", "_searchTimer", "_tipTimer", "_monitorTimer", "_monitorPreviewTimer", "_tipHide", "_fcToastTimer", "_dbCheckTimer", "_spaceTimer"]) {
+    for (const name of ["_warmupTimer", "_searchTimer", "_tipTimer", "_monitorTimer", "_monitorPreviewTimer", "_tipHide", "_fcToastTimer", "_dbCheckTimer", "_spaceTimer", "_fxTimer"]) {
       if (this[name]) globalThis.clearTimeout?.(this[name]);
       this[name] = null;
     }
@@ -33992,7 +34104,7 @@ class HAHousekeeperPanel extends HTMLElement {
 }
 
 // Mix the grouped methods into the panel element and register it.
-for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, FindingsListMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, ReliabilityMixin, RunsMixin, StormsMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, SearchMixin, SearchPagesMixin, LayoutMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin]) {
+for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, FindingsListMixin, FindingsSideMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, ReliabilityMixin, RunsMixin, StormsMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, SearchMixin, SearchPagesMixin, LayoutMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin]) {
   for (const name of Object.getOwnPropertyNames(mixin.prototype)) {
     if (name !== "constructor") Object.defineProperty(HAHousekeeperPanel.prototype, name, Object.getOwnPropertyDescriptor(mixin.prototype, name));
   }

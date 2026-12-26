@@ -113,6 +113,7 @@ class FindingsListMixin {
 
   findingsPage() {
     this.dropCleanupLabel();
+    this._fxWant = "";
     if (this._impactOnce) { this.visibleFindings(); if (this.lv.findings) { this.lv.findings.f.impact = this._impactOnce; this.persistLv("findings"); } this._impactOnce = ""; }
     this.ensureSeries(); this.ensureCorrelations();
     const all = this.sortedFindings(true).filter(f => this.statusMatch(f)), visible = this.visibleFindings();
@@ -228,7 +229,7 @@ class FindingsListMixin {
     const members = entry.bundle ? `<div class="fxmembers">${entry.bundle.slice(0, 50).map(x => this.findingRow(x, false, false)).join("")}</div>` : "";
     const follows = entry.bundle ? [] : this.fxFollows(f), shown = follows.slice(0, 20);
     const below = follows.length ? `<details class="fxfl" data-fx-fold ${this.folds?.fx_follows === false ? "" : "open"}><summary>${this.esc(this.t("fxFallsOut", { n: this.formatNumber(follows.length) }))}<ha-icon icon="mdi:chevron-down"></ha-icon></summary>${shown.map(x => { const o = this.findObject(this.findingKey(x)); return `<button type="button" data-object="${this.esc(this.findingKey(x))}"><span>${this.esc(o?.name || x.object_id)}</span><span>${this.esc(o ? this.t(o.object_type) : "")}</span></button>`; }).join("")}${follows.length > shown.length ? `<p>${this.t("fxMoreN", { n: this.formatNumber(follows.length - shown.length) })}</p>` : ""}</details>` : "";
-    return `<section class="panel fxdet" aria-label="${this.esc(this.fxTitle(entry))}">${head}<div class="fxdb">${title}${facts}${this.fxDo(entry, f)}</div>${members}${below}${entry.bundle || !obj ? "" : `<button type="button" class="fxall" data-object="${this.esc(key)}">${this.t("fxAll")}<ha-icon icon="mdi:chevron-right"></ha-icon></button>`}</section>`;
+    return `<section class="panel fxdet" aria-label="${this.esc(this.fxTitle(entry))}">${head}<div class="fxdb">${title}${facts}${this.fxDo(entry, f)}${entry.bundle ? "" : this.fxChart(f)}</div>${members}${below}${entry.bundle || !obj ? "" : `<button type="button" class="fxall" data-object="${this.esc(key)}">${this.t("fxAll")}<ha-icon icon="mdi:chevron-right"></ha-icon></button>`}</section>`;
   }
 
   // The main button carries the advice and opens the page Fix; it changes nothing by itself.
@@ -239,9 +240,6 @@ class FindingsListMixin {
     const key = this.esc(f.key), what = this.adviceWhat(f), own = ["snooze", "keep", "ignore"].some(k => what === this.t(`decideKind_${k}`));
     return `<div class="fxdo"><button type="button" class="btn primary" data-fix-open="${key}">${this.esc(own || !what ? this.t("fxDecide") : what)}</button><p>${own ? `${this.esc(this.rowAdvice(f))}. ` : ""}${this.t("fxDoHint")}</p><div><button type="button" class="btn" data-quick-later="${key}" title="${this.esc(this.t("fxLaterHint"))}">${this.t("decideKind_snooze")}</button><button type="button" class="btn" data-decide-open="${key}" data-decide-preset="keep">${this.t("decideKind_keep")}</button></div></div>`;
   }
-
-  // The cards at the side.
-  fxSide() { return ""; }
 
   bindFindingsPage(root) {
     if (!this.fxOn()) return;
