@@ -6708,8 +6708,8 @@
 "rowUsesCondition": "72142afb",
 "rowCalls": "aa95d36d",
 "rowCallsAction": "f9410350",
-"impactFact_voice": "92d49947",
-"reach_voice": "2291f3b7",
+"impactFact_voice": "337bec0f",
+"reach_voice": "b98f2676",
 "batteryHint": "e8e05307",
 "batteryChange": "9f2857e4",
 "fcRecBattery": "769d6d84",
@@ -8426,7 +8426,9 @@
 "impactFact_shown_indirectly": "9839441e",
 "reach_indirect": "bb481b6f",
 "reach_part": "45bc26dc",
-"impactWhy_feeds": "985819b5"
+"impactWhy_feeds": "985819b5",
+"impactFact_in_integration": "90cd142e",
+"reach_in_integration": "eec3ba29"
 },
 "setup": {
 "title": "644c2647",

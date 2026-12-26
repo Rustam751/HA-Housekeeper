@@ -123,7 +123,7 @@ from .entry_states import EntryStateHistory
 from .events import EventLog
 from .exceptions import ExceptionStore, entry_traits, traits, verdict
 from .exceptions import matches as _hits
-from .exposure import voice_reach
+from .exposure import bridge_reach, deliberate_voice, has_voice_device, voice_reach
 from .finding_topics import apply_topics
 from .first_cleanup import FirstCleanupStore
 from .fix_ways import mark_deletions, mark_quiet_outages
@@ -2561,12 +2561,18 @@ class InventoryScanner:
         step("note_seen_stuck")
         apply_battery_kinds(objects, self.batteries.kinds)
         apply_topics(findings)
-        # A voice assistant that may use an entity is a use of it: it counts as seen, like a dashboard.
-        reach = voice_reach(self.hass, [o["object_id"] for o in entities])
+        # A voice assistant or HomeKit that someone set up to use an entity is a use of it: it counts
+        # as seen, like a dashboard. Only for the rating; the exposure page reads the full picture itself.
+        ids = [o["object_id"] for o in entities]
+        reach, homekit = voice_reach(self.hass, ids), bridge_reach(self.hass, ids)
+        voice_device = has_voice_device(entities)
         for item in entities:
             item.pop("exposed_to", None)
-            if item["object_id"] in reach:
-                item["exposed_to"] = reach[item["object_id"]]
+            voiced = deliberate_voice(item, reach.get(item["object_id"], []), voice_device)
+            if item["object_id"] in homekit:
+                voiced = [*voiced, "homekit"]
+            if voiced:
+                item["exposed_to"] = voiced
         apply_impact(objects, edges, findings, weights, indirect, aimed)
         apply_urgency(objects, findings, observed_at, self.outage_levels)
         levels, present = battery_levels(objects)

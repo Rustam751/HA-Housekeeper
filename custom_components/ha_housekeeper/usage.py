@@ -343,6 +343,41 @@ def aimed_at(
     return call_targets(objects, Targets.from_objects(objects, registry_ids))
 
 
+def settings_use(objects: list[dict[str, Any]], edges: list[dict[str, Any]]) -> dict[str, str]:
+    """Per entity ID an integration that keeps it in its settings: the key of its running entry, or
+    of the device of a sub-entry. Of several the first by key.
+
+    Helpers are followed by ``indirect_use``, HomeKit counts as exposure, and what a list of
+    exclusions names is not used. An entry's own entities have no such edge.
+    """
+    by_key = {f"{o['object_type']}:{o['object_id']}": o for o in objects}
+
+    def runs(key: str) -> bool:
+        item = by_key.get(key) or {}
+        if key.startswith("device:"):
+            return item.get("status") != "disabled" and any(
+                runs(f"config_entry:{entry}") for entry in item.get("config_entry_ids") or []
+            )
+        return (
+            key.startswith("config_entry:")
+            and item.get("status") == "active"
+            and item.get("domain") not in HELPER_DOMAINS | {"homekit"}
+        )
+
+    found: dict[str, str] = {}
+    for edge in edges:
+        kind, _, entity_id = (edge.get("target") or "").partition(":")
+        source = edge.get("source") or ""
+        if (
+            kind == "entity"
+            and edge.get("relation") == "REFERENCES"
+            and "exclude" not in (edge.get("location") or "").lower()
+            and runs(source)
+        ):
+            found[entity_id] = min(source, found.get(entity_id, source))
+    return found
+
+
 class Use(NamedTuple):
     """What uses an entity only indirectly; who uses it directly is not listed again."""
 

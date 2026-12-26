@@ -18,6 +18,7 @@ from collections.abc import Mapping
 from fnmatch import fnmatchcase
 from typing import Any
 
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 
 from .const import IGNORE_LABEL
@@ -130,6 +131,69 @@ def voice_reach(hass: HomeAssistant, entity_ids: list[str]) -> dict[str, list[st
         for entity_id in info["exposed"]:
             reach.setdefault(entity_id, []).append(name)
     return reach
+
+
+def has_voice_device(entities: list[dict[str, Any]]) -> bool:
+    """Whether someone can speak to Assist in the house: a voice satellite or phone that is set up.
+    One that is unreachable right now counts, else the levels would jump with every outage."""
+    return any(
+        item["object_id"].startswith("assist_satellite.")
+        and item.get("status") not in STALE_STATUSES
+        for item in entities
+    )
+
+
+def _exposed_by_default(item: dict[str, Any]) -> bool:
+    """``_is_default_exposed`` of Home Assistant for a scanned entity; raises when its lists are gone."""
+    from homeassistant.components.homeassistant.exposed_entities import (
+        DEFAULT_EXPOSED_BINARY_SENSOR_DEVICE_CLASSES,
+        DEFAULT_EXPOSED_DOMAINS,
+        DEFAULT_EXPOSED_SENSOR_DEVICE_CLASSES,
+    )
+
+    if item.get("entity_category") is not None or item.get("hidden_by") is not None:
+        return False
+    domain = item["object_id"].partition(".")[0]
+    classes: dict[str, set[Any]] = {
+        "binary_sensor": set(DEFAULT_EXPOSED_BINARY_SENSOR_DEVICE_CLASSES),
+        "sensor": set(DEFAULT_EXPOSED_SENSOR_DEVICE_CLASSES),
+    }
+    return domain in DEFAULT_EXPOSED_DOMAINS or item.get("device_class") in classes.get(domain, ())
+
+
+def _own_alias(item: dict[str, Any]) -> bool:
+    """A voice name besides the entity's own, which ``alias_texts`` puts among the aliases."""
+    names = (
+        item.get("name"),
+        item.get("original_name"),
+        (item.get("attributes") or {}).get("friendly_name"),
+    )
+    own = {normalize_alias(name) for name in names if isinstance(name, str)}
+    return any(normalize_alias(alias) not in own for alias in item.get("aliases") or [])
+
+
+def deliberate_voice(item: dict[str, Any], assistants: list[str], voice_device: bool) -> list[str]:
+    """The assistants whose use of an entity says something. Home Assistant exposes much to Assist
+    by itself and stores it like a choice: without a voice device Assist only counts with a voice
+    name or for what would not have been exposed unasked."""
+    if voice_device or "conversation" not in assistants or _own_alias(item):
+        return assistants
+    try:
+        by_default = _exposed_by_default(item)
+    except Exception:  # noqa: BLE001 - another Home Assistant version: Assist counts as before
+        return assistants
+    return [name for name in assistants if name != "conversation" or not by_default]
+
+
+def bridge_reach(hass: HomeAssistant, entity_ids: list[str]) -> set[str]:
+    """The entities picked one by one for a loaded HomeKit bridge; "all lights" is no choice."""
+    named: set[str] = set()
+    for entry in hass.config_entries.async_entries():
+        if entry.domain not in BRIDGE_DOMAINS or entry.state is not ConfigEntryState.LOADED:
+            continue
+        options = entry.options if isinstance(entry.options, Mapping) else {}
+        named.update(_clean_filter(options.get("filter")).get("include_entities", []))
+    return named & set(entity_ids)
 
 
 def _expose_new(hass: HomeAssistant, assistants: dict[str, dict[str, Any]]) -> dict[str, bool]:

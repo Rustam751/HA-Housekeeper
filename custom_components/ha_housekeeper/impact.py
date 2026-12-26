@@ -28,6 +28,7 @@ from .usage import (
     critical_entities,
     critical_reason,
     indirect_use,
+    settings_use,
 )
 
 MANY = 5  # this many dependents make a finding high on their own
@@ -177,6 +178,7 @@ def apply_impact(
         indirect = indirect_use(objects, edges, aimed)
     if weights is None:
         weights = device_weights(objects, edges, indirect)
+    configured = settings_use(objects, edges)
     for finding in findings:
         used = users
         helper = f"config_entry:{finding['object_id']}"
@@ -190,9 +192,14 @@ def apply_impact(
             used = {helper: [s for e in provided.get(helper, []) for s in users.get(e, [])]}
         level, facts = _judge(finding, by_key, used, acted, critical, weights)
         # What it is without the age of an outage, indirect use and places: none is a change of the finding.
+        # HomeKit and the settings of integrations are none either.
         steady = level
-        if f"{finding['rule_id'].split('.', 1)[0]}:{finding['object_id']}" in through:
-            steady = _judge(finding, by_key, used, controls, critical, weights)[0]
+        own = f"{finding['rule_id'].split('.', 1)[0]}:{finding['object_id']}"
+        if own in through or "homekit" in (by_key.get(own) or {}).get("exposed_to", ()):
+            steady = _judge(finding, by_key, used, controls, critical, weights, bridges=False)[0]
+        if finding["rule_id"].startswith("entity.") and finding["object_id"] in configured:
+            facts.append({"fact": "in_integration", "id": configured[finding["object_id"]]})
+            level = max(level, "low", key=RANK.__getitem__)
         if finding["rule_id"].endswith(".missing_blueprint"):
             level = _blueprint_shared(finding, by_key, sharing, level, facts)
             steady = _blueprint_shared(finding, by_key, sharing, steady, [])
@@ -328,6 +335,7 @@ def _judge(
     controls: dict[str, list[str]],
     critical: dict[str, str],
     weights: dict[str, DeviceWeight],
+    bridges: bool = True,
 ) -> tuple[str, list[dict[str, Any]]]:
     if finding["rule_id"] == "device.mqtt_silent":
         return _judge_silent(weights.get(finding["object_id"]))
@@ -379,7 +387,7 @@ def _judge(
         boards = [key]
         facts.append({"fact": "on_dashboards", "n": 1})
     # A voice assistant that may use it: seen like a dashboard, not more (exposed is not yet spoken to).
-    voice = (item or {}).get("exposed_to") or []
+    voice = [a for a in (item or {}).get("exposed_to") or [] if bridges or a != "homekit"]
     if voice:
         facts.append({"fact": "voice", "n": len(voice)})
     own_active = kind in CONSUMERS and item is not None and item.get("status") == "active"

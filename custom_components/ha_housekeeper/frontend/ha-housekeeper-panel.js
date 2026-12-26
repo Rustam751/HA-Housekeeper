@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"3b26298d8d"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"0e89c26201"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"f8ec9d8474"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"7789fc8512"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"eabf4cffa2"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"8e03416472"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"0bd291b798"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"68aee56c92"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"0d9d3fb45f"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"a69fea8bf2"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"47a20754b0"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"4dea1309ed"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"e014323367"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"8f1e6a69db"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"5fd272f483"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"22466317d7"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"446cabf885"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"52cfa13fb5"}];
 
 const TEXT = {
   de: {
@@ -4027,7 +4027,7 @@ class FindingsMixin {
 
   // One fact behind a level as plain text; whoever writes it into HTML escapes it.
   factText(x) {
-    const id = x.fact === "feeds_critical" ? this.objectName(`entity:${x.id}`) : x.id ?? "";
+    const id = x.fact === "feeds_critical" ? this.objectName(`entity:${x.id}`) : x.fact === "in_integration" ? this.objectName(x.id) : x.id ?? "";
     return this.t(`impactFact_${x.fact}`, { n: x.n ?? "", id, via: x.via ? this.objectName(x.via) : "", why: this.t(`impactWhy_${x.why}`) });
   }
 
@@ -13275,7 +13275,7 @@ class OftenMixin {
 
 // Texts for the impact of a finding (see impact.py); merged into TEXT.
 Object.assign(TEXT.de, {
-  impactFact_voice: "für {n} Sprachassistenten freigegeben", reach_voice: "Ist für einen Sprachassistenten freigegeben.", batteryHint: "Die Batterie stand zuletzt bei {level} %, wahrscheinlich ist sie leer.", batteryChange: "Batterie tauschen", fcRecBattery: "Die Batterie stand zuletzt bei {level} %. Wahrscheinlich ist sie leer: Tausch sie, dann meldet sich das Gerät wieder.", batteryHintLow: "Das Gerät meldete zuletzt „Batterie schwach“, wahrscheinlich ist sie leer.", fcRecBatteryLow: "Das Gerät meldete zuletzt „Batterie schwach“. Wahrscheinlich ist sie leer: Tausch sie, dann meldet sich das Gerät wieder.",
+  impactFact_voice: "für {n} Sprachassistenten oder HomeKit freigegeben", reach_voice: "Ist für einen Sprachassistenten oder HomeKit freigegeben.", impactFact_in_integration: "in den Einstellungen von {id}", reach_in_integration: "{id} verwendet das.", batteryHint: "Die Batterie stand zuletzt bei {level} %, wahrscheinlich ist sie leer.", batteryChange: "Batterie tauschen", fcRecBattery: "Die Batterie stand zuletzt bei {level} %. Wahrscheinlich ist sie leer: Tausch sie, dann meldet sich das Gerät wieder.", batteryHintLow: "Das Gerät meldete zuletzt „Batterie schwach“, wahrscheinlich ist sie leer.", fcRecBatteryLow: "Das Gerät meldete zuletzt „Batterie schwach“. Wahrscheinlich ist sie leer: Tausch sie, dann meldet sich das Gerät wieder.",
   fcShortDevices: "{n} Geräte, die aus sind und die nichts verwendet, warten beim Weiter-Durchgehen auf deine Antwort.", fcShortDevices1: "1 Gerät, das aus ist und das nichts verwendet, wartet beim Weiter-Durchgehen auf deine Antwort.",
   dueWorseUse: "es hängt jetzt mehr daran",
   rowAdvice: "Rat: {what}", newsShow: "Zeigen", fcOffAskYes: "Ja: Die Objekt-Notiz hält das fest, dann fragt Housekeeper nicht wieder.", fcOffAskNo: "Nein, es sollte laufen: Sieh selbst nach, warum es aus ist.", fcOffGone: "Brauchst du es nicht mehr, schaltet Housekeeper es ab.",
@@ -13290,7 +13290,7 @@ Object.assign(TEXT.de, {
   impactWhy_label: "Label", impactWhy_device_label: "Label am Gerät", impactWhy_area_label: "Label am Bereich", impactWhy_kind: "Art des Objekts",
 });
 Object.assign(TEXT.en, {
-  impactFact_voice: "exposed to {n} voice assistants", reach_voice: "It is exposed to a voice assistant.", batteryHint: "The battery was last at {level} %, it is probably empty.", batteryChange: "Change the battery", fcRecBattery: "The battery was last at {level} %. It is probably empty: change it, and the device reports again.", batteryHintLow: "The device last reported “battery low”, it is probably empty.", fcRecBatteryLow: "The device last reported “battery low”. It is probably empty: change it, and the device reports again.",
+  impactFact_voice: "exposed to {n} voice assistants or HomeKit", reach_voice: "It is exposed to a voice assistant or HomeKit.", impactFact_in_integration: "in the settings of {id}", reach_in_integration: "{id} uses it.", batteryHint: "The battery was last at {level} %, it is probably empty.", batteryChange: "Change the battery", fcRecBattery: "The battery was last at {level} %. It is probably empty: change it, and the device reports again.", batteryHintLow: "The device last reported “battery low”, it is probably empty.", fcRecBatteryLow: "The device last reported “battery low”. It is probably empty: change it, and the device reports again.",
   fcShortDevices: "{n} devices that are off and that nothing uses wait for your answer when you go on.", fcShortDevices1: "1 device that is off and that nothing uses waits for your answer when you go on.",
   dueWorseUse: "more hangs on it now",
   rowAdvice: "Tip: {what}", newsShow: "Show", fcOffAskYes: "Yes: the object note records it, and Housekeeper does not ask again.", fcOffAskNo: "No, it should run: check yourself why it is off.", fcOffGone: "Not needed any more: Housekeeper switches it off.",
@@ -13916,9 +13916,12 @@ class CausesMixin {
     // Used only through something else: name it.
     const other = f.reach === "active" && !facts.has("used_by_active") ? "used_indirectly" : f.reach === "visible" && !facts.has("on_dashboards") ? "used_in_part" : "";
     const via = (f.impact_facts || []).find(x => x.fact === other)?.via;
-    const reach = via ? (other === "used_in_part" ? "reach_part" : "reach_indirect") : f.reach === "visible" && facts.has("voice") && !facts.has("on_dashboards") ? "reach_voice" : `reach_${f.reach || "none"}`;
+    // What only shows or exposes it says more than the settings of an integration.
+    const hidden = f.reach === "visible" && !facts.has("on_dashboards") && !facts.has("shown_indirectly");
+    const settings = hidden && !facts.has("voice") ? (f.impact_facts || []).find(x => x.fact === "in_integration")?.id : "";
+    const reach = via ? (other === "used_in_part" ? "reach_part" : "reach_indirect") : f.reach === "visible" && facts.has("voice") && !facts.has("on_dashboards") ? "reach_voice" : settings ? "reach_in_integration" : `reach_${f.reach || "none"}`;
     const battery = !f.battery_hint ? "" : f.battery_hint.level == null ? this.t("batteryHintLow") : this.t("batteryHint", { level: this.formatNumber(f.battery_hint.level) });
-    return [this.looseReach(f) || this.t(floor ? "reachFloor" : reach, { via: via ? this.objectName(via) : "" }), battery, f.guess ? this.t("levelGuess") : ""].filter(Boolean).join(" · ");
+    return [this.looseReach(f) || this.t(floor ? "reachFloor" : reach, { via: via ? this.objectName(via) : "", id: settings ? this.objectName(settings) : "" }), battery, f.guess ? this.t("levelGuess") : ""].filter(Boolean).join(" · ");
   }
 
   // What the length of an outage means now: Housekeeper still waits, or it is off for so long that it is likely on purpose.

@@ -30,7 +30,7 @@ class FindingsMixin {
 
   // One fact behind a level as plain text; whoever writes it into HTML escapes it.
   factText(x) {
-    const id = x.fact === "feeds_critical" ? this.objectName(`entity:${x.id}`) : x.id ?? "";
+    const id = x.fact === "feeds_critical" ? this.objectName(`entity:${x.id}`) : x.fact === "in_integration" ? this.objectName(x.id) : x.id ?? "";
     return this.t(`impactFact_${x.fact}`, { n: x.n ?? "", id, via: x.via ? this.objectName(x.via) : "", why: this.t(`impactWhy_${x.why}`) });
   }
 

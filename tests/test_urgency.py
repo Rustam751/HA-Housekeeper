@@ -224,6 +224,23 @@ def test_an_entity_a_voice_assistant_may_use_counts_as_seen() -> None:
     assert light["urgency"] == "soon" and {"fact": "voice", "n": 1} in light["impact_facts"]
 
 
+def test_a_sensor_in_the_settings_of_an_integration_is_soon() -> None:
+    def judged(status: str, location: str = "options/temperature_sensor") -> tuple[str, list]:
+        entry = {"object_type": "config_entry", "object_id": "e1", "domain": "versatile_thermostat"}
+        edge = {"source": "config_entry:e1", "target": "entity:sensor.room", "location": location}
+        (found,) = _run(
+            [_entity("sensor.room"), {**entry, "status": status}],
+            [{**edge, "relation": "REFERENCES"}],
+            [_down("sensor.room", 30)],
+        )
+        return found["urgency"], found["impact_facts"]
+
+    urgency, facts = judged("active")
+    assert urgency == "soon" and {"fact": "in_integration", "id": "config_entry:e1"} in facts
+    assert judged("disabled")[0] == "whenever"
+    assert judged("active", "options/exclude_entities/0")[0] == "whenever"
+
+
 def test_a_silent_device_with_a_low_last_battery_gets_a_hint() -> None:
     from custom_components.ha_housekeeper.battery_hint import apply_battery_hints
 

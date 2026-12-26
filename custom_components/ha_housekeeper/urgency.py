@@ -68,6 +68,7 @@ VISIBLE_FACTS: Final = frozenset(
         "many_dependents",
         "runs_inactive",
         "voice",
+        "in_integration",
         "silent_gap",
         "voice_assistant",
         "voice_devices",

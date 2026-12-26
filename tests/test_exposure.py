@@ -10,14 +10,18 @@ import pytest
 pytest.importorskip("homeassistant")
 pytest.importorskip("pytest_homeassistant_custom_component")
 
+from homeassistant.config_entries import ConfigEntryState  # noqa: E402
 from homeassistant.core import HomeAssistant  # noqa: E402
 from pytest_homeassistant_custom_component.common import MockConfigEntry  # noqa: E402
 
 from custom_components.ha_housekeeper import exposure as module  # noqa: E402
 from custom_components.ha_housekeeper.exposure import (  # noqa: E402
+    bridge_reach,
     collect,
+    deliberate_voice,
     evaluate,
     exposure,
+    has_voice_device,
     normalize_alias,
 )
 
@@ -398,3 +402,33 @@ def test_every_exposed_entity_is_listed_with_the_assistants_that_reach_it() -> N
         result["exposed_entities"][0]["assistants"] == ["conversation"]
         and result["exposed_total"] == 2
     )
+
+
+async def test_what_home_assistant_exposes_by_itself_is_no_use(hass: HomeAssistant) -> None:
+    def item(object_id: str, **extra) -> dict:
+        return {"object_id": object_id, "name": "Flur", "aliases": [], "status": "active", **extra}
+
+    def assist(object_id: str, *found: dict, **extra) -> bool:
+        device = has_voice_device(list(found))
+        return deliberate_voice(item(object_id, **extra), ["conversation"], device) != []
+
+    satellite = item("assist_satellite.hall", status="unavailable")
+    assert not assist("light.hall")
+    assert assist("light.hall", satellite)
+    assert not assist("light.hall", {**satellite, "status": "disabled"})
+    assert not assist("light.hall", aliases=["flur"])
+    assert assist("light.hall", aliases=["Flur", "Garderobe"])
+    assert not assist("vacuum.hall")
+    assert assist("sensor.hall", device_class="power")
+    assert assist("light.hall", entity_category="diagnostic")
+    assert deliberate_voice(item("light.hall"), ["cloud.alexa"], False) == ["cloud.alexa"]
+
+    entry = MockConfigEntry(
+        domain="homekit",
+        options={"filter": {"include_domains": ["light"], "include_entities": ["switch.a"]}},
+    )
+    entry.add_to_hass(hass)
+    entry.mock_state(hass, ConfigEntryState.LOADED)
+    assert bridge_reach(hass, ["switch.a", "light.a"]) == {"switch.a"}
+    # Else the teardown unloads the real HomeKit, which is not installed here.
+    entry.mock_state(hass, ConfigEntryState.NOT_LOADED)
