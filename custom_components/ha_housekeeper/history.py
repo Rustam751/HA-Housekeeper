@@ -151,6 +151,8 @@ def is_aside(finding: dict[str, Any]) -> bool:
         return False
     if finding.get("watching"):
         return True
+    if finding.get("still_needed"):
+        return False
     return finding.get("rule_id") == "entity.not_provided" and finding.get("impact") in (
         "info",
         "low",

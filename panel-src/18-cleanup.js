@@ -65,10 +65,11 @@ class CleanupMixin {
   }
 
   // Entities a loaded integration no longer provides: removed without quarantine, so they stand
-  // with the quarantined ones and not among those to disable.
+  // with the quarantined ones and not among those to disable. One that is still needed is no leftover:
+  // it stands here only when the person picked its removal on the finding.
   notProvidedRows() {
     const held = new Set((this.data.quarantine || []).map(q => q.object_id));
-    return this.data.findings.filter(f => !f.ignored && !f.watching && f.rule_id === "entity.not_provided" && !held.has(f.object_id))
+    return this.data.findings.filter(f => !f.ignored && !f.watching && f.rule_id === "entity.not_provided" && (!f.still_needed || this.cleanupSel.has(f.object_id)) && !held.has(f.object_id))
       .map(f => ({ item: this.findObject(`entity:${f.object_id}`), finding: f })).filter(r => r.item?.reason === "not_provided");
   }
 

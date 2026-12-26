@@ -63,7 +63,12 @@ def topic_of(rule_id: str) -> str:
     return UNNEEDED
 
 
+def topic_for(finding: dict[str, Any]) -> str:
+    """The topic of one finding: what is still needed is down, whatever its rule says (``urgency.py``)."""
+    return DOWN if finding.get("still_needed") else topic_of(finding["rule_id"])
+
+
 def apply_topics(findings: list[dict[str, Any]]) -> None:
     """Set ``topic`` on every finding."""
     for finding in findings:
-        finding["topic"] = topic_of(finding["rule_id"])
+        finding["topic"] = topic_for(finding)

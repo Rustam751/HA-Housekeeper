@@ -107,7 +107,7 @@ class FixMixin {
     const [R, A, B, G, M] = ["alert-circle-outline:red", "progress-wrench:amber", "clock-outline:blue", "eye-off-outline:green", "link-variant:blue"];
     const certainty = f.confidence_level ? this.esc(this.certaintyText(f).replace(/^[^.]*\d+\s*%\.\s*/, "")) : "";
     const object = this.findObject(this.findingKey(f)), settings = this.settingsGone(f), gone = settings || this.trackerGone(f);
-    const outage = OUTAGE_RULES.includes(f.rule_id) && Boolean(since), lead = !allCause && object;
+    const outage = this.outageRule(f) && Boolean(since), lead = !allCause && object;
     const span = since ? this.spanText(Math.max(0, (Date.now() - Date.parse(since)) / 3600000)) : "";
     // The question names the object once, as the link to its page (a placeholder stands for it until the name is set in).
     const question = f.rule_id === "device.down" && object && since ? this.t("fixDownQuestion", { name: "\u0001", span }) : "";
@@ -398,7 +398,7 @@ class FixMixin {
       // What the cleanup recommends for the same finding is what this page recommends: one rule (fcRecCard), two places.
       rec = object ? this.fcRecCard(f, key) : null; asked = ["mark", "editor", "later", "limit", "check", "unknown", "look"].includes(rec?.act) ? rec.act : "fix";
       // The reason of a plain "fix" is written for broken references and outages; for anything else the page says none.
-      const whyOk = !["limit", "check"].includes(asked) && (asked !== "fix" || f.topic === "broken_references" || this.choiceGone(f) || OUTAGE_RULES.includes(f.rule_id));
+      const whyOk = !["limit", "check"].includes(asked) && (asked !== "fix" || f.topic === "broken_references" || this.choiceGone(f) || this.outageRule(f));
       const pick = w => (asked === "mark" ? w.way === "mark" : asked === "editor" ? w.way === "open_editor" : asked === "fix" ? Boolean(w.recommended) && rec?.way !== "pause" : false);
       // A possible duplicate with a working twin: replacing it is the answer, ahead of the general round.
       const twinItem = own.find(it => it.plan?.kind === "replace_references");
@@ -408,7 +408,7 @@ class FixMixin {
       items.filter(it => it.ap).forEach(it => entries.push(this.fixItemEntry(it, key, objectRec?.attr === it.attr)));
       own.forEach(it => entries.push(this.fixItemEntry(it, key, objectRec?.attr === it.attr)));
       // An outage Housekeeper cannot repair (or a silent entity) is looked at by the person: the same questions as in the cleanup, the page of the integration and the look afterwards.
-      const fixable = Boolean(object && this.fcFixable(f, key)), lookTile = Boolean(object && !this.fixAll && OUTAGE_RULES.includes(f.rule_id) && (!fixable || this.fcEntityOutage(f, key)));
+      const fixable = Boolean(object && this.fcFixable(f, key)), lookTile = Boolean(object && !this.fixAll && this.outageRule(f) && (!fixable || this.fcEntityOutage(f, key)));
       for (const w of list) {
         if (FIX_OBJECT_WAYS.includes(w.way) && object) continue;
         if (lookTile && !fixable && FC_CHECK_WAYS.includes(w.way)) continue;

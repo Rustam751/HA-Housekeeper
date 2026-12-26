@@ -836,14 +836,14 @@ class FirstCleanupMixin {
     if (!many && facts.outage) facts.lists.push(this.fcUsersList(key, obj));
     const group = facts.group;
     // Several findings of one kind that is no outage (two broken references of one automation) are recommended as a whole, as without a leading one.
-    const rec = !many || (main && OUTAGE_RULES.includes(main.rule_id)) ? this.fcRecCard(f, key) : this.fcRecMany(unit, key, obj);
+    const rec = !many || (main && this.outageRule(main)) ? this.fcRecCard(f, key) : this.fcRecMany(unit, key, obj);
     // What is open on the card is what is picked: one form at a time. A note of an entity may stand at its device.
     if (this.decide?.fc && !this.decide.edit && !keys.includes(this.decide.key)) this.decide = null;
     if (this.fcMarkCtx && ((this.markForm?.at || this.markForm?.key) !== key || this.fcMarkCtx.keys.join() !== keys.join())) { this.fcMarkCtx = null; if ((this.markForm?.at || this.markForm?.key) === key) this.markForm = null; }
     const chosen = this.decide?.fc && !this.decide.edit ? this.decide.kind : this.markForm && this.fcMarkCtx ? "mark" : "";
     this.fcCardCtx = { n, keys, f, key };
     this.fcEnsureWays(f, key, obj);
-    const check = Boolean(group || (obj && OUTAGE_RULES.includes(f.rule_id) && (!this.fcFixable(f, key) || this.fcEntityOutage(f, key))));
+    const check = Boolean(group || (obj && this.outageRule(f) && (!this.fcFixable(f, key) || this.fcEntityOutage(f, key))));
     const options = this.fcOptions({ f, keys, key, obj, many, rec, chosen, kattr, group, may: check ? facts.may : "" });
     // The head band: the question with the object as its link, the object line in plain type, one line of chips.
     const name = obj ? `<button type="button" class="link" data-object="${this.esc(key)}">${this.esc(obj.name || obj.object_id)}</button>` : this.esc(f.object_id);
@@ -856,7 +856,7 @@ class FirstCleanupMixin {
     const follows = this.fcFollowerKeys(keys, "snooze").map(k => this.data.findings.find(x => x.key === k && !x.ignored)).filter(Boolean);
     if (follows.length) facts.lists.unshift({ id: "follows", icon: "mdi:link-variant", text: this.tCount("fcFollowsChip", follows.length), head: this.tCount("fcFollowsHead", follows.length), note: this.t("fcFollowsCover"), rows: follows.map(x => { const k = this.findingKey(x), o = this.findObject(k); return this.fcRow(k, "mdi:flash-outline", "mute", o?.name || x.object_id, o ? `${this.t(o.object_type)} · ${this.fcShortSaid(x)}` : this.findingTitle(x)); }) });
     // The level is the stage, so the card does not say it again; what is new since the start is a chip.
-    const own = many && !main ? "" : this.fixChips({ ...f, impact: null }, obj || {}, { since, outage: OUTAGE_RULES.includes(f.rule_id) && Boolean(since), cause: null, own: false, asked: Boolean(asked) });
+    const own = many && !main ? "" : this.fixChips({ ...f, impact: null }, obj || {}, { since, outage: this.outageRule(f) && Boolean(since), cause: null, own: false, asked: Boolean(asked) });
     const { chips, popover } = this.fcChipLists(facts.lists, keys.join());
     return this.fcFrame({ anim: `${n}:${keys.join()}`, icon: this.fcIcon(obj?.object_type), question: this.esc(question).replace("\u0001", titled.html), sr: question.replace("\u0001", titled.plain), objLine, may, chips: `${own}${chips}`, popover, pos: this.fcCardPos(n, queue.length), fresh: this.fcIsNew(unit), body: options });
   }

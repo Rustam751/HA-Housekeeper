@@ -145,7 +145,7 @@ class FcQueueMixin {
   // The ways of the finding are asked for as soon as its card shows (they are the answers of the card, not behind a button).
   fcEnsureWays(f, key, obj) {
     this.fixAll = "";
-    if (!obj || this.fixKey === f.key || !(OUTAGE_RULES.includes(f.rule_id) || this.fcFixable(f, key))) return;
+    if (!obj || this.fixKey === f.key || !(this.outageRule(f) || this.fcFixable(f, key))) return;
     this.fixKey = f.key; this.fixWays = null; this.fixWaysFailed = false; this.fixFailure = null;
     this.loadFixWays(f.key);
   }
@@ -157,7 +157,7 @@ class FcQueueMixin {
   fcOptions({ f, keys, key, obj, many, rec, chosen, kattr, group = null, may = "" }) {
     const t = (k, p) => this.t(k, p), esc = v => this.esc(v), card = keys.join();
     const fixable = Boolean(obj && this.fcFixable(f, key)), entity = Boolean(obj && this.fcEntityOutage(f, key));
-    const check = Boolean(group || (obj && OUTAGE_RULES.includes(f.rule_id) && (!fixable || entity)));
+    const check = Boolean(group || (obj && this.outageRule(f) && (!fixable || entity)));
     const critical = keys.some(k => { const x = this.data.findings.find(y => y.key === k); return x && this.findingCritical(x); });
     const outageNote = f.rule_id === "device.down" && this.fcCanMark(obj);
     const ways = fixable || check ? this.fcWayChoices(f, key, obj, fixable && (rec?.act === "editor" ? "editor" : rec?.way === "pause" || rec?.way === "merge" ? rec.way : rec?.act === "fix")) : { entries: [], finding: null, list: [] };

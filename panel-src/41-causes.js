@@ -46,7 +46,7 @@ class CausesMixin {
     if (!finding) return "";
     const cause = this.causeList().find(c => c.object_type === item.object_type && c.object_id === item.object_id);
     const level = this.levelOf(cause && !cause.virtual ? cause : finding) || "whenever";
-    const outage = OUTAGE_RULES.includes(finding.rule_id) || Boolean(cause);
+    const outage = this.outageRule(finding) || Boolean(cause);
     const since = Date.parse(finding.first_detected_at);
     const hours = outage && since ? Math.max(0, (Date.now() - since) / 3600000) : null;
     const reasons = [];
@@ -189,7 +189,8 @@ class CausesMixin {
 
   findingSteps(f, item) {
     const down = this.downEntityFinding(f), notProvided = item?.reason === "not_provided";
-    const now = down && notProvided;
+    // What is still needed is looked at first: removing it stays in the menu, but is not the answer.
+    const now = down && notProvided && !f.still_needed;
     // `now` is the step the page of the object puts first as the answer; the menu offers removing also for any unneeded entity
     // and for one that is down: the plan judges it (used, critical, noted as to keep) and blocks what must stay. One that is
     // down and still enabled is removed only after its quarantine; until then removing is no step, disabling is.
@@ -448,8 +449,15 @@ class CausesMixin {
 
   quietCount() { return this.data.findings.filter(f => this.isQuietFinding(f)).length; }
 
+  // An outage, by its rule or because a gone entity is still needed (``still_needed``, urgency.py): shown, explained and
+  // advised like one.
+  outageRule(f) { return OUTAGE_RULES.includes(f.rule_id) || Boolean(f.still_needed); }
+
+  // The same for one entity: without a value, or gone and still needed.
+  entityOutageRule(f) { return ["entity.state_unavailable", "entity.state_unknown"].includes(f.rule_id) || Boolean(f.still_needed); }
+
   // A quiet entry its integration no longer provides: decided once, on the tab "No longer provided" of the cleanup.
-  isLeftover(f) { return !f.ignored && !f.resurfaced && f.rule_id === "entity.not_provided" && ["info", "low"].includes(f.impact) && !this.inWork(f); }
+  isLeftover(f) { return !f.ignored && !f.resurfaced && !f.still_needed && f.rule_id === "entity.not_provided" && ["info", "low"].includes(f.impact) && !this.inWork(f); }
 
   leftoverCount() { return this.data.findings.filter(f => this.isLeftover(f)).length; }
 

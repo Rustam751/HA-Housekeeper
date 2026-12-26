@@ -5720,10 +5720,11 @@ class CleanupMixin {
   }
 
   // Entities a loaded integration no longer provides: removed without quarantine, so they stand
-  // with the quarantined ones and not among those to disable.
+  // with the quarantined ones and not among those to disable. One that is still needed is no leftover:
+  // it stands here only when the person picked its removal on the finding.
   notProvidedRows() {
     const held = new Set((this.data.quarantine || []).map(q => q.object_id));
-    return this.data.findings.filter(f => !f.ignored && !f.watching && f.rule_id === "entity.not_provided" && !held.has(f.object_id))
+    return this.data.findings.filter(f => !f.ignored && !f.watching && f.rule_id === "entity.not_provided" && (!f.still_needed || this.cleanupSel.has(f.object_id)) && !held.has(f.object_id))
       .map(f => ({ item: this.findObject(`entity:${f.object_id}`), finding: f })).filter(r => r.item?.reason === "not_provided");
   }
 
@@ -8345,7 +8346,7 @@ class DiagnosisMixin {
     }
     const quarantined = ["entity", "device"].includes(item.object_type) ? this.quarantineOf(item.object_id) : null;
     if (quarantined) facts.push([this.t("quarantine"), `${this.t("quarantineFact", { date: this.formatDate(quarantined.since), days: this.daysSince(quarantined.since) })}<span class="factaction">${this.releaseControl(quarantined)}</span>`]);
-    const outage = finding && OUTAGE_RULES.includes(finding.rule_id) ? this.outageLineOf(finding) : "";
+    const outage = finding && this.outageRule(finding) ? this.outageLineOf(finding) : "";
     if (outage) facts.push([this.t("chip_outage"), this.esc(outage)]);
     const note = item.status === "unavailable" && !finding && info > 0 ? `<p class="factnote">${this.t("belowThreshold", { span: `${info} ${this.t("unitMin")}` })}</p>` : "";
     return `<section class="panel"><div class="panelhead"><h2>${this.t("facts")}</h2></div><div class="facts">${facts.map(([k, v]) => `<div class="fact"><span>${k}</span><b>${v}</b></div>`).join("")}</div>${note}</section>`;
@@ -8456,7 +8457,7 @@ class DiagnosisMixin {
       // An automation, script or scene and its entity are one row in the inventory; each page links the other.
       TWIN_TYPES.includes(item.object_type) && this.findObject(`entity:${item.object_id}`) ? [this.t("sumEntity"), linkTo(`entity:${item.object_id}`, item.object_id)] : null,
       item.object_type === "entity" ? TWIN_TYPES.map(type => this.findObject(`${type}:${item.object_id}`)).filter(Boolean).map(twin => [this.t("sumBelongsTo"), linkTo(this.objectKey(twin), this.t(twin.object_type))])[0] || null : null,
-      risk ? [this.t(this.data.findings.some(f => this.findingKey(f) === key && !f.ignored && OUTAGE_RULES.includes(f.rule_id)) ? "sumRiskOutage" : "sumRisk"), `<span class="pill ${risk.tone}">${this.esc(risk.text)}</span>`] : null,
+      risk ? [this.t(this.data.findings.some(f => this.findingKey(f) === key && !f.ignored && this.outageRule(f)) ? "sumRiskOutage" : "sumRisk"), `<span class="pill ${risk.tone}">${this.esc(risk.text)}</span>`] : null,
     ].filter(Boolean);
   }
 
@@ -13345,7 +13346,7 @@ class CausesMixin {
     if (!finding) return "";
     const cause = this.causeList().find(c => c.object_type === item.object_type && c.object_id === item.object_id);
     const level = this.levelOf(cause && !cause.virtual ? cause : finding) || "whenever";
-    const outage = OUTAGE_RULES.includes(finding.rule_id) || Boolean(cause);
+    const outage = this.outageRule(finding) || Boolean(cause);
     const since = Date.parse(finding.first_detected_at);
     const hours = outage && since ? Math.max(0, (Date.now() - since) / 3600000) : null;
     const reasons = [];
@@ -13488,7 +13489,8 @@ class CausesMixin {
 
   findingSteps(f, item) {
     const down = this.downEntityFinding(f), notProvided = item?.reason === "not_provided";
-    const now = down && notProvided;
+    // What is still needed is looked at first: removing it stays in the menu, but is not the answer.
+    const now = down && notProvided && !f.still_needed;
     // `now` is the step the page of the object puts first as the answer; the menu offers removing also for any unneeded entity
     // and for one that is down: the plan judges it (used, critical, noted as to keep) and blocks what must stay. One that is
     // down and still enabled is removed only after its quarantine; until then removing is no step, disabling is.
@@ -13747,8 +13749,15 @@ class CausesMixin {
 
   quietCount() { return this.data.findings.filter(f => this.isQuietFinding(f)).length; }
 
+  // An outage, by its rule or because a gone entity is still needed (``still_needed``, urgency.py): shown, explained and
+  // advised like one.
+  outageRule(f) { return OUTAGE_RULES.includes(f.rule_id) || Boolean(f.still_needed); }
+
+  // The same for one entity: without a value, or gone and still needed.
+  entityOutageRule(f) { return ["entity.state_unavailable", "entity.state_unknown"].includes(f.rule_id) || Boolean(f.still_needed); }
+
   // A quiet entry its integration no longer provides: decided once, on the tab "No longer provided" of the cleanup.
-  isLeftover(f) { return !f.ignored && !f.resurfaced && f.rule_id === "entity.not_provided" && ["info", "low"].includes(f.impact) && !this.inWork(f); }
+  isLeftover(f) { return !f.ignored && !f.resurfaced && !f.still_needed && f.rule_id === "entity.not_provided" && ["info", "low"].includes(f.impact) && !this.inWork(f); }
 
   leftoverCount() { return this.data.findings.filter(f => this.isLeftover(f)).length; }
 
@@ -27075,7 +27084,7 @@ class FixMixin {
     const [R, A, B, G, M] = ["alert-circle-outline:red", "progress-wrench:amber", "clock-outline:blue", "eye-off-outline:green", "link-variant:blue"];
     const certainty = f.confidence_level ? this.esc(this.certaintyText(f).replace(/^[^.]*\d+\s*%\.\s*/, "")) : "";
     const object = this.findObject(this.findingKey(f)), settings = this.settingsGone(f), gone = settings || this.trackerGone(f);
-    const outage = OUTAGE_RULES.includes(f.rule_id) && Boolean(since), lead = !allCause && object;
+    const outage = this.outageRule(f) && Boolean(since), lead = !allCause && object;
     const span = since ? this.spanText(Math.max(0, (Date.now() - Date.parse(since)) / 3600000)) : "";
     // The question names the object once, as the link to its page (a placeholder stands for it until the name is set in).
     const question = f.rule_id === "device.down" && object && since ? this.t("fixDownQuestion", { name: "\u0001", span }) : "";
@@ -27366,7 +27375,7 @@ class FixMixin {
       // What the cleanup recommends for the same finding is what this page recommends: one rule (fcRecCard), two places.
       rec = object ? this.fcRecCard(f, key) : null; asked = ["mark", "editor", "later", "limit", "check", "unknown", "look"].includes(rec?.act) ? rec.act : "fix";
       // The reason of a plain "fix" is written for broken references and outages; for anything else the page says none.
-      const whyOk = !["limit", "check"].includes(asked) && (asked !== "fix" || f.topic === "broken_references" || this.choiceGone(f) || OUTAGE_RULES.includes(f.rule_id));
+      const whyOk = !["limit", "check"].includes(asked) && (asked !== "fix" || f.topic === "broken_references" || this.choiceGone(f) || this.outageRule(f));
       const pick = w => (asked === "mark" ? w.way === "mark" : asked === "editor" ? w.way === "open_editor" : asked === "fix" ? Boolean(w.recommended) && rec?.way !== "pause" : false);
       // A possible duplicate with a working twin: replacing it is the answer, ahead of the general round.
       const twinItem = own.find(it => it.plan?.kind === "replace_references");
@@ -27376,7 +27385,7 @@ class FixMixin {
       items.filter(it => it.ap).forEach(it => entries.push(this.fixItemEntry(it, key, objectRec?.attr === it.attr)));
       own.forEach(it => entries.push(this.fixItemEntry(it, key, objectRec?.attr === it.attr)));
       // An outage Housekeeper cannot repair (or a silent entity) is looked at by the person: the same questions as in the cleanup, the page of the integration and the look afterwards.
-      const fixable = Boolean(object && this.fcFixable(f, key)), lookTile = Boolean(object && !this.fixAll && OUTAGE_RULES.includes(f.rule_id) && (!fixable || this.fcEntityOutage(f, key)));
+      const fixable = Boolean(object && this.fcFixable(f, key)), lookTile = Boolean(object && !this.fixAll && this.outageRule(f) && (!fixable || this.fcEntityOutage(f, key)));
       for (const w of list) {
         if (FIX_OBJECT_WAYS.includes(w.way) && object) continue;
         if (lookTile && !fixable && FC_CHECK_WAYS.includes(w.way)) continue;
@@ -29789,14 +29798,14 @@ class FirstCleanupMixin {
     if (!many && facts.outage) facts.lists.push(this.fcUsersList(key, obj));
     const group = facts.group;
     // Several findings of one kind that is no outage (two broken references of one automation) are recommended as a whole, as without a leading one.
-    const rec = !many || (main && OUTAGE_RULES.includes(main.rule_id)) ? this.fcRecCard(f, key) : this.fcRecMany(unit, key, obj);
+    const rec = !many || (main && this.outageRule(main)) ? this.fcRecCard(f, key) : this.fcRecMany(unit, key, obj);
     // What is open on the card is what is picked: one form at a time. A note of an entity may stand at its device.
     if (this.decide?.fc && !this.decide.edit && !keys.includes(this.decide.key)) this.decide = null;
     if (this.fcMarkCtx && ((this.markForm?.at || this.markForm?.key) !== key || this.fcMarkCtx.keys.join() !== keys.join())) { this.fcMarkCtx = null; if ((this.markForm?.at || this.markForm?.key) === key) this.markForm = null; }
     const chosen = this.decide?.fc && !this.decide.edit ? this.decide.kind : this.markForm && this.fcMarkCtx ? "mark" : "";
     this.fcCardCtx = { n, keys, f, key };
     this.fcEnsureWays(f, key, obj);
-    const check = Boolean(group || (obj && OUTAGE_RULES.includes(f.rule_id) && (!this.fcFixable(f, key) || this.fcEntityOutage(f, key))));
+    const check = Boolean(group || (obj && this.outageRule(f) && (!this.fcFixable(f, key) || this.fcEntityOutage(f, key))));
     const options = this.fcOptions({ f, keys, key, obj, many, rec, chosen, kattr, group, may: check ? facts.may : "" });
     // The head band: the question with the object as its link, the object line in plain type, one line of chips.
     const name = obj ? `<button type="button" class="link" data-object="${this.esc(key)}">${this.esc(obj.name || obj.object_id)}</button>` : this.esc(f.object_id);
@@ -29809,7 +29818,7 @@ class FirstCleanupMixin {
     const follows = this.fcFollowerKeys(keys, "snooze").map(k => this.data.findings.find(x => x.key === k && !x.ignored)).filter(Boolean);
     if (follows.length) facts.lists.unshift({ id: "follows", icon: "mdi:link-variant", text: this.tCount("fcFollowsChip", follows.length), head: this.tCount("fcFollowsHead", follows.length), note: this.t("fcFollowsCover"), rows: follows.map(x => { const k = this.findingKey(x), o = this.findObject(k); return this.fcRow(k, "mdi:flash-outline", "mute", o?.name || x.object_id, o ? `${this.t(o.object_type)} · ${this.fcShortSaid(x)}` : this.findingTitle(x)); }) });
     // The level is the stage, so the card does not say it again; what is new since the start is a chip.
-    const own = many && !main ? "" : this.fixChips({ ...f, impact: null }, obj || {}, { since, outage: OUTAGE_RULES.includes(f.rule_id) && Boolean(since), cause: null, own: false, asked: Boolean(asked) });
+    const own = many && !main ? "" : this.fixChips({ ...f, impact: null }, obj || {}, { since, outage: this.outageRule(f) && Boolean(since), cause: null, own: false, asked: Boolean(asked) });
     const { chips, popover } = this.fcChipLists(facts.lists, keys.join());
     return this.fcFrame({ anim: `${n}:${keys.join()}`, icon: this.fcIcon(obj?.object_type), question: this.esc(question).replace("\u0001", titled.html), sr: question.replace("\u0001", titled.plain), objLine, may, chips: `${own}${chips}`, popover, pos: this.fcCardPos(n, queue.length), fresh: this.fcIsNew(unit), body: options });
   }
@@ -30709,7 +30718,7 @@ class FcInfoMixin {
     const cause = this.causeList().find(c => c.finding_key === f.key || (c.object_type === obj?.object_type && c.object_id === obj?.object_id));
     const none = this.t("fcInfoNone");
     // Duration: an outage counts its hours and says when it gets worse; anything else says since when it is known.
-    const outage = Boolean(cause) || OUTAGE_RULES.includes(f.rule_id);
+    const outage = Boolean(cause) || this.outageRule(f);
     const duration = (outage && this.outageLineOf(f)) || (f.first_detected_at ? this.t("fcSince", { age: this.agoText(f.first_detected_at) }) : "");
     // State: what the integration says and its log; for an entity how often it fails, else its state.
     let state = "";
@@ -30805,7 +30814,7 @@ class FcInfoMixin {
   // A card of a device whose findings are all entities without a value, none on the device itself: what is silent, since
   // when (youngest to oldest, in hours), and how many other entities of the device deliver. Else null.
   fcSilent(unit, key, obj) {
-    if (obj?.object_type !== "device" || unit.length < 2 || !unit.every(f => ["entity.state_unavailable", "entity.state_unknown"].includes(f.rule_id) && this.findingKey(f) !== key)) return null;
+    if (obj?.object_type !== "device" || unit.length < 2 || !unit.every(f => this.entityOutageRule(f) && this.findingKey(f) !== key)) return null;
     const keys = unit.map(f => this.findingKey(f)), silent = new Set(keys);
     const alive = this.data.objects.filter(o => o.object_type === "entity" && o.device_id === obj.object_id && o.status === "active" && o.state !== "unknown" && !silent.has(this.objectKey(o))).length;
     const hours = unit.map(f => Date.parse(f.first_detected_at)).filter(Boolean).map(t => Math.max(0, (Date.now() - t) / 3600000));
@@ -31495,7 +31504,7 @@ class FcQueueMixin {
   // The ways of the finding are asked for as soon as its card shows (they are the answers of the card, not behind a button).
   fcEnsureWays(f, key, obj) {
     this.fixAll = "";
-    if (!obj || this.fixKey === f.key || !(OUTAGE_RULES.includes(f.rule_id) || this.fcFixable(f, key))) return;
+    if (!obj || this.fixKey === f.key || !(this.outageRule(f) || this.fcFixable(f, key))) return;
     this.fixKey = f.key; this.fixWays = null; this.fixWaysFailed = false; this.fixFailure = null;
     this.loadFixWays(f.key);
   }
@@ -31507,7 +31516,7 @@ class FcQueueMixin {
   fcOptions({ f, keys, key, obj, many, rec, chosen, kattr, group = null, may = "" }) {
     const t = (k, p) => this.t(k, p), esc = v => this.esc(v), card = keys.join();
     const fixable = Boolean(obj && this.fcFixable(f, key)), entity = Boolean(obj && this.fcEntityOutage(f, key));
-    const check = Boolean(group || (obj && OUTAGE_RULES.includes(f.rule_id) && (!fixable || entity)));
+    const check = Boolean(group || (obj && this.outageRule(f) && (!fixable || entity)));
     const critical = keys.some(k => { const x = this.data.findings.find(y => y.key === k); return x && this.findingCritical(x); });
     const outageNote = f.rule_id === "device.down" && this.fcCanMark(obj);
     const ways = fixable || check ? this.fcWayChoices(f, key, obj, fixable && (rec?.act === "editor" ? "editor" : rec?.way === "pause" || rec?.way === "merge" ? rec.way : rec?.act === "fix")) : { entries: [], finding: null, list: [] };
@@ -31852,7 +31861,7 @@ class FcRecommendMixin {
   // A long outage Housekeeper cannot repair, of something that is in use: it should be running, so look at it. With no
   // use of it the object note stays the answer.
   // An entity without a value: its card sorts the answers by what the person wants.
-  fcEntityOutage(f, key) { return ["entity.state_unavailable", "entity.state_unknown"].includes(f.rule_id) && this.findObject(key)?.object_type === "entity"; }
+  fcEntityOutage(f, key) { return this.entityOutageRule(f) && this.findObject(key)?.object_type === "entity"; }
 
   fcRecSelf(rec, f, key) {
     // An entity without a value that something uses: "Fix" would only be switching it off or removing it, which empties
@@ -31862,7 +31871,7 @@ class FcRecommendMixin {
       if (used) return { act: "check", head: this.t("fcCheckHead"), body: this.tCount("fcRecSelf", used) };
     }
     const long = rec.act === "mark" || (rec.act === "later" && rec.noFix);
-    if (!long || f.quiet_outage || f.switch_off || !OUTAGE_RULES.includes(f.rule_id) || !this.findObject(key) || (this.fcFixable(f, key) && !this.fcEntityOutage(f, key))) return rec;
+    if (!long || f.quiet_outage || f.switch_off || !this.outageRule(f) || !this.findObject(key) || (this.fcFixable(f, key) && !this.fcEntityOutage(f, key))) return rec;
     const used = this.fcUsers(key).length, follows = this.fcFollowers(f);
     if (used) return { act: "check", head: this.t("fcCheckHead"), body: this.tCount("fcRecSelf", used) };
     // A helper builds it: what is wrong is found in the helper, used or not.
@@ -31999,7 +32008,7 @@ class FcRecommendMixin {
   fcRecByFacts(f, key) {
     const t = (k, p) => this.t(k, p);
     const cause = this.causeList().find(c => c.finding_key === f.key);
-    const outage = Boolean(cause) || OUTAGE_RULES.includes(f.rule_id);
+    const outage = Boolean(cause) || this.outageRule(f);
     if (f.rule_id === "entity.stale") return this.fcStaleRec(f, key);
     if (f.rule_id === "device.not_seen") return { act: "fix", head: t("fcRecLook"), body: t("fcRecNotSeen") };
     if (!outage) return { act: "fix", head: t("fcRecFix"), body: t(this.fcBrokenBody(f)) };
@@ -32024,7 +32033,7 @@ class FcRecommendMixin {
     // Unknown while the device delivers other values: a rule for exactly that, so a real outage is still reported.
     if (f.rule_id === "entity.state_unknown" && f.value_at_times && obj && this.excTargetOf(obj)) return { act: "unknown", head: t("excUnknownFor"), body: t("fcRecUnknown") };
     // The same as on the page "Fix": an entity without a value is first a matter for the object note; "Fix" shows the other ways.
-    const note = ["entity.state_unavailable", "entity.state_unknown"].includes(f.rule_id) && markable;
+    const note = this.entityOutageRule(f) && markable;
     const noted = key => ({ act: "mark", head: t("fcRecTake"), body: key });
     // An entity that is only unknown is not "off": the same advice in words about the missing value.
     const nv = key => (f.rule_id === "entity.state_unknown" ? `${key}Nv` : key);
@@ -32035,7 +32044,9 @@ class FcRecommendMixin {
     // Long is what Housekeeper no longer watches; a snapshot from before the urgency falls back to the day.
     const watched = f.urgency === undefined ? hours < (steps.find(([id]) => id === "medium") || [0, 24])[1] : Boolean(f.watching);
     // Younger than its wait and not watched: this kind of outage is not waited for at all.
-    const wait = f.reach === "safety" ? Infinity : (steps.find(([id]) => id === (f.reach === "active" && !f.switch_off ? "low" : "medium")) || [0, 24])[1];
+    // A gone entity that is still needed has the short wait for safety, the longer one otherwise (urgency.py).
+    const short = f.still_needed ? f.reach === "safety" : f.reach === "active" && !f.switch_off;
+    const wait = f.reach === "safety" && !f.still_needed ? Infinity : (steps.find(([id]) => id === (short ? "low" : "medium")) || [0, 24])[1];
     const long = nv(f.urgency !== undefined && hours < wait ? "fcRecFixNoWait" : "fcRecFixLong");
     if (!watched) return note ? noted(t(nv("fcRecNoteLong"), { span: this.spanText(hours) })) : fixable ? fix(t(long, { span: this.spanText(hours) })) : instead(t(markable ? "fcRecNoFixLong" : nv("fcRecNoFixLongLook"), { span: this.spanText(hours) }));
     if (this.oftenFor?.(f)) return { act: "later", head: t("fcRecLater"), body: t("fcRecLaterOften") };

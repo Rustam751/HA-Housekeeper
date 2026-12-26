@@ -8,6 +8,7 @@ import pytest
 
 pytest.importorskip("homeassistant")
 
+from custom_components.ha_housekeeper.causes import apply_causes  # noqa: E402
 from custom_components.ha_housekeeper.impact import apply_impact  # noqa: E402
 from custom_components.ha_housekeeper.urgency import apply_urgency  # noqa: E402
 
@@ -260,7 +261,7 @@ def test_what_came_back_after_restarts_is_watched_longer_but_never_what_is_safet
     )
     assert not gone["watching"], "not provided is watched a day"
     assert back["watching"] and back["waits_longer"] and back["watch_until"] == _ago(-50)
-    assert not lock["watching"]
+    assert lock["watch_until"] == _ago(1 - 4) and "waits_longer" not in lock, "the short grace only"
 
 
 def test_a_gone_entity_in_the_settings_of_a_running_entry_counts_by_use_of_what_it_provides() -> (
@@ -348,3 +349,44 @@ def test_a_rejected_automation_calls_now_and_is_never_watched() -> None:
     )
     facts = {f["fact"] for f in called["impact_facts"]}
     assert {"used_by_active", "on_dashboards"} <= facts
+
+
+def test_what_is_still_needed_is_no_leftover() -> None:
+    def judged(
+        object_id: str, *, used: bool, hours: float = 72, rule: str = "not_provided", **extra
+    ):
+        finding = {
+            "key": f"entity.{rule}|{object_id}|",
+            "rule_id": f"entity.{rule}",
+            "object_id": object_id,
+            "classification": "unavailable" if rule == "not_provided" else "orphaned",
+            "first_detected_at": _ago(hours),
+        }
+        objects = [AUTO, _entity(object_id, **extra)]
+        edges = [_uses("automation:automation.x", object_id)] if used else []
+        _run(objects, edges, [finding])
+        rated = (finding["topic"], finding["urgency"])
+        apply_causes(objects, edges, [finding])
+        assert (finding["topic"], finding["urgency"]) == rated
+        apply_urgency(objects, [finding], NOW, LEVELS)
+        assert (finding["topic"], finding["urgency"]) == rated
+        return finding
+
+    def rated(finding: dict) -> tuple[str, str]:
+        return finding["topic"], finding["urgency"]
+
+    twin = {"duplicate_of": "lock.door_2"}
+    assert rated(judged("sensor.a", used=True)) == ("down", "now")
+    assert rated(judged("sensor.a", used=True, rule="device_missing")) == ("down", "now")
+    assert rated(judged("lock.door", used=False, **twin)) == ("unneeded", "whenever")
+    assert rated(judged("lock.door", used=False)) == ("down", "soon")
+    plain = judged("sensor.a", used=False)
+    assert rated(plain) == ("unneeded", "whenever")
+    assert "still_needed" not in plain
+
+    # A short grace after a restart: some integrations add an entity only with its first message.
+    active = judged("sensor.a", used=True, hours=2)
+    assert (active["watching"], active["watch_until"]) == (True, _ago(2 - 24))
+    smoke = judged("binary_sensor.smoke", used=False, hours=2, device_class="smoke")
+    assert (smoke["watching"], smoke["watch_until"]) == (True, _ago(2 - 4))
+    assert not judged("binary_sensor.smoke", used=False, device_class="smoke")["watching"]

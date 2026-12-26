@@ -12127,3 +12127,22 @@ test("back to the list goes to where it was, also to its top", () => {
   el.fxClose();
   assert.equal(page.scrollTop, 0);
 });
+
+test("a gone entity that is still needed is shown like an outage and not offered as a leftover", () => {
+  const { el } = panel("en");
+  const gone = { key: "k", rule_id: "entity.not_provided", object_id: "sensor.a", classification: "unavailable", topic: "down", impact: "low", urgency: "now", reach: "active", watching: false, ignored: false, evidence: [], first_detected_at: "2026-01-01T00:00:00Z" };
+  const item = { object_type: "entity", object_id: "sensor.a", name: "A", status: "orphaned", reason: "not_provided" };
+  el.data = { ...DATA, objects: [item], causes: [], findings: [{ ...gone, still_needed: true }] };
+  const needed = el.data.findings[0];
+  assert.ok(!el.isLeftover(needed) && el.openFindings().length === 1);
+  assert.equal(el.notProvidedRows().length, 0, "no row of the cleanup until the person picks it");
+  assert.equal(el.findingSteps(needed, item).now, false);
+  assert.equal(el.fcRecCard(needed, "entity:sensor.a").act, "mark", "the advice of an outage, not of a broken reference");
+  el.cleanupSel = new Set(["sensor.a"]);
+  assert.equal(el.notProvidedRows().length, 1, "picked on the finding, the removal is still there");
+
+  el.cleanupSel = new Set();
+  el.data = { ...el.data, findings: [{ ...gone, topic: "unneeded", urgency: "whenever" }] };
+  const left = el.data.findings[0];
+  assert.ok(el.isLeftover(left) && el.notProvidedRows().length === 1 && el.findingSteps(left, item).now);
+});

@@ -59,7 +59,7 @@ class FcInfoMixin {
     const cause = this.causeList().find(c => c.finding_key === f.key || (c.object_type === obj?.object_type && c.object_id === obj?.object_id));
     const none = this.t("fcInfoNone");
     // Duration: an outage counts its hours and says when it gets worse; anything else says since when it is known.
-    const outage = Boolean(cause) || OUTAGE_RULES.includes(f.rule_id);
+    const outage = Boolean(cause) || this.outageRule(f);
     const duration = (outage && this.outageLineOf(f)) || (f.first_detected_at ? this.t("fcSince", { age: this.agoText(f.first_detected_at) }) : "");
     // State: what the integration says and its log; for an entity how often it fails, else its state.
     let state = "";
@@ -155,7 +155,7 @@ class FcInfoMixin {
   // A card of a device whose findings are all entities without a value, none on the device itself: what is silent, since
   // when (youngest to oldest, in hours), and how many other entities of the device deliver. Else null.
   fcSilent(unit, key, obj) {
-    if (obj?.object_type !== "device" || unit.length < 2 || !unit.every(f => ["entity.state_unavailable", "entity.state_unknown"].includes(f.rule_id) && this.findingKey(f) !== key)) return null;
+    if (obj?.object_type !== "device" || unit.length < 2 || !unit.every(f => this.entityOutageRule(f) && this.findingKey(f) !== key)) return null;
     const keys = unit.map(f => this.findingKey(f)), silent = new Set(keys);
     const alive = this.data.objects.filter(o => o.object_type === "entity" && o.device_id === obj.object_id && o.status === "active" && o.state !== "unknown" && !silent.has(this.objectKey(o))).length;
     const hours = unit.map(f => Date.parse(f.first_detected_at)).filter(Boolean).map(t => Math.max(0, (Date.now() - t) / 3600000));

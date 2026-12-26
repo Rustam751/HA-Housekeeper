@@ -179,7 +179,7 @@ class FcRecommendMixin {
   // A long outage Housekeeper cannot repair, of something that is in use: it should be running, so look at it. With no
   // use of it the object note stays the answer.
   // An entity without a value: its card sorts the answers by what the person wants.
-  fcEntityOutage(f, key) { return ["entity.state_unavailable", "entity.state_unknown"].includes(f.rule_id) && this.findObject(key)?.object_type === "entity"; }
+  fcEntityOutage(f, key) { return this.entityOutageRule(f) && this.findObject(key)?.object_type === "entity"; }
 
   fcRecSelf(rec, f, key) {
     // An entity without a value that something uses: "Fix" would only be switching it off or removing it, which empties
@@ -189,7 +189,7 @@ class FcRecommendMixin {
       if (used) return { act: "check", head: this.t("fcCheckHead"), body: this.tCount("fcRecSelf", used) };
     }
     const long = rec.act === "mark" || (rec.act === "later" && rec.noFix);
-    if (!long || f.quiet_outage || f.switch_off || !OUTAGE_RULES.includes(f.rule_id) || !this.findObject(key) || (this.fcFixable(f, key) && !this.fcEntityOutage(f, key))) return rec;
+    if (!long || f.quiet_outage || f.switch_off || !this.outageRule(f) || !this.findObject(key) || (this.fcFixable(f, key) && !this.fcEntityOutage(f, key))) return rec;
     const used = this.fcUsers(key).length, follows = this.fcFollowers(f);
     if (used) return { act: "check", head: this.t("fcCheckHead"), body: this.tCount("fcRecSelf", used) };
     // A helper builds it: what is wrong is found in the helper, used or not.
@@ -326,7 +326,7 @@ class FcRecommendMixin {
   fcRecByFacts(f, key) {
     const t = (k, p) => this.t(k, p);
     const cause = this.causeList().find(c => c.finding_key === f.key);
-    const outage = Boolean(cause) || OUTAGE_RULES.includes(f.rule_id);
+    const outage = Boolean(cause) || this.outageRule(f);
     if (f.rule_id === "entity.stale") return this.fcStaleRec(f, key);
     if (f.rule_id === "device.not_seen") return { act: "fix", head: t("fcRecLook"), body: t("fcRecNotSeen") };
     if (!outage) return { act: "fix", head: t("fcRecFix"), body: t(this.fcBrokenBody(f)) };
@@ -351,7 +351,7 @@ class FcRecommendMixin {
     // Unknown while the device delivers other values: a rule for exactly that, so a real outage is still reported.
     if (f.rule_id === "entity.state_unknown" && f.value_at_times && obj && this.excTargetOf(obj)) return { act: "unknown", head: t("excUnknownFor"), body: t("fcRecUnknown") };
     // The same as on the page "Fix": an entity without a value is first a matter for the object note; "Fix" shows the other ways.
-    const note = ["entity.state_unavailable", "entity.state_unknown"].includes(f.rule_id) && markable;
+    const note = this.entityOutageRule(f) && markable;
     const noted = key => ({ act: "mark", head: t("fcRecTake"), body: key });
     // An entity that is only unknown is not "off": the same advice in words about the missing value.
     const nv = key => (f.rule_id === "entity.state_unknown" ? `${key}Nv` : key);
@@ -362,7 +362,9 @@ class FcRecommendMixin {
     // Long is what Housekeeper no longer watches; a snapshot from before the urgency falls back to the day.
     const watched = f.urgency === undefined ? hours < (steps.find(([id]) => id === "medium") || [0, 24])[1] : Boolean(f.watching);
     // Younger than its wait and not watched: this kind of outage is not waited for at all.
-    const wait = f.reach === "safety" ? Infinity : (steps.find(([id]) => id === (f.reach === "active" && !f.switch_off ? "low" : "medium")) || [0, 24])[1];
+    // A gone entity that is still needed has the short wait for safety, the longer one otherwise (urgency.py).
+    const short = f.still_needed ? f.reach === "safety" : f.reach === "active" && !f.switch_off;
+    const wait = f.reach === "safety" && !f.still_needed ? Infinity : (steps.find(([id]) => id === (short ? "low" : "medium")) || [0, 24])[1];
     const long = nv(f.urgency !== undefined && hours < wait ? "fcRecFixNoWait" : "fcRecFixLong");
     if (!watched) return note ? noted(t(nv("fcRecNoteLong"), { span: this.spanText(hours) })) : fixable ? fix(t(long, { span: this.spanText(hours) })) : instead(t(markable ? "fcRecNoFixLong" : nv("fcRecNoFixLongLook"), { span: this.spanText(hours) }));
     if (this.oftenFor?.(f)) return { act: "later", head: t("fcRecLater"), body: t("fcRecLaterOften") };

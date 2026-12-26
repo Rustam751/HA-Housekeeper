@@ -13,11 +13,14 @@ until ``watch_until``) and whether it is off for good (``long_off``, for the gui
   app are at least ``soon``: once their wait is over, they do not come back by themselves. What is
   left over (topic ``unneeded``) is always ``whenever``. What the user has put aside (ignored) lifts
   nothing above it.
+- ``still_needed``: a gone entity (``GONE_RULES``) that something on uses (``now``), or that is safety and has no
+  working twin (``soon``), is no leftover: its topic is ``down``.
 - ``watching``: an outage that can come back by itself (an integration Home Assistant retries, an
   app its watchdog restarts) is watched for a while first, 4 hours (the second threshold) when
   something active hangs on it, a day (the third) otherwise; safety, a setup error and an
   integration paused on purpose are never watched. An entity not provided is watched a day: some
-  integrations add their entities only with the first event after a start. One that came back by itself
+  integrations add their entities only with the first event after a start; one that is safety and still needed
+  is watched 4 hours, the one exception to "safety is never watched". One that came back by itself
   after earlier restarts (``after_start``) is watched twice as long as the longest of those, at most the
   fourth threshold, and then carries ``waits_longer``.
 - ``switch_off``: the device is of a kind people switch off (a TV, a computer, a printer, a washing machine, a
@@ -35,7 +38,7 @@ from datetime import datetime, timedelta
 from typing import Any, Final
 
 from .certainty import GUESSED, level_of
-from .finding_topics import UNNEEDED, topic_of
+from .finding_topics import UNNEEDED, topic_for, topic_of
 from .impact import APP_RULE, DEVICE_RULE, ENTITY_OUTAGE_RULES, OUTAGE_RULE, REAUTH_RULE
 from .outage_levels import DIRECT_ENTRY_STATES, Levels
 
@@ -73,6 +76,15 @@ FLOOR_RULES: Final = frozenset({OUTAGE_RULE, REAUTH_RULE, APP_RULE})
 # Outages that often come back by themselves: watched before they count.
 HEALING_RULES: Final = frozenset({*ENTITY_OUTAGE_RULES, DEVICE_RULE, OUTAGE_RULE, APP_RULE})
 NOT_PROVIDED_RULE: Final = "entity.not_provided"
+# An entity that is gone for good: a leftover, unless something still needs it.
+GONE_RULES: Final = frozenset(
+    {
+        NOT_PROVIDED_RULE,
+        "entity.state_missing",
+        "entity.device_missing",
+        "entity.config_entry_missing",
+    }
+)
 HINT_RULES: Final = frozenset(
     {"config_entry.missing_attribute", "device.not_seen", "device.mqtt_silent"}
 )
@@ -140,6 +152,22 @@ def _own_reach(finding: dict[str, Any]) -> str:
     if facts & VISIBLE_FACTS:
         return "visible"
     return "none"
+
+
+def _in_use(finding: dict[str, Any]) -> bool:
+    """Whether an automation or script that is on uses the object."""
+    return any(fact["fact"] == "used_by_active" for fact in finding.get("impact_facts") or [])
+
+
+def _still_needed(finding: dict[str, Any], by_key: dict[str, dict[str, Any]]) -> bool:
+    """Whether a gone entity is missed. Beside a working twin only its use counts: else every old lock entry
+    would ask for a look."""
+    if finding["rule_id"] not in GONE_RULES:
+        return False
+    if _in_use(finding):
+        return True
+    entity = by_key.get(f"entity:{finding['object_id']}") or {}
+    return finding["reach"] == "safety" and not entity.get("duplicate_of")
 
 
 def _guess(finding: dict[str, Any]) -> bool:
@@ -274,6 +302,9 @@ def _urgency(finding: dict[str, Any]) -> str:
         return "whenever"
     reach = finding["reach"]
     level = {"safety": "now", "active": "now", "visible": "soon", "none": "whenever"}[reach]
+    # A gone lock or detector that nothing on uses is worth a look, but no alarm.
+    if finding.get("still_needed") and not _in_use(finding):
+        level = "soon"
     # A guess does not call for you now; a stopped app that only inherits from below is no guess.
     if (
         level == "now"
@@ -318,12 +349,17 @@ def apply_urgency(
             "switch_off",
             "urgency_from",
             "waits_longer",
+            "still_needed",
         ):
             finding.pop(key, None)
         if _switch_off(finding, by_key, parts):
             finding["switch_off"] = True
         finding["reach"] = _own_reach(finding)
         finding["guess"] = _guess(finding)
+        if finding["rule_id"] in GONE_RULES:
+            if _still_needed(finding, by_key):
+                finding["still_needed"] = True
+            finding["topic"] = topic_for(finding)
     _lift_reach(findings, by_key)
     for finding in findings:
         finding["urgency"] = _urgency(finding)
@@ -341,13 +377,14 @@ def apply_urgency(
         age = now - since
         if heals and age >= timedelta(hours=long_hours):
             finding["long_off"] = True
-        if finding["reach"] == "safety":
+        safety = finding["reach"] == "safety"
+        if safety and not finding.get("still_needed"):
             continue
-        short = heals and finding["reach"] == "active" and not finding.get("switch_off")
+        short = safety or (heals and finding["reach"] == "active" and not finding.get("switch_off"))
         grace = timedelta(hours=active_hours if short else other_hours)
         # What came back by itself after earlier restarts is given the time it took then.
         learned = finding.get("after_start")
-        if learned and learned["last"] < long_hours * 3600:
+        if learned and not safety and learned["last"] < long_hours * 3600:
             longer = min(timedelta(seconds=2 * learned["longest"]), timedelta(hours=long_hours))
             if longer > grace:
                 grace = longer

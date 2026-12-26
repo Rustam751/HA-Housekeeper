@@ -27,7 +27,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from .const import NO_VALUE_DOMAINS
-from .finding_topics import DOWN, topic_of
+from .finding_topics import DOWN, topic_for
 from .impact import RANK, USAGE
 from .outage_levels import Levels, outage_level
 from .urgency import URGENCY_RANK, top_urgency
@@ -202,7 +202,7 @@ def apply_causes(
         if "urgency_from" in finding:  # raised or capped by the causes of before
             finding["urgency"] = finding.pop("urgency_from")
         finding.pop("cause_id", None)
-        finding["topic"] = topic_of(finding["rule_id"])
+        finding["topic"] = topic_for(finding)
     entity = {o["object_id"]: o for o in objects if o["object_type"] == "entity"}
     by_object = {
         f["object_id"]: f

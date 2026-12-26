@@ -5,6 +5,8 @@ from __future__ import annotations
 from datetime import UTC, datetime
 
 from custom_components.ha_housekeeper.first_cleanup import FirstCleanupStore, stage_keys
+from custom_components.ha_housekeeper.impact import apply_impact
+from custom_components.ha_housekeeper.urgency import apply_urgency
 
 NOW = datetime(2026, 10, 22, tzinfo=UTC)
 
@@ -35,6 +37,31 @@ def test_every_open_finding_is_in_one_stage_and_a_follow_up_in_none() -> None:
     }
     stages = stage_keys(snapshot)
     assert stages == {1: ["chain", "small"], 2: [], 3: ["ref"], 4: ["old"], 5: ["quiet"]}
+
+
+def test_the_cleanup_leaves_what_is_still_needed_to_the_first_stages() -> None:
+    finding = {
+        "key": "entity.not_provided|sensor.a|",
+        "rule_id": "entity.not_provided",
+        "object_id": "sensor.a",
+        "classification": "unavailable",
+        "first_detected_at": "2026-10-01T00:00:00+00:00",
+    }
+    objects = [
+        {"object_type": "automation", "object_id": "automation.x", "status": "active"},
+        {"object_type": "entity", "object_id": "sensor.a", "status": "orphaned"},
+    ]
+    edges = [
+        {
+            "source": "automation:automation.x",
+            "target": "entity:sensor.a",
+            "relation": "TRIGGERS_ON",
+        }
+    ]
+    apply_impact(objects, edges, [finding])
+    apply_urgency(objects, [finding], NOW, (15, 4, 24, 168))
+    stages = stage_keys({"findings": [finding], "causes": []})
+    assert (stages[1], stages[4]) == ([finding["key"]], [])
 
 
 async def test_the_record_follows_the_cleanup_and_survives_a_reload(hass) -> None:
