@@ -355,6 +355,37 @@ def test_unavailable_while_the_device_delivers_comes_and_goes_after_three_return
         assert not any(f.get("follows_device") for f in _entity_findings(other, now))
 
 
+async def test_an_outage_keeps_its_age_when_unavailable_turns_unknown(hass) -> None:
+    from datetime import UTC, datetime, timedelta
+
+    from custom_components.ha_housekeeper.observations import ObservationStore
+
+    store, t0 = ObservationStore(hass), datetime(2026, 12, 1, tzinfo=UTC)
+    key = "entity:sensor.x"
+
+    async def seen(state: str, day: int) -> str | None:
+        await store.async_update({key: state}, t0 + timedelta(days=day))
+        return store.since(key, state)
+
+    def day(number: int) -> str:
+        return (t0 + timedelta(days=number)).isoformat()
+
+    await seen("active", 0)
+    assert await seen("unavailable", 0) == day(0)
+    assert await seen("unknown", 3) == day(0)
+    assert await seen("unavailable", 4) == day(0)
+    assert store.returns(key) == 0
+    await seen("active", 5)
+    assert store.returns(key) == 1
+    assert await seen("unavailable", 6) == day(6)
+    # "unknown" first is no outage yet: its time does not count.
+    await seen("active", 7)
+    assert store.returns(key) == 2
+    assert await seen("unknown", 7) == day(7)
+    assert await seen("unavailable", 10) == day(10)
+    assert store.returns(key) == 2
+
+
 async def test_the_observation_counts_how_often_an_object_came_back(hass) -> None:
     from datetime import UTC, datetime, timedelta
 
