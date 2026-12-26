@@ -384,6 +384,12 @@ async def test_an_outage_keeps_its_age_when_unavailable_turns_unknown(hass) -> N
     assert await seen("unknown", 7) == day(7)
     assert await seen("unavailable", 10) == day(10)
     assert store.returns(key) == 2
+    # Normally "unknown": a brief "unavailable" from there is not carried on to a later one.
+    key = "entity:button.y"
+    await seen("unknown", 0)
+    assert await seen("unavailable", 1) == day(1)
+    assert await seen("unknown", 2) == day(2)
+    assert await seen("unavailable", 30) == day(30)
 
 
 async def test_the_observation_counts_how_often_an_object_came_back(hass) -> None:
