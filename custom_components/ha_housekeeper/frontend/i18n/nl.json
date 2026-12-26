@@ -1562,7 +1562,7 @@
 "comesGoesGroup": "Sensoren die komen en gaan",
 "comesGoesTitle": "Een sensor die vanzelf komt en gaat niet melden",
 "comesGoesShort": "Zoals “online sinds” en “laatst online” die elkaar afwisselen.",
-"comesGoesHint": "Een sensor zonder waarde die er al meerdere keren weer een had, is geen bevinding, maar staat onder “Bekend”. Uit: hij wordt gemeld zoals elke andere sensor zonder waarde.",
+"comesGoesHint": "Een sensor zonder waarde die er al meerdere keren weer een had, is geen bevinding, maar staat onder “Bekend”. Uit: hij wordt gemeld zoals elke andere sensor zonder waarde. Wat belangrijk is voor de veiligheid, zoals lekkagesensoren, wordt altijd gemeld.",
 "refreshViewsTitle": "Trage weergaven op de achtergrond vernieuwen",
 "refreshViewsHint": "Houdt betrouwbaarheid, stormen, databasegezondheid en kosten actueel door de database op de achtergrond te raadplegen (elke 30 minuten tot eenmaal per dag), zodra de weergave een keer is geopend. Uit: ze worden vernieuwd als je ze opent, wat op een klein apparaat een paar seconden kan duren.",
 "storeGroup_history": "Geschiedenis en metingen",

@@ -69,7 +69,7 @@ Object.assign(TEXT.de, {
   outageScan_auto: "Automatisch",
   outageScan_interval: "Höchstens einmal je Scan-Intervall",
   outageScan_off: "Aus",
-  comesGoesGroup: "Sensoren, die kommen und gehen", comesGoesTitle: "Nicht melden, wenn ein Sensor von selbst kommt und geht", comesGoesShort: "Etwa „Online seit“ und „Zuletzt online“, die sich abwechseln.", comesGoesHint: "Ein Sensor ohne Wert, der schon mehrfach wieder einen Wert hatte, ist kein Befund, sondern steht unter „Bekannt“. Aus: Er wird wie jeder andere Sensor ohne Wert gemeldet.",
+  comesGoesGroup: "Sensoren, die kommen und gehen", comesGoesTitle: "Nicht melden, wenn ein Sensor von selbst kommt und geht", comesGoesShort: "Etwa „Online seit“ und „Zuletzt online“, die sich abwechseln.", comesGoesHint: "Ein Sensor ohne Wert, der schon mehrfach wieder einen Wert hatte, ist kein Befund, sondern steht unter „Bekannt“. Aus: Er wird wie jeder andere Sensor ohne Wert gemeldet. Sicherheitsrelevantes wie Wassermelder wird immer gemeldet.",
   refreshViewsTitle: "Langsame Ansichten im Hintergrund erneuern",
   refreshViewsHint: "Hält Zuverlässigkeit, Störungen, Datenbank-Gesundheit und Kosten aktuell, indem die Datenbank im Hintergrund abgefragt wird (alle 30 Minuten bis einmal am Tag), sobald die Ansicht einmal geöffnet wurde. Aus: Sie werden beim Öffnen erneuert, was auf einem kleinen Gerät einige Sekunden dauern kann.",
 });
@@ -81,7 +81,7 @@ Object.assign(TEXT.en, {
   outageScan_auto: "Automatic",
   outageScan_interval: "At most once per scan interval",
   outageScan_off: "Off",
-  comesGoesGroup: "Sensors that come and go", comesGoesTitle: "Do not report a sensor that comes and goes by itself", comesGoesShort: "Such as “online since” and “last online” that take turns.", comesGoesHint: "A sensor without a value that has had one again several times is no finding but is listed under “Known”. Off: it is reported like any other sensor without a value.",
+  comesGoesGroup: "Sensors that come and go", comesGoesTitle: "Do not report a sensor that comes and goes by itself", comesGoesShort: "Such as “online since” and “last online” that take turns.", comesGoesHint: "A sensor without a value that has had one again several times is no finding but is listed under “Known”. Off: it is reported like any other sensor without a value. What matters for safety, such as leak sensors, is always reported.",
   refreshViewsTitle: "Refresh slow views in the background",
   refreshViewsHint: "Keeps reliability, storms, database health and costs current by querying the database in the background (every 30 minutes to once a day), once the view has been opened. Off: they refresh when you open them, which can take a few seconds on a small device.",
 });
