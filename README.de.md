@@ -32,9 +32,7 @@ Das Ziel ist keine aggressive automatische Bereinigung. Housekeeper hilft zunäc
 
 > Housekeeper liest und analysiert zunächst. Änderungen gibt es ausschließlich nach ausdrücklicher Bestätigung eines Plans. Pläne umfassen Quarantäne und Entfernen, das Neuladen einer Integration, Reparaturen, das Ersetzen von Verweisen, das Umbenennen von Entitäten, das Zuweisen von Bereichen, das Löschen ungenutzter Automationen, das Kürzen des Recorder-Verlaufs und weitere Wartungsaufgaben. Je nach Aktion verlangt Housekeeper eine Quarantänezeit, eine zusätzliche Bestätigung und ein erfolgreiches Backup. Umkehrbare Änderungen lassen sich zurücksetzen, solange ihre Ziele unverändert sind; endgültige Recorder- und Backup-Löschungen werden deutlich gekennzeichnet. Integrationen und Hubs werden nie umkonfiguriert (das Neuladen einer Integration ist ein bestätigter Plan wie jeder andere), und Housekeeper ändert nur, was ein bestätigter Plan nennt.
 
-> **Neu in 2.5:** Befunde in drei Stufen nach dem, was daran hängt, eine ruhigere Befundseite, „Schritt für Schritt aufräumen“ mit einem kurzen Weg durch das Wichtige, und fehlende Aktionen lassen sich ersetzen, auch auf Dashboards und in Template-Helfern. Sensoren und Ereignisse zählen anders; siehe das [Änderungsprotokoll](CHANGELOG.de.md).
-
-> **Neu in 2.0:** Befunde nach Themen mit einer eigenen Seite, „Beheben“, ein geführter Rundgang beim Aufräumen, die Ansicht „Einfach“ oder „Vollständig“, neue Namen für die Ausgänge und weitere Sprachen. Die Einzelheiten stehen im [Changelog](CHANGELOG.md); mach vor dem Update von 1.x ein Backup.
+> **Neu in 2.6:** die Seite „Personen & Konten“ mit einem Assistenten für ein neues Handy, Befunde für Dashboard-Karten, die nicht angezeigt werden können, und für fehlende YAML-Dateien, eine Spalte, die zeigt, wo Integrationen und Karten verwendet werden, und überarbeitete Regeln mit Verstößen über die Zeit. Die Einzelheiten stehen im [Änderungsprotokoll](CHANGELOG.de.md); mach vor dem Update von 1.x ein Backup.
 
 ## Einblicke
 
@@ -75,6 +73,9 @@ Housekeeper verbindet Registry-Daten mit der laufenden Home-Assistant-Instanz un
 - **Abhängigkeiten**: sehen, womit eine Entität, ein Gerät oder eine Automation zusammenhängt und was beim Entfernen kaputtginge.
 - **Geführtes Aufräumen**: Vorschau, ausdrückliche Bestätigung, Backup, Prüfung und Rückgängig, Schritt für Schritt. Nichts läuft von allein.
 - **Wartungsansichten**: Batterien (auch in Volt), Zuverlässigkeit der Integrationen, Recorder-Last und Datenbank, verwaiste Statistiken (mit Übertragung auf einen Nachfolger), Backup-Schutz, Automationsläufe und mehr.
+- **Sensorfehler bereinigen**: falsche Werte in der Statistik finden (Sprünge im Verbrauch, kurz abgefallene Zähler, einzelne falsche Temperaturen), den Verlauf jetzt und korrigiert vergleichen und mit Vorschau, Backup und Rückgängig berichtigen.
+- **Personen & Konten**: welches Konto, welche Handys und Tracker zu wem gehören, ohne den Standort, mit einem Assistenten für ein neues Handy und einer Prüfliste, wenn eine Person geht.
+- **Regeln & Ziele**: eigene Regeln für Ordnung, einzeln einschaltbar, mit Verstößen über die Zeit und Zielen.
 - **Auto-Pause**: Eine Integration, die dauernd an der Einrichtung scheitert, wird pausiert und später wieder versucht (3 × 1 Std., 3 × 3 Std., 12 × 6 Std., dann täglich, höchstens 7 Tage), damit ein ausgefallener Dienst nicht tausendmal am Tag gefragt wird. Standardmäßig aus; einmal eingeschaltet gilt es für jeden Datenlieferanten, den du nicht ausgenommen hast, und eine Integration kannst du jederzeit von Hand hineinschicken.
 - **Hausfunktionen**: wichtige Funktionen des Hauses (Heizung, Alarm, Photovoltaik) aus eigenen Objekten zusammenstellen und im Blick behalten, mit Verlauf, Verfügbarkeit und Sensoren. Eine Objekt-Notiz wie „Soll offline sein“ gilt auf Wunsch nur nachts oder zu festen Zeiten.
 - **Ausnahmeregeln und Urlaubsmodus**: nimm Objekte nach Bereich, Label, Integration oder Typ aus, oder nur solange eine Urlaubs-Entität oder ein Kalender Abwesenheit meldet, damit erwartete Ausfälle ruhig bleiben.
@@ -113,7 +114,7 @@ Oberfläche, Einrichtung und Meldungen gibt es auf Deutsch und Englisch sowie al
 
 ## Änderungsprotokoll
 
-Die Versionshinweise auf Deutsch und Englisch stehen in [CHANGELOG.md](CHANGELOG.md).
+Die Versionshinweise stehen in [CHANGELOG.de.md](CHANGELOG.de.md), auf Englisch in [CHANGELOG.md](CHANGELOG.md).
 
 ## Dank an die Contributors
 

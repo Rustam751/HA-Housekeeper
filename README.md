@@ -32,9 +32,7 @@ The goal is not aggressive automatic cleanup. Housekeeper helps you understand w
 
 > Housekeeper reads and analyzes first. It changes something only after you explicitly confirm a plan. Plans cover quarantine and removal, loading an integration anew, repairs, replacing references, renaming entities, assigning areas, deleting unused automations, trimming recorder history and other maintenance tasks. Depending on the action, Housekeeper requires a quarantine period, an additional confirmation and a successful backup. Reversible changes can be undone while their targets remain unchanged; irreversible recorder and backup deletions are clearly marked. Integrations and hubs are never reconfigured (loading an integration anew is a confirmed plan like any other), and Housekeeper changes only what a confirmed plan names.
 
-> **New in 2.5:** findings in three levels by what hangs on them, a calmer findings page, the “Step-by-step cleanup” with a short way through what matters, and missing actions can be replaced, on dashboards and in template helpers too. Sensors and events count differently; see the [changelog](CHANGELOG.md).
-
-> **New in 2.0:** findings by topic with a page of their own, "Fix", a guided tour for cleaning up, the view "Simple" or "Full", new names for the outcomes and more languages. See the [changelog](CHANGELOG.md) for details and make a backup before you update from 1.x.
+> **New in 2.6:** the page “Persons & accounts” with an assistant for a new phone, findings for dashboard cards that cannot be shown and for missing YAML files, a column that shows where integrations and cards are used, and reworked rules that show violations over time. See the [changelog](CHANGELOG.md) for details; make a backup before you update from 1.x.
 
 ## Screenshots
 
@@ -74,6 +72,9 @@ Housekeeper combines registry data and the live Home Assistant runtime to provid
 - **Dependencies**: see what an entity, device or automation is connected to, and what would break if you removed it.
 - **Guided cleanup**: preview, explicit confirmation, backup, verification and undo, step by step. Nothing runs on its own.
 - **Maintenance views**: batteries (also in volts), reliability of integrations, recorder load and database, orphaned statistics (with a move to a successor), backup protection, automation runs, start times of Home Assistant and more.
+- **Repair sensor errors**: find wrong values in the statistics (jumps in consumption, meters that dropped for a while, single wrong temperatures), compare the course as it is now and corrected, and repair it with preview, backup and undo.
+- **Persons & accounts**: which account, phones and trackers belong to whom, without the location, with an assistant for a new phone and a checklist for when a person leaves.
+- **Rules & goals**: rules of your own for order, each switched on by itself, with violations over time and goals.
 - **Auto-pause**: an integration that keeps failing to set up is paused and tried again later (3 × 1 h, 3 × 3 h, 12 × 6 h, then daily, up to 7 days), so a service that is down is not asked a thousand times a day. Off by default; once switched on it covers every data provider that is not excluded, and you can send any integration in by hand.
 - **Home functions**: put together important functions of your home (heating, alarm, photovoltaics) from your own objects and keep an eye on them, with history, availability and sensors. An object note such as “Should be offline” can apply only at night or at fixed times.
 - **Exception rules and vacation mode**: leave out objects by area, label, integration or type, or only while a vacation entity or calendar says you are away, so that expected outages stay quiet.
@@ -112,7 +113,7 @@ The panel, the setup and the messages come in German and English, and in French,
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md) for release notes in English and German.
+The release notes are in [CHANGELOG.md](CHANGELOG.md), in German in [CHANGELOG.de.md](CHANGELOG.de.md).
 
 ## Thanks to the contributors
 
