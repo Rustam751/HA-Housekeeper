@@ -35,7 +35,9 @@ class FindingsSideMixin {
 
   // The chart of the open finding: asked for once per scan, and only after a moment, so that leafing through does not load the
   // recorder. The finding never waits for it; without data and after an error there is simply no chart.
-  fxChart(f) {
+  fxChart(f) { return `<div data-fx-chart>${this.fxChartOf(f)}</div>`; }
+
+  fxChartOf(f) {
     if (this._fxChartFor !== this.data) { this._fxChartFor = this.data; this.fxCharts = new Map(); }
     this._fxWant = f.key;
     const known = this.fxCharts.get(f.key);
@@ -53,7 +55,9 @@ class FindingsSideMixin {
     try { chart = await this._hass.callWS({ type: "ha_housekeeper/finding_chart", finding_key: key }); } catch (_) { /* no chart */ }
     if (this._fxAsked === key) this._fxAsked = "";
     charts.set(key, chart || { kind: "none" });
-    if (this.data === data && this._fxWant === key && this.fxOn() && this.fxChartHtml(charts.get(key))) this.render();
+    // It goes to its place without drawing the page again: the focus, an open menu and the scroll position stay.
+    const slot = this.data === data && this._fxWant === key && this.fxOn() ? this.shadowRoot?.querySelector?.("[data-fx-chart]") : null;
+    if (slot) slot.innerHTML = this.fxChartHtml(charts.get(key));
   }
 
   fxChartHtml(c) {

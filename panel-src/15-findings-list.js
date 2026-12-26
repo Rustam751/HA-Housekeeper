@@ -81,6 +81,8 @@ class FindingsListMixin {
     this.findOpen = entries[at].id;
     this.pages.findings = Math.floor(at / this.pageSize) + 1;
     this.render();
+    const arrow = this.shadowRoot?.querySelector?.(`[data-fx-go="${delta}"]`);
+    (arrow && !arrow.disabled ? arrow : this.shadowRoot?.querySelector?.(".fxdet h2"))?.focus?.({ preventScroll: true });
   }
 
   fxOpen(id) {

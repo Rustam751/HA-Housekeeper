@@ -152,7 +152,7 @@ class HAHousekeeperPanel extends HTMLElement {
   }
 
   onPopState() {
-    if (this._ignorePop) { this._ignorePop = false; return; }
+    if (this._ignorePop) { this._ignorePop = false; this.syncUrl(); return; }
     if (this._dialogPop) { this._dialogPop = false; return; }
     this._guard = false;
     if (this._gone || window.location.pathname !== this._basePath || !this.canGoBack()) return;

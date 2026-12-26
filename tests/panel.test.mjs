@@ -12015,28 +12015,32 @@ test("the side of the findings page shows the kinds and the flow", () => {
 });
 
 test("the chart of a finding comes later and never blocks it", async () => {
-  const { el, own } = newFindings();
+  const { el, shadow, own } = newFindings();
   let renders = 0, reply = { kind: "outage", start: 0, end: 100, spans: [[50, 100]] };
+  const slot = { innerHTML: "" }, arrow = { disabled: false, focused: 0, focus() { this.focused += 1; } };
+  shadow.querySelector = s => (s === "[data-fx-chart]" ? slot : s === '[data-fx-go="1"]' ? arrow : null);
   el.render = () => { renders += 1; };
   el._hass = { ...el._hass, callWS: async msg => { assert.equal(msg.type, "ha_housekeeper/finding_chart"); if (reply instanceof Error) throw reply; return reply; } };
-  el.ensureSeries = () => {}; el.ensureCorrelations = () => {}; el.ensureStability = () => {}; el.ensureWatches = () => {};
+  el.ensureSeries = () => {}; el.ensureCorrelations = () => {};
   el.findOpen = own.key;
-  assert.ok(el.findingsView().includes("fxdet") && !el.findingsView().includes("fxev"), "the finding stands without waiting");
+  assert.ok(el.findingsView().includes("data-fx-chart") && !el.findingsView().includes("fxev"), "the finding stands without waiting");
   await el.fxLoadChart(own.key);
-  assert.ok(renders === 1 && el.findingsView().includes("fxev"));
-  const again = () => { el.fxCharts.clear(); el._fxChartFor = ""; el.findingsView(); return el.fxLoadChart(own.key); };
+  assert.ok(slot.innerHTML.includes("fxev") && el.findingsView().includes("fxev"));
+  assert.equal(renders, 0, "it goes to its place without drawing the page again: the focus and an open menu stay");
+  const again = () => { slot.innerHTML = ""; el.fxCharts.clear(); el._fxChartFor = ""; el.findingsView(); return el.fxLoadChart(own.key); };
   reply = { kind: "none" }; await again();
-  assert.ok(!el.findingsView().includes("fxev"));
+  assert.ok(!slot.innerHTML && !el.findingsView().includes("fxev"));
   reply = new Error("recorder"); await again();
-  assert.ok(!el.findingsView().includes("fxev") && renders === 1, "no chart and an error leave the place out");
-  el.fxCharts.clear(); el._fxChartFor = ""; el.findingsView();
+  assert.ok(!slot.innerHTML && !el.findingsView().includes("fxev"), "no chart and an error leave the place empty");
   reply = { kind: "outage", start: 0, end: 100, spans: [[50, 100]] };
-  const late = el.fxLoadChart(own.key);
+  const late = again();
   el.findOpen = ""; el.findingsView(); await late;
-  assert.equal(renders, 1, "an answer for a finding that was closed changes nothing");
+  assert.ok(!slot.innerHTML, "an answer for a finding that was closed changes nothing");
   const days = [[2, 1], [2, 2], [3, 2], [2, 1], [2, 1], [2, 1], [1, 1]].map(([runs, errors], i) => ({ day: `2026-12-2${i}`, runs, errors }));
   assert.ok(el.fxChartHtml({ kind: "runs", days }).includes("9 of 14 with an error"));
   assert.ok(el.fxChartHtml({ kind: "battery", points: [[0, 40], [86400, 8]], limit: 20 }).includes("20 %"));
+  el.findOpen = own.key; el.fxStep(1);
+  assert.equal(arrow.focused, 1, "leafing keeps the focus on the arrow");
 });
 
 test("the help of the new findings page explains what stands there", () => {
@@ -12044,4 +12048,13 @@ test("the help of the new findings page explains what stands there", () => {
   assert.ok(el.findingsHelp().includes(el.t("fxHelpFlow")) && !el.findingsHelp().includes(el.t("helpNAllT")));
   el.prefs = { ...el.prefs, findings_page: "classic" };
   assert.ok(el.findingsHelp().includes(el.t("helpNAllT")) && !el.findingsHelp().includes(el.t("fxHelpFlow")));
+});
+
+test("going back over the entry the panel added itself corrects its address", () => {
+  const { el } = newFindings();
+  let synced = 0;
+  el.syncUrl = () => { synced += 1; };
+  el._ignorePop = true;
+  el.onPopState();
+  assert.equal(synced, 1, "a finding opened before the window got narrow would stay in the address after closing it");
 });

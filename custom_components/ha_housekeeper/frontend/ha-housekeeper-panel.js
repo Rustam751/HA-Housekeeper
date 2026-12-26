@@ -2075,7 +2075,7 @@ class StylesMixin {
       .fxall{display:flex;justify-content:space-between;align-items:center;width:100%;padding:13px 16px;border:0;border-top:1px solid var(--hk-border);background:none;color:var(--hk-blue-text);font:inherit;font-size:calc(13px*var(--hk-fs,1));font-weight:600;cursor:pointer}.fxall:hover{background:var(--hk-soft)}.fxset{display:grid;gap:10px;margin:4px 16px 12px}.fxset p{margin:0;color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1))}
       .fxkinds .k{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;padding:10px 16px;border:0;border-top:1px solid var(--hk-border);background:none;color:inherit;font:inherit;font-size:calc(14px*var(--hk-fs,1));text-align:left;cursor:pointer}.fxkinds .k:hover{background:var(--hk-soft)}.fxkinds .k[aria-pressed=true]{background:color-mix(in srgb,var(--hk-blue) 11%,var(--hk-surface));box-shadow:inset 3px 0 0 var(--hk-blue)}.fxkinds .k b{font-size:calc(18px*var(--hk-fs,1));font-variant-numeric:tabular-nums}.fxkinds .ovbuild{margin:0;padding:10px 16px 14px;border-top:1px solid var(--hk-border)}.fxspark{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;font-size:calc(12px*var(--hk-fs,1))}.fxspark .spark{display:block;width:100%;height:28px}
       .fxbars{position:absolute;inset:0;display:flex}.fxbars span{position:relative;flex:1 1 0}.fxbars i{position:absolute;left:50%;width:min(60%,18px);transform:translateX(-50%)}.fxbars .new,.fxkey.new{background:var(--hk-gray,var(--hk-muted))}.fxbars .new{border-radius:4px 4px 0 0}.fxbars .done,.fxkey.done{background:var(--hk-green)}.fxbars .done{border-radius:0 0 4px 4px}.fxkey{width:10px;height:10px;border-radius:3px}
-      .fxev p{margin:0 0 8px;font-size:calc(14px*var(--hk-fs,1));line-height:1.45}.fxev .cx{margin-top:14px}.fxstrip{position:relative;height:22px;border-radius:6px;overflow:hidden;background:var(--hk-soft);box-shadow:inset 0 0 0 1px var(--hk-border)}.fxstrip i{position:absolute;top:0;bottom:0;min-width:2px;background:var(--hk-red)}.fxx{display:flex;justify-content:space-between;margin-top:5px;color:var(--hk-muted);font-size:11.5px}.fxruns{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.fxruns>span{display:grid;grid-template-rows:1fr auto;gap:5px;text-align:center}.fxruns small{color:var(--hk-muted);font-size:11.5px}.fxruns small b{display:block;color:var(--hk-red);font-weight:600}.fxstack{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}.fxstack i{display:grid;place-items:center;box-sizing:border-box;width:20px;height:20px;border:1.5px solid var(--hk-border);border-radius:5px;background:var(--hk-soft);font-style:normal;font-size:15px;font-weight:700;line-height:1}.fxstack .bad{border-color:var(--hk-red);background:color-mix(in srgb,var(--hk-red) 14%,var(--hk-surface));color:var(--hk-red)}.fxruns.cols .fxstack{height:80px;gap:0}.fxruns.cols i{width:min(70%,26px);border:0;border-radius:0;background:var(--hk-gray,var(--hk-muted))}.fxruns.cols i.bad{background:var(--hk-red)}
+      [data-fx-chart]:empty{display:none}.fxev p{margin:0 0 8px;font-size:calc(14px*var(--hk-fs,1));line-height:1.45}.fxev .cx{margin-top:14px}.fxstrip{position:relative;height:22px;border-radius:6px;overflow:hidden;background:var(--hk-soft);box-shadow:inset 0 0 0 1px var(--hk-border)}.fxstrip i{position:absolute;top:0;bottom:0;min-width:2px;background:var(--hk-red)}.fxx{display:flex;justify-content:space-between;margin-top:5px;color:var(--hk-muted);font-size:11.5px}.fxruns{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.fxruns>span{display:grid;grid-template-rows:1fr auto;gap:5px;text-align:center}.fxruns small{color:var(--hk-muted);font-size:11.5px}.fxruns small b{display:block;color:var(--hk-red);font-weight:600}.fxstack{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}.fxstack i{display:grid;place-items:center;box-sizing:border-box;width:20px;height:20px;border:1.5px solid var(--hk-border);border-radius:5px;background:var(--hk-soft);font-style:normal;font-size:15px;font-weight:700;line-height:1}.fxstack .bad{border-color:var(--hk-red);background:color-mix(in srgb,var(--hk-red) 14%,var(--hk-surface));color:var(--hk-red)}.fxruns.cols .fxstack{height:80px;gap:0}.fxruns.cols i{width:min(70%,26px);border:0;border-radius:0;background:var(--hk-gray,var(--hk-muted))}.fxruns.cols i.bad{background:var(--hk-red)}
       @media(max-width:600px){.fxlv button{display:block;padding:12px 6px 10px;text-align:center}.fxlv b{display:block;margin-bottom:5px;font-size:calc(24px*var(--hk-fs,1))}.fxlv strong{display:block;font-size:calc(12px*var(--hk-fs,1));line-height:1.2}.fxlv small{display:none}.fxdo .btn{min-height:44px}.fxpage>*,.fxpage>.panel{margin-bottom:12px}}
     </style>`;
   }
@@ -3664,6 +3664,8 @@ class FindingsListMixin {
     this.findOpen = entries[at].id;
     this.pages.findings = Math.floor(at / this.pageSize) + 1;
     this.render();
+    const arrow = this.shadowRoot?.querySelector?.(`[data-fx-go="${delta}"]`);
+    (arrow && !arrow.disabled ? arrow : this.shadowRoot?.querySelector?.(".fxdet h2"))?.focus?.({ preventScroll: true });
   }
 
   fxOpen(id) {
@@ -3893,7 +3895,9 @@ class FindingsSideMixin {
 
   // The chart of the open finding: asked for once per scan, and only after a moment, so that leafing through does not load the
   // recorder. The finding never waits for it; without data and after an error there is simply no chart.
-  fxChart(f) {
+  fxChart(f) { return `<div data-fx-chart>${this.fxChartOf(f)}</div>`; }
+
+  fxChartOf(f) {
     if (this._fxChartFor !== this.data) { this._fxChartFor = this.data; this.fxCharts = new Map(); }
     this._fxWant = f.key;
     const known = this.fxCharts.get(f.key);
@@ -3911,7 +3915,9 @@ class FindingsSideMixin {
     try { chart = await this._hass.callWS({ type: "ha_housekeeper/finding_chart", finding_key: key }); } catch (_) { /* no chart */ }
     if (this._fxAsked === key) this._fxAsked = "";
     charts.set(key, chart || { kind: "none" });
-    if (this.data === data && this._fxWant === key && this.fxOn() && this.fxChartHtml(charts.get(key))) this.render();
+    // It goes to its place without drawing the page again: the focus, an open menu and the scroll position stay.
+    const slot = this.data === data && this._fxWant === key && this.fxOn() ? this.shadowRoot?.querySelector?.("[data-fx-chart]") : null;
+    if (slot) slot.innerHTML = this.fxChartHtml(charts.get(key));
   }
 
   fxChartHtml(c) {
@@ -32517,7 +32523,7 @@ class HAHousekeeperPanel extends HTMLElement {
   }
 
   onPopState() {
-    if (this._ignorePop) { this._ignorePop = false; return; }
+    if (this._ignorePop) { this._ignorePop = false; this.syncUrl(); return; }
     if (this._dialogPop) { this._dialogPop = false; return; }
     this._guard = false;
     if (this._gone || window.location.pathname !== this._basePath || !this.canGoBack()) return;
