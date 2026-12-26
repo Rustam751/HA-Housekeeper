@@ -8328,8 +8328,6 @@
 "ovNextLine": "Próxima data: {what}, {when}",
 "ovTodo": "A fazer",
 "ovTodoSub": "O mais importante primeiro",
-"fxSetSect": "Página de ocorrências",
-"fxSetHint": "«Nova» mostra à esquerda o que há a fazer e ao lado a ocorrência. «Clássica» é a tabela com mosaicos que já conheces.",
 "fxSet_new": "Nova",
 "fxSet_classic": "Clássica",
 "fxOpen": "{n} pontos em aberto",
@@ -8420,5 +8418,8 @@
 "snSent": "Enviada. Se nada chegar, verifica as notificações da aplicação companion.",
 "snFailed": "Não enviada para: {names}. Verifica se a aplicação companion ainda tem sessão iniciada aí.",
 "snPrivacy": "Os nomes aparecem no ecrã bloqueado. Se o telemóvel não estiver ligado ao Home Assistant, a mensagem passa por um servidor fora da tua casa.",
-"snTest": "Enviar mensagem de teste"
+"snTest": "Enviar mensagem de teste",
+"pagesSect": "Páginas",
+"pagesFor": "Aplica-se a:",
+"pagesHint": "“Nova” mostra primeiro o que há a fazer, com os detalhes ao lado. “Clássica” traz de volta as páginas anteriores com mosaicos e tabelas."
 }

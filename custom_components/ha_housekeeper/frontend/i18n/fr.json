@@ -8328,8 +8328,6 @@
 "ovNextLine": "Prochaine échéance : {what}, {when}",
 "ovTodo": "À faire",
 "ovTodoSub": "Le plus important d’abord",
-"fxSetSect": "Page des constats",
-"fxSetHint": "« Nouvelle » montre à gauche ce qu’il y a à faire et le constat à côté. « Classique » est le tableau à tuiles que tu connais.",
 "fxSet_new": "Nouvelle",
 "fxSet_classic": "Classique",
 "fxOpen": "{n} points ouverts",
@@ -8420,5 +8418,8 @@
 "snSent": "Envoyé. Si rien n’arrive, vérifie les notifications de l’application compagnon.",
 "snFailed": "Pas envoyé à : {names}. Vérifie que l’application compagnon y est toujours connectée.",
 "snPrivacy": "Les noms s’affichent sur l’écran verrouillé. Si le téléphone n’est pas connecté à Home Assistant, le message passe par un serveur hors de chez toi.",
-"snTest": "Envoyer un message de test"
+"snTest": "Envoyer un message de test",
+"pagesSect": "Pages",
+"pagesFor": "Concerne :",
+"pagesHint": "« Nouvelle » montre d’abord ce qu’il y a à faire, avec les détails à côté. « Classique » ramène les pages précédentes avec tuiles et tableaux."
 }

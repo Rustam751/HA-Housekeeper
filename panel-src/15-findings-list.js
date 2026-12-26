@@ -3,10 +3,11 @@
 const FX_LEVELS = ["now", "soon", "whenever"];
 
 class FindingsListMixin {
-  isClassicFindings() { return this.prefs?.findings_page === "classic"; }
+  // One setting for all rebuilt pages.
+  isClassic() { return this.prefs?.pages === "classic"; }
 
   // The new page is the one on screen: not the classic one, not the list inside the cleanup, not the page of an object.
-  fxOn() { return this.view === "findingsNav" && !this.selected && !this.isClassicFindings() && !this.fcWizOn(); }
+  fxOn() { return this.view === "findingsNav" && !this.selected && !this.isClassic() && !this.fcWizOn(); }
 
   // The room of the page (without the sidebar of Home Assistant): one, two or three columns.
   // The layout in use stays a little below its limit: a scrollbar that comes and goes with it would make it flip for ever.
@@ -275,7 +276,7 @@ class FindingsListMixin {
 }
 
 Object.assign(TEXT.de, {
-  fxSetSect: "Befunde-Seite", fxSetHint: "„Neu“ zeigt links, was zu tun ist, und daneben den Befund. „Klassisch“ ist die bisherige Tabelle mit Kacheln.", fxSet_new: "Neu", fxSet_classic: "Klassisch",
+  pagesSect: "Seiten", pagesHint: "„Neu“ zeigt zuerst, was zu tun ist, und daneben die Einzelheiten. „Klassisch“ bringt die bisherigen Seiten mit Kacheln und Tabellen zurück.", pagesFor: "Gilt für:", fxSet_new: "Neu", fxSet_classic: "Klassisch",
   fxOpen: "{n} offene Punkte", fxOpen1: "1 offener Punkt", fxAllFine: "Alles in Ordnung", fxNewSince: "{n} neu oder schlechter seit {date}", fxPoints: "{n} Punkte, das Wichtigste zuerst", fxPoints1: "1 Punkt", fxTodo: "Zu tun",
   fxLv_now: "Etwas, das du brauchst, funktioniert nicht", fxLv_soon: "Kaputt, aber im Alltag merkst du wenig", fxLv_whenever: "Stört gerade nicht",
   fxPick: "Auswählen", fxNamesMore: "{names} und {n} weitere", fxBundle: "{n} × {kind}", fxCheckAll: "Gesammelt prüfen", fxCheckAllHint: "Du siehst alle zusammen und entscheidest einmal für alle oder einzeln.", fxDecide: "Behandeln",
@@ -283,7 +284,7 @@ Object.assign(TEXT.de, {
   fxDoHint: "Öffnet die Seite „Beheben“. Geändert wird erst, was du dort bestätigst.", fxLaterHint: "30 Tage zurückstellen", fxFallsOut: "Hängt daran ({n})", fxMoreN: "und {n} weitere", fxAll: "Alle Einzelheiten",
 });
 Object.assign(TEXT.en, {
-  fxSetSect: "Findings page", fxSetHint: "“New” shows what to do on the left and the finding beside it. “Classic” is the table with tiles you know.", fxSet_new: "New", fxSet_classic: "Classic",
+  pagesSect: "Pages", pagesHint: "“New” shows first what to do, with the details beside it. “Classic” brings back the previous pages with tiles and tables.", pagesFor: "Applies to:", fxSet_new: "New", fxSet_classic: "Classic",
   fxOpen: "{n} open points", fxOpen1: "1 open point", fxAllFine: "Everything is fine", fxNewSince: "{n} new or worse since {date}", fxPoints: "{n} points, the most important first", fxPoints1: "1 point", fxTodo: "To do",
   fxLv_now: "Something you need does not work", fxLv_soon: "Broken, but you hardly notice it day to day", fxLv_whenever: "Not in the way right now",
   fxPick: "Select", fxNamesMore: "{names} and {n} more", fxBundle: "{n} × {kind}", fxCheckAll: "Check together", fxCheckAllHint: "You see all of them together and decide once for all or one by one.", fxDecide: "Handle",

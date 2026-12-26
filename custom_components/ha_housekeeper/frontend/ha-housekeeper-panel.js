@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"64c68b336e"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"3c4c051f8d"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"f6c56920c3"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"7c13845ac7"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"400b46c39f"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"2d867dfcc9"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"aa78902e29"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"a2db21809a"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"5850317629"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"8c6a56d393"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"66b11d34bc"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3f841d98e7"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"783721969f"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"7a22bc309e"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"c3d7ec5ec0"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"4617488584"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"1794da86fa"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"a9313b64f5"}];
 
 const TEXT = {
   de: {
@@ -420,7 +420,10 @@ const PREFS_KEY = "ha_housekeeper.prefs";
 const MARK_QUIET_DAYS = 30;
 // The page sizes every paged list offers, unless it has its own.
 const PAGE_SIZES = [20, 50, 100, 250];
-const DEFAULT_PREFS = { size: "normal", mode: "auto", scheme: "standard", density: "normal", motion: "auto", pageSize: 20, startView: "overview", graphMode: "list", language: "auto", view: "full", details: true, viewAsked: true, moreUses: 0, findings_page: "new" };
+const DEFAULT_PREFS = { size: "normal", mode: "auto", scheme: "standard", density: "normal", motion: "auto", pageSize: 20, startView: "overview", graphMode: "list", language: "auto", view: "full", details: true, viewAsked: true, moreUses: 0, pages: "new" };
+
+// The pages that come in two forms: the new one and, by one setting for all of them, the classic one. In the order of the menu.
+const REBUILT_VIEWS = ["findingsNav"];
 const USER_DATA_KEY = "ha_housekeeper";
 const OPTION_LIMITS = { outage_info_minutes: [5, 1440], outage_low_hours: [1, 720], outage_medium_hours: [2, 2160], outage_high_hours: [3, 8760], unused_automation_days: [0, 3650], scan_interval_hours: [0, 720], low_battery_percent: [1, 100], stale_hours: [0, 8760], mqtt_silent_days: [0, 365], history_days: [1, 365], orphan_stat_days: [0, 90], watch_hours: [0, 168] };
 // Text scale only; spacing and icons stay put. Normal is a bit larger than the original 1.0.
@@ -1536,7 +1539,8 @@ class ThemeMixin {
     if (Number.isInteger(saved.moreUses) && saved.moreUses >= -1 && saved.moreUses <= 99) prefs.moreUses = saved.moreUses;
     prefs.details = typeof saved.details === "boolean" ? saved.details : prefs.view === "full"; // the technical details follow the view until they are set by hand
     if ([true, "true"].includes(saved.findings_tech)) prefs.findings_tech = true; // the findings list in its technical depth
-    if (["new", "classic"].includes(saved.findings_page)) prefs.findings_page = saved.findings_page;
+    const pages = saved.pages ?? saved.findings_page; // the choice was made for the findings alone before
+    if (["new", "classic"].includes(pages)) prefs.pages = pages;
     return prefs;
   }
 
@@ -1587,6 +1591,7 @@ class ThemeMixin {
     if (key === "details" && this.prefs.details && this.isSimple() && this.prefs.moreUses >= 0) this.prefs.moreUses = Math.min(99, this.prefs.moreUses + 1); // counts how often the simple view is widened by hand
     if (key === "pageSize") { this.pageSize = value; this.pages = {}; }
     if (key === "language") this.ensureLanguage();
+    if (key === "pages") this.findOpen = "";
     this.savePrefs();
     this.render();
   }
@@ -3630,10 +3635,11 @@ class OverviewMixin {
 const FX_LEVELS = ["now", "soon", "whenever"];
 
 class FindingsListMixin {
-  isClassicFindings() { return this.prefs?.findings_page === "classic"; }
+  // One setting for all rebuilt pages.
+  isClassic() { return this.prefs?.pages === "classic"; }
 
   // The new page is the one on screen: not the classic one, not the list inside the cleanup, not the page of an object.
-  fxOn() { return this.view === "findingsNav" && !this.selected && !this.isClassicFindings() && !this.fcWizOn(); }
+  fxOn() { return this.view === "findingsNav" && !this.selected && !this.isClassic() && !this.fcWizOn(); }
 
   // The room of the page (without the sidebar of Home Assistant): one, two or three columns.
   // The layout in use stays a little below its limit: a scrollbar that comes and goes with it would make it flip for ever.
@@ -3902,7 +3908,7 @@ class FindingsListMixin {
 }
 
 Object.assign(TEXT.de, {
-  fxSetSect: "Befunde-Seite", fxSetHint: "„Neu“ zeigt links, was zu tun ist, und daneben den Befund. „Klassisch“ ist die bisherige Tabelle mit Kacheln.", fxSet_new: "Neu", fxSet_classic: "Klassisch",
+  pagesSect: "Seiten", pagesHint: "„Neu“ zeigt zuerst, was zu tun ist, und daneben die Einzelheiten. „Klassisch“ bringt die bisherigen Seiten mit Kacheln und Tabellen zurück.", pagesFor: "Gilt für:", fxSet_new: "Neu", fxSet_classic: "Klassisch",
   fxOpen: "{n} offene Punkte", fxOpen1: "1 offener Punkt", fxAllFine: "Alles in Ordnung", fxNewSince: "{n} neu oder schlechter seit {date}", fxPoints: "{n} Punkte, das Wichtigste zuerst", fxPoints1: "1 Punkt", fxTodo: "Zu tun",
   fxLv_now: "Etwas, das du brauchst, funktioniert nicht", fxLv_soon: "Kaputt, aber im Alltag merkst du wenig", fxLv_whenever: "Stört gerade nicht",
   fxPick: "Auswählen", fxNamesMore: "{names} und {n} weitere", fxBundle: "{n} × {kind}", fxCheckAll: "Gesammelt prüfen", fxCheckAllHint: "Du siehst alle zusammen und entscheidest einmal für alle oder einzeln.", fxDecide: "Behandeln",
@@ -3910,7 +3916,7 @@ Object.assign(TEXT.de, {
   fxDoHint: "Öffnet die Seite „Beheben“. Geändert wird erst, was du dort bestätigst.", fxLaterHint: "30 Tage zurückstellen", fxFallsOut: "Hängt daran ({n})", fxMoreN: "und {n} weitere", fxAll: "Alle Einzelheiten",
 });
 Object.assign(TEXT.en, {
-  fxSetSect: "Findings page", fxSetHint: "“New” shows what to do on the left and the finding beside it. “Classic” is the table with tiles you know.", fxSet_new: "New", fxSet_classic: "Classic",
+  pagesSect: "Pages", pagesHint: "“New” shows first what to do, with the details beside it. “Classic” brings back the previous pages with tiles and tables.", pagesFor: "Applies to:", fxSet_new: "New", fxSet_classic: "Classic",
   fxOpen: "{n} open points", fxOpen1: "1 open point", fxAllFine: "Everything is fine", fxNewSince: "{n} new or worse since {date}", fxPoints: "{n} points, the most important first", fxPoints1: "1 point", fxTodo: "To do",
   fxLv_now: "Something you need does not work", fxLv_soon: "Broken, but you hardly notice it day to day", fxLv_whenever: "Not in the way right now",
   fxPick: "Select", fxNamesMore: "{names} and {n} more", fxBundle: "{n} × {kind}", fxCheckAll: "Check together", fxCheckAllHint: "You see all of them together and decide once for all or one by one.", fxDecide: "Handle",
@@ -5250,8 +5256,8 @@ class SettingsMixin {
       <div class="modeopts" role="radiogroup" aria-label="${this.esc(this.t("viewLabel"))}">${options}</div>
       <p class="sect">${this.t("detailsSect")}</p>
       <label class="optswitch viewdet"><input class="policyswitch" type="checkbox" role="switch" data-pref-switch="details" ${this.prefs.details ? "checked" : ""}><span><strong>${this.t("detailsTitle")}</strong><small>${this.t("detailsHint")}</small></span></label>
-      <p class="sect">${this.t("fxSetSect")}</p>
-      <div class="fxset"><p>${this.t("fxSetHint")}</p>${this.segment("findings_page", [["new", this.t("fxSet_new")], ["classic", this.t("fxSet_classic")]])}</div>
+      <p class="sect">${this.t("pagesSect")}</p>
+      <div class="fxset"><p>${this.t("pagesHint")}<br>${this.t("pagesFor")} ${REBUILT_VIEWS.map(v => this.esc(this.t(v))).join(", ")}</p>${this.segment("pages", [["new", this.t("fxSet_new")], ["classic", this.t("fxSet_classic")]])}</div>
       <p class="sect">${this.t("viewCmpTitle")}</p>
       <div class="tablewrap lt viewcmp" tabindex="0" role="group" aria-label="${this.esc(`${this.t("view_simple")} / ${this.t("view_full")}`)}"><table><thead><tr><th scope="col"></th><th scope="col">${this.t("view_simple")}</th><th scope="col">${this.t("view_full")}</th></tr></thead><tbody>${["bar", "overview", "findings", "menu", "detail"].map(row).join("")}</tbody></table></div>
       <p class="modefoot"><ha-icon icon="mdi:information-outline"></ha-icon><span>${this.t("viewFoot")}</span></p></section>`;

@@ -9008,8 +9008,6 @@
 "ovNextLine": "Najbližší termín: {what}, {when}",
 "ovTodo": "Čo treba urobiť",
 "ovTodoSub": "Najdôležitejšie ako prvé",
-"fxSetSect": "Stránka nálezov",
-"fxSetHint": "„Nová“ ukazuje vľavo, čo treba urobiť, a vedľa toho nález. „Klasická“ je tabuľka s dlaždicami, ktorú poznáš.",
 "fxSet_new": "Nová",
 "fxSet_classic": "Klasická",
 "fxOpen": "Otvorené body: {n}",
@@ -9100,5 +9098,8 @@
 "snSent": "Odoslané. Ak nič nepríde, skontroluj upozornenia sprievodnej aplikácie.",
 "snFailed": "Neodoslané: {names}. Skontroluj, či je tam sprievodná aplikácia ešte prihlásená.",
 "snPrivacy": "Názvy sú viditeľné na zamknutej obrazovke. Ak telefón nie je pripojený k Home Assistantu, správa ide cez server mimo tvojho domu.",
-"snTest": "Poslať testovaciu správu"
+"snTest": "Poslať testovaciu správu",
+"pagesSect": "Stránky",
+"pagesFor": "Platí pre:",
+"pagesHint": "„Nová“ ukáže najprv, čo treba urobiť, a vedľa toho podrobnosti. „Klasická“ vráti doterajšie stránky s dlaždicami a tabuľkami."
 }

@@ -142,7 +142,7 @@ const PAGE = `<!doctype html><html lang="${language}"><head><meta charset="utf-8
 <script>
 (async () => {
   const q = new URLSearchParams(location.search), wait = ms => new Promise(r => setTimeout(r, ms));
-  localStorage.setItem("ha_housekeeper.prefs", JSON.stringify({ mode: q.get("scheme") === "dark" ? "dark" : "light", graphMode: q.get("graph") ? "graph" : "list", ...(q.get("fpage") ? { findings_page: q.get("fpage") } : {}) }));
+  localStorage.setItem("ha_housekeeper.prefs", JSON.stringify({ mode: q.get("scheme") === "dark" ? "dark" : "light", graphMode: q.get("graph") ? "graph" : "list", ...(q.get("fpage") ? { pages: q.get("fpage") } : {}) }));
   const ago = h => new Date(Date.now() - h * 3600000).toISOString(), MB = 1048576;
   const BACKUP = { available: true, overall: "problem", schema: 1, backup_count: 3, counts: { ok: 3, note: 3, problem: 2, unknown: 0 },
     checks: [{ id: "setup", level: "ok", values: { agents: ["hassio.local", "cloud.cloud"], recurrence: "daily" } },

@@ -8328,8 +8328,6 @@
 "ovNextLine": "Volgende datum: {what}, {when}",
 "ovTodo": "Te doen",
 "ovTodoSub": "Het belangrijkste eerst",
-"fxSetSect": "Pagina Bevindingen",
-"fxSetHint": "“Nieuw” toont links wat er te doen is en daarnaast de bevinding. “Klassiek” is de tabel met tegels die je kent.",
 "fxSet_new": "Nieuw",
 "fxSet_classic": "Klassiek",
 "fxOpen": "{n} open punten",
@@ -8420,5 +8418,8 @@
 "snSent": "Verstuurd. Komt er niets aan, controleer dan de meldingen van de companion-app.",
 "snFailed": "Niet verstuurd naar: {names}. Controleer of de companion-app daar nog is aangemeld.",
 "snPrivacy": "De namen staan op het vergrendelscherm. Is de telefoon niet verbonden met Home Assistant, dan loopt het bericht via een server buiten je huis.",
-"snTest": "Testmelding sturen"
+"snTest": "Testmelding sturen",
+"pagesSect": "Pagina's",
+"pagesFor": "Geldt voor:",
+"pagesHint": "‘Nieuw’ laat eerst zien wat er te doen is, met de details ernaast. ‘Klassiek’ brengt de vorige pagina's met tegels en tabellen terug."
 }

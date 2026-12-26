@@ -28,7 +28,8 @@ class ThemeMixin {
     if (Number.isInteger(saved.moreUses) && saved.moreUses >= -1 && saved.moreUses <= 99) prefs.moreUses = saved.moreUses;
     prefs.details = typeof saved.details === "boolean" ? saved.details : prefs.view === "full"; // the technical details follow the view until they are set by hand
     if ([true, "true"].includes(saved.findings_tech)) prefs.findings_tech = true; // the findings list in its technical depth
-    if (["new", "classic"].includes(saved.findings_page)) prefs.findings_page = saved.findings_page;
+    const pages = saved.pages ?? saved.findings_page; // the choice was made for the findings alone before
+    if (["new", "classic"].includes(pages)) prefs.pages = pages;
     return prefs;
   }
 
@@ -79,6 +80,7 @@ class ThemeMixin {
     if (key === "details" && this.prefs.details && this.isSimple() && this.prefs.moreUses >= 0) this.prefs.moreUses = Math.min(99, this.prefs.moreUses + 1); // counts how often the simple view is widened by hand
     if (key === "pageSize") { this.pageSize = value; this.pages = {}; }
     if (key === "language") this.ensureLanguage();
+    if (key === "pages") this.findOpen = "";
     this.savePrefs();
     this.render();
   }

@@ -50,7 +50,7 @@ function panel(lang = "en", extra = {}) {
   const el = new env.PanelClass();
   el._hass = { language: lang };
   el.data = DATA;
-  el.prefs = { ...el.prefs, findings_page: "classic" }; // the tests of the table look at the classic page; those of the new one ask for it
+  el.prefs = { ...el.prefs, pages: "classic" }; // the older tests look at the classic pages; those of the new ones ask for them
   return { el, ...env };
 }
 
@@ -998,7 +998,7 @@ test("display preferences are saved, validated, and turned into theme CSS", () =
   // a fresh panel reads them back; invalid values fall back to defaults
   assert.equal(panel("en", { localStorage: storage }).el.prefs.mode, "dark");
   const broken = panel("en", { localStorage: fakeStorage({ "ha_housekeeper.prefs": JSON.stringify({ size: "huge", mode: "x", scheme: "neon", pageSize: 7, startView: "nope", graphMode: "cube" }) }) }).el;
-  assert.equal(JSON.stringify(broken.prefs), JSON.stringify({ size: "normal", mode: "auto", scheme: "standard", density: "normal", motion: "auto", pageSize: 20, startView: "overview", graphMode: "list", language: "auto", view: "full", details: true, viewAsked: true, moreUses: 0, findings_page: "classic" })); // "classic" comes from panel() here
+  assert.equal(JSON.stringify(broken.prefs), JSON.stringify({ size: "normal", mode: "auto", scheme: "standard", density: "normal", motion: "auto", pageSize: 20, startView: "overview", graphMode: "list", language: "auto", view: "full", details: true, viewAsked: true, moreUses: 0, pages: "classic" })); // "classic" comes from panel() here
 });
 
 test("the start view preference applies unless a deep link says otherwise", () => {
@@ -12046,7 +12046,7 @@ function newFindings() {
   const follow = f("sensor.a", { cause_id: "device_down:d", urgency: "now" });
   const gone = key => f(key, { rule_id: "entity.state_missing", classification: "orphaned", topic: "unneeded" });
   const broken = f("ref", { rule_id: "automation.missing_entity", object_id: "automation.c", classification: "broken_reference", topic: "broken_references", affected_object: "light.gone", urgency: "soon", evidence: [{ location: "actions[0]" }] });
-  el.prefs = { ...el.prefs, findings_page: "new" };
+  el.prefs = { ...el.prefs, pages: "new" };
   el.view = "findingsNav";
   el.data = { ...DATA, objects: [...DATA.objects, { object_type: "device", object_id: "d", name: "Hub" }], edges: [], findings: [gone("sensor.old1"), broken, own, follow, gone("sensor.old2"), f("sensor.x", { rule_id: "entity.not_provided", topic: "unneeded" })],
     causes: [{ id: "device_down:d", kind: "device_down", object_type: "device", object_id: "d", name: "Hub", finding_key: own.key, follower_keys: [follow.key], follower_count: 1, total_followers: 1, child_ids: [], consumers: {}, impact: "high", urgency: "now", watching: false }] };
@@ -12054,15 +12054,18 @@ function newFindings() {
   return { ...env, el, own, follow, broken };
 }
 
-test("the findings page is the new one by default and the classic one by a setting", () => {
+test("one setting switches all rebuilt pages", () => {
   const { el } = newFindings();
-  assert.equal(el.sanitizePrefs({}).findings_page, "new");
-  assert.equal(el.sanitizePrefs({ findings_page: "x" }).findings_page, "new");
-  assert.equal(el.sanitizePrefs({ findings_page: "classic" }).findings_page, "classic");
+  const pages = saved => el.sanitizePrefs(saved).pages;
+  assert.deepEqual([pages({}), pages({ pages: "x" }), pages({ pages: "classic" })], ["new", "new", "classic"]);
+  assert.deepEqual([pages({ findings_page: "classic" }), pages({ findings_page: "classic", pages: "new" })], ["classic", "new"], "the choice made for the findings alone counts for all pages");
+  assert.ok(!("findings_page" in el.sanitizePrefs({ findings_page: "classic" })));
   assert.ok(el.findingsView().includes('class="fxpage'));
-  el.prefs = { ...el.prefs, findings_page: "classic" };
+  el.findOpen = "ref"; el.savePrefs = () => {};
+  el.setPref("pages", "classic");
+  assert.ok(!el.findOpen && el.view === "findingsNav", "the page stays, the open point closes");
   assert.ok(el.findingsView().includes('class="findsum topics"') && !el.findingsView().includes("fxpage"));
-  assert.ok(el.viewCard().includes('data-pref="findings_page|classic"'));
+  assert.equal(el.viewCard().split('data-pref="pages|classic"').length, 2);
 });
 
 test("the new findings page groups the points by level and bundles leftovers", () => {
@@ -12162,7 +12165,7 @@ test("the chart of a finding comes later and never blocks it", async () => {
 test("the help of the new findings page explains what stands there", () => {
   const { el } = newFindings();
   assert.ok(el.findingsHelp().includes(el.t("fxHelpFlow")) && !el.findingsHelp().includes(el.t("helpNAllT")));
-  el.prefs = { ...el.prefs, findings_page: "classic" };
+  el.prefs = { ...el.prefs, pages: "classic" };
   assert.ok(el.findingsHelp().includes(el.t("helpNAllT")) && !el.findingsHelp().includes(el.t("fxHelpFlow")));
 });
 

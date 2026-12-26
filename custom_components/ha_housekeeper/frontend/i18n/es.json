@@ -8328,8 +8328,6 @@
 "ovNextLine": "Próxima fecha: {what}, {when}",
 "ovTodo": "Por hacer",
 "ovTodoSub": "Lo más importante primero",
-"fxSetSect": "Página de hallazgos",
-"fxSetHint": "«Nueva» muestra a la izquierda lo que hay que hacer y al lado el hallazgo. «Clásica» es la tabla con mosaicos que ya conoces.",
 "fxSet_new": "Nueva",
 "fxSet_classic": "Clásica",
 "fxOpen": "{n} puntos abiertos",
@@ -8420,5 +8418,8 @@
 "snSent": "Enviado. Si no llega nada, revisa las notificaciones de la aplicación complementaria.",
 "snFailed": "No enviado a: {names}. Comprueba si la aplicación complementaria sigue conectada allí.",
 "snPrivacy": "Los nombres aparecen en la pantalla de bloqueo. Si el teléfono no está conectado a Home Assistant, el mensaje pasa por un servidor fuera de tu casa.",
-"snTest": "Enviar mensaje de prueba"
+"snTest": "Enviar mensaje de prueba",
+"pagesSect": "Páginas",
+"pagesFor": "Se aplica a:",
+"pagesHint": "«Nueva» muestra primero qué hay que hacer, con los detalles al lado. «Clásica» recupera las páginas anteriores con mosaicos y tablas."
 }

@@ -8328,8 +8328,6 @@
 "ovNextLine": "下一个日期：{what}，{when}",
 "ovTodo": "待办",
 "ovTodoSub": "最重要的在前",
-"fxSetSect": "发现项页面",
-"fxSetHint": "“新版”在左侧显示要做的事，旁边显示对应的发现项。“经典”是你熟悉的带磁贴的表格。",
 "fxSet_new": "新版",
 "fxSet_classic": "经典",
 "fxOpen": "{n} 个未处理事项",
@@ -8420,5 +8418,8 @@
 "snSent": "已发送。如果没有收到，请检查配套应用的通知设置。",
 "snFailed": "未发送到：{names}。请检查那里的配套应用是否仍处于登录状态。",
 "snPrivacy": "名称会显示在锁屏上。如果手机未连接到 Home Assistant，消息会经过你家以外的服务器。",
-"snTest": "发送测试消息"
+"snTest": "发送测试消息",
+"pagesSect": "页面",
+"pagesFor": "适用于：",
+"pagesHint": "“新版”先显示要做的事，旁边是详细信息。“经典”恢复之前带磁贴和表格的页面。"
 }

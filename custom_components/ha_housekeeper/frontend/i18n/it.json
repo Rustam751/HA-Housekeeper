@@ -8328,8 +8328,6 @@
 "ovNextLine": "Prossima data: {what}, {when}",
 "ovTodo": "Da fare",
 "ovTodoSub": "Prima le cose più importanti",
-"fxSetSect": "Pagina dei rilevamenti",
-"fxSetHint": "«Nuova» mostra a sinistra cosa c’è da fare e accanto il rilevamento. «Classica» è la tabella con i riquadri che conosci.",
 "fxSet_new": "Nuova",
 "fxSet_classic": "Classica",
 "fxOpen": "{n} punti aperti",
@@ -8420,5 +8418,8 @@
 "snSent": "Inviato. Se non arriva nulla, controlla le notifiche dell'app companion.",
 "snFailed": "Non inviato a: {names}. Controlla se l'app companion è ancora collegata lì.",
 "snPrivacy": "I nomi compaiono sulla schermata di blocco. Se il telefono non è collegato a Home Assistant, il messaggio passa da un server fuori casa tua.",
-"snTest": "Invia messaggio di prova"
+"snTest": "Invia messaggio di prova",
+"pagesSect": "Pagine",
+"pagesFor": "Vale per:",
+"pagesHint": "«Nuova» mostra prima cosa c’è da fare, con i dettagli accanto. «Classica» riporta le pagine precedenti con riquadri e tabelle."
 }
