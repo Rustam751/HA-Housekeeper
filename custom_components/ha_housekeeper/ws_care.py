@@ -13,7 +13,7 @@ from homeassistant.core import HomeAssistant, callback
 from .auto_pause import AutoPauseError
 from .backup_health import ATTEST_KINDS, backup_health
 from .battery_care import BatteryError, merged_types
-from .battery_forecast import battery_forecast
+from .battery_forecast import battery_forecast, battery_series
 from .const import DOMAIN
 from .events import DISMISS_REASONS
 from .exceptions import ACTIONS as EXCEPTION_ACTIONS
@@ -354,6 +354,30 @@ async def websocket_battery_trend(
         connection.send_error(msg["id"], "battery_trend_failed", f"{type(err).__name__}: {err}")
         return
     scanner.adopt_battery_forecast(result)  # the card shows what the panel shows
+    connection.send_result(msg["id"], _versioned(result))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/battery_series", vol.Required("entity_id"): str}
+)
+@websocket_api.async_response
+@with_scanner
+async def websocket_battery_series(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    scanner: InventoryScanner,
+) -> None:
+    """The daily levels of one battery with its limit, for a chart. Read-only."""
+    snapshot = await scanner.async_get_snapshot()
+    try:
+        result = await battery_series(
+            hass, scanner, snapshot, msg["entity_id"], timeout=RELIABILITY_TIMEOUT
+        )
+    except Exception as err:
+        connection.send_error(msg["id"], "battery_series_failed", f"{type(err).__name__}: {err}")
+        return
     connection.send_result(msg["id"], _versioned(result))
 
 
@@ -1302,5 +1326,6 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, websocket_goal_remove)
     websocket_api.async_register_command(hass, websocket_protection_set)
     websocket_api.async_register_command(hass, websocket_battery_trend)
+    websocket_api.async_register_command(hass, websocket_battery_series)
     websocket_api.async_register_command(hass, websocket_reminder_set)
     websocket_api.async_register_command(hass, websocket_note_set)

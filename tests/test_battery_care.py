@@ -3,17 +3,19 @@
 from __future__ import annotations
 
 from datetime import UTC, date, datetime, timedelta
+from types import SimpleNamespace
 
 import pytest
 from homeassistant.core import HomeAssistant
 
-from custom_components.ha_housekeeper import battery_voltage
+from custom_components.ha_housekeeper import battery_trend, battery_voltage
 from custom_components.ha_housekeeper.battery_care import (
     BatteryError,
     BatteryStore,
     merged_types,
     noted_types,
 )
+from custom_components.ha_housekeeper.battery_forecast import battery_forecast, battery_series
 from custom_components.ha_housekeeper.battery_trend import DAY, build, detect_replacement
 from custom_components.ha_housekeeper.criteria import CriteriaStore
 
@@ -289,3 +291,102 @@ def test_the_reply_of_a_type_change_keeps_the_noted_types() -> None:
         batteries=SimpleNamespace(types={}, custom_types=["LR44"]),
     )
     assert _battery_types_reply(scanner) == {"types": {"sensor.a": "9 V"}, "custom_types": ["LR44"]}  # type: ignore[arg-type]
+
+
+def _battery(object_id: str, unit: str, **extra: object) -> dict[str, object]:
+    return {
+        "object_type": "entity",
+        "object_id": object_id,
+        "name": object_id,
+        "device_class": "battery" if unit == "%" else "voltage",
+        "unit": unit,
+        "status": "active",
+        "has_statistics": True,
+        **extra,
+    }
+
+
+def _series_scanner(**types: str) -> SimpleNamespace:
+    return SimpleNamespace(
+        batteries=SimpleNamespace(
+            types={f"sensor.{key}": value for key, value in types.items()},
+            custom_types=[],
+            volt_classes={},
+            open_replacements=lambda found: found,
+        )
+    )
+
+
+def _reads(monkeypatch: pytest.MonkeyPatch, raw: dict[str, list[tuple[float, float]]]) -> list:
+    """The recorder answers with ``raw``; every query is noted."""
+    asked: list[list[str]] = []
+
+    def read(_hass: object, ids: list[str], _start: float, _end: float) -> dict[str, object]:
+        asked.append(list(ids))
+        return {k: v for k, v in raw.items() if k in ids}
+
+    monkeypatch.setattr(battery_trend, "read_series", read)
+    instance = SimpleNamespace(async_add_executor_job=lambda job, *args: _done(job(*args)))
+    monkeypatch.setattr("homeassistant.components.recorder.get_instance", lambda _hass: instance)
+    return asked
+
+
+async def _done(value: object) -> object:
+    return value
+
+
+async def test_the_series_of_one_battery_uses_what_the_forecast_read(
+    hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    raw = {"sensor.a": _series(*range(60, 50, -1)), "sensor.gone": _series(40, 20)}
+    asked = _reads(monkeypatch, raw)
+    snapshot = {
+        "meta": {"recorder_available": True, "low_battery_percent": 20},
+        "objects": [
+            _battery("sensor.a", "%"),
+            _battery("sensor.gone", "%", status="unavailable"),
+        ],
+    }
+    scanner = _series_scanner()
+    await battery_forecast(hass, scanner, snapshot)
+    found = await battery_series(hass, scanner, snapshot, "sensor.a")
+    assert found == {"kind": "battery", "points": raw["sensor.a"], "limit": 20, "unit": "%"}
+    assert asked == [["sensor.a"]]
+    # A device that is silent is not in the forecast: it is asked for alone.
+    found = await battery_series(hass, scanner, snapshot, "sensor.gone")
+    assert found["points"] == raw["sensor.gone"]
+    assert asked == [["sensor.a"], ["sensor.gone"]]
+
+
+async def test_the_series_knows_volts_and_refuses_other_entities(
+    hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    falling = [3000 - 10 * i for i in range(10)]
+    raw = {
+        "sensor.coin_battery_voltage": _series(*falling),
+        "sensor.other_battery_voltage": _series(*falling),
+        "sensor.few": _series(50),
+    }
+    asked = _reads(monkeypatch, raw)
+    snapshot = {
+        "meta": {"recorder_available": True, "low_battery_percent": 20},
+        "objects": [
+            _battery("sensor.coin_battery_voltage", "mV"),
+            _battery("sensor.other_battery_voltage", "mV"),
+            _battery("sensor.few", "%"),
+            _battery("sensor.pack", "%", battery_kind="storage"),
+            _battery("sensor.temperature", "°C", device_class="temperature"),
+        ],
+    }
+    scanner = _series_scanner(coin_battery_voltage="CR2032")
+    coin = await battery_series(hass, scanner, snapshot, "sensor.coin_battery_voltage")
+    assert (coin["unit"], coin["limit"]) == ("%", 20)
+    assert all(0 <= value <= 100 for _, value in coin["points"])
+    other = await battery_series(hass, scanner, snapshot, "sensor.other_battery_voltage")
+    assert other["unit"] == "V"
+    assert other["points"][0][1] == 3.0
+    assert 1 < other["limit"] < 3
+    before = len(asked)
+    for entity_id in ("sensor.few", "sensor.pack", "sensor.temperature", "sensor.unknown"):
+        assert await battery_series(hass, scanner, snapshot, entity_id) == {"kind": "none"}
+    assert len(asked) == before
