@@ -14,6 +14,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Any, Final
@@ -24,6 +25,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 from homeassistant.util import slugify
 
+from .causes import counts as says_something
 from .const import DOMAIN, PANEL_URL, SAFETY_NOTIFY_STORAGE_KEY, STORAGE_VERSION
 from .entry_name import entry_name
 from .impact import APP_RULE, DEVICE_RULE, ENTITY_OUTAGE_RULES, OUTAGE_RULE, REAUTH_RULE
@@ -36,7 +38,10 @@ _LOGGER = logging.getLogger(__name__)
 SAVE_DELAY = 5
 COOLDOWN: Final = timedelta(hours=4)  # what comes and goes is told again after this at the earliest
 LISTED = 5
+# Out, whether a finding says so right now or not: some are raised only a while after a restart.
+DOWN: Final = frozenset({"unavailable", "unknown", "orphaned", "problem"})
 TAG = f"{DOMAIN}_safety"  # one message on the phone: a later one takes its place
+CLEAR: Final[dict[str, Any]] = {"message": "clear_notification", "data": {"tag": TAG}}
 PHONE_DOMAIN = "mobile_app"
 OUTAGES: Final = frozenset(
     {*ENTITY_OUTAGE_RULES, *GONE_RULES, DEVICE_RULE, OUTAGE_RULE, REAUTH_RULE, APP_RULE}
@@ -137,23 +142,26 @@ def _heads_above(finding: dict[str, Any], causes: dict[str, dict[str, Any]]) -> 
         if cause.get("finding_key") and not cause.get("watching"):
             keys.add(cause["finding_key"])
         cause = causes.get(cause.get("parent_id") or "")
-    return keys
+    return keys - {finding["key"]}
 
 
 def _conditions(snapshot: dict[str, Any]) -> dict[str, str]:
     """Object -> its status. A device counts as active as long as it has entities, so it takes theirs."""
-    alive = {
-        o.get("device_id")
-        for o in snapshot["objects"]
-        if o["object_type"] == "entity" and o.get("status") == "active"
-    }
+    used: set[str | None] = set()
+    alive: set[str | None] = set()
+    for item in snapshot["objects"]:
+        if item["object_type"] == "entity" and item.get("status") != "disabled":
+            used.add(item.get("device_id"))
+            if item.get("status") == "active" and says_something(item):
+                alive.add(item.get("device_id"))
     result = {}
     for item in snapshot["objects"]:
-        status = item.get("status") or ""
-        silent = item["object_type"] == "device" and item["object_id"] not in alive
-        if item.get("state") == "unavailable" or (status == "active" and silent):
+        status, object_id = item.get("status") or "", item["object_id"]
+        if item.get("state") == "unavailable" and status != "disabled":
             status = "unavailable"
-        result[f"{item['object_type']}:{item['object_id']}"] = status
+        elif item["object_type"] == "device" and status == "active" and object_id not in alive:
+            status = "unavailable" if object_id in used else "disabled"
+        result[f"{item['object_type']}:{object_id}"] = status
     return result
 
 
@@ -166,8 +174,9 @@ def alarms(snapshot: dict[str, Any]) -> dict[str, str]:
     held = _held(findings)
     result: dict[str, str] = {}
     urgent = [f for f in findings if is_now(f) and concerns_safety(f)]
-    # What hangs on a cause comes last: it stands on its own when the cause is no safety matter itself.
-    for finding in sorted(urgent, key=lambda f: follows_cause(f, causes)):
+    # From the top down, so a cause comes before what hangs on it. That stands on its own when no cause
+    # above it is told.
+    for finding in sorted(urgent, key=lambda f: len(_heads_above(f, causes))):
         if follows_cause(finding, causes) and _heads_above(finding, causes) & set(result.values()):
             continue
         needs = finding.get("needs") or []
@@ -221,6 +230,7 @@ class SafetyNotify:
                     "at": at,
                     "open": item.get("open") is True,
                     "told": item.get("told") is True,
+                    "needs": [n for n in item.get("needs") or [] if isinstance(n, str)],
                 }
 
     @property
@@ -250,12 +260,15 @@ class SafetyNotify:
             self.items[key] = {"at": now.isoformat(), "open": True, "told": False}
 
     def observe(
-        self, snapshot: dict[str, Any], now: datetime, complete: bool = True
+        self,
+        snapshot: dict[str, Any],
+        now: datetime,
+        unread: Callable[[str], bool] = lambda key: False,
     ) -> Change | None:
         """What is new or back since the last scan; ``None`` when there is nothing to tell.
 
-        A finding that is missing says little: right after a restart some are not raised yet, and a scan that
-        is not ``complete`` did not read everything. So an outage ends with its object, not with its finding.
+        A finding that is missing says little: right after a restart some are not raised yet. So an outage ends
+        with its object, not with its finding. ``unread`` tells which objects this scan could not judge.
         """
         if not self.enabled:
             return None
@@ -266,17 +279,31 @@ class SafetyNotify:
             return None
         findings = snapshot["findings"]
         held, hidden = _held(findings), _held(findings, ignored=True)
+        # Still out, but no safety matter any more (a label was taken away, say).
+        demoted = {
+            _object_key(f)
+            for f in findings
+            if f["rule_id"] in OUTAGES | WATCHER_RULES and not f.get("ignored")
+        } - held
+        waits_for = {
+            _object_key(f): list(f["needs"])
+            for f in findings
+            if f["rule_id"] == "automation.blocked" and f.get("needs")
+        }
         conditions = _conditions(snapshot)
         change, dropped = Change(heads=alarms(snapshot)), False
         for key, item in list(self.items.items()):
             condition = conditions.get(key)
-            if key in hidden or condition in (None, "disabled"):
-                ended = complete  # put aside, removed or switched off: over, but not "back"
-            else:
-                ended = condition == "active" and (complete or key.startswith("entity:"))
+            if key in held:
+                item["needs"] = waits_for.get(key, [])
+            aside = key in hidden or key in demoted
+            # A blocked automation is switched on all the time: what it waits for tells whether it works.
+            stuck = any(conditions.get(f"entity:{e}") in DOWN for e in item.get("needs", []))
+            ended = aside or not (condition in DOWN or stuck or unread(key))
             if item["open"] and key not in held and ended:
                 item["open"] = False
-                if item["told"] and condition == "active" and key not in hidden:
+                # Put aside, removed or switched off is over, but not "back".
+                if item["told"] and condition == "active" and not aside:
                     change.back.append(key)
                 else:
                     dropped = dropped or item["told"]
@@ -285,7 +312,12 @@ class SafetyNotify:
         change.open = self.open
         for key in change.heads:
             if key not in self.items:  # neither open nor told about a short while ago
-                self.items[key] = {"at": now.isoformat(), "open": True, "told": True}
+                self.items[key] = {
+                    "at": now.isoformat(),
+                    "open": True,
+                    "told": True,
+                    "needs": waits_for.get(key, []),
+                }
                 change.new.append(key)
         if not (change.new or change.back or dropped):
             return None
@@ -299,6 +331,11 @@ class SafetyNotify:
         targets = list(self.phones)
         async with self._sending:
             await async_send(hass, change, snapshot, targets)
+
+    async def async_clear(self, hass: HomeAssistant, targets: list[str]) -> None:
+        """Take the message back from phones that are not chosen any more."""
+        async with self._sending:
+            await _push(hass, targets, CLEAR)
 
     @callback
     def renamed(self, old: str, new: str) -> None:
@@ -424,7 +461,7 @@ async def async_send(
 
     if not (change.new or change.back or change.open):
         persistent_notification.async_dismiss(hass, TAG)
-        return await _push(hass, targets, {"message": "clear_notification", "data": {"tag": TAG}})
+        return await _push(hass, targets, CLEAR)
     title, message = compose(hass, change, snapshot)
     path = f"/{PANEL_URL}?view=findingsNav"
     heads = {change.heads[key] for key in change.new}

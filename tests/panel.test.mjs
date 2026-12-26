@@ -12306,3 +12306,27 @@ test("the phones are read once per scan, and a failure is said once with a way t
   el.data.meta.scanned_at = "2"; el.notifyCard(); await settle();
   assert.equal(el.safetyNotify.open, 3);
 });
+
+test("an answer of a scan does not undo a tap that still waits, and a failure after a success is said", async () => {
+  const { el } = panel("en", { setTimeout });
+  const wait = ms => new Promise(done => setTimeout(done, ms)), chosen = () => el.safetyNotify.phones.filter(p => p.chosen).map(p => p.id).join();
+  let now = [], fail = false;
+  const answer = () => ({ enabled: true, open: 0, phones: ["a", "b"].map(id => ({ id, name: id, available: true, chosen: now.includes(id) })) });
+  el.render = () => { el.notifyCard(); }; el.failed = () => {};
+  el.data = { ...DATA, meta: { ...DATA.meta, scanned_at: "1", notify_safety: true } };
+  el._hass = { language: "en", callWS: async msg => { await wait(5); if (fail) throw new Error("x"); if (msg.phones) now = [...msg.phones]; return answer(); } };
+  el.notifyCard();
+  assert.ok(el.notifyCard().includes(el.t("snLoading")));
+  await wait(20);
+  el.setSafetyNotify({ phone: "a", chosen: true }); el.setSafetyNotify({ phone: "b", chosen: true });
+  el.data.meta.scanned_at = "2"; el.render();
+  await wait(8);
+  assert.equal(chosen(), "a,b");
+  el.setSafetyNotify({ phone: "a", chosen: false });
+  await wait(50);
+  assert.equal(chosen(), "b"); assert.equal(now.join(), "b");
+  fail = true; el.data.meta.scanned_at = "3"; el.render(); await wait(20);
+  assert.ok(el.notifyCard().includes("data-safety-retry") && el.notifyCard().includes('data-safety-phone="b"'));
+  el.view = "settings"; el.settingsTab = "scan";
+  assert.equal(el.liveStatus(), el.t("snLoadFailed"));
+});

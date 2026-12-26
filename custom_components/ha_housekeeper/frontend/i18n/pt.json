@@ -8412,6 +8412,7 @@
 "snDetail": "Quando falha um detetor de fumo, um sensor de fugas, uma fechadura ou algo semelhante, ou não funciona uma automatização que o vigia. Chega normalmente cerca de 15 minutos após a falha e aparece sempre também no Home Assistant. Não substitui um alarme.",
 "snPhone": "Aplicação companion",
 "snGone": "Já não existe no Home Assistant. Não recebe mensagens.",
+"snLoading": "A carregar telemóveis…",
 "snLoadFailed": "Não foi possível carregar os telemóveis.",
 "snNoPhone": "Nenhum telemóvel com a aplicação companion encontrado. Inicia sessão no Home Assistant na aplicação e permite as notificações. Até lá, a mensagem só aparece no Home Assistant.",
 "snNone": "Nenhum telemóvel acessível escolhido. A mensagem só aparece no Home Assistant.",

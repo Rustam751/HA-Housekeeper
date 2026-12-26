@@ -166,7 +166,10 @@ async def test_a_scan_without_the_finding_ends_nothing_while_the_thing_is_still_
     quiet = house(broken)
     quiet["objects"][0]["status"] = "orphaned"
     assert store.observe(quiet, NOW) is None
-    assert store.observe(house(outage(SMOKE)), NOW, complete=False) is None
+    assert (
+        store.observe(house(outage(SMOKE)), NOW, unread=lambda key: key.startswith("automation:"))
+        is None
+    )
     assert store.observe(house(outage(SMOKE), broken), NOW + timedelta(hours=5)) is None
     assert store.observe(house(broken), NOW).back == [SMOKE]
 
@@ -224,3 +227,88 @@ async def test_only_phones_are_loaded_and_a_missing_action_is_named(
     snapshot = house(finding("automation.missing_service", "automation.water", guards_safety=True))
     message = compose(hass, store.observe(snapshot, NOW), snapshot)[1]
     assert message == "automation.water: automation calls an action that does not exist."
+
+
+def thing(kind: str, object_id: str, status: str, **fields) -> dict:
+    return {"object_type": kind, "object_id": object_id, "status": status, **fields}
+
+
+@pytest.mark.parametrize(
+    "later",
+    [
+        [thing("app", "x", "stopped")],
+        [thing("device", "x", "empty")],
+        [
+            thing("device", "x", "active"),
+            thing("entity", "lock.x", "disabled", device_id="x"),
+        ],
+    ],
+)
+async def test_what_is_no_outage_any_more_does_not_stay_open(hass: HomeAssistant, later) -> None:
+    kind = later[0]["object_type"]
+    rule = "app.stopped_in_use" if kind == "app" else "device.down"
+    store = watching(hass)
+    assert store.observe(house(finding(rule, "x")), NOW).new == [f"{kind}:x"]
+    change = store.observe({**house(), "objects": later}, NOW)
+    assert (change.back, change.open) == ([], [])
+
+
+async def test_a_source_that_was_not_read_holds_only_its_own_things(hass: HomeAssistant) -> None:
+    store = watching(hass)
+    broken = finding("automation.rejected", "automation.water", guards_safety=True)
+    entry = finding("config_entry.not_loaded", "zha")
+    assert store.observe(house(entry, broken, outage(SMOKE)), NOW)
+    change = store.observe(
+        house(outage(SMOKE, ignored=True)), NOW, unread=lambda key: key.startswith("automation:")
+    )
+    assert (change.back, change.open) == (["config_entry:zha"], ["automation:automation.water"])
+
+
+async def test_a_blocked_automation_works_again_only_with_what_it_waits_for(
+    hass: HomeAssistant,
+) -> None:
+    blocked = finding(
+        "automation.blocked", "automation.water", guards_safety=True, needs=["lock.door"]
+    )
+    store = watching(hass)
+    assert store.observe(house(blocked), NOW).new
+    unknown = house()
+    unknown["objects"][1]["status"] = "unknown"
+    assert store.observe(unknown, NOW) is None
+    assert store.observe(house(), NOW).back == ["automation:automation.water"]
+
+
+async def test_a_button_is_no_sign_of_life_and_a_lost_label_is_not_back(
+    hass: HomeAssistant,
+) -> None:
+    store = watching(hass)
+    down = house(finding("device.down", "d"), outage(LOCK))
+    down["objects"] += [
+        thing("device", "d", "active"),
+        thing("entity", "button.d", "active", device_id="d", state="unknown"),
+        thing("entity", "lock.d", "unavailable", device_id="d"),
+    ]
+    assert len(store.observe(down, NOW).new) == 2
+    plain = outage(LOCK, reach="active")
+    change = store.observe({**down, "findings": [plain]}, NOW)
+    assert (change.back, change.open) == ([], ["device:d"])
+
+
+async def test_a_nested_chain_is_named_by_its_safety_cause_in_any_order(
+    hass: HomeAssistant,
+) -> None:
+    lock = outage(LOCK, cause_id="low")
+    device = finding("device.down", "d", cause_id="low")
+    hub = finding("config_entry.not_loaded", "zha", reach="active", cause_id="top")
+    causes = (
+        {"id": "top", "finding_key": hub["key"], "follower_keys": [], "child_ids": ["low"]},
+        {
+            "id": "low",
+            "parent_id": "top",
+            "finding_key": device["key"],
+            "follower_keys": [lock["key"]],
+            "child_ids": [],
+        },
+    )
+    change = watching(hass).observe(house(lock, device, hub, causes=causes), NOW)
+    assert (change.new, change.heads[LOCK]) == ([LOCK], device["key"])

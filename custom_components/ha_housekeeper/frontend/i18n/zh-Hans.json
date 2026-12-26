@@ -8412,6 +8412,7 @@
 "snDetail": "当烟雾探测器、漏水传感器、门锁或类似设备失效，或负责监视它们的自动化无法工作时发送。通常在失效约 15 分钟后到达，并且始终也会显示在 Home Assistant 中。不能替代警报器。",
 "snPhone": "配套应用",
 "snGone": "在 Home Assistant 中已不存在，不会收到消息。",
+"snLoading": "正在加载手机…",
 "snLoadFailed": "无法加载手机。",
 "snNoPhone": "未找到装有配套应用的手机。请在应用中登录 Home Assistant 并允许通知。在此之前，消息只显示在 Home Assistant 中。",
 "snNone": "未选择可用的手机。消息只显示在 Home Assistant 中。",
