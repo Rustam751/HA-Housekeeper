@@ -107,6 +107,7 @@ class FcInfoMixin {
   fcMayKey(f, id, long = false) {
     if (id === "entity_state_unknown" && f.reach === "safety") return `plain_${id}_may_long`;
     if (this.fcSilentNeeded(f)) return `plain_${id}_may_needed`;
+    if (f.guards) return `plain_${id}_may_guards`;  // only a switched-off automation carries it
     const has = kind => TEXT.en[`plain_${id}_may_${kind}`];
     return f.value_at_times && has("parts") ? `plain_${id}_may_parts` : long && has("long") ? `plain_${id}_may_long` : `plain_${id}_may`;
   }
@@ -374,6 +375,7 @@ Object.assign(TEXT.de, {
   plain_automation_stale_may: "Sie wird vielleicht nicht mehr gebraucht, oder ihr Auslöser kommt nicht mehr vor.",
   plain_automation_disabled_long_is: "Eine Automation ist schon lange ausgeschaltet.",
   plain_automation_disabled_long_may: "Vielleicht wurde sie vergessen oder durch eine andere ersetzt.",
+  plain_automation_disabled_long_may_guards: "Sie wacht über etwas Sicherheitsrelevantes. Schalte sie wieder ein, wenn du sie noch brauchst.",
   plain_missing_is: "Etwas zeigt auf etwas, das es nicht mehr gibt.",
   plain_missing_may: "Gesucht wird {target}. Meist wurde es entfernt, ersetzt oder umbenannt.",
   plain_dead_is: "Ein Teil einer Automation oder eines Skripts kann nie greifen.",
@@ -428,6 +430,7 @@ Object.assign(TEXT.en, {
   plain_automation_stale_may: "It may no longer be needed, or its trigger no longer happens.",
   plain_automation_disabled_long_is: "An automation has been switched off for a long time.",
   plain_automation_disabled_long_may: "It may be forgotten or replaced by another one.",
+  plain_automation_disabled_long_may_guards: "It watches over something safety-related. Switch it on again if you still need it.",
   plain_missing_is: "Something points at something that no longer exists.",
   plain_missing_may: "It looks for {target}. Usually it was removed, replaced or renamed.",
   plain_dead_is: "A part of an automation or script can never take effect.",

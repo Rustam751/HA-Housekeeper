@@ -150,7 +150,7 @@ class DiagnosisMixin {
       const runRow = this.runsRow(item), runWarn = (runRow?.findings || []).filter(f => f.level !== "info");
       runWarn.forEach(f => rows.push(this.check(t("knownRuns"), f.level, this.runFindingText(f).replace(/<[^>]+>/g, ""), t((RUN_FINDINGS[f.kind] || ["rfLabelFailing"])[0]))));
       const gone = [...new Set(broken.map(f => f.affected_object).filter(Boolean))];
-      cause = broken.length ? (gone.length === 1 ? t("cause_broken_one", { name: item.name || item.object_id, target: gone[0] }) : this.tCount("cause_automation_broken", broken.length)) : unused ? t(`cause_${unused.rule_id.split(".")[1]}`, { days: unused.evidence?.[0]?.days ?? "" }) : runWarn.length ? this.runFindingText(runWarn[0]).replace(/<[^>]+>/g, "") : t("cause_automation_ok");
+      cause = broken.length ? (gone.length === 1 ? t("cause_broken_one", { name: item.name || item.object_id, target: gone[0] }) : this.tCount("cause_automation_broken", broken.length)) : unused ? t(`cause_${unused.rule_id.split(".")[1]}${unused.guards ? "_guards" : ""}`, { days: unused.evidence?.[0]?.days ?? "" }) : runWarn.length ? this.runFindingText(runWarn[0]).replace(/<[^>]+>/g, "") : t("cause_automation_ok");
       if (runWarn.length && !broken.length && !unused) { hint = t(`rfHint_${runWarn[0].kind}`); tone = "warn"; }
       if (unused && !broken.length) { hint = t("hint_unused"); tone = "warn"; }
       if (broken.length) { hint = t("hint_automation_broken"); tone = "red"; }

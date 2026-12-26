@@ -770,7 +770,7 @@ class FixMixin {
   fixManyWays() {
     const picked = this.pickedFindings(), uniq = list => [...new Set(list)];
     const downs = uniq(picked.filter(f => this.stepsOf(f).disable).map(f => f.object_id));
-    const deletable = uniq(picked.filter(f => this.deletableAutomation(f)).map(f => f.object_id));
+    const deletable = uniq(picked.filter(f => this.batchDeletable(f)).map(f => f.object_id));
     const removable = uniq(picked.filter(f => this.stepsOf(f).remove).map(f => f.object_id));
     const labels = picked.filter(f => LABEL_TYPES.includes(this.findObject(this.findingKey(f))?.object_type) && f.classification !== "broken_reference").length;
     const btn = (kind, ids, label, cls = "btn") => `<button type="button" class="${cls}" data-fix-many-plan="${kind}" data-ids="${this.esc(JSON.stringify(ids))}"${this.planBusy ? " disabled" : ""}>${this.esc(`${this.t(label)} (${this.formatNumber(ids.length)})`)}</button>`;

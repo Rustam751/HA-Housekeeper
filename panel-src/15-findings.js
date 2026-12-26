@@ -526,7 +526,7 @@ class FindingsMixin {
     const facts = this.selectionFacts(), picked = facts.picked;
     const labels = picked.filter(f => LABEL_TYPES.includes(this.findObject(this.findingKey(f))?.object_type) && f.classification !== "broken_reference").length, marks = new Set(this.markTargets().values()).size;
     const removable = [...new Set(picked.filter(f => this.stepsOf(f).remove).map(f => f.object_id))];
-    const deletable = [...new Set(picked.filter(f => this.deletableAutomation(f)).map(f => f.object_id))];
+    const deletable = [...new Set(picked.filter(f => this.batchDeletable(f)).map(f => f.object_id))];
     const downs = [...new Set(picked.filter(f => this.stepsOf(f).disable).map(f => f.object_id))];
     const excs = new Set(picked.filter(f => { const o = this.findObject(this.findingKey(f)); return o && this.excTargetOf(o); }).map(f => this.findingKey(f))).size;  // objects, not findings
     if (!pageRows.length && !n) return "";

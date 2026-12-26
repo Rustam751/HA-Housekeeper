@@ -7910,6 +7910,13 @@ test("the way to fix an unused automation is deleting it with a preview, not a n
   const menu = el.rowMenu(f);
   assert.ok(!menu.includes("data-find-disable") && !menu.includes("data-auto-delete") && menu.includes("data-fix-open="), "disabling and deleting are ways of the Fix page; the menu has \"Fix\" only");
   assert.ok(!el.rowMenu({ ...f, rule_id: "automation.disabled_long" }).includes("data-find-disable"), "an automation that is off is not switched off again");
+  // One that watches over safety asks to be switched on again, and no batch takes it.
+  const guard = { ...f, rule_id: "automation.disabled_long", classification: "unused", guards: true, evidence: [{ days: 200 }] };
+  const item = { object_type: "automation", object_id: "automation.c", name: "Leak", status: "disabled", references: [] };
+  el.data = { ...el.data, objects: [item], edges: [], findings: [guard] };
+  assert.equal(el.fcPlainParts(guard, "automation:automation.c", item).may, "It watches over something safety-related. Switch it on again if you still need it.");
+  assert.equal(el.diagnose(item).cause, "It watches over something safety-related. Switch it on again if you still need it.");
+  assert.ok(el.deletableAutomation(guard) && !el.batchDeletable(guard) && !el.rowMenu(guard).includes(el.t("fixRowSubDelete")));
 });
 
 test("an exception is added from the menu of a finding or the selection bar, with its object picked, never as a form above the findings list", async () => {

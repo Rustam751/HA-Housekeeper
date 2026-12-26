@@ -164,6 +164,9 @@ class CausesMixin {
     return Boolean(f) && !f.ignored && this.findingTopic(f) === "unneeded" && f.rule_id.startsWith("entity.") && f.rule_id !== "entity.possible_duplicate";
   }
 
+  // An automation finding a batch may delete: never one that watches over safety, that is deleted on its own page only.
+  batchDeletable(f) { return this.deletableAutomation(f) && !f.guards; }
+
   // An automation finding the plan to delete the automation answers.
   deletableAutomation(f) {
     return Boolean(f) && !f.ignored && UNNEEDED_AUTOMATION_RULES.includes(f.rule_id);
@@ -254,7 +257,7 @@ class CausesMixin {
     const plan = this.planSub();
     const steps = this.findingSteps(f, object);
     const solve = f.ignored ? [] : [
-      e("mdi:wrench-outline", this.fixLabelKey(f), `data-fix-open="${key}"`, this.t(this.deletableAutomation(f) ? "fixRowSubDelete" : "fixRowSub")),
+      e("mdi:wrench-outline", this.fixLabelKey(f), `data-fix-open="${key}"`, this.t(this.batchDeletable(f) ? "fixRowSubDelete" : "fixRowSub")),
       steps.remove ? e("mdi:delete-outline", "actRemove", `data-find-remove="${this.esc(f.object_id)}"`, plan) : null,
       this.brokenEntityFinding(f) ? e("mdi:swap-horizontal", "actReplaceThis", `data-act-replace="${this.esc(f.affected_object)}"${f.suggestions?.[0] ? ` data-repl-new="${this.esc(f.suggestions[0])}"` : ""}`, f.suggestions?.[0] ? `${f.affected_object} → ${f.suggestions[0]}` : f.affected_object) : null,
       steps.disable && !this.staleAutomation(f) ? e("mdi:cancel", "actDisable", `data-find-disable="${this.esc(f.object_id)}"`, this.downEntityFinding(f) && !this.fcReadOnly() ? this.t("actDisableThenRemove", { days: this.formatNumber(this.data?.meta?.quarantine_days ?? 14) }) : plan) : null,
@@ -278,7 +281,7 @@ class CausesMixin {
     ];
     if (compact && !f.ignored) {
       // A due finding has "Postpone again …" already; the 30 days in one click would be a second "later" beside it.
-      const quick = [e("mdi:wrench-outline", "actEdit", `data-fix-open="${key}"`, this.t(this.deletableAutomation(f) ? "fixRowSubDelete" : "actEditSub")), due.length ? null : e("mdi:clock-outline", "actLater30", `data-quick-later="${key}"`, this.t("actLater30Sub"))];
+      const quick = [e("mdi:wrench-outline", "actEdit", `data-fix-open="${key}"`, this.t(this.batchDeletable(f) ? "fixRowSubDelete" : "actEditSub")), due.length ? null : e("mdi:clock-outline", "actLater30", `data-quick-later="${key}"`, this.t("actLater30Sub"))];
       // A due finding keeps its two answers ahead of everything else: keep it so once more, or set a new time.
       const target = this.sharedTarget(f);
       if (target) quick.splice(1, 0, { ...e("mdi:wrench-outline", "fixAllOpen", `data-fix-all="${this.esc(target.id)}"`, this.problemTitle(f)), vars: { n: this.formatNumber(target.total_followers) } });

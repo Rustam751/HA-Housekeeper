@@ -205,7 +205,7 @@ class BackupCleanupMixin {
     });
     root.querySelector("[data-bkc-pick]")?.addEventListener("click", () => this.loadBackupCleanup(true));
     root.querySelector("[data-bkc-plan]")?.addEventListener("click", () => this.backupDeletePlan());
-    root.querySelectorAll("[data-fsel-delete-auto]").forEach(el => el.addEventListener("click", () => this.automationDeleteMany([...new Set(this.pickedFindings().filter(f => this.deletableAutomation(f)).map(f => f.object_id))])));
+    root.querySelectorAll("[data-fsel-delete-auto]").forEach(el => el.addEventListener("click", () => this.automationDeleteMany([...new Set(this.pickedFindings().filter(f => this.batchDeletable(f)).map(f => f.object_id))])));
     root.querySelectorAll("[data-auto-delete]").forEach(el => el.addEventListener("click", () => this.automationDeletePlan(el.dataset.autoDelete)));
   }
 }

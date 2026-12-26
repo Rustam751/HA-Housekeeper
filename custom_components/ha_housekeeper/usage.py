@@ -29,6 +29,11 @@ _DEAD_STATES = ("unavailable", "unknown")
 _LEFT_OUT = ("exclude", "ignore", "blacklist")  # in the path of a setting: named to be left alone
 _CRITICAL = "critical:"
 _PLACES = ("device", "area", "floor", "label")
+# Triggers on a place that watch over something that can be safety-related.
+GUARD_TRIGGERS = (
+    "moisture", "lock", "valve", "siren", "alarm_control_panel", "garage_door", "gate",
+    "air_quality",
+)  # fmt: skip
 # Where the triggers of Home Assistant take other device classes than their name says.
 _TRIGGER_ALSO = {"garage_door": ("garage",), "battery": ("battery_charging",)}
 _AIR_CLASSES = {"gas": "gas", "co": "carbon_monoxide", "smoke": "smoke"}
@@ -213,6 +218,14 @@ class Targets:
         own = self._primary(self._by.get(("label", place), ()), False)
         return own | self._primary(found, primary)
 
+    def on_device(self, device: str) -> frozenset[str]:
+        """All that is on a device and not disabled: its device triggers may mean any of it."""
+        return frozenset(
+            e
+            for e in self._by.get(("device", device), ())
+            if self.entities[e].get("status") != "disabled"
+        )
+
     def places(self, node: dict[str, Any]) -> list[tuple[str, str]]:
         """The devices, areas, floors and labels a call or a trigger names."""
         return [(kind, p) for kind in _PLACES for p in sorted(_named(node, f"{kind}_id"))]
@@ -303,17 +316,25 @@ def _aims(
             for device in sorted(_named(node, "device_id")):
                 yield f"device:{device}", entity, True, False
     for node in _nodes(_enabled([item.get("triggers") or [], *waits])):
-        name = node.get("trigger") or node.get("platform")
-        if not isinstance(name, str) or "." not in name:
+        if not (taken := trigger_takes(node)):
             continue
-        what, _, event = name.partition(".")
-        names = (what, *_TRIGGER_ALSO.get(what, ()))
-        if what == "air_quality":
-            names = (_AIR_CLASSES.get(event.split("_")[0], what),)
+        what, names = taken
         for kind, place in targets.places(node):
             # The battery triggers of Home Assistant take diagnostic entities too.
             hit = targets.matching(kind, place, names, classes=True, primary=what != "battery")
             yield f"{kind}:{place}", hit, kind == "device" or len(hit) == 1, False
+
+
+def trigger_takes(node: dict[str, Any]) -> tuple[str, tuple[str, ...]] | None:
+    """For a trigger of the form ``what.event`` on places: ``what`` and the domains or device
+    classes it takes there."""
+    name = node.get("trigger") or node.get("platform")
+    if not isinstance(name, str) or "." not in name:
+        return None
+    what, _, event = name.partition(".")
+    if what == "air_quality":
+        return what, (_AIR_CLASSES.get(event.split("_")[0], what),)
+    return what, (what, *_TRIGGER_ALSO.get(what, ()))
 
 
 def call_targets(items: list[dict[str, Any]], targets: Targets) -> list[CallTarget]:
@@ -504,6 +525,34 @@ def direct_sources(
         for made, sources in _links(by_key, edges).into.items()
         if not made.startswith(("person.", "scene."))
     }
+
+
+def critical_around(
+    objects: list[dict[str, Any]], edges: list[dict[str, Any]], indirect: dict[str, Use]
+) -> dict[str, str]:
+    """Per entity ID the critical entity a trigger on it watches over: one that lives on it
+    (``indirect``), or one inside it, a group or helper, over any number of steps. One of several
+    members is enough here, the trigger still hears of it."""
+    found = {e: use.critical for e, use in indirect.items() if use.critical}
+    made_of: dict[str, list[str]] = {}
+    for made, sources in direct_sources(objects, edges).items():
+        for source in sources:
+            made_of.setdefault(source, []).append(made)
+    off = {
+        o["object_id"]
+        for o in objects
+        if o["object_type"] == "entity" and o.get("status") == "disabled"
+    }
+    todo = [(e, e) for e in critical_entities(objects) if e not in off]
+    seen: set[str] = set()
+    while todo:
+        entity_id, critical = todo.pop()
+        for made in made_of.get(entity_id, ()):
+            if made not in seen:
+                seen.add(made)
+                found[made] = critical
+                todo.append((made, critical))
+    return found
 
 
 def _key(entity_id: str) -> str:

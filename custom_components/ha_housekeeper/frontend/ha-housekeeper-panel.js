@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"85fed98976"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"345f601f7c"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"66661c78ff"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"fdfdf47ace"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"19a2fb215c"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"604fa62574"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"cff4ab3571"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"f2d524caf8"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"09986cf69f"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"092b9eb6f3"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"6069355c3b"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"dfe31d64ee"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"27f8f29731"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"5f5b2b0cb3"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"809c2c775f"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"8a301e9405"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"131617d30d"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"9ab69636cb"}];
 
 const TEXT = {
   de: {
@@ -77,6 +77,7 @@ const TEXT = {
     cause_never_triggered: "Die Automation ist eingeschaltet, wurde aber seit mindestens {days} Tagen nie ausgelöst. Vielleicht passt ein Trigger nicht mehr oder sie wird nicht mehr gebraucht.",
     cause_stale: "Die Automation wurde seit {days} Tagen nicht mehr ausgelöst. Vielleicht passt ein Trigger nicht mehr oder sie wird nicht mehr gebraucht.",
     cause_disabled_long: "Die Automation ist seit {days} Tagen ausgeschaltet. Wenn sie nicht mehr gebraucht wird, kann sie später entfernt werden.",
+    cause_disabled_long_guards: "Sie wacht über etwas Sicherheitsrelevantes. Schalte sie wieder ein, wenn du sie noch brauchst.",
     hint_unused: "Prüfen, ob die Automation noch gebraucht wird. Housekeeper ändert nichts.",
     cause_duplicate: "Es gibt eine funktionierende Entität mit fast gleicher ID von derselben Integration ({twin}). Diese hier ist sehr wahrscheinlich ein Überbleibsel, etwa nach dem erneuten Hinzufügen des Geräts.",
     hint_duplicate: "Die funktionierende Entität öffnen und vergleichen. Erst wenn nichts mehr auf diese Entität verweist, ist sie ein Kandidat zum Entfernen.",
@@ -260,6 +261,7 @@ const TEXT = {
     cause_never_triggered: "The automation is switched on but has never run in at least {days} days. A trigger may no longer match, or it may not be needed any more.",
     cause_stale: "The automation has not run for {days} days. A trigger may no longer match, or it may not be needed any more.",
     cause_disabled_long: "The automation has been switched off for {days} days. If it is not needed any more, it can be removed later.",
+    cause_disabled_long_guards: "It watches over something safety-related. Switch it on again if you still need it.",
     hint_unused: "Check whether the automation is still needed. Housekeeper changes nothing.",
     cause_duplicate: "A working entity with an almost identical ID from the same integration exists ({twin}). This one is very likely a leftover, for example after re-adding the device.",
     hint_duplicate: "Open the working entity and compare. Only when nothing references this entity any more is it a candidate for removal.",
@@ -4523,7 +4525,7 @@ class FindingsMixin {
     const facts = this.selectionFacts(), picked = facts.picked;
     const labels = picked.filter(f => LABEL_TYPES.includes(this.findObject(this.findingKey(f))?.object_type) && f.classification !== "broken_reference").length, marks = new Set(this.markTargets().values()).size;
     const removable = [...new Set(picked.filter(f => this.stepsOf(f).remove).map(f => f.object_id))];
-    const deletable = [...new Set(picked.filter(f => this.deletableAutomation(f)).map(f => f.object_id))];
+    const deletable = [...new Set(picked.filter(f => this.batchDeletable(f)).map(f => f.object_id))];
     const downs = [...new Set(picked.filter(f => this.stepsOf(f).disable).map(f => f.object_id))];
     const excs = new Set(picked.filter(f => { const o = this.findObject(this.findingKey(f)); return o && this.excTargetOf(o); }).map(f => this.findingKey(f))).size;  // objects, not findings
     if (!pageRows.length && !n) return "";
@@ -8268,7 +8270,7 @@ class DiagnosisMixin {
       const runRow = this.runsRow(item), runWarn = (runRow?.findings || []).filter(f => f.level !== "info");
       runWarn.forEach(f => rows.push(this.check(t("knownRuns"), f.level, this.runFindingText(f).replace(/<[^>]+>/g, ""), t((RUN_FINDINGS[f.kind] || ["rfLabelFailing"])[0]))));
       const gone = [...new Set(broken.map(f => f.affected_object).filter(Boolean))];
-      cause = broken.length ? (gone.length === 1 ? t("cause_broken_one", { name: item.name || item.object_id, target: gone[0] }) : this.tCount("cause_automation_broken", broken.length)) : unused ? t(`cause_${unused.rule_id.split(".")[1]}`, { days: unused.evidence?.[0]?.days ?? "" }) : runWarn.length ? this.runFindingText(runWarn[0]).replace(/<[^>]+>/g, "") : t("cause_automation_ok");
+      cause = broken.length ? (gone.length === 1 ? t("cause_broken_one", { name: item.name || item.object_id, target: gone[0] }) : this.tCount("cause_automation_broken", broken.length)) : unused ? t(`cause_${unused.rule_id.split(".")[1]}${unused.guards ? "_guards" : ""}`, { days: unused.evidence?.[0]?.days ?? "" }) : runWarn.length ? this.runFindingText(runWarn[0]).replace(/<[^>]+>/g, "") : t("cause_automation_ok");
       if (runWarn.length && !broken.length && !unused) { hint = t(`rfHint_${runWarn[0].kind}`); tone = "warn"; }
       if (unused && !broken.length) { hint = t("hint_unused"); tone = "warn"; }
       if (broken.length) { hint = t("hint_automation_broken"); tone = "red"; }
@@ -13493,6 +13495,9 @@ class CausesMixin {
     return Boolean(f) && !f.ignored && this.findingTopic(f) === "unneeded" && f.rule_id.startsWith("entity.") && f.rule_id !== "entity.possible_duplicate";
   }
 
+  // An automation finding a batch may delete: never one that watches over safety, that is deleted on its own page only.
+  batchDeletable(f) { return this.deletableAutomation(f) && !f.guards; }
+
   // An automation finding the plan to delete the automation answers.
   deletableAutomation(f) {
     return Boolean(f) && !f.ignored && UNNEEDED_AUTOMATION_RULES.includes(f.rule_id);
@@ -13583,7 +13588,7 @@ class CausesMixin {
     const plan = this.planSub();
     const steps = this.findingSteps(f, object);
     const solve = f.ignored ? [] : [
-      e("mdi:wrench-outline", this.fixLabelKey(f), `data-fix-open="${key}"`, this.t(this.deletableAutomation(f) ? "fixRowSubDelete" : "fixRowSub")),
+      e("mdi:wrench-outline", this.fixLabelKey(f), `data-fix-open="${key}"`, this.t(this.batchDeletable(f) ? "fixRowSubDelete" : "fixRowSub")),
       steps.remove ? e("mdi:delete-outline", "actRemove", `data-find-remove="${this.esc(f.object_id)}"`, plan) : null,
       this.brokenEntityFinding(f) ? e("mdi:swap-horizontal", "actReplaceThis", `data-act-replace="${this.esc(f.affected_object)}"${f.suggestions?.[0] ? ` data-repl-new="${this.esc(f.suggestions[0])}"` : ""}`, f.suggestions?.[0] ? `${f.affected_object} → ${f.suggestions[0]}` : f.affected_object) : null,
       steps.disable && !this.staleAutomation(f) ? e("mdi:cancel", "actDisable", `data-find-disable="${this.esc(f.object_id)}"`, this.downEntityFinding(f) && !this.fcReadOnly() ? this.t("actDisableThenRemove", { days: this.formatNumber(this.data?.meta?.quarantine_days ?? 14) }) : plan) : null,
@@ -13607,7 +13612,7 @@ class CausesMixin {
     ];
     if (compact && !f.ignored) {
       // A due finding has "Postpone again …" already; the 30 days in one click would be a second "later" beside it.
-      const quick = [e("mdi:wrench-outline", "actEdit", `data-fix-open="${key}"`, this.t(this.deletableAutomation(f) ? "fixRowSubDelete" : "actEditSub")), due.length ? null : e("mdi:clock-outline", "actLater30", `data-quick-later="${key}"`, this.t("actLater30Sub"))];
+      const quick = [e("mdi:wrench-outline", "actEdit", `data-fix-open="${key}"`, this.t(this.batchDeletable(f) ? "fixRowSubDelete" : "actEditSub")), due.length ? null : e("mdi:clock-outline", "actLater30", `data-quick-later="${key}"`, this.t("actLater30Sub"))];
       // A due finding keeps its two answers ahead of everything else: keep it so once more, or set a new time.
       const target = this.sharedTarget(f);
       if (target) quick.splice(1, 0, { ...e("mdi:wrench-outline", "fixAllOpen", `data-fix-all="${this.esc(target.id)}"`, this.problemTitle(f)), vars: { n: this.formatNumber(target.total_followers) } });
@@ -21761,7 +21766,7 @@ class BackupCleanupMixin {
     });
     root.querySelector("[data-bkc-pick]")?.addEventListener("click", () => this.loadBackupCleanup(true));
     root.querySelector("[data-bkc-plan]")?.addEventListener("click", () => this.backupDeletePlan());
-    root.querySelectorAll("[data-fsel-delete-auto]").forEach(el => el.addEventListener("click", () => this.automationDeleteMany([...new Set(this.pickedFindings().filter(f => this.deletableAutomation(f)).map(f => f.object_id))])));
+    root.querySelectorAll("[data-fsel-delete-auto]").forEach(el => el.addEventListener("click", () => this.automationDeleteMany([...new Set(this.pickedFindings().filter(f => this.batchDeletable(f)).map(f => f.object_id))])));
     root.querySelectorAll("[data-auto-delete]").forEach(el => el.addEventListener("click", () => this.automationDeletePlan(el.dataset.autoDelete)));
   }
 }
@@ -27804,7 +27809,7 @@ class FixMixin {
   fixManyWays() {
     const picked = this.pickedFindings(), uniq = list => [...new Set(list)];
     const downs = uniq(picked.filter(f => this.stepsOf(f).disable).map(f => f.object_id));
-    const deletable = uniq(picked.filter(f => this.deletableAutomation(f)).map(f => f.object_id));
+    const deletable = uniq(picked.filter(f => this.batchDeletable(f)).map(f => f.object_id));
     const removable = uniq(picked.filter(f => this.stepsOf(f).remove).map(f => f.object_id));
     const labels = picked.filter(f => LABEL_TYPES.includes(this.findObject(this.findingKey(f))?.object_type) && f.classification !== "broken_reference").length;
     const btn = (kind, ids, label, cls = "btn") => `<button type="button" class="${cls}" data-fix-many-plan="${kind}" data-ids="${this.esc(JSON.stringify(ids))}"${this.planBusy ? " disabled" : ""}>${this.esc(`${this.t(label)} (${this.formatNumber(ids.length)})`)}</button>`;
@@ -30829,6 +30834,7 @@ class FcInfoMixin {
   fcMayKey(f, id, long = false) {
     if (id === "entity_state_unknown" && f.reach === "safety") return `plain_${id}_may_long`;
     if (this.fcSilentNeeded(f)) return `plain_${id}_may_needed`;
+    if (f.guards) return `plain_${id}_may_guards`;  // only a switched-off automation carries it
     const has = kind => TEXT.en[`plain_${id}_may_${kind}`];
     return f.value_at_times && has("parts") ? `plain_${id}_may_parts` : long && has("long") ? `plain_${id}_may_long` : `plain_${id}_may`;
   }
@@ -31096,6 +31102,7 @@ Object.assign(TEXT.de, {
   plain_automation_stale_may: "Sie wird vielleicht nicht mehr gebraucht, oder ihr Auslöser kommt nicht mehr vor.",
   plain_automation_disabled_long_is: "Eine Automation ist schon lange ausgeschaltet.",
   plain_automation_disabled_long_may: "Vielleicht wurde sie vergessen oder durch eine andere ersetzt.",
+  plain_automation_disabled_long_may_guards: "Sie wacht über etwas Sicherheitsrelevantes. Schalte sie wieder ein, wenn du sie noch brauchst.",
   plain_missing_is: "Etwas zeigt auf etwas, das es nicht mehr gibt.",
   plain_missing_may: "Gesucht wird {target}. Meist wurde es entfernt, ersetzt oder umbenannt.",
   plain_dead_is: "Ein Teil einer Automation oder eines Skripts kann nie greifen.",
@@ -31150,6 +31157,7 @@ Object.assign(TEXT.en, {
   plain_automation_stale_may: "It may no longer be needed, or its trigger no longer happens.",
   plain_automation_disabled_long_is: "An automation has been switched off for a long time.",
   plain_automation_disabled_long_may: "It may be forgotten or replaced by another one.",
+  plain_automation_disabled_long_may_guards: "It watches over something safety-related. Switch it on again if you still need it.",
   plain_missing_is: "Something points at something that no longer exists.",
   plain_missing_may: "It looks for {target}. Usually it was removed, replaced or renamed.",
   plain_dead_is: "A part of an automation or script can never take effect.",

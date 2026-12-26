@@ -228,7 +228,7 @@ from .state_returns import read_returns
 from .system_checks import goal_checks, goals_in_use, service_checks
 from .system_usage import has_supervisor, read_resources, supervisor_get
 from .urgency import apply_urgency, chain_keys, linked_devices
-from .usage import Use, aimed_at, indirect_use
+from .usage import Targets, Use, call_targets, critical_around, indirect_use
 from .view_counts import view_counts
 from .visits import VisitStore
 from .watch import WATCH_KINDS, WatchStore, evaluate, make_before, next_due
@@ -887,13 +887,6 @@ def _entity_findings(
 def _unjudged(left_out: set[str], not_judged: Callable[[str], bool]) -> Callable[[str], bool]:
     """What a scan did not say anything about, the silent devices left out of it included."""
     return lambda key: key in left_out or not_judged(key)
-
-
-def _trigger_ids(objects: list[dict[str, Any]], registry: er.EntityRegistry) -> set[str]:
-    """The critical entities as a trigger may name them: a device trigger uses the registry id."""
-    critical = critical_entities(objects)
-    ids = {entry.id for i in critical if (entry := registry.async_get(i))}
-    return ids | critical.keys()
 
 
 def _keep_safety(
@@ -2322,7 +2315,8 @@ class InventoryScanner:
                 item["labels"] = sorted(entry.labels) if entry is not None else []
         # Only now is it known what hangs on a device, which shortens its limit.
         registry_ids = {e.id: e.entity_id for e in _registry_entries(entity_registry.entities)}
-        aimed = aimed_at(objects, registry_ids)
+        targets = Targets.from_objects(objects, registry_ids)
+        aimed = call_targets(objects, targets)
         indirect = indirect_use(objects, edges, aimed)
         weights = device_weights(objects, edges, indirect)
         self.mqtt_silent.annotate(
@@ -2503,9 +2497,16 @@ class InventoryScanner:
         await self._mark_yaml_homes(findings, automations)
         blocked = blocked_automation_findings(automations, findings)
         blocked += dead_effect_findings(automations, findings)
-        idle = stuck_by_outage(automations, findings) | guarding(
-            automations, _trigger_ids(objects, entity_registry_entries)
+        guards = guarding(
+            automations,
+            critical_entities(objects),
+            targets,
+            critical_around(objects, edges, indirect),
         )
+        for finding in findings:  # switched off, it stays a finding; but not one to remove
+            if finding["rule_id"] == "automation.disabled_long" and finding["object_id"] in guards:
+                finding["guards"] = True
+        idle = stuck_by_outage(automations, findings) | guards
         findings[:] = [
             f
             for f in findings

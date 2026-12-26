@@ -462,6 +462,8 @@ def findings(
         }
         if finding.get("affected_object"):
             item["affected"] = finding["affected_object"]
+        if finding.get("guards"):
+            item["guards"] = True
         if finding.get("ignored"):
             info = finding.get("ignore_info") or {}
             item["decision"] = {

@@ -270,7 +270,9 @@ def _unneeded_ways(finding: dict[str, Any]) -> list[dict[str, Any]]:
         ways = []
         if rule_id in DISABLEABLE_AUTOMATION_RULES:
             ways.append(_way("disable_automation", "panel", not safety))
-        ways += [_way("delete_automation", "panel"), _way("cleanup_round", "panel")]
+        ways.append(_way("delete_automation", "panel"))
+        if not finding.get("guards"):  # the round leaves out what watches over safety
+            ways.append(_way("cleanup_round", "panel"))
         return ways
     ways = [_way("cleanup_round", "panel", True)]
     if rule_id.partition(".")[0] in NOTE_DOMAINS:

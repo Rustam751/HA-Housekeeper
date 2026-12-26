@@ -11,6 +11,12 @@ from custom_components.ha_housekeeper.hygiene import (
     mark_duplicates,
     rejected_findings,
 )
+from custom_components.ha_housekeeper.usage import (
+    Targets,
+    critical_around,
+    critical_entities,
+    indirect_use,
+)
 
 NOW = datetime(2026, 10, 7, tzinfo=UTC)
 
@@ -233,4 +239,91 @@ def test_an_automation_that_waits_for_a_leak_is_not_unused() -> None:
         ),
         _automation("automation.check", "active", references=refs((leak, "USES_AS_CONDITION"))),
     ]
-    assert guarding(automations, {leak, lock}) == {"automation.alarm"}
+    assert guarding(automations, {leak, lock}, Targets({}, {}, []), {}) == {"automation.alarm"}
+
+    def item(kind, object_id, **extra):
+        return {"object_type": kind, "object_id": object_id, "status": "active", **extra}
+
+    def entity(entity_id, **extra):
+        return item("entity", entity_id, **extra)
+
+    objects = [
+        item("area", "cellar", floor_id="basement", labels=["damp"]),
+        item("area", "hall"),
+        item("device", "a" * 32, area_id="cellar"),
+        item("device", "b" * 32, area_id="hall"),
+        entity(leak, device_id="a" * 32, device_class="moisture"),
+        entity("light.cellar", area_id="cellar"),
+        entity(lock, area_id="hall"),
+        entity("switch.bolt", device_id="b" * 32),
+        entity("binary_sensor.any_water"),
+        entity("lock.bolt"),
+        item("config_entry", "helper", domain="switch_as_x"),
+    ]
+    edges = [
+        {
+            "source": "entity:binary_sensor.any_water",
+            "target": f"entity:{leak}",
+            "relation": "INCLUDES",
+        },
+        {"source": "config_entry:helper", "target": "entity:lock.bolt", "relation": "PROVIDES"},
+        {"source": "config_entry:helper", "target": "entity:switch.bolt", "relation": "REFERENCES"},
+    ]
+    targets = Targets.from_objects(objects, {"reg-leak": leak, "reg-lamp": "light.cellar"})
+    feeds = critical_around(objects, edges, indirect_use(objects, edges))
+    assert feeds == {"binary_sensor.any_water": leak, "switch.bolt": "lock.bolt"}
+
+    def wet(**target):
+        return {"trigger": "moisture.detected", "target": target}
+
+    def device(device_id, **extra):
+        return {"trigger": "device", "device_id": device_id, "type": "moist", **extra}
+
+    def template(entity_id):
+        return {"trigger": "template", "value_template": f"{{{{ is_state('{entity_id}', 'on') }}}}"}
+
+    def state(entity_id, **extra):
+        return {"trigger": "state", "entity_id": entity_id, **extra}
+
+    triggers = {
+        "device": device("a" * 32),
+        "device_entity": device("a" * 32, entity_id="reg-leak"),
+        "area": wet(area_id="cellar"),
+        "floor": wet(floor_id="basement"),
+        "label": wet(label_id="damp"),
+        "template": template(leak),
+        "group": state("binary_sensor.any_water"),
+        "source": state("switch.bolt"),
+        # Not watched: another entity of the device, no such kind there, another kind, switched off.
+        "other_entity": device("a" * 32, entity_id="reg-lamp"),
+        "no_leak_there": wet(area_id="hall"),
+        "lights": {"trigger": "light.turned_on", "target": {"area_id": "cellar"}},
+        "off": state("binary_sensor.any_water", enabled=False),
+        "off_area": {**wet(area_id="cellar"), "enabled": False},
+    }
+    automations = [
+        _automation(f"automation.{name}", "active", triggers=[trigger])
+        for name, trigger in triggers.items()
+    ]
+    automations.append(
+        _automation(
+            "automation.waits",
+            "active",
+            triggers=[],
+            actions=[{"wait_for_trigger": [state(leak)]}],
+            conditions=[template(leak)],
+        )
+    )
+    assert guarding(automations, critical_entities(objects), targets, feeds) == {
+        f"automation.{name}"
+        for name in (
+            "device",
+            "device_entity",
+            "area",
+            "floor",
+            "label",
+            "template",
+            "group",
+            "source",
+        )
+    }
