@@ -414,6 +414,36 @@ def test_a_leak_sensor_unknown_after_a_restart_waits_a_day_before_it_calls() -> 
     assert [f["urgency"] for f in judged(30)] == ["now", "now"]
     assert [f["urgency"] for f in judged(2, "entity.state_unavailable")] == ["now", "now"]
 
+    def with_neighbour(hours: float, rule: str = "entity.state_unknown", **neighbour) -> list[dict]:
+        ids = ("binary_sensor.leak", "sensor.battery")
+        objects = [
+            _entity(ids[0], device_class="moisture", device_id="d1"),
+            _entity(ids[1], device_id="d1", **neighbour),
+            {"object_type": "device", "object_id": "d1", "name": "Leak", "status": "active"},
+            AUTO,
+        ]
+        edges = [_uses("automation:automation.x", ids[1])]
+        findings = [
+            _down(ids[0], hours, rule="entity.state_unknown", pattern_kept=True),
+            _down(ids[1], hours, rule=rule),
+            _down("d1", hours, rule="device.down"),
+        ]
+        for finding in findings:
+            finding["key"] = f"{finding['rule_id']}|{finding['object_id']}|"
+        _run(objects, edges, findings)
+        apply_causes(objects, edges, findings)
+        return findings
+
+    # The neighbour in use is only watched: nothing below calls yet. Once its wait is over, it does.
+    leak, battery, device = with_neighbour(2)
+    assert battery["watching"]
+    assert (device["reach"], device["urgency"], device["watching"]) == ("safety", "soon", False)
+    leak, battery, device = with_neighbour(5)
+    assert (leak["urgency"], battery["urgency"], device["urgency"]) == ("soon", "now", "now")
+    # A safety sensor that is really gone below calls at once.
+    device = with_neighbour(2, "entity.state_unavailable", labels=["housekeeper_critical"])[2]
+    assert device["urgency"] == "now"
+
 
 def test_a_blocked_automation_that_guards_something_is_not_watched() -> None:
     def judged(target: str) -> dict:

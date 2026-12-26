@@ -12,8 +12,8 @@ until ``watch_until``) and whether it is off for good (``long_off``, for the gui
   is ``soon``, not ``now``; safety outweighs a guess. An integration that does not load and a stopped
   app are at least ``soon``: once their wait is over, they do not come back by themselves. What is
   left over (topic ``unneeded``) is always ``whenever``. What the user has put aside (ignored) lifts
-  nothing above it. A safety sensor that is often unknown for a while (``pattern_kept``) is ``soon`` for its first day
-  (the third threshold), and so is a device or integration that is safety only because of it.
+  nothing above it. A safety sensor that is often unknown for a while (``pattern_kept``) is ``soon`` for its
+  first day (the third threshold), and so is a device or integration that is safety only because of it.
 - ``still_needed``: a gone entity (``GONE_RULES``) that something on uses (``now``), or that is safety and has no
   working twin (``soon``), is no leftover: its topic is ``down``.
 - ``watching``: an outage that can come back by itself (an integration Home Assistant retries, an
@@ -297,17 +297,14 @@ def _lift_reach(
     )
     for below_rules, below_owner, above_rules, above_owner in steps:
         worst: dict[str, str] = {}
-        firm: set[str] = set()  # something below calls "now" for reasons that do not wait
+        firm: set[str] = set()  # something safety below does not wait
         for finding in findings:
             below = finding["rule_id"] in below_rules and not finding.get("ignored")
             owner = below_owner(finding) if below else None
             if owner and REACH_RANK[finding["reach"]] > REACH_RANK[worst.get(owner, "none")]:
                 worst[owner] = finding["reach"]
-            if (
-                owner
-                and REACH_RANK[finding["reach"]] >= REACH_RANK["active"]
-                and not finding.get("just_started")
-            ):
+            # Use by a neighbour is none of it: if it calls, the causes raise the device.
+            if owner and finding["reach"] == "safety" and not finding.get("just_started"):
                 firm.add(owner)
         for finding in findings:
             owner = above_owner(finding) if finding["rule_id"] in above_rules else None
@@ -315,7 +312,7 @@ def _lift_reach(
                 own_calls = REACH_RANK[finding["reach"]] >= REACH_RANK["active"]
                 finding["reach"] = worst[owner]
                 finding["reach_lifted"] = True
-                if owner not in firm and not own_calls:
+                if worst[owner] == "safety" and owner not in firm and not own_calls:
                     finding["just_started"] = True
 
 
