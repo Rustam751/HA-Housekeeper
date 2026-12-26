@@ -26,6 +26,10 @@
 - **Dutch:** community translation by the-cyberspace.
 - **Rejected automations:** a finding of their own.
   - If Home Assistant cannot load an automation or script, it now shows at once under “Look now”.
+- **Message to your phone about safety:** Housekeeper tells you when a smoke detector, leak sensor or lock goes down.
+  - Also when an automation that watches over them does not work. “Back again” is told as well.
+  - Switch it on and choose the phones under Settings → Scan and messages, with a test message. Off by default.
+  - The message contains the names of the devices and can go through a server outside your home. It does not replace an alarm.
 
 ### Changed
 

@@ -26,6 +26,10 @@
 - **Niederländisch:** Übersetzung aus der Community von the-cyberspace.
 - **Abgelehnte Automationen:** eigener Befund.
   - Kann Home Assistant eine Automation oder ein Skript nicht laden, steht das jetzt sofort unter „Jetzt ansehen“.
+- **Meldung aufs Handy bei Sicherheit:** Housekeeper sagt dir, wenn ein Rauchmelder, Wassermelder oder Schloss ausfällt.
+  - Auch, wenn eine Automation nicht funktioniert, die darüber wacht. „Wieder da“ wird ebenfalls gemeldet.
+  - Einschalten und Handys wählen unter Einstellungen → Scan und Meldungen, mit Testmeldung. Standardmäßig aus.
+  - Die Nachricht nennt die Namen der Geräte und kann über einen Server außerhalb deines Hauses laufen. Sie ersetzt keinen Alarm.
 
 ### Geändert
 
