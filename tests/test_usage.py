@@ -75,6 +75,15 @@ def test_what_a_helper_feeds_counts_for_its_source() -> None:
     assert use["switch.relay"].critical == "lock.door"
     assert use["switch.relay"].via == "entity:lock.door"
 
+    # A lock nobody uses is not the way it is used through.
+    both = [*lock, _entity("binary_sensor.x"), _entry("h"), _auto()]
+    edges = [
+        *_helper("l", "lock.door", "switch.relay"),
+        *_helper("h", "binary_sensor.x", "switch.relay"),
+        _used("binary_sensor.x"),
+    ]
+    assert indirect_use(both, edges)["switch.relay"].via == "entity:binary_sensor.x"
+
     heat = [_entity("sensor.temp"), _entity("climate.room"), _entry("t", "generic_thermostat")]
     use = indirect_use(heat, _helper("t", "climate.room", "sensor.temp"))
     assert use["sensor.temp"].controls == ("config_entry:t",)
@@ -122,6 +131,15 @@ def test_one_of_several_members_counts_in_part() -> None:
     use = indirect_use(objects, chain)
     assert use["light.a"].part == ("automation:automation.a",)
     assert use["light.a"].full == ()
+
+    # In part is said of the group, not of what is down completely on the way there.
+    objects = [_entity(f"sensor.{x}") for x in "abcg"] + [_entry("h"), _auto()]
+    edges = [
+        *_helper("h", "sensor.b", "sensor.a"),
+        *(_edge("entity:sensor.g", f"entity:sensor.{x}", "INCLUDES") for x in "bc"),
+        _used("sensor.g"),
+    ]
+    assert indirect_use(objects, edges)["sensor.a"].via == "entity:sensor.g"
 
     scene = [
         *(_edge("scene:scene.eve", f"entity:light.{x}", "TARGETS") for x in "ab"),

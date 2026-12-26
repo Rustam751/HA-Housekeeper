@@ -81,7 +81,9 @@ class Use(NamedTuple):
     boards: tuple[str, ...]  # dashboards, over full links only
     controls: tuple[str, ...]  # helpers that regulate with it
     critical: str | None  # the critical entity that lives on it
-    via: str | None  # object key of the first link on the way to the strongest of these
+    # Object key to name for the strongest of these: for ``part`` where the way becomes partial, else the
+    # first link; the way to ``critical`` only if there is nothing else.
+    via: str | None
 
 
 class _Items:
@@ -185,6 +187,29 @@ def _links(by_key: dict[str, dict[str, Any]], edges: list[dict[str, Any]]) -> _L
     return found
 
 
+def _gate(
+    entity_id: str,
+    bit: int,
+    came: dict[str, list[tuple[int, int, str]]],
+    into: dict[str, dict[str, bool]],
+    known: dict[tuple[str, int], str],
+) -> str:
+    """The first link from an entity towards a user that has it only in part which is one of several.
+
+    Each step goes to what had the user before, so it ends; ``known`` spares walking a way twice.
+    """
+    walked = []
+    while (found := known.get((entity_id, bit))) is None:
+        walked.append((entity_id, bit))
+        made = next(made for _, part, made in came[entity_id] if part & bit)
+        if not into[made][entity_id]:
+            found = made
+            break
+        entity_id = made
+    known.update(dict.fromkeys(walked, found))
+    return found
+
+
 def indirect_use(objects: list[dict[str, Any]], edges: list[dict[str, Any]]) -> dict[str, Use]:
     """Per entity ID what uses it through helpers, groups, scenes and persons; none, no entry.
 
@@ -243,6 +268,7 @@ def indirect_use(objects: list[dict[str, Any]], edges: list[dict[str, Any]]) -> 
     dashboards, regulators = items.of("dashboard"), items.of("config_entry")
     criticals = items.of(_CRITICAL.rstrip(":"))
     result: dict[str, Use] = {}
+    gates: dict[tuple[str, int], str] = {}
     for entity_id, steps in came.items():
         own = direct.get(entity_id, 0) | items.bits.get(_CRITICAL + entity_id, 0)
         have_full, have_part = held[entity_id]
@@ -250,18 +276,14 @@ def indirect_use(objects: list[dict[str, Any]], edges: list[dict[str, Any]]) -> 
         part = have_part & ~(have_full | own) & consumers
         users, boards = full & consumers, full & dashboards
         controls, critical = full & regulators, full & criticals
-        # The first link on the way to what weighs most.
-        weighed = (
-            (critical, False),
-            (users, False),
-            (controls, False),
-            (part, True),
-            (boards, False),
-        )
-        best, in_part = next((w for w in weighed if w[0]), (0, False))
+        # What to name: the way to what weighs most; who uses it says more than what lives on it.
+        best = users or controls or part or boards or critical
         if not best:
             continue
-        first = next(made for f, p, made in steps if (p if in_part else f) & best)
+        if best == part:  # "one of several in" is true of the group only, not of what leads to it
+            named = _gate(entity_id, best & -best, came, links.into, gates)
+        else:
+            named = next(made for f, _, made in steps if f & best)
         nearest = next((f & critical for f, _, _ in steps if f & critical), 0)
         result[entity_id] = Use(
             items.decode(users),
@@ -269,6 +291,6 @@ def indirect_use(objects: list[dict[str, Any]], edges: list[dict[str, Any]]) -> 
             items.decode(boards),
             items.decode(controls),
             items.decode(nearest)[0].removeprefix(_CRITICAL) if nearest else None,
-            f"scene:{first}" if first.startswith("scene.") else f"entity:{first}",
+            f"scene:{named}" if named.startswith("scene.") else f"entity:{named}",
         )
     return result
