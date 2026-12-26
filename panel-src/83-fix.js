@@ -403,7 +403,7 @@ class FixMixin {
       // A possible duplicate with a working twin: replacing it is the answer, ahead of the general round.
       const twinItem = own.find(it => it.plan?.kind === "replace_references");
       const twin = asked === "fix" && twinItem && (f.rule_id === "entity.possible_duplicate" || rec?.way === "merge") ? twinItem : null;
-      const objectRec = twin || (rec?.way === "pause" ? items.find(it => it.ap) : null) || (asked === "fix" && list.some(w => FIX_OBJECT_WAYS.includes(w.way) && w.recommended) ? own[0] : null) || null;
+      const objectRec = twin || (rec?.way === "pause" ? items.find(it => it.ap) : null) || (asked === "fix" && list.some(w => FIX_OBJECT_WAYS.includes(w.way) && w.recommended) ? own.find(it => this.adviceable(f, it)) : null) || null;
       // The auto-pause is a way of its own, as in the cleanup: a source that is down is spared for a while.
       items.filter(it => it.ap).forEach(it => entries.push(this.fixItemEntry(it, key, objectRec?.attr === it.attr)));
       own.forEach(it => entries.push(this.fixItemEntry(it, key, objectRec?.attr === it.attr)));

@@ -12153,6 +12153,22 @@ test("a gone entity that is still needed is shown like an outage and not offered
   assert.ok(!actions.some(a => /disable/.test(a.attr)), "disabling changes nothing for what is not provided");
   assert.ok(actions.findIndex(a => a.attr.startsWith("data-act-remove=")) > 0, "removing is offered, but not first");
 
+  // Never the advice: not for a lock or detector nobody uses whose device still delivers, not for one in use.
+  const other = { object_type: "entity", object_id: "sensor.b", name: "B", status: "active", state: "1", device_id: "d" };
+  const twin = { ...item, device_id: "d" };
+  const safety = { ...needed, urgency: "soon", reach: "safety" };
+  for (const [finding, edges] of [[safety, []], [used, [{ source: "automation:automation.x", target: "entity:sensor.a", relation: "TRIGGERS_ON" }]]]) {
+    el.data = { ...el.data, objects: [twin, other, { object_type: "automation", object_id: "automation.x", status: "active" }], edges, findings: [finding] };
+    el._rev = (el._rev || 0) + 1;
+    el._objects = el._edges = null;
+    assert.notEqual(el.fcRecCard(finding, "entity:sensor.a").act, "fix");
+    for (const want of [true, false]) {
+      const entries = el.fcWayChoices(finding, "entity:sensor.a", twin, want).entries;
+      assert.ok(entries.some(e => e.id.includes("remove_entity")), "removing stays possible");
+      assert.ok(!entries.some(e => e.id.includes("remove_entity") && e.rec));
+    }
+  }
+
   el.data = { ...el.data, findings: [{ ...gone, topic: "unneeded", urgency: "whenever" }] };
   const left = el.data.findings[0];
   assert.ok(el.isLeftover(left) && el.notProvidedRows().length === 1 && el.findingSteps(left, item).now);

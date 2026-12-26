@@ -284,7 +284,7 @@ class FcQueueMixin {
     const twin = finding?.rule_id === "entity.possible_duplicate" || wantRec === "merge" ? items.find(it => it.plan?.kind === "replace_references") : null;
     const editor = wantRec === "editor", pause = wantRec === "pause" ? items.find(it => it.ap) || null : null;
     const recWay = editor ? list.find(w => w.way === "open_editor") : wantRec && !twin && !pause ? list.find(w => w.recommended && w.kind !== "info") : null;
-    const recItem = pause || (wantRec && !editor ? twin || (recWay ? null : items.find(it => it.plan && it.finding) || items.find(it => it.plan)) || null : null);
+    const recItem = pause || (wantRec && !editor ? twin || (recWay ? null : items.find(it => this.adviceable(f, it) && it.finding) || items.find(it => this.adviceable(f, it))) || null : null);
     const own = items.map((it, i) => {
       const words = this.fcWayWords(it, key), plan = this.fcWayPlan(it), name = words?.title || it.label;
       const action = plan

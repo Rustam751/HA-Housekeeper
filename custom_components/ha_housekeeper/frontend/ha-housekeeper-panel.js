@@ -27384,7 +27384,7 @@ class FixMixin {
       // A possible duplicate with a working twin: replacing it is the answer, ahead of the general round.
       const twinItem = own.find(it => it.plan?.kind === "replace_references");
       const twin = asked === "fix" && twinItem && (f.rule_id === "entity.possible_duplicate" || rec?.way === "merge") ? twinItem : null;
-      const objectRec = twin || (rec?.way === "pause" ? items.find(it => it.ap) : null) || (asked === "fix" && list.some(w => FIX_OBJECT_WAYS.includes(w.way) && w.recommended) ? own[0] : null) || null;
+      const objectRec = twin || (rec?.way === "pause" ? items.find(it => it.ap) : null) || (asked === "fix" && list.some(w => FIX_OBJECT_WAYS.includes(w.way) && w.recommended) ? own.find(it => this.adviceable(f, it)) : null) || null;
       // The auto-pause is a way of its own, as in the cleanup: a source that is down is spared for a while.
       items.filter(it => it.ap).forEach(it => entries.push(this.fixItemEntry(it, key, objectRec?.attr === it.attr)));
       own.forEach(it => entries.push(this.fixItemEntry(it, key, objectRec?.attr === it.attr)));
@@ -31657,7 +31657,7 @@ class FcQueueMixin {
     const twin = finding?.rule_id === "entity.possible_duplicate" || wantRec === "merge" ? items.find(it => it.plan?.kind === "replace_references") : null;
     const editor = wantRec === "editor", pause = wantRec === "pause" ? items.find(it => it.ap) || null : null;
     const recWay = editor ? list.find(w => w.way === "open_editor") : wantRec && !twin && !pause ? list.find(w => w.recommended && w.kind !== "info") : null;
-    const recItem = pause || (wantRec && !editor ? twin || (recWay ? null : items.find(it => it.plan && it.finding) || items.find(it => it.plan)) || null : null);
+    const recItem = pause || (wantRec && !editor ? twin || (recWay ? null : items.find(it => this.adviceable(f, it) && it.finding) || items.find(it => this.adviceable(f, it))) || null : null);
     const own = items.map((it, i) => {
       const words = this.fcWayWords(it, key), plan = this.fcWayPlan(it), name = words?.title || it.label;
       const action = plan
@@ -32072,8 +32072,12 @@ class FcRecommendMixin {
   fcOnlyOff(f, key) {
     if (!this.fcEntityOutage(f, key)) return false;
     const plans = this.fixItems(this.findObject(key), key).items.filter(it => it.plan || it.ap);
-    return plans.length > 0 && plans.every(it => it.plan?.kind === "disable_entity");
+    // Removing what is still needed repairs nothing either.
+    return plans.length > 0 && plans.every(it => it.plan?.kind === "disable_entity" || (it.plan && !this.adviceable(f, it)));
   }
+
+  // Whether a plan of an object may be recommended or preselected: removing never is for what is still needed.
+  adviceable(f, it) { return Boolean(it.plan) && !(f.still_needed && it.plan.kind === "remove_entity"); }
 
   // Whether Housekeeper has a way of its own for this finding: a plan it runs, or the faults it guides through (a broken
   // reference, a failing automation, an integration or app that is down). A device that is merely offline has none.
@@ -32184,7 +32188,7 @@ class FcRecommendMixin {
     const editor = wantRec === "editor", pause = wantRec === "pause" ? items.find(it => it.ap) || null : null;
     // A way that only says something (wait, restart) has no button and is never the recommended answer.
     const recWay = editor ? list.find(w => w.way === "open_editor") : wantRec && !twin && !pause ? list.find(w => w.recommended && w.kind !== "info") : null;
-    const recItem = pause || (wantRec && !editor ? twin || (recWay ? null : items.find(it => it.plan && it.finding) || items.find(it => it.plan)) || null : null);
+    const recItem = pause || (wantRec && !editor ? twin || (recWay ? null : items.find(it => this.adviceable(f, it) && it.finding) || items.find(it => this.adviceable(f, it))) || null : null);
     const entries = [
       ...items.map(it => { const words = this.fcWayWords(it, key), row = this.fcWayRow(it, key, it === recItem, { queue: true, badge: false }); return { id: "way", rec: it === recItem, html: row, list: words ? this.fcWayList(it, key, words) : row, change: Boolean(words?.change), replace: /^data-act-replace=/.test(it.attr || "") ? it.attr : "" }; }),
       ...list.map(w => ({ id: "way", way: w.way, rec: w === recWay, html: this.fcMarkLeaves(this.fcMarkOff(this.fixWayCard({ ...w, recommended: w === recWay }, finding, true, { queue: true, badge: false }), FC_PLAN_WAYS.includes(w.way)), w, finding) })),
