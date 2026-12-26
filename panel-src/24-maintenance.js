@@ -242,16 +242,17 @@ class MaintenanceMixin {
     const bp = this.blueprints, bpBad = bp ? (bp.missing || 0) + (bp.broken || 0) : 0;
     const tabs = [
       { id: "backup", icon: "mdi:backup-restore", label: this.t("backupsTab"), hint: "maintHintBackup", pill: problems ? this.t(problems === 1 ? "mtProblems_1" : "mtProblems_n", { n: problems }) : notes ? this.t(notes === 1 ? "mtNotes_1" : "mtNotes_n", { n: notes }) : external ? this.t("bhExternalPill") : "", tone: backupTone },
-      { id: "updates", icon: "mdi:package-up", label: this.t("updatesTab"), hint: "maintHintUpdates", pill: updates ? this.t(updates === 1 ? "mtUpdates_1" : "mtUpdates_n", { n: this.formatNumber(updates) }) : "", tone: pfTone },
-      { id: "blueprints", icon: "mdi:file-code-outline", label: this.t("bpTab"), hint: "maintHintBlueprints", pill: bpBad ? this.t("mtOpen", { n: bpBad }) : "", tone: "warn" },
+      { id: "updates", icon: "mdi:package-up", label: this.t("updatesTab"), hint: "maintHintUpdates", pill: updates ? this.t(updates === 1 ? "mtUpdates_1" : "mtUpdates_n", { n: this.formatNumber(updates) }) : "", tone: pfTone, open: updates },
+      { id: "blueprints", icon: "mdi:file-code-outline", label: this.t("bpTab"), hint: "maintHintBlueprints", pill: bpBad ? this.t("mtOpen", { n: bpBad }) : "", tone: "warn", open: bpBad },
     ];
     this.ensureBackupCleanup();
+    // The goals are set under Rules & goals; here one line says how they stand and leads there.
+    const goals = this.goals?.goals?.length ? `<p class="factnote">${this.goalsLine()} <button type="button" class="link" data-goals-settings>${this.t("goalsAdjust")}</button></p>` : "";
+    if (!this.isClassic()) return this.maintenanceViewNew(tabs, goals);
     const open = this.viewTabOf("maintenance", tabs, "backup");
     // One status pill per tile: what is open, or "Nothing to do" once the numbers are there; while they load the place stays empty.
     const loaded = { backup: Boolean(this.backup?.available), updates: Boolean(pf), blueprints: Boolean(bp) };
     const grid = this.navTiles("maintenance", tabs.map(tab => ({ ...tab, hint: this.t(tab.hint), status: true, tone: tab.pill ? tab.tone : "ok", pill: tab.pill || (loaded[tab.id] ? this.t("cleanupNothing") : "") })), open, this.t("maintenance"), true);
-    // The goals are set under Rules & goals; here one line says how they stand and leads there.
-    const goals = this.goals?.goals?.length ? `<p class="factnote">${this.goalsLine()} <button type="button" class="link" data-goals-settings>${this.t("goalsAdjust")}</button></p>` : "";
     return `<div class="stack">${grid}${goals}${open === "updates" ? this.updatesCard() : open === "blueprints" ? this.blueprintsCard() : this.backupCard()}</div>`;
   }
 }

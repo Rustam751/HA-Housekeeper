@@ -12361,3 +12361,27 @@ test("the header shows an icon per area and the search as an icon", () => {
   el.quickHide(true);
   assert.ok(!/data-quick[ >]/.test(el.topbar()) && focused === "[data-quick-open]", "the focus goes back to the icon");
 });
+
+test("maintenance shows one point for one cause", () => {
+  const { el } = panel("en");
+  el.prefs = { ...el.prefs, pages: "new" }; el._fxMode = "split"; el.render = () => {};
+  el.data = { ...DATA, findings: [] }; el.view = "maintenance"; el._bkcRequested = true;
+  const newest = { id: "newest", level: "problem", values: { age_hours: 72, limit_hours: 36, recurrence: "daily" } }, run = { id: "last_run", level: "problem", values: { attempted: "2026-10-20T03:00:00+00:00", completed: "2026-10-17T03:00:00+00:00", failed_attempt: true } };
+  const enc = { id: "encryption", level: "note", values: { configured: false } }, kit = { id: "emergency_kit", level: "note", values: {} };
+  const points = checks => { el.backup = { available: true, overall: "note", checks, backups: [] }; return el.bhPoints(el.backup); };
+  let list = points([newest, run]);
+  assert.deepEqual(list.map(p => `${p.id} ${p.level}`), ["newest now"]);
+  assert.ok(list[0].what.join(" ").includes("3 days ago") && list[0].what.join(" ").includes("produced no backup"));
+  assert.deepEqual(points([{ ...newest, level: "ok" }, run]).map(p => `${p.id} ${p.level}`), ["last_run now", "newest good"]);
+  list = points([enc, kit]);
+  assert.deepEqual(list.map(p => p.id), ["encryption"]);
+  el.wlOpen = "encryption"; el.bhForm = "emergency_kit";
+  const html = el.maintenanceView();
+  assert.ok(html.includes("Emergency kit") && html.includes('data-bh-save="emergency_kit"') && !html.includes("navtile"));
+  assert.deepEqual(points([{ ...enc, level: "ok" }, kit]).map(p => p.id), ["emergency_kit", "encryption"]);
+  assert.ok(points([{ id: "external", level: "ok", values: { at: "2026-10-01" } }, newest]).every(p => p.level === "good"));
+  const now = new Date(), backup = n => ({ date: new Date(now.getFullYear(), now.getMonth(), now.getDate() - n, 12).toISOString(), automatic: true });
+  const strip = (from, to) => el.bhDays(Array.from({ length: to - from + 1 }, (_, i) => backup(from + i)), now).map(d => (d.ok ? "+" : "-")).join("");
+  assert.equal(strip(3, 15), "+++++++++++---");
+  assert.equal(strip(3, 6), "++++---", "nothing is said about days before the oldest one listed");
+});

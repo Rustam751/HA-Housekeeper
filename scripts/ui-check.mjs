@@ -82,6 +82,11 @@ const VIEWS = {
   stats: "view=unreferenced&unref=statistics", xfer: "view=unreferenced&unref=statistics&xfer=1",
   bulk_bat: "view=batteries&bulk=bat", bulk_unref: "view=unreferenced&bulk=unref", bulk_marks_review: "view=exceptions&bulk=marks-review", bulk_marks_kind: "view=exceptions&bulk=marks-kind",
 };
+// The rebuilt pages: as they open, with a point open, and the classic form.
+for (const [name, view] of [["maintenance", "maintenance"], ["reliability", "reliability"], ["runs", "runs"], ["recorder", "recorder"], ["policies", "policies"]]) {
+  VIEWS[`${name}_open`] = `view=${view}&wopen=1`;
+  VIEWS[`${name}_classic`] = `view=${view}&fpage=classic`;
+}
 const SCHEMES = ["light", "dark"];
 
 function chromePath() {
@@ -338,6 +343,7 @@ const PAGE = `<!doctype html><html lang="${language}"><head><meta charset="utf-8
   }
   if (q.get("view")) { el.view = q.get("view"); if (el.view === "changes") await el.loadCompare(); }
   if (q.get("fopen")) el.findOpen = el.fxEntries()[Number(q.get("fopen")) - 1]?.id || "";
+  if (q.get("wopen")) { el.render(); await wait(300); el.render(); el.wlOpen = el._wlNav?.[Number(q.get("wopen")) - 1]?.id || ""; el.render(); }
   if (q.get("settings")) el.settingsTab = q.get("settings");
   if (q.get("editor")) {
     el.monitorForm = { name: document.documentElement.lang === "en" ? "Front door" : "Haustür", description: "", notify: true, members: [

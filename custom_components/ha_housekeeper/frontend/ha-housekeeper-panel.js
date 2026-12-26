@@ -423,7 +423,7 @@ const PAGE_SIZES = [20, 50, 100, 250];
 const DEFAULT_PREFS = { size: "normal", mode: "auto", scheme: "standard", density: "normal", motion: "auto", pageSize: 20, startView: "overview", graphMode: "list", language: "auto", view: "full", details: true, viewAsked: true, moreUses: 0, pages: "new" };
 
 // The pages that come in two forms: the new one and, by one setting for all of them, the classic one. In the order of the menu.
-const REBUILT_VIEWS = ["findingsNav"];
+const REBUILT_VIEWS = ["findingsNav", "maintenance"];
 const USER_DATA_KEY = "ha_housekeeper";
 const OPTION_LIMITS = { outage_info_minutes: [5, 1440], outage_low_hours: [1, 720], outage_medium_hours: [2, 2160], outage_high_hours: [3, 8760], unused_automation_days: [0, 3650], scan_interval_hours: [0, 720], low_battery_percent: [1, 100], stale_hours: [0, 8760], mqtt_silent_days: [0, 365], history_days: [1, 365], orphan_stat_days: [0, 90], watch_hours: [0, 168] };
 // Text scale only; spacing and icons stay put. Normal is a bit larger than the original 1.0.
@@ -2134,7 +2134,9 @@ class StylesMixin {
       .wlfold button{display:flex;align-items:center;gap:8px;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;text-align:left;cursor:pointer}.wlfold button ha-icon{margin-left:auto;--mdc-icon-size:20px}.wlpage :is(.wlfold button,.wlby):focus-visible{outline:2px solid var(--hk-blue);outline-offset:-2px}
       .wlbar{display:block;height:8px;border-radius:4px;overflow:hidden;background:var(--hk-soft);box-shadow:inset 0 0 0 1px var(--hk-border)}.wlbar i{display:block;height:100%;border-radius:4px;background:var(--hk-gray,var(--hk-muted))}.wlbar .red{background:var(--hk-red)}.wlbar .warn{background:var(--hk-amber)}
       .wlby{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;width:100%;padding:10px 16px;border:0;border-top:1px solid var(--hk-border);background:none;color:inherit;font:inherit;font-size:calc(13px*var(--hk-fs,1));text-align:left}.wlby>:first-child{overflow:hidden;text-overflow:ellipsis}.wlby b{font-variant-numeric:tabular-nums}.wlby .wlbar{grid-column:1/-1}button.wlby{cursor:pointer}button.wlby:hover{background:var(--hk-soft)}button.wlby[aria-pressed=true]{background:color-mix(in srgb,var(--hk-blue) 11%,var(--hk-surface));box-shadow:inset 3px 0 0 var(--hk-blue)}.wlcard>.factnote{margin:0;padding:10px 16px 14px;border-top:1px solid var(--hk-border)}.wlcard .panelhead p{margin:2px 0 0}
-      .wlfacts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 16px;margin:4px 0 0;font-size:calc(13px*var(--hk-fs,1))}.wlfacts dt,.wlfacts dd{margin:0;padding:7px 0;border-top:1px solid var(--hk-border)}.wlfacts dt{color:var(--hk-muted)}.wlfacts dd{text-align:right;overflow-wrap:anywhere}.wlfacts dd.bad{color:var(--hk-red);font-weight:600}
+      .wlfacts{display:grid;grid-template-columns:auto minmax(0,1fr);margin:4px 0 0;font-size:calc(13px*var(--hk-fs,1))}.wlfacts dt,.wlfacts dd{margin:0;padding:7px 0;border-top:1px solid var(--hk-border)}.wlfacts dt{color:var(--hk-muted)}.wlfacts dd{padding-left:16px;text-align:right;overflow-wrap:anywhere}.wlfacts dd.bad{color:var(--hk-red);font-weight:600}
+      .wldays{margin-top:12px;display:grid;grid-template-columns:repeat(7,1fr);gap:8px 4px}.wldays>span{position:relative;display:grid;justify-items:center;gap:3px}.wldays i{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--hk-soft);color:var(--hk-muted);--mdc-icon-size:16px}.wldays i.ok{background:color-mix(in srgb,var(--hk-green) 14%,var(--hk-surface));color:color-mix(in srgb,var(--hk-green) 70%,var(--hk-text))}.wldays i.miss{background:color-mix(in srgb,var(--hk-red) 14%,var(--hk-surface));color:var(--hk-red)}.wldays small{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}
+      .fxdb .bhattest{padding:0}.fxdb .bhguide{padding:0}
       @container (max-width:560px){.wllist .wlrow,.wllist.viz .wlrow{grid-template-columns:38px minmax(0,1fr) auto 34px}.wllist .fxgo{grid-column:2;grid-row:1}.wllist .wlval{grid-column:3;grid-row:1;padding-top:4px}.wllist .wlval:has(.pill){grid-column:2/4;grid-row:2;text-align:left}.wllist .wlviz{grid-column:2/5;grid-row:2;padding-right:8px}.wllist .wlrow>:last-child:not(.wlval):not(.wlviz){grid-column:4;grid-row:1}}
       @media(max-width:700px){.wltabs{display:block}.wlwin{padding-top:8px}.wldet .btn,.wlpage .fxdh .iconbtn,.wlpage .fxdh .rowmenu summary,.wllist .rowmenu summary,.wlwin .chip,.wlfold button{min-height:44px}.wlpage .fxdh .iconbtn{width:44px;height:44px}}
       @media(max-width:600px){.fxlv button{display:block;padding:12px 6px 10px;text-align:center}.fxlv b{display:block;margin-bottom:5px;font-size:calc(24px*var(--hk-fs,1))}.fxlv strong{display:block;font-size:calc(12px*var(--hk-fs,1));line-height:1.2}.fxlv small{display:none}.fxdo .btn{min-height:44px}.fxpage>*,.fxpage>.panel{margin-bottom:12px}}
@@ -9058,16 +9060,17 @@ class MaintenanceMixin {
     const bp = this.blueprints, bpBad = bp ? (bp.missing || 0) + (bp.broken || 0) : 0;
     const tabs = [
       { id: "backup", icon: "mdi:backup-restore", label: this.t("backupsTab"), hint: "maintHintBackup", pill: problems ? this.t(problems === 1 ? "mtProblems_1" : "mtProblems_n", { n: problems }) : notes ? this.t(notes === 1 ? "mtNotes_1" : "mtNotes_n", { n: notes }) : external ? this.t("bhExternalPill") : "", tone: backupTone },
-      { id: "updates", icon: "mdi:package-up", label: this.t("updatesTab"), hint: "maintHintUpdates", pill: updates ? this.t(updates === 1 ? "mtUpdates_1" : "mtUpdates_n", { n: this.formatNumber(updates) }) : "", tone: pfTone },
-      { id: "blueprints", icon: "mdi:file-code-outline", label: this.t("bpTab"), hint: "maintHintBlueprints", pill: bpBad ? this.t("mtOpen", { n: bpBad }) : "", tone: "warn" },
+      { id: "updates", icon: "mdi:package-up", label: this.t("updatesTab"), hint: "maintHintUpdates", pill: updates ? this.t(updates === 1 ? "mtUpdates_1" : "mtUpdates_n", { n: this.formatNumber(updates) }) : "", tone: pfTone, open: updates },
+      { id: "blueprints", icon: "mdi:file-code-outline", label: this.t("bpTab"), hint: "maintHintBlueprints", pill: bpBad ? this.t("mtOpen", { n: bpBad }) : "", tone: "warn", open: bpBad },
     ];
     this.ensureBackupCleanup();
+    // The goals are set under Rules & goals; here one line says how they stand and leads there.
+    const goals = this.goals?.goals?.length ? `<p class="factnote">${this.goalsLine()} <button type="button" class="link" data-goals-settings>${this.t("goalsAdjust")}</button></p>` : "";
+    if (!this.isClassic()) return this.maintenanceViewNew(tabs, goals);
     const open = this.viewTabOf("maintenance", tabs, "backup");
     // One status pill per tile: what is open, or "Nothing to do" once the numbers are there; while they load the place stays empty.
     const loaded = { backup: Boolean(this.backup?.available), updates: Boolean(pf), blueprints: Boolean(bp) };
     const grid = this.navTiles("maintenance", tabs.map(tab => ({ ...tab, hint: this.t(tab.hint), status: true, tone: tab.pill ? tab.tone : "ok", pill: tab.pill || (loaded[tab.id] ? this.t("cleanupNothing") : "") })), open, this.t("maintenance"), true);
-    // The goals are set under Rules & goals; here one line says how they stand and leads there.
-    const goals = this.goals?.goals?.length ? `<p class="factnote">${this.goalsLine()} <button type="button" class="link" data-goals-settings>${this.t("goalsAdjust")}</button></p>` : "";
     return `<div class="stack">${grid}${goals}${open === "updates" ? this.updatesCard() : open === "blueprints" ? this.blueprintsCard() : this.backupCard()}</div>`;
   }
 }
@@ -9209,11 +9212,15 @@ class BackupMixin {
     const open = attest && c.level !== "unknown" && this.bhForm === c.id;
     const opener = attest && c.level !== "unknown" ? `<button class="bhopen" data-bh-open="${c.id}" aria-expanded="${open}">${this.t(c.values?.at ? "bhAttestAgain" : c.id === "targets" ? "bhAttestTargets" : c.id === "encryption" ? "bhAttestEnc" : "bhAttestMark")}</button>` : "";
     const row = `<div class="row rel bh${open ? " open" : ""}"><span class="tile ${tone}"><ha-icon icon="${icon}"></ha-icon></span><span class="row-text"><strong>${this.t(`bh_${c.id}`)}</strong><small>${this.bhText(c)}</small>${offer ? `<small>${this.t("bhExternalAsk")}</small>` : ""}</span><span class="bhactions">${opener}${external}${tidy}${history}<span class="pill ${tone}">${this.t(`bhLevel_${c.level}`)}</span></span></div>`;
-    if (offerOpen) return `${row}<div class="bhattest"><span class="factnote">${this.t("bhExternalForm")}</span><button class="btn small primary" data-bh-save="external">${this.t("bhExternalSave")}</button><button class="bhcancel" data-bh-cancel>${this.t("bhAttestCancel")}</button></div>`;
-    if (!open) return row;
+    return offerOpen ? `${row}${this.bhFormHtml({ id: "external" })}` : open ? `${row}${this.bhFormHtml(c)}` : row;
+  }
+
+  // The form to state something Housekeeper cannot see: a date, or that the backups are made elsewhere.
+  bhFormHtml(c) {
+    if (c.id === "external") return `<div class="bhattest"><span class="factnote">${this.t("bhExternalForm")}</span><button class="btn small primary" data-bh-save="external">${this.t("bhExternalSave")}</button><button class="bhcancel" data-bh-cancel>${this.t("bhAttestCancel")}</button></div>`;
     const today = new Date().toISOString().slice(0, 10);
     const clear = c.values?.at ? `<button class="bhtake" data-bh-clear="${c.id}">${this.t("bhAttestClear")}</button>` : "";
-    return `${row}<div class="bhattest"><label>${this.t("bhAttestDate")} <input type="date" data-bh-date="${c.id}" value="${today}" max="${today}"></label><button class="btn small primary" data-bh-save="${c.id}">${this.t("bhAttestSave")}</button><button class="bhcancel" data-bh-cancel>${this.t("bhAttestCancel")}</button>${clear}</div>`;
+    return `<div class="bhattest"><label>${this.t("bhAttestDate")} <input type="date" data-bh-date="${c.id}" value="${today}" max="${today}"></label><button class="btn small primary" data-bh-save="${c.id}">${this.t("bhAttestSave")}</button><button class="bhcancel" data-bh-cancel>${this.t("bhAttestCancel")}</button>${clear}</div>`;
   }
 
   // What a backup is: Housekeeper's own safety copy, one HA made on its schedule, a manual one, or one
@@ -9335,6 +9342,157 @@ class BackupMixin {
     ]);
   }
 }
+
+// MaintenanceNewMixin: Maintenance in the shared frame (33-worklist.js). The backups come as points, one for each cause;
+// updates and blueprints keep what they show. The former page is in 24-maintenance.js and 25-backup.js.
+const BH_ICONS = { setup: "mdi:calendar-clock", newest: "mdi:backup-restore", last_run: "mdi:timeline-clock-outline", targets: "mdi:harddisk", remote_age: "mdi:cloud-outline", content: "mdi:archive-outline", size: "mdi:chart-bar", retention: "mdi:archive-clock-outline", space: "mdi:harddisk", encryption: "mdi:key-variant", emergency_kit: "mdi:lifebuoy", restore_test: "mdi:clipboard-check-outline", plan_backups: "mdi:broom", own_backups: "mdi:broom", external: "mdi:export" };
+const BH_LEVEL = { problem: "now", note: "soon" };
+const BH_ATTEST = { targets: "bhAttestTargets", encryption: "bhAttestEnc", emergency_kit: "mtKitMark", restore_test: "bhAttestMark" };
+const BH_DAYS = 14;
+
+class MaintenanceNewMixin {
+  maintenanceViewNew(tabs, goals) {
+    const tab = this.viewTabOf("maintenance", tabs, "backup"), b = this.backup, points = b?.available ? this.bhPoints(b) : [];
+    // The backups count the points to look at, not the checks behind them.
+    const open = t => (t.id === "backup" ? points.filter(item => item.level !== "good").length : t.open);
+    const page = { id: "maintenance", tab, tabs: tabs.map(t => ({ id: t.id, label: t.label, count: open(t), tone: open(t) ? t.tone : "" })) };
+    if (tab !== "backup") return this.worklist({ ...page, body: `<div class="stack">${goals}${tab === "updates" ? this.updatesCard() : this.blueprintsCard()}</div>` });
+    const state = this.backupError ? this.notice("err", this.backupError) : !b ? this.skeleton("backupLoading") : !b.available ? `<div class="emptymsg">${this.t("backupUnavailable")}</div>` : "";
+    const items = state ? [] : points, first = items.find(item => item.level !== "good");
+    return this.worklist({
+      ...page, title: this.t("mtTitle"), at: this.loadedAt("backup"), loading: this.backupLoading, refresh: "data-bh-refresh", state, top: goals, items,
+      sub: `${this.t("backupsTab")}: ${first ? first.name : this.t("fxAllFine")}`,
+      levels: { now: this.t("mtNow"), soon: this.t("mtSoon"), good: this.t("mtGood") },
+      side: state ? "" : `${this.bhDayCard(b)}${this.bhSizes(b)}`,
+      below: state ? "" : `${this.bhBackups(b.backups)}${this.bkcFold()}`,
+    });
+  }
+
+  // The checks as points: what goes wrong together is one point, and backups made elsewhere silence what looks for own ones.
+  bhPoints(b) {
+    const by = Object.fromEntries(b.checks.map(c => [c.id, c])), bad = id => Boolean(BH_LEVEL[by[id]?.level]);
+    const external = Boolean(by.external), merged = new Set();
+    if (bad("newest") && bad("last_run")) merged.add("last_run");
+    if (bad("encryption") && bad("emergency_kit")) merged.add("emergency_kit");
+    const asks = ["setup", "newest"].find(bad);
+    const points = b.checks.filter(c => !merged.has(c.id) && !(external && ["setup", "newest", "last_run"].includes(c.id))).map(c => {
+      const others = c.id === "newest" && merged.has("last_run") ? [by.last_run] : c.id === "encryption" && merged.has("emergency_kit") ? [by.emergency_kit] : [];
+      return this.bhPoint(c, others, !external && c.id === asks);
+    });
+    const rank = { now: 0, soon: 1, good: 2 };
+    return points.map((p, i) => [p, i]).sort((x, y) => rank[x[0].level] - rank[y[0].level] || x[1] - y[1]).map(([p]) => p);
+  }
+
+  bhPoint(c, others, offersExternal) {
+    const checks = [c, ...others], levels = checks.map(x => BH_LEVEL[x.level] || "good"), level = levels.includes("now") ? "now" : levels.includes("soon") ? "soon" : "good";
+    const bad = level !== "good", unknown = c.level === "unknown", outside = c.id === "external";
+    const forms = checks.filter(x => BH_ATTEST[x.id] && x.level !== "unknown"), v = c.values || {};
+    const entries = [
+      ...forms.map(x => ["mdi:check", x.values?.at ? (x.id === "emergency_kit" ? "mtKitMark" : "bhAttestAgain") : BH_ATTEST[x.id], `data-bh-open="${x.id}"`]),
+      offersExternal ? ["mdi:export", "bhExternalOpen", 'data-bh-open="external"'] : null,
+      outside ? ["mdi:undo-variant", "bhExternalClear", 'data-bh-clear="external"'] : null,
+      checks.some(x => x.id === "last_run") ? ["mdi:timeline-clock-outline", "bhHistory", 'data-jump="checklog" data-jump-cl="backup/last_run"'] : null,
+      ["mdi:open-in-new", "mtOpenBackups", 'href="/config/backup"'],
+    ].filter(Boolean);
+    const open = [...forms, ...(offersExternal ? [{ id: "external" }] : [])].find(x => x.id === this.bhForm);
+    const guide = c.id === "restore_test" ? `<details class="bhguide"><summary>${this.t("bhGuideTitle")}</summary><p class="factnote">${this.t("bhGuideSteps")}</p></details>` : "";
+    return {
+      id: c.id, level, icon: BH_ICONS[c.id] || "mdi:help-circle-outline", name: bad ? this.bhTitle(c) : this.t(`bh_${c.id}`), line: this.bhText(c),
+      value: c.id === "newest" && Number.isFinite(v.age_hours) ? this.bhAge(v.age_hours) : "",
+      ...(unknown || outside ? { pill: this.t(unknown ? "mtUnknown" : "bhExternalPill"), tone: "mute" } : {}),
+      what: checks.map(x => this.bhText(x)), means: bad ? this.t(`mtMeans_${c.id}`) : "", action: bad ? this.bhAction(c) : "", facts: this.bhFacts(c, others),
+      extra: `${open ? this.bhFormHtml(open) : ""}${guide}`, menu: this.rowMenuHtml(entries), forms: [...forms.map(x => x.id), ...(offersExternal ? ["external"] : [])],
+    };
+  }
+
+  // A headline that says what is wrong, not which check found it.
+  bhTitle(c) {
+    const v = c.values || {};
+    switch (c.id) {
+      case "setup": return this.t(c.level === "problem" ? "mtT_setup" : "mtT_setupNote");
+      case "newest": return Number.isFinite(v.age_hours) ? this.t("mtT_newest", { age: this.bhAge(v.age_hours, true) }) : this.t("mtT_none");
+      case "last_run": return this.t(v.failed_attempt ? "mtT_last_run" : "mtT_agents");
+      case "content": return this.t(c.level === "problem" ? "mtT_content" : "mtT_contentDb");
+      case "size": return this.t(v.ratio < 1 ? "mtT_sizeSmall" : "mtT_size");
+      case "space": return this.t(c.level === "problem" ? "mtT_spaceFull" : "mtT_space");
+      case "encryption": return this.t(v.configured ? "mtT_encOpen" : "mtT_encryption");
+      case "restore_test": return this.t(v.at ? "mtT_restoreOld" : "mtT_restore_test");
+      default: return this.t(`mtT_${c.id}`);
+    }
+  }
+
+  // One way to go for each point: here where Housekeeper can do it, else the backup page of Home Assistant.
+  bhAction(c) {
+    if (c.id === "own_backups") return `<button type="button" class="btn primary" data-bkc-open>${this.t("bhOwnOpen")}</button><p>${this.t("mtTidyHint")}</p>`;
+    if (c.id === "emergency_kit" || c.id === "restore_test") return `<button type="button" class="btn primary" data-bh-open="${c.id}" aria-expanded="${this.bhForm === c.id}">${this.t(c.values?.at ? "bhAttestAgain" : BH_ATTEST[c.id])}</button><p>${this.t(c.id === "restore_test" ? "mtTestHint" : "mtKitHint")}</p>`;
+    return `<a class="btn primary" href="/config/backup" target="_blank" rel="noopener noreferrer">${this.t("mtOpenBackups")}</a><p>${this.t(c.id === "encryption" ? "mtEncHint" : "mtOpenHint")}</p>`;
+  }
+
+  bhFacts(c, others) {
+    const v = c.values || {}, bad = Boolean(BH_LEVEL[c.level]), size = n => (Number.isFinite(n) ? this.esc(this.formatBytes(n)) : "");
+    const set = (this.backup?.checks || []).find(x => x.id === "setup")?.values?.agents;
+    switch (c.id) {
+      case "newest": return [["mtF_set", v.recurrence ? this.t(`bhRec_${v.recurrence}`) : ""], ["mtF_age", Number.isFinite(v.age_hours) ? this.bhAge(v.age_hours) : "", bad], ["mtF_limit", Number.isFinite(v.limit_hours) ? this.bhAge(v.limit_hours) : ""]].map(([k, ...r]) => [this.t(k), ...r]);
+      case "targets": return [[this.t("mtF_set"), set?.length ? this.bhAgents(set) : ""], [this.t("mtF_arrived"), this.bhAgents([...(v.local || []), ...(v.remote || [])]), bad]];
+      case "size": return [[this.t("bhColSize"), size(v.size), bad], [this.t("mtF_expected"), size(v.expected)]];
+      case "space": return [[this.t("bhTileFree"), size(v.free), bad], [this.t("mtF_need"), size(v.need)]];
+      case "encryption": return others.map(kit => [this.t("bh_emergency_kit"), this.bhText(kit), true]);
+      default: return [];
+    }
+  }
+
+  bhPointOf(kind) { return (this.backup?.available ? this.bhPoints(this.backup) : []).find(p => p.forms.includes(kind))?.id || ""; }
+
+  // The last 14 days and whether a backup was made. The list holds only the newest ones, so it starts at the oldest of them.
+  bhDays(list, now = new Date()) {
+    const day = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()), times = (list || []).filter(x => !x.own && x.date && this.bhContent(x) !== "apps").map(x => day(new Date(x.date)).getTime()).filter(Number.isFinite);
+    if (!times.length) return [];
+    const have = new Set(times), oldest = Math.min(...times);
+    return Array.from({ length: BH_DAYS }, (_, i) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - BH_DAYS + 1 + i)).filter(d => d.getTime() >= oldest).map(d => ({ day: d, ok: have.has(d.getTime()) }));
+  }
+
+  bhDayCard(b) {
+    const days = this.bhDays(b.backups);
+    if (days.length < 3 || b.checks.some(c => c.id === "external")) return "";
+    // A day without a backup is a miss only where one is made every day.
+    const daily = b.checks.find(c => c.id === "newest")?.values?.recurrence === "daily", got = days.filter(d => d.ok).length;
+    const cells = days.map(d => { const text = `${this.shortDate(d.day)}: ${this.t(d.ok ? "mtDayYes" : "mtDayNo")}`; return `<span title="${this.esc(text)}"><i class="${d.ok ? "ok" : daily ? "miss" : ""}"><ha-icon icon="mdi:${d.ok ? "check" : daily ? "close" : "minus"}"></ha-icon></i><small>${d.day.getDate()}</small><span class="sr-only">${this.esc(text)}</span></span>`; });
+    return this.wlCard(this.t("mtDays"), "", `<div class="ovcbody">${this.ovFigure(this.t("mtDaysOf", { n: this.formatNumber(got), m: this.formatNumber(days.length) }))}<div class="wldays">${cells.join("")}</div></div>`);
+  }
+}
+
+Object.assign(TEXT.de, {
+  mtTitle: "Zu prüfen", mtNow: "Hier fehlt dir der Schutz", mtSoon: "Macht das Wiederherstellen sicherer", mtGood: "Hier ist nichts zu tun", mtUnknown: "Nicht prüfbar",
+  mtOpenBackups: "Backups in Home Assistant öffnen", mtOpenHint: "Öffnet die Backup-Seite von Home Assistant. Housekeeper ändert dort nichts.", mtTidyHint: "Springt zum Aufräumen unten auf dieser Seite. Gelöscht wird erst, was du dort auswählst.",
+  mtEncHint: "Öffnet die Backup-Seite von Home Assistant. Schaltest du die Verschlüsselung ein, sichere danach das Emergency Kit: Ohne den Schlüssel darin lässt sich kein Backup öffnen.",
+  mtKitMark: "Emergency Kit als gesichert markieren", mtKitHint: "Lade das Emergency Kit auf der Backup-Seite von Home Assistant herunter, lege es außerhalb dieses Systems ab und halte es hier fest.", mtTestHint: "Hält fest, wann du es zuletzt getestet hast. Housekeeper spielt selbst nie ein Backup ein.",
+  mtT_setup: "Backups sind nicht eingerichtet", mtT_setupNote: "Automatische Backups haben kein Ziel", mtT_newest: "Seit {age} kein neues Backup", mtT_none: "Es gibt noch kein Backup", mtT_last_run: "Das letzte automatische Backup ist gescheitert", mtT_agents: "Das Backup kam nicht überall an",
+  mtT_targets: "Keine Kopie außer Haus", mtT_remote_age: "Die Kopie außer Haus ist veraltet", mtT_content: "Das neueste Backup ist unvollständig", mtT_contentDb: "Im Backup fehlt die Datenbank", mtT_size: "Das neueste Backup ist auffällig groß", mtT_sizeSmall: "Das neueste Backup ist auffällig klein",
+  mtT_retention: "Alte Backups werden nie gelöscht", mtT_space: "Der Platz für Backups wird knapp", mtT_spaceFull: "Das nächste Backup passt nicht mehr", mtT_encryption: "Backups sind nicht verschlüsselt", mtT_encOpen: "Das neueste Backup ist nicht verschlüsselt", mtT_emergency_kit: "Emergency Kit noch nicht gesichert",
+  mtT_restore_test: "Wiederherstellen noch nie getestet", mtT_restoreOld: "Wiederherstellen lange nicht getestet", mtT_plan_backups: "Backups zu alten Bereinigungen fehlen", mtT_own_backups: "Viele alte Housekeeper-Backups",
+  mtMeans_setup: "Fällt das System aus, lässt sich nichts wiederherstellen, was nach dem letzten Backup kam.", mtMeans_newest: "Fällt das System heute aus, fehlen dir alle Änderungen seit dem letzten Backup.", mtMeans_last_run: "Scheitert auch der nächste Lauf, wird dein letztes Backup immer älter.", mtMeans_targets: "Geht der Datenträger kaputt, sind auch die Backups weg.",
+  mtMeans_remote_age: "Geht das System kaputt, bleibt dir nur die alte Kopie.", mtMeans_content: "Was fehlt, lässt sich aus diesem Backup nicht wiederherstellen.", mtMeans_size: "Vielleicht fehlt etwas darin, oder etwas ist stark gewachsen. Ein Blick in das Backup lohnt sich.", mtMeans_retention: "Die Backups sammeln sich an, bis der Speicher voll ist.",
+  mtMeans_space: "Ist kein Platz mehr da, scheitert das nächste Backup.", mtMeans_encryption: "Wer an die Datei kommt, kann alles darin lesen, auch Zugangsdaten.", mtMeans_emergency_kit: "Geht der Schlüssel mit dem System verloren, lässt sich kein verschlüsseltes Backup mehr öffnen.", mtMeans_restore_test: "Nur ein Test zeigt, ob ein Backup im Ernstfall wirklich hilft.",
+  mtMeans_plan_backups: "Was diese Bereinigungen entfernt haben, lässt sich nicht mehr aus ihrem Backup holen.", mtMeans_own_backups: "Sie belegen Platz, und Home Assistant räumt sie nicht von selbst weg.",
+  mtF_set: "Eingestellt", mtF_age: "Alter des neuesten", mtF_limit: "Erlaubt sind", mtF_arrived: "Angekommen", mtF_expected: "Erwartet etwa", mtF_need: "Gebraucht werden etwa",
+  mtDays: "Tag für Tag", mtDaysOf: "An {n} von {m} Tagen", mtDayYes: "Backup vorhanden", mtDayNo: "kein Backup",
+});
+Object.assign(TEXT.en, {
+  mtTitle: "To check", mtNow: "You are not protected here", mtSoon: "Makes a restore safer", mtGood: "Nothing to do here", mtUnknown: "Cannot be checked",
+  mtOpenBackups: "Open the backups in Home Assistant", mtOpenHint: "Opens the backup page of Home Assistant. Housekeeper changes nothing there.", mtTidyHint: "Jumps to the tidy-up at the foot of this page. Only what you pick there is deleted.",
+  mtEncHint: "Opens the backup page of Home Assistant. When you turn on encryption, save the emergency kit afterwards: without the key in it no backup can be opened.",
+  mtKitMark: "Mark the emergency kit as saved", mtKitHint: "Download the emergency kit on the backup page of Home Assistant, keep it outside this system and note it here.", mtTestHint: "Notes when you last tested it. Housekeeper itself never restores a backup.",
+  mtT_setup: "Backups are not set up", mtT_setupNote: "Automatic backups have no target", mtT_newest: "No new backup for {age}", mtT_none: "There is no backup yet", mtT_last_run: "The last automatic backup failed", mtT_agents: "The backup did not reach every target",
+  mtT_targets: "No copy away from home", mtT_remote_age: "The copy away from home is out of date", mtT_content: "The newest backup is incomplete", mtT_contentDb: "The backup lacks the database", mtT_size: "The newest backup is unusually large", mtT_sizeSmall: "The newest backup is unusually small",
+  mtT_retention: "Old backups are never deleted", mtT_space: "Room for backups is getting short", mtT_spaceFull: "The next backup no longer fits", mtT_encryption: "Backups are not encrypted", mtT_encOpen: "The newest backup is not encrypted", mtT_emergency_kit: "Emergency kit not saved yet",
+  mtT_restore_test: "Restoring was never tested", mtT_restoreOld: "Restoring was not tested for a long time", mtT_plan_backups: "Backups of old clean-ups are missing", mtT_own_backups: "Many old Housekeeper backups",
+  mtMeans_setup: "If the system fails, nothing made after the last backup can be restored.", mtMeans_newest: "If the system fails today, you lose every change since the last backup.", mtMeans_last_run: "If the next run fails too, your last backup keeps getting older.", mtMeans_targets: "If the disk breaks, the backups are gone too.",
+  mtMeans_remote_age: "If the system breaks, only the old copy is left.", mtMeans_content: "What is missing cannot be restored from this backup.", mtMeans_size: "Something may be missing in it, or something has grown a lot. The backup is worth a look.", mtMeans_retention: "The backups pile up until the storage is full.",
+  mtMeans_space: "Without room the next backup fails.", mtMeans_encryption: "Whoever gets the file can read everything in it, credentials included.", mtMeans_emergency_kit: "If the key is lost with the system, no encrypted backup can be opened any more.", mtMeans_restore_test: "Only a test shows whether a backup really helps when it matters.",
+  mtMeans_plan_backups: "What these clean-ups removed can no longer be taken from their backup.", mtMeans_own_backups: "They take up room, and Home Assistant does not delete them by itself.",
+  mtF_set: "Set up", mtF_age: "Age of the newest", mtF_limit: "Allowed", mtF_arrived: "Arrived at", mtF_expected: "Expected about", mtF_need: "Needed about",
+  mtDays: "Day by day", mtDaysOf: "On {n} of {m} days", mtDayYes: "backup made", mtDayNo: "no backup",
+});
 
 // AutoPauseMixin: the tab "Auto-Pause" of Reliability and the button on an integration's page. An integration that keeps failing
 // to set up is paused (disabled) and tried again later; data is `ha_housekeeper/auto_pause`, changes go through `auto_pause_set`.
@@ -12147,15 +12305,16 @@ class WorklistMixin {
     return `<h3 class="foldhd todogrp wlfold"><button type="button" data-fold="wl_good" aria-expanded="${open}">${inner}<ha-icon icon="mdi:chevron-${open ? "up" : "down"}"></ha-icon></button></h3>`;
   }
 
-  wlTile(item) { return `<span class="tile ${WL_TONE[item.level] || "warn"}"><ha-icon icon="${item.icon}"></ha-icon></span>`; }
+  wlTone(item) { return item.tone || WL_TONE[item.level] || "warn"; }
+  wlTile(item) { return `<span class="tile ${this.wlTone(item)}"><ha-icon icon="${item.icon}"></ha-icon></span>`; }
 
   wlRow(p, item, on) {
     const id = this.esc(item.id);
-    return `<div class="fxrow wlrow${on ? " on" : ""}" data-wl-row="${id}"><span class="fxlead">${this.wlTile(item)}${p.bulk !== undefined && item.box ? item.box : ""}</span><button type="button" class="fxgo" data-wl-open="${id}"${on ? ' aria-current="true"' : ""}><span class="row-text"><strong><span>${this.esc(item.name)}</span>${item.mark || ""}</strong><small>${item.line || ""}</small></span></button>${item.viz ? `<span class="wlviz">${item.viz}</span>` : ""}<span class="wlval">${item.pill ? `<span class="pill ${WL_TONE[item.level] || "warn"}">${this.esc(item.pill)}</span>` : `<b>${this.esc(item.value ?? "")}</b><small>${this.esc(item.unit || "")}</small>`}</span>${item.menu || '<span class="fxnomenu"></span>'}</div>`;
+    return `<div class="fxrow wlrow${on ? " on" : ""}" data-wl-row="${id}"><span class="fxlead">${this.wlTile(item)}${p.bulk !== undefined && item.box ? item.box : ""}</span><button type="button" class="fxgo" data-wl-open="${id}"${on ? ' aria-current="true"' : ""}><span class="row-text"><strong><span>${this.esc(item.name)}</span>${item.mark || ""}</strong><small>${item.line || ""}</small></span></button>${item.viz ? `<span class="wlviz">${item.viz}</span>` : ""}<span class="wlval">${item.pill ? `<span class="pill ${this.wlTone(item)}">${this.esc(item.pill)}</span>` : `<b>${this.esc(item.value ?? "")}</b><small>${this.esc(item.unit || "")}</small>`}</span>${item.menu || '<span class="fxnomenu"></span>'}</div>`;
   }
 
   wlDetail(p, item, items) {
-    const at = items.indexOf(item), mode = this.fxMode(), tone = WL_TONE[item.level] || "warn";
+    const at = items.indexOf(item), mode = this.fxMode(), tone = this.wlTone(item);
     const nav = (delta, icon, label, off) => `<button type="button" class="iconbtn" data-wl-go="${delta}" aria-label="${this.esc(this.t(label))}" title="${this.esc(this.t(label))}" ${off ? "disabled" : ""}><ha-icon icon="${icon}"></ha-icon></button>`;
     const close = mode === "split" ? `<button type="button" class="iconbtn" data-wl-close aria-label="${this.esc(this.t("close"))}" title="${this.esc(this.t("close"))}"><ha-icon icon="mdi:close"></ha-icon></button>` : "";
     const back = mode === "single" ? `<button type="button" class="btn" data-wl-close><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t(p.id)}</button>` : "";
@@ -12164,7 +12323,7 @@ class WorklistMixin {
     const facts = (item.facts || []).filter(f => f && f[1] !== "" && f[1] !== null && f[1] !== undefined);
     const list = facts.length ? `<div class="fxq"><h3>${this.t("wlFacts")}</h3><dl class="wlfacts">${facts.map(([a, b, bad]) => `<dt>${this.esc(a)}</dt><dd${bad ? ' class="bad"' : ""}>${b}</dd>`).join("")}</dl></div>` : "";
     const figure = item.figure ?? [item.value, item.unit].filter(Boolean).join(" ");
-    const title = `<div class="fxdt">${this.wlTile(item)}<div><h2 tabindex="-1">${this.esc(item.name)}</h2><p><span class="pill ${tone}">${this.esc(p.levels ? this.wlLevelName(item.level) : item.group)}</span>${figure ? `<span>${this.esc(figure)}</span>` : ""}</p></div></div>`;
+    const title = `<div class="fxdt">${this.wlTile(item)}<div><h2 tabindex="-1">${this.esc(item.name)}</h2><p><span class="pill ${tone}">${this.esc(item.tone && item.pill ? item.pill : p.levels ? this.wlLevelName(item.level) : item.group)}</span>${figure ? `<span>${this.esc(figure)}</span>` : ""}</p></div></div>`;
     return `<section class="panel fxdet wldet" aria-label="${this.esc(item.name)}">${head}<div class="fxdb">${title}${sect("ratingWhat", item.what)}${sect("fxMeans", item.means)}${item.action ? `<div class="fxdo">${item.action}</div>` : ""}${item.chart || ""}${list}${item.extra || ""}</div>${item.object ? `<button type="button" class="fxall" data-object="${this.esc(item.object)}">${this.t("fxAll")}<ha-icon icon="mdi:chevron-right"></ha-icon></button>` : ""}</section>`;
   }
 
@@ -34431,8 +34590,8 @@ class HAHousekeeperPanel extends HTMLElement {
     root.querySelector("[data-db-refresh]")?.addEventListener("click", () => this.loadDbHealth(true));
     root.querySelector("[data-db-check]")?.addEventListener("click", () => this.loadDbHealth(false, true));
     root.querySelector("[data-bh-refresh]")?.addEventListener("click", () => this.loadBackup());
-    root.querySelector("[data-bkc-open]")?.addEventListener("click", () => { this.folds = { ...this.folds, bkc: true }; this.render(); this.shadowRoot?.querySelector?.("#hk-bkc")?.scrollIntoView?.({ block: "start" }); });
-    root.querySelectorAll("[data-bh-open]").forEach(el => el.onclick = () => { this.bhForm = this.bhForm === el.dataset.bhOpen ? null : el.dataset.bhOpen; this.render(); });
+    root.querySelector("[data-bkc-open]")?.addEventListener("click", () => { this.folds = { ...this.folds, bkc: true }; if (this.wlAlone()) this.wlOpen = ""; this.render(); this.shadowRoot?.querySelector?.("#hk-bkc")?.scrollIntoView?.({ block: "start" }); });
+    root.querySelectorAll("[data-bh-open]").forEach(el => el.onclick = () => { this.bhForm = this.bhForm === el.dataset.bhOpen ? null : el.dataset.bhOpen; if (this.wlOn()) this.wlOpen = this.bhPointOf(el.dataset.bhOpen); this.render(); });
     root.querySelector("[data-bh-cancel]")?.addEventListener("click", () => { this.bhForm = null; this.render(); });
     root.querySelectorAll("[data-bh-save]").forEach(el => el.onclick = () => {
       const kind = el.dataset.bhSave, date = root.querySelector(`[data-bh-date="${kind}"]`)?.value;
@@ -34634,7 +34793,7 @@ class HAHousekeeperPanel extends HTMLElement {
 }
 
 // Mix the grouped methods into the panel element and register it.
-for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, FindingsListMixin, FindingsSideMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, ReliabilityMixin, RunsMixin, StormsMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, SearchMixin, SearchPagesMixin, LayoutMixin, WorklistMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin]) {
+for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, FindingsListMixin, FindingsSideMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, MaintenanceNewMixin, ReliabilityMixin, RunsMixin, StormsMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, SearchMixin, SearchPagesMixin, LayoutMixin, WorklistMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin]) {
   for (const name of Object.getOwnPropertyNames(mixin.prototype)) {
     if (name !== "constructor") Object.defineProperty(HAHousekeeperPanel.prototype, name, Object.getOwnPropertyDescriptor(mixin.prototype, name));
   }

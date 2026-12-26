@@ -89,15 +89,16 @@ class WorklistMixin {
     return `<h3 class="foldhd todogrp wlfold"><button type="button" data-fold="wl_good" aria-expanded="${open}">${inner}<ha-icon icon="mdi:chevron-${open ? "up" : "down"}"></ha-icon></button></h3>`;
   }
 
-  wlTile(item) { return `<span class="tile ${WL_TONE[item.level] || "warn"}"><ha-icon icon="${item.icon}"></ha-icon></span>`; }
+  wlTone(item) { return item.tone || WL_TONE[item.level] || "warn"; }
+  wlTile(item) { return `<span class="tile ${this.wlTone(item)}"><ha-icon icon="${item.icon}"></ha-icon></span>`; }
 
   wlRow(p, item, on) {
     const id = this.esc(item.id);
-    return `<div class="fxrow wlrow${on ? " on" : ""}" data-wl-row="${id}"><span class="fxlead">${this.wlTile(item)}${p.bulk !== undefined && item.box ? item.box : ""}</span><button type="button" class="fxgo" data-wl-open="${id}"${on ? ' aria-current="true"' : ""}><span class="row-text"><strong><span>${this.esc(item.name)}</span>${item.mark || ""}</strong><small>${item.line || ""}</small></span></button>${item.viz ? `<span class="wlviz">${item.viz}</span>` : ""}<span class="wlval">${item.pill ? `<span class="pill ${WL_TONE[item.level] || "warn"}">${this.esc(item.pill)}</span>` : `<b>${this.esc(item.value ?? "")}</b><small>${this.esc(item.unit || "")}</small>`}</span>${item.menu || '<span class="fxnomenu"></span>'}</div>`;
+    return `<div class="fxrow wlrow${on ? " on" : ""}" data-wl-row="${id}"><span class="fxlead">${this.wlTile(item)}${p.bulk !== undefined && item.box ? item.box : ""}</span><button type="button" class="fxgo" data-wl-open="${id}"${on ? ' aria-current="true"' : ""}><span class="row-text"><strong><span>${this.esc(item.name)}</span>${item.mark || ""}</strong><small>${item.line || ""}</small></span></button>${item.viz ? `<span class="wlviz">${item.viz}</span>` : ""}<span class="wlval">${item.pill ? `<span class="pill ${this.wlTone(item)}">${this.esc(item.pill)}</span>` : `<b>${this.esc(item.value ?? "")}</b><small>${this.esc(item.unit || "")}</small>`}</span>${item.menu || '<span class="fxnomenu"></span>'}</div>`;
   }
 
   wlDetail(p, item, items) {
-    const at = items.indexOf(item), mode = this.fxMode(), tone = WL_TONE[item.level] || "warn";
+    const at = items.indexOf(item), mode = this.fxMode(), tone = this.wlTone(item);
     const nav = (delta, icon, label, off) => `<button type="button" class="iconbtn" data-wl-go="${delta}" aria-label="${this.esc(this.t(label))}" title="${this.esc(this.t(label))}" ${off ? "disabled" : ""}><ha-icon icon="${icon}"></ha-icon></button>`;
     const close = mode === "split" ? `<button type="button" class="iconbtn" data-wl-close aria-label="${this.esc(this.t("close"))}" title="${this.esc(this.t("close"))}"><ha-icon icon="mdi:close"></ha-icon></button>` : "";
     const back = mode === "single" ? `<button type="button" class="btn" data-wl-close><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t(p.id)}</button>` : "";
@@ -106,7 +107,7 @@ class WorklistMixin {
     const facts = (item.facts || []).filter(f => f && f[1] !== "" && f[1] !== null && f[1] !== undefined);
     const list = facts.length ? `<div class="fxq"><h3>${this.t("wlFacts")}</h3><dl class="wlfacts">${facts.map(([a, b, bad]) => `<dt>${this.esc(a)}</dt><dd${bad ? ' class="bad"' : ""}>${b}</dd>`).join("")}</dl></div>` : "";
     const figure = item.figure ?? [item.value, item.unit].filter(Boolean).join(" ");
-    const title = `<div class="fxdt">${this.wlTile(item)}<div><h2 tabindex="-1">${this.esc(item.name)}</h2><p><span class="pill ${tone}">${this.esc(p.levels ? this.wlLevelName(item.level) : item.group)}</span>${figure ? `<span>${this.esc(figure)}</span>` : ""}</p></div></div>`;
+    const title = `<div class="fxdt">${this.wlTile(item)}<div><h2 tabindex="-1">${this.esc(item.name)}</h2><p><span class="pill ${tone}">${this.esc(item.tone && item.pill ? item.pill : p.levels ? this.wlLevelName(item.level) : item.group)}</span>${figure ? `<span>${this.esc(figure)}</span>` : ""}</p></div></div>`;
     return `<section class="panel fxdet wldet" aria-label="${this.esc(item.name)}">${head}<div class="fxdb">${title}${sect("ratingWhat", item.what)}${sect("fxMeans", item.means)}${item.action ? `<div class="fxdo">${item.action}</div>` : ""}${item.chart || ""}${list}${item.extra || ""}</div>${item.object ? `<button type="button" class="fxall" data-object="${this.esc(item.object)}">${this.t("fxAll")}<ha-icon icon="mdi:chevron-right"></ha-icon></button>` : ""}</section>`;
   }
 
