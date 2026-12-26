@@ -9090,6 +9090,7 @@
 "snDetail": "Keď vypadne detektor dymu, senzor úniku vody, zámok alebo niečo podobné, alebo nefunguje automatizácia, ktorá na ne dohliada. Zvyčajne príde asi 15 minút po výpadku a vždy sa zobrazí aj v Home Assistante. Nenahrádza alarm.",
 "snPhone": "Sprievodná aplikácia",
 "snGone": "V Home Assistante už neexistuje. Nedostane žiadnu správu.",
+"snLoading": "Telefóny sa načítavajú…",
 "snLoadFailed": "Telefóny sa nepodarilo načítať.",
 "snNoPhone": "Nenašiel sa žiadny telefón so sprievodnou aplikáciou. Prihlás sa v aplikácii do Home Assistanta a povoľ upozornenia. Dovtedy sa správa zobrazí iba v Home Assistante.",
 "snNone": "Nie je vybraný žiadny dostupný telefón. Správa sa zobrazí iba v Home Assistante.",

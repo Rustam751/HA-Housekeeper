@@ -572,6 +572,7 @@ class HAHousekeeperPanel extends HTMLElement {
       if (plan.status === "backup" || this.planProgress?.phase === "backup") return this.t("backupRunning");
       return `${this.t("running")} ${this.planProgress ? this.t("progressOf", { done: this.planProgress.done, total: this.planProgress.total }) : ""}`.trim();
     }
+    if (this.view === "settings" && this.settingsTab === "scan" && this.safetyNotifyFailed) return this.t(this.safetyRetrying ? "snLoading" : "snLoadFailed");
     return "";
   }
 

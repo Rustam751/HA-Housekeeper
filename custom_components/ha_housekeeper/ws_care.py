@@ -1141,6 +1141,10 @@ def websocket_safety_notify_set(
         hass.async_create_background_task(
             store.async_tell(hass, Change(), {}), "HA Housekeeper safety message"
         )
+    elif store.enabled and store.open and (left := set(store.phones) - set(msg["phones"])):
+        hass.async_create_background_task(
+            store.async_clear(hass, sorted(left)), "HA Housekeeper safety message"
+        )
     store.set(msg["enabled"], msg["phones"], scanner.snapshot)
     if scanner.snapshot:
         scanner.snapshot["meta"]["notify_safety"] = store.enabled

@@ -8410,6 +8410,7 @@
 "snDetail": "Cuando falla un detector de humo, un sensor de fugas, una cerradura o algo similar, o no funciona una automatización que lo vigila. Suele llegar unos 15 minutos después del fallo y siempre aparece también en Home Assistant. No sustituye a una alarma.",
 "snPhone": "Aplicación complementaria",
 "snGone": "Ya no existe en Home Assistant. No recibe ningún mensaje.",
+"snLoading": "Cargando teléfonos…",
 "snLoadFailed": "No se han podido cargar los teléfonos.",
 "snNoPhone": "No se ha encontrado ningún teléfono con la aplicación complementaria. Inicia sesión en Home Assistant en la aplicación y permite las notificaciones. Hasta entonces el mensaje solo aparece en Home Assistant.",
 "snNone": "No has elegido ningún teléfono accesible. El mensaje solo aparece en Home Assistant.",

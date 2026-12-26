@@ -8410,6 +8410,7 @@
 "snDetail": "Quando un rilevatore di fumo, un sensore di perdite, una serratura o qualcosa di simile non è più disponibile, o non funziona un'automazione che lo sorveglia. Arriva di solito circa 15 minuti dopo il guasto e compare sempre anche in Home Assistant. Non sostituisce un allarme.",
 "snPhone": "App companion",
 "snGone": "Non esiste più in Home Assistant. Non riceve messaggi.",
+"snLoading": "Caricamento dei telefoni…",
 "snLoadFailed": "Impossibile caricare i telefoni.",
 "snNoPhone": "Nessun telefono con l'app companion trovato. Accedi a Home Assistant nell'app e consenti le notifiche. Fino ad allora il messaggio compare solo in Home Assistant.",
 "snNone": "Nessun telefono raggiungibile scelto. Il messaggio compare solo in Home Assistant.",

@@ -8410,6 +8410,7 @@
 "snDetail": "Quand un détecteur de fumée, un capteur de fuite, une serrure ou un élément similaire tombe en panne, ou qu’une automatisation qui le surveille ne fonctionne pas. Arrive en général environ 15 minutes après la panne et s’affiche toujours aussi dans Home Assistant. Ne remplace pas une alarme.",
 "snPhone": "Application compagnon",
 "snGone": "N’existe plus dans Home Assistant. Il ne reçoit aucun message.",
+"snLoading": "Chargement des téléphones…",
 "snLoadFailed": "Les téléphones n’ont pas pu être chargés.",
 "snNoPhone": "Aucun téléphone avec l’application compagnon trouvé. Connecte-toi à Home Assistant dans l’application et autorise les notifications. D’ici là, le message n’apparaît que dans Home Assistant.",
 "snNone": "Aucun téléphone joignable choisi. Le message n’apparaît que dans Home Assistant.",

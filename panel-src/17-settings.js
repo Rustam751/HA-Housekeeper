@@ -485,36 +485,54 @@ class SettingsMixin {
 
   // The phones are read when the card is shown, once per scan: which ones there are is no matter of the inventory.
   ensureSafetyNotify() {
-    const scan = this.data?.meta?.scanned_at || "", step = this._safetyStep;
+    const scan = this.data?.meta?.scanned_at || "";
     if (!this._hass || this._safetyNotifyScan === scan) return;
     this._safetyNotifyScan = scan;
-    setTimeout(async () => {
+    setTimeout(() => this.loadSafetyNotify(), 0);
+  }
+
+  // Behind the taps that are still on their way: an answer from before them would undo them on the screen.
+  loadSafetyNotify() {
+    this._safetyQueue = (this._safetyQueue || Promise.resolve()).catch(() => {}).then(async () => {
+      const step = this._safetyStep;
       try {
         const now = await this._hass.callWS({ type: "ha_housekeeper/safety_notify_get" });
         this.safetyNotifyFailed = false;
         if (step === this._safetyStep) this.safetyNotify = now; // a tap in between brings its own answer
       } catch (_) { this.safetyNotifyFailed = true; }
+      const retried = this.safetyRetrying;
+      this.safetyRetrying = false;
+      // The button goes with the message: the focus moves on to the switch.
+      const focused = retried && !this.safetyNotifyFailed && this.shadowRoot?.activeElement?.matches?.("[data-safety-retry]");
       this.render();
-    }, 0);
+      if (focused) this.shadowRoot.querySelector("[data-safety-notify]")?.focus({ preventScroll: true });
+    });
+    return this._safetyQueue;
   }
 
-  retrySafetyNotify() { this._safetyNotifyScan = null; this.safetyNotifyFailed = false; this.render(); }
+  retrySafetyNotify() {
+    if (this.safetyRetrying) return;
+    this.safetyRetrying = true;
+    this.render();
+    this.loadSafetyNotify();
+  }
 
   safetyNotifyRows() {
     this.ensureSafetyNotify();
     const s = this.safetyNotify, on = Boolean(s ? s.enabled : this.data?.meta?.notify_safety), label = this.esc(this.t("snLabel"));
     const note = (tone, icon, text) => `<div class="snote"><div class="notice ${tone}"><ha-icon icon="mdi:${icon}"></ha-icon><span>${text}</span></div></div>`;
     const head = `<div class="row mcprow"><span class="tile ${on ? "ok" : "mute"}"><ha-icon icon="mdi:shield-alert-outline"></ha-icon></span><span class="row-text"><strong>${label}</strong><small>${this.t("snDetail")}</small></span><input class="policyswitch" type="checkbox" role="switch" aria-label="${label}" data-safety-notify ${on ? "checked" : ""} ${s ? "" : "disabled"}></div>`;
-    if (!s) return this.safetyNotifyFailed ? `${head}<div class="fcoffer stest" role="status"><span class="fctext"><small>${this.t("snLoadFailed")}</small></span><button type="button" class="btn" data-safety-retry><ha-icon icon="mdi:refresh"></ha-icon>${this.t("actRetry")}</button></div>` : head;
-    if (!on) return head;
+    const line = (text, button = "") => `<div class="fcoffer stest"><span class="fctext"><small>${this.t(text)}</small></span>${button}</div>`;
+    const load = this.safetyNotifyFailed ? line(this.safetyRetrying ? "snLoading" : "snLoadFailed", `<button type="button" class="btn" data-safety-retry ${this.safetyRetrying ? 'aria-disabled="true"' : ""}><ha-icon icon="mdi:refresh"></ha-icon>${this.t("actRetry")}</button>`) : s ? "" : line("snLoading");
+    if (!s || !on) return head + load;
     const phones = s.phones || [], reached = phones.some(p => p.chosen && p.available);
     const rows = phones.map(p => `<label class="row politem sphone"><span class="tile ${!p.available ? "warn" : p.chosen ? "ok" : "mute"}"><ha-icon icon="mdi:${p.available ? "cellphone" : "cellphone-off"}"></ha-icon></span><span class="row-text"><strong>${this.esc(p.name)}</strong><small>${this.t(p.available ? "snPhone" : "snGone")}</small></span><input type="checkbox" class="selbox" data-safety-phone="${this.esc(p.id)}" aria-label="${this.esc(p.name)}" ${p.chosen ? "checked" : ""}></label>`).join("");
     const notes = (!phones.length ? note("warn", "alert-outline", this.t("snNoPhone")) : !reached ? note("warn", "alert-outline", this.t("snNone")) : "")
       + (this.data?.meta?.outage_scan_mode === "off" ? note("warn", "alert-outline", this.t("snScansOff")) : "")
       + (s.open ? note("", "information-outline", this.t("snAlready", { n: this.formatNumber(s.open) })) : "")
       + (this.safetyTest ? note(this.safetyTest.failed.length ? "warn" : "", this.safetyTest.failed.length ? "alert-outline" : "information-outline", this.safetyTest.failed.length ? this.t("snFailed", { names: this.esc(this.safetyTest.failed.join(", ")) }) : this.t("snSent")) : "");
-    const foot = phones.length ? `<div class="fcoffer stest"><span class="fctext"><small>${this.t("snPrivacy")}</small></span><button type="button" class="btn" data-safety-test ${reached && !this.safetyTesting ? "" : "disabled"}><ha-icon icon="mdi:send"></ha-icon>${this.t("snTest")}</button></div>` : "";
-    return head + rows + notes + foot;
+    const foot = phones.length ? `<div class="fcoffer stest"><span class="fctext"><small>${this.t("snPrivacy")}</small></span><button type="button" class="btn" data-safety-test ${!reached ? "disabled" : this.safetyTesting ? 'aria-disabled="true"' : ""}><ha-icon icon="mdi:send"></ha-icon>${this.t("snTest")}</button></div>` : "";
+    return head + load + rows + notes + foot;
   }
 
   // One change after the other: two quick taps must not overtake each other on the way.
@@ -524,21 +542,22 @@ class SettingsMixin {
     this.safetyTest = null;
     const { enabled } = this.safetyNotify, chosen = phones.filter(p => p.chosen).map(p => p.id), step = this._safetyStep = (this._safetyStep || 0) + 1;
     this.render();
-    this._safetyQueue = (this._safetyQueue || Promise.resolve()).then(async () => {
+    this._safetyQueue = (this._safetyQueue || Promise.resolve()).catch(() => {}).then(async () => {
       try {
         const now = await this._hass.callWS({ type: "ha_housekeeper/safety_notify_set", enabled, phones: chosen });
         if (this.data?.meta) this.data.meta.notify_safety = now.enabled;
         if (step === this._safetyStep) this.safetyNotify = now;
-      } catch (err) { this.safetyNotify = null; this._safetyNotifyScan = null; this.failed(err); }
+      } catch (err) { this.safetyNotify = null; this.safetyNotifyFailed = false; this._safetyNotifyScan = null; this.failed(err); }
       this.render();
     });
     return this._safetyQueue;
   }
 
   async testSafetyNotify() {
+    if (this.safetyTesting) return;
     this.safetyTesting = true; this.safetyTest = null; this.render();
     try {
-      await this._safetyQueue;
+      await this._safetyQueue?.catch(() => {});
       const { failed } = await this._hass.callWS({ type: "ha_housekeeper/safety_notify_test" });
       this.safetyTest = { failed: failed.map(id => this.safetyNotify?.phones?.find(p => p.id === id)?.name || id) };
     } catch (err) { this.failed(err); }

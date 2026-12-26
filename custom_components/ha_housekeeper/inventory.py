@@ -1829,8 +1829,18 @@ class InventoryScanner:
         """Tell about new safety outages in a task of its own: a slow phone must not hold up a scan."""
         try:
             meta = snapshot["meta"]
-            complete = picture_complete(set(meta["unchecked"]), meta["coverage"])
-            change = self.safety_notify.observe(snapshot, datetime.now(UTC), complete)
+
+            def unread(key: str) -> bool:
+                kind, _, object_id = key.partition(":")
+                return not_looked(
+                    f"{kind}.any|{object_id}|",
+                    unchecked=set(meta["unchecked"]),
+                    report=meta["coverage"],
+                    idle=set(),
+                    open_cards=None,
+                )
+
+            change = self.safety_notify.observe(snapshot, datetime.now(UTC), unread)
         except Exception:  # a message that fails must not fail the scan
             _LOGGER.warning("Looking for new safety outages failed", exc_info=True)
             return

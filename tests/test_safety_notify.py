@@ -166,7 +166,10 @@ async def test_a_scan_without_the_finding_ends_nothing_while_the_thing_is_still_
     quiet = house(broken)
     quiet["objects"][0]["status"] = "orphaned"
     assert store.observe(quiet, NOW) is None
-    assert store.observe(house(outage(SMOKE)), NOW, complete=False) is None
+    assert (
+        store.observe(house(outage(SMOKE)), NOW, unread=lambda key: key.startswith("automation:"))
+        is None
+    )
     assert store.observe(house(outage(SMOKE), broken), NOW + timedelta(hours=5)) is None
     assert store.observe(house(broken), NOW).back == [SMOKE]
 
@@ -224,3 +227,193 @@ async def test_only_phones_are_loaded_and_a_missing_action_is_named(
     snapshot = house(finding("automation.missing_service", "automation.water", guards_safety=True))
     message = compose(hass, store.observe(snapshot, NOW), snapshot)[1]
     assert message == "automation.water: automation calls an action that does not exist."
+
+
+def thing(kind: str, object_id: str, status: str, **fields) -> dict:
+    return {"object_type": kind, "object_id": object_id, "status": status, **fields}
+
+
+@pytest.mark.parametrize(
+    "later",
+    [
+        [thing("app", "x", "stopped")],
+        [thing("device", "x", "empty")],
+        [
+            thing("device", "x", "active"),
+            thing("entity", "lock.x", "disabled", device_id="x"),
+        ],
+    ],
+)
+async def test_what_is_no_outage_any_more_does_not_stay_open(hass: HomeAssistant, later) -> None:
+    kind = later[0]["object_type"]
+    rule = "app.stopped_in_use" if kind == "app" else "device.down"
+    store = watching(hass)
+    assert store.observe(house(finding(rule, "x")), NOW).new == [f"{kind}:x"]
+    change = store.observe({**house(), "objects": later}, NOW)
+    assert (change.back, change.open) == ([], [])
+
+
+async def test_a_source_that_was_not_read_holds_only_its_own_things(hass: HomeAssistant) -> None:
+    store = watching(hass)
+    broken = finding("automation.rejected", "automation.water", guards_safety=True)
+    entry = finding("config_entry.not_loaded", "zha")
+    assert store.observe(house(entry, broken, outage(SMOKE)), NOW)
+    change = store.observe(
+        house(outage(SMOKE, ignored=True)), NOW, unread=lambda key: key.startswith("automation:")
+    )
+    assert (change.back, change.open) == (["config_entry:zha"], ["automation:automation.water"])
+
+
+async def test_a_blocked_automation_works_again_only_with_what_it_waits_for(
+    hass: HomeAssistant,
+) -> None:
+    blocked = finding(
+        "automation.blocked", "automation.water", guards_safety=True, needs=["lock.door"]
+    )
+    store = watching(hass)
+    assert store.observe(house(blocked), NOW).new
+    unknown = house()
+    unknown["objects"][1]["status"] = "unknown"
+    assert store.observe(unknown, NOW) is None
+    assert store.observe(house(), NOW).back == ["automation:automation.water"]
+
+
+async def test_a_button_is_no_sign_of_life_and_a_lost_label_is_not_back(
+    hass: HomeAssistant,
+) -> None:
+    store = watching(hass)
+    down = house(finding("device.down", "d"), outage(LOCK))
+    down["objects"] += [
+        thing("device", "d", "active"),
+        thing("entity", "button.d", "active", device_id="d", state="unknown"),
+        thing("entity", "lock.d", "unavailable", device_id="d"),
+    ]
+    assert len(store.observe(down, NOW).new) == 2
+    plain = outage(LOCK, reach="active")
+    change = store.observe({**down, "findings": [plain]}, NOW)
+    assert (change.back, change.open) == ([], ["device:d"])
+
+
+async def test_a_nested_chain_is_named_by_its_safety_cause_in_any_order(
+    hass: HomeAssistant,
+) -> None:
+    lock = outage(LOCK, cause_id="low")
+    device = finding("device.down", "d", cause_id="low")
+    hub = finding("config_entry.not_loaded", "zha", reach="active", cause_id="top")
+    causes = (
+        {"id": "top", "finding_key": hub["key"], "follower_keys": [], "child_ids": ["low"]},
+        {
+            "id": "low",
+            "parent_id": "top",
+            "finding_key": device["key"],
+            "follower_keys": [lock["key"]],
+            "child_ids": [],
+        },
+    )
+    change = watching(hass).observe(house(lock, device, hub, causes=causes), NOW)
+    assert (change.new, change.heads[LOCK]) == ([LOCK], device["key"])
+
+
+@pytest.mark.parametrize("rule", ["blocked", "dead_actions", "dead_condition"])
+async def test_an_automation_works_again_only_when_that_is_sure(hass: HomeAssistant, rule) -> None:
+    broken = finding(
+        f"automation.{rule}",
+        "automation.water",
+        guards_safety=True,
+        needs=["binary_sensor.smoke", "lock.door"],
+    )
+    key = "automation:automation.water"
+
+    def later(smoke: str, lock: str, *findings: dict) -> dict:
+        snapshot = {**house(), "findings": list(findings)}
+        snapshot["objects"][0]["status"], snapshot["objects"][1]["status"] = smoke, lock
+        return snapshot
+
+    def told() -> SafetyNotify:
+        store = watching(hass)
+        assert store.observe(house(broken), NOW).new == [key]
+        return store
+
+    store = told()
+    assert store.observe(later("unavailable", "unavailable"), NOW) is None, "not raised yet"
+    assert store.observe(later("unavailable", "active"), NOW).back == [key], "one is enough"
+    # Its findings are there and that of the automation is not: it was changed and does without them.
+    dead = [outage(k, classification="unavailable", reach="none") for k in (SMOKE, LOCK)]
+    assert told().observe(later("unavailable", "unavailable", *dead), NOW).back == [key]
+    aside = [{**f, "ignored": True} for f in dead]
+    for snapshot in (later("unavailable", "unavailable", *aside), later("disabled", "disabled")):
+        change = told().observe(snapshot, NOW)
+        assert (change.back, change.open) == ([], []), "over, but nobody knows that it works"
+    store = told()
+    store.renamed("lock.door", "lock.front")
+    moved = later("disabled", "disabled")
+    moved["objects"].append(thing("entity", "lock.front", "unavailable"))
+    assert store.observe(moved, NOW) is None
+
+
+async def test_what_an_older_version_noted_is_not_said_to_work_again(
+    hass: HomeAssistant, hass_storage
+) -> None:
+    store = watching(hass)
+    store.observe(house(finding("automation.blocked", "automation.water", guards_safety=True)), NOW)
+    del store.items["automation:automation.water"]["needs"]
+    await flush_store(store._store)
+    again = SafetyNotify(hass)
+    await again.async_load()
+    change = again.observe(house(), NOW)
+    assert (change.back, change.open) == ([], [])
+
+
+async def test_out_again_within_the_pause_stands_under_still_open(hass: HomeAssistant) -> None:
+    store = watching(hass)
+    hour = timedelta(hours=1)
+    store.observe(house(outage(LOCK)), NOW)
+    assert store.observe(house(), NOW + hour).back == [LOCK]
+    assert store.observe(house(outage(LOCK)), NOW + 2 * hour) is None
+    assert store.observe(house(), NOW + 2 * hour) is None, "it was not told, so neither is its end"
+    assert store.observe(house(outage(LOCK)), NOW + 2 * hour) is None
+    change = store.observe(house(outage(LOCK), outage(SMOKE)), NOW + 3 * hour)
+    assert (change.new, change.open) == ([SMOKE], [LOCK])
+    assert store.observe(house(outage(SMOKE)), NOW + 3 * hour).back == [LOCK], "now it was named"
+    store = watching(hass)
+    store.observe(house(outage(LOCK)), NOW)
+    store.observe(house(), NOW + hour)
+    store.observe(house(outage(LOCK)), NOW + 2 * hour)
+    assert store.observe(house(outage(LOCK)), NOW + 4 * hour).new == [LOCK], "told after the pause"
+
+
+async def test_put_aside_without_its_label_and_a_device_that_says_nothing_end_quietly(
+    hass: HomeAssistant,
+) -> None:
+    store = watching(hass)
+    store.observe(house(outage(LOCK)), NOW)
+    change = store.observe(house(outage(LOCK, reach="active", ignored=True)), NOW)
+    assert (change.back, change.open) == ([], [])
+    store.observe(house(finding("device.down", "d")), NOW)
+    silent = house()
+    silent["objects"] += [
+        thing("device", "d", "active"),
+        thing("entity", "button.d", "active", device_id="d", state="unknown"),
+        thing("entity", "event.d", "orphaned", device_id="d"),
+    ]
+    change = store.observe(silent, NOW)
+    assert (change.back, change.open) == ([], [])
+
+
+async def test_a_restart_does_not_close_an_integration_or_an_app(hass: HomeAssistant) -> None:
+    hub = finding("config_entry.not_loaded", "zha")
+    app = finding("app.stopped_in_use", "z2m", affected_object="zha")
+    down = house(hub, app)
+    down["objects"] += [
+        thing("app", "z2m", "stopped"),
+        thing("entity", "lock.zha", "unavailable", config_entry_id="zha"),
+    ]
+    store = watching(hass)
+    assert len(store.observe(down, NOW).new) == 2
+    # The outage of the lock is not raised yet, so nothing says that the hub matters for safety.
+    early = {**down, "findings": [{**hub, "reach": "none"}]}
+    assert store.observe(early, NOW) is None
+    # The hub runs again: then nobody misses the app any more, stopped or not.
+    runs = {**house(), "objects": [*house()["objects"], thing("app", "z2m", "stopped")]}
+    change = store.observe(runs, NOW)
+    assert (change.back, change.open) == (["config_entry:zha"], [])
