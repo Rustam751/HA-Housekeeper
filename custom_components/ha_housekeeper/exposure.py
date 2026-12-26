@@ -23,7 +23,6 @@ from homeassistant.core import HomeAssistant
 
 from .const import IGNORE_LABEL
 from .entry_name import entry_name
-from .payloads import ExposureResult
 
 ASSISTANTS = ("conversation", "cloud.alexa", "cloud.google_assistant")
 CLOUD_ASSISTANTS = ("cloud.alexa", "cloud.google_assistant")
@@ -49,6 +48,17 @@ SENSITIVE_DOMAINS = (
     "valve",
 )
 SENSITIVE_COVERS = ("garage", "gate", "door")
+# The order of the table of who may reach what: what opens the house first.
+REACH_ORDER = (
+    "lock",
+    "cover",
+    "alarm_control_panel",
+    "camera",
+    "person",
+    "device_tracker",
+    "siren",
+    "valve",
+)
 # What Google Assistant only opens or disarms after a PIN, unless the entity is set to skip it.
 GOOGLE = "cloud.google_assistant"
 GOOGLE_SECURE_DOMAINS = ("lock", "alarm_control_panel", "cover")
@@ -383,7 +393,10 @@ def _google_secure(info: dict[str, Any]) -> bool:
 def evaluate(
     raw: dict[str, Any], entities: dict[str, dict[str, Any]], ignored: set[str]
 ) -> dict[str, Any]:
-    """Judge the collected data. ``entities`` maps entity_id to name, status and registry facts."""
+    """Judge the collected data. ``entities`` maps entity_id to name, status and registry facts.
+
+    Each finding carries ``parts``: everything it is about (entity, integration or assistant) with the
+    assistants it counts for, uncut. ``ExposureKnown.annotate`` reads them and takes them out."""
     names = {eid: info.get("name") or eid for eid, info in entities.items()}
     known = [eid for eid in entities if eid not in ignored]
     by_entity: dict[str, set[str]] = {}
@@ -401,13 +414,11 @@ def evaluate(
             by_entity.setdefault(eid, set()).add(bridge["kind"])
         bridges.append({"kind": bridge["kind"], "title": bridge["title"], "exposed": len(exposed)})
 
-    def items(rule: Any) -> tuple[list[dict[str, Any]], int]:
-        found = [
+    def items(found: list[str]) -> list[dict[str, Any]]:
+        return [
             {"entity_id": eid, "name": names[eid], "assistants": sorted(by_entity[eid])}
-            for eid in sorted(by_entity)
-            if rule(entities[eid])
+            for eid in found[:ITEM_LIMIT]
         ]
-        return found[:ITEM_LIMIT], len(found)
 
     findings: list[dict[str, Any]] = []
     for kind, level, rule in (
@@ -423,9 +434,18 @@ def evaluate(
         ),
         ("sensitive_exposed", "hint", _sensitive),
     ):
-        found, total = items(rule)
-        if total:
-            findings.append({"kind": kind, "level": level, "count": total, "items": found})
+        found = [eid for eid in sorted(by_entity) if rule(entities[eid])]
+        if found:
+            findings.append(
+                {
+                    "id": kind,
+                    "kind": kind,
+                    "level": level,
+                    "count": len(found),
+                    "items": items(found),
+                    "parts": {eid: sorted(by_entity[eid]) for eid in found},
+                }
+            )
 
     no_pin = sorted(
         eid
@@ -435,13 +455,12 @@ def evaluate(
     if no_pin:
         findings.append(
             {
+                "id": "google_without_pin",
                 "kind": "google_without_pin",
                 "level": "warn",
                 "count": len(no_pin),
-                "items": [
-                    {"entity_id": eid, "name": names[eid], "assistants": sorted(by_entity[eid])}
-                    for eid in no_pin[:ITEM_LIMIT]
-                ],
+                "items": items(no_pin),
+                "parts": {eid: [GOOGLE] for eid in no_pin},
             }
         )
     auto = [
@@ -452,7 +471,14 @@ def evaluate(
     ]
     if auto:
         findings.append(
-            {"kind": "auto_expose", "level": "hint", "count": len(auto), "assistants": auto}
+            {
+                "id": "auto_expose",
+                "kind": "auto_expose",
+                "level": "hint",
+                "count": len(auto),
+                "assistants": auto,
+                "parts": {name: [""] for name in auto},
+            }
         )
 
     assist = next(a for a in assistants if a["id"] == "conversation")
@@ -460,6 +486,7 @@ def evaluate(
     if agents and assist["status"] == "ok" and assist["exposed"]:
         findings.append(
             {
+                "id": "llm_exposed",
                 "kind": "llm_exposed",
                 "level": "hint",
                 "count": len(agents),
@@ -467,6 +494,7 @@ def evaluate(
                 "integrations": sorted(
                     agents, key=lambda a: (a["title"].casefold(), a["entry_id"])
                 ),
+                "parts": {agent["entry_id"]: [""] for agent in agents},
             }
         )
 
@@ -480,12 +508,13 @@ def evaluate(
             for alias in (a for a in entities[eid].get("aliases") or [] if isinstance(a, str)):
                 key = normalize_alias(alias)
                 if key:
-                    group = aliases.setdefault(key, {"alias": alias, "entities": set()})
+                    group = aliases.setdefault(key, {"key": key, "alias": alias, "entities": set()})
                     group["entities"].add(eid)
         for group in sorted(aliases.values(), key=lambda g: g["alias"]):
             if len(group["entities"]) > 1:
                 findings.append(
                     {
+                        "id": f"alias_duplicate:{name}:{group['key']}",
                         "kind": "alias_duplicate",
                         "level": "warn",
                         "assistant": name,
@@ -495,6 +524,7 @@ def evaluate(
                             {"entity_id": eid, "name": names[eid]}
                             for eid in sorted(group["entities"])
                         ],
+                        "parts": {eid: [name] for eid in sorted(group["entities"])},
                     }
                 )
 
@@ -502,8 +532,24 @@ def evaluate(
     orphans = {d: n for d, n in raw["webhooks"].items() if d and d not in live}
     for domain in sorted(orphans):
         findings.append(
-            {"kind": "webhook_orphan", "level": "warn", "domain": domain, "count": orphans[domain]}
+            {
+                "id": f"webhook_orphan:{domain}",
+                "kind": "webhook_orphan",
+                "level": "warn",
+                "domain": domain,
+                "count": orphans[domain],
+                "parts": {domain: [""]},
+            }
         )
+    reach: dict[str, dict[str, Any]] = {}
+    for eid, names_of in by_entity.items():
+        if not _sensitive(entities[eid]):
+            continue
+        domain = entities[eid]["domain"]
+        row = reach.setdefault(domain, {"kind": domain, "counts": {}, "no_pin": 0})
+        row["no_pin"] += eid in no_pin
+        for name in sorted(names_of):
+            row["counts"][name] = row["counts"].get(name, 0) + 1
     exposed_all = [
         {"entity_id": eid, "name": names[eid], "assistants": sorted(by_entity[eid])}
         for eid in sorted(by_entity, key=lambda e: (names[e].casefold(), e))
@@ -514,13 +560,14 @@ def evaluate(
         "assistants": assistants,
         "bridges": bridges,
         "webhooks": sum(raw["webhooks"].values()),
+        "reach": [reach[kind] for kind in sorted(reach, key=REACH_ORDER.index)],
         "checked": len(known),
         "findings": findings,
     }
 
 
-def exposure(hass: HomeAssistant, snapshot: dict[str, Any]) -> ExposureResult:
-    """Exposure of the entities in the snapshot to assistants and bridges."""
+def exposure(hass: HomeAssistant, snapshot: dict[str, Any]) -> dict[str, Any]:
+    """Exposure of the entities in the snapshot to assistants and bridges, before ``annotate``."""
     entities = {
         item["object_id"]: {
             "name": item.get("name"),
@@ -539,4 +586,4 @@ def exposure(hass: HomeAssistant, snapshot: dict[str, Any]) -> ExposureResult:
         if item["object_type"] == "entity"
         and (IGNORE_LABEL in (item.get("labels") or []) or item.get("excepted"))
     }
-    return {"available": True, **evaluate(collect(hass, list(entities)), entities, ignored)}  # type: ignore[typeddict-item]
+    return {"available": True, **evaluate(collect(hass, list(entities)), entities, ignored)}

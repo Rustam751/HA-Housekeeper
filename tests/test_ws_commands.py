@@ -90,6 +90,7 @@ WRITES = [
     {"type": D + "monitor_delete", "function_id": "nope"},
     {"type": D + "monitor_preview", "members": []},
     {"type": D + "access_known", "entry_id": "nope", "known": True},
+    {"type": D + "exposure_known", "finding": "nope", "known": True},
     {"type": D + "secret_known", "entry_id": "nope", "known": True},
     {"type": D + "entity_recorder", "entity_id": "sensor.none"},
     {"type": D + "entity_attributes", "entity_id": "sensor.none"},

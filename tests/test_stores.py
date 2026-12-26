@@ -19,6 +19,7 @@ from custom_components.ha_housekeeper.activity import ActivityStore  # noqa: E40
 from custom_components.ha_housekeeper.backup_health import AttestStore  # noqa: E402
 from custom_components.ha_housekeeper.cleanup import JournalStore  # noqa: E402
 from custom_components.ha_housekeeper.events import EventLog  # noqa: E402
+from custom_components.ha_housekeeper.exposure_known import ExposureKnown  # noqa: E402
 from custom_components.ha_housekeeper.first_cleanup import FirstCleanupStore  # noqa: E402
 from custom_components.ha_housekeeper.goals import GoalStore  # noqa: E402
 from custom_components.ha_housekeeper.history import ScanHistory  # noqa: E402
@@ -51,6 +52,7 @@ STORES = [
     (ReplyStore, const.REPLIES_STORAGE_KEY),
     (FirstSeenStore, const.FIRST_SEEN_STORAGE_KEY),
     (AccessState, const.ACCESS_STATE_STORAGE_KEY),
+    (ExposureKnown, const.EXPOSURE_KNOWN_STORAGE_KEY),
     (VisitStore, const.VISITS_STORAGE_KEY),
     (WorkStore, const.WORK_STORAGE_KEY),
     (FirstCleanupStore, const.FIRST_CLEANUP_STORAGE_KEY),
@@ -80,6 +82,7 @@ GARBAGE = [
         "known": {"a": 5, "b": {"level": "huge"}},
         "secret_known": {"a": 5, "b": {"empty": "x"}},
     },
+    {"items": {"a": {"at": 5, "seen": "x"}}, "settled": {"a": 5}},
     {
         "items": [
             1,

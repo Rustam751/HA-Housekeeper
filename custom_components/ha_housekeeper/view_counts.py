@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from datetime import UTC, datetime
 from typing import Any
 
 from homeassistant.core import HomeAssistant
@@ -55,7 +56,9 @@ async def view_counts(
             _LOGGER.debug("Count of %s skipped: %s", name, type(err).__name__)
 
     async def exposure_count() -> int:
-        return len(exposure(hass, snapshot)["findings"])
+        found = exposure(hass, snapshot)
+        scanner.exposure_known.annotate(found, datetime.now(UTC))
+        return len(found["findings"])
 
     async def dataflow_count() -> int:
         return _dataflow(await access_report(hass, scanner.ignored))

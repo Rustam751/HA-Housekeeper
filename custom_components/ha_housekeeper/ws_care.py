@@ -39,6 +39,7 @@ from .marks import GRACE_DEFAULT, GRACE_MAX, NOT_SEEN_MAX
 from .marks import KINDS as MARK_KINDS
 from .marks import OBJECT_TYPES as MARK_TYPES
 from .notes import NoteError
+from .payloads import ExposureResult
 from .policies import RULES as POLICY_RULES
 from .policies import evaluated
 from .policies import preview as policy_preview
@@ -256,11 +257,43 @@ async def websocket_exposure(
     try:
         snapshot = await scanner.async_get_snapshot()
         async with asyncio.timeout(EXPOSURE_TIMEOUT):
-            result = exposure(hass, snapshot)
+            found = exposure(hass, snapshot)
+        scanner.exposure_known.annotate(found, datetime.now(UTC))
     except Exception as err:
         connection.send_error(msg["id"], "exposure_failed", f"{type(err).__name__}: {err}")
         return
-    connection.send_result(msg["id"], _versioned(result))
+    connection.send_result(msg["id"], _versioned(cast(ExposureResult, found)))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/exposure_known",
+        vol.Required("finding"): str,
+        vol.Required("known"): bool,
+        vol.Optional("entity_id", default=""): str,
+    }
+)
+@websocket_api.async_response
+@with_scanner
+async def websocket_exposure_known(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    scanner: InventoryScanner,
+) -> None:
+    """Say that an exposure is meant to be so, or take that back. Housekeeper's own data only."""
+    try:
+        found = exposure(hass, await scanner.async_get_snapshot())
+    except Exception as err:
+        connection.send_error(msg["id"], "exposure_failed", f"{type(err).__name__}: {err}")
+        return
+    if not scanner.exposure_known.set_known(
+        found, msg["finding"], msg["known"], datetime.now(UTC), msg["entity_id"]
+    ):
+        connection.send_error(msg["id"], "not_found", "Nothing to decide about here")
+        return
+    connection.send_result(msg["id"], {"finding": msg["finding"], "known": msg["known"]})
 
 
 @websocket_api.require_admin
@@ -1303,6 +1336,7 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, websocket_set_policies)
     websocket_api.async_register_command(hass, websocket_set_policy_limit)
     websocket_api.async_register_command(hass, websocket_exposure)
+    websocket_api.async_register_command(hass, websocket_exposure_known)
     websocket_api.async_register_command(hass, websocket_backup_attest)
     websocket_api.async_register_command(hass, websocket_notify_set)
     websocket_api.async_register_command(hass, websocket_safety_notify_get)

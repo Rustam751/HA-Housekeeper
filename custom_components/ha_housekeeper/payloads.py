@@ -37,6 +37,7 @@ class ExposureItem(TypedDict):
     entity_id: str
     name: str
     assistants: NotRequired[list[str]]
+    known: bool  # said to be meant so, for every assistant that reaches it
 
 
 class ExposureIntegration(TypedDict):
@@ -47,6 +48,7 @@ class ExposureIntegration(TypedDict):
 
 
 class ExposureFinding(TypedDict):
+    id: str  # the kind, with the assistant and name or the domain where a kind can stand twice
     kind: str
     level: str
     count: int
@@ -57,6 +59,15 @@ class ExposureFinding(TypedDict):
     reach: NotRequired[int]
     alias: NotRequired[str]
     domain: NotRequired[str]
+    open: int  # how many of them nobody said are meant so
+    known: dict[str, str] | None  # {"at"}: all of it is meant so
+    added: bool  # it was meant so as a whole, then something was added
+
+
+class ExposureReach(TypedDict):
+    kind: str  # the domain; of covers only garage doors, gates and doors
+    counts: dict[str, int]  # per assistant
+    no_pin: int
 
 
 class ExposureResult(TypedDict):
@@ -66,6 +77,7 @@ class ExposureResult(TypedDict):
     assistants: list[ExposureAssistant]
     bridges: list[ExposureBridge]
     webhooks: int  # a count only, never an id or a url
+    reach: list[ExposureReach]
     checked: int
     findings: list[ExposureFinding]
 

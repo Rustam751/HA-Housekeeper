@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"6ad635e8f5"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"e655a64a88"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"700b2eaa54"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"dc6c398cd5"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"244460e5cc"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"5417de3f5b"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"1fee6791ba"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"63e1ea28d3"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"8a97edd73f"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"5d87d35d0f"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"268bd10e4a"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"d91e20883d"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"10f8d4c07e"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"4bb10db9bb"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"d0f8dd55c7"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"6311fbd598"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"31037f5e48"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"095a6930fe"}];
 
 const TEXT = {
   de: {
@@ -423,7 +423,7 @@ const PAGE_SIZES = [20, 50, 100, 250];
 const DEFAULT_PREFS = { size: "normal", mode: "auto", scheme: "standard", density: "normal", motion: "auto", pageSize: 20, startView: "overview", graphMode: "list", language: "auto", view: "full", details: true, viewAsked: true, moreUses: 0, pages: "new" };
 
 // The pages that come in two forms: the new one and, by one setting for all of them, the classic one. In the order of the menu.
-const REBUILT_VIEWS = ["findingsNav", "maintenance", "reliability", "runs", "recorder", "policies", "batteries"];
+const REBUILT_VIEWS = ["findingsNav", "maintenance", "reliability", "runs", "recorder", "policies", "batteries", "exposure"];
 const USER_DATA_KEY = "ha_housekeeper";
 const OPTION_LIMITS = { outage_info_minutes: [5, 1440], outage_low_hours: [1, 720], outage_medium_hours: [2, 2160], outage_high_hours: [3, 8760], unused_automation_days: [0, 3650], scan_interval_hours: [0, 720], low_battery_percent: [1, 100], stale_hours: [0, 8760], mqtt_silent_days: [0, 365], history_days: [1, 365], orphan_stat_days: [0, 90], watch_hours: [0, 168] };
 // Text scale only; spacing and icons stay put. Normal is a bit larger than the original 1.0.
@@ -1623,6 +1623,8 @@ Object.assign(TEXT.de, {
   expoAdvice_alias_duplicate: "Einen der Namen ändern, damit die Sprachbefehle eindeutig sind.",
   expoAdvice_webhook_orphan: "Die Integration neu einrichten oder die Reste entfernen, falls sie nicht mehr gebraucht werden.",
   expoKind_google_without_pin: "Google öffnet ohne PIN", expoKind_auto_expose: "Neue Entitäten werden automatisch freigegeben",
+  expoText_google_without_pin1: "1 Schloss, Alarmanlage, Garagentor, Tor oder Tür ist bei Google Assistant so eingestellt, dass er sie ohne PIN öffnet oder entschärft.", expoText_stale_exposed1: "1 Entität ist freigegeben, obwohl sie deaktiviert oder verwaist ist.", expoText_diagnostic_exposed1: "1 Entität aus der Kategorie Diagnose oder Konfiguration ist freigegeben. Sie hilft beim Sprechen selten.",
+  expoText_webhook_orphan1: "1 Webhook gehört zu „{domain}“, einer Integration, die nicht mehr eingerichtet ist. Die ID zeigt Housekeeper bewusst nicht an.", expoText_llm_exposed1: "1 Integration darf Home Assistant über Assist steuern. Namen, Bereiche und Zustände der {reach} Assist-Freigaben gehen dabei an den Anbieter des Sprachmodells oder an verbundene Programme.",
   expoText_google_without_pin: "{n} Schlösser, Alarmanlagen, Garagentore, Tore oder Türen sind bei Google Assistant so eingestellt, dass er sie ohne PIN öffnet oder entschärft.",
   expoText_auto_expose: "{list} bekommt jede neue Entität von selbst freigegeben. Neue Geräte landen so ohne Zutun bei einem Cloud-Assistenten.",
   expoAdvice_google_without_pin: "Unter Einstellungen → Sprachassistenten → Entität → Google Assistant die Bestätigung per PIN wieder einschalten, oder mit dem Knopf als Plan mit Vorschau.",
@@ -1654,6 +1656,8 @@ Object.assign(TEXT.en, {
   expoAdvice_alias_duplicate: "Rename one of them so voice commands are unambiguous.",
   expoAdvice_webhook_orphan: "Set the integration up again or remove the leftovers if they are no longer needed.",
   expoKind_google_without_pin: "Google opens without PIN", expoKind_auto_expose: "New entities are exposed automatically",
+  expoText_google_without_pin1: "1 lock, alarm panel, garage door, gate or door is set so that Google Assistant opens or disarms it without a PIN.", expoText_stale_exposed1: "1 entity is exposed although it is disabled or orphaned.", expoText_diagnostic_exposed1: "1 entity in the diagnostic or configuration category is exposed. It rarely helps when speaking.",
+  expoText_webhook_orphan1: "1 webhook belongs to \"{domain}\", an integration that is no longer set up. Housekeeper deliberately does not show its id.", expoText_llm_exposed1: "1 integration may control Home Assistant through Assist. Names, areas and states of the {reach} Assist exposures go to the provider of the language model or to connected programs.",
   expoText_google_without_pin: "{n} locks, alarm panels, garage doors, gates or doors are set so that Google Assistant opens or disarms them without a PIN.",
   expoText_auto_expose: "{list} gets every new entity exposed by itself. New devices thus reach a cloud assistant without anyone acting.",
   expoAdvice_google_without_pin: "Turn the PIN confirmation back on under Settings → Voice assistants → entity → Google Assistant, or with the button as a plan with a preview.",
@@ -2148,6 +2152,8 @@ class StylesMixin {
       .wlcols{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}.wlcols>span{display:grid;gap:5px;text-align:center}.wlcols small{color:var(--hk-muted);font-size:calc(11.5px*var(--hk-fs,1))}.wlstack{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:110px;border-bottom:1px solid var(--hk-border)}.wlstack em{font-style:normal;font-size:calc(11.5px*var(--hk-fs,1));font-variant-numeric:tabular-nums}.wlstack i{width:min(60%,24px);border-radius:3px}.wlcols .b1,.wlkeys .b1{background:var(--hk-red)}.wlcols .b2,.wlkeys .b2{background:var(--hk-amber)}.wlcols .b3,.wlkeys .b3{background:var(--hk-gray,var(--hk-muted))}.wlkeys{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 0;font-size:calc(12px*var(--hk-fs,1))}.wlkeys i{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px}.wlhint{display:grid;gap:2px;padding:10px 16px;border-top:1px solid var(--hk-border);font-size:calc(13px*var(--hk-fs,1))}.wlhint small{color:var(--hk-muted)}
       .wlgrow{position:relative;display:flex;gap:3px;height:120px;margin-top:10px;border-bottom:1px solid var(--hk-border)}.wlgrow>span{display:flex;flex:1 1 0;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0}.wlgrow i{width:min(70%,22px);border-radius:3px 3px 0 0;background:var(--hk-gray,var(--hk-muted))}.wlgrow i.hot{background:var(--hk-amber)}.wlgrow i.red{background:var(--hk-red)}.wlgrowx{display:flex;gap:3px;margin-top:4px;color:var(--hk-muted);font-size:calc(11.5px*var(--hk-fs,1));text-align:center}.wlgrowx span{flex:1 1 0;min-width:0}.wlpage>.btsuggest{margin:0}.wlform{margin-top:12px}.wlform>*{flex-wrap:wrap}.wlgrow em{font-style:normal;font-size:calc(11.5px*var(--hk-fs,1));white-space:nowrap}.wlbase{position:absolute;right:0;left:0;border-top:2px dashed var(--hk-text)}.wlbasekey{display:inline-block;width:18px;margin-right:6px;border-top:2px dashed var(--hk-text);vertical-align:middle}.wlends{display:flex;justify-content:space-between;margin:4px 0 0;color:var(--hk-muted);font-size:calc(11.5px*var(--hk-fs,1))}
       .wldet .poldetail{margin:0;padding:0;border:0}.wldet .poldetail .polwhy{color:inherit}.wlaside{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.wlaside small{color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1))}
+      .wlgridbox{overflow-x:auto;padding:0 16px 14px}.wlgrid{width:100%;border-collapse:collapse;font-size:calc(13px*var(--hk-fs,1));font-variant-numeric:tabular-nums}.wlgridbox:focus-visible{outline:2px solid var(--hk-blue);outline-offset:-2px}.wlgrid :is(th,td){padding:8px 0 8px 12px;border-top:1px solid var(--hk-border);border-bottom:0;text-align:right;vertical-align:top;font-weight:400}.wlgrid :is(th,td):first-child{padding-left:0;text-align:left}.wlgrid thead :is(th,td){border-top:0;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.wlgrid .sum :is(th,td){font-weight:600}.wlgrid small{display:block;font-size:calc(12px*var(--hk-fs,1))}.wlgrid .bad{color:var(--hk-red);font-weight:600}
+      .wlitems{list-style:none;margin:4px 0 0;padding:0}.wlitems li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 8px;padding:7px 0;border-top:1px solid var(--hk-border)}.wlitems li>:first-child{justify-self:start;max-width:100%;padding:0;text-align:left;overflow-wrap:anywhere}.wlitems small{grid-column:1;color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1));overflow-wrap:anywhere}.wlitems .rowmenu{grid-column:2;grid-row:1/3}
       .fxdb .bhattest{padding:0}.fxdb .bhguide{padding:0}
       @container (max-width:560px){.wllist .wlrow,.wllist.viz .wlrow{grid-template-columns:38px minmax(0,1fr) auto 34px}.wllist .fxgo{grid-column:2;grid-row:1}.wllist .wlval{grid-column:3;grid-row:1;padding-top:4px}.wllist .wlval:has(.pill){grid-column:2/4;grid-row:2;text-align:left}.wllist .wlviz{grid-column:2/5;grid-row:2;padding-right:8px}.wllist .wlrow>:last-child:not(.wlval):not(.wlviz){grid-column:4;grid-row:1}}
       @media(max-width:700px){.wltabs{display:block}.wlwin{padding-top:8px;flex-wrap:wrap}.head-actions:has(.expbtn){flex-wrap:wrap}.head-actions:has(.expbtn) .scanago{flex:1 1 100%}.wldet .btn,.wlpage .fxdh .iconbtn,.wlpage .fxdh .rowmenu summary,.wllist .rowmenu summary,.wlwin .chip,.wlfold button{min-height:44px}.wlpage .fxdh .iconbtn{width:44px;height:44px}}
@@ -11809,9 +11815,10 @@ class ExposureMixin {
   // A plan for the entities of one finding; Housekeeper reads the live state again and judges each one.
   async makeExposurePlan(kind) {
     const f = this.exposure?.findings.find(x => x.kind === kind), spec = EXPO_PLAN_KINDS[kind];
+    const items = (f?.items || []).filter(i => this.isClassic() || !i.known); // what is meant so stays exposed
     const actions = spec?.kind === "set_expose_new"
       ? (f?.assistants || []).map(object_id => ({ kind: spec.kind, object_id, target: spec.target }))
-      : this.capIds(f?.items || [], MAX_PLAN_ACTIONS, "planCut").map(i => ({ kind: "set_exposure", object_id: i.entity_id, target: spec.target }));
+      : this.capIds(items, MAX_PLAN_ACTIONS, "planCut").map(i => ({ kind: "set_exposure", object_id: i.entity_id, target: spec.target }));
     if (!spec || !actions.length) return;
     try {
       if (!await this.newPlan(actions)) return;
@@ -11863,7 +11870,7 @@ class ExposureMixin {
   }
 
   expoFindingText(f) {
-    return this.t(`expoText_${f.kind}`, { n: this.formatNumber(f.count), alias: f.alias || "", assistant: f.assistant ? this.expoAssistantName(f.assistant) : "", domain: f.domain || "", list: this.expoAssistantList(f.assistants), reach: this.formatNumber(f.reach || 0), kinds: f.kind === "sensitive_exposed" ? this.expoKinds(f) : "" });
+    return this.tCount(`expoText_${f.kind}`, f.count, { alias: f.alias || "", assistant: f.assistant ? this.expoAssistantName(f.assistant) : "", domain: f.domain || "", list: this.expoAssistantList(f.assistants), reach: this.formatNumber(f.reach || 0), kinds: f.kind === "sensitive_exposed" ? this.expoKinds(f) : "" });
   }
 
   // One finding as a fold: the head always shows, the entities (a table of their own, with search, sorting and pages) and the advice only when open.
@@ -11967,6 +11974,7 @@ class ExposureMixin {
   }
 
   exposureView() {
+    if (!this.isClassic()) return this.exposureViewNew();
     this.ensureExposure();
     const r = this.exposure;
     const head = this.pageBar({ at: this.exposureAt, loading: this.exposureLoading, attr: "data-expo-refresh" });
@@ -24675,6 +24683,113 @@ Object.assign(TEXT.en, {
   btnVoltKind: "Voltage class", btnDate: "Probably empty", btnNeedTitle: "What you need", btnNeedSub: "For now and the next {n} days. Tap to filter.", btnWhen: "When is which one due?", btnWhenSub: "Number of batteries, days from today", btnColNow: "now", btnColTo: "In {from} to {to} days", btnRest: "{n} batteries last longer or have no estimate.", btnRest1: "1 battery lasts longer or has no estimate.",
 });
 
+// ExposureNewMixin: the exposures in the shared frame (33-worklist.js): what stands out about what voice assistants and bridges
+// may reach, and a table of who may do what. The former page, the lists of the assistants and the plans are in 30-exposure.js.
+const EXPO_MEANT_KINDS = ["google_without_pin", "alias_duplicate", "sensitive_exposed", "diagnostic_exposed", "auto_expose", "llm_exposed"]; // as in exposure_known.py
+const EXPO_ICONS = { google_without_pin: "mdi:lock-open-alert-outline", alias_duplicate: "mdi:microphone-outline", webhook_orphan: "mdi:webhook", llm_exposed: "mdi:cloud-outline", stale_exposed: "mdi:link-variant-off", auto_expose: "mdi:plus-circle-outline", diagnostic_exposed: "mdi:stethoscope" };
+const EXPO_SHOWN = 20, EXPO_HA_PATH = "/config/voice-assistants/expose";
+
+class ExposureNewMixin {
+  exposureViewNew() {
+    this.ensureExposure();
+    const r = this.exposure, page = { id: "exposure", at: this.exposureAt, loading: this.exposureLoading, refresh: "data-expo-refresh" };
+    const first = { id: "findings", label: this.t("expoTabFindings") };
+    if (this.exposureError || !r) return this.worklist({ ...page, tabs: [first], tab: "findings", items: [], state: this.exposureError ? this.notice("err", this.exposureError) : this.skeleton("expoLoading") });
+    const sources = this.expoSources(r), live = sources.filter(s => s.status === "ok"), off = sources.filter(s => s.status !== "ok"), items = this.expoPoints(r), due = items.filter(item => item.level !== "good");
+    const tabs = [{ ...first, count: due.length, tone: due.some(item => item.level === "now") ? "red" : due.length ? "warn" : "" }, ...live.map(s => ({ id: s.id, label: s.label }))];
+    const tab = this.viewTabOf("exposure", tabs, "findings"), source = live.find(s => s.id === tab);
+    if (source) return this.worklist({ ...page, tabs, tab, items: [], body: this.expoSourceTab(r, source) });
+    return this.worklist({
+      ...page, tabs, tab, items, goodName: this.t("expoFyi"), title: this.t("expoTitle"), hint: this.t("expoTitleHint"), empty: this.t("expoNone"),
+      sub: live.length ? this.t("expoSub", { n: this.formatNumber(r.exposed_total), list: live.map(s => s.label).join(", ") }) : "",
+      levels: { now: this.t("expoLvNow"), soon: this.t("expoLvSoon"), good: this.t("expoLvGood") },
+      filters: live.length > 1 ? [{ name: "assistant", label: "expoColAssistants", all: this.t("expoAllAlso"), options: live.map(s => [s.id, s.label]) }] : [],
+      filterFns: { assistant: (item, v) => item.assistants.includes(v) },
+      side: live.length ? this.expoGridCard(r, live) : "",
+      below: off.length ? `<p class="factnote">${this.esc(off.map(s => `${s.label}: ${this.t(s.status === "inactive" ? "expoInactive" : s.status === "off" ? "expoOff" : "expoUnavailable")}`).join(" · "))}</p>` : "",
+    });
+  }
+
+  // The findings as points. What only may be meant so is no task, unless something was added to what was meant so.
+  expoPoints(r) {
+    return r.findings.map(f => {
+      const level = f.known ? "good" : f.kind === "google_without_pin" ? "now" : f.level === "warn" || f.added ? "soon" : "good", list = f.items || [];
+      const names = f.domain || (list.length ? list.map(x => x.name) : f.assistants ? f.assistants.map(id => this.expoAssistantName(id)) : (f.integrations || []).map(x => x.title || x.domain));
+      const line = [f.alias ? this.t("expoAliasAt", { alias: f.alias, assistant: this.expoAssistantName(f.assistant) }) : "", [].concat(names).slice(0, 5).join(", ")].filter(Boolean).join(" · ");
+      const what = f.kind === "webhook_orphan" ? "expoUnitHook" : f.kind === "auto_expose" ? "expoUnitAssistant" : f.kind === "llm_exposed" ? "expoUnitEntry" : "expoUnitEntity";
+      return {
+        id: f.id, level, name: this.t(`expoKind_${f.kind}`), icon: EXPO_ICONS[f.kind] || "mdi:shield-alert-outline", line: this.esc(line), value: this.formatNumber(f.count), unit: this.tCount(what, f.count), pill: f.known ? this.t("expoMeant") : "",
+        search: [this.t(`expoKind_${f.kind}`), f.alias, f.domain, ...list.flatMap(x => [x.name, x.entity_id]), ...(f.integrations || []).map(x => x.title)].join(" "),
+        assistants: [...new Set([...list.flatMap(x => x.assistants || []), ...(f.assistants || []), ...(f.assistant ? [f.assistant] : []), ...(f.kind === "llm_exposed" ? ["conversation"] : [])])],
+        menu: f.kind === "webhook_orphan" ? "" : () => this.rowMenuHtml([this.expoMeantRow(f, Boolean(f.known)), ["mdi:open-in-new", "openInHA", `data-ha-path="${EXPO_HA_PATH}"`]].filter(Boolean)),
+        detail: () => this.expoDetail(f),
+      };
+    }).sort((a, b) => WL_LEVELS.indexOf(a.level) - WL_LEVELS.indexOf(b.level));
+  }
+
+  expoMeantRow(f, known, entityId = "") {
+    return EXPO_MEANT_KINDS.includes(f.kind) ? [known ? "mdi:undo-variant" : "mdi:check-circle-outline", known ? "accUnknown" : "expoIsMeant", `data-expo-known="${this.esc(f.id)}|${known ? 0 : 1}|${this.esc(entityId)}"`] : null;
+  }
+
+  expoDetail(f) {
+    const plan = f.known ? null : EXPO_PLAN_KINDS[f.kind], advice = this.t(`expoAdvice_${f.kind}`), busy = this.planBusy ? 'disabled aria-busy="true"' : "";
+    const button = plan ? `<button type="button" class="btn primary" data-expo-plan="${f.kind}" ${busy}>${this.t(plan.label)}</button>` : f.kind === "alias_duplicate" && !f.known ? `<button type="button" class="btn primary" data-ha-path="${EXPO_HA_PATH}">${this.t("expoOpenNames")}</button>` : "";
+    const all = f.items || [], list = this.expoAll === f.id ? all : all.slice(0, EXPO_SHOWN), one = EXPO_ROW_MENU[f.kind] && f.kind !== "alias_duplicate" ? EXPO_ROW_MENU[f.kind] : () => [];
+    const rows = list.map(item => {
+      const menu = [...one(item, v => this.esc(v)), this.expoMeantRow(f, item.known, item.entity_id)].filter(Boolean);
+      return `<li><button type="button" class="link" data-object="entity:${this.esc(item.entity_id)}">${this.esc(item.name || item.entity_id)}</button><small>${this.esc([item.entity_id, this.expoAssistantList(item.assistants), item.known && !f.known ? this.t("expoMeant") : ""].filter(Boolean).join(" · "))}</small>${menu.length ? this.rowMenuHtml(menu) : ""}</li>`;
+    });
+    const more = all.length > list.length ? `<button type="button" class="link" data-expo-all="${this.esc(f.id)}">${this.t("showAll")} (${this.formatNumber(all.length)})</button>` : f.count > all.length && all.length ? `<p class="factnote">${this.t("expoMore", { n: this.formatNumber(f.count - all.length) })}</p>` : "";
+    return {
+      what: [this.esc(this.expoFindingText(f)), f.added ? this.esc(this.tCount("expoAdded", f.open)) : ""],
+      means: [this.t(`expoMean_${f.kind}`), button ? "" : f.known ? this.t("expoMeantSince", { date: this.formatDay(f.known.at) }) : f.kind === "llm_exposed" ? this.t("expoAdvice_llm_exposed") : advice],
+      actionHtml: button ? `<div class="fxdo">${button}<p>${advice}</p></div>` : "",
+      facts: (f.integrations || []).map(i => [i.title || i.domain, this.esc(this.t(`expoTarget_${i.target}`))]),
+      extra: rows.length ? `<div class="fxq"><h3>${this.t("expoAffected")}</h3><ul class="wlitems">${rows.join("")}</ul>${more}</div>` : "",
+    };
+  }
+
+  // Who may reach what: the kinds that open the house or show it, for each assistant that works. Counted by the server.
+  expoGridCard(r, live) {
+    const n = v => (v ? this.formatNumber(v) : "–"), google = "cloud.google_assistant";
+    const body = (r.reach || []).map(k => `<tr><th scope="row">${this.t(`expoSens_${k.kind}`)}</th>${live.map(s => `<td>${n(k.counts[s.id])}${s.id === google && k.no_pin ? `<small class="bad">${this.t("expoNoPin", { n: this.formatNumber(k.no_pin) })}</small>` : ""}</td>`).join("")}</tr>`).join("");
+    return this.wlCard(this.t("expoGrid"), this.t("expoGridSub"), `<div class="wlgridbox" role="region" tabindex="0" aria-label="${this.esc(this.t("expoGrid"))}"><table class="wlgrid"><thead><tr><td></td>${live.map(s => `<th scope="col">${this.esc(s.label.replace(" Assistant", ""))}</th>`).join("")}</tr></thead><tbody>${body}<tr class="sum"><th scope="row">${this.t("expoGridAll")}</th>${live.map(s => `<td>${n(s.count)}</td>`).join("")}</tr></tbody></table></div>`);
+  }
+
+  // Say that a finding, or one entity of it, is meant so, or take that back; the page reads again.
+  async setExposureKnown(finding, known, entityId = "") {
+    try { await this._hass.callWS({ type: "ha_housekeeper/exposure_known", finding, known, entity_id: entityId }); }
+    catch (err) { this.failed(err); return; }
+    await this.loadExposure();
+  }
+
+  bindExposureNew(root) {
+    root.querySelectorAll("[data-expo-known]").forEach(el => el.addEventListener("click", ev => { ev.stopPropagation(); const [id, on, entity] = el.dataset.expoKnown.split("|"); this.setExposureKnown(id, on === "1", entity); }));
+    root.querySelectorAll("[data-expo-all]").forEach(el => el.addEventListener("click", () => { this.expoAll = el.dataset.expoAll; this.render(); }));
+  }
+}
+
+Object.assign(TEXT.de, {
+  expoFyi: "Zur Kenntnis", expoTitle: "Was solltest du wissen?", expoTitleHint: "Was Assistenten sehen und steuern dürfen", expoSub: "{n} Entitäten freigegeben für {list}",
+  expoLvNow: "Jemand könnte ohne PIN öffnen", expoLvSoon: "Stört oder ist übrig geblieben", expoLvGood: "In Ordnung, wenn du es so willst",
+  expoIsMeant: "Das ist gewollt", expoMeant: "gewollt", expoMeantSince: "Du hast das am {date} als gewollt markiert. Kommt etwas dazu, meldet sich der Punkt wieder.", expoAdded: "{n} Einträge sind dazugekommen, seit du das als gewollt markiert hast.", expoAdded1: "1 Eintrag ist dazugekommen, seit du das als gewollt markiert hast.",
+  expoAffected: "Betroffen", expoAliasAt: "„{alias}“ bei {assistant}", expoUnitEntity: "Entitäten", expoUnitEntity1: "Entität", expoUnitHook: "Webhooks", expoUnitHook1: "Webhook", expoUnitAssistant: "Assistenten", expoUnitAssistant1: "Assistent", expoUnitEntry: "Integrationen", expoUnitEntry1: "Integration",
+  expoGrid: "Wer darf an was?", expoGridSub: "Freigegebene Entitäten je Assistent", expoGridAll: "Alle zusammen", expoNoPin: "{n} ohne PIN",
+  expoMean_google_without_pin: "Wer Google in deiner Wohnung oder durch ein Fenster zuruft, kann damit öffnen.", expoMean_alias_duplicate: "Sagst du den Namen, trifft der Assistent vielleicht das falsche Gerät.", expoMean_webhook_orphan: "Das ist der Rest einer entfernten Integration. Die Adressen nehmen noch Nachrichten an, aber niemand verarbeitet sie.",
+  expoMean_stale_exposed: "Der Assistent bietet Dinge an, die es nicht mehr gibt oder die aus sind.", expoMean_sensitive_exposed: "Über den Assistenten lässt sich damit öffnen, entschärfen oder erfahren, wer zu Hause ist.", expoMean_diagnostic_exposed: "Der Assistent kennt mehr Namen als nötig und versteht dich dadurch schlechter.",
+  expoMean_auto_expose: "Kaufst du ein neues Gerät, kann der Assistent es sofort steuern, auch ein Schloss.", expoMean_llm_exposed: "Der Anbieter sieht damit, wie deine Räume heißen und was gerade an ist.",
+});
+Object.assign(TEXT.en, {
+  expoFyi: "Good to know", expoTitle: "What should you know?", expoTitleHint: "What assistants may see and control", expoSub: "{n} entities exposed to {list}",
+  expoLvNow: "Someone could open without a PIN", expoLvSoon: "Gets in the way or is left over", expoLvGood: "Fine if you want it that way",
+  expoIsMeant: "This is meant so", expoMeant: "meant so", expoMeantSince: "You said on {date} that this is meant so. If something is added, it shows up again.", expoAdded: "{n} entries were added since you said that this is meant so.", expoAdded1: "1 entry was added since you said that this is meant so.",
+  expoAffected: "Affected", expoAliasAt: "“{alias}” at {assistant}", expoUnitEntity: "entities", expoUnitEntity1: "entity", expoUnitHook: "webhooks", expoUnitHook1: "webhook", expoUnitAssistant: "assistants", expoUnitAssistant1: "assistant", expoUnitEntry: "integrations", expoUnitEntry1: "integration",
+  expoGrid: "Who may reach what?", expoGridSub: "Exposed entities per assistant", expoGridAll: "All together", expoNoPin: "{n} without PIN",
+  expoMean_google_without_pin: "Whoever calls out to Google in your home or through a window can open with it.", expoMean_alias_duplicate: "When you say the name, the assistant may pick the wrong device.", expoMean_webhook_orphan: "This is left over from a removed integration. The addresses still take messages, but nothing handles them.",
+  expoMean_stale_exposed: "The assistant offers things that are gone or switched off.", expoMean_sensitive_exposed: "Through the assistant one can open, disarm or learn who is at home.", expoMean_diagnostic_exposed: "The assistant knows more names than needed and understands you less well.",
+  expoMean_auto_expose: "When you buy a new device, the assistant can control it at once, even a lock.", expoMean_llm_exposed: "The provider sees what your rooms are called and what is on right now.",
+});
+
 // Texts for the choice between the simple and the full view; merged into TEXT.
 Object.assign(TEXT.de, {
   setTabView: "Ansicht", setHintView: "Einfach oder vollständig", view_simple: "Einfach", view_full: "Vollständig",
@@ -35457,6 +35572,7 @@ class HAHousekeeperPanel extends HTMLElement {
     this.bindCheckLog(root);
     root.querySelector("[data-expo-refresh]")?.addEventListener("click", () => this.loadExposure());
     this.bindExpoSel(root);
+    this.bindExposureNew(root);
     root.querySelectorAll("[data-expo-one]").forEach(el => el.addEventListener("click", () => this.makeExposureOne(el.dataset.expoOne)));
     root.querySelectorAll("[data-expo-plan]").forEach(el => el.addEventListener("click", () => this.makeExposurePlan(el.dataset.expoPlan)));
     root.querySelector("[data-policy-refresh]")?.addEventListener("click", () => this.loadPolicies());
@@ -35683,7 +35799,7 @@ class HAHousekeeperPanel extends HTMLElement {
 }
 
 // Mix the grouped methods into the panel element and register it.
-for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, FindingsListMixin, FindingsSideMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, MaintenanceNewMixin, ReliabilityMixin, ReliabilityNewMixin, RunsMixin, RunsNewMixin, StormsMixin, RecorderNewMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, PoliciesNewMixin, SearchMixin, SearchPagesMixin, LayoutMixin, WorklistMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, BatteriesNewMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin]) {
+for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, FindingsListMixin, FindingsSideMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, MaintenanceNewMixin, ReliabilityMixin, ReliabilityNewMixin, RunsMixin, RunsNewMixin, StormsMixin, RecorderNewMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, PoliciesNewMixin, SearchMixin, SearchPagesMixin, LayoutMixin, WorklistMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, BatteriesNewMixin, ExposureNewMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin]) {
   for (const name of Object.getOwnPropertyNames(mixin.prototype)) {
     if (name !== "constructor") Object.defineProperty(HAHousekeeperPanel.prototype, name, Object.getOwnPropertyDescriptor(mixin.prototype, name));
   }

@@ -12744,3 +12744,45 @@ function jumpTo(el, dataset) {
   el.shadowRoot.querySelectorAll = selector => (selector === "[data-jump]" ? [link] : []);
   el.bind(); link.onclick();
 }
+
+test("the exposures say what an assistant may do and what is meant so", async () => {
+  const { el } = panel("en", { setTimeout: () => 0, clearTimeout() {} });
+  el.prefs = { ...el.prefs, pages: "new" }; el._fxMode = "split"; el.render = () => {}; el.view = "exposure"; el._exposureRequested = true; el.data = { ...DATA };
+  const G = "cloud.google_assistant", items = (...ids) => ids.map(id => ({ entity_id: id, name: id, assistants: ["conversation"], known: false }));
+  const f = (kind, level, extra = {}) => ({ id: kind, kind, level, count: 1, open: 1, known: null, added: false, ...extra });
+  const alias = name => f("alias_duplicate", "warn", { id: `alias_duplicate:conversation:${name}`, assistant: "conversation", alias: name, count: 2, open: 2, items: items("light.a", "light.b") });
+  const many = Array.from({ length: 25 }, (_, i) => `sensor.d${i}`);
+  el.exposure = { ...EXPO, assistants: [{ id: "conversation", status: "ok", exposed: 9 }, { id: "cloud.alexa", status: "inactive", exposed: 0 }, { id: G, status: "ok", exposed: 5 }], bridges: [],
+    reach: [{ kind: "lock", counts: { [G]: 2 }, no_pin: 1 }],
+    findings: [f("google_without_pin", "warn", { items: items("lock.a") }), f("stale_exposed", "warn", { items: items("light.old") }), alias("kitchen"), alias("bath"), f("webhook_orphan", "warn", { id: "webhook_orphan:gone", domain: "gone" }),
+      f("sensitive_exposed", "hint", { count: 2, open: 1, added: true, items: [{ ...items("lock.a")[0], known: true }, ...items("lock.b")] }), f("diagnostic_exposed", "hint", { count: 25, open: 25, items: items(...many) }),
+      f("auto_expose", "hint", { assistants: [G] }), f("llm_exposed", "hint", { open: 0, known: { at: "2026-12-01T00:00:00+00:00" }, reach: 9, integrations: [{ entry_id: "e", domain: "openai", title: "OpenAI", target: "cloud" }] })] };
+  let html = el.exposureView();
+  const levels = Object.fromEntries(el._wlNav.map(i => [i.id, i.level]));
+  assert.deepEqual(levels, { google_without_pin: "now", stale_exposed: "soon", "alias_duplicate:conversation:kitchen": "soon", "alias_duplicate:conversation:bath": "soon", "webhook_orphan:gone": "soon", sensitive_exposed: "soon", diagnostic_exposed: "good", auto_expose: "good", llm_exposed: "good" });
+  const rowOf = id => html.split('data-wl-row="').find(x => x.startsWith(id));
+  assert.ok(html.includes(el.t("expoFyi")) && rowOf("llm_exposed").includes(el.t("expoMeant")));
+  // The table: only the assistants that work, nothing as a dash, and the missing PIN in words.
+  const grid = html.split("<table")[1].split("</table>")[0];
+  assert.ok(!grid.includes("Alexa") && grid.includes("–") && grid.includes("1 without PIN"));
+  assert.ok(html.includes("Alexa: not set up"));
+  const open = id => { el.wlOpen = id; html = el.exposureView(); return html.split("wldet")[1]; };
+  for (const id of ["alias_duplicate:conversation:kitchen", "alias_duplicate:conversation:bath"]) assert.ok(open(id).includes(`data-expo-known="${id}|1|"`), id);
+  for (const id of ["stale_exposed", "webhook_orphan:gone"]) assert.ok(!open(id).includes("data-expo-known"), id);
+  assert.ok(open("llm_exposed").includes('data-expo-known="llm_exposed|0|"') && html.includes(el.t("accUnknown")));
+  for (const [id, plan] of [["google_without_pin", true], ["sensitive_exposed", true], ["auto_expose", true], ["webhook_orphan:gone", false], ["llm_exposed", false]]) assert.equal(open(id).includes("data-expo-plan="), plan, id);
+  assert.ok(open("sensitive_exposed").includes('data-expo-one="lock.b"') && html.includes('data-expo-known="sensitive_exposed|0|lock.a"') && html.includes('data-expo-known="sensitive_exposed|1|lock.b"'));
+  const shown = () => (open("diagnostic_exposed").match(/data-expo-one=/g) || []).length;
+  assert.equal(shown(), 20); el.expoAll = "diagnostic_exposed"; assert.equal(shown(), 25);
+  // The plan leaves out what is meant so; the decision is told to the server.
+  const calls = []; el.newPlan = async actions => { calls.push(actions); return true; };
+  await el.makeExposurePlan("sensitive_exposed");
+  assert.deepEqual(calls[0].map(a => a.object_id), ["lock.b"]);
+  const sent = []; el._hass = { language: "en", callWS: async msg => { sent.push(msg); return el.exposure; } };
+  await el.setExposureKnown("sensitive_exposed", true, "lock.b");
+  assert.equal(JSON.stringify(sent[0]), JSON.stringify({ type: "ha_housekeeper/exposure_known", finding: "sensitive_exposed", known: true, entity_id: "lock.b" }));
+  // No assistant that works: the empty page, no table.
+  el.exposure = { ...el.exposure, assistants: el.exposure.assistants.map(a => ({ ...a, status: "inactive" })), findings: [], reach: [], exposed_total: 0 }; el.wlOpen = "";
+  html = el.exposureView();
+  assert.ok(html.includes(el.t("expoNone")) && !html.includes("<table"));
+});

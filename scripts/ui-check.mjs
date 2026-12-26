@@ -83,8 +83,8 @@ const VIEWS = {
   bulk_bat: "view=batteries&bulk=bat", bulk_unref: "view=unreferenced&bulk=unref", bulk_marks_review: "view=exceptions&bulk=marks-review", bulk_marks_kind: "view=exceptions&bulk=marks-kind",
 };
 // The rebuilt pages: as they open, with a point open, and the classic form.
-for (const [name, view] of [["maintenance", "maintenance"], ["reliability", "reliability"], ["runs", "runs"], ["recorder", "recorder"], ["policies", "policies"], ["batteries", "batteries"]]) {
-  VIEWS[`${name}_open`] = `view=${view}&wopen=1`;
+for (const [name, view] of [["maintenance", "maintenance"], ["reliability", "reliability"], ["runs", "runs"], ["recorder", "recorder"], ["policies", "policies"], ["batteries", "batteries"], ["exposure", "exposure"]]) {
+  VIEWS[`${name}_open`] = `view=${view}&wopen=${{ exposure: 5 }[name] || 1}`;
   VIEWS[`${name}_classic`] = `view=${view}&fpage=classic`;
 }
 const SCHEMES = ["light", "dark"];
@@ -226,7 +226,16 @@ const PAGE = `<!doctype html><html lang="${language}"><head><meta charset="utf-8
         { id: "automation_description", enabled: true, count: 1, ignored: 0, items: [{ object_type: "automation", object_id: "automation.a1", name: "Automation 1", key: "policy.automation_description|automation.a1|", ignored: false, by: null }] },
         { id: "battery_device", enabled: false, count: 0, ignored: 0, items: [] },
         { id: "automation_triggers", enabled: true, count: 0, ignored: 0, items: [] }], limits: { automation_triggers: { value: 10, min: 1, max: 500 } } };
-      if (t.endsWith("/exposure")) return { available: true, schema: 1, checked: 320, webhooks: 4, exposed_total: 3, exposed_entities: [{ entity_id: "lock.haustuer", name: "Haustür", assistants: ["conversation"] }, { entity_id: "light.kueche", name: "Küche", assistants: ["conversation", "homekit"] }, { entity_id: "light.kueche_decke", name: "Küche Decke", assistants: ["conversation", "homekit"] }], assistants: [{ id: "conversation", status: "ok", exposed: 41 }, { id: "cloud.alexa", status: "inactive", exposed: 0 }, { id: "cloud.google_assistant", status: "inactive", exposed: 0 }], bridges: [{ kind: "homekit", title: "HASS Bridge", exposed: 18 }], findings: [{ kind: "sensitive_exposed", level: "hint", count: 2, items: [{ entity_id: "lock.haustuer", name: "Haustür", assistants: ["conversation"] }] }, { kind: "alias_duplicate", level: "warn", assistant: "conversation", alias: "Küche", count: 2, items: [{ entity_id: "light.kueche", name: "Küche" }, { entity_id: "light.kueche_decke", name: "Küche Decke" }] }] };
+      if (t.endsWith("/exposure")) {
+        const G = "cloud.google_assistant", A = "cloud.alexa", all = ["conversation", G, A], it = (entity_id, name, assistants = all, known = false) => ({ entity_id, name, assistants, known }), f = (kind, level, extra) => ({ id: kind, kind, level, open: extra.count, known: null, added: false, ...extra });
+        const locks = [it("lock.haustuer", "Haustür"), it("lock.nebeneingang", "Nebeneingang mit einem langen Namen", ["conversation", G]), it("cover.garage", "Garagentor", [G]), it("camera.einfahrt", "Einfahrt", [A], true), it("alarm_control_panel.haus", "Alarmanlage", ["conversation"])];
+        const lamps = [it("light.kueche", "Küche", ["conversation", "homekit"]), it("light.kueche_decke", "Küche Decke", ["conversation", "homekit"])], diag = Array.from({ length: 34 }, (_, i) => it("sensor.signal_" + (i + 1), "Signalstärke " + (i + 1), ["conversation"]));
+        return { available: true, schema: 1, checked: 320, webhooks: 4, exposed_total: 41, exposed_entities: [...locks, ...lamps, ...diag], assistants: [{ id: "conversation", status: "ok", exposed: 39 }, { id: A, status: "ok", exposed: 2 }, { id: G, status: "ok", exposed: 3 }], bridges: [{ kind: "homekit", title: "HASS Bridge", exposed: 2 }],
+          reach: [{ kind: "lock", counts: { conversation: 2, [G]: 2, [A]: 1 }, no_pin: 1 }, { kind: "cover", counts: { [G]: 1 }, no_pin: 0 }, { kind: "alarm_control_panel", counts: { conversation: 1 }, no_pin: 0 }, { kind: "camera", counts: { [A]: 1 }, no_pin: 0 }],
+          findings: [f("diagnostic_exposed", "hint", { count: 34, items: diag }), f("sensitive_exposed", "hint", { count: 5, open: 4, items: locks }), f("google_without_pin", "warn", { count: 1, items: [locks[0]] }), f("auto_expose", "hint", { count: 1, assistants: [G] }),
+            f("llm_exposed", "hint", { count: 1, open: 0, known: { at: "2026-12-01T08:00:00+00:00" }, reach: 39, integrations: [{ entry_id: "e1", domain: "openai_conversation", title: "OpenAI", target: "cloud" }] }),
+            f("alias_duplicate", "warn", { id: "alias_duplicate:conversation:kueche", assistant: "conversation", alias: "Küche", count: 2, items: lamps }), f("webhook_orphan", "warn", { id: "webhook_orphan:tuya", domain: "tuya", count: 2 })] };
+      }
       if (t.endsWith("/storms")) return { available: true, busy: false, cached: false, took_ms: 4100, window_days: 1, schema: 1, total_rows: 412000, per_day: 412000, entity_count: 380, event_total: 150000, state_changed_events: 140000,
         findings: [
           { kind: "storm", entity_id: "sensor.laut", name: "${language === "en" ? "Noisy sensor" : "Lauter Sensor"}", window_days: 1, per_day: 72000, peak_hour: 5100, rows: 72000, followers: { automation: 2, entity: 1 } },

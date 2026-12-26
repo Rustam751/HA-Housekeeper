@@ -130,6 +130,7 @@ from .exposure import (
     has_voice_device,
     voice_reach,
 )
+from .exposure_known import ExposureKnown
 from .finding_topics import apply_topics
 from .first_cleanup import FirstCleanupStore
 from .fix_ways import mark_deletions, mark_quiet_outages
@@ -1182,6 +1183,7 @@ STORE_NAMES = (
     "observations",
     "first_seen",
     "access_state",
+    "exposure_known",
     "visits",
     "work",
     "first_cleanup",
@@ -1239,6 +1241,7 @@ class InventoryScanner:
         self._history_returns: dict[str, tuple[datetime, int]] = {}
         self.first_seen = FirstSeenStore(hass)
         self.access_state = AccessState(hass)
+        self.exposure_known = ExposureKnown(hass)
         self.visits = VisitStore(hass)
         self.work = WorkStore(hass)
         self.first_cleanup = FirstCleanupStore(hass)

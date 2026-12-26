@@ -90,9 +90,10 @@ class ExposureMixin {
   // A plan for the entities of one finding; Housekeeper reads the live state again and judges each one.
   async makeExposurePlan(kind) {
     const f = this.exposure?.findings.find(x => x.kind === kind), spec = EXPO_PLAN_KINDS[kind];
+    const items = (f?.items || []).filter(i => this.isClassic() || !i.known); // what is meant so stays exposed
     const actions = spec?.kind === "set_expose_new"
       ? (f?.assistants || []).map(object_id => ({ kind: spec.kind, object_id, target: spec.target }))
-      : this.capIds(f?.items || [], MAX_PLAN_ACTIONS, "planCut").map(i => ({ kind: "set_exposure", object_id: i.entity_id, target: spec.target }));
+      : this.capIds(items, MAX_PLAN_ACTIONS, "planCut").map(i => ({ kind: "set_exposure", object_id: i.entity_id, target: spec.target }));
     if (!spec || !actions.length) return;
     try {
       if (!await this.newPlan(actions)) return;
@@ -144,7 +145,7 @@ class ExposureMixin {
   }
 
   expoFindingText(f) {
-    return this.t(`expoText_${f.kind}`, { n: this.formatNumber(f.count), alias: f.alias || "", assistant: f.assistant ? this.expoAssistantName(f.assistant) : "", domain: f.domain || "", list: this.expoAssistantList(f.assistants), reach: this.formatNumber(f.reach || 0), kinds: f.kind === "sensitive_exposed" ? this.expoKinds(f) : "" });
+    return this.tCount(`expoText_${f.kind}`, f.count, { alias: f.alias || "", assistant: f.assistant ? this.expoAssistantName(f.assistant) : "", domain: f.domain || "", list: this.expoAssistantList(f.assistants), reach: this.formatNumber(f.reach || 0), kinds: f.kind === "sensitive_exposed" ? this.expoKinds(f) : "" });
   }
 
   // One finding as a fold: the head always shows, the entities (a table of their own, with search, sorting and pages) and the advice only when open.
@@ -248,6 +249,7 @@ class ExposureMixin {
   }
 
   exposureView() {
+    if (!this.isClassic()) return this.exposureViewNew();
     this.ensureExposure();
     const r = this.exposure;
     const head = this.pageBar({ at: this.exposureAt, loading: this.exposureLoading, attr: "data-expo-refresh" });

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from datetime import UTC, datetime, timedelta
 from unittest.mock import patch
 
 import pytest
@@ -27,6 +28,7 @@ from custom_components.ha_housekeeper.exposure import (  # noqa: E402
     has_voice_device,
     normalize_alias,
 )
+from custom_components.ha_housekeeper.exposure_known import ExposureKnown  # noqa: E402
 
 SECRETS = ("tok3n-SECRET", "p4ssw0rd-SECRET", "ap1key-SECRET", "s3cret-SECRET", "hook-ID-SECRET")
 
@@ -194,7 +196,9 @@ def test_unavailable_source_is_not_judged() -> None:
 def test_webhook_orphans() -> None:
     result = evaluate(raw(webhooks={"hue": 2, "gone": 3, "": 1}), {}, set())
     orphans = [f for f in result["findings"] if f["kind"] == "webhook_orphan"]
-    assert orphans == [{"kind": "webhook_orphan", "level": "warn", "domain": "gone", "count": 3}]
+    assert [(f["id"], f["level"], f["domain"], f["count"]) for f in orphans] == [
+        ("webhook_orphan:gone", "warn", "gone", 3)
+    ]
     assert result["webhooks"] == 6
 
 
@@ -451,3 +455,89 @@ async def test_what_home_assistant_exposes_by_itself_is_no_use(hass: HomeAssista
     for entry in (picked, by_itself):
         # Else the teardown unloads the real HomeKit, which is not installed here.
         entry.mock_state(hass, ConfigEntryState.NOT_LOADED)
+
+
+LOCKS = {"lock.a": entity("A", domain="lock"), "lock.b": entity("B", domain="lock")}
+NOON = datetime(2026, 12, 26, 12, tzinfo=UTC)
+
+
+def reached(**assistants) -> dict:
+    """What the assistants reach: by short name, the others are not set up."""
+    names = {"alexa": "cloud.alexa", "google": "cloud.google_assistant"}
+    data = raw(exposed=[], conversation="inactive")
+    for name, ids in assistants.items():
+        data["assistants"][names[name]] = {"status": "ok", "exposed": list(ids)}
+    return data
+
+
+def judged(known: ExposureKnown, data: dict, entities: dict, kind: str, now=NOON) -> dict:
+    result = evaluate(data, entities, set())
+    known.annotate(result, now)
+    json.dumps(result)
+    return next(f for f in result["findings"] if f["kind"] == kind)
+
+
+def test_what_is_meant_so_holds_until_something_is_added(hass: HomeAssistant) -> None:
+    known = ExposureKnown(hass)
+    kind = "sensitive_exposed"
+    both = evaluate(reached(alexa=LOCKS), LOCKS, set())
+    assert known.set_known(both, kind, True, NOON)
+    found = judged(known, reached(alexa=LOCKS), LOCKS, kind)
+    assert found["open"] == 0 and found["known"] == {"at": NOON.isoformat()}
+    three = {**LOCKS, "lock.c": entity("C", domain="lock")}
+    found = judged(known, reached(alexa=three), three, kind)
+    assert (found["open"], found["known"], found["added"]) == (1, None, True)
+    assert [i["known"] for i in found["items"]] == [True, True, False]
+    found = judged(known, reached(alexa=LOCKS, google=["lock.a"]), LOCKS, kind)
+    assert found["open"] == 1 and [i["known"] for i in found["items"]] == [False, True]
+    # An assistant that does not answer for a while takes no decision away, one that is gone does.
+    empty = evaluate(reached(alexa=[]), LOCKS, set())
+    known.annotate(empty, NOON + timedelta(days=29))
+    later = NOON + timedelta(days=29, hours=1)
+    assert judged(known, reached(alexa=LOCKS), LOCKS, kind, later)["open"] == 0
+    known.annotate(empty, later + timedelta(days=31))
+    assert judged(known, reached(alexa=LOCKS), LOCKS, kind, later)["open"] == 2
+
+
+def test_one_entity_meant_so_leaves_the_rest_as_it_was(hass: HomeAssistant) -> None:
+    known = ExposureKnown(hass)
+    data = reached(alexa=LOCKS)
+    assert known.set_known(
+        evaluate(data, LOCKS, set()), "sensitive_exposed", True, NOON, entity_id="lock.a"
+    )
+    found = judged(known, data, LOCKS, "sensitive_exposed")
+    assert (found["open"], found["added"]) == (1, False)
+
+
+def test_leftovers_cannot_be_meant_so(hass: HomeAssistant) -> None:
+    known = ExposureKnown(hass)
+    entities = {"light.a": entity(status="disabled")}
+    result = evaluate(raw(webhooks={"gone": 2}), entities, set())
+    assert {f["id"] for f in result["findings"]} == {"stale_exposed", "webhook_orphan:gone"}
+    for finding in ("stale_exposed", "webhook_orphan:gone", "sensitive_exposed", "nope"):
+        assert known.set_known(result, finding, True, NOON) is False
+    assert known.items == {}
+
+
+def test_known_covers_more_than_the_list_shows(hass: HomeAssistant) -> None:
+    known = ExposureKnown(hass)
+    locks = {f"lock.l{i:03}": entity(domain="lock") for i in range(250)}
+    known.set_known(evaluate(reached(alexa=locks), locks, set()), "sensitive_exposed", True, NOON)
+    found = judged(known, reached(alexa=locks), locks, "sensitive_exposed")
+    assert (found["count"], len(found["items"]), found["open"]) == (250, 200, 0)
+
+
+def test_reach_counts_doors_but_no_blinds() -> None:
+    entities = {
+        "cover.garage": entity(domain="cover", device_class="garage"),
+        "cover.blind": entity(domain="cover", device_class="blind"),
+        "lock.a": entity(domain="lock"),
+    }
+    data = {
+        **reached(google=entities, alexa=["lock.a"]),
+        "google_without_pin": ["lock.a", "cover.blind"],
+    }
+    reach = {r["kind"]: r for r in evaluate(data, entities, set())["reach"]}
+    assert reach["cover"]["counts"] == {"cloud.google_assistant": 1}
+    assert reach["lock"]["counts"] == {"cloud.alexa": 1, "cloud.google_assistant": 1}
+    assert (reach["lock"]["no_pin"], reach["cover"]["no_pin"]) == (1, 0)
