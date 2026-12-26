@@ -3661,7 +3661,7 @@
 "safeUndo": "desfazer disponível",
 "safeNoUndo": "definitivo",
 "safeUndoTip": "O plano pode ser revertido com a tua cópia de segurança. Um clique abre o diário.",
-"safeNoUndoTip": "Já não é possível desfazer: a cópia de segurança desapareceu ou é demasiado antiga. Um clique abre o diário.",
+"safeNoUndoTip": "Não é possível desfazer: este plano não o permite, ou a sua cópia de segurança desapareceu ou é demasiado antiga. Um clique abre o diário.",
 "safeView": "Vista: {view}",
 "safeAi": "Acesso de IA: {mode}",
 "safeRunning": "Um plano está em execução",

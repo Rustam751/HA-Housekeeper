@@ -3261,6 +3261,7 @@ test("an object leaves quarantine after a question, through the undo of just tha
   assert.equal(JSON.stringify(calls.filter(c => c.type.endsWith("plan_undo"))), JSON.stringify([{ type: "ha_housekeeper/plan_undo", plan_id: "p1", object_ids: ["sensor.a"] }]));
   html = shadow.innerHTML;
   assert.ok(html.includes("sensor.a: enabled again") && html.split("data-release=\"").length - 1 === 1 && el.releaseConfirm === null);
+  assert.ok(Array.isArray(el.journal) && calls.some(c => c.type.endsWith("plan_list")), "the journal stays and is renewed");
   el._hass.callWS = async () => { throw new Error("boom"); };
   await el.releaseQuarantine("entity:sensor.b");
   assert.ok(shadow.innerHTML.includes("boom"));
@@ -4747,7 +4748,7 @@ test("the counter assistant scans, previews with a chart and asks for REPAIR", a
   repaired = true;
   // A repair in the journal has its sensor checked again.
   el.defer = fn => setTimeout(fn, 0);
-  el.view = "repair"; el.closeSensor(); el.journal = [{ plan_id: "r1", kinds: ["repair_counter"], done_objects: ["sensor.water"] }]; el.render(); await later(); await later();
+  el.view = "repair"; el.closeSensor(); el.journal = [{ plan_id: "r1", kinds: ["repair_counter"], done_objects: ["sensor.water"], repaired: ["sensor.water"] }]; el.render(); await later(); await later();
   assert.ok(!shadow.innerHTML.includes('data-serr-open="sensor.water"') && shadow.innerHTML.includes('data-serr-open="sensor.garden"'));
   const action = { ...REPAIR_PLAN.actions[0], kind: "repair_range", mode: "hold", counter: { kind: "measurement", unit: "°C", range: { from: 1788220800, to: 1788224400 }, bracket: [1788220000, 20, 1788225000, 21], available: { states: 4, short_term: 0, long_term: 2 },
     counts: { states: 2, short_term: 0, long_term: 1, estimated_long_term: 1, tail_short_term: 0, tail_long_term: 0 }, detail: { states: [[1788221000, "85", "20"]], short_term: { cols: ["mean", "min", "max"], rows: [], tails: [] }, long_term: { cols: ["mean", "min", "max"], rows: [[1788220800, [85, 20, 85], [20, 20, 20]]], tails: [] } }, series: [] } };
@@ -8069,7 +8070,9 @@ test("a setback can be marked as done in the journal and in the plan", async () 
   const button = { dataset: { followupDone: "p1" } };
   shadow.querySelectorAll = selector => (selector === "[data-followup-done]" ? [button] : []);
   el.render = () => {};
+  const rev = el._rev;
   await el.followupDone("p1");
+  assert.ok(el._rev > rev, "the activity list is asked for again");
   assert.equal(sent[0].type, "ha_housekeeper/plan_followup_done");
   assert.ok(!el.journalView().includes("data-followup-done") && !el.followupLine(el.plan).includes("data-followup-done"));
   assert.ok(!el.todoItems().some(i => i.key === "followup") && !el.safetyItems().some(i => i[0] === "regress"));
@@ -8094,6 +8097,34 @@ test("a new scan renews the journal behind the page, and a failure keeps the lis
   await el.load(false); await settled();
   assert.equal(asked, 2);
   assert.equal(el.journal[0].followup, "stopped");
+});
+
+test("an opened plan follows what the scan found about it, a running one is left alone", async () => {
+  const { el } = panel("en");
+  el.data = DATA; el.journal = [];
+  const plan = { plan_id: "p1", status: "verified", executed: true, actions: [], followup: { state: "watching" } };
+  const asked = [];
+  el._hass = { language: "en", callWS: async msg => {
+    if (msg.type.startsWith("ha_housekeeper/plan_")) asked.push(msg.type.split("/")[1]);
+    return msg.type.endsWith("plan_detail") ? { ...plan, followup: { state: "regression", new_count: 1 } } : { plans: [{ plan_id: "p1", status: "verified", followup: "regression" }] };
+  } };
+  el.plan = { ...plan, status: "running" };
+  await el.loadJournal(true);
+  assert.equal(asked.join(), "plan_list");
+  el.plan = plan;
+  await el.loadJournal(true);
+  assert.equal(el.plan.followup.state, "regression");
+  await el.loadJournal(true);
+  assert.equal(asked.filter(t => t === "plan_detail").length, 1, "asked for only when something changed");
+});
+
+test("a reload offers no undo", () => {
+  const { el } = panel("en");
+  el.data = DATA;
+  const plan = kinds => ({ plan_id: "p", created_at: "2026-10-08T10:00:00+00:00", status: "verified", executed: true, summary: { total: kinds.length },
+    actions: kinds.map((kind, i) => ({ kind, object_id: `x${i}`, name: "X", verdict: "ok", reasons: [], used_by: [], entities: kind === "reload_integration" ? 1 : [], result: { state: "done" } })) });
+  assert.ok(!el.planCard(plan(["reload_integration"])).includes("data-undo-all"));
+  assert.ok(el.planCard(plan(["reload_integration", "disable_entity"])).includes("data-undo-all"));
 });
 
 test("the vacation bar shows exactly the findings it holds back, not every finding hidden by a rule", () => {
@@ -11741,8 +11772,10 @@ test("a repaired sensor closes and leaves the list, an undo leaves it open; cons
   assert.equal(el.counterOpen, ""); assert.equal(el.su, null);
   assert.equal(el.counterScan.items.map(i => i.statistic_id).join(), "sensor.b");
   assert.equal(checked.join(), "sensor.a", "read again: other errors of the sensor may be left");
-  el.journal = [{ plan_id: "p", kinds: ["repair_range"], done_objects: ["sensor.a"] }]; el.followRepairs();
+  el.counterOpen = "sensor.c"; el.su = { id: "sensor.c" };
+  el.journal = [{ plan_id: "p", kinds: ["disable_entity", "repair_range"], done_objects: ["sensor.a", "sensor.c"], repaired: ["sensor.a"] }]; el.followRepairs();
   assert.equal(checked.length, 1, "the same plan from the journal is no change");
+  assert.equal(el.counterOpen, "sensor.c", "an entity the plan only disabled was not repaired");
   let opened = ""; el.openSensor = async id => { opened = id; }; el.counterOpen = "sensor.a";
   el.journal = [plan("undone")]; el.followRepairs();
   assert.equal(opened, "sensor.a");

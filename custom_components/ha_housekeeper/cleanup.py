@@ -72,6 +72,8 @@ RELOAD_KINDS = frozenset({"reload_integration"})
 HELPER_KINDS = frozenset({"remove_helper"})
 # Creates a helper from an export file; undo deletes it again.
 HELPER_IMPORT_KINDS = frozenset({"import_helper"})
+# Nothing of these steps can be put back by Housekeeper.
+FINAL_KINDS = PURGE_KINDS | TRIM_KINDS | DELETE_BACKUP_KINDS | RELOAD_KINDS
 ACTION_KINDS = (
     ENTITY_KINDS
     | DEVICE_KINDS
@@ -2055,6 +2057,16 @@ def _done(action: dict[str, Any]) -> bool:
     return (action.get("result") or {}).get("state") == "done"
 
 
+def _undoable(action: dict[str, Any]) -> bool:
+    """Whether an undo can put anything of this step back (``undoWorks`` in the panel)."""
+    if not _done(action) or action.get("kind") in FINAL_KINDS:
+        return False
+    if action.get("kind") not in METER_KINDS:
+        return True
+    result = action["result"]  # merged statistics return only from a backup
+    return bool(result.get("sources" if result.get("mode") == METER_REFERENCE_MODE else "take_id"))
+
+
 def plan_summary(plan: dict[str, Any]) -> dict[str, Any]:
     """What the journal list shows: no actions and no restore data."""
     actions = plan.get("actions", [])
@@ -2067,8 +2079,7 @@ def plan_summary(plan: dict[str, Any]) -> dict[str, Any]:
         "run": bool(plan.get("run")),
         "via": "mcp" if plan.get("via") == "mcp" else None,
         "finished_at": (plan.get("run") or {}).get("finished_at"),
-        "undoable": not plan.get("file_snapshot_dropped")
-        and any((a.get("result") or {}).get("state") == "done" for a in plan.get("actions", [])),
+        "undoable": not plan.get("file_snapshot_dropped") and any(_undoable(a) for a in actions),
         "summary": plan.get("summary"),
         "file_snapshot_dropped": bool(plan.get("file_snapshot_dropped")),
         "followup": (plan.get("followup") or {}).get("state"),
@@ -2080,6 +2091,10 @@ def plan_summary(plan: dict[str, Any]) -> dict[str, Any]:
         # The full number and the kinds of what was done, for the "Done" list of the findings page.
         "done_count": len(done_objects),
         "kinds": sorted({a["kind"] for a in actions if a.get("kind") and _done(a)}),
+        # Apart from the rest, so a sensor the plan only disabled does not pass for a repaired one.
+        "repaired": sorted(
+            {a["object_id"] for a in actions if a.get("kind") in REPAIR_KINDS and _done(a)}
+        ),
     }
 
 

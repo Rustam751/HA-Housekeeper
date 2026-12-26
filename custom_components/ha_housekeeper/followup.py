@@ -47,6 +47,20 @@ def _scope(plan: dict[str, Any]) -> set[str]:
     return scope
 
 
+def _reloaded(plan: dict[str, Any], snapshot: dict[str, Any]) -> dict[str, list[str]]:
+    """The entities of each integration the plan loaded anew: they show whether it still works."""
+    entries = {
+        a["object_id"]
+        for a in plan.get("actions", [])
+        if a.get("kind") == "reload_integration" and (a.get("result") or {}).get("state") == "done"
+    }
+    members: dict[str, list[str]] = {entry: [] for entry in entries}
+    for obj in snapshot["objects"] if entries else ():
+        if obj["object_type"] == "entity" and obj.get("config_entry_id") in entries:
+            members[obj["config_entry_id"]].append(obj["object_id"])
+    return members
+
+
 def _switched_off(plan: dict[str, Any]) -> set[str]:
     """Entities the plan disabled and nobody undid.
 
@@ -113,6 +127,7 @@ def start(
             "findings": sorted(findings),
             "recurring": sorted(recurring),
             "scope": sorted(_scope(plan)),
+            "reloaded": _reloaded(plan, snapshot),
             "runs": _watched_runs(plan, snapshot, now, errors_since),
         },
         "baseline_counts": {
@@ -140,7 +155,8 @@ def after_undo(plan: dict[str, Any]) -> None:
     baseline = followup["baseline"]
     baseline["scope"] = sorted(_scope({"actions": left}))
     standing = {a["object_id"] for a in left}
-    baseline["runs"] = {k: v for k, v in (baseline.get("runs") or {}).items() if k in standing}
+    for part in ("reloaded", "runs"):
+        baseline[part] = {k: v for k, v in (baseline.get(part) or {}).items() if k in standing}
 
 
 def stop(plan: dict[str, Any]) -> None:
@@ -180,6 +196,7 @@ def check(
         baseline = followup["baseline"]
         known = set(baseline["findings"])
         scope = set(baseline.get("scope", []))  # empty: nothing to narrow down by
+        scope.update(*(baseline.get("reloaded") or {}).values())
         switched_off = _switched_off(plan)
         new = [
             {"key": key, "object_id": f["object_id"], "classification": f["classification"]}

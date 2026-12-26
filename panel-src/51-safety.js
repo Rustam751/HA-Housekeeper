@@ -85,7 +85,7 @@ class SafetyMixin {
 }
 Object.assign(TEXT.de, {
   safeLabel: "Sicherheitsstatus", safeBackup: "Letztes Backup: vor {age}", safeNoBackup: "Kein Backup gefunden",
-  safeLast: "Letzter Plan: {when}", safeUndo: "rückgängig möglich", safeNoUndo: "endgültig", safeUndoTip: "Mit dem Backup lässt sich der Plan rückgängig machen. Klick öffnet das Journal.", safeNoUndoTip: "Nicht mehr rückgängig: das Backup dazu ist weg oder zu alt. Klick öffnet das Journal.", safeView: "Ansicht: {view}", safeAi: "KI-Zugriff: {mode}",
+  safeLast: "Letzter Plan: {when}", safeUndo: "rückgängig möglich", safeNoUndo: "endgültig", safeUndoTip: "Mit dem Backup lässt sich der Plan rückgängig machen. Klick öffnet das Journal.", safeNoUndoTip: "Nicht rückgängig zu machen: Das geht bei diesem Plan nicht, oder das Backup dazu ist weg oder zu alt. Klick öffnet das Journal.", safeView: "Ansicht: {view}", safeAi: "KI-Zugriff: {mode}",
   safeRunning: "Ein Plan läuft", safeBackupRunning: "Backup für einen Plan läuft", safeWatching: "{n} Pläne werden nachbeobachtet", safeWatching1: "1 Plan wird nachbeobachtet", safeWatchingTip: "Bis 24 Stunden nach der Ausführung prüft Housekeeper bei jedem Scan, ob neue Befunde dazugekommen sind.", safeRegression: "{n} Rückfall nach Änderung",
   healthAffected: "{affected} von {base} bewerteten Objekten betroffen",
   healthWord_ok: "In Ordnung", healthWord_warn: "Prüfen nötig", healthWord_red: "Handlungsbedarf",
@@ -93,7 +93,7 @@ Object.assign(TEXT.de, {
 });
 Object.assign(TEXT.en, {
   safeLabel: "Safety status", safeBackup: "Last backup: {age} ago", safeNoBackup: "No backup found",
-  safeLast: "Last plan: {when}", safeUndo: "undo available", safeNoUndo: "final", safeUndoTip: "The plan can be undone with its backup. A click opens the journal.", safeNoUndoTip: "No longer undoable: the backup for it is gone or too old. A click opens the journal.", safeView: "View: {view}", safeAi: "AI access: {mode}",
+  safeLast: "Last plan: {when}", safeUndo: "undo available", safeNoUndo: "final", safeUndoTip: "The plan can be undone with its backup. A click opens the journal.", safeNoUndoTip: "Cannot be undone: this plan does not allow it, or the backup for it is gone or too old. A click opens the journal.", safeView: "View: {view}", safeAi: "AI access: {mode}",
   safeRunning: "A plan is running", safeBackupRunning: "Backup for a plan is running", safeWatching: "{n} plans are being watched", safeWatching1: "1 plan is being watched", safeWatchingTip: "For up to 24 hours after the run, Housekeeper checks at every scan whether new findings appeared.", safeRegression: "{n} regression after a change",
   healthAffected: "{affected} of {base} rated objects affected",
   healthWord_ok: "All good", healthWord_warn: "Needs a look", healthWord_red: "Action needed",

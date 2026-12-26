@@ -201,7 +201,7 @@ class ExchangeMixin {
       this.journal = this.journal && this.journal.map(p => (p.plan_id === planId ? { ...p, followup: followup?.state ?? null } : p));
       if (this.plan?.plan_id === planId) this.plan = { ...this.plan, followup };
       if (this.data?.regressions) this.data.regressions = this.data.regressions.filter(r => r.plan_id !== planId);
-      this.cleanupError = "";
+      this.cleanupError = ""; this._rev++; // the activity list has a new entry
     } catch (err) { this.cleanupError = this.errText(err); }
     this.render();
   }

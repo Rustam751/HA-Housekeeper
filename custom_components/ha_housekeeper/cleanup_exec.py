@@ -84,6 +84,7 @@ from .cleanup import (
     EXECUTABLE_KINDS,
     EXPOSE_NEW_KINDS,
     EXPOSURE_KINDS,
+    FINAL_KINDS,
     HELPER_IMPORT_KINDS,
     HELPER_KINDS,
     INTERNAL_RESULT_KEYS,
@@ -2883,7 +2884,7 @@ class CleanupRunner:
             outcome = await self._undo_helper(result)
         elif kind in HELPER_IMPORT_KINDS:
             outcome = await self._undo_import(result)
-        elif kind in PURGE_KINDS | TRIM_KINDS | DELETE_BACKUP_KINDS | RELOAD_KINDS:
+        elif kind in FINAL_KINDS:
             outcome = "irreversible"
         else:
             outcome = self._reenable(registry, action["object_id"], result)

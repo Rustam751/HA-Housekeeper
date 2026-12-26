@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
+
 import pytest
 
 pytest.importorskip("homeassistant")
@@ -171,3 +173,24 @@ async def test_no_command_of_the_list_answers_a_non_administrator(
         if not (reply["success"] is False and reply["error"]["code"] == "unauthorized"):
             allowed.append(message["type"])
     assert not allowed, allowed
+
+
+async def test_a_regression_is_marked_as_done(hass: HomeAssistant, hass_ws_client) -> None:
+    scanner, client = await _ws_setup(hass, hass_ws_client)
+    await scanner.async_scan()
+    now = datetime.now(UTC).isoformat()
+    plan = {
+        "plan_id": "p1",
+        "created_at": now,
+        "status": "verified",
+        "executed": True,
+        "actions": [],
+        "followup": {"state": "regression", "at": now, "new_count": 1, "baseline": {}},
+    }
+    scanner.journal.add(plan)
+    scanner.snapshot["regressions"] = [{"plan_id": "p1", "at": now, "new_count": 1}]
+    await client.send_json_auto_id({"type": D + "plan_followup_done", "plan_id": "p1"})
+    answer = (await client.receive_json())["result"]["followup"]
+    assert answer["state"] == "acknowledged" and "baseline" not in answer
+    assert scanner.snapshot["regressions"] == []
+    assert scanner.activity.view()["items"][0]["action"] == "followup_done"

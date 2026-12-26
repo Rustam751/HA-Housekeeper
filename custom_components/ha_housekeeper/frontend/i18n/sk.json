@@ -3970,7 +3970,7 @@
 "safeUndo": "zmeny sa dajú vrátiť",
 "safeNoUndo": "konečné",
 "safeUndoTip": "Plán sa dá vrátiť pomocou svojej zálohy. Kliknutím sa otvorí denník.",
-"safeNoUndoTip": "Už sa nedá vrátiť: záloha preň už neexistuje alebo je príliš stará. Kliknutím sa otvorí denník.",
+"safeNoUndoTip": "Nedá sa vrátiť: tento plán to neumožňuje, alebo jeho záloha už neexistuje či je príliš stará. Kliknutím sa otvorí denník.",
 "safeView": "Zobrazenie: {view}",
 "safeAi": "Prístup AI: {mode}",
 "safeRunning": "Prebieha plán",

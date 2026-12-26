@@ -3661,7 +3661,7 @@
 "safeUndo": "annulation possible",
 "safeNoUndo": "définitif",
 "safeUndoTip": "Le plan peut être annulé grâce à sa sauvegarde. Un clic ouvre le journal.",
-"safeNoUndoTip": "Plus annulable : la sauvegarde correspondante a disparu ou est trop ancienne. Un clic ouvre le journal.",
+"safeNoUndoTip": "Impossible à annuler : ce plan ne le permet pas, ou sa sauvegarde a disparu ou est trop ancienne. Un clic ouvre le journal.",
 "safeView": "Vue : {view}",
 "safeAi": "Accès IA : {mode}",
 "safeRunning": "Un plan est en cours",

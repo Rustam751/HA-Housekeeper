@@ -1053,6 +1053,7 @@ async def test_the_panel_never_receives_the_restore_data_of_a_plan(
             "done_objects",
             "done_count",
             "kinds",
+            "repaired",
         }
 
         for message in (

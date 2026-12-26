@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"a0e5adee31"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"dd203541ff"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"6b8a18b32c"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"47e27db6dd"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"2772b50091"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"ced78603d1"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"2ea579bbd8"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"de26fa1936"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"91ee1d39ac"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"2faa1b464d"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"dc26ae48f0"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"cd908f40a7"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"69a6175abf"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"87eadad999"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"85f4ccc93d"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"c34c1310e5"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"5c46baa598"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"392c0fa798"}];
 
 const TEXT = {
   de: {
@@ -5009,7 +5009,7 @@ class CleanupMixin {
       this.releaseMessage = res.results.length
         ? res.results.map(r => `${q.object_id}: ${this.t(`undo_${r.outcome}`)}`).join(" · ")
         : `${q.object_id}: ${this.t("releaseNothing")}`;
-      this.journal = null;
+      if (this.journal) await this.loadJournal(true); // the list stays while the new one is on its way
       if (this.data) await this.load(false);
     } catch (err) { this.releaseMessage = this.errText(err); }
     this.render();
@@ -5258,7 +5258,18 @@ class CleanupMixin {
       this.journal = reply.plans || []; this.purges = reply.purges || []; this.removed = reply.removed || []; this.journalError = "";
       this.markLoaded("journal");
     } catch (err) { if (quiet) return; this.journal = []; this.journalError = this.errText(err); }
+    if (quiet) await this.renewOpenPlan();
     this.render();
+  }
+
+  // A scan or an undo elsewhere changed the plan that is open: it is read again. A running one is followed by its run.
+  async renewOpenPlan() {
+    const open = this.plan, row = open && this.journal.find(p => p.plan_id === open.plan_id), running = p => ["backup", "running"].includes(p.status);
+    if (!row || running(open) || running(row) || (row.status === open.status && this.followupState(row) === this.followupState(open))) return;
+    try {
+      const plan = await this._hass.callWS({ type: "ha_housekeeper/plan_detail", plan_id: open.plan_id });
+      if (this.plan === open) this.plan = plan; // unless another one was opened, run or closed meanwhile
+    } catch (_) { /* the plan stays as it was; the journal shows the state */ }
   }
 
   // The journal list holds short entries only; the plan itself is fetched when it is opened.
@@ -5581,7 +5592,7 @@ class CleanupMixin {
   // Whether "undo" can change anything for this step; a statistics-only meter change has nothing to put back.
   undoWorks(action) {
     const r = action.result;
-    if (r?.state !== "done" || PURGE_KINDS.includes(action.kind) || action.kind === "delete_backup") return false;
+    if (r?.state !== "done" || PURGE_KINDS.includes(action.kind) || action.kind === "reload_integration") return false;
     if (action.kind !== "migrate_meter") return true;
     return r.mode === "replace_statistics" ? Boolean(r.sources?.length) : Boolean(r.take_id);
   }
@@ -5653,7 +5664,7 @@ class CleanupMixin {
       const abort = result?.state === "not_run" ? ` · ${this.t(`abort_${result.reason}`)}` : result?.stopped ? ` · ${this.t(`abort_${result.stopped}`)}` : "" + (result?.purge?.state === "failed" ? ` · ${this.t("result_purge_failed")}` : "");
       const error = result?.error ? ` (${result.error})` : "";
       const ack = this.resPlanExtra(plan, a);
-      const undo = !this.undoWorks(a) || a.kind === "reload_integration" ? "" : this.undoAsk === a.object_id
+      const undo = !this.undoWorks(a) ? "" : this.undoAsk === a.object_id
         ? `<span class="askrow"><span>${this.t("undoAskOne")}</span><button class="btn danger" data-undo-one-yes="${this.esc(a.object_id)}">${this.t("undoYes")}</button><button class="btn" data-undo-no>${this.t("cancelRun")}</button></span>`
         : `<button class="btn" data-undo-one="${this.esc(a.object_id)}"><ha-icon icon="mdi:undo-variant"></ha-icon>${this.t("undoOne")}</button>`;
       return `<div class="row planrow ${a.verdict === "blocked" ? "dim" : ""}"${!settled && !idle && a.verdict !== "ok" ? ` data-rowtone="${a.verdict === "blocked" ? "red" : "warn"}"` : ""}><span class="tile ${tone}"><ha-icon icon="${settled || idle || a.verdict === "ok" ? "mdi:check" : a.verdict === "review" ? "mdi:alert-outline" : "mdi:close-octagon-outline"}"></ha-icon></span>
@@ -5678,7 +5689,7 @@ class CleanupMixin {
       control = `<div class="setrow planfoot"><small class="u-m0">${this.t(small ? "repeatFullHint" : "repeatHint")}</small>${full}<button class="btn primary" data-plan-repeat="${this.esc(plan.plan_id)}" ${this.cleanupBusy ? 'disabled aria-busy="true"' : ""}><ha-icon icon="mdi:reload"></ha-icon>${this.t("repeatPlan")}</button></div>`;
     }
     else if (plan.status === "running" || plan.status === "backup") control = `<div class="setrow planfoot"><small class="u-m0">${this.runNow(plan) ? this.esc(this.runFoot(plan)) : plan.status === "backup" || this.planProgress?.phase === "backup" ? this.t("backupRunning") : `${this.t("running")} ${this.planProgress ? this.t("progressOf", { done: this.planProgress.done, total: this.planProgress.total }) : ""}`}</small><button class="btn" data-plan-cancel>${this.t("cancelRun")}</button></div>`;
-    else if (plan.actions.some(a => a.result?.state === "done" && !PURGE_KINDS.includes(a.kind))) {
+    else if (plan.actions.some(a => a.result?.state === "done" && !PURGE_KINDS.includes(a.kind) && a.kind !== "reload_integration")) {
       // Merged statistics only come back from the backup: without one, the undo leaves them and says so.
       const keeps = this.statsStayOnUndo(plan);
       const canUndo = plan.actions.some(a => this.undoWorks(a));
@@ -13672,7 +13683,7 @@ class ExchangeMixin {
       this.journal = this.journal && this.journal.map(p => (p.plan_id === planId ? { ...p, followup: followup?.state ?? null } : p));
       if (this.plan?.plan_id === planId) this.plan = { ...this.plan, followup };
       if (this.data?.regressions) this.data.regressions = this.data.regressions.filter(r => r.plan_id !== planId);
-      this.cleanupError = "";
+      this.cleanupError = ""; this._rev++; // the activity list has a new entry
     } catch (err) { this.cleanupError = this.errText(err); }
     this.render();
   }
@@ -14476,7 +14487,7 @@ class SafetyMixin {
 }
 Object.assign(TEXT.de, {
   safeLabel: "Sicherheitsstatus", safeBackup: "Letztes Backup: vor {age}", safeNoBackup: "Kein Backup gefunden",
-  safeLast: "Letzter Plan: {when}", safeUndo: "rückgängig möglich", safeNoUndo: "endgültig", safeUndoTip: "Mit dem Backup lässt sich der Plan rückgängig machen. Klick öffnet das Journal.", safeNoUndoTip: "Nicht mehr rückgängig: das Backup dazu ist weg oder zu alt. Klick öffnet das Journal.", safeView: "Ansicht: {view}", safeAi: "KI-Zugriff: {mode}",
+  safeLast: "Letzter Plan: {when}", safeUndo: "rückgängig möglich", safeNoUndo: "endgültig", safeUndoTip: "Mit dem Backup lässt sich der Plan rückgängig machen. Klick öffnet das Journal.", safeNoUndoTip: "Nicht rückgängig zu machen: Das geht bei diesem Plan nicht, oder das Backup dazu ist weg oder zu alt. Klick öffnet das Journal.", safeView: "Ansicht: {view}", safeAi: "KI-Zugriff: {mode}",
   safeRunning: "Ein Plan läuft", safeBackupRunning: "Backup für einen Plan läuft", safeWatching: "{n} Pläne werden nachbeobachtet", safeWatching1: "1 Plan wird nachbeobachtet", safeWatchingTip: "Bis 24 Stunden nach der Ausführung prüft Housekeeper bei jedem Scan, ob neue Befunde dazugekommen sind.", safeRegression: "{n} Rückfall nach Änderung",
   healthAffected: "{affected} von {base} bewerteten Objekten betroffen",
   healthWord_ok: "In Ordnung", healthWord_warn: "Prüfen nötig", healthWord_red: "Handlungsbedarf",
@@ -14484,7 +14495,7 @@ Object.assign(TEXT.de, {
 });
 Object.assign(TEXT.en, {
   safeLabel: "Safety status", safeBackup: "Last backup: {age} ago", safeNoBackup: "No backup found",
-  safeLast: "Last plan: {when}", safeUndo: "undo available", safeNoUndo: "final", safeUndoTip: "The plan can be undone with its backup. A click opens the journal.", safeNoUndoTip: "No longer undoable: the backup for it is gone or too old. A click opens the journal.", safeView: "View: {view}", safeAi: "AI access: {mode}",
+  safeLast: "Last plan: {when}", safeUndo: "undo available", safeNoUndo: "final", safeUndoTip: "The plan can be undone with its backup. A click opens the journal.", safeNoUndoTip: "Cannot be undone: this plan does not allow it, or the backup for it is gone or too old. A click opens the journal.", safeView: "View: {view}", safeAi: "AI access: {mode}",
   safeRunning: "A plan is running", safeBackupRunning: "Backup for a plan is running", safeWatching: "{n} plans are being watched", safeWatching1: "1 plan is being watched", safeWatchingTip: "For up to 24 hours after the run, Housekeeper checks at every scan whether new findings appeared.", safeRegression: "{n} regression after a change",
   healthAffected: "{affected} of {base} rated objects affected",
   healthWord_ok: "All good", healthWord_warn: "Needs a look", healthWord_red: "Action needed",
@@ -16399,7 +16410,7 @@ class SensorErrorsMixin {
 
   // The sensors a plan repaired. The journal lists them; a plan that has just run only has its actions.
   repairedBy(plan) {
-    if (!plan.actions) return (plan.kinds || []).some(k => REPAIR_KINDS.includes(k)) ? plan.done_objects || [] : [];
+    if (!plan.actions) return plan.repaired || [];
     return [...new Set(plan.actions.filter(a => REPAIR_KINDS.includes(a.kind) && a.result?.state === "done").map(a => a.object_id))];
   }
 
@@ -31582,7 +31593,7 @@ class FcRecommendMixin {
     } else {
       const done = acts.some(a => a.result?.state === "done"), undone = !done && acts.some(a => a.result?.state === "undone");
       // Undo is offered only where something can be undone: not for a reload, a deleted statistic or a purge (as on the plan page).
-      const canUndo = acts.some(a => this.undoWorks(a) && a.kind !== "reload_integration");
+      const canUndo = acts.some(a => this.undoWorks(a));
       const ok = done && (!plan.verification || plan.verification.ok);
       head = t(undone ? "fcPlanUndone" : ok ? (status === "partial" ? "fcPlanPartial" : "fcPlanDone") : done ? "fcPlanCheckFailed" : "fcPlanAborted");
       const stop = acts.map(a => a.result?.state === "not_run" ? t(`abort_${a.result.reason}`) : a.result?.stopped ? t(`abort_${a.result.stopped}`) : "").filter(Boolean)[0];

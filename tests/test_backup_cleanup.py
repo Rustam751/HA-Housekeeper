@@ -57,6 +57,15 @@ def test_the_rule_protects_what_a_plan_still_needs_and_never_lists_other_backups
     assert by[ids[4]]["only_return"] is True and by[ids[3]]["only_return"] is False
 
 
+def test_the_backup_of_a_final_plan_stays_protected() -> None:
+    """Housekeeper cannot undo a deletion of statistics, so the backup is the only way back."""
+    ids = ["aaaaaaaa11", "bbbbbbbb22"]
+    backups = {f"id-{p}": backup(p, 40) for p in ids}
+    rows = build_rows(backups, [plan(ids[0], kind="purge_statistics")], NOW, 0, 14)
+    row = next(r for r in rows if r["plan_id"])
+    assert row["protected"] == "undo" and not row["suggested"]
+
+
 def test_a_protected_or_missing_backup_is_blocked_and_others_need_review() -> None:
     free = {"name": "Housekeeper a", "protected": None, "only_return": False, "size": 5}
     assert judge_backup_deletion("id-a", free)["verdict"] == "review"

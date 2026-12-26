@@ -3661,7 +3661,7 @@
 "safeUndo": "se puede deshacer",
 "safeNoUndo": "definitivo",
 "safeUndoTip": "El plan se puede revertir con su copia de seguridad. Un clic abre el diario.",
-"safeNoUndoTip": "Ya no se puede deshacer: la copia de seguridad ha desaparecido o es demasiado antigua. Un clic abre el diario.",
+"safeNoUndoTip": "No se puede deshacer: este plan no lo permite, o su copia de seguridad ha desaparecido o es demasiado antigua. Un clic abre el diario.",
 "safeView": "Vista: {view}",
 "safeAi": "Acceso de IA: {mode}",
 "safeRunning": "Un plan se está ejecutando",

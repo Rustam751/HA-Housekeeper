@@ -84,7 +84,7 @@ class SensorErrorsMixin {
 
   // The sensors a plan repaired. The journal lists them; a plan that has just run only has its actions.
   repairedBy(plan) {
-    if (!plan.actions) return (plan.kinds || []).some(k => REPAIR_KINDS.includes(k)) ? plan.done_objects || [] : [];
+    if (!plan.actions) return plan.repaired || [];
     return [...new Set(plan.actions.filter(a => REPAIR_KINDS.includes(a.kind) && a.result?.state === "done").map(a => a.object_id))];
   }
 

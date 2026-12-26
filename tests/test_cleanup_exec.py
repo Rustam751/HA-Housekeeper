@@ -1840,3 +1840,15 @@ async def test_a_run_notes_its_steps_and_does_not_wait_again_for_a_check_that_is
         scanner.events.record_integrity(datetime.now(UTC), "damaged", ["row 1"])
         assert await scanner.cleanup._database_intact(waiting()) is False
         assert started.call_count == 2, "after a damage a plan always waits for a clean check"
+
+
+async def test_a_switch_someone_put_back_already_counts_as_undone(hass: HomeAssistant) -> None:
+    entry = orphan(hass, "back")
+    registry = er.async_get(hass)
+    before = registry_fingerprint(entry)
+    note = {"before": before, "after": "as the plan left it"}
+    runner = (await make_scanner(hass)).cleanup
+    assert runner._undo_entity_state(registry, entry.entity_id, dict(note)) == "undone"
+    assert runner._undo_disable_old(entry.entity_id, {"disabled_old": dict(note)}) == "undone"
+    registry.async_update_entity(entry.entity_id, name="Renamed")
+    assert runner._undo_entity_state(registry, entry.entity_id, dict(note)) == "conflict_changed"

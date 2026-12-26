@@ -279,6 +279,22 @@ def test_the_journal_list_says_until_when_a_plan_is_watched() -> None:
     assert plan_summary({"plan_id": "q", "actions": []})["followup_until"] is None
 
 
+def test_the_journal_list_says_what_can_be_undone_and_what_was_repaired() -> None:
+    from custom_components.ha_housekeeper.cleanup import plan_summary
+
+    def listed(*steps):
+        actions = [{"object_id": o, "result": {"state": "done"}, "kind": k} for k, o in steps]
+        return plan_summary({"plan_id": "p", "actions": actions})
+
+    assert not listed(("reload_integration", "e1"))["undoable"]
+    assert not listed(("purge_statistics", "sensor.a"))["undoable"]
+    assert not listed(("migrate_meter", "sensor.a"))["undoable"], "merged statistics alone"
+    mixed = listed(
+        ("reload_integration", "e1"), ("repair_range", "sensor.a"), ("disable_entity", "sensor.b")
+    )
+    assert mixed["undoable"] and mixed["repaired"] == ["sensor.a"]
+
+
 async def test_a_run_cut_off_by_a_restart_loads_as_partial_or_aborted(hass, hass_storage) -> None:
     """A plan still marked as running on disk was stopped from outside; it must not stay running."""
     from custom_components.ha_housekeeper.cleanup import JournalStore

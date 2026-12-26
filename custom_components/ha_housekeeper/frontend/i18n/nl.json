@@ -3623,7 +3623,7 @@
 "safeUndo": "ongedaan maken mogelijk",
 "safeNoUndo": "definitief",
 "safeUndoTip": "Het plan kan met de bijbehorende back-up ongedaan worden gemaakt. Een klik opent het journaal.",
-"safeNoUndoTip": "Niet meer ongedaan te maken: de back-up ervan is weg of te oud. Een klik opent het journaal.",
+"safeNoUndoTip": "Niet ongedaan te maken: bij dit plan kan dat niet, of de back-up ervan is weg of te oud. Een klik opent het journaal.",
 "safeView": "Weergave: {view}",
 "safeAi": "AI-toegang: {mode}",
 "safeRunning": "Er loopt een plan",

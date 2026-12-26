@@ -3661,7 +3661,7 @@
 "safeUndo": "可撤销",
 "safeNoUndo": "最终",
 "safeUndoTip": "该计划可以通过其备份回滚。点击打开日志。",
-"safeNoUndoTip": "无法再撤销：对应的备份已不存在或太旧。点击打开日志。",
+"safeNoUndoTip": "无法撤销：此计划不支持撤销，或其备份已不存在或太旧。点击打开日志。",
 "safeView": "视图：{view}",
 "safeAi": "AI 访问：{mode}",
 "safeRunning": "有一个计划正在运行",

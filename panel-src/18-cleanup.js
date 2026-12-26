@@ -40,7 +40,7 @@ class CleanupMixin {
       this.releaseMessage = res.results.length
         ? res.results.map(r => `${q.object_id}: ${this.t(`undo_${r.outcome}`)}`).join(" · ")
         : `${q.object_id}: ${this.t("releaseNothing")}`;
-      this.journal = null;
+      if (this.journal) await this.loadJournal(true); // the list stays while the new one is on its way
       if (this.data) await this.load(false);
     } catch (err) { this.releaseMessage = this.errText(err); }
     this.render();
@@ -289,7 +289,18 @@ class CleanupMixin {
       this.journal = reply.plans || []; this.purges = reply.purges || []; this.removed = reply.removed || []; this.journalError = "";
       this.markLoaded("journal");
     } catch (err) { if (quiet) return; this.journal = []; this.journalError = this.errText(err); }
+    if (quiet) await this.renewOpenPlan();
     this.render();
+  }
+
+  // A scan or an undo elsewhere changed the plan that is open: it is read again. A running one is followed by its run.
+  async renewOpenPlan() {
+    const open = this.plan, row = open && this.journal.find(p => p.plan_id === open.plan_id), running = p => ["backup", "running"].includes(p.status);
+    if (!row || running(open) || running(row) || (row.status === open.status && this.followupState(row) === this.followupState(open))) return;
+    try {
+      const plan = await this._hass.callWS({ type: "ha_housekeeper/plan_detail", plan_id: open.plan_id });
+      if (this.plan === open) this.plan = plan; // unless another one was opened, run or closed meanwhile
+    } catch (_) { /* the plan stays as it was; the journal shows the state */ }
   }
 
   // The journal list holds short entries only; the plan itself is fetched when it is opened.
@@ -612,7 +623,7 @@ class CleanupMixin {
   // Whether "undo" can change anything for this step; a statistics-only meter change has nothing to put back.
   undoWorks(action) {
     const r = action.result;
-    if (r?.state !== "done" || PURGE_KINDS.includes(action.kind) || action.kind === "delete_backup") return false;
+    if (r?.state !== "done" || PURGE_KINDS.includes(action.kind) || action.kind === "reload_integration") return false;
     if (action.kind !== "migrate_meter") return true;
     return r.mode === "replace_statistics" ? Boolean(r.sources?.length) : Boolean(r.take_id);
   }
@@ -684,7 +695,7 @@ class CleanupMixin {
       const abort = result?.state === "not_run" ? ` · ${this.t(`abort_${result.reason}`)}` : result?.stopped ? ` · ${this.t(`abort_${result.stopped}`)}` : "" + (result?.purge?.state === "failed" ? ` · ${this.t("result_purge_failed")}` : "");
       const error = result?.error ? ` (${result.error})` : "";
       const ack = this.resPlanExtra(plan, a);
-      const undo = !this.undoWorks(a) || a.kind === "reload_integration" ? "" : this.undoAsk === a.object_id
+      const undo = !this.undoWorks(a) ? "" : this.undoAsk === a.object_id
         ? `<span class="askrow"><span>${this.t("undoAskOne")}</span><button class="btn danger" data-undo-one-yes="${this.esc(a.object_id)}">${this.t("undoYes")}</button><button class="btn" data-undo-no>${this.t("cancelRun")}</button></span>`
         : `<button class="btn" data-undo-one="${this.esc(a.object_id)}"><ha-icon icon="mdi:undo-variant"></ha-icon>${this.t("undoOne")}</button>`;
       return `<div class="row planrow ${a.verdict === "blocked" ? "dim" : ""}"${!settled && !idle && a.verdict !== "ok" ? ` data-rowtone="${a.verdict === "blocked" ? "red" : "warn"}"` : ""}><span class="tile ${tone}"><ha-icon icon="${settled || idle || a.verdict === "ok" ? "mdi:check" : a.verdict === "review" ? "mdi:alert-outline" : "mdi:close-octagon-outline"}"></ha-icon></span>
@@ -709,7 +720,7 @@ class CleanupMixin {
       control = `<div class="setrow planfoot"><small class="u-m0">${this.t(small ? "repeatFullHint" : "repeatHint")}</small>${full}<button class="btn primary" data-plan-repeat="${this.esc(plan.plan_id)}" ${this.cleanupBusy ? 'disabled aria-busy="true"' : ""}><ha-icon icon="mdi:reload"></ha-icon>${this.t("repeatPlan")}</button></div>`;
     }
     else if (plan.status === "running" || plan.status === "backup") control = `<div class="setrow planfoot"><small class="u-m0">${this.runNow(plan) ? this.esc(this.runFoot(plan)) : plan.status === "backup" || this.planProgress?.phase === "backup" ? this.t("backupRunning") : `${this.t("running")} ${this.planProgress ? this.t("progressOf", { done: this.planProgress.done, total: this.planProgress.total }) : ""}`}</small><button class="btn" data-plan-cancel>${this.t("cancelRun")}</button></div>`;
-    else if (plan.actions.some(a => a.result?.state === "done" && !PURGE_KINDS.includes(a.kind))) {
+    else if (plan.actions.some(a => a.result?.state === "done" && !PURGE_KINDS.includes(a.kind) && a.kind !== "reload_integration")) {
       // Merged statistics only come back from the backup: without one, the undo leaves them and says so.
       const keeps = this.statsStayOnUndo(plan);
       const canUndo = plan.actions.some(a => this.undoWorks(a));

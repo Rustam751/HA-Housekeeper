@@ -641,7 +641,7 @@ class FcRecommendMixin {
     } else {
       const done = acts.some(a => a.result?.state === "done"), undone = !done && acts.some(a => a.result?.state === "undone");
       // Undo is offered only where something can be undone: not for a reload, a deleted statistic or a purge (as on the plan page).
-      const canUndo = acts.some(a => this.undoWorks(a) && a.kind !== "reload_integration");
+      const canUndo = acts.some(a => this.undoWorks(a));
       const ok = done && (!plan.verification || plan.verification.ok);
       head = t(undone ? "fcPlanUndone" : ok ? (status === "partial" ? "fcPlanPartial" : "fcPlanDone") : done ? "fcPlanCheckFailed" : "fcPlanAborted");
       const stop = acts.map(a => a.result?.state === "not_run" ? t(`abort_${a.result.reason}`) : a.result?.stopped ? t(`abort_${a.result.stopped}`) : "").filter(Boolean)[0];

@@ -3731,7 +3731,7 @@
 "safeUndo": "annullamento disponibile",
 "safeNoUndo": "definitivo",
 "safeUndoTip": "Il piano può essere annullato con il suo backup. Un clic apre il registro.",
-"safeNoUndoTip": "Non più annullabile: il backup è sparito o troppo vecchio. Un clic apre il registro.",
+"safeNoUndoTip": "Non annullabile: questo piano non lo consente, oppure il suo backup è sparito o è troppo vecchio. Un clic apre il registro.",
 "safeView": "Vista: {view}",
 "safeAi": "Accesso IA: {mode}",
 "safeRunning": "Un piano è in esecuzione",

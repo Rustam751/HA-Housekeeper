@@ -249,6 +249,49 @@ def test_an_entity_enabled_again_by_hand_is_no_regression() -> None:
     assert plan["followup"]["state"] == "watching"
 
 
+@pytest.mark.parametrize(
+    "step",
+    [
+        {"object_id": "d1", "kind": "disable_device", "entities": ["sensor.a"]},
+        {"object_id": "sensor.a", "kind": "set_entity_state", "target": "disable"},
+        {
+            "object_id": "sensor.a",
+            "kind": "replace_references",
+            "result": {"state": "done", "disabled_old": {"before": "x"}},
+        },
+    ],
+)
+def test_every_way_of_switching_off_counts_as_disabled_by_the_plan(step) -> None:
+    plan = {"plan_id": "p", "executed": True, "actions": [{"result": {"state": "done"}, **step}]}
+    followup.start(plan, {"findings": [], "recurring_devices": []}, NOW)
+    assert not followup.check(
+        [plan], {"findings": [_finding("sensor.a")], "recurring_devices": []}, NOW
+    )
+
+
+def test_a_reload_is_watched_with_the_entities_of_the_integration() -> None:
+    def entity(object_id, entry):
+        return {"object_type": "entity", "object_id": object_id, "config_entry_id": entry}
+
+    reload = {"object_id": "e1", "kind": "reload_integration", "entities": 1}
+    other = {"object_id": "sensor.x", "kind": "disable_entity", "result": {"state": "undone"}}
+    plan = {
+        "plan_id": "p",
+        "executed": True,
+        "actions": [{**reload, "result": {"state": "done"}}, other],
+    }
+    snapshot = {
+        "objects": [entity("sensor.mine", "e1"), entity("sensor.other", "e2")],
+        "findings": [],
+        "recurring_devices": [],
+    }
+    followup.start(plan, snapshot, NOW)
+    followup.after_undo(plan)  # the reload stands, so its entities are watched on
+    assert not followup.check([plan], {**snapshot, "findings": [_finding("sensor.other")]}, NOW)
+    assert followup.check([plan], {**snapshot, "findings": [_finding("sensor.mine")]}, NOW)
+    assert plan["followup"]["state"] == "regression"
+
+
 def test_a_regression_can_be_marked_as_done() -> None:
     plan = _disabled_plan()
     assert not followup.acknowledge(plan, NOW, "u"), "only a regression can be marked"

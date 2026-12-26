@@ -317,6 +317,7 @@ class PlanSummary(TypedDict):
     done_objects: list[str]
     done_count: int
     kinds: list[str]
+    repaired: list[str]
 
 
 class RecorderSpan(TypedDict):
