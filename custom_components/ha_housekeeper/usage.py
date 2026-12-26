@@ -1,4 +1,5 @@
-"""What uses an entity, also through what stands in between: helpers, groups, scenes and persons.
+"""What uses an entity, also through what stands in between: helpers, groups, scenes, persons and
+the places an automation or script acts on (a device, an area, a floor, a label).
 
 A source of a helper that an automation uses is as needed as the helper; one of several lamps of a
 group only in part, the others go on. Only reads the objects and edges of a scan, and adds no edge:
@@ -9,6 +10,7 @@ What counts as use and as critical lives here too, so that ``impact`` can build 
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Iterator
 from typing import Any, NamedTuple
 
 from .const import CRITICAL_LABEL
@@ -25,6 +27,10 @@ MEMBER_HELPERS = frozenset({"group", "min_max", "bayesian"})
 REGULATORS = frozenset({"generic_thermostat", "generic_hygrostat"})
 _DEAD_STATES = ("unavailable", "unknown")
 _CRITICAL = "critical:"
+_PLACES = ("device", "area", "floor", "label")
+# Where the triggers of Home Assistant take other device classes than their name says.
+_TRIGGER_ALSO = {"garage_door": ("garage",), "battery": ("battery_charging",)}
+_AIR_CLASSES = {"gas": "gas", "co": "carbon_monoxide", "smoke": "smoke"}
 
 
 def _kind_critical(object_id: str, device_class: str | None) -> bool:
@@ -71,6 +77,237 @@ def _active_users(sources: list[str], by_key: dict[str, dict[str, Any]]) -> list
         for s in sources
         if s.split(":", 1)[0] in CONSUMERS and (by_key.get(s) or {}).get("status") == "active"
     ]
+
+
+def _nodes(value: Any) -> Iterable[dict[str, Any]]:
+    """Every dict of nested dicts and lists."""
+    if isinstance(value, dict):
+        yield value
+        for inner in value.values():
+            yield from _nodes(inner)
+    elif isinstance(value, list):
+        for inner in value:
+            yield from _nodes(inner)
+
+
+def _ids(value: Any) -> list[str]:
+    """Entity ids from a string or a list of strings."""
+    if isinstance(value, str):
+        return [part.strip() for part in value.split(",") if part.strip()]
+    if isinstance(value, list):
+        return [part for part in value if isinstance(part, str)]
+    return []
+
+
+def _call_nodes(actions: Any) -> Iterable[tuple[str, dict[str, Any]]]:
+    """Every service call or device action anywhere in the actions, with its block.
+
+    Conditions and waits inside the actions only read, so they are no call.
+    """
+    for node in _nodes(actions):
+        service = node.get("action") or node.get("service")
+        if not isinstance(service, str):
+            if not (node.get("device_id") and node.get("type")) or node.get("condition"):
+                continue
+            if node.get("platform") or node.get("trigger"):
+                continue
+            service = f"device.{node['type']}"
+        yield service, node
+
+
+def _named(node: dict[str, Any], key: str) -> set[str]:
+    """The ids a call names under ``key``: itself, in its target or in its data."""
+    blocks = [node, node.get("target"), node.get("data")]
+    return {i for block in blocks if isinstance(block, dict) for i in _ids(block.get(key))}
+
+
+def _enabled(value: Any) -> Any:
+    """Without the steps and triggers that are switched off, and what is inside them."""
+    if isinstance(value, dict):
+        if value.get("enabled") is False:
+            return None
+        return {key: _enabled(inner) for key, inner in value.items()}
+    if isinstance(value, list):
+        return [_enabled(inner) for inner in value]
+    return value
+
+
+class Targets:
+    """What a device, an area, a floor or a label stands for, by the rules of Home Assistant
+    (``helpers/target.py``); collected once for all calls.
+
+    Hidden entities are never reached; diagnostic and configuration entities only by a label of
+    their own; the own area of an entity goes before the one of its device.
+    """
+
+    def __init__(
+        self,
+        entities: dict[str, dict[str, Any]],
+        devices: dict[str, dict[str, Any]],
+        areas: list[dict[str, Any]],
+    ) -> None:
+        self.entities, self.areas = entities, areas
+        self._by: dict[tuple[str, str], set[str]] = {}
+        self._matching: dict[tuple[Any, ...], frozenset[str]] = {}
+        for entity_id, item in entities.items():
+            device = devices.get(item.get("device_id") or "") or {}
+            places = [("device", item.get("device_id"))]
+            places.append(("area", item.get("area_id") or device.get("area_id")))
+            places += [("label", label) for label in item.get("labels") or []]
+            places += [("device_label", label) for label in device.get("labels") or []]
+            for kind, place in places:
+                if place:
+                    self._by.setdefault((kind, place), set()).add(entity_id)
+
+    @classmethod
+    def from_objects(cls, objects: list[dict[str, Any]]) -> Targets:
+        by_type: dict[str, dict[str, dict[str, Any]]] = {"entity": {}, "device": {}, "area": {}}
+        for item in objects:
+            if (found := by_type.get(item["object_type"])) is not None:
+                found[item["object_id"]] = item
+        return cls(by_type["entity"], by_type["device"], list(by_type["area"].values()))
+
+    def _primary(self, entity_ids: Iterable[str], primary: bool) -> set[str]:
+        """What a device or an area passes on."""
+        return {
+            e
+            for e in entity_ids
+            if not self.entities[e].get("hidden_by")
+            and not (primary and self.entities[e].get("entity_category"))
+        }
+
+    def reach(self, kind: str, place: str, primary: bool = True) -> set[str]:
+        """The entities behind a place; ``primary`` leaves diagnostic and configuration ones out."""
+        if kind in ("device", "area"):
+            return self._primary(self._by.get((kind, place), ()), primary)
+        key = "floor_id" if kind == "floor" else "labels"
+        areas = [
+            a["object_id"]
+            for a in self.areas
+            if (a.get(key) == place if kind == "floor" else place in (a.get(key) or []))
+        ]
+        found = {e for area in areas for e in self._by.get(("area", area), ())}
+        if kind == "floor":
+            return self._primary(found, primary)
+        found |= self._by.get(("device_label", place), set())
+        own = self._primary(self._by.get(("label", place), ()), False)
+        return own | self._primary(found, primary)
+
+    def places(self, node: dict[str, Any]) -> list[tuple[str, str]]:
+        """The devices, areas, floors and labels a call or a trigger names."""
+        return [(kind, p) for kind in _PLACES for p in sorted(_named(node, f"{kind}_id"))]
+
+    def of(self, service: str, node: dict[str, Any]) -> set[str]:
+        """The entities a call reaches through a device, an area, a floor, a label or ``all``."""
+        domain = service.split(".", 1)[0]
+        found = set(self.entities) if "all" in _named(node, "entity_id") else set()
+        for kind, place in self.places(node):
+            # A device action names its entity itself, hidden or not.
+            if domain == "device" and kind == "device":
+                found |= self._by.get((kind, place), set())
+            else:
+                found |= self.reach(kind, place)
+        if domain in ("homeassistant", "device"):
+            return found
+        return {entity_id for entity_id in found if entity_id.split(".", 1)[0] == domain}
+
+    def matching(
+        self,
+        kind: str,
+        place: str,
+        names: tuple[str, ...],
+        *,
+        classes: bool = False,
+        primary: bool = True,
+        named: bool = False,
+    ) -> frozenset[str]:
+        """Those behind a place whose domain (with ``classes`` also device class) is in ``names``;
+        ``named``: all of a device, as for a device action. Disabled ones are not there."""
+        key = (kind, place, names, classes, primary, named)
+        if (found := self._matching.get(key)) is None:
+            behind = (
+                self._by.get((kind, place), set()) if named else self.reach(kind, place, primary)
+            )
+            found = self._matching[key] = frozenset(
+                e
+                for e in behind
+                if self.entities[e].get("status") != "disabled"
+                and (
+                    e.split(".", 1)[0] in names
+                    or (classes and self.entities[e].get("device_class") in names)
+                )
+            )
+        return found
+
+
+class CallTarget(NamedTuple):
+    """An entity an automation or script reaches through a place."""
+
+    user: str  # object key of the automation or script
+    entity_id: str
+    full: bool  # not one of several behind the place
+    place: str  # object key of the device, area, floor or label
+    acts: bool  # an action reaches it, not only a trigger
+
+
+def _aims(
+    item: dict[str, Any], targets: Targets
+) -> Iterator[tuple[str, frozenset[str], bool, bool]]:
+    """Per place an automation or script names: its key, what is meant, whether in full, acting."""
+    actions = _enabled(item.get("actions") or [])
+    for service, node in _call_nodes(actions):
+        domain = service.split(".", 1)[0]
+        if domain == "homeassistant":  # takes everything there, whatever it is
+            continue
+        if domain == "device":
+            if any("." in i for i in _ids(node.get("entity_id"))):
+                continue  # named: a direct use
+            for device in sorted(_named(node, "device_id")):
+                hit = targets.matching("device", device, (str(node.get("domain")),), named=True)
+                yield f"device:{device}", hit, len(hit) == 1, True
+            continue
+        for kind, place in targets.places(node):
+            hit = targets.matching(kind, place, (domain,))
+            yield f"{kind}:{place}", hit, kind == "device" or len(hit) == 1, True
+    waits = [node["wait_for_trigger"] for node in _nodes(actions) if "wait_for_trigger" in node]
+    for node in _nodes(_enabled([item.get("triggers") or [], *waits])):
+        name = node.get("trigger") or node.get("platform")
+        if not isinstance(name, str) or "." not in name:
+            continue
+        what, _, event = name.partition(".")
+        names = (what, *_TRIGGER_ALSO.get(what, ()))
+        if what == "air_quality":
+            names = (_AIR_CLASSES.get(event.split("_")[0], what),)
+        for kind, place in targets.places(node):
+            # The battery triggers of Home Assistant take diagnostic entities too.
+            hit = targets.matching(kind, place, names, classes=True, primary=what != "battery")
+            yield f"{kind}:{place}", hit, kind == "device" or len(hit) == 1, False
+
+
+def call_targets(items: list[dict[str, Any]], targets: Targets) -> list[CallTarget]:
+    """What the automations and scripts that are on use through a device, an area, a floor or a
+    label. Per user and entity one entry: in full if any place gives it in full."""
+    found: dict[tuple[str, str], tuple[bool, str, bool]] = {}  # not full, place, acts
+    for item in items:
+        if item.get("object_type") not in CONSUMERS or item.get("status") != "active":
+            continue
+        user = f"{item['object_type']}:{item['object_id']}"
+        for place, hit, full, acts in _aims(item, targets):
+            new = (not full, place)
+            for entity_id in hit:
+                if old := found.get((user, entity_id)):
+                    found[user, entity_id] = (*min(new, old[:2]), acts or old[2])
+                else:
+                    found[user, entity_id] = (*new, acts)
+    return [
+        CallTarget(user, entity_id, not part, place, acts)
+        for (user, entity_id), (part, place, acts) in sorted(found.items())
+    ]
+
+
+def aimed_at(objects: list[dict[str, Any]]) -> list[CallTarget]:
+    """``call_targets`` of all objects of a scan."""
+    return call_targets(objects, Targets.from_objects(objects))
 
 
 class Use(NamedTuple):
@@ -187,31 +424,47 @@ def _links(by_key: dict[str, dict[str, Any]], edges: list[dict[str, Any]]) -> _L
     return found
 
 
+def _key(entity_id: str) -> str:
+    """The object key of what an entity is made into."""
+    return f"scene:{entity_id}" if entity_id.startswith("scene.") else f"entity:{entity_id}"
+
+
 def _gate(
     entity_id: str,
     bit: int,
     came: dict[str, list[tuple[int, int, str]]],
     into: dict[str, dict[str, bool]],
+    places: dict[tuple[str, int], str],
     known: dict[tuple[str, int], str],
 ) -> str:
-    """The first link from an entity towards a user that has it only in part which is one of several.
+    """The first link from an entity towards a user that has it only in part which is one of several,
+    or the place the user names, if it is one of several there.
 
     Each step goes to what had the user before, so it ends; ``known`` spares walking a way twice.
     """
     walked = []
     while (found := known.get((entity_id, bit))) is None:
         walked.append((entity_id, bit))
-        made = next(made for _, part, made in came[entity_id] if part & bit)
-        if not into[made][entity_id]:
-            found = made
-            break
-        entity_id = made
+        made = next((made for _, part, made in came.get(entity_id, ()) if part & bit), None)
+        if made is None:  # not handed on to it: the user names a place it is in
+            found = places[entity_id, bit]
+        elif not into[made][entity_id]:
+            found = _key(made)
+        else:
+            entity_id = made
+            continue
+        break
     known.update(dict.fromkeys(walked, found))
     return found
 
 
-def indirect_use(objects: list[dict[str, Any]], edges: list[dict[str, Any]]) -> dict[str, Use]:
-    """Per entity ID what uses it through helpers, groups, scenes and persons; none, no entry.
+def indirect_use(
+    objects: list[dict[str, Any]],
+    edges: list[dict[str, Any]],
+    aimed: list[CallTarget] | None = None,
+) -> dict[str, Use]:
+    """Per entity ID what uses it through helpers, groups, scenes, persons and places; none, no
+    entry. ``aimed``: ``aimed_at``, if known.
 
     Spreads backwards from the users, only what is new at an entity travels on: the work grows with
     the edges, not with the ways through them, and a circle ends.
@@ -249,6 +502,15 @@ def indirect_use(objects: list[dict[str, Any]], edges: list[dict[str, Any]]) -> 
 
     for entity_id, users in direct.items():
         add(entity_id, users, 0, None)
+    places: dict[tuple[str, int], str] = {}  # what a user names to reach an entity
+    through: dict[str, tuple[int, int]] = {}
+    for target in aimed_at(objects) if aimed is None else aimed:
+        bit = items.bit(target.user)
+        places[target.entity_id, bit] = target.place
+        full, part = through.get(target.entity_id, (0, 0))
+        through[target.entity_id] = (full | bit, part) if target.full else (full, part | bit)
+    for entity_id, (full, part) in through.items():
+        add(entity_id, full, part, None)
     for entity_id in critical_entities(objects):
         if by_key[f"entity:{entity_id}"].get("status") != "disabled":
             add(entity_id, items.bit(_CRITICAL + entity_id), 0, None)
@@ -269,9 +531,9 @@ def indirect_use(objects: list[dict[str, Any]], edges: list[dict[str, Any]]) -> 
     criticals = items.of(_CRITICAL.rstrip(":"))
     result: dict[str, Use] = {}
     gates: dict[tuple[str, int], str] = {}
-    for entity_id, steps in came.items():
+    for entity_id, (have_full, have_part) in held.items():
+        steps = came.get(entity_id, [])
         own = direct.get(entity_id, 0) | items.bits.get(_CRITICAL + entity_id, 0)
-        have_full, have_part = held[entity_id]
         full = have_full & ~own
         part = have_part & ~(have_full | own) & consumers
         users, boards = full & consumers, full & dashboards
@@ -281,9 +543,10 @@ def indirect_use(objects: list[dict[str, Any]], edges: list[dict[str, Any]]) -> 
         if not best:
             continue
         if best == part:  # "one of several in" is true of the group only, not of what leads to it
-            named = _gate(entity_id, best & -best, came, links.into, gates)
-        else:
-            named = next(made for f, _, made in steps if f & best)
+            named = _gate(entity_id, best & -best, came, links.into, places, gates)
+        else:  # without a link to it, the user names a place
+            link = next((made for f, _, made in steps if f & best), None)
+            named = _key(link) if link else places[entity_id, best & -best]
         nearest = next((f & critical for f, _, _ in steps if f & critical), 0)
         result[entity_id] = Use(
             items.decode(users),
@@ -291,6 +554,6 @@ def indirect_use(objects: list[dict[str, Any]], edges: list[dict[str, Any]]) -> 
             items.decode(boards),
             items.decode(controls),
             items.decode(nearest)[0].removeprefix(_CRITICAL) if nearest else None,
-            f"scene:{named}" if named.startswith("scene.") else f"entity:{named}",
+            named,
         )
     return result

@@ -222,7 +222,7 @@ from .state_returns import read_returns
 from .system_checks import goal_checks, goals_in_use, service_checks
 from .system_usage import has_supervisor, read_resources, supervisor_get
 from .urgency import apply_urgency, chain_keys, linked_devices
-from .usage import Use, indirect_use
+from .usage import Use, aimed_at, indirect_use
 from .view_counts import view_counts
 from .visits import VisitStore
 from .watch import WATCH_KINDS, WatchStore, evaluate, make_before, next_due
@@ -2315,7 +2315,8 @@ class InventoryScanner:
                 entry = registry.async_get(item["object_id"])
                 item["labels"] = sorted(entry.labels) if entry is not None else []
         # Only now is it known what hangs on a device, which shortens its limit.
-        indirect = indirect_use(objects, edges)
+        aimed = aimed_at(objects)
+        indirect = indirect_use(objects, edges, aimed)
         weights = device_weights(objects, edges, indirect)
         self.mqtt_silent.annotate(
             mqtt_heard, devices, observed_at, self.mqtt_silent_days, frozenset(weights)
@@ -2565,7 +2566,7 @@ class InventoryScanner:
             item.pop("exposed_to", None)
             if item["object_id"] in reach:
                 item["exposed_to"] = reach[item["object_id"]]
-        apply_impact(objects, edges, findings, weights, indirect)
+        apply_impact(objects, edges, findings, weights, indirect, aimed)
         apply_urgency(objects, findings, observed_at, self.outage_levels)
         levels, present = battery_levels(objects)
         if not preliminary:

@@ -20,9 +20,11 @@ from .usage import (
     CRITICAL_COVERS,  # noqa: F401 - still importable from here
     CRITICAL_DOMAINS,  # noqa: F401 - still importable from here
     USAGE,
+    CallTarget,
     Use,
     _active_users,
     _kind_critical,
+    aimed_at,
     critical_entities,
     critical_reason,
     indirect_use,
@@ -132,9 +134,10 @@ def apply_impact(
     findings: list[dict[str, Any]],
     weights: dict[str, DeviceWeight] | None = None,
     indirect: dict[str, Use] | None = None,
+    aimed: list[CallTarget] | None = None,
 ) -> None:
     """Set ``impact`` and ``impact_facts`` on every finding. ``weights``: ``device_weights``,
-    ``indirect``: ``indirect_use``, if known."""
+    ``indirect``: ``indirect_use``, ``aimed``: ``aimed_at``, if known."""
     by_key = {f"{o['object_type']}:{o['object_id']}": o for o in objects}
     critical = critical_entities(objects)
     for o in objects:  # cleanup asks for a separate confirmation of critical objects
@@ -152,6 +155,11 @@ def apply_impact(
         users.setdefault(edge["target"], []).append(edge["source"])
         if edge["relation"] == "TARGETS":
             controls.setdefault(edge["source"], []).append(edge["target"])
+    if aimed is None:
+        aimed = aimed_at(objects)
+    for reached in aimed:  # "lock the doors of the floor" controls its locks
+        if reached.acts:
+            controls.setdefault(reached.user, []).append(f"entity:{reached.entity_id}")
     sharing: dict[tuple[str, str], int] = {}
     for o in objects:  # active users of one blueprint file
         path = o.get("blueprint")
@@ -164,7 +172,7 @@ def apply_impact(
             key = (o["object_type"], path)
             sharing[key] = sharing.get(key, 0) + 1
     if indirect is None:
-        indirect = indirect_use(objects, edges)
+        indirect = indirect_use(objects, edges, aimed)
     if weights is None:
         weights = device_weights(objects, edges, indirect)
     for finding in findings:

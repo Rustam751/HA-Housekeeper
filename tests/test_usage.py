@@ -6,7 +6,12 @@ import pytest
 
 pytest.importorskip("homeassistant")
 
-from custom_components.ha_housekeeper.usage import indirect_use  # noqa: E402
+from custom_components.ha_housekeeper.impact import apply_impact  # noqa: E402
+from custom_components.ha_housekeeper.usage import (  # noqa: E402
+    Targets,
+    call_targets,
+    indirect_use,
+)
 
 
 def _entity(object_id, state="on", **extra):
@@ -163,3 +168,81 @@ def test_a_circle_of_groups_ends() -> None:
     assert use["light.a"].part == ("automation:automation.a",)
     assert use["light.two"].part == ("automation:automation.a",)
     assert "light.one" not in use
+
+
+def test_an_area_reaches_what_the_action_can_act_on() -> None:
+    bath = {"object_type": "area", "object_id": "bad", "floor_id": "og", "labels": []}
+    plug = {"object_type": "device", "object_id": "plug", "labels": ["night"]}
+    lamps = [_entity(f"light.{x}", area_id="bad") for x in "ab"]
+    leak = _entity("binary_sensor.leak", area_id="bad", device_class="moisture")
+    others = [
+        _entity("light.elsewhere", area_id="hall", device_id="hub"),
+        _entity("light.hidden", area_id="bad", hidden_by="user"),
+        _entity("light.setting", area_id="bad", entity_category="config"),
+        _entity("light.off", "unavailable", area_id="bad") | {"status": "disabled"},
+    ]
+    hub = {"object_type": "device", "object_id": "hub", "area_id": "bad"}
+    world = [bath, plug, hub, *lamps, leak, *others]
+
+    def acts(action="light.turn_on", entities=world, **target):
+        auto = _auto() | {"actions": [{"action": action, "target": target}]}
+        found = call_targets([auto], Targets.from_objects(entities))
+        return {t.entity_id: t.full for t in found}
+
+    assert acts(area_id="bad") == {"light.a": False, "light.b": False}
+    assert acts(floor_id="og") == {"light.a": False, "light.b": False}
+    assert acts(area_id="bad", entities=[bath, lamps[0], leak]) == {"light.a": True}
+    assert acts("homeassistant.turn_off", area_id="bad") == {}
+    assert acts(area_id="{{ room }}") == {}
+    on_plug = _entity("light.plugged", device_id="plug", area_id="hall")
+    assert acts(label_id="night", entities=[*world, on_plug]) == {"light.plugged": True}
+    assert acts(device_id="plug", entities=[*world, on_plug]) == {"light.plugged": True}
+    # A label on the entity itself reaches a setting too, one on its area does not.
+    own = _entity("light.own", labels=["night"], entity_category="config")
+    assert acts(label_id="night", entities=[plug, own]) == {"light.own": True}
+    marked = bath | {"labels": ["wet"]}
+    assert set(acts(label_id="wet", entities=[marked, *lamps, *others])) == {"light.a", "light.b"}
+
+    nested = _auto() | {
+        "actions": [
+            {"choose": [{"sequence": [{"action": "light.turn_on", "target": {"area_id": "bad"}}]}]},
+            {"action": "lock.lock", "target": {"area_id": "bad"}, "enabled": False},
+        ],
+        "triggers": [{"trigger": "moisture.detected", "target": {"area_id": "bad"}}],
+    }
+    found = call_targets([nested], Targets.from_objects(world))
+    assert [(t.entity_id, t.full, t.place, t.acts) for t in found] == [
+        ("binary_sensor.leak", True, "area:bad", False),
+        ("light.a", False, "area:bad", True),
+        ("light.b", False, "area:bad", True),
+    ]
+    assert call_targets([nested | {"status": "disabled"}], Targets.from_objects(world)) == []
+
+    # Used like a named entity, also behind a group; who names it is not listed again.
+    members = [_edge("entity:light.a", f"entity:light.{x}", "INCLUDES") for x in ("one", "two")]
+    inside = [_entity("light.one"), _entity("light.two")]
+    use = indirect_use([*world, *inside, nested], [*members, _used("light.b")])
+    assert use["light.a"].part == ("automation:automation.a",)
+    assert use["light.a"].via == "area:bad"
+    assert use["light.one"].part == ("automation:automation.a",)
+    assert use["light.one"].via == "entity:light.a"
+    assert use["binary_sensor.leak"].full == ("automation:automation.a",)
+    assert use["binary_sensor.leak"].via == "area:bad"
+    assert "light.b" not in use
+    # One member only: the way is partial at the area, not at the group.
+    use = indirect_use([*world, inside[0], nested], members[:1])
+    assert use["light.one"].via == "area:bad"
+
+    def controls(action, *entities):
+        auto = _auto() | {
+            "actions": [{"action": action, "target": {"area_id": "bad"}}],
+            "triggers": [{"trigger": "smoke.detected", "target": {"area_id": "bad"}}],
+        }
+        finding = {"rule_id": "automation.missing_entity", "object_id": "automation.a"}
+        apply_impact([bath, auto, *entities], [], [finding])
+        return [f["n"] for f in finding["impact_facts"] if f["fact"] == "controls_critical"]
+
+    door = _entity("lock.door", area_id="bad")
+    smoke = _entity("binary_sensor.smoke", area_id="bad", device_class="smoke")
+    assert controls("lock.lock", door, smoke) == [1]
+    assert controls("light.turn_on", door, smoke, lamps[0]) == []
