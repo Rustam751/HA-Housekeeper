@@ -23,7 +23,10 @@ const OG_NO_VALUE = ["unavailable", "unknown"];
 
 class ObjectGroupsMixin {
   // The object a finding belongs to in the grouped list: an entity with a device belongs to the device, all else to itself.
-  ownerKey(f) {
+  // What follows through a source, and that source, stand at their own entity (`_owner` in history.py).
+  ownerKey(f) { return f.through_source ? this.findingKey(f) : this.deviceKey(f); }
+
+  deviceKey(f) {
     const key = this.findingKey(f);
     if (key.startsWith("entity:")) {
       const device = this.findObject(key)?.device_id;
@@ -81,7 +84,7 @@ class ObjectGroupsMixin {
 
   // In the flat list a finding of an entity names the device it belongs to.
   ownerNote(f) {
-    const owner = this.ownerKey(f);
+    const owner = this.deviceKey(f);
     if (!this.showFollowers || owner === this.findingKey(f)) return "";
     return ` · ${this.esc(this.t("ogOf", { name: this.findObject(owner)?.name || owner.slice(7) }))}`;
   }
@@ -102,11 +105,9 @@ class ObjectGroupsMixin {
       return n;
     };
     const causeKey = c => `${c.object_type}:${c.object_id}`;
-    // A source that fails alone is the head itself: its finding stands there, not below its device.
-    const home = f => (this.outageOf(f)?.kind === "source_down" && this.isCauseHead(f) ? this.findingKey(f) : this.ownerKey(f));
-    for (const f of list) node(home(f)).findings.push(f);
-    for (const f of list) node(home(f)).causes.add(this.outageOf(f)?.id);
-    for (const f of all) { const n = node(home(f)); n.total += 1; n.causes.add(this.outageOf(f)?.id); }
+    for (const f of list) node(this.ownerKey(f)).findings.push(f);
+    for (const f of list) node(this.ownerKey(f)).causes.add(this.outageOf(f)?.id);
+    for (const f of all) { const n = node(this.ownerKey(f)); n.total += 1; n.causes.add(this.outageOf(f)?.id); }
     for (const c of this.causeList()) if (!c.virtual) node(causeKey(c)).cause = c;
     for (const n of nodes.values()) {
       let above = n.cause?.parent_id && this.causeById(n.cause.parent_id);

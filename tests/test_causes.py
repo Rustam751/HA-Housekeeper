@@ -254,6 +254,57 @@ def test_a_helper_that_is_down_with_its_source_follows_it() -> None:
     # The helper is fine: the source is just an entity that is down.
     assert apply_causes([_entity("sensor.a"), *objects], edges, [_finding("sensor.a")]) == []
 
+    # Every source that is down counts, also one that is hidden or gone and needed by nobody.
+    objects, edges = helper("h", "a", "b")
+    objects += [_entity("sensor.a"), _entity("sensor.b")]
+    gone = {"rule_id": "entity.not_provided", "classification": "orphaned"}
+    for other in (_finding("sensor.a", ignored=True), _finding("sensor.a", **gone)):
+        findings = [other, _finding("sensor.b"), _finding("sensor.h")]
+        assert apply_causes(objects, edges, findings) == [], "a different cause"
+
+    # A gone source that is still needed is an outage like one without a value.
+    objects, edges = helper("h", "a")
+    findings = [_finding("sensor.a", **gone, still_needed=True), _finding("sensor.h")]
+    causes = apply_causes([*objects, _entity("sensor.a")], edges, findings)
+    assert [c["id"] for c in causes] == ["source_down:sensor.a"]
+    assert findings[1]["cause_id"] == "source_down:sensor.a"
+
+    # A TV that is off calls for no one, unless the helper also reads something else.
+    for sources, level in ((["a"], "soon"), (["a", "b"], "now")):
+        objects, edges = helper("h", *sources)
+        objects += [DEVICE, _entity("sensor.a", device_id="d1"), _entity("sensor.b")]
+        findings = [
+            _device_finding(urgency="soon", switch_off=True),
+            _finding("sensor.a", urgency="soon", switch_off=True),
+            _finding("sensor.h", urgency="now"),
+        ]
+        apply_causes(objects, edges, findings)
+        assert (findings[2]["cause_id"], findings[2]["urgency"]) == ("device_down:d1", level)
+
+
+async def test_a_decision_on_a_cause_is_not_carried_through_a_source(hass) -> None:
+    from custom_components.ha_housekeeper.inventory import InventoryScanner
+
+    scanner = InventoryScanner(hass)
+    objects = [
+        DEVICE,
+        _entity("sensor.a", device_id="d1"),
+        _entity("sensor.b", device_id="d1"),
+        {"object_type": "config_entry", "object_id": "h", "status": "active", "domain": "min_max"},
+        _entity("sensor.h"),
+    ]
+    edges = [
+        {"source": "config_entry:h", "target": "entity:sensor.h", "relation": "PROVIDES"},
+        {"source": "config_entry:h", "target": "entity:sensor.a", "relation": "REFERENCES"},
+    ]
+    findings = [_device_finding(), *(_finding(f"sensor.{n}") for n in "abh")]
+    for on_device in (True, False):
+        causes = apply_causes(objects, edges, findings if on_device else findings[1:])
+        scanner._snapshot = {"findings": findings, "causes": causes}
+        head = findings[0 if on_device else 1]["key"]
+        along = [f["key"] for f in findings[1:3]] if on_device else []
+        assert scanner.follower_keys(head) == along, "the helper keeps its own decision"
+
 
 def test_a_device_is_down_when_all_its_entities_are_and_one_has_a_finding() -> None:
     from custom_components.ha_housekeeper.causes import device_down_findings

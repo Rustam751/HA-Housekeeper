@@ -146,10 +146,12 @@ def _is_follow_up(finding: dict[str, Any], causes: dict[str, dict[str, Any]]) ->
 
 
 def _owner(finding: dict[str, Any], devices: set[str], entity_device: dict[str, str]) -> str:
-    """The object a finding belongs to in the grouped list: an entity with a device belongs to the device."""
+    """The object a finding belongs to in the grouped list: an entity with a device belongs to the device,
+    unless it stands for itself through a source (``through_source``)."""
     kind = str(finding.get("rule_id") or "").split(".")[0]
     object_id = str(finding.get("object_id") or "")
-    device = entity_device.get(object_id) if kind == "entity" else None
+    alone = kind != "entity" or finding.get("through_source")
+    device = None if alone else entity_device.get(object_id)
     return f"device:{device}" if device and device in devices else f"{kind}:{object_id}"
 
 

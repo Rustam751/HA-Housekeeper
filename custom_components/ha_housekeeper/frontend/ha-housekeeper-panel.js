@@ -26735,7 +26735,10 @@ const OG_NO_VALUE = ["unavailable", "unknown"];
 
 class ObjectGroupsMixin {
   // The object a finding belongs to in the grouped list: an entity with a device belongs to the device, all else to itself.
-  ownerKey(f) {
+  // What follows through a source, and that source, stand at their own entity (`_owner` in history.py).
+  ownerKey(f) { return f.through_source ? this.findingKey(f) : this.deviceKey(f); }
+
+  deviceKey(f) {
     const key = this.findingKey(f);
     if (key.startsWith("entity:")) {
       const device = this.findObject(key)?.device_id;
@@ -26793,7 +26796,7 @@ class ObjectGroupsMixin {
 
   // In the flat list a finding of an entity names the device it belongs to.
   ownerNote(f) {
-    const owner = this.ownerKey(f);
+    const owner = this.deviceKey(f);
     if (!this.showFollowers || owner === this.findingKey(f)) return "";
     return ` · ${this.esc(this.t("ogOf", { name: this.findObject(owner)?.name || owner.slice(7) }))}`;
   }
@@ -26814,11 +26817,9 @@ class ObjectGroupsMixin {
       return n;
     };
     const causeKey = c => `${c.object_type}:${c.object_id}`;
-    // A source that fails alone is the head itself: its finding stands there, not below its device.
-    const home = f => (this.outageOf(f)?.kind === "source_down" && this.isCauseHead(f) ? this.findingKey(f) : this.ownerKey(f));
-    for (const f of list) node(home(f)).findings.push(f);
-    for (const f of list) node(home(f)).causes.add(this.outageOf(f)?.id);
-    for (const f of all) { const n = node(home(f)); n.total += 1; n.causes.add(this.outageOf(f)?.id); }
+    for (const f of list) node(this.ownerKey(f)).findings.push(f);
+    for (const f of list) node(this.ownerKey(f)).causes.add(this.outageOf(f)?.id);
+    for (const f of all) { const n = node(this.ownerKey(f)); n.total += 1; n.causes.add(this.outageOf(f)?.id); }
     for (const c of this.causeList()) if (!c.virtual) node(causeKey(c)).cause = c;
     for (const n of nodes.values()) {
       let above = n.cause?.parent_id && this.causeById(n.cause.parent_id);
@@ -29749,6 +29750,9 @@ class FirstCleanupMixin {
 
   fcFollowers(f) { return this.causeList().find(c => c.finding_key === f.key)?.total_followers || 0; }
 
+  // Those a decision on the finding covers: what follows through a source keeps its own.
+  fcCovered(f) { return this.fcFollowers(f) - (this.causeList().find(c => c.finding_key === f.key)?.source_followers || 0); }
+
   // The findings of a stage still to be looked at, the worst first (stage 1: the most follow-ups first).
   fcQueue(n) {
     return this.stageOpen(n).filter(f => !this.fcSkipped(n).has(f.key))
@@ -30126,7 +30130,7 @@ class FirstCleanupMixin {
   fcFollowerKeys(keys, kind) {
     if (!["snooze", "keep"].includes(kind)) return [];
     const named = new Set(keys);
-    return [...new Set(this.causeList().filter(c => named.has(c.finding_key)).flatMap(c => this.chainKeys(c)))].filter(k => !named.has(k));
+    return [...new Set(this.causeList().filter(c => named.has(c.finding_key)).flatMap(c => this.chainKeys(c)))].filter(k => !named.has(k) && !this.findingByKey(k)?.through_source);
   }
 
   fcMarkDecided(x, kind, reason, days) {
@@ -31965,7 +31969,7 @@ class FcRecommendMixin {
     if (!long || !this.outageRule(f) || !this.findObject(key)) return rec;
     const needed = this.fcNeeded(f);
     if (!needed && (f.quiet_outage || f.switch_off || (this.fcFixable(f, key) && !this.fcEntityOutage(f, key)))) return rec;
-    const used = this.fcUsers(key).length, follows = this.fcFollowers(f);
+    const used = this.fcUsers(key).length, follows = this.fcCovered(f);
     if (used) return { act: "check", head: this.t("fcCheckHead"), body: this.tCount("fcRecSelf", used) };
     // A helper builds it: what is wrong is found in the helper, used or not.
     if (rec.act === "later" && this.fcHelperOf(this.findObject(key))) return { act: "check", head: this.t("fcCheckHead"), body: this.t("fcRecSelfHelper") };
@@ -32132,7 +32136,7 @@ class FcRecommendMixin {
     const noted = key => ({ act: "mark", head: t("fcRecTake"), body: key });
     // An entity that is only unknown is not "off": the same advice in words about the missing value.
     const nv = key => (f.rule_id === "entity.state_unknown" ? `${key}Nv` : key);
-    const followers = this.fcFollowers(f), since = Date.parse(f.first_detected_at);
+    const followers = this.fcCovered(f), since = Date.parse(f.first_detected_at);
     if (followers >= 5) return note ? noted(t(nv("fcRecNoteFollows"), { n: this.formatNumber(followers) })) : fixable ? fix(t("fcRecFixFollows", { n: this.formatNumber(followers) })) : instead(t("fcRecNoFixFollows", { n: this.formatNumber(followers) }));
     if (!since) return note ? noted(t(nv("fcRecNoteNoSince"))) : fixable ? fix(t("fcRecFixNoSince")) : instead(t("fcRecNoFixNoSince"));
     const hours = Math.max(0, (Date.now() - since) / 3600000), steps = this.outageSteps();

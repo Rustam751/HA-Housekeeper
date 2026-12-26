@@ -662,10 +662,12 @@ def websocket_first_cleanup_later(
     keys = [key for stage in sorted(set(msg["stages"])) for key in stages[stage]]
     # An outage put off takes its follow-ups along, else they would come up on their own.
     chosen, along = set(keys), {}
+    # What follows through a source keeps its own decision.
+    own = {f["key"] for f in snapshot.get("findings", []) if f.get("through_source")}
     by_id = {cause["id"]: cause for cause in snapshot.get("causes", []) if "id" in cause}
     for cause in snapshot.get("causes", []):
         if cause.get("finding_key") in chosen:
-            extra = [k for k in chain_keys(cause, by_id) if k not in chosen]
+            extra = [k for k in chain_keys(cause, by_id) if k not in chosen and k not in own]
             along.update(dict.fromkeys(extra, cause["finding_key"]))
             keys += extra
     keys = keys[:BULK_LIMIT]

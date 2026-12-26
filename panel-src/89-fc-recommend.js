@@ -203,7 +203,7 @@ class FcRecommendMixin {
     if (!long || !this.outageRule(f) || !this.findObject(key)) return rec;
     const needed = this.fcNeeded(f);
     if (!needed && (f.quiet_outage || f.switch_off || (this.fcFixable(f, key) && !this.fcEntityOutage(f, key)))) return rec;
-    const used = this.fcUsers(key).length, follows = this.fcFollowers(f);
+    const used = this.fcUsers(key).length, follows = this.fcCovered(f);
     if (used) return { act: "check", head: this.t("fcCheckHead"), body: this.tCount("fcRecSelf", used) };
     // A helper builds it: what is wrong is found in the helper, used or not.
     if (rec.act === "later" && this.fcHelperOf(this.findObject(key))) return { act: "check", head: this.t("fcCheckHead"), body: this.t("fcRecSelfHelper") };
@@ -370,7 +370,7 @@ class FcRecommendMixin {
     const noted = key => ({ act: "mark", head: t("fcRecTake"), body: key });
     // An entity that is only unknown is not "off": the same advice in words about the missing value.
     const nv = key => (f.rule_id === "entity.state_unknown" ? `${key}Nv` : key);
-    const followers = this.fcFollowers(f), since = Date.parse(f.first_detected_at);
+    const followers = this.fcCovered(f), since = Date.parse(f.first_detected_at);
     if (followers >= 5) return note ? noted(t(nv("fcRecNoteFollows"), { n: this.formatNumber(followers) })) : fixable ? fix(t("fcRecFixFollows", { n: this.formatNumber(followers) })) : instead(t("fcRecNoFixFollows", { n: this.formatNumber(followers) }));
     if (!since) return note ? noted(t(nv("fcRecNoteNoSince"))) : fixable ? fix(t("fcRecFixNoSince")) : instead(t("fcRecNoFixNoSince"));
     const hours = Math.max(0, (Date.now() - since) / 3600000), steps = this.outageSteps();

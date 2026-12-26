@@ -3772,6 +3772,12 @@ test("an automation with a problem of its own stands beside the outage, which sa
   el.view = "findingsNav"; el.folds = { "og:device:d1": true, "og:automation:automation.mixed": true };
   const html = el.findingsView();
   assert.ok(html.includes("1 more follow-up is listed at “Night light”") && html.includes('data-og-goto="automation:automation.mixed"') && html.includes("Follow-up of Keypad"));
+  // What follows through a source stands at its own entity; the other finding of the same device is not moved.
+  const source = { ...cause, id: "source_down:sensor.a", kind: "source_down", object_type: "entity", object_id: "sensor.a", finding_key: "a" };
+  const on = (key, object_id, extra) => f(key, "entity.state_unavailable", object_id, { cause_id: source.id, through_source: true, ...extra });
+  const fed = [on("a", "sensor.a"), on("h", "sensor.h"), on("b", "sensor.b", { cause_id: undefined, through_source: undefined })];
+  el.data = { ...DATA, edges: [], causes: [source], findings: fed, objects: [{ object_type: "device", object_id: "d1", name: "Plug" }, ...["a", "h", "b"].map(n => ({ object_type: "entity", object_id: `sensor.${n}`, device_id: "d1" }))] };
+  assert.deepEqual(JSON.parse(JSON.stringify(el.objectTree(fed, fed, true).map(n => [n.key, n.kids.map(k => k.key)]))), [["entity:sensor.a", ["entity:sensor.h"]], ["device:d1", []]]);
 });
 
 test("an outage opened under a status or filter still shows the follow-ups the list leaves out", () => {

@@ -3309,7 +3309,11 @@ class InventoryScanner:
         """The follow-ups of the outage behind this finding, and those that were given its decision before."""
         causes = (self._snapshot or {}).get("causes", [])
         by_id = {c["id"]: c for c in causes if "id" in c}
+        # What follows through a source keeps its own decision.
+        findings = (self._snapshot or {}).get("findings", [])
+        own = {f["key"] for f in findings if f.get("through_source")}
         keys = [k for c in causes if c.get("finding_key") == key for k in chain_keys(c, by_id)]
+        keys = [k for k in keys if k not in own]
         return list(dict.fromkeys([*keys, *self.ignored.linked(key)]))
 
     def follow_decision(

@@ -728,6 +728,9 @@ class FirstCleanupMixin {
 
   fcFollowers(f) { return this.causeList().find(c => c.finding_key === f.key)?.total_followers || 0; }
 
+  // Those a decision on the finding covers: what follows through a source keeps its own.
+  fcCovered(f) { return this.fcFollowers(f) - (this.causeList().find(c => c.finding_key === f.key)?.source_followers || 0); }
+
   // The findings of a stage still to be looked at, the worst first (stage 1: the most follow-ups first).
   fcQueue(n) {
     return this.stageOpen(n).filter(f => !this.fcSkipped(n).has(f.key))
@@ -1105,7 +1108,7 @@ class FirstCleanupMixin {
   fcFollowerKeys(keys, kind) {
     if (!["snooze", "keep"].includes(kind)) return [];
     const named = new Set(keys);
-    return [...new Set(this.causeList().filter(c => named.has(c.finding_key)).flatMap(c => this.chainKeys(c)))].filter(k => !named.has(k));
+    return [...new Set(this.causeList().filter(c => named.has(c.finding_key)).flatMap(c => this.chainKeys(c)))].filter(k => !named.has(k) && !this.findingByKey(k)?.through_source);
   }
 
   fcMarkDecided(x, kind, reason, days) {

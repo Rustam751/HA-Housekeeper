@@ -18,8 +18,9 @@ one automation, script or dashboard points to it, and the cause is ``virtual``.
 
 A helper or group that is down because its sources are down follows their common cause, over any
 number of steps. A source that fails alone is then the cause itself (``source_down``), with the
-finding of the source as its own. ``source_followers`` counts what a chain got this way: a "later"
-is not lifted by it.
+finding of the source as its own; so is a gone source that is still needed. What follows this way, and
+such a source, carry ``through_source``: it stands at its own object, and no decision on the cause is
+carried to it. ``source_followers`` counts it: a "later" is not lifted by it.
 
 An automation or script that is dead only because the entities it depends on are dead with one
 common cause (``blocked``, ``dead_condition``, ``dead_actions``) is a follower of that cause and
@@ -35,7 +36,7 @@ from .const import NO_VALUE_DOMAINS
 from .finding_topics import DOWN, topic_for
 from .impact import ENTITY_OUTAGE_RULES, RANK, USAGE
 from .outage_levels import Levels, outage_level
-from .urgency import URGENCY_RANK, top_urgency
+from .urgency import GONE_RULES, URGENCY_RANK, top_urgency
 from .usage import direct_sources
 
 OUTAGE_STATES = frozenset({"unavailable", "unknown"})  # an entity without a value
@@ -199,14 +200,18 @@ def _cause(
 
 
 def _join(
-    cause: dict[str, Any], finding: dict[str, Any], by_key: dict[str, dict[str, Any]]
+    cause: dict[str, Any],
+    finding: dict[str, Any],
+    by_key: dict[str, dict[str, Any]],
+    off_with_it: bool = True,
 ) -> None:
-    """Add a follow-up to a cause that is already there."""
+    """Add a follow-up to a cause that is already there. ``off_with_it``: nothing else feeds it."""
     finding["cause_id"] = cause["id"]
     # A device people switch off calls for no one "now", nor does what is dead because it is off.
     head = by_key.get(cause.get("finding_key") or "")
     if (
-        head is not None
+        off_with_it
+        and head is not None
         and head.get("switch_off")
         and finding.get("reach") != "safety"
         and finding.get("urgency") == "now"
@@ -222,18 +227,21 @@ def _join(
 
 
 def _through_sources(
-    down: dict[str, dict[str, Any]], sources: dict[str, set[str]]
+    down: dict[str, dict[str, Any]], sources: dict[str, set[str]], broken: set[str]
 ) -> dict[str, str]:
     """Per helper or group that is down because of its sources the id of the cause they all share.
 
-    ``down`` holds the finding of every entity that is down. What stands for itself, or already
-    follows a cause, is not listed. The result does not depend on the order of the findings.
+    ``down`` holds the finding of every entity whose outage is shown, ``broken`` every entity that has
+    one, shown or not: a source that is only in ``broken`` is another cause. What stands for itself,
+    or already follows a cause, is not listed. The result does not depend on the order of the findings.
     """
     below = {
         entity_id: inputs
         for entity_id, finding in down.items()
         if "cause_id" not in finding
-        and (inputs := [s for s in sources.get(entity_id, ()) if s in down])
+        and finding["rule_id"] in ENTITY_OUTAGE_RULES
+        and (inputs := [s for s in sources.get(entity_id, ()) if s in broken])
+        and all(s in down for s in inputs)
     }
     roots = {
         entity_id: finding.get("cause_id") or f"source_down:{entity_id}"
@@ -273,6 +281,7 @@ def apply_causes(
         if "urgency_from" in finding:  # raised or capped by the causes of before
             finding["urgency"] = finding.pop("urgency_from")
         finding.pop("cause_id", None)
+        finding.pop("through_source", None)
         finding["topic"] = topic_for(finding)
     entity = {o["object_id"]: o for o in objects if o["object_type"] == "entity"}
     by_object = {
@@ -380,21 +389,40 @@ def apply_causes(
         for entity_id, f in by_object.items()
         if f["rule_id"] in ENTITY_OUTAGE_RULES or "cause_id" in f
     }
-    shared = _through_sources(down, direct_sources(objects, edges)) if down else {}
+    for finding in shown:
+        if (
+            finding["rule_id"] in GONE_RULES
+            and finding.get("still_needed")
+            and finding["object_id"] in entity
+        ):
+            down.setdefault(finding["object_id"], finding)
+    sources = direct_sources(objects, edges) if down else {}
+    broken = {
+        f["object_id"]
+        for f in findings
+        if f["rule_id"] in ENTITY_OUTAGE_RULES or f["rule_id"] in GONE_RULES
+    }
+    shared = _through_sources(down, sources, broken)
     hanging_on: dict[str, list[str]] = {}
     for entity_id in sorted(shared):
         hanging_on.setdefault(shared[entity_id], []).append(entity_id)
     by_key = {f["key"]: f for f in shown}
     for cause_id, ids in hanging_on.items():
-        owner = causes.get(cause_id)
-        if owner is None:  # the source fails alone: it is the cause
+        if cause_id not in causes:  # the source fails alone: it is the cause
             source = cause_id.removeprefix("source_down:")
-            owner = causes[cause_id] = _cause(
+            causes[cause_id] = _cause(
                 "source_down", entity[source], [], users, [source, *ids], [down[source]]
             )
+            down[source]["through_source"] = True
+            by_object[source] = down[source]  # what is dead because of it follows too
+        for entity_id in ids:  # all of them first: a helper may read another one
+            down[entity_id]["cause_id"] = cause_id
+    for cause_id, ids in hanging_on.items():
         for entity_id in ids:
-            _join(owner, by_object[entity_id], by_key)
-        owner["source_followers"] += len(ids)
+            off = all(down.get(s, {}).get("cause_id") == cause_id for s in sources[entity_id])
+            _join(causes[cause_id], down[entity_id], by_key, off)
+            down[entity_id]["through_source"] = True
+        causes[cause_id]["source_followers"] += len(ids)
 
     # 6. Automations and scripts that are dead because of dead entities with one common cause.
     for finding in shown:
@@ -412,6 +440,7 @@ def apply_causes(
         finding["topic"] = DOWN
         if owner["kind"] == "source_down" or not shared.keys().isdisjoint(entities):
             owner["source_followers"] += 1
+            finding["through_source"] = True
 
     # The totals and the impact run up the chains: an app is as bad as the worst below it.
     def settle(cause: dict[str, Any]) -> None:

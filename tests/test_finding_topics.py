@@ -530,6 +530,17 @@ def test_the_curves_leave_out_what_the_tiles_leave_out():
     point = make_checkpoint(snapshot)
     assert (point["affected"], point["lead_object_topics"]) == (2, {"down": 2})
 
+    # A source that fails alone is its own object, as the panel lists it, not one of its device.
+    source = down("sensor.a", key="a", urgency="now", cause_id="c", through_source=True)
+    cause = {"id": "c", "object_type": "entity", "object_id": "sensor.a", "finding_key": "a"}
+    device = {"object_type": "device", "object_id": "d1", "status": "active"}
+    entity = {"object_type": "entity", "object_id": "sensor.a", "status": "active"}
+    objects = [device, {**entity, "device_id": "d1"}]
+    point = make_checkpoint(
+        {**snapshot, "objects": objects, "findings": [source], "causes": [cause]}
+    )
+    assert point["affected"] == 1
+
 
 def test_what_is_dead_because_of_an_outage_gets_the_ways_of_an_automation() -> None:
     from custom_components.ha_housekeeper.fix_ways import ways_for
