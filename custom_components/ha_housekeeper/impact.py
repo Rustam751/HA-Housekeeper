@@ -14,13 +14,18 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any, NamedTuple
 
-from .const import CRITICAL_LABEL
+from .usage import (
+    CONSUMERS,
+    CRITICAL_CLASSES,  # noqa: F401 - still importable from here
+    CRITICAL_COVERS,  # noqa: F401 - still importable from here
+    CRITICAL_DOMAINS,  # noqa: F401 - still importable from here
+    USAGE,
+    _active_users,
+    _kind_critical,
+    critical_entities,
+    critical_reason,
+)
 
-CRITICAL_DOMAINS = ("lock", "alarm_control_panel", "valve", "siren")
-CRITICAL_COVERS = ("garage", "gate")
-CRITICAL_CLASSES = ("smoke", "gas", "carbon_monoxide", "moisture", "safety")
-USAGE = ("TRIGGERS_ON", "USES_AS_CONDITION", "TARGETS", "REFERENCES", "SHOWS", "INCLUDES")
-CONSUMERS = ("automation", "script")
 MANY = 5  # this many dependents make a finding high on their own
 FACT_LIMIT = 5
 RANK = {"none": 0, "info": 1, "low": 2, "medium": 3, "high": 4}
@@ -42,43 +47,6 @@ DASHBOARD_RULES = frozenset(
     {"dashboard.missing_entity", "dashboard.missing_card", "dashboard.missing_service"}
 )
 IDLE_RULES = ("automation.never_triggered", "automation.stale")
-
-
-def _kind_critical(object_id: str, device_class: str | None) -> bool:
-    domain = object_id.split(".", 1)[0]
-    if domain in CRITICAL_DOMAINS:
-        return True
-    if domain == "cover":
-        return device_class in CRITICAL_COVERS
-    return domain == "binary_sensor" and device_class in CRITICAL_CLASSES
-
-
-def critical_reason(
-    item: dict[str, Any], devices: dict[str, dict[str, Any]], areas: dict[str, dict[str, Any]]
-) -> str | None:
-    """Why an entity counts as critical: ``label``, ``device_label``, ``area_label`` or ``kind``."""
-    if CRITICAL_LABEL in (item.get("labels") or []):
-        return "label"
-    device = devices.get(item.get("device_id") or "")
-    if device and CRITICAL_LABEL in (device.get("labels") or []):
-        return "device_label"
-    area = areas.get(item.get("area_id") or (device or {}).get("area_id") or "")
-    if area and CRITICAL_LABEL in (area.get("labels") or []):
-        return "area_label"
-    if _kind_critical(item["object_id"], item.get("device_class")):
-        return "kind"
-    return None
-
-
-def critical_entities(objects: list[dict[str, Any]]) -> dict[str, str]:
-    """Every critical entity with why it counts as such (see ``critical_reason``)."""
-    devices = {o["object_id"]: o for o in objects if o["object_type"] == "device"}
-    areas = {o["object_id"]: o for o in objects if o["object_type"] == "area"}
-    return {
-        o["object_id"]: reason
-        for o in objects
-        if o["object_type"] == "entity" and (reason := critical_reason(o, devices, areas))
-    }
 
 
 class DeviceWeight(NamedTuple):
@@ -129,15 +97,6 @@ def important_devices(objects: list[dict[str, Any]], edges: list[dict[str, Any]]
     """Devices that are critical themselves or through an entity, or that an active automation or script
     uses, directly or through an entity."""
     return frozenset(device_weights(objects, edges))
-
-
-def _active_users(sources: list[str], by_key: dict[str, dict[str, Any]]) -> list[str]:
-    """The automations and scripts among the sources that are on."""
-    return [
-        s
-        for s in sources
-        if s.split(":", 1)[0] in CONSUMERS and (by_key.get(s) or {}).get("status") == "active"
-    ]
 
 
 def apply_impact(
