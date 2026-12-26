@@ -12466,3 +12466,40 @@ test("the recorder shows who writes and how the database grows", () => {
   assert.ok(html.includes("2 of 12 entities") && html.includes('data-wl-row="sensor.quiet"') && !html.includes('data-wl-row="sensor.other"'));
   assert.ok(html.includes('data-wl-filter="entry|e1" aria-pressed="true"'));
 });
+
+test("violations are grouped by rule and open beside the list", () => {
+  const { el } = panel("en");
+  el.prefs = { ...el.prefs, pages: "new" }; el._fxMode = "split"; el.render = () => {}; el.view = "policies";
+  el._policiesRequested = el._goalsRequested = true; el.goals = { goals: [] };
+  const object = (id, extra = {}) => ({ object_type: "entity", object_id: id, name: id, ...extra });
+  el.data = { ...DATA, objects: [object("light.a"), object("light.b"), object("sensor.x_2"), object("light.gone"), { object_type: "area", object_id: "hall", name: "Hall" }] };
+  const item = (rule, id, extra = {}) => ({ ...object(id), key: `policy.${rule}|${id}|`, ignored: false, by: null, ...extra });
+  el.policies = { limits: {}, prefixes: {}, rules: [
+    { id: "entity_id_suffix", enabled: true, count: 1, ignored: 0, items: [item("entity_id_suffix", "sensor.x_2")] },
+    { id: "entity_area", enabled: true, count: 5, ignored: 1, new: 1, items: [item("entity_area", "light.a", { new: true }), item("entity_area", "light.b"), item("entity_area", "light.gone", { ignored: true, by: "user" })] },
+    { id: "device_area", enabled: false, count: 9, ignored: 0, items: [item("device_area", "off")] }] };
+  let html = el.policiesView();
+  assert.ok(!html.includes("fxlv") && html.includes('class="wltabs"') && !html.includes('data-wl-row="policy.device_area'));
+  assert.ok(html.indexOf(el.t("polRule_entity_area")) < html.indexOf('data-wl-row="policy.entity_area|light.a|"') && html.indexOf('data-wl-row="policy.entity_area|light.b|"') < html.indexOf('data-wl-row="policy.entity_id_suffix'));
+  assert.ok(/>Violations[^>]*>\s*6</.test(html), "the tab counts what the rules count");
+  assert.ok(html.includes("3 of 6 shown"), "the server lists fewer than it counts");
+  assert.ok(!html.includes("light.gone"));
+  el.wlOpen = "policy.entity_area|light.a|";
+  html = el.policiesView();
+  assert.ok(html.includes('data-pol-area="policy.entity_area|light.a|"') && html.includes('data-polex-open="policy.entity_area|light.a|"') && !/data-quick-later|data-decide-open/.test(html));
+  el.openExempt(["policy.entity_id_suffix|sensor.x_2|"]);
+  html = el.policiesView();
+  assert.ok(el.wlOpen === "policy.entity_id_suffix|sensor.x_2|" && html.includes("data-polex-form") && html.includes("data-pol-rename-go"));
+  el.closeExempt(); el.wlOpen = "";
+  el.setListFilter("polviol", "age", "new");
+  html = el.policiesView();
+  assert.ok(html.includes('data-wl-row="policy.entity_area|light.a|"') && !html.includes('data-wl-row="policy.entity_area|light.b|"'));
+  el.setListFilter("polviol", "rule", "entity_area"); el.wlPick = true;
+  html = el.policiesView();
+  assert.equal(JSON.stringify([...el._polAll]), JSON.stringify(["policy.entity_area|light.a|", "policy.entity_area|light.b|"]));
+  assert.ok(html.includes('data-pol-sel="policy.entity_area|light.b|"') && html.includes("data-pol-sel-all"));
+  el.policyShowHidden = true;
+  assert.ok(el.policiesView().includes('data-wl-row="policy.entity_area|light.gone|"'));
+  el.viewTab = { policies: "goals" };
+  assert.ok(el.policiesView().includes("polrules"), "the former tab of the goals opens the one of rules and goals");
+});

@@ -1328,6 +1328,7 @@ class HAHousekeeperPanel extends HTMLElement {
     this.bindPlanWizard(root);
     this.bindExclude(root);
     this.bindRecorderNew(root);
+    this.bindPoliciesNew(root);
     this.bindEntityRecorder(root);
     this.bindSpace(root);
     this.bindEntityTrim(root);
@@ -1539,12 +1540,12 @@ class HAHousekeeperPanel extends HTMLElement {
     root.querySelectorAll("[data-expo-one]").forEach(el => el.addEventListener("click", () => this.makeExposureOne(el.dataset.expoOne)));
     root.querySelectorAll("[data-expo-plan]").forEach(el => el.addEventListener("click", () => this.makeExposurePlan(el.dataset.expoPlan)));
     root.querySelector("[data-policy-refresh]")?.addEventListener("click", () => this.loadPolicies());
-    root.querySelector("[data-policy-hidden]")?.addEventListener("click", () => { this.policyShowHidden = !this.policyShowHidden; this.render(); });
+    root.querySelectorAll("[data-policy-hidden]").forEach(el => el.onclick = () => { this.policyShowHidden = !this.policyShowHidden; this.render(); });
     root.querySelectorAll("[data-policy-toggle]").forEach(el => el.onchange = () => this.changePolicy({ type: "ha_housekeeper/set_policy", rule: el.dataset.policyToggle, enabled: el.checked }, el.dataset.policyToggle));
     root.querySelectorAll("[data-pol-state]").forEach(el => el.onclick = () => { this.lv.polrules.f = el.dataset.polState ? { state: el.dataset.polState } : {}; this.persistLv("polrules"); this.render(); });
     root.querySelectorAll("[data-pol-would]").forEach(el => el.onclick = () => { this.polWould = this.polWould === el.dataset.polWould ? "" : el.dataset.polWould; this.render(); });
     root.querySelectorAll("[data-pol-switch]").forEach(el => el.onclick = () => this.changePolicy({ type: "ha_housekeeper/set_policy", rule: el.dataset.polSwitch, enabled: true }, el.dataset.polSwitch));
-    root.querySelectorAll("[data-pol-viol]").forEach(el => el.onclick = () => { const st = this.lvState("polviol", "name", "asc"); st.q = ""; st.f = { rule: el.dataset.polViol }; this.pages = {}; (this.viewTab ||= {}).policies = "violations"; this.render(); });
+    root.querySelectorAll("[data-pol-viol]").forEach(el => el.onclick = () => { this.lvState("polviol", "name", "asc"); this.setListFilter("polviol", "rule", el.dataset.polViol); this.pages = {}; (this.viewTab ||= {}).policies = "violations"; this.render(); });
     root.querySelectorAll("[data-pol-age]").forEach(el => el.onclick = () => { const f = this.lv.polviol.f; if (el.dataset.polAge) f.age = el.dataset.polAge; else delete f.age; this.pages = {}; this.persistLv("polviol"); this.render(); });
     root.querySelectorAll("[data-pol-start]").forEach(el => el.onchange = () => { (this.polStartOff ||= new Set())[el.checked ? "delete" : "add"](el.dataset.polStart); this.render(); });
     root.querySelector("[data-pol-start-go]")?.addEventListener("click", () => this.polStart());

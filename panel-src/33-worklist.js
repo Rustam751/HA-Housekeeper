@@ -78,7 +78,7 @@ class WorklistMixin {
     const more = p.more && unfolded && (!this.wlLevel || this.wlLevel === "good") ? `<div class="fxfoot"><span>${this.esc(this.t("wlMore", { n: this.formatNumber(p.more) }))}</span></div>` : "";
     const empty = p.items.length ? this.noMatches(id) : `<ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.esc(p.empty || this.t("wlNothing"))}`;
     const axis = p.axis && shown.length ? `<div class="wlrow wlaxis" aria-hidden="true"><span class="fxlead"></span><span class="fxgo"></span><span class="wlviz">${p.axis}</span></div>` : "";
-    return `<section class="panel fxlist wllist${picking ? " sel" : ""}${p.items.some(item => item.viz) ? " viz" : ""}${this.isDenseList(id) ? " dense" : ""}"><div class="panelhead"><div><h2>${this.esc(title)}</h2>${p.hint ? `<p>${this.esc(p.hint)}</p>` : ""}</div>${this.wlLevel ? `<button type="button" class="link" data-wl-level="${this.wlLevel}">${this.t("showAll")}</button>` : ""}</div>${p.note || ""}${bar}${axis}${shown.length ? `<div class="fxrows">${rows}${good}</div>` : `<div class="emptymsg">${empty}</div>`}${more}${pg.footer}${p.foot || ""}${picking && p.bulk ? `<div class="fxselbar">${p.bulk}</div>` : ""}</section>`;
+    return `<section class="panel fxlist wllist${picking ? " sel" : ""}${p.items.some(item => item.viz) ? " viz" : ""}${this.isDenseList(id) ? " dense" : ""}"><div class="panelhead"><div><h2>${this.esc(title)}</h2>${p.hint ? `<p>${this.esc(p.hint)}</p>` : ""}</div>${this.wlLevel ? `<button type="button" class="link" data-wl-level="${this.wlLevel}">${this.t("showAll")}</button>` : ""}</div>${p.note || ""}${bar}${axis}${shown.length ? `<div class="fxrows">${rows}${good}</div>` : `<div class="emptymsg">${empty}</div>`}${more}${pg.footer}${p.foot || ""}${picking && p.bulk ? `<div class="fxselbar">${this.wlMade(p.bulk, shown)}</div>` : ""}</section>`;
   }
 
   wlGroupHead(p, key, shown, foldable) {
@@ -90,7 +90,7 @@ class WorklistMixin {
   }
 
   // What only the visible rows need (menu, bars) may come as a function; so may the details of a point (`detail`).
-  wlMade(part) { return (typeof part === "function" ? part() : part) || ""; }
+  wlMade(part, arg) { return (typeof part === "function" ? part(arg) : part) || ""; }
   wlTone(item) { return item.tone || WL_TONE[item.level] || "warn"; }
   wlTile(item) { return `<span class="tile ${this.wlTone(item)}"><ha-icon icon="${item.icon}"></ha-icon></span>`; }
 

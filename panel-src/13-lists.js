@@ -31,6 +31,7 @@ class ListsMixin {
   // A jump to a list with one filter set: the search and the other filters of that list are cleared.
   // A list not shown yet takes it when it is first built (lvState).
   setListFilter(id, name, value) {
+    if (id === "polviol") this.setListFilter(POL_WL, name, value); // the same violations on the new page
     const st = this.lv[id];
     if (!st) { (this._lfPending ||= {})[id] = { [name]: value }; return; }
     st.q = ""; st.f = { [name]: value };

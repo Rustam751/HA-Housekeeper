@@ -423,7 +423,7 @@ const PAGE_SIZES = [20, 50, 100, 250];
 const DEFAULT_PREFS = { size: "normal", mode: "auto", scheme: "standard", density: "normal", motion: "auto", pageSize: 20, startView: "overview", graphMode: "list", language: "auto", view: "full", details: true, viewAsked: true, moreUses: 0, pages: "new" };
 
 // The pages that come in two forms: the new one and, by one setting for all of them, the classic one. In the order of the menu.
-const REBUILT_VIEWS = ["findingsNav", "maintenance", "reliability", "runs", "recorder"];
+const REBUILT_VIEWS = ["findingsNav", "maintenance", "reliability", "runs", "recorder", "policies"];
 const USER_DATA_KEY = "ha_housekeeper";
 const OPTION_LIMITS = { outage_info_minutes: [5, 1440], outage_low_hours: [1, 720], outage_medium_hours: [2, 2160], outage_high_hours: [3, 8760], unused_automation_days: [0, 3650], scan_interval_hours: [0, 720], low_battery_percent: [1, 100], stale_hours: [0, 8760], mqtt_silent_days: [0, 365], history_days: [1, 365], orphan_stat_days: [0, 90], watch_hours: [0, 168] };
 // Text scale only; spacing and icons stay put. Normal is a bit larger than the original 1.0.
@@ -2141,6 +2141,7 @@ class StylesMixin {
       .wlruns{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;align-items:center}.wlruns>span{display:flex;flex-wrap:wrap;gap:3px}.wlruns i{display:grid;place-items:center;width:14px;height:14px;border:1.5px solid var(--hk-border);border-radius:4px;background:var(--hk-soft);font-style:normal;font-size:12px;font-weight:700;line-height:1}.wlruns i.bad{border-color:var(--hk-red);background:color-mix(in srgb,var(--hk-red) 14%,var(--hk-surface));color:var(--hk-red)}.wlruns small,.wltxt{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}
       .wlcols{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}.wlcols>span{display:grid;gap:5px;text-align:center}.wlcols small{color:var(--hk-muted);font-size:calc(11.5px*var(--hk-fs,1))}.wlstack{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:110px;border-bottom:1px solid var(--hk-border)}.wlstack em{font-style:normal;font-size:calc(11.5px*var(--hk-fs,1));font-variant-numeric:tabular-nums}.wlstack i{width:min(60%,24px);border-radius:3px}.wlcols .b1,.wlkeys .b1{background:var(--hk-red)}.wlcols .b2,.wlkeys .b2{background:var(--hk-amber)}.wlcols .b3,.wlkeys .b3{background:var(--hk-gray,var(--hk-muted))}.wlkeys{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 0;font-size:calc(12px*var(--hk-fs,1))}.wlkeys i{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px}.wlhint{display:grid;gap:2px;padding:10px 16px;border-top:1px solid var(--hk-border);font-size:calc(13px*var(--hk-fs,1))}.wlhint small{color:var(--hk-muted)}
       .wlgrow{position:relative;display:flex;gap:3px;height:120px;margin-top:10px;border-bottom:1px solid var(--hk-border)}.wlgrow>span{display:flex;flex:1 1 0;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0}.wlgrow i{width:min(70%,22px);border-radius:3px 3px 0 0;background:var(--hk-gray,var(--hk-muted))}.wlgrow i.hot{background:var(--hk-amber)}.wlgrow em{font-style:normal;font-size:calc(11.5px*var(--hk-fs,1));white-space:nowrap}.wlbase{position:absolute;right:0;left:0;border-top:2px dashed var(--hk-text)}.wlbasekey{display:inline-block;width:18px;margin-right:6px;border-top:2px dashed var(--hk-text);vertical-align:middle}.wlends{display:flex;justify-content:space-between;margin:4px 0 0;color:var(--hk-muted);font-size:calc(11.5px*var(--hk-fs,1))}
+      .wldet .poldetail{margin:0;padding:0;border:0}.wldet .poldetail .polwhy{color:inherit}.wlaside{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.wlaside small{color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1))}
       .fxdb .bhattest{padding:0}.fxdb .bhguide{padding:0}
       @container (max-width:560px){.wllist .wlrow,.wllist.viz .wlrow{grid-template-columns:38px minmax(0,1fr) auto 34px}.wllist .fxgo{grid-column:2;grid-row:1}.wllist .wlval{grid-column:3;grid-row:1;padding-top:4px}.wllist .wlval:has(.pill){grid-column:2/4;grid-row:2;text-align:left}.wllist .wlviz{grid-column:2/5;grid-row:2;padding-right:8px}.wllist .wlrow>:last-child:not(.wlval):not(.wlviz){grid-column:4;grid-row:1}}
       @media(max-width:700px){.wltabs{display:block}.wlwin{padding-top:8px}.wldet .btn,.wlpage .fxdh .iconbtn,.wlpage .fxdh .rowmenu summary,.wllist .rowmenu summary,.wlwin .chip,.wlfold button{min-height:44px}.wlpage .fxdh .iconbtn{width:44px;height:44px}}
@@ -2254,6 +2255,7 @@ class ListsMixin {
   // A jump to a list with one filter set: the search and the other filters of that list are cleared.
   // A list not shown yet takes it when it is first built (lvState).
   setListFilter(id, name, value) {
+    if (id === "polviol") this.setListFilter(POL_WL, name, value); // the same violations on the new page
     const st = this.lv[id];
     if (!st) { (this._lfPending ||= {})[id] = { [name]: value }; return; }
     st.q = ""; st.f = { [name]: value };
@@ -12152,6 +12154,98 @@ class SearchMixin {
   }
 }
 
+// PoliciesNewMixin: Rules & goals in the shared frame (33-worklist.js): the violations grouped by rule, the fix beside the
+// list; rules and goals share the other tab. A violation is no finding: it can be left out, but not put off or accepted.
+// The former page is in 32-policies.js.
+const POL_WL = "wl_policies_violations";
+
+class PoliciesNewMixin {
+  policiesViewNew() {
+    this.ensurePolicies(); this.ensureGoals();
+    const r = this.policies, on = (r?.rules || []).filter(rule => rule.enabled), sum = key => on.reduce((n, rule) => n + (rule[key] || 0), 0), violations = sum("count");
+    const missed = (this.goals?.goals || []).filter(goal => goal.state === "missed").length;
+    const tabs = [
+      { id: "violations", label: this.t("polTabViolations"), count: violations, tone: violations ? "warn" : "" },
+      { id: "rules", label: this.t("pwTabRules"), count: missed, tone: missed ? "red" : "" },
+    ];
+    const goals = this.viewTab?.policies === "goals", tab = goals ? "rules" : this.viewTabOf("policies", tabs, violations ? "violations" : "rules");
+    const page = { id: "policies", tab, tabs, at: this.policiesAt, loading: this.policiesLoading, refresh: "data-policy-refresh" };
+    const failed = this.policiesError ? this.notice("err", this.policiesError) : "";
+    if (tab === "rules") {
+      const rules = r ? `${failed}${this.polRules(r)}` : `<div class="panel">${failed || this.skeleton("polLoading")}</div>`, card = this.goalsCard();
+      return this.worklist({ ...page, refresh: "data-policy-refresh data-goals-refresh", body: `<div class="stack">${goals ? `${card}${rules}` : `${rules}${card}`}</div>` });
+    }
+    const none = () => `<div class="emptymsg"><ha-icon icon="mdi:toggle-switch-off-outline"></ha-icon>${this.t("polNoneOn")}</div>`;
+    const state = !r ? failed || this.skeleton("polLoading") : on.length ? "" : none();
+    if (state) return this.worklist({ ...page, items: [], state });
+    if (on.some(rule => rule.items.some(i => i.object_type === "repository"))) this.sysEnsure("hacs"); // their pages are made from that list
+    const n = v => this.formatNumber(v), picked = this.lfList(this.lvState(POL_WL, "rank", "asc").f.rule)[0], asked = on.filter(rule => !picked || rule.id === picked), hidden = sum("ignored"), show = Boolean(this.policyShowHidden);
+    const listed = this.polPoints(on), items = this.selOnlyOn("areaassign", this.polSel?.size || 0) ? listed.filter(item => this.polSel.has(item.id)) : listed;
+    const all = asked.reduce((x, rule) => x + rule.count + (show ? rule.ignored || 0 : 0), 0), here = listed.filter(item => !picked || item.rule === picked).length, fresh = asked.reduce((x, rule) => x + (rule.new || 0), 0);
+    const capped = here < all ? `<p class="factnote">${this.t("polCapped", { shown: n(here), n: n(all) })}</p>` : "";
+    const left = hidden ? `<p class="factnote">${show ? "" : `${this.t("polHiddenN", { n: n(hidden) })} · `}<button type="button" class="link" data-policy-hidden aria-pressed="${show}">${this.t(show ? "polHideHidden" : "polShowHidden")}</button></p>` : "";
+    const news = this.polNews(on);
+    return this.worklist({
+      ...page, title: this.t("polTabViolations"), hint: this.t("pwHint"), items, groupLabel: "polColRule", empty: this.t("polNoViolations"),
+      sub: violations ? this.t(on.length === 1 ? "pwSub1" : "pwSub", { what: this.tCount("polCount", violations), n: n(on.length) }) : this.t("polNoViolations"),
+      sorts: [{ key: "since", label: "pwSince", dir: "desc", get: item => item.item.since || null }],
+      filters: [
+        { name: "rule", label: "polColRule", all: this.t("polAllRules"), options: on.map(rule => [rule.id, `${this.t(`polRule_${rule.id}`)} (${n(rule.count)})`]) },
+        { name: "age", label: "polAge", all: this.t("polFilter_all"), options: fresh || this.lv[POL_WL].f.age ? [["new", `${this.t("polFilterNew")} (${n(fresh)})`]] : [] },
+      ],
+      filterFns: { rule: (item, v) => item.rule === v, age: item => Boolean(item.item.new) },
+      menuRows: hidden ? [this.menuItem("data-policy-hidden", this.t("polShowHidden"), show)] : [],
+      note: `${failed}${picked ? this.polStrip(on, picked) : ""}`, picking: Boolean(this.polSel?.size),
+      bulk: shown => { this._polAll = shown.filter(item => !item.item.ignored).map(item => item.id); return this.polSelBar(shown.length); },
+      side: this.polRuleCard(on, news), foot: `${capped}${left}`,
+      exporter: { name: "violations", header: [this.t("sortName"), "ID", this.t("polColRule"), this.t("polColNote")], rows: () => listed.map(({ item, group }) => [item.name, item.object_id, group, this.plainText(this.polItemNote(item))]) },
+    });
+  }
+
+  // One point per violation, the rule with the most first; what was left out only when it is asked for.
+  polPoints(rules) {
+    return [...rules].sort((a, b) => b.count - a.count || this.t(`polRule_${a.id}`).localeCompare(this.t(`polRule_${b.id}`), this.lang))
+      .flatMap(rule => rule.items.filter(item => this.policyShowHidden || !item.ignored).map(item => this.polPoint({ ...item, rule: rule.id })));
+  }
+
+  polPoint(item) {
+    const rule = this.t(`polRule_${item.rule}`), note = this.plainText(this.polItemNote(item)), id = item.url || item.repository || item.object_id, key = `${item.object_type}:${item.object_id}`, object = !item.dead && this.findObject(key) ? key : "";
+    const kind = this.t(item.object_type), out = item.ignored ? this.t(item.by === "label" ? "polByLabel" : item.by === "rule" ? "hidByRule" : "polHiddenLabel") : "";
+    return {
+      id: item.key, item, rule: item.rule, group: rule, icon: "mdi:clipboard-alert-outline", name: item.name, search: [item.name, id, rule, ...(item.also || [])].join(" "), object,
+      line: `<span class="mono">${this.esc(id)}</span>${note ? ` · ${this.esc(note)}` : ""}`, mark: item.new ? ` <span class="pill blue newtag">${this.t("polNewTag")}</span>` : "",
+      unit: kind === item.object_type ? "" : kind, figure: "", ...(out ? { pill: out, tone: "mute" } : item.resurfaced ? { pill: this.t("dueLabel"), tone: "warn" } : {}),
+      box: this.polSelBox(item), menu: () => this.polRowMenu(item, this.polMainAction(item) ? ["mdi:wrench-outline", this.polMainAction(item), `data-pol-point="${this.esc(item.key)}"`] : null),
+      detail: () => ({ actionHtml: `<div class="fxq"><h3>${this.t("ratingWhat")}</h3>${this.polDetail(item)}</div>${this.polOut(item)}`, facts: [[this.t("polColRule"), this.esc(rule)], [this.t("pwId"), `<span class="mono">${this.esc(id)}</span>`], [this.t("polColNote"), this.esc(note)]] }),
+    };
+  }
+
+  // Leaving a violation out, or taking that back; what a label or an exception rule leaves out is changed there.
+  polOut(item) {
+    if (item.ignored) return `<p class="factnote">${this.esc(item.by === "user" ? this.polDecision(item) : this.t("polSelHidden"))}</p>${item.by === "user" ? `<div class="wlaside"><button type="button" class="btn" data-policy-ignore="${this.esc(item.key)}" data-policy-value="0">${this.t("polShow")}</button></div>` : ""}`;
+    if (this.polEx && !this.polEx.bulk && this.polEx.keys[0] === item.key) return this.polExemptForm();
+    return `<div class="wlaside"><button type="button" class="btn" data-polex-open="${this.esc(item.key)}">${this.t("polExempt")}</button><small>${this.t("pwExemptHint")}</small></div>`;
+  }
+
+  polRuleCard(rules, news) {
+    const list = rules.filter(rule => rule.count).sort((a, b) => b.count - a.count);
+    if (!list.length) return "";
+    this._wlId = POL_WL; // the bars show the filter of this list, which is drawn after them
+    return this.wlCard(this.t("pwByRule"), news || this.t("pwByRuleSub"), list.map(rule => this.wlBy(this.t(`polRule_${rule.id}`), this.formatNumber(rule.count), (100 * rule.count) / list[0].count, "warn", `rule|${rule.id}`)).join(""));
+  }
+
+  bindPoliciesNew(root) { root.querySelectorAll("[data-pol-point]").forEach(el => el.onclick = () => this.wlShow(el.dataset.polPoint)); }
+}
+
+Object.assign(TEXT.de, {
+  pwTabRules: "Regeln und Ziele", pwHint: "Objekte, die eine deiner Regeln nicht einhalten", pwSub: "{what} bei {n} eingeschalteten Regeln", pwSub1: "{what} bei einer eingeschalteten Regel", pwSince: "Zuerst gesehen", pwId: "Kennung",
+  pwExemptHint: "Gilt nur für diese eine Regel. Auf Wunsch mit Frist.", pwByRule: "Nach Regel", pwByRuleSub: "Antippen filtert die Liste",
+});
+Object.assign(TEXT.en, {
+  pwTabRules: "Rules and goals", pwHint: "Objects that break one of your rules", pwSub: "{what} with {n} rules switched on", pwSub1: "{what} with one rule switched on", pwSince: "First seen", pwId: "ID",
+  pwExemptHint: "Counts for this one rule only, for a limited time if you like.", pwByRule: "By rule", pwByRuleSub: "Tap to filter the list",
+});
+
 // PoliciesMixin: quality rules you switch on and the objects that break them; mixed into the panel in 99-register.js.
 // Which limits a rule lets the person set; most have one under the rule's own name.
 const POL_LIMITS = Object.fromEntries(["state_rate", "automation_triggers", "dashboard_size", "recorder_unused", "user_inactive", "user_old_tokens", "companion_silent"].map(id => [id, [id]]));
@@ -12320,6 +12414,7 @@ class PoliciesMixin {
   openExempt(keys, bulk = false) {
     if (!keys.length) return;
     this.polEx = { keys, bulk, reason: "", days: 0, error: "", busy: false };
+    if (!bulk && this.view === "policies" && this.wlOn()) this.wlOpen = keys[0]; // the form stands with the open point
     this.bulk = null;
     this.render();
     this.shadowRoot?.querySelector?.("[data-polex-reason]")?.focus?.();
@@ -12393,10 +12488,14 @@ class PoliciesMixin {
     const decision = item.ignored && item.by === "user" ? `<small>${this.esc(this.polDecision(item))}</small>` : "";
     const form = !this.polEx?.bulk && this.polEx?.keys[0] === item.key ? this.polExemptForm() : "";
     const open = this.polIsOpen(item), main = this.polMainAction(item);
-    // The menu of a row: the fix that folds it open (not once it is open), hide or show, and open the object.
-    const hide = item.by === "label" || item.by === "rule" ? null : item.ignored ? ["mdi:eye-outline", "polShow", `data-policy-ignore="${this.esc(item.key)}" data-policy-value="0"`] : ["mdi:eye-off-outline", "polExempt", `data-polex-open="${this.esc(item.key)}"`];
-    const act = this.rowMenuHtml([!open && main ? ["mdi:wrench-outline", main, `data-pol-open="${this.esc(item.key)}"`] : null, hide, item.dead ? ["mdi:format-list-bulleted", "resShowList", this.resJump(item)] : ["recorder", "system", "user"].includes(item.object_type) ? null : ["mdi:open-in-new", "decOpenObject", `data-object="${this.esc(`${item.object_type}:${item.object_id}`)}"`]]);
+    const act = this.polRowMenu(item, !open && main ? ["mdi:wrench-outline", main, `data-pol-open="${this.esc(item.key)}"`] : null);
     return { pill, due, decision, form, open, act };
+  }
+
+  // The menu of a row: the fix (`main`, not once it is open), hide or show, and open the object.
+  polRowMenu(item, main) {
+    const hide = item.by === "label" || item.by === "rule" ? null : item.ignored ? ["mdi:eye-outline", "polShow", `data-policy-ignore="${this.esc(item.key)}" data-policy-value="0"`] : ["mdi:eye-off-outline", "polExempt", `data-polex-open="${this.esc(item.key)}"`];
+    return this.rowMenuHtml([main, hide, item.dead ? ["mdi:format-list-bulleted", "resShowList", this.resJump(item)] : ["recorder", "system", "user"].includes(item.object_type) ? null : ["mdi:open-in-new", "decOpenObject", `data-object="${this.esc(`${item.object_type}:${item.object_id}`)}"`]]);
   }
 
   // The compact row of the object's own page: the violation with its note and fix, no table around it.
@@ -12614,6 +12713,7 @@ class PoliciesMixin {
   // Rules & goals: the rules with their violations, and the own limits for what counts as in order (the goals).
   // The tiles stay while the rules load, so the goals are reachable without them.
   policiesView() {
+    if (!this.isClassic()) return this.policiesViewNew();
     this.ensurePolicies();
     this.ensureGoals();
     const r = this.policies, g = this.goals;
@@ -12803,7 +12903,7 @@ class WorklistMixin {
     const more = p.more && unfolded && (!this.wlLevel || this.wlLevel === "good") ? `<div class="fxfoot"><span>${this.esc(this.t("wlMore", { n: this.formatNumber(p.more) }))}</span></div>` : "";
     const empty = p.items.length ? this.noMatches(id) : `<ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.esc(p.empty || this.t("wlNothing"))}`;
     const axis = p.axis && shown.length ? `<div class="wlrow wlaxis" aria-hidden="true"><span class="fxlead"></span><span class="fxgo"></span><span class="wlviz">${p.axis}</span></div>` : "";
-    return `<section class="panel fxlist wllist${picking ? " sel" : ""}${p.items.some(item => item.viz) ? " viz" : ""}${this.isDenseList(id) ? " dense" : ""}"><div class="panelhead"><div><h2>${this.esc(title)}</h2>${p.hint ? `<p>${this.esc(p.hint)}</p>` : ""}</div>${this.wlLevel ? `<button type="button" class="link" data-wl-level="${this.wlLevel}">${this.t("showAll")}</button>` : ""}</div>${p.note || ""}${bar}${axis}${shown.length ? `<div class="fxrows">${rows}${good}</div>` : `<div class="emptymsg">${empty}</div>`}${more}${pg.footer}${p.foot || ""}${picking && p.bulk ? `<div class="fxselbar">${p.bulk}</div>` : ""}</section>`;
+    return `<section class="panel fxlist wllist${picking ? " sel" : ""}${p.items.some(item => item.viz) ? " viz" : ""}${this.isDenseList(id) ? " dense" : ""}"><div class="panelhead"><div><h2>${this.esc(title)}</h2>${p.hint ? `<p>${this.esc(p.hint)}</p>` : ""}</div>${this.wlLevel ? `<button type="button" class="link" data-wl-level="${this.wlLevel}">${this.t("showAll")}</button>` : ""}</div>${p.note || ""}${bar}${axis}${shown.length ? `<div class="fxrows">${rows}${good}</div>` : `<div class="emptymsg">${empty}</div>`}${more}${pg.footer}${p.foot || ""}${picking && p.bulk ? `<div class="fxselbar">${this.wlMade(p.bulk, shown)}</div>` : ""}</section>`;
   }
 
   wlGroupHead(p, key, shown, foldable) {
@@ -12815,7 +12915,7 @@ class WorklistMixin {
   }
 
   // What only the visible rows need (menu, bars) may come as a function; so may the details of a point (`detail`).
-  wlMade(part) { return (typeof part === "function" ? part() : part) || ""; }
+  wlMade(part, arg) { return (typeof part === "function" ? part(arg) : part) || ""; }
   wlTone(item) { return item.tone || WL_TONE[item.level] || "warn"; }
   wlTile(item) { return `<span class="tile ${this.wlTone(item)}"><ha-icon icon="${item.icon}"></ha-icon></span>`; }
 
@@ -34872,6 +34972,7 @@ class HAHousekeeperPanel extends HTMLElement {
     this.bindPlanWizard(root);
     this.bindExclude(root);
     this.bindRecorderNew(root);
+    this.bindPoliciesNew(root);
     this.bindEntityRecorder(root);
     this.bindSpace(root);
     this.bindEntityTrim(root);
@@ -35083,12 +35184,12 @@ class HAHousekeeperPanel extends HTMLElement {
     root.querySelectorAll("[data-expo-one]").forEach(el => el.addEventListener("click", () => this.makeExposureOne(el.dataset.expoOne)));
     root.querySelectorAll("[data-expo-plan]").forEach(el => el.addEventListener("click", () => this.makeExposurePlan(el.dataset.expoPlan)));
     root.querySelector("[data-policy-refresh]")?.addEventListener("click", () => this.loadPolicies());
-    root.querySelector("[data-policy-hidden]")?.addEventListener("click", () => { this.policyShowHidden = !this.policyShowHidden; this.render(); });
+    root.querySelectorAll("[data-policy-hidden]").forEach(el => el.onclick = () => { this.policyShowHidden = !this.policyShowHidden; this.render(); });
     root.querySelectorAll("[data-policy-toggle]").forEach(el => el.onchange = () => this.changePolicy({ type: "ha_housekeeper/set_policy", rule: el.dataset.policyToggle, enabled: el.checked }, el.dataset.policyToggle));
     root.querySelectorAll("[data-pol-state]").forEach(el => el.onclick = () => { this.lv.polrules.f = el.dataset.polState ? { state: el.dataset.polState } : {}; this.persistLv("polrules"); this.render(); });
     root.querySelectorAll("[data-pol-would]").forEach(el => el.onclick = () => { this.polWould = this.polWould === el.dataset.polWould ? "" : el.dataset.polWould; this.render(); });
     root.querySelectorAll("[data-pol-switch]").forEach(el => el.onclick = () => this.changePolicy({ type: "ha_housekeeper/set_policy", rule: el.dataset.polSwitch, enabled: true }, el.dataset.polSwitch));
-    root.querySelectorAll("[data-pol-viol]").forEach(el => el.onclick = () => { const st = this.lvState("polviol", "name", "asc"); st.q = ""; st.f = { rule: el.dataset.polViol }; this.pages = {}; (this.viewTab ||= {}).policies = "violations"; this.render(); });
+    root.querySelectorAll("[data-pol-viol]").forEach(el => el.onclick = () => { this.lvState("polviol", "name", "asc"); this.setListFilter("polviol", "rule", el.dataset.polViol); this.pages = {}; (this.viewTab ||= {}).policies = "violations"; this.render(); });
     root.querySelectorAll("[data-pol-age]").forEach(el => el.onclick = () => { const f = this.lv.polviol.f; if (el.dataset.polAge) f.age = el.dataset.polAge; else delete f.age; this.pages = {}; this.persistLv("polviol"); this.render(); });
     root.querySelectorAll("[data-pol-start]").forEach(el => el.onchange = () => { (this.polStartOff ||= new Set())[el.checked ? "delete" : "add"](el.dataset.polStart); this.render(); });
     root.querySelector("[data-pol-start-go]")?.addEventListener("click", () => this.polStart());
@@ -35306,7 +35407,7 @@ class HAHousekeeperPanel extends HTMLElement {
 }
 
 // Mix the grouped methods into the panel element and register it.
-for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, FindingsListMixin, FindingsSideMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, MaintenanceNewMixin, ReliabilityMixin, ReliabilityNewMixin, RunsMixin, RunsNewMixin, StormsMixin, RecorderNewMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, SearchMixin, SearchPagesMixin, LayoutMixin, WorklistMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin]) {
+for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, FindingsListMixin, FindingsSideMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, MaintenanceNewMixin, ReliabilityMixin, ReliabilityNewMixin, RunsMixin, RunsNewMixin, StormsMixin, RecorderNewMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, PoliciesNewMixin, SearchMixin, SearchPagesMixin, LayoutMixin, WorklistMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin]) {
   for (const name of Object.getOwnPropertyNames(mixin.prototype)) {
     if (name !== "constructor") Object.defineProperty(HAHousekeeperPanel.prototype, name, Object.getOwnPropertyDescriptor(mixin.prototype, name));
   }

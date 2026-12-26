@@ -166,6 +166,7 @@ class PoliciesMixin {
   openExempt(keys, bulk = false) {
     if (!keys.length) return;
     this.polEx = { keys, bulk, reason: "", days: 0, error: "", busy: false };
+    if (!bulk && this.view === "policies" && this.wlOn()) this.wlOpen = keys[0]; // the form stands with the open point
     this.bulk = null;
     this.render();
     this.shadowRoot?.querySelector?.("[data-polex-reason]")?.focus?.();
@@ -239,10 +240,14 @@ class PoliciesMixin {
     const decision = item.ignored && item.by === "user" ? `<small>${this.esc(this.polDecision(item))}</small>` : "";
     const form = !this.polEx?.bulk && this.polEx?.keys[0] === item.key ? this.polExemptForm() : "";
     const open = this.polIsOpen(item), main = this.polMainAction(item);
-    // The menu of a row: the fix that folds it open (not once it is open), hide or show, and open the object.
-    const hide = item.by === "label" || item.by === "rule" ? null : item.ignored ? ["mdi:eye-outline", "polShow", `data-policy-ignore="${this.esc(item.key)}" data-policy-value="0"`] : ["mdi:eye-off-outline", "polExempt", `data-polex-open="${this.esc(item.key)}"`];
-    const act = this.rowMenuHtml([!open && main ? ["mdi:wrench-outline", main, `data-pol-open="${this.esc(item.key)}"`] : null, hide, item.dead ? ["mdi:format-list-bulleted", "resShowList", this.resJump(item)] : ["recorder", "system", "user"].includes(item.object_type) ? null : ["mdi:open-in-new", "decOpenObject", `data-object="${this.esc(`${item.object_type}:${item.object_id}`)}"`]]);
+    const act = this.polRowMenu(item, !open && main ? ["mdi:wrench-outline", main, `data-pol-open="${this.esc(item.key)}"`] : null);
     return { pill, due, decision, form, open, act };
+  }
+
+  // The menu of a row: the fix (`main`, not once it is open), hide or show, and open the object.
+  polRowMenu(item, main) {
+    const hide = item.by === "label" || item.by === "rule" ? null : item.ignored ? ["mdi:eye-outline", "polShow", `data-policy-ignore="${this.esc(item.key)}" data-policy-value="0"`] : ["mdi:eye-off-outline", "polExempt", `data-polex-open="${this.esc(item.key)}"`];
+    return this.rowMenuHtml([main, hide, item.dead ? ["mdi:format-list-bulleted", "resShowList", this.resJump(item)] : ["recorder", "system", "user"].includes(item.object_type) ? null : ["mdi:open-in-new", "decOpenObject", `data-object="${this.esc(`${item.object_type}:${item.object_id}`)}"`]]);
   }
 
   // The compact row of the object's own page: the violation with its note and fix, no table around it.
@@ -460,6 +465,7 @@ class PoliciesMixin {
   // Rules & goals: the rules with their violations, and the own limits for what counts as in order (the goals).
   // The tiles stay while the rules load, so the goals are reachable without them.
   policiesView() {
+    if (!this.isClassic()) return this.policiesViewNew();
     this.ensurePolicies();
     this.ensureGoals();
     const r = this.policies, g = this.goals;
