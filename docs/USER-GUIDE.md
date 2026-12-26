@@ -148,15 +148,15 @@ Housekeeper also looks at what hangs on an entity indirectly.
 
 **In full.** The entity counts like what builds on it:
 
-- the only source of a helper: your automation uses the average of just one sensor, so the sensor counts like the average.
-- device actions, triggers and conditions, and an action on a device: “turn off device ceiling lamp” uses the lamp.
+- every source of a helper: your automation uses a template sensor made of temperature and humidity, so both sensors count like it. Only for groups, min/max and Bayesian helpers does this hold just for the only source.
+- device actions, triggers and conditions, and an action on a device: “turn off device ceiling lamp” uses the lamp, but a gone entity of the device only if no other matching one is left there.
 - the only matching entity in an area, a floor or under a label: the one lamp in the hallway for “hallway lights off”.
-- every member of a group that is down itself.
+- every member of a group that is down itself; likewise every source of a min/max or Bayesian helper that is down.
 - the sensor and switch of a thermostat or humidity helper (`generic_thermostat`, `generic_hygrostat`). It regulates by itself, so this counts even without an automation.
 
 **In part.** The rest keeps working, so one level lower, that is **When you get to it**:
 
-- one of several members of a group or scene, or one of several sources of a min/max helper, that an automation uses: one of three lamps of the group “Living room”.
+- one of several members of a group or scene, or one of several sources of a min/max or Bayesian helper, that an automation uses: one of three lamps of the group “Living room”.
 - one of several entities in an area, a floor or under a label: one of five lamps for “lights off upstairs”.
 
 If a group is only on a dashboard, a single member changes nothing. Only the matching kind counts: “hallway lights off” uses the lamps there, not the smoke detector.

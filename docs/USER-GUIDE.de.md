@@ -149,15 +149,15 @@ Housekeeper schaut auch darauf, was mittelbar an einer Entität hängt.
 
 **Ganz.** Die Entität zählt wie das, was auf ihr aufbaut:
 
-- die einzige Quelle eines Helfers: Deine Automation nutzt den Durchschnitt aus nur einem Fühler, dann zählt der Fühler wie der Durchschnitt.
-- Geräte-Aktionen, -Auslöser und -Bedingungen, und eine Aktion auf ein Gerät: „Gerät Deckenlampe ausschalten“ nutzt die Lampe.
+- jede Quelle eines Helfers: Deine Automation nutzt einen Template-Sensor aus Temperatur und Luftfeuchte, dann zählen beide Fühler wie er. Nur bei Gruppen, Min/Max- und Bayes-Helfern gilt das bloß für die einzige Quelle.
+- Geräte-Aktionen, -Auslöser und -Bedingungen, und eine Aktion auf ein Gerät: „Gerät Deckenlampe ausschalten“ nutzt die Lampe, eine verschwundene Entität des Geräts aber nur, wenn dort keine andere passende mehr da ist.
 - die einzige passende Entität in einem Bereich, einer Etage oder unter einem Label: die eine Lampe im Flur bei „Licht im Flur aus“.
-- jedes Mitglied einer Gruppe, die selbst ausgefallen ist.
+- jedes Mitglied einer Gruppe, die selbst ausgefallen ist; ebenso jede Quelle eines ausgefallenen Min/Max- oder Bayes-Helfers.
 - Fühler und Schalter eines Thermostat- oder Luftfeuchte-Helfers (`generic_thermostat`, `generic_hygrostat`). Er regelt selbst, das zählt auch ohne Automation.
 
 **Teilweise.** Der Rest läuft weiter, darum eine Stufe weniger, also **Bei Gelegenheit**:
 
-- eines von mehreren Mitgliedern einer Gruppe oder Szene oder eine von mehreren Quellen eines Min/Max-Helfers, die eine Automation nutzt: eine von drei Lampen der Gruppe „Wohnzimmer“.
+- eines von mehreren Mitgliedern einer Gruppe oder Szene oder eine von mehreren Quellen eines Min/Max- oder Bayes-Helfers, die eine Automation nutzt: eine von drei Lampen der Gruppe „Wohnzimmer“.
 - eine von mehreren Entitäten in einem Bereich, einer Etage oder unter einem Label: eine von fünf Lampen bei „Licht oben aus“.
 
 Steht eine Gruppe nur auf einem Dashboard, ändert ein einzelnes Mitglied nichts. Es zählt immer nur die passende Art: „Licht im Flur aus“ nutzt die Lampen dort, nicht den Rauchmelder.
