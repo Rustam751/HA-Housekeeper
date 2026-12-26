@@ -157,7 +157,7 @@ class FcQueueMixin {
   fcOptions({ f, keys, key, obj, many, rec, chosen, kattr, group = null, may = "" }) {
     const t = (k, p) => this.t(k, p), esc = v => this.esc(v), card = keys.join();
     const fixable = Boolean(obj && this.fcFixable(f, key)), entity = Boolean(obj && this.fcEntityOutage(f, key));
-    const check = Boolean(group || (obj && this.outageRule(f) && (!fixable || entity)));
+    const check = Boolean(group || (obj && this.outageRule(f) && (rec?.act === "check" || !fixable || entity)));
     const critical = keys.some(k => { const x = this.data.findings.find(y => y.key === k); return x && this.findingCritical(x); });
     const outageNote = f.rule_id === "device.down" && this.fcCanMark(obj);
     const ways = fixable || check ? this.fcWayChoices(f, key, obj, fixable && (rec?.act === "editor" ? "editor" : rec?.way === "pause" || rec?.way === "merge" ? rec.way : rec?.act === "fix")) : { entries: [], finding: null, list: [] };

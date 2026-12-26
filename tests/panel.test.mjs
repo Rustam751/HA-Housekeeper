@@ -5883,6 +5883,24 @@ test("the detail page offers a rename and an area for one entity and sends one a
   assert.equal(JSON.stringify(calls.map(c => c.actions[0].kind)), JSON.stringify(["rename_entity", "set_area"]));
 });
 
+test("what is needed is looked at, not noted as intended", () => {
+  const { el } = panel("en");
+  const since = new Date(Date.now() - 3 * 864e5).toISOString();
+  const f = (key, rule, extra) => ({ key, rule_id: rule, object_id: key, classification: "unavailable", topic: "down", impact: "high", ignored: false, first_detected_at: since, ...extra });
+  const smoke = f("s", "device.down", { reach: "safety" }), hub = f("h", "config_entry.not_loaded", { reach: "active", evidence: [{ kind: "setup_retry" }] });
+  const quiet = f("q", "device.down", { reach: "safety", quiet_outage: true }), tv = f("t", "device.down", { reach: "safety", switch_off: true }), used = f("t", "device.down", { reach: "active", switch_off: true });
+  el.data = { ...DATA, edges: [], causes: [], findings: [smoke, hub, quiet, tv], objects: [{ object_type: "config_entry", object_id: "h", name: "Hub" }, ...["s", "q", "t"].map(id => ({ object_type: "device", object_id: id, name: id }))] };
+  assert.deepEqual([[smoke, "device:s"], [hub, "config_entry:h"], [quiet, "device:q"], [tv, "device:t"], [used, "device:t"]].map(([x, key]) => el.fcRecCard(x, key).act), ["check", "check", "check", "check", "mark"]);
+  assert.equal(el.fcRecCard(smoke, "device:s").body, el.t("fcRecSelfSafety"));
+  assert.equal(el.fcRecCard(hub, "config_entry:h").body, el.t("fcRecSelfActive"));
+  // The answer is there to pick on the card and on the page Fix, also where Housekeeper could change something itself.
+  el.fcFixable = () => true;
+  const card = el.fcOptions({ f: quiet, keys: ["q"], key: "device:q", obj: el.findObject("device:q"), many: false, rec: el.fcRecCard(quiet, "device:q"), chosen: "", kattr: "" });
+  assert.match(card, /data-fc-pick="check"[^>]*checked/);
+  el.fixKey = "q"; el.fixWays = [];
+  assert.match(el.fixDecide(quiet), /data-fix-way="check"[^>]*checked/);
+});
+
 test("the card recommends the object note for a quiet outage, as the page Fix does", () => {
   const { el } = panel("en");
   const f = { key: "k", rule_id: "device.down", object_id: "d1", classification: "unavailable", first_detected_at: new Date(Date.now() - 10 * 86400000).toISOString(), quiet_outage: true };
@@ -12146,7 +12164,7 @@ test("a gone entity that is still needed is shown like an outage and not offered
   assert.ok(!el.isLeftover(needed) && el.openFindings().length === 1);
   assert.equal(el.notProvidedRows().length, 0, "no row of the cleanup until the person picks it");
   assert.equal(el.findingSteps(needed, item).now, false);
-  assert.equal(el.fcRecCard(needed, "entity:sensor.a").act, "mark", "the advice of an outage, not of a broken reference");
+  assert.equal(el.fcRecCard(needed, "entity:sensor.a").act, "check", "the advice of a needed outage, not of a broken reference");
   el.cleanupSel = new Set(["sensor.a"]);
   assert.equal(el.notProvidedRows().length, 1, "picked on the finding, the removal is still there");
 

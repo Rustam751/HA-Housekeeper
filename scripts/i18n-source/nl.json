@@ -8411,7 +8411,9 @@
 "monitorReason_script.rejected": "886e36d9",
 "plainStillNeeded": "7c625a5b",
 "plainStillSafety": "99c572c6",
-"fcRecMqttUsed": "7427a161"
+"fcRecMqttUsed": "7427a161",
+"fcRecSelfSafety": "4e12fe75",
+"fcRecSelfActive": "5c0d0f77"
 },
 "setup": {
 "title": "644c2647",

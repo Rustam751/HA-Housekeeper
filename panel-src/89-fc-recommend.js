@@ -102,7 +102,7 @@ Object.assign(TEXT.de, {
   fcVerbPick: "Auswählen", fcVerbQueue: "Vormerken", fcVerbWizard: "Assistent öffnen", fcVerbApply: "Übernehmen",
   fcChangeHead: "Ersetzen oder abschalten", fcChangeSub: "Wenn du sie nicht mehr brauchst.",
   fcWayOffBare: "Wird deaktiviert.", fcWayOffUsed1: "Wird deaktiviert; an {n} Stelle fehlt dann ihr Wert.", fcWayOffUsed: "Wird deaktiviert; an {n} Stellen fehlt dann ihr Wert.", fcWayOffHelper: "Der Helfer bleibt; entfernen geht nur über „Helfer löschen“.",
-  fcCheckBuiltBy: "Gebaut vom Helfer", fcCheckChanged: "Etwas geändert? Dann erneut prüfen.", fcCheckHelper1: "Passen seine Einstellungen noch, etwa das Template?", fcCheckHelper2: "Haben die Entitäten, die er auswertet, einen Wert?", fcRecSelfHelper: "Ein Helfer baut sie. Sieh dort nach, ob Einstellungen und Quellen noch passen.", fcCheckOpenHelper: "Helfer öffnen",
+  fcCheckBuiltBy: "Gebaut vom Helfer", fcCheckChanged: "Etwas geändert? Dann erneut prüfen.", fcCheckHelper1: "Passen seine Einstellungen noch, etwa das Template?", fcCheckHelper2: "Haben die Entitäten, die er auswertet, einen Wert?", fcRecSelfHelper: "Ein Helfer baut sie. Sieh dort nach, ob Einstellungen und Quellen noch passen.", fcRecSelfSafety: "Es geht um etwas Sicherheitsrelevantes. Sieh nach, ob es wirklich läuft.", fcRecSelfActive: "Automationen oder Skripte verlassen sich darauf, es sollte also laufen.", fcCheckOpenHelper: "Helfer öffnen",
 });
 Object.assign(TEXT.en, {
   fcWayReplace: "Replace with another entity", fcWayReplaceText: "Every place then points to the new one. Leaves the cleanup for a moment.", fcWayOff: "Switch off", fcWayOffText: "It is disabled; after {days} days you can remove it.",
@@ -110,7 +110,7 @@ Object.assign(TEXT.en, {
   fcVerbPick: "Choose", fcVerbQueue: "Add to plan", fcVerbWizard: "Open assistant", fcVerbApply: "Apply",
   fcChangeHead: "Replace or switch off", fcChangeSub: "If you no longer need it.",
   fcWayOffBare: "It is disabled.", fcWayOffUsed1: "It is disabled; {n} place then lacks its value.", fcWayOffUsed: "It is disabled; {n} places then lack its value.", fcWayOffHelper: "The helper stays; removing it only works with “Delete the helper”.",
-  fcCheckBuiltBy: "Built by the helper", fcCheckChanged: "Changed something? Then check again.", fcCheckHelper1: "Are the settings of the helper still right, such as its template?", fcCheckHelper2: "Do the entities it reads have a value?", fcRecSelfHelper: "A helper builds it. See there whether its settings and sources are still right.", fcCheckOpenHelper: "Open the helper",
+  fcCheckBuiltBy: "Built by the helper", fcCheckChanged: "Changed something? Then check again.", fcCheckHelper1: "Are the settings of the helper still right, such as its template?", fcCheckHelper2: "Do the entities it reads have a value?", fcRecSelfHelper: "A helper builds it. See there whether its settings and sources are still right.", fcRecSelfSafety: "This matters for safety. Check whether it is really running.", fcRecSelfActive: "Automations or scripts rely on it, so it should be running.", fcCheckOpenHelper: "Open the helper",
 });
 // The wait before a disabled entity may be removed (QUARANTINE_DAYS on the server).
 const FC_QUARANTINE_DAYS = 14;
@@ -172,6 +172,8 @@ class FcRecommendMixin {
     if (g.old !== null && watched) return { act: "later", head: t("fcRecLater"), body: t("fcRecLaterShort", { span: this.spanText(g.old) }) };
     const used = this.fcUsers(key, g.alive ? g.keys : null).length;
     if (used) return { act: "check", head: t("fcCheckHead"), body: this.tCount("fcRecSilentUsed", used) };
+    const needed = unit.find(f => this.fcNeeded(f) && f.reach === "safety") || unit.find(f => this.fcNeeded(f));
+    if (needed) return this.fcRecNeeded(needed);
     if (!g.alive && g.old !== null && this.fcCanMark(obj)) return { act: "mark", head: t("fcRecTake"), body: t("fcRecSilentDead") };
     return { act: "later", head: t("fcRecLater"), body: t(g.alive ? "fcRecSilentAlive" : "fcRecNoFixNoSince") };
   }
@@ -181,6 +183,12 @@ class FcRecommendMixin {
   // An entity without a value: its card sorts the answers by what the person wants.
   fcEntityOutage(f, key) { return this.entityOutageRule(f) && this.findObject(key)?.object_type === "entity"; }
 
+  // What is needed should be running, so it is looked at and not noted as intended: an outage that matters for
+  // safety, or one of something in use unless people switch that device off (fix_ways.py ``_note_fits``).
+  fcNeeded(f) { return this.outageRule(f) && (f.reach === "safety" || (f.reach === "active" && !f.switch_off)); }
+
+  fcRecNeeded(f) { return { act: "check", head: this.t("fcCheckHead"), body: this.t(f.reach === "safety" ? "fcRecSelfSafety" : "fcRecSelfActive") }; }
+
   fcRecSelf(rec, f, key) {
     // An entity without a value that something uses: "Fix" would only be switching it off or removing it, which empties
     // the places that show it. It should be running, so it is looked at first.
@@ -189,11 +197,14 @@ class FcRecommendMixin {
       if (used) return { act: "check", head: this.t("fcCheckHead"), body: this.tCount("fcRecSelf", used) };
     }
     const long = rec.act === "mark" || (rec.act === "later" && rec.noFix);
-    if (!long || f.quiet_outage || f.switch_off || !this.outageRule(f) || !this.findObject(key) || (this.fcFixable(f, key) && !this.fcEntityOutage(f, key))) return rec;
+    if (!long || !this.outageRule(f) || !this.findObject(key)) return rec;
+    const needed = this.fcNeeded(f);
+    if (!needed && (f.quiet_outage || f.switch_off || (this.fcFixable(f, key) && !this.fcEntityOutage(f, key)))) return rec;
     const used = this.fcUsers(key).length, follows = this.fcFollowers(f);
     if (used) return { act: "check", head: this.t("fcCheckHead"), body: this.tCount("fcRecSelf", used) };
     // A helper builds it: what is wrong is found in the helper, used or not.
     if (rec.act === "later" && this.fcHelperOf(this.findObject(key))) return { act: "check", head: this.t("fcCheckHead"), body: this.t("fcRecSelfHelper") };
+    if (needed) return this.fcRecNeeded(f);
     // Many outages hang on it: calling it intended would silence them all, so it is looked at first.
     return follows >= FC_CHAIN ? { act: "check", head: this.t("fcCheckHead"), body: this.t("fcRecSelfFollows", { n: this.formatNumber(follows) }) } : rec;
   }

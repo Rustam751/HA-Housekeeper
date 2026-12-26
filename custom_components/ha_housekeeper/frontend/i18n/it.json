@@ -7575,6 +7575,8 @@
 "fcCheckHelper1": "Le impostazioni dell’helper sono ancora giuste, per esempio il suo template?",
 "fcCheckHelper2": "Le entità che legge hanno un valore?",
 "fcRecSelfHelper": "La crea un helper. Guarda lì se impostazioni e fonti sono ancora giuste.",
+"fcRecSelfSafety": "Si tratta di qualcosa di rilevante per la sicurezza. Controlla che funzioni davvero.",
+"fcRecSelfActive": "Automazioni o script ci fanno affidamento, quindi dovrebbe funzionare.",
 "settingsUses": "Usa {target} nelle impostazioni",
 "settingsDeleted": "Eliminata",
 "settingsRenamed": "Rinominata",

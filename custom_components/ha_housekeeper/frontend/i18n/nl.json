@@ -8157,6 +8157,8 @@
 "fcCheckHelper1": "Kloppen de instellingen van de helper nog, zoals de template?",
 "fcCheckHelper2": "Hebben de entiteiten die hij leest een waarde?",
 "fcRecSelfHelper": "Een helper maakt het. Kijk daar of de instellingen en bronnen nog kloppen.",
+"fcRecSelfSafety": "Dit is belangrijk voor de veiligheid. Kijk of het echt werkt.",
+"fcRecSelfActive": "Automatiseringen of scripts rekenen erop, dus het zou moeten werken.",
 "fcCheckOpenHelper": "Helper openen",
 "fcRecUnknown": "Het apparaat levert andere waarden. Sommige dingen hebben alleen af en toe een waarde.",
 "fcUnknownHint": "Een regel verbergt alleen “onbekend”; “niet beschikbaar” wordt nog steeds gemeld.",

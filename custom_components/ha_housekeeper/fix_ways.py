@@ -27,10 +27,22 @@ def _domain(snapshot: dict[str, Any], entry_id: str) -> str | None:
     return None
 
 
+def _note_fits(finding: dict[str, Any]) -> bool:
+    """Whether an outage may be advised as intended by a note: only where little depends on it.
+
+    A device people switch off also where it is in use, never where it matters for safety. A finding without a
+    reach (an older state) is taken as it always was.
+    """
+    reach = finding.get("reach")
+    if reach in (None, "none", "visible"):
+        return True
+    return reach == "active" and bool(finding.get("switch_off"))
+
+
 def _quiet_outage(finding: dict[str, Any], snapshot: dict[str, Any]) -> bool:
     """Whether an outage has lasted a week or more and almost nothing depends on it."""
     since = finding.get("first_detected_at")
-    if not since:
+    if not since or finding.get("reach") == "safety":
         return False
     try:
         began = datetime.fromisoformat(since)
@@ -303,6 +315,11 @@ def _dead_ways(finding: dict[str, Any], snapshot: dict[str, Any]) -> list[dict[s
     return ways
 
 
+def _noted_last(ways: list[dict[str, Any]], fits: bool) -> list[dict[str, Any]]:
+    """Where the note does not fit it stays a way, but the last one: with nothing recommended the first reads as advice."""
+    return ways if fits else sorted(ways, key=lambda w: w["way"] == "mark")
+
+
 def ways_for(
     finding: dict[str, Any], snapshot: dict[str, Any], *, refactor_enabled: bool = False
 ) -> list[dict[str, Any]]:
@@ -359,16 +376,18 @@ def ways_for(
             {},
         )
         single = len(device.get("config_entry_ids") or []) == 1
-        quiet = _quiet_outage(finding, snapshot)
+        fits = _note_fits(finding)
+        quiet = fits and _quiet_outage(finding, snapshot)
         if single:
             ways.append(_way("reload", "panel", not quiet))
         ways.extend(
             [
-                _way("mark", "panel", quiet or not single),
+                _way("mark", "panel", fits and (quiet or not single)),
                 _way("exchange", "panel"),
                 _way("object_actions", "panel"),
             ]
         )
+        ways = _noted_last(ways, fits)
     elif rule == "device.not_seen":
         # The note is there already: wait longer, or take it away; a device that is gone for good is swapped or tidied.
         ways.extend(
@@ -394,11 +413,13 @@ def ways_for(
         page = f"/hassio/addon/{quote(finding['object_id'], safe='')}/info"
         ways.extend([_way("start_app", "link", True, path=page), _way("mark", "panel")])
     else:  # an entity without a value, or silent
+        fits = _note_fits(finding)
         ways.extend(
             [
-                _way("mark", "panel", True),
+                _way("mark", "panel", fits),
                 _way("replace_entity", "panel"),
                 _way("object_actions", "panel"),
             ]
         )
+        ways = _noted_last(ways, fits)
     return ways

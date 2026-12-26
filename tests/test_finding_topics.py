@@ -545,3 +545,38 @@ def test_what_is_dead_because_of_an_outage_gets_the_ways_of_an_automation() -> N
     assert [w["way"] for w in ways_for(dead, {"causes": [], "findings": []})] == ["open_editor"]
     blocked = {**dead, "rule_id": "automation.blocked"}
     assert ways_for(blocked, snapshot)[-1]["way"] == "object_actions"
+
+
+def test_the_note_is_never_advised_for_what_is_needed() -> None:
+    from datetime import UTC, datetime, timedelta
+
+    from custom_components.ha_housekeeper.fix_ways import mark_quiet_outages, ways_for
+
+    since = (datetime.now(UTC) - timedelta(days=10)).isoformat()
+    snapshot = {
+        "objects": [{"object_type": "device", "object_id": "d", "config_entry_ids": ["a", "b"]}]
+    }
+
+    def ways(rule: str, **fields: object) -> list:
+        finding = {"key": "k", "rule_id": rule, "object_id": "d", "topic": DOWN, **fields}
+        return ways_for(finding, snapshot)
+
+    for rule in ("device.down", "entity.state_unavailable"):
+        for fields, advised in (
+            ({"reach": "safety"}, False),
+            ({"reach": "active"}, False),
+            ({"reach": "none"}, True),
+            ({"reach": "active", "switch_off": True}, True),
+            ({"reach": "safety", "switch_off": True}, False),
+        ):
+            found = ways(rule, first_detected_at=since, **fields)
+            assert any(w["way"] == "mark" for w in found), (rule, fields)
+            assert any(w["way"] == "mark" and w["recommended"] for w in found) is advised
+            if not advised:  # nothing else is preselected, and the note is not the first one named
+                assert not any(w["recommended"] for w in found)
+                assert found[0]["way"] != "mark"
+
+    finding = {"key": "k", "rule_id": "device.down", "object_id": "d", "first_detected_at": since}
+    state = {"findings": [{**finding, "reach": "safety"}], "causes": []}
+    mark_quiet_outages(state)
+    assert "quiet_outage" not in state["findings"][0]

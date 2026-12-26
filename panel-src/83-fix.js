@@ -408,7 +408,7 @@ class FixMixin {
       items.filter(it => it.ap).forEach(it => entries.push(this.fixItemEntry(it, key, objectRec?.attr === it.attr)));
       own.forEach(it => entries.push(this.fixItemEntry(it, key, objectRec?.attr === it.attr)));
       // An outage Housekeeper cannot repair (or a silent entity) is looked at by the person: the same questions as in the cleanup, the page of the integration and the look afterwards.
-      const fixable = Boolean(object && this.fcFixable(f, key)), lookTile = Boolean(object && !this.fixAll && this.outageRule(f) && (!fixable || this.fcEntityOutage(f, key)));
+      const fixable = Boolean(object && this.fcFixable(f, key)), lookTile = Boolean(object && !this.fixAll && this.outageRule(f) && (asked === "check" || !fixable || this.fcEntityOutage(f, key)));
       for (const w of list) {
         if (FIX_OBJECT_WAYS.includes(w.way) && object) continue;
         if (lookTile && !fixable && FC_CHECK_WAYS.includes(w.way)) continue;

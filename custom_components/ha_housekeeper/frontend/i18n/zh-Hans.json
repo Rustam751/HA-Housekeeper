@@ -7575,6 +7575,8 @@
 "fcCheckHelper1": "辅助元素的设置是否仍然正确，例如它的模板？",
 "fcCheckHelper2": "它读取的实体有值吗？",
 "fcRecSelfHelper": "它由辅助元素创建。去那里看看设置和来源是否仍然正确。",
+"fcRecSelfSafety": "这关系到安全。请检查它是否真的在运行。",
+"fcRecSelfActive": "有自动化或脚本依赖它，所以它应该正常运行。",
 "settingsUses": "在设置中使用 {target}",
 "settingsDeleted": "已删除",
 "settingsRenamed": "已重命名",

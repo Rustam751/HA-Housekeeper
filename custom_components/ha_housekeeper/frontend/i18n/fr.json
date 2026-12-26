@@ -7575,6 +7575,8 @@
 "fcCheckHelper1": "Les réglages de l’entrée auxiliaire sont-ils encore bons, par exemple son modèle ?",
 "fcCheckHelper2": "Les entités qu’elle lit ont-elles une valeur ?",
 "fcRecSelfHelper": "Une entrée auxiliaire la crée. Regarde là-bas si ses réglages et ses sources sont encore bons.",
+"fcRecSelfSafety": "C’est important pour la sécurité. Vérifie que cela fonctionne vraiment.",
+"fcRecSelfActive": "Des automatisations ou des scripts comptent dessus, cela devrait donc fonctionner.",
 "settingsUses": "Utilise {target} dans ses paramètres",
 "settingsDeleted": "Supprimée",
 "settingsRenamed": "Renommée",

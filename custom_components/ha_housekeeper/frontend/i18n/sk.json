@@ -8250,6 +8250,8 @@
 "fcCheckHelper1": "Sedia ešte nastavenia pomocníka, napríklad jeho šablóna?",
 "fcCheckHelper2": "Majú entity, ktoré číta, nejakú hodnotu?",
 "fcRecSelfHelper": "Vytvára ju pomocník. Pozri sa tam, či jeho nastavenia a zdroje ešte sedia.",
+"fcRecSelfSafety": "Ide o niečo dôležité pre bezpečnosť. Skontroluj, či to naozaj funguje.",
+"fcRecSelfActive": "Automatizácie alebo skripty sa na to spoliehajú, takže by to malo fungovať.",
 "settingsUses": "Používa {target} v nastaveniach",
 "settingsDeleted": "Odstránená",
 "settingsRenamed": "Premenovaná",
