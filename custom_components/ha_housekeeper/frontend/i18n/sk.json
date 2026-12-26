@@ -9057,5 +9057,7 @@
 "plain_script_rejected_may": "Je v ňom chyba, alebo mu niečo chýba.",
 "fcRecFixRejected": "Otvor editor a oprav chybu. Predtým sa nedá nič uložiť.",
 "monitorReason_automation.rejected": "Automatizácia odmietnutá",
-"monitorReason_script.rejected": "Skript odmietnutý"
+"monitorReason_script.rejected": "Skript odmietnutý",
+"plainStillNeeded": "Niečo s tým stále počíta. Nastav to znova alebo zadaj náhradu.",
+"plainStillSafety": "Patrí to k niečomu dôležitému pre bezpečnosť. Skontroluj, či to ešte treba."
 }

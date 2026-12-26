@@ -23,6 +23,8 @@ class DetailActionsMixin {
       if (!dup && steps.replace) out.push({ attr: `data-act-replace="${this.esc(item.object_id)}"`, icon: ACTION_LOOK.replace.icon, label: this.t("actReplaceThis"), hint: "actHintReplace", finding: down.key });
       // Disabling an entity its integration no longer provides changes nothing; it is removed straight away (within its first day the plan asks to confirm).
       if (steps.now) out.unshift({ attr: `data-act-remove="${this.esc(item.object_id)}"`, icon: ACTION_LOOK.remove.icon, label: this.t("actRemove"), hint: "actHintRemove", finding: down.key, plan: { kind: "remove_entity", object_id: item.object_id } });
+      // Still needed: removing is one action among the others, not the answer.
+      else if (steps.remove && item.reason === "not_provided") out.push({ attr: `data-act-remove="${this.esc(item.object_id)}"`, icon: ACTION_LOOK.remove.icon, label: this.t("actRemove"), hint: "actHintRemove", finding: down.key, plan: { kind: "remove_entity", object_id: item.object_id } });
       else if (steps.disable) out.push({ attr: `data-act-disable="${this.esc(item.object_id)}"`, icon: ACTION_LOOK.disable.icon, label: this.t("actDisable"), hint: "actHintDisable", finding: down.key, plan: { kind: "disable_entity", object_id: item.object_id } });
     }
     const blocked = item.object_type === "automation" ? open.find(f => ["automation.blocked", "automation.dead_condition", "automation.dead_actions"].includes(f.rule_id)) : null;
@@ -55,7 +57,7 @@ class DetailActionsMixin {
     // Any entity can be switched off or hidden by a plan; a step that already answers a finding (disable, remove) is not offered twice.
     if (item.object_type === "entity") {
       const state = (target, icon) => out.push({ attr: `data-act-state="${this.esc(item.object_id)}|${target}"`, icon, label: this.t(`actState_${target}`), hint: `actStateHint_${target}` });
-      if (!item.disabled_by && !out.some(o => /data-act-(disable|remove)=/.test(o.attr))) state("disable", ACTION_LOOK.disable.icon);
+      if (!item.disabled_by && item.reason !== "not_provided" && !out.some(o => /data-act-(disable|remove)=/.test(o.attr))) state("disable", ACTION_LOOK.disable.icon);
       else if (item.disabled_by === "user") state("enable", "mdi:check-circle-outline");
       if (!item.disabled_by) state(item.hidden_by ? "unhide" : "hide", item.hidden_by ? "mdi:eye-outline" : "mdi:eye-off-outline");
     }

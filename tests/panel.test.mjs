@@ -12142,6 +12142,17 @@ test("a gone entity that is still needed is shown like an outage and not offered
   assert.equal(el.notProvidedRows().length, 1, "picked on the finding, the removal is still there");
 
   el.cleanupSel = new Set();
+  const used = { ...needed, impact_facts: [{ fact: "used_by_active", n: 1 }] };
+  assert.equal(el.fcPlainParts(used, "entity:sensor.a", item).outage, true, "an outage: the card says who uses it");
+  assert.match(el.fcPlainParts(used, "entity:sensor.a", item).may, /still counts on it/);
+  assert.match(el.fcPlainParts(needed, "entity:sensor.a", item).may, /matters for safety/);
+  assert.match(el.fcGroupFacts([used, { ...used, key: "k2" }], "entity:sensor.a", item, used).may, /still counts on it/);
+  el.data = { ...el.data, findings: [used] };
+  assert.match(el.diagnose(item).hint, /still counts on it/);
+  const actions = el.fixItems(item, "entity:sensor.a").items;
+  assert.ok(!actions.some(a => /disable/.test(a.attr)), "disabling changes nothing for what is not provided");
+  assert.ok(actions.findIndex(a => a.attr.startsWith("data-act-remove=")) > 0, "removing is offered, but not first");
+
   el.data = { ...el.data, findings: [{ ...gone, topic: "unneeded", urgency: "whenever" }] };
   const left = el.data.findings[0];
   assert.ok(el.isLeftover(left) && el.notProvidedRows().length === 1 && el.findingSteps(left, item).now);

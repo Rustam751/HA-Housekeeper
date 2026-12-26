@@ -9792,5 +9792,7 @@
 "plain_script_rejected_may": "В нём ошибка, или ему чего-то не хватает.",
 "fcRecFixRejected": "Открой редактор и исправь ошибку. До этого ничего нельзя сохранить.",
 "monitorReason_automation.rejected": "Автоматизация отклонена",
-"monitorReason_script.rejected": "Скрипт отклонён"
+"monitorReason_script.rejected": "Скрипт отклонён",
+"plainStillNeeded": "На это всё ещё что-то рассчитывает. Настрой заново или укажи замену.",
+"plainStillSafety": "Это относится к тому, что важно для безопасности. Проверь, нужно ли это ещё."
 }

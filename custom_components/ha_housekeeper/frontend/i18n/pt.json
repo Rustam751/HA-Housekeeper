@@ -8382,5 +8382,7 @@
 "plain_script_rejected_may": "Tem um erro, ou falta-lhe algo.",
 "fcRecFixRejected": "Abre o editor e corrige o erro. Antes disso não é possível guardar nada.",
 "monitorReason_automation.rejected": "Automatização rejeitada",
-"monitorReason_script.rejected": "Script rejeitado"
+"monitorReason_script.rejected": "Script rejeitado",
+"plainStillNeeded": "Ainda há algo que conta com isto. Volta a configurá-lo ou indica um substituto.",
+"plainStillSafety": "Isto pertence a algo importante para a segurança. Verifica se ainda é necessário."
 }

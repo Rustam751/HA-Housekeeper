@@ -21,11 +21,15 @@ const FC_USER_ICONS = { automation: "mdi:robot-outline", script: "mdi:script-tex
 Object.assign(TEXT.de, {
   plainSince_entity_state_unknown: "Seit {span} kommt kein Wert an.", plain_entity_state_unknown_may_long: "Entweder kommt er nicht an, oder in diesem Zustand gibt es keinen.",
   plain_entity_state_unknown_may_parts: "Das Gerät liefert andere Werte. Manche Entitäten haben nur in bestimmten Zuständen einen Wert.",
+  plainStillNeeded: "Etwas rechnet noch damit. Richte es wieder ein oder trag einen Ersatz ein.",
+  plainStillSafety: "Das gehört zu etwas Sicherheitsrelevantem. Prüfe, ob es noch gebraucht wird.",
   plainSince_entity_state_unavailable: "Seit {span} nicht erreichbar.", plainSince_device_down: "Das Gerät antwortet seit {span} nicht.",
 });
 Object.assign(TEXT.en, {
   plainSince_entity_state_unknown: "No value has arrived for {span}.", plain_entity_state_unknown_may_long: "Either it does not arrive, or there is none in this state.",
   plain_entity_state_unknown_may_parts: "The device delivers other values. Some entities have a value only in certain states.",
+  plainStillNeeded: "Something still counts on it. Set it up again or enter a replacement.",
+  plainStillSafety: "This belongs to something that matters for safety. Check whether it is still needed.",
   plainSince_entity_state_unavailable: "Not reachable for {span}.", plainSince_device_down: "The device has not answered for {span}.",
 });
 
@@ -90,17 +94,23 @@ class FcInfoMixin {
     return TEXT.en[`plain_automation_${rule}_is`] ? `automation_${rule}` : "";
   }
 
+  // What stands in place of "a leftover" for a gone entity that is still needed (urgency.py); "" for any other finding.
+  stillMay(f) {
+    if (!f.still_needed) return "";
+    return this.t((f.impact_facts || []).some(x => x.fact === "used_by_active") ? "plainStillNeeded" : "plainStillSafety");
+  }
+
   // What is the matter and what may be behind it, as two sentences; ``outage`` says that it is an outage of a device or an entity.
   fcPlainParts(f, key, obj) {
     const id = this.fcPlainId(f);
     if (!id) return { what: this.findingTitle(f), may: "", outage: false };
     // An outage of a device or an entity says how long in its sentence, once.
-    const outage = OUTAGE_RULES.includes(f.rule_id) && ["device", "entity"].includes(obj?.object_type), since = Date.parse(f.first_detected_at);
+    const outage = this.outageRule(f) && ["device", "entity"].includes(obj?.object_type), since = Date.parse(f.first_detected_at);
     const hours = since ? Math.max(0, (Date.now() - since) / 3600000) : 0, long = outage && hours >= 24;
     const head = outage && since && TEXT.en[`plainSince_${id}`] ? this.t(`plainSince_${id}`, { span: this.spanText(hours) }) : this.t(`plain_${id}_is`);
     const may = f.value_at_times && TEXT.en[`plain_${id}_may_parts`] ? `plain_${id}_may_parts` : long && TEXT.en[`plain_${id}_may_long`] ? `plain_${id}_may_long` : `plain_${id}_may`;
     const named = id === "missing" && f.affected_object && ["automation", "script", "dashboard"].includes(obj?.object_type) ? obj.object_type : "";
-    return { what: named ? this.t(`fcBroken_${named}`, { target: f.affected_object }) : head, may: this.t(named ? "fcBrokenMay" : may, { target: f.affected_object || "?" }), outage };
+    return { what: named ? this.t(`fcBroken_${named}`, { target: f.affected_object }) : head, may: this.stillMay(f) || this.t(named ? "fcBrokenMay" : may, { target: f.affected_object || "?" }), outage };
   }
 
   fcSection(label, side, body) { return `<div class="fcsec"><p class="fcseclab"><strong>${label}</strong>${side ? `<span>${side}</span>` : ""}</p>${body}</div>`; }
@@ -205,7 +215,7 @@ class FcInfoMixin {
     const id = main ? this.fcPlainId(main) : "";
     const same = unit.every(f => f.rule_id === unit[0].rule_id);
     const what = id ? this.t(`plain_${id}_is`) : this.t(same ? "fcManySame" : "fcManyMixed", { n });
-    const may = id ? this.t(main.value_at_times && TEXT.en[`plain_${id}_may_parts`] ? `plain_${id}_may_parts` : `plain_${id}_may`, { target: main.affected_object || "?" }) : this.t("fcManyMay");
+    const may = id ? this.stillMay(main) || this.t(main.value_at_times && TEXT.en[`plain_${id}_may_parts`] ? `plain_${id}_may_parts` : `plain_${id}_may`, { target: main.affected_object || "?" }) : this.t("fcManyMay");
     const ordered = [...unit].sort((a, b) => Number(this.findingKey(b) === key) - Number(this.findingKey(a) === key));
     const rows = ordered.map(f => {
       const k = this.findingKey(f), o = this.findObject(k), self = k === key;

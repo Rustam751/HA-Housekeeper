@@ -8382,5 +8382,7 @@
 "plain_script_rejected_may": "Contiene un errore, o gli manca qualcosa.",
 "fcRecFixRejected": "Apri l'editor e correggi l'errore. Prima non si può salvare nulla.",
 "monitorReason_automation.rejected": "Automazione rifiutata",
-"monitorReason_script.rejected": "Script rifiutato"
+"monitorReason_script.rejected": "Script rifiutato",
+"plainStillNeeded": "Qualcosa ci conta ancora. Configuralo di nuovo o indica un sostituto.",
+"plainStillSafety": "Fa parte di qualcosa di importante per la sicurezza. Controlla se serve ancora."
 }

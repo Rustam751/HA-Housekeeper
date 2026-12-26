@@ -8382,5 +8382,7 @@
 "plain_script_rejected_may": "其中有错误，或缺少它需要的内容。",
 "fcRecFixRejected": "请打开编辑器并修复错误。在此之前无法保存任何内容。",
 "monitorReason_automation.rejected": "自动化被拒绝",
-"monitorReason_script.rejected": "脚本被拒绝"
+"monitorReason_script.rejected": "脚本被拒绝",
+"plainStillNeeded": "仍有内容依赖它。请重新设置，或填写一个替代项。",
+"plainStillSafety": "它属于与安全相关的内容。请检查是否仍然需要。"
 }

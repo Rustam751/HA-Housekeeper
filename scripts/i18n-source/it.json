@@ -8423,7 +8423,9 @@
 "plain_script_rejected_may": "72fe9caa",
 "fcRecFixRejected": "1c752f51",
 "monitorReason_automation.rejected": "b8034a58",
-"monitorReason_script.rejected": "886e36d9"
+"monitorReason_script.rejected": "886e36d9",
+"plainStillNeeded": "7c625a5b",
+"plainStillSafety": "99c572c6"
 },
 "setup": {
 "title": "644c2647",

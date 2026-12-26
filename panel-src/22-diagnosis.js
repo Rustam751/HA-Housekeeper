@@ -52,10 +52,12 @@ class DiagnosisMixin {
       const broken = integ?.broken ? { state: t(`cs_${integ.state}`) } : null;
       const logged = ["unavailable", null, undefined].includes(item.state) && !item.disabled_by ? this.data.objects.find(o => o.object_type === "config_entry" && o.object_id === item.config_entry_id)?.log : null;
       if (logged) rows.push(this.check(t("logTitle"), logged.level === "warning" ? "warn" : "red", this.logLine(logged), ""));
+      const needed = this.data.findings.find(f => f.still_needed && f.object_id === item.object_id);
       switch (item.reason) {
         case "state_available": cause = t("cause_ok"); break;
         case "entity_disabled": case "device_disabled": case "integration_disabled": case "device_missing": case "config_entry_missing": case "not_provided":
-          cause = t(item.reason === "device_missing" ? "diagDeviceMissing" : `cause_${item.reason}`); break;
+          // The words for a gone device or integration call the entry a leftover, which a needed one is not.
+          cause = (needed && ["device_missing", "config_entry_missing"].includes(item.reason) && this.stillMay(needed)) || t(item.reason === "device_missing" ? "diagDeviceMissing" : `cause_${item.reason}`); break;
         case "state_missing": cause = broken ? t("cause_state_missing_integration", broken) : t("cause_state_missing"); break;
         case "state_unavailable": cause = broken ? t("cause_state_unavailable_integration", broken) : t("cause_state_unavailable"); break;
         case "state_unknown": cause = t("cause_state_unknown"); break;
@@ -80,7 +82,7 @@ class DiagnosisMixin {
       if (item.reason === "state_unavailable") hint = broken ? t("hint_integration") : t("hint_state_unavailable");
       else if (item.reason === "state_unknown") hint = t("hint_state_unknown");
       else if (item.reason === "state_missing" && broken) hint = t("hint_integration");
-      else if (["state_missing", "not_provided", "device_missing", "config_entry_missing"].includes(item.reason)) hint = t("hint_orphan");
+      else if (["state_missing", "not_provided", "device_missing", "config_entry_missing"].includes(item.reason)) hint = !needed ? t("hint_orphan") : cause === this.stillMay(needed) ? "" : this.stillMay(needed);
       if (item.duplicate_of) hint = t("hint_duplicate");
       if (stable?.info) {
         cause = `${t("cause_unstable", { level: t(stable.info.level === "flapping" ? "relFlapping" : "relUnstable") })} ${cause}`;

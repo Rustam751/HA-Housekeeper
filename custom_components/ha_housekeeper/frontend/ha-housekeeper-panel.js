@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"3dd8c08ffd"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"c8f530e595"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"112846bc8d"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"ee9c92d37c"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"4415512dd5"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"45dbb97153"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"6d7654baea"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"cb7fe1068f"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"e7670deb46"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"16e0489f70"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"60501f7287"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"d6e745548b"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"b2db65c8b6"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"6e505930fe"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"754d873791"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"51946e1a0f"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"a5c00e0e7a"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"f53eddb878"}];
 
 const TEXT = {
   de: {
@@ -8158,10 +8158,12 @@ class DiagnosisMixin {
       const broken = integ?.broken ? { state: t(`cs_${integ.state}`) } : null;
       const logged = ["unavailable", null, undefined].includes(item.state) && !item.disabled_by ? this.data.objects.find(o => o.object_type === "config_entry" && o.object_id === item.config_entry_id)?.log : null;
       if (logged) rows.push(this.check(t("logTitle"), logged.level === "warning" ? "warn" : "red", this.logLine(logged), ""));
+      const needed = this.data.findings.find(f => f.still_needed && f.object_id === item.object_id);
       switch (item.reason) {
         case "state_available": cause = t("cause_ok"); break;
         case "entity_disabled": case "device_disabled": case "integration_disabled": case "device_missing": case "config_entry_missing": case "not_provided":
-          cause = t(item.reason === "device_missing" ? "diagDeviceMissing" : `cause_${item.reason}`); break;
+          // The words for a gone device or integration call the entry a leftover, which a needed one is not.
+          cause = (needed && ["device_missing", "config_entry_missing"].includes(item.reason) && this.stillMay(needed)) || t(item.reason === "device_missing" ? "diagDeviceMissing" : `cause_${item.reason}`); break;
         case "state_missing": cause = broken ? t("cause_state_missing_integration", broken) : t("cause_state_missing"); break;
         case "state_unavailable": cause = broken ? t("cause_state_unavailable_integration", broken) : t("cause_state_unavailable"); break;
         case "state_unknown": cause = t("cause_state_unknown"); break;
@@ -8186,7 +8188,7 @@ class DiagnosisMixin {
       if (item.reason === "state_unavailable") hint = broken ? t("hint_integration") : t("hint_state_unavailable");
       else if (item.reason === "state_unknown") hint = t("hint_state_unknown");
       else if (item.reason === "state_missing" && broken) hint = t("hint_integration");
-      else if (["state_missing", "not_provided", "device_missing", "config_entry_missing"].includes(item.reason)) hint = t("hint_orphan");
+      else if (["state_missing", "not_provided", "device_missing", "config_entry_missing"].includes(item.reason)) hint = !needed ? t("hint_orphan") : cause === this.stillMay(needed) ? "" : this.stillMay(needed);
       if (item.duplicate_of) hint = t("hint_duplicate");
       if (stable?.info) {
         cause = `${t("cause_unstable", { level: t(stable.info.level === "flapping" ? "relFlapping" : "relUnstable") })} ${cause}`;
@@ -16514,6 +16516,8 @@ class DetailActionsMixin {
       if (!dup && steps.replace) out.push({ attr: `data-act-replace="${this.esc(item.object_id)}"`, icon: ACTION_LOOK.replace.icon, label: this.t("actReplaceThis"), hint: "actHintReplace", finding: down.key });
       // Disabling an entity its integration no longer provides changes nothing; it is removed straight away (within its first day the plan asks to confirm).
       if (steps.now) out.unshift({ attr: `data-act-remove="${this.esc(item.object_id)}"`, icon: ACTION_LOOK.remove.icon, label: this.t("actRemove"), hint: "actHintRemove", finding: down.key, plan: { kind: "remove_entity", object_id: item.object_id } });
+      // Still needed: removing is one action among the others, not the answer.
+      else if (steps.remove && item.reason === "not_provided") out.push({ attr: `data-act-remove="${this.esc(item.object_id)}"`, icon: ACTION_LOOK.remove.icon, label: this.t("actRemove"), hint: "actHintRemove", finding: down.key, plan: { kind: "remove_entity", object_id: item.object_id } });
       else if (steps.disable) out.push({ attr: `data-act-disable="${this.esc(item.object_id)}"`, icon: ACTION_LOOK.disable.icon, label: this.t("actDisable"), hint: "actHintDisable", finding: down.key, plan: { kind: "disable_entity", object_id: item.object_id } });
     }
     const blocked = item.object_type === "automation" ? open.find(f => ["automation.blocked", "automation.dead_condition", "automation.dead_actions"].includes(f.rule_id)) : null;
@@ -16546,7 +16550,7 @@ class DetailActionsMixin {
     // Any entity can be switched off or hidden by a plan; a step that already answers a finding (disable, remove) is not offered twice.
     if (item.object_type === "entity") {
       const state = (target, icon) => out.push({ attr: `data-act-state="${this.esc(item.object_id)}|${target}"`, icon, label: this.t(`actState_${target}`), hint: `actStateHint_${target}` });
-      if (!item.disabled_by && !out.some(o => /data-act-(disable|remove)=/.test(o.attr))) state("disable", ACTION_LOOK.disable.icon);
+      if (!item.disabled_by && item.reason !== "not_provided" && !out.some(o => /data-act-(disable|remove)=/.test(o.attr))) state("disable", ACTION_LOOK.disable.icon);
       else if (item.disabled_by === "user") state("enable", "mdi:check-circle-outline");
       if (!item.disabled_by) state(item.hidden_by ? "unhide" : "hide", item.hidden_by ? "mdi:eye-outline" : "mdi:eye-off-outline");
     }
@@ -30680,11 +30684,15 @@ const FC_USER_ICONS = { automation: "mdi:robot-outline", script: "mdi:script-tex
 Object.assign(TEXT.de, {
   plainSince_entity_state_unknown: "Seit {span} kommt kein Wert an.", plain_entity_state_unknown_may_long: "Entweder kommt er nicht an, oder in diesem Zustand gibt es keinen.",
   plain_entity_state_unknown_may_parts: "Das Gerät liefert andere Werte. Manche Entitäten haben nur in bestimmten Zuständen einen Wert.",
+  plainStillNeeded: "Etwas rechnet noch damit. Richte es wieder ein oder trag einen Ersatz ein.",
+  plainStillSafety: "Das gehört zu etwas Sicherheitsrelevantem. Prüfe, ob es noch gebraucht wird.",
   plainSince_entity_state_unavailable: "Seit {span} nicht erreichbar.", plainSince_device_down: "Das Gerät antwortet seit {span} nicht.",
 });
 Object.assign(TEXT.en, {
   plainSince_entity_state_unknown: "No value has arrived for {span}.", plain_entity_state_unknown_may_long: "Either it does not arrive, or there is none in this state.",
   plain_entity_state_unknown_may_parts: "The device delivers other values. Some entities have a value only in certain states.",
+  plainStillNeeded: "Something still counts on it. Set it up again or enter a replacement.",
+  plainStillSafety: "This belongs to something that matters for safety. Check whether it is still needed.",
   plainSince_entity_state_unavailable: "Not reachable for {span}.", plainSince_device_down: "The device has not answered for {span}.",
 });
 
@@ -30749,17 +30757,23 @@ class FcInfoMixin {
     return TEXT.en[`plain_automation_${rule}_is`] ? `automation_${rule}` : "";
   }
 
+  // What stands in place of "a leftover" for a gone entity that is still needed (urgency.py); "" for any other finding.
+  stillMay(f) {
+    if (!f.still_needed) return "";
+    return this.t((f.impact_facts || []).some(x => x.fact === "used_by_active") ? "plainStillNeeded" : "plainStillSafety");
+  }
+
   // What is the matter and what may be behind it, as two sentences; ``outage`` says that it is an outage of a device or an entity.
   fcPlainParts(f, key, obj) {
     const id = this.fcPlainId(f);
     if (!id) return { what: this.findingTitle(f), may: "", outage: false };
     // An outage of a device or an entity says how long in its sentence, once.
-    const outage = OUTAGE_RULES.includes(f.rule_id) && ["device", "entity"].includes(obj?.object_type), since = Date.parse(f.first_detected_at);
+    const outage = this.outageRule(f) && ["device", "entity"].includes(obj?.object_type), since = Date.parse(f.first_detected_at);
     const hours = since ? Math.max(0, (Date.now() - since) / 3600000) : 0, long = outage && hours >= 24;
     const head = outage && since && TEXT.en[`plainSince_${id}`] ? this.t(`plainSince_${id}`, { span: this.spanText(hours) }) : this.t(`plain_${id}_is`);
     const may = f.value_at_times && TEXT.en[`plain_${id}_may_parts`] ? `plain_${id}_may_parts` : long && TEXT.en[`plain_${id}_may_long`] ? `plain_${id}_may_long` : `plain_${id}_may`;
     const named = id === "missing" && f.affected_object && ["automation", "script", "dashboard"].includes(obj?.object_type) ? obj.object_type : "";
-    return { what: named ? this.t(`fcBroken_${named}`, { target: f.affected_object }) : head, may: this.t(named ? "fcBrokenMay" : may, { target: f.affected_object || "?" }), outage };
+    return { what: named ? this.t(`fcBroken_${named}`, { target: f.affected_object }) : head, may: this.stillMay(f) || this.t(named ? "fcBrokenMay" : may, { target: f.affected_object || "?" }), outage };
   }
 
   fcSection(label, side, body) { return `<div class="fcsec"><p class="fcseclab"><strong>${label}</strong>${side ? `<span>${side}</span>` : ""}</p>${body}</div>`; }
@@ -30864,7 +30878,7 @@ class FcInfoMixin {
     const id = main ? this.fcPlainId(main) : "";
     const same = unit.every(f => f.rule_id === unit[0].rule_id);
     const what = id ? this.t(`plain_${id}_is`) : this.t(same ? "fcManySame" : "fcManyMixed", { n });
-    const may = id ? this.t(main.value_at_times && TEXT.en[`plain_${id}_may_parts`] ? `plain_${id}_may_parts` : `plain_${id}_may`, { target: main.affected_object || "?" }) : this.t("fcManyMay");
+    const may = id ? this.stillMay(main) || this.t(main.value_at_times && TEXT.en[`plain_${id}_may_parts`] ? `plain_${id}_may_parts` : `plain_${id}_may`, { target: main.affected_object || "?" }) : this.t("fcManyMay");
     const ordered = [...unit].sort((a, b) => Number(this.findingKey(b) === key) - Number(this.findingKey(a) === key));
     const rows = ordered.map(f => {
       const k = this.findingKey(f), o = this.findObject(k), self = k === key;

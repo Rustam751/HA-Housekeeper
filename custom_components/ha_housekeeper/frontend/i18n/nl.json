@@ -8382,5 +8382,7 @@
 "plain_script_rejected_may": "Er zit een fout in, of het heeft iets nodig wat ontbreekt.",
 "fcRecFixRejected": "Open de editor en verhelp de fout. Daarvoor kan er niets worden opgeslagen.",
 "monitorReason_automation.rejected": "Automatisering geweigerd",
-"monitorReason_script.rejected": "Script geweigerd"
+"monitorReason_script.rejected": "Script geweigerd",
+"plainStillNeeded": "Iets rekent er nog op. Stel het opnieuw in of vul een vervanging in.",
+"plainStillSafety": "Dit hoort bij iets dat belangrijk is voor de veiligheid. Controleer of het nog nodig is."
 }
