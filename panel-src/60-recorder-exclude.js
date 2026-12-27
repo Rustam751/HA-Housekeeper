@@ -48,7 +48,7 @@ class ExcludeMixin {
 
   // What the recorder keeps out already, from the lists in view.
   excludedIds() {
-    return new Set([...(this.costs?.entities || []), ...(this.storms?.entities || [])].filter(e => e.excluded).map(e => e.entity_id));
+    return new Set([...(this.costs?.entities || []), ...(this.storms?.entities || []), ...(this.space?.result?.entities || [])].filter(e => e.excluded).map(e => e.entity_id));
   }
 
   // An excluded entity stays pickable: it adds nothing to the block, but its old rows can be trimmed.

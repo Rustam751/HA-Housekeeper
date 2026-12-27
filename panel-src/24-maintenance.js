@@ -85,7 +85,14 @@ class MaintenanceMixin {
       { label: this.t("recorderSumExcluded"), value: this.formatNumber(all.filter(e => e.excluded).length), tone: "mute", lf: ["costlist", "state", "excluded"] },
       { label: this.t("recorderSumUnused"), value: this.formatNumber(all.filter(e => !e.used).length), tone: "mute", lf: ["costlist", "state", "unused"] },
     ]) : "";
-    const stats = (c.statistics || []).length ? this.sysList("recorder_stats", c.statistics, {
+    const stats = this.costStatsList();
+    const snippet = this.excludeCard(this.suggestedExclusions(), { only: false });
+    // The key figures stand free above the card of the list, with the usual gap.
+    return `<div class="stack">${bar("", `data-costs-load${this.costsError ? "" : " data-refresh"}`, "reccost")}${this.costsError ? this.notice("err", this.costsError) : ""}${tiles}<div class="panel"><p class="factnote">${this.esc(summary)}</p>${snippet}${list}${stats ? this.fold("recorder_stats", { title: this.t("recorderStats"), pill: this.formatNumber((c.statistics || []).length) }, stats, false) : ""}</div></div>`;
+  }
+
+  costStatsList() {
+    return (this.costs?.statistics || []).length ? this.sysList("recorder_stats", this.costs.statistics, {
       sort: "rows", dir: "desc", tie: x => x.statistic_id, empty: "recorderNone",
       sorts: [{ key: "rows", label: "recorderColRows", dir: "desc", get: x => x.rows ?? 0 }, { key: "id", label: "recorderColStat", dir: "asc", get: x => x.statistic_id }],
       text: x => x.statistic_id,
@@ -95,9 +102,6 @@ class MaintenanceMixin {
         { key: "rows", label: "recorderColRows", dir: "desc", cell: x => this.esc(this.formatNumber(x.rows)) },
       ],
     }) : "";
-    const snippet = this.excludeCard(this.suggestedExclusions(), { only: false });
-    // The key figures stand free above the card of the list, with the usual gap.
-    return `<div class="stack">${bar("", `data-costs-load${this.costsError ? "" : " data-refresh"}`, "reccost")}${this.costsError ? this.notice("err", this.costsError) : ""}${tiles}<div class="panel"><p class="factnote">${this.esc(summary)}</p>${snippet}${list}${stats ? this.fold("recorder_stats", { title: this.t("recorderStats"), pill: this.formatNumber((c.statistics || []).length) }, stats, false) : ""}</div></div>`;
   }
 
   // One line per check; `level` decides the colour.

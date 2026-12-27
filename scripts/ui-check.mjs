@@ -106,6 +106,8 @@ for (const [tab, id] of [["apps", "app:45df7312_zigbee2mqtt"], ["core", "integra
 for (const tab of ["folder", "misc", "starts"]) VIEWS[`storage_${tab}`] = `view=storage&demo=1&vtab=${tab}`;
 // The recorder: the text for the exclusion inside the open entry while something excluded is still stored.
 Object.assign(VIEWS, { recorder_yaml: "view=recorder&demo=space&wexclude=sensor.fritz_download" });
+// The storage space of the recorder: measured, open, not measured yet, running, cut short, and the former page.
+Object.assign(VIEWS, { recorder_space: "view=recorder&demo=space&vtab=costs", recorder_space_open: "view=recorder&demo=space&vtab=costs&wid=weather.zuhause", recorder_space_never: "view=recorder&demo=space&vtab=costs&space=never", recorder_space_running: "view=recorder&demo=space&vtab=costs&space=running", recorder_space_stopped: "view=recorder&demo=space&vtab=costs&space=stopped", recorder_space_classic: "view=recorder&demo=space&vtab=costs&fpage=classic" });
 // The cleanup tour: the start, a card of each stage, an answered one, the end, and the classic form.
 for (const n of [0, 1, 2, 3, 4, 5, 6]) VIEWS[`tour_${n}`] = `tour=${n}`;
 Object.assign(VIEWS, { tour_done: "tour=1&tdone=1", tour_classic: "tour=1&fpage=classic", tour_stale: "tour=1&tstale=1", tour_alike: "tour=1&tstale=2" });

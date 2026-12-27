@@ -16,7 +16,7 @@ class RecorderNewMixin {
     const tab = this.viewTabOf("recorder", tabs, "load"), page = { id: "recorder", tab, tabs };
     // The two queries of the recorder run one after the other: the one of the open tab first.
     if (tab === "db") { this.ensureDbHealth(); if (this.dbHealth || this.dbError) this.ensureStorms(); return this.worklist({ ...page, body: this.dbCard() }); }
-    if (tab === "costs") return this.worklist({ ...page, body: this.recorderCard() });
+    if (tab === "costs") return this.spaceViewNew(page);
     this.ensureStorms();
     if (r || this.stormsError) this.ensureDbHealth();
     const windows = [[1, "relWindow1"], [7, "relWindow7"], [30, "relWindow30"]].map(([days, key]) => `<button type="button" class="chip ${this.stormsWindow === days ? "active" : ""}" data-storm-window="${days}" aria-pressed="${this.stormsWindow === days}">${this.t(key)}</button>`).join("");

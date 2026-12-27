@@ -19,7 +19,7 @@
   };
   window.SPACE = (t, msg) => {
     const server = q.get("dbkind") === "server", mode = q.get("space");
-    if (t.endsWith("/recorder_costs")) return { available: true, busy: false, cached: false, took_ms: 2100, computed_at: now - 240, age_seconds: 240, stale: false, keep_days: 10, size_bytes: 3.4 * GB, total_states: 14500000, statistics_total: 143, limit: 40, entities: ROWS.map(cost), statistics: [["sensor.strom_gesamt", 26280], ["sensor.bad_temperatur", 21900], ["sensor.waschmaschine_leistung", 17520], ["sensor.gas", 8760], ["sensor.pv", 4380]].map(([statistic_id, rows]) => ({ statistic_id, rows, known: true })) };
+    if (t.endsWith("/recorder_costs")) return { available: true, busy: false, cached: false, took_ms: 2100, computed_at: now - 240, age_seconds: 240, stale: false, keep_days: 10, size_bytes: 3.4 * GB, total_states: 14500000, statistics_total: 2140000, limit: 40, entities: ROWS.map(cost), statistics: [["sensor.strom_gesamt", 26280], ["sensor.bad_temperatur", 21900], ["sensor.waschmaschine_leistung", 17520], ["sensor.gas", 8760], ["sensor.pv", 4380]].map(([statistic_id, rows]) => ({ statistic_id, rows, known: true })) };
     if (t.endsWith("/entity_space")) {
       if (mode === "never") return { available: true, running: false, result: null };
       if (mode === "running") return { available: true, running: true, result: null, progress: { share: 0.6, phase: "attrs", stopping: false, elapsed: 80, left: 55 }, interim: ranking(ROWS.slice(0, 4)) };

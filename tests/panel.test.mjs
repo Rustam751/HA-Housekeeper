@@ -14511,3 +14511,101 @@ test("a list of the shared frame can show columns under their titles", () => {
   assert.equal(made.join(), "a,b", "only what is on screen is drawn");
   assert.equal((el.styles().match(/\.wlfields\{display/g) || []).length, 1, "no other part of the panel uses the name");
 });
+
+const SPACE_MB = 1048576;
+function spacePanel() {
+  const { el } = panel("en", { setTimeout }), calls = [];
+  el.prefs = { ...el.prefs, pages: "new" }; el._fxMode = "split"; el.render = () => {}; el.view = "recorder"; el.viewTab = { recorder: "costs" };
+  el._costsRequested = el._spaceRequested = el._dbRequested = true; el._stormsRequested = el.stormsWindow;
+  el._hass = { language: "en", callWS: async msg => { calls.push(msg); return { available: true, busy: false, running: Boolean(msg.start), result: null, found: true, total: 5, read: 5, chars: 100, keys: [{ key: "forecast", chars: 90, share: 0.9, rows: 5, changes: 4, alone: 0, driver: true }], rest: { keys: 0, chars: 0 } }; } };
+  el.data = { ...DATA, objects: [...DATA.objects, { object_type: "config_entry", object_id: "hub", name: "Hub" }, ...["idle", "extra", "used", "out", "late"].map(id => ({ object_type: "entity", object_id: `sensor.${id}`, name: id, config_entry_id: id === "used" ? "hub" : "" })), { object_type: "entity", object_id: "sensor.idle2", name: "idle2", config_entry_id: "hub" }] };
+  const cost = (id, states, over = {}) => ({ entity_id: `sensor.${id}`, name: id, states, states_24h: 500, states_7d: 3500, per_day_avg: 480, share: 1, used: 0, has_statistics: false, known: true, excluded: false, suggest_exclude: false, ...over });
+  el.costs = { available: true, busy: false, computed_at: 1, keep_days: 10, statistics_total: 900, statistics: [{ statistic_id: "sensor.used", rows: 700 }], entities: [cost("used", 9000, { used: 2 }), cost("late", 800, { suggest_exclude: true }), cost("out", 700, { excluded: true })] };
+  const ent = (id, states, attrs, over = {}) => ({ entity_id: `sensor.${id}`, rows: 100, rows_24h: 50, states_bytes: states * SPACE_MB, attrs_bytes: attrs * SPACE_MB, bytes: (states + attrs) * SPACE_MB, variants: 1, shared: 0, used: 0, has_statistics: false, known: true, excluded: false, suggest_exclude: false, ...over });
+  const result = { state: "done", read_share: 1, computed_at: 1, took_ms: 60000, scaled: true, estimated: false, states_table: 300 * SPACE_MB, attrs_table: 200 * SPACE_MB, entities_total: 40, loose_attrs_bytes: 0, loose_attrs_rows: 0,
+    entities: [ent("used", 90, 1, { used: 2 }), ent("extra", 2, 60), ent("idle", 30, 1, { suggest_exclude: true }), ent("idle2", 10, 1, { suggest_exclude: true }), ent("small", 1, 5), ent("out", 20, 0, { excluded: true })] };
+  el.space = { available: true, running: false, result };
+  return { el, calls, result, ent };
+}
+const spaceRows = html => [...html.matchAll(/data-wl-row="sensor\.([^"]*)"/g)].map(m => m[1]).join();
+const settle = () => new Promise(done => setTimeout(done, 20));
+
+test("the space lists first what can be left out", () => {
+  const { el } = spacePanel();
+  let html = el.recorderView();
+  assert.equal(spaceRows(html), "idle,idle2,late,extra,used,small,out");
+  const cells = [...html.matchAll(/data-wl-filter="kind\|(\w+)"[^>]*><b>(\d+)<\/b><strong>[^<]*<\/strong><small>([^<]*)</g)].map(m => [m[1], Number(m[2]), m[3]]);
+  assert.equal(cells.map(c => `${c[0]}:${c[1]}`).join(), "drop:3,attrs:1,rest:2,out:1");
+  assert.ok(cells[0][2].includes("42 MB") && cells[1][2].includes("62 MB") && cells[2][2].includes("97 MB") && cells[3][2].includes("20 MB"));
+  assert.ok(html.split('data-wl-row="sensor.late"')[1].split("data-wl-row")[0].includes(el.t("spNotMeasured")));
+  assert.ok(html.includes('data-wl-filter="entry|hub"') && html.includes("wlfields") && html.includes("700"));
+  el.lv.wl_recorder_costs.f = { entry: ["hub"] };
+  html = el.recorderView();
+  assert.ok(spaceRows(html) === "idle2,used" && html.includes('data-wl-filter="entry|hub" aria-pressed="true"'));
+  el.lv.wl_recorder_costs.f = {}; el.wlOpen = "sensor.idle"; html = el.recorderView();
+  assert.ok(html.includes('class="btn primary" data-rec-exclude="sensor.idle"') && html.includes(el.t("spNoSmaller")));
+  el.wlOpen = "sensor.used"; html = el.recorderView();
+  assert.ok(!html.includes('class="btn primary" data-rec-') && html.includes("3,500"));
+  el.wlOpen = "sensor.out"; html = el.recorderView();
+  assert.ok(html.includes('class="btn primary" data-rec-trim="sensor.out"'));
+  el.excludeSel.add("sensor.out"); html = el.recorderView();
+  assert.ok(html.includes("data-trim-plan") && !html.includes("exblock"));
+  el.costs.entities = []; assert.ok(!el.recorderView().includes("exblock"), "only the measurement knows that it is excluded");
+  assert.ok(el._exporters.reccost.sections[0].rows()[0].includes(31 * SPACE_MB));
+});
+
+test("the space is honest about a measurement that is missing, running or cut short", async () => {
+  const { el, calls, result, ent } = spacePanel();
+  el.space = { available: true, running: false, result: null };
+  let html = el.recorderView(); await settle();
+  assert.ok(spaceRows(html) === "late,used,out" && html.includes('class="btn primary" data-space-start') && !/\d MB/.test(html.split("howto")[0]));
+  assert.ok(!calls.some(c => c.start), "nothing starts by itself");
+  el.excludeSel.add("sensor.used");
+  el.space = { available: true, running: true, result: null, progress: { share: 0.4, phase: "states", left: 30, stopping: false }, interim: { entities: [ent("used", 8, 0)] } };
+  html = el.recorderView();
+  assert.ok(html.includes("data-space-stop") && html.includes('aria-valuenow="40"') && el.excludeSel.has("sensor.used") && spaceRows(html).includes("late"));
+  el.excludeSel.clear();
+  el.space = { available: true, running: false, result: { ...result, state: "stopped", read_share: 0.3 } };
+  html = el.recorderView();
+  assert.ok(html.includes("30 %") && !html.includes("42 MB") && !html.includes('data-wl-filter="kind|attrs"'));
+  assert.ok(!/ %<\/small>/.test(html.split("fxrows")[1]) && !html.includes("wlsplit"), "no share and no parts of sizes that are not complete");
+  el.space = { available: true, running: false, result: { ...result, scaled: false, states_table: null, attrs_table: null } };
+  html = el.recorderView();
+  assert.ok(html.includes(el.t("spaceUnscaled")) && !/NaN|undefined|null/.test(html));
+  const old = result.entities.map(({ rows_24h, used, has_statistics, known, excluded, suggest_exclude, ...rest }) => rest);
+  el.space = { available: true, running: false, result: { ...result, entities: old } };
+  html = el.recorderView();
+  assert.ok(html.includes("–") && !/NaN|undefined/.test(html) && html.includes('data-wl-filter="kind|drop"'));
+  el.costs = null; el.costsError = "Boom"; el.space = null;
+  html = el.recorderView();
+  assert.ok(!html.includes("wllist"), "nothing is claimed while the measurement is not known");
+});
+
+test("extra data is read only for an entity somebody opened", async () => {
+  const { el, calls } = spacePanel(), read = () => calls.filter(c => c.type.endsWith("/entity_attributes")).map(c => c.entity_id).join();
+  el._fxMode = "wide"; el.lvState("wl_recorder_costs", "rank", "asc").f = { kind: ["attrs"] };
+  let html = el.recorderView(); await settle();
+  assert.ok(html.includes("wldet") && html.includes('data-space-attrs="sensor.extra"')); assert.equal(read(), "");
+  el.wlOpen = "sensor.extra"; el.recorderView(); el.recorderView(); await settle(); html = el.recorderView(); await settle();
+  assert.equal(read(), "sensor.extra"); assert.ok(html.includes("forecast"));
+  el.lv.wl_recorder_costs.f = {}; el.wlOpen = "sensor.small"; html = el.recorderView(); await settle();
+  assert.equal(read(), "sensor.extra"); assert.ok(html.includes('data-space-attrs="sensor.small"'));
+});
+
+test("every way to the space lands at its list", async () => {
+  const { el } = spacePanel(), root = (name, value) => ({ querySelector: () => null, querySelectorAll: sel => (sel === `[data-space-${name}]` ? root.hits = [{ dataset: { [`space${name[0].toUpperCase()}${name.slice(1)}`]: value, spaceId: "sensor.extra" } }] : []) });
+  const click = (name, value) => { el.bindSpace(root(name, value)); root.hits[0].onclick(); };
+  el.lvState("wl_recorder_costs", "rank", "asc").q = "nothing like it";
+  el.view = "inventory"; click("goto", "db");
+  let html = el.recorderView();
+  assert.ok(el.view === "recorder" && el.viewTab.recorder === "costs" && el.wlOpen === "sensor.extra" && html.includes("wldet"));
+  el.viewTab.recorder = "load"; click("look", "sensor.unknown");
+  html = el.recorderView();
+  assert.ok(el.viewTab.recorder === "costs" && el.wlOpen === "sensor.unknown" && html.includes('data-wl-row="sensor.unknown"'), "also when the measurement does not list it");
+  el.space = { available: true, running: false, result: null };
+  assert.ok(el.spaceEntityPart("sensor.extra").includes(el.t("spGoto")));
+  el.prefs = { ...el.prefs, pages: "classic" };
+  assert.ok(el.spaceEntityPart("sensor.extra").includes(el.t("spaceGoto")));
+  click("goto", "db"); assert.ok(el.viewTab.recorder === "db" && el.spaceOpen === "states");
+  el.viewTab.recorder = "load"; click("look", "sensor.unknown"); assert.ok(el.viewTab.recorder === "db" && el.spaceSelTop);
+});

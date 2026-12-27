@@ -207,7 +207,7 @@ class EntitySpaceMixin {
     if (row) value = `${this.esc(this.formatBytes(row.bytes))}<small>${this.esc(this.t("spaceSplit", { states: this.formatBytes(row.states_bytes), attrs: this.formatBytes(row.attrs_bytes) }))}</small>`;
     else if (s?.running) value = this.t("spaceFactRunning", { pct: this.spacePct(s.progress?.share) });
     else if (r) value = this.t("spaceNotTop", { n: this.formatNumber(r.entities.length) });
-    else value = `<button type="button" class="btn quiet" data-space-goto="db">${this.t("spaceGoto")}</button>`;
+    else value = `<button type="button" class="btn quiet" data-space-goto="db" data-space-id="${this.esc(id)}">${this.t(this.isClassic() ? "spaceGoto" : "spGoto")}</button>`;
     return value;
   }
 
@@ -255,6 +255,7 @@ class EntitySpaceMixin {
       ev?.stopPropagation();
       const tab = el.dataset.spaceGoto;
       this.noteJump?.("recorder");
+      if (tab === "db" && !this.isClassic()) { this.view = "recorder"; this.selected = null; this.trail = []; this.spaceGoTo(el.dataset.spaceId); this.render(); return; }
       this.view = "recorder"; (this.viewTab ||= {}).recorder = tab; this.pages = {}; this.selected = null; this.trail = [];
       if (tab === "db") { this.spaceOpen = "states"; this.ensureSpace(); }
       this.render();
@@ -272,6 +273,7 @@ class EntitySpaceMixin {
       this.loadSpaceAttrs(id);
       if (obj) { this.openObject(obj); return; }
       // An entity the inventory does not know has no page: its attributes open below the measurement instead.
+      if (!this.isClassic()) { this.spaceGoTo(id); this.render(); return; }
       (this.viewTab ||= {}).recorder = "db"; this.spaceOpen = "states"; this.spaceSel = id; this.spaceSelTop = true; this.ensureSpace(); this.render();
     });
   }
