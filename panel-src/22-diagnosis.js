@@ -4,7 +4,7 @@ class DiagnosisMixin {
     if (!value) return "";
     const diff = (Date.now() - new Date(value).getTime()) / 1000;
     if (!(diff >= 0)) return "";
-    const rtf = new Intl.RelativeTimeFormat(this.lang, { numeric: "auto" });
+    const rtf = this.formatter("ago", lang => new Intl.RelativeTimeFormat(lang, { numeric: "auto" }));
     for (const [unit, secs] of [["day", 86400], ["hour", 3600], ["minute", 60]]) {
       if (diff >= secs) return rtf.format(-Math.floor(diff / secs), unit);
     }
