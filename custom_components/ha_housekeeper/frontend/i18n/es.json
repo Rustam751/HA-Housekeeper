@@ -8913,5 +8913,17 @@
 "tourFold": "Tarjetas (quedan {n})",
 "tourDoneHead": "Respondidas",
 "tourMore": "Mostrar {n} más",
-"tourSkippedTag": "saltada"
+"tourSkippedTag": "saltada",
+"tourObject": "Todo sobre este objeto",
+"tourMoreWays": "Más posibilidades",
+"tourPlanTag": "se prepara",
+"tourPageTag": "abre una página propia",
+"tourHaTag": "abre Home Assistant",
+"tourSkip": "Saltar",
+"tourTakeBack": "Retirar la respuesta",
+"tourFinal": "Ya está ejecutado o ajustado y aquí no se puede retirar.",
+"tourAnsweredAt": "Respondida el {date}",
+"tourUntil": "Vuelve el {date}.",
+"tourToOpen": "Seguir con las tarjetas abiertas",
+"tourKeys": "Las teclas 1 a {n} responden"
 }

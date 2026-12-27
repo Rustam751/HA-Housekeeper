@@ -72,8 +72,9 @@ class TourMixin {
     const said = this.tourDone ? list.done.find(c => c.id === this.tourDone) : null;
     if (said) return said;
     this.tourDone = "";
-    const at = list.open.find(c => c.keys.includes(this.fcFocus)) || list.open.find(c => !c.skipped) || null;
-    if (at) this.fcFocus = at.key;
+    const at = list.open.find(c => c.keys.includes(this.fcFocus)) || list.open.find(c => !c.skipped && this._tourAfter?.includes(c.key)) || list.open.find(c => !c.skipped) || null;
+    // The card after this one is the next to open, also when the person began in the middle of the list.
+    if (at) { this.fcFocus = at.key; this._tourAfter = list.open.slice(list.open.indexOf(at) + 1).map(c => c.key); }
     return at;
   }
 
@@ -82,7 +83,7 @@ class TourMixin {
     if (!card) return;
     this.tourDone = card.entry ? id : "";
     if (!card.entry) { this.fcFocus = card.key; if (n === 4) this.fcNewAt = { id, stage: 4, key: card.key }; }
-    this.decide = null; this.markForm = null; this.fcMarkCtx = null; this.tourListOn = false;
+    this.decide = null; this.markForm = null; this.fcMarkCtx = null; this.tourFold = null; this.tourListOn = false;
     this.render();
     this.tourShow(true);
   }
@@ -125,6 +126,7 @@ class TourMixin {
   }
 
   bindTour(root) {
+    this.bindTourCards(root);
     root.querySelectorAll("[data-tour-open]").forEach(el => el.onclick = () => this.tourOpen(el.dataset.tourOpen));
     root.querySelectorAll("[data-tour-more]").forEach(el => el.onclick = () => { this.tourAll = el.dataset.tourMore; this.render(); });
     root.querySelectorAll("[data-tour-list]").forEach(el => el.onclick = () => { this.tourListOn = !this.tourListOn; this.render(); });

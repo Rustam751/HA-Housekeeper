@@ -13046,7 +13046,7 @@ test("the tour lists what is left and what was answered", () => {
   assert.equal(el.tourAt(1).key, key(9));
   assert.match(el.wizardView(), new RegExp(`data-tour-open="1:${key(9)}"[^>]*aria-current="true"`));
   el.data = { ...el.data, findings: el.data.findings.filter(f => f.key !== key(9)) };
-  assert.equal(el.tourAt(1).id, el.tourCards(1).open[0].id);
+  assert.equal(el.tourAt(1).key, key(10), "the one after it, not the first of the list");
 
   // Many cards: forty open rows and twenty answered ones, the rest on a click.
   const many = tourPanel({ 1: cards(300) }, { findings: cards(300).map((k, i) => tourFinding(k, { ignored: i < 50 })), objects, log: cards(50).map((k, i) => answer(`m${i}`, k, "later")) }).el;
@@ -13057,4 +13057,104 @@ test("the tour lists what is left and what was answered", () => {
   el.prefs = { ...el.prefs, pages: "classic" };
   assert.ok(!el.wizardView().includes("data-tour-open"));
   assert.match(el.wizardView(), /fccard2/);
+});
+
+// Three outages that can be answered: ``calls`` keeps what is asked of the server.
+function tourOutages(extra = {}, callWS = null) {
+  const calls = [], keys = ["a", "b", "c"], findings = keys.map(k => tourFinding(k));
+  const objects = keys.map(k => ({ object_type: "entity", object_id: `sensor.${k}`, name: `Sensor ${k}`, status: "unavailable", platform: "mqtt" }));
+  const env = tourPanel({ 1: keys }, { findings, objects, callWS: async msg => { calls.push(msg); return msg.type.endsWith("/first_cleanup") ? env.el.fc : callWS ? callWS(msg) : {}; }, ...extra }), { el } = env;
+  el.reloadAfterDecision = () => {};
+  const head = { focused: 0, setAttribute() {}, focus() { this.focused++; } }, card = { getBoundingClientRect: () => ({ top: 100 }), querySelector: () => head };
+  el.shadowRoot.querySelector = sel => (sel === ".fccard" ? card : sel === ".fccard h3" ? head : null);
+  return { ...env, calls, head, asked: type => calls.filter(c => c.type === `ha_housekeeper/${type}`) };
+}
+
+test("one click answers a card of the tour and shows the next one", async () => {
+  const { el, asked, head } = tourOutages();
+  assert.equal(el.tourAt(1).key, "a");
+  assert.match(el.wizardView(), /data-tour-answer="snooze"/);
+  const twice = [el.tourAnswer("snooze"), el.tourAnswer("snooze")];
+  assert.deepEqual(await Promise.all(twice), [true, false]);
+  assert.deepEqual(asked("ignore").map(c => [c.finding_key, c.kind, c.days]), [["a", "snooze", 90]], "asked once, with the usual time");
+  el.wizardView();
+  assert.equal(await el.tourAnswer("snooze"), false, "a second click within the moment does nothing");
+  assert.equal(asked("ignore").length, 1);
+  assert.equal(el.tourAt(1).key, "b");
+  assert.ok(head.focused > 0, "the heading of the next card has the focus");
+  assert.match(el.wizardView(), /2 of 3 cards left/);
+
+  // A way that needs a plan is only marked.
+  el._tourSaid = 0;
+  const plan = el.wizardView().match(/data-tour-answer="(obj:[^"]+)"[^>]*data-tour-plan/)?.[1];
+  assert.ok(plan, "the card offers a plan");
+  assert.equal(await el.tourAnswer(plan), true);
+  assert.deepEqual([...el.fcLogGet()].map(e => e.action), ["later", "pick"]);
+  assert.equal(asked("cleanup_plan").length + asked("plan_create").length + asked("plan").length, 0);
+  assert.equal(el.tourAt(1).key, "c");
+
+  // The note is folded until it is clicked, also when it is what is recommended.
+  const other = tourOutages(), note = other.el;
+  note.fcRecCard = () => ({ act: "mark", head: "Note", body: "It is off on purpose." });
+  assert.match(note.wizardView(), /class="trans rec"[^>]*data-tour-answer="mark"[^>]*aria-expanded="false"/);
+  assert.ok(!note.wizardView().includes("data-fc-markkind"));
+  await note.tourAnswer("mark");
+  assert.match(note.wizardView(), /data-fc-markkind/);
+  assert.equal(other.calls.filter(c => /ignore|mark_set/.test(c.type)).length, 0);
+
+  // Saving fails: the card stays, and so does the figure.
+  const bad = tourOutages({}, msg => { if (msg.type.endsWith("/ignore")) throw new Error("no"); return {}; });
+  bad.el.wizardView();
+  await bad.el.tourAnswer("snooze");
+  assert.equal(bad.el.tourAt(1).key, "a");
+  assert.match(bad.el.wizardView(), /3 of 3 cards left/);
+
+  // Nothing recommended: no button is filled, and the reason stands above them.
+  const none = tourOutages().el;
+  none.fcRecCard = () => ({ act: "none", head: "Your call", body: "Nothing speaks for one answer." });
+  assert.ok(!/class="trans rec"/.test(none.wizardView()));
+  assert.match(none.wizardView(), /Nothing speaks for one answer\.[\s\S]*data-tour-answer=/);
+});
+
+test("the number keys answer only when a card is in front", async () => {
+  const { el, asked } = tourOutages();
+  const press = (extra = {}, path = [el]) => { el._tourSaid = 0; el.wizardView(); return el.tourKey({ key: "1", composedPath: () => path, preventDefault() {}, stopPropagation() {}, ...extra }); };
+  el.fcRecCard = () => ({ act: "later", head: "Later", body: "" });
+  const field = { localName: "input", matches: s => s.includes("input") };
+  assert.equal(press({}, [field, el]), false, "in a field");
+  assert.equal(press({}, [{ localName: "ha-dialog" }]), false, "outside the panel");
+  for (const mod of ["ctrlKey", "metaKey", "altKey", "shiftKey", "repeat"]) assert.equal(press({ [mod]: true }), false, mod);
+  assert.equal(press({ key: "0" }), false);
+  el.quickOpen = true; assert.equal(press(), false, "the search is open"); el.quickOpen = false;
+  el.activeModal = () => ({}); assert.equal(press(), false, "a dialog is open"); delete el.activeModal;
+  const find = el.shadowRoot.querySelector;
+  el.shadowRoot.querySelector = s => (s.includes("[open]") ? {} : find(s)); assert.equal(press(), false, "a menu is open"); el.shadowRoot.querySelector = find;
+  el.wizardView(); el.view = "overview"; el.fcWiz.on = false; el._tourSaid = 0; assert.equal(el.tourKey({ key: "1", composedPath: () => [el], preventDefault() {}, stopPropagation() {} }), false, "another page"); el.fcWiz.on = true; el.view = "firstcleanup";
+  assert.equal(asked("ignore").length, 0);
+
+  // A way that cannot run in this mode does nothing.
+  el.data = { ...el.data, meta: { ...el.data.meta, protection: "read_only" } };
+  const html = el.wizardView(), locked = el._tourCard.numbered.findIndex(e => e.off);
+  if (locked >= 0) assert.equal(press({ key: String(locked + 1) }), false, "a locked way");
+  assert.ok(!/class="trans rec"[^>]*data-tour-plan/.test(html));
+  el.data = { ...el.data, meta: { ...el.data.meta, protection: "execute" } };
+
+  assert.equal(press(), true);
+  await new Promise(r => setImmediate(r));
+  assert.deepEqual(asked("ignore").map(c => c.kind), ["snooze"]);
+});
+
+test("an answered card shows its answer and can be taken back", () => {
+  const actions = ["later", "keep", "pick", "ran", "fixed", "limit", "rule"];
+  const log = actions.map((action, i) => ({ id: `e${i}`, stage: 1, key: "a", keys: ["a"], n: 1, action, name: `Card ${action}`, at: TOUR_AT }));
+  const { el, calls } = tourOutages({ log });
+  for (const [i, action] of actions.entries()) {
+    el.tourOpen(`done:e${i}`);
+    const html = el.wizardView().split('class="trbody"')[1];
+    assert.match(html, new RegExp(`<h3[^>]*>Card ${action}</h3>`));
+    assert.equal(html.includes(`data-fc-undo="e${i}"`), !["ran", "fixed", "limit", "rule"].includes(action), action);
+    assert.ok(!html.includes("data-tour-answer"), "looking changes nothing");
+  }
+  assert.equal(calls.filter(c => /ignore|first_cleanup_set|mark/.test(c.type)).length, 0);
+  assert.equal(el.fcLogGet().length, actions.length);
 });

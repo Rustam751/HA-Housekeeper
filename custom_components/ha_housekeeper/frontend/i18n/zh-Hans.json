@@ -8913,5 +8913,17 @@
 "tourFold": "卡片（还剩 {n}）",
 "tourDoneHead": "已回答",
 "tourMore": "再显示 {n} 张",
-"tourSkippedTag": "已跳过"
+"tourSkippedTag": "已跳过",
+"tourObject": "关于此对象的全部信息",
+"tourMoreWays": "更多选项",
+"tourPlanTag": "将加入准备列表",
+"tourPageTag": "打开单独页面",
+"tourHaTag": "打开 Home Assistant",
+"tourSkip": "跳过",
+"tourTakeBack": "撤回回答",
+"tourFinal": "这已执行或已设置，无法在此撤回。",
+"tourAnsweredAt": "回答于 {date}",
+"tourUntil": "将于 {date} 再次出现。",
+"tourToOpen": "继续处理未回答的卡片",
+"tourKeys": "数字键 1 到 {n} 可回答"
 }

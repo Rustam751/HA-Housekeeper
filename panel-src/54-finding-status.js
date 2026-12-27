@@ -682,6 +682,17 @@ class FindingStatusMixin {
     this.excForm = this.excForm?.here ? null : this.excForm; this.bulk = { kind, state: "keep", autoClear: kind === "mark", reason, days: kind === "status" ? this.defaultDays("keep") : kind === "mark" ? MARK_DAYS : 30, critical: kind === "status" && [...this.findSel].some(key => this.findingCritical(this.data.findings.find(f => f.key === key))), markKind: "", error: "" }; this.render();
     this.shadowRoot?.querySelector?.("[data-bulk-reason]")?.focus?.();
   }
+  async excUnknownOpen(findingKey, cardKeys = []) {
+    const finding = this.data.findings.find(f => f.key === findingKey);
+    if (!finding) return;
+    this._formAt = this.selected ? this.objectKey(this.selected) : "";
+    this.decide = null; this.markForm = null;
+    // On a card of several findings the rule is offered for every "unknown" one of them.
+    const card = cardKeys.map(key => this.data.findings.find(f => f.key === key)).filter(f => f?.rule_id === "entity.state_unknown");
+    await this.openExceptionFor([...new Set([finding, ...card].map(f => this.findingKey(f)))], "unknown");
+    if (this.excForm && this.fcWizOn()) { Object.assign(this.excForm, { fcKey: finding.key, fcKeys: [...new Set([finding, ...card].map(f => f.key))] }); this.render(); }
+  }
+
 
   bindFindingStatus(root) {
     root.querySelector("[data-fsel-exc]")?.addEventListener("click", async ev => {
@@ -700,16 +711,9 @@ class FindingStatusMixin {
       this.openExceptionFor([key]);
     });
     // "Unknown is normal here": the same rule form, narrowed to unknown; on a card of the cleanup it opens there.
-    root.querySelectorAll("[data-exc-unknown]").forEach(el => el.onclick = async ev => {
+    root.querySelectorAll("[data-exc-unknown]").forEach(el => el.onclick = ev => {
       ev.stopPropagation(); el.closest("details")?.removeAttribute("open");
-      const finding = this.data.findings.find(f => f.key === el.dataset.excUnknown);
-      if (!finding) return;
-      this._formAt = this.selected ? this.objectKey(this.selected) : "";
-      this.decide = null; this.markForm = null;
-      // On a card of several findings the rule is offered for every "unknown" one of them.
-      const card = JSON.parse(el.dataset.keys || "[]").map(key => this.data.findings.find(f => f.key === key)).filter(f => f?.rule_id === "entity.state_unknown");
-      await this.openExceptionFor([...new Set([finding, ...card].map(f => this.findingKey(f)))], "unknown");
-      if (this.excForm && this.fcWizOn()) { Object.assign(this.excForm, { fcKey: finding.key, fcKeys: [...new Set([finding, ...card].map(f => f.key))] }); this.render(); }
+      return this.excUnknownOpen(el.dataset.excUnknown, JSON.parse(el.dataset.keys || "[]"));
     });
     // A label from the menu of a row: that finding alone, in the same form as the selection bar.
     root.querySelectorAll("[data-row-label]").forEach(el => el.onclick = ev => {

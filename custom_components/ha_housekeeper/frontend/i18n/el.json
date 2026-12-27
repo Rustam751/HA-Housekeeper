@@ -8946,5 +8946,17 @@
   "tourFold": "Κάρτες (απομένουν {n})",
   "tourDoneHead": "Απαντημένες",
   "tourMore": "Εμφάνιση {n} ακόμη",
-  "tourSkippedTag": "παραλείφθηκε"
+  "tourSkippedTag": "παραλείφθηκε",
+  "tourObject": "Όλα για αυτό το αντικείμενο",
+  "tourMoreWays": "Περισσότερες επιλογές",
+  "tourPlanTag": "μπαίνει στο πλάνο",
+  "tourPageTag": "ανοίγει δική της σελίδα",
+  "tourHaTag": "ανοίγει το Home Assistant",
+  "tourSkip": "Παράλειψη",
+  "tourTakeBack": "Αναίρεση απάντησης",
+  "tourFinal": "Έχει ήδη εκτελεστεί ή ρυθμιστεί και δεν αναιρείται εδώ.",
+  "tourAnsweredAt": "Απαντήθηκε στις {date}",
+  "tourUntil": "Επιστρέφει στις {date}.",
+  "tourToOpen": "Συνέχεια με τις ανοιχτές κάρτες",
+  "tourKeys": "Τα πλήκτρα 1 έως {n} απαντούν"
 }

@@ -45,6 +45,7 @@ class SearchMixin {
   }
   // Ctrl K or ⌘ K opens it from anywhere on the page, before Home Assistant opens its own search.
   quickKey(ev) {
+    if (this.tourKey(ev)) return; // a number answers the open card of the cleanup
     if (!(ev.ctrlKey || ev.metaKey) || ev.altKey || ev.shiftKey || String(ev.key).toLowerCase() !== "k" || !this.data) return;
     ev.preventDefault(); ev.stopPropagation();
     this.quickShow();

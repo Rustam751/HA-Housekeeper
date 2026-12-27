@@ -92,7 +92,7 @@ class FindingsSideMixin {
     if (this._fxAsked === key) this._fxAsked = "";
     charts.set(key, chart || { kind: "none" });
     // It goes to its place without drawing the page again: the focus, an open menu and the scroll position stay.
-    const slot = this.data === data && this._fxWant === key && this.fxOn() ? this.shadowRoot?.querySelector?.("[data-fx-chart]") : null;
+    const slot = this.data === data && this._fxWant === key && (this.fxOn() || this.tourOn()) ? this.shadowRoot?.querySelector?.("[data-fx-chart]") : null;
     if (slot) slot.innerHTML = this.fxChartHtml(charts.get(key));
   }
 

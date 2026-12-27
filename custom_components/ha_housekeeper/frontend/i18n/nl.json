@@ -8913,5 +8913,17 @@
 "tourFold": "Kaarten (nog {n})",
 "tourDoneHead": "Beantwoord",
 "tourMore": "Nog {n} tonen",
-"tourSkippedTag": "overgeslagen"
+"tourSkippedTag": "overgeslagen",
+"tourObject": "Alles over dit object",
+"tourMoreWays": "Meer mogelijkheden",
+"tourPlanTag": "komt in het plan",
+"tourPageTag": "opent een eigen pagina",
+"tourHaTag": "opent Home Assistant",
+"tourSkip": "Overslaan",
+"tourTakeBack": "Antwoord terugnemen",
+"tourFinal": "Dit is al uitgevoerd of ingesteld en kan hier niet worden teruggenomen.",
+"tourAnsweredAt": "Beantwoord op {date}",
+"tourUntil": "Komt terug op {date}.",
+"tourToOpen": "Verder met de open kaarten",
+"tourKeys": "Cijfertoetsen 1 tot {n} antwoorden"
 }

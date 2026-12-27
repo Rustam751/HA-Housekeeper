@@ -1359,8 +1359,9 @@ class FirstCleanupMixin {
     const count = this.stageCount(n), look = this.fcWiz.look, tour = fresh && !look && !this.fcWiz.history ? { list: this.tourCards(n) } : null;
     if (tour) tour.at = this.tourAt(n, tour.list);
     const head = `<section class="panel fchead"><div class="pad"><div class="fcheadrow"><div><small class="fceyebrow">${this.fcShort() ? this.t("fcShortStep", { n: this.fcSteps().indexOf(n) + 1 }) : this.t("fcStageOf", { n })}</small><h2>${this.t(`fcStage${n}`)}</h2></div><span class="pill ${count ? "warn" : "ok"}">${count ? this.fcStagePill(n) : this.t(this.fcWord("fcStageClear", "fcStepClear"))}</span></div><p>${this.t(`fcStage${n}Hint`)}</p></div></section>`;
-    let body;
-    if (this.fcWiz.history) body = this.fcHistoryPanel();
+    let body = tour ? this.tourBody(n, tour.at) : null;
+    if (body !== null) { /* the new card */ }
+    else if (this.fcWiz.history) body = this.fcHistoryPanel();
     else if (n === 4 && look) body = this.findingsView();
     else if (n === 4) body = this.fcRoundCards();
     // Stage 2: the suggestions first, then the devices that are off for good; skipped ones come back through "Again".

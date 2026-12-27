@@ -9593,5 +9593,17 @@
 "tourFold": "Karty (zostáva {n})",
 "tourDoneHead": "Zodpovedané",
 "tourMore": "Zobraziť ďalšie ({n})",
-"tourSkippedTag": "preskočená"
+"tourSkippedTag": "preskočená",
+"tourObject": "Všetko o tomto objekte",
+"tourMoreWays": "Ďalšie možnosti",
+"tourPlanTag": "pripraví sa",
+"tourPageTag": "otvorí vlastnú stránku",
+"tourHaTag": "otvorí Home Assistant",
+"tourSkip": "Preskočiť",
+"tourTakeBack": "Vziať odpoveď späť",
+"tourFinal": "Toto je už vykonané alebo nastavené a tu sa to nedá vziať späť.",
+"tourAnsweredAt": "Zodpovedané {date}",
+"tourUntil": "Vráti sa {date}.",
+"tourToOpen": "Pokračovať otvorenými kartami",
+"tourKeys": "Klávesy 1 až {n} odpovedajú"
 }

@@ -8913,5 +8913,17 @@
 "tourFold": "Cartes (encore {n})",
 "tourDoneHead": "Répondu",
 "tourMore": "Afficher {n} de plus",
-"tourSkippedTag": "passée"
+"tourSkippedTag": "passée",
+"tourObject": "Tout sur cet objet",
+"tourMoreWays": "Autres possibilités",
+"tourPlanTag": "sera préparé",
+"tourPageTag": "ouvre une page à part",
+"tourHaTag": "ouvre Home Assistant",
+"tourSkip": "Passer",
+"tourTakeBack": "Reprendre la réponse",
+"tourFinal": "C’est déjà exécuté ou réglé et ne peut pas être repris ici.",
+"tourAnsweredAt": "Répondu le {date}",
+"tourUntil": "Revient le {date}.",
+"tourToOpen": "Continuer avec les cartes ouvertes",
+"tourKeys": "Touches 1 à {n} pour répondre"
 }

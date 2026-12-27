@@ -8913,5 +8913,17 @@
 "tourFold": "Schede (ancora {n})",
 "tourDoneHead": "Con risposta",
 "tourMore": "Mostra altre {n}",
-"tourSkippedTag": "saltata"
+"tourSkippedTag": "saltata",
+"tourObject": "Tutto su questo oggetto",
+"tourMoreWays": "Altre possibilità",
+"tourPlanTag": "viene preparato",
+"tourPageTag": "apre una pagina a parte",
+"tourHaTag": "apre Home Assistant",
+"tourSkip": "Salta",
+"tourTakeBack": "Ritira la risposta",
+"tourFinal": "È già stato eseguito o impostato e qui non si può ritirare.",
+"tourAnsweredAt": "Risposta data il {date}",
+"tourUntil": "Torna il {date}.",
+"tourToOpen": "Continua con le schede aperte",
+"tourKeys": "I tasti da 1 a {n} rispondono"
 }

@@ -10328,5 +10328,17 @@
 "tourFold": "Карточки (осталось {n})",
 "tourDoneHead": "С ответом",
 "tourMore": "Показать ещё {n}",
-"tourSkippedTag": "пропущена"
+"tourSkippedTag": "пропущена",
+"tourObject": "Всё об этом объекте",
+"tourMoreWays": "Другие варианты",
+"tourPlanTag": "будет подготовлено",
+"tourPageTag": "открывает отдельную страницу",
+"tourHaTag": "открывает Home Assistant",
+"tourSkip": "Пропустить",
+"tourTakeBack": "Отменить ответ",
+"tourFinal": "Это уже выполнено или настроено, здесь это не отменить.",
+"tourAnsweredAt": "Ответ дан {date}",
+"tourUntil": "Вернётся {date}.",
+"tourToOpen": "Дальше к открытым карточкам",
+"tourKeys": "Клавиши 1–{n} отвечают"
 }
