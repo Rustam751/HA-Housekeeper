@@ -23,7 +23,7 @@ from homeassistant.util.yaml import dump, load_yaml
 from .cleanup import USAGE_RELATIONS, registry_fingerprint
 from .const import MAX_FILE_BACKUP, MAX_PLAN_SNAPSHOTS
 from .dashboard_analysis import HELPER_DOMAINS
-from .service_check import SERVICE_KEYS, SERVICE_SHAPE, SKIPPED_KEYS
+from .service_check import CALLS, SERVICE_KEYS, SERVICE_SHAPE, SKIPPED_KEYS
 
 MAX_LISTED = 50  # changes and mentions kept per source in a plan; totals stay exact
 YAML_FILES = {"automation": "automations.yaml", "script": "scripts.yaml", "scene": "scenes.yaml"}
@@ -381,7 +381,8 @@ def source_keys(snapshot: dict[str, Any], entity_id: str, target_kind: str = "en
         {
             edge["source"]
             for edge in snapshot["edges"]
-            if edge["target"] == f"entity:{entity_id}" and edge["relation"] in USAGE_RELATIONS
+            if edge["target"] == f"entity:{entity_id}"
+            and edge["relation"] in USAGE_RELATIONS - {CALLS}  # a call names the key, not the ID
         }
     )
 

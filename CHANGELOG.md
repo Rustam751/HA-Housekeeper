@@ -59,6 +59,7 @@
   - Inventory: ring, table of types and list stay. A row opens beside them and says where an object comes from and who uses it. New is the filter by area.
   - Apps & integrations: the four tiles stay. Below them stands first what does not run, with the reason and the next step.
   - Dependencies: the start shows what most depends on and which device takes the most down with it. An object reads from left to right, with the way back.
+  - Scripts: whatever calls a script directly as an action (`action: script.name`) now counts as a use.
 - **Classic pages:** Under Settings → View, “Classic” brings back all previous pages with tiles and tables, the findings included.
 - **Dutch:** community translation by the-cyberspace.
 - **Rejected automations:** a finding of their own.

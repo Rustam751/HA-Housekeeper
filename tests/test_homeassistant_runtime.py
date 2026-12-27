@@ -411,6 +411,46 @@ async def test_scripts_and_scenes_are_inventoried_with_missing_references(
     assert ("scene:scene.evening", "entity:light.present") in targets
 
 
+async def test_a_direct_script_call_is_a_connection_but_no_reference_to_rewrite(
+    hass: HomeAssistant,
+) -> None:
+    """``action: script.x`` names the script by its key, which a renamed entity keeps."""
+    from homeassistant.helpers import entity_registry as er
+    from homeassistant.setup import async_setup_component
+
+    from custom_components.ha_housekeeper.cleanup import _used_by
+    from custom_components.ha_housekeeper.references import source_keys
+
+    er.async_get(hass).async_get_or_create(
+        "script", "script", "tidy", suggested_object_id="evening_tidy"
+    )
+    steps = [{"if": [], "then": [{"action": "script.tidy"}]}, {"action": "script.turn_on"}]
+    config = {
+        "script": {"tidy": {"sequence": []}, "outer": {"sequence": [{"action": "script.gone"}]}},
+        "automation": {
+            "id": "a",
+            "alias": "Morning",
+            "triggers": [{"trigger": "event", "event_type": "x"}],
+            "actions": steps,
+        },
+    }
+    assert await async_setup_component(hass, "script", config)
+    assert await async_setup_component(hass, "automation", config)
+    snapshot = await InventoryScanner(hass).async_scan()
+    calls = [e for e in snapshot["edges"] if e["relation"] == "CALLS"]
+    assert calls == [
+        {
+            "source": "automation:automation.morning",
+            "target": "entity:script.evening_tidy",
+            "relation": "CALLS",
+            "confidence": "certain",
+            "location": "actions/0/then/0/action",
+        }
+    ]
+    assert _used_by(snapshot["edges"], "entity:script.evening_tidy")
+    assert source_keys(snapshot, "script.evening_tidy") == []
+
+
 async def test_a_rejected_automation_is_found_in_a_real_scan(hass: HomeAssistant) -> None:
     """An automation Home Assistant could not load is one finding of its own, not an outage."""
     from homeassistant.setup import async_setup_component

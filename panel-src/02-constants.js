@@ -123,7 +123,7 @@ const SCHEME_ALIASES = { teal: "housekeeper", amber: "housekeeper", sage: "house
 // Helpers: config-entry domains (inventory type config_entry) and entity platforms (inventory type entity).
 // The helper domains (config-entry helpers) come from the backend with the inventory (meta.helper_domains), see helperDomain().
 const HELPER_PLATFORMS = new Set(["input_boolean", "input_button", "input_datetime", "input_number", "input_select", "input_text", "counter", "timer", "schedule", "group"]);
-const USAGE_RELATIONS = ["TRIGGERS_ON", "USES_AS_CONDITION", "TARGETS", "REFERENCES", "SHOWS", "INCLUDES"];
+const USAGE_RELATIONS = ["TRIGGERS_ON", "USES_AS_CONDITION", "TARGETS", "REFERENCES", "SHOWS", "INCLUDES", "CALLS"];
 
 // Pause after the last key stroke in a search field before the list is rebuilt.
 const SEARCH_DEBOUNCE_MS = 150;

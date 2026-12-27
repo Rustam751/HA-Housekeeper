@@ -23,6 +23,7 @@ from test_references import reload_services, write_config  # noqa: E402
 from custom_components.ha_housekeeper import cleanup_exec, references  # noqa: E402
 from custom_components.ha_housekeeper.cleanup import build_plan, merge_requests  # noqa: E402
 from custom_components.ha_housekeeper.cleanup_exec import _calls_check  # noqa: E402
+from custom_components.ha_housekeeper.conflicts import follows  # noqa: E402
 from custom_components.ha_housekeeper.fix_ways import _broken_ways  # noqa: E402
 from custom_components.ha_housekeeper.references import (  # noqa: E402
     action_exists,
@@ -33,6 +34,7 @@ from custom_components.ha_housekeeper.references import (  # noqa: E402
 from custom_components.ha_housekeeper.service_check import (  # noqa: E402
     action_callers,
     missing_dashboard_findings,
+    script_call_edges,
     service_calls,
 )
 
@@ -240,6 +242,21 @@ def test_callers_include_dashboard_cards_and_lead_to_their_sources():
     assert list(action_callers([], {"other": other})) == [OLD]
     kept, changes, manual = rewrite(other, OLD, NEW, "action")
     assert kept == other and changes == [] and len(manual) == 2
+
+
+def test_script_calls_of_dashboards_and_helpers_become_edges():
+    card = {"tap_action": {"action": "perform-action", "perform_action": "script.tidy"}}
+    edges = script_call_edges(
+        [{"object_type": "script", "object_id": "script.a", "actions": [{"action": "script.b"}]}],
+        {"home": {"views": [{"cards": [card]}]}},
+        {"entry": {"press": [{"action": "script.tidy"}]}},
+        {"script.tidy": "script.evening"},
+    )
+    assert {(e["source"], e["target"], e["location"]) for e in edges} == {
+        ("dashboard:home", "entity:script.evening", "views/0/cards/0/tap_action/perform_action"),
+        ("config_entry:entry", "entity:script.evening", "press/0/action"),
+    }
+    assert follows(edges) == {}  # a helper that calls a script does not follow its state
 
 
 def test_a_dashboard_reports_missing_actions_and_offers_what_can_be_rewritten():

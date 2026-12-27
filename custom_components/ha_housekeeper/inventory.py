@@ -221,7 +221,12 @@ from .scan_trigger import ScanRefused, scan_request
 from .seen import FirstSeenStore
 from .sensitive_fields import reauth_entry_ids
 from .sensor_watch import SensorWatch
-from .service_check import action_callers, missing_dashboard_findings, missing_service_findings
+from .service_check import (
+    action_callers,
+    missing_dashboard_findings,
+    missing_service_findings,
+    script_call_edges,
+)
 from .signals import SignalStore, situations
 from .signals import fire as signal_fire
 from .stale import StaleStore
@@ -2334,6 +2339,9 @@ class InventoryScanner:
             + group_edges
             + person_edges
             + app_links
+            + script_call_edges(
+                automations, self._dashboard_configs, self._template_options(), self._script_actions
+            )
         )
         objects = (
             entities
@@ -3932,6 +3940,7 @@ class InventoryScanner:
                 )
             else:
                 item["mode"] = attrs.get("mode")
+                self._script_actions[f"script.{entity.unique_id}"] = entity_id
             items.append(item)
 
         return items, edges, findings
@@ -3941,6 +3950,7 @@ class InventoryScanner:
     ) -> tuple[list[dict[str, Any]], list[dict[str, str]], list[dict[str, Any]]]:
         """Inspect automations, scripts and scenes."""
         self._created_scenes: set[str] = set()
+        self._script_actions: dict[str, str] = {}  # action -> entity, which may be renamed
         automations, edges, findings = self._config_object_inventory(
             "automation", summarize_automation_config, existing
         )

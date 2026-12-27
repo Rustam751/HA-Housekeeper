@@ -9639,7 +9639,6 @@
 "gfwUnknown": "Origine sconosciuta.",
 "cpnWhatIdle": "Nessuna voce è attiva: sono ignorate o disattivate.",
 "cpnRepoEnd": "Installato. Non ci sono più aggiornamenti.",
-"gfwNoStart": "Nessun trigger noto. Se un'automazione richiama lo script direttamente come azione, Housekeeper non lo vede.",
 "tag": "Tag NFC",
 "cpn_open": "Stato incerto",
 "cpn_end": "Niente più aggiornamenti",
@@ -9647,5 +9646,8 @@
 "cpnAppFailedHint": "Il registro dell'app in Home Assistant di solito indica il motivo.",
 "cpnAppStarting": "L'app si sta avviando.",
 "cpnAppUnknown": "Home Assistant non segnala se l'app è in funzione.",
-"cpnAppLater": "Può cambiare a breve. Aggiorna la pagina tra qualche minuto."
+"cpnAppLater": "Può cambiare a breve. Aggiorna la pagina tra qualche minuto.",
+"CALLS": "richiama",
+"relIn_CALLS": "richiama questo script",
+"relOut_CALLS": "è richiamato da questo oggetto"
 }

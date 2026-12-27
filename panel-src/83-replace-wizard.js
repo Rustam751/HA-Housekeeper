@@ -291,9 +291,12 @@ class ReplaceWizardMixin {
   // A place Housekeeper does not write to, as references.py decides it for the plan.
   useByHand(key) { return this.settingsSource(key) || this.data.findings.some(f => this.findingKey(f) === key && this.trackerGone(f)?.person_yaml); }
 
+  // The references to an entity. The call of a script is none: it names the key of the script, not its entity.
+  rewritten(id) { return this.edgesTo(`entity:${id}`).filter(e => USAGE_RELATIONS.includes(e.relation) && e.relation !== "CALLS"); }
+
   // The places that use an entity, one line each, and whether Housekeeper rewrites them or leaves them for a manual check.
   usesList(objectId, cap = 0) {
-    const uses = this.mergePlaces(this.edgesTo(`entity:${objectId}`).filter(e => USAGE_RELATIONS.includes(e.relation)).map(e => ({ other: e.source, label: this.t(e.relation), edge: e })));
+    const uses = this.mergePlaces(this.rewritten(objectId).map(e => ({ other: e.source, label: this.t(e.relation), edge: e })));
     const sure = x => (x.edge.confidence || "certain") === "certain" && !this.useByHand(x.other);
     const row = x => {
       const spot = this.settingsSource(x.other) && !this.findTech();
@@ -324,7 +327,7 @@ class ReplaceWizardMixin {
   // One entity: where the old one is used, over the full width and with every place named.
   rwOneUses() {
     if (!this.replOld) return "";
-    const count = this.edgesTo(`entity:${this.replOld}`).filter(e => USAGE_RELATIONS.includes(e.relation)).length;
+    const count = this.rewritten(this.replOld).length;
     if (!count) return `<div class="rwuses"><p class="factnote">${this.t("replUsedNowhere")}</p></div>`;
     return `<div class="rwuses"><p class="rwgroup">${this.t("replUsedHere")} <span class="pill mute">${this.t(count === 1 ? "exUsedOne" : "exUsed", { count })}</span></p>${this.usesList(this.replOld, 6)}</div>`;
   }

@@ -23,7 +23,7 @@ from .helper_backup import check_note
 from .simulation import simulate
 
 USAGE_RELATIONS = frozenset(
-    {"TRIGGERS_ON", "USES_AS_CONDITION", "TARGETS", "REFERENCES", "SHOWS", "INCLUDES"}
+    {"TRIGGERS_ON", "USES_AS_CONDITION", "TARGETS", "REFERENCES", "SHOWS", "INCLUDES", "CALLS"}
 )
 ENTITY_KINDS = frozenset({"disable_entity", "remove_entity"})
 DEVICE_KINDS = frozenset({"disable_device", "remove_device", "forget_device"})

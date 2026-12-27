@@ -165,6 +165,7 @@ from .references import (
     write_person,
     yaml_hash,
 )
+from .service_check import CALLS
 from .texts import localize, pick
 from .writelock import WriteBusy, acquire_write, release_write, write_holder
 
@@ -337,6 +338,7 @@ def _references_check(action: dict[str, Any], snapshot: dict[str, Any]) -> dict[
         for e in snapshot["edges"]
         if e["source"] in done
         and e["target"] == f"entity:{object_id}"
+        and e["relation"] != CALLS
         and e.get("confidence", "certain") == "certain"
     ]
     return {"check": "references_replaced", "object_id": object_id, "ok": not still}
@@ -2581,6 +2583,7 @@ class CleanupRunner:
                     for e in snapshot["edges"]
                     if e["source"] in done
                     and e["target"] == f"entity:{object_id}"
+                    and e["relation"] != CALLS
                     and e.get("confidence", "certain") == "certain"
                 ]
                 ok = registry.async_get(action["target"]) is not None and (

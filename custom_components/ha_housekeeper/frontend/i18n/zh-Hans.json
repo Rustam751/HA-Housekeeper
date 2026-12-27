@@ -9639,7 +9639,6 @@
 "gfwUnknown": "来源未知。",
 "cpnWhatIdle": "没有启用的条目，它们已被忽略或停用。",
 "cpnRepoEnd": "已安装。不会再有更新。",
-"gfwNoStart": "没有已知的触发器。如果自动化直接以动作方式调用该脚本，Housekeeper 无法识别。",
 "tag": "NFC 标签",
 "cpn_open": "状态不明",
 "cpn_end": "不再更新",
@@ -9647,5 +9646,8 @@
 "cpnAppFailedHint": "Home Assistant 中的应用日志通常会说明原因。",
 "cpnAppStarting": "应用正在启动。",
 "cpnAppUnknown": "Home Assistant 未报告应用是否在运行。",
-"cpnAppLater": "状态可能很快会变化。请过几分钟刷新页面。"
+"cpnAppLater": "状态可能很快会变化。请过几分钟刷新页面。",
+"CALLS": "调用",
+"relIn_CALLS": "调用此脚本",
+"relOut_CALLS": "由此对象调用"
 }

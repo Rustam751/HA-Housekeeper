@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"e43e3483dd"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"ff509f6480"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"d0432fa550"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"87eac3a1c1"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"10242a4321"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"66425716a7"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"432defb295"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"a0e598b0f8"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"069fdebe99"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"8020a72b6d"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"0f3f19da93"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"f848a28046"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"1b893ec895"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"ba1dda4cf2"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"9417aaedf4"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"0bbf620d63"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"dc5ac9ea40"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"b98c8a26c0"}];
 
 const TEXT = {
   de: {
@@ -59,7 +59,7 @@ const TEXT = {
     findingsSubtitle: "Was Housekeeper gefunden hat.", inventorySubtitle: "Alle erfassten Objekte der Installation.",
     scanDone: "Scan aktuell", of_total: "von", shown: "angezeigt", integration: "Integration",
     PROVIDES: "stellt bereit", CONNECTED: "Verbindung (vermutet)", OWNS: "besitzt", CONTAINS: "enthält", VIA_DEVICE: "über Gerät",
-    TRIGGERS_ON: "löst aus durch", USES_AS_CONDITION: "prüft als Bedingung", TARGETS: "steuert", REFERENCES: "verweist auf",
+    TRIGGERS_ON: "löst aus durch", USES_AS_CONDITION: "prüft als Bedingung", TARGETS: "steuert", CALLS: "ruft auf", REFERENCES: "verweist auf",
     runtimeState: "Laufzeit-Zustand", usedBy: "verwendet von",
     impactTitle: "Auswirkung einer Entfernung", impactSubtitle: "Reine Analyse – Housekeeper entfernt nichts.",
     impactNone: "Keine bekannte Verwendung", impactNoneText: "Keine Automation, kein Skript, keine Szene und kein Dashboard verwendet dieses Objekt oder seine zugehörigen Entitäten.",
@@ -243,7 +243,7 @@ const TEXT = {
     findingsSubtitle: "What Housekeeper found.", inventorySubtitle: "All recorded objects of the installation.",
     scanDone: "Scan up to date", of_total: "of", shown: "shown", integration: "Integration",
     PROVIDES: "provides", CONNECTED: "connection (assumed)", OWNS: "owns", CONTAINS: "contains", VIA_DEVICE: "via device",
-    TRIGGERS_ON: "triggers on", USES_AS_CONDITION: "checks as condition", TARGETS: "targets", REFERENCES: "references",
+    TRIGGERS_ON: "triggers on", USES_AS_CONDITION: "checks as condition", TARGETS: "targets", CALLS: "calls", REFERENCES: "references",
     runtimeState: "Runtime state", usedBy: "used by",
     impactTitle: "Impact of removal", impactSubtitle: "Analysis only – Housekeeper removes nothing.",
     impactNone: "No known usage", impactNoneText: "No automation, script, scene or dashboard uses this object or its related entities.",
@@ -500,7 +500,7 @@ const SCHEME_ALIASES = { teal: "housekeeper", amber: "housekeeper", sage: "house
 // Helpers: config-entry domains (inventory type config_entry) and entity platforms (inventory type entity).
 // The helper domains (config-entry helpers) come from the backend with the inventory (meta.helper_domains), see helperDomain().
 const HELPER_PLATFORMS = new Set(["input_boolean", "input_button", "input_datetime", "input_number", "input_select", "input_text", "counter", "timer", "schedule", "group"]);
-const USAGE_RELATIONS = ["TRIGGERS_ON", "USES_AS_CONDITION", "TARGETS", "REFERENCES", "SHOWS", "INCLUDES"];
+const USAGE_RELATIONS = ["TRIGGERS_ON", "USES_AS_CONDITION", "TARGETS", "REFERENCES", "SHOWS", "INCLUDES", "CALLS"];
 
 // Pause after the last key stroke in a search field before the list is rebuilt.
 const SEARCH_DEBOUNCE_MS = 150;
@@ -8266,11 +8266,11 @@ class GraphNewMixin {
       if (out && r === "TRIGGERS_ON") return "trigger";
       if (out && r === "USES_AS_CONDITION") return "condition";
       if (out && r === "SHOWS") return "shows";
-      if (out && r === "TARGETS") return "controls";
-      if (r === "TARGETS" && kind !== "automation") return "startedBy"; // an automation may as well be switched off by it
+      if (out && (r === "TARGETS" || r === "CALLS")) return "controls";
+      if ((r === "TARGETS" || r === "CALLS") && kind !== "automation") return "startedBy"; // an automation may as well be switched off by it
     }
     if (!out) {
-      const uses = { TRIGGERS_ON: "triggers", USES_AS_CONDITION: "conditionFor", TARGETS: "targetedBy", SHOWS: "shownOn", CONNECTED: "hangs" }[r];
+      const uses = { TRIGGERS_ON: "triggers", USES_AS_CONDITION: "conditionFor", TARGETS: "targetedBy", CALLS: "targetedBy", SHOWS: "shownOn", CONNECTED: "hangs" }[r];
       if (uses) return uses;
       if (["PROVIDES", "OWNS"].includes(r) && ["device", "config_entry"].includes(type)) return type === "device" ? "device" : "integration";
       if (r === "CONTAINS" && ["area", "floor"].includes(type)) return "area";
@@ -8318,7 +8318,7 @@ class GraphNewMixin {
     const near = new Set(GF_RIGHT.flatMap(id => [...(groups.get(id)?.keys() || [])])), far = (m?.hits || []).filter(h => !near.has(h.key)), shown = far.length <= GF_SHOWN || open?.all || open?.far ? far : far.slice(0, GF_SHOWN);
     const lines = shown.map(h => { const o = this.findObject(h.key); return this.wlLine(o?.name || h.key.slice(h.key.indexOf(":") + 1), this.t(h.key.split(":")[0]), `<span class="pill ${h.certain ? "red" : "warn"}">${this.t(h.certain ? "certain" : "probable")}</span>`, o ? `data-graph="${this.esc(h.key)}"` : ""); }).join("");
     const more = shown.length < far.length ? `<p class="factnote"><button type="button" class="link" data-gf-more="far">${this.t("fxMoreN", { n: this.formatNumber(far.length - shown.length) })}</button></p>` : "";
-    return `<section class="panel gfflow"><div class="panelhead"><div><h2>${this.t(logic ? "gfwTitleLogic" : "gfwTitle")}</h2><p>${this.t("gfwHint")}</p></div></div><div class="gfcols"><div class="gfcol">${left || none(item.object_type === "script" ? "gfwNoStart" : logic ? "gfwNoCause" : this.isHelper(item) ? "gfwNoOrigin" : "gfwUnknown")}</div>${arrow}${self}${arrow}<div class="gfcol">${right || none(item.object_type === "dashboard" ? "gfwOnlyShows" : logic ? "gfwNoAction" : "gfwNoUse")}</div></div></section>${lines ? `<div data-gf-card="far">${this.wlCard(this.t("gfwFar"), this.t("gfwFarSub"), lines + more)}</div>` : ""}`;
+    return `<section class="panel gfflow"><div class="panelhead"><div><h2>${this.t(logic ? "gfwTitleLogic" : "gfwTitle")}</h2><p>${this.t("gfwHint")}</p></div></div><div class="gfcols"><div class="gfcol">${left || none(logic ? "gfwNoCause" : this.isHelper(item) ? "gfwNoOrigin" : "gfwUnknown")}</div>${arrow}${self}${arrow}<div class="gfcol">${right || none(item.object_type === "dashboard" ? "gfwOnlyShows" : logic ? "gfwNoAction" : "gfwNoUse")}</div></div></section>${lines ? `<div data-gf-card="far">${this.wlCard(this.t("gfwFar"), this.t("gfwFarSub"), lines + more)}</div>` : ""}`;
   }
 
   // After a step the focus goes to what came up: the clicked box is gone with the old page.
@@ -8354,7 +8354,7 @@ Object.assign(TEXT.de, {
   gfw_trigger: "Auslöser", gfw_condition: "Bedingungen", gfw_startedBy: "Wird gestartet von", gfw_shows: "Zeigt", gfw_device: "Gerät", gfw_integration: "Integration", gfw_area: "Bereich", gfw_app: "Hängt an",
   gfw_controls: "Steuert", gfw_triggers: "Löst aus", gfw_conditionFor: "Ist Bedingung für", gfw_targetedBy: "Wird gesteuert von", gfw_shownOn: "Wird gezeigt auf", gfw_gives: "Liefert", gfw_inside: "Darin", gfw_hangs: "Hängt daran", gfwRest: "Weitere Verbindungen",
   gfwSure: "Fällt es aus, merken das {n} Stellen.", gfwSure1: "Fällt es aus, merkt das 1 Stelle.", gfwMaybe: "Fällt es aus, merken das wahrscheinlich {n} Stellen.", gfwMaybe1: "Fällt es aus, merkt das wahrscheinlich 1 Stelle.", gfwBoth: "Fällt es aus, merken das {n} Stellen sicher und {m} wahrscheinlich.", gfwNobody: "Fällt es aus, merkt es keine bekannte Stelle.",
-  gfwNoCause: "Kein Auslöser bekannt.", gfwNoOrigin: "Direkt in Home Assistant angelegt.", gfwUnknown: "Keine Herkunft bekannt.", gfwNoStart: "Kein Auslöser bekannt. Ruft eine Automation das Skript direkt als Aktion auf, sieht Housekeeper das nicht.", tag: "NFC-Tag", gfwOnlyShows: "Ein Dashboard zeigt nur an.", gfwNoAction: "Kein gesteuertes Objekt bekannt.", gfwNoUse: "Housekeeper findet keine Stelle, die es nutzt.", gfwFar: "Merken es über Umwege", gfwFarSub: "Sie nutzen etwas, das von hier kommt",
+  gfwNoCause: "Kein Auslöser bekannt.", gfwNoOrigin: "Direkt in Home Assistant angelegt.", gfwUnknown: "Keine Herkunft bekannt.", tag: "NFC-Tag", gfwOnlyShows: "Ein Dashboard zeigt nur an.", gfwNoAction: "Kein gesteuertes Objekt bekannt.", gfwNoUse: "Housekeeper findet keine Stelle, die es nutzt.", gfwFar: "Merken es über Umwege", gfwFarSub: "Sie nutzen etwas, das von hier kommt",
 });
 Object.assign(TEXT.en, {
   gfwSub: "What is connected to what?", gfwStart: "Start", gfwWay: "Way", gfwHint: "A click on a box goes on to it", gfwTitle: "Where it comes from and who uses it", gfwTitleLogic: "What goes in and what happens",
@@ -8362,7 +8362,7 @@ Object.assign(TEXT.en, {
   gfw_trigger: "Triggers", gfw_condition: "Conditions", gfw_startedBy: "Started by", gfw_shows: "Shows", gfw_device: "Device", gfw_integration: "Integration", gfw_area: "Area", gfw_app: "Depends on",
   gfw_controls: "Controls", gfw_triggers: "Triggers", gfw_conditionFor: "Is a condition for", gfw_targetedBy: "Controlled by", gfw_shownOn: "Shown on", gfw_gives: "Provides", gfw_inside: "Inside", gfw_hangs: "Depends on it", gfwRest: "More connections",
   gfwSure: "If it fails, {n} places notice.", gfwSure1: "If it fails, 1 place notices.", gfwMaybe: "If it fails, {n} places probably notice.", gfwMaybe1: "If it fails, 1 place probably notices.", gfwBoth: "If it fails, {n} places notice for certain and {m} probably.", gfwNobody: "If it fails, no known place notices.",
-  gfwNoCause: "No trigger known.", gfwNoOrigin: "Created directly in Home Assistant.", gfwUnknown: "No origin known.", gfwNoStart: "No trigger known. If an automation calls the script directly as an action, Housekeeper does not see it.", tag: "NFC tag", gfwOnlyShows: "A dashboard only shows things.", gfwNoAction: "No controlled object known.", gfwNoUse: "Housekeeper finds no place that uses it.", gfwFar: "Notice it indirectly", gfwFarSub: "They use something that comes from here",
+  gfwNoCause: "No trigger known.", gfwNoOrigin: "Created directly in Home Assistant.", gfwUnknown: "No origin known.", tag: "NFC tag", gfwOnlyShows: "A dashboard only shows things.", gfwNoAction: "No controlled object known.", gfwNoUse: "Housekeeper finds no place that uses it.", gfwFar: "Notice it indirectly", gfwFarSub: "They use something that comes from here",
 });
 
 // GraphMixin: methods of the panel element, mixed into the class in 99-register.js.
@@ -27368,6 +27368,8 @@ Object.assign(TEXT.de, {
   relOut_TRIGGERS_ON: "löst dieses Objekt aus",
   relIn_USES_AS_CONDITION: "prüft dieses Objekt als Bedingung",
   relOut_USES_AS_CONDITION: "ist Bedingung für dieses Objekt",
+  relIn_CALLS: "ruft dieses Skript auf",
+  relOut_CALLS: "wird von diesem Objekt aufgerufen",
   relIn_TARGETS: "steuert dieses Objekt",
   relOut_TARGETS: "wird von diesem Objekt gesteuert",
   relIn_REFERENCES: "verweist auf dieses Objekt",
@@ -27402,6 +27404,8 @@ Object.assign(TEXT.en, {
   relOut_TRIGGERS_ON: "triggers this object",
   relIn_USES_AS_CONDITION: "checks this object as a condition",
   relOut_USES_AS_CONDITION: "is a condition of this object",
+  relIn_CALLS: "calls this script",
+  relOut_CALLS: "is called by this object",
   relIn_TARGETS: "controls this object",
   relOut_TARGETS: "is controlled by this object",
   relIn_REFERENCES: "refers to this object",
@@ -32390,9 +32394,12 @@ class ReplaceWizardMixin {
   // A place Housekeeper does not write to, as references.py decides it for the plan.
   useByHand(key) { return this.settingsSource(key) || this.data.findings.some(f => this.findingKey(f) === key && this.trackerGone(f)?.person_yaml); }
 
+  // The references to an entity. The call of a script is none: it names the key of the script, not its entity.
+  rewritten(id) { return this.edgesTo(`entity:${id}`).filter(e => USAGE_RELATIONS.includes(e.relation) && e.relation !== "CALLS"); }
+
   // The places that use an entity, one line each, and whether Housekeeper rewrites them or leaves them for a manual check.
   usesList(objectId, cap = 0) {
-    const uses = this.mergePlaces(this.edgesTo(`entity:${objectId}`).filter(e => USAGE_RELATIONS.includes(e.relation)).map(e => ({ other: e.source, label: this.t(e.relation), edge: e })));
+    const uses = this.mergePlaces(this.rewritten(objectId).map(e => ({ other: e.source, label: this.t(e.relation), edge: e })));
     const sure = x => (x.edge.confidence || "certain") === "certain" && !this.useByHand(x.other);
     const row = x => {
       const spot = this.settingsSource(x.other) && !this.findTech();
@@ -32423,7 +32430,7 @@ class ReplaceWizardMixin {
   // One entity: where the old one is used, over the full width and with every place named.
   rwOneUses() {
     if (!this.replOld) return "";
-    const count = this.edgesTo(`entity:${this.replOld}`).filter(e => USAGE_RELATIONS.includes(e.relation)).length;
+    const count = this.rewritten(this.replOld).length;
     if (!count) return `<div class="rwuses"><p class="factnote">${this.t("replUsedNowhere")}</p></div>`;
     return `<div class="rwuses"><p class="rwgroup">${this.t("replUsedHere")} <span class="pill mute">${this.t(count === 1 ? "exUsedOne" : "exUsed", { count })}</span></p>${this.usesList(this.replOld, 6)}</div>`;
   }

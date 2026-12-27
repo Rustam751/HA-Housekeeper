@@ -10319,7 +10319,6 @@
 "gfwUnknown": "Pôvod nie je známy.",
 "cpnWhatIdle": "Žiadny záznam nie je aktívny, sú ignorované alebo vypnuté.",
 "cpnRepoEnd": "Nainštalované. Aktualizácie už nebudú.",
-"gfwNoStart": "Nie je známy žiadny spúšťač. Ak automatizácia volá skript priamo ako akciu, Housekeeper to nevidí.",
 "tag": "NFC tag",
 "cpn_open": "Stav nejasný",
 "cpn_end": "Už žiadne aktualizácie",
@@ -10327,5 +10326,8 @@
 "cpnAppFailedHint": "Dôvod zvyčajne uvádza denník aplikácie v Home Assistant.",
 "cpnAppStarting": "Aplikácia sa spúšťa.",
 "cpnAppUnknown": "Home Assistant neuvádza, či aplikácia beží.",
-"cpnAppLater": "Môže sa to čoskoro zmeniť. Obnov stránku o pár minút."
+"cpnAppLater": "Môže sa to čoskoro zmeniť. Obnov stránku o pár minút.",
+"CALLS": "volá",
+"relIn_CALLS": "volá tento skript",
+"relOut_CALLS": "je volané týmto objektom"
 }
