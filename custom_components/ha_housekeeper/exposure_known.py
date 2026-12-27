@@ -19,6 +19,7 @@ from .const import EXPOSURE_KNOWN_STORAGE_KEY, STORAGE_VERSION
 
 SAVE_DELAY = 10
 KEEP_DAYS = 30
+ITEM_LIMIT = 200  # entities listed per finding; the count stays exact
 SEEN_EVERY = timedelta(hours=1)  # how often "still there" is written
 KNOWN_KINDS: Final = {
     "google_without_pin",
@@ -36,6 +37,14 @@ def _time(value: Any) -> datetime | None:
     except (TypeError, ValueError):
         return None
     return stamp if stamp.tzinfo else None
+
+
+def _cut(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The first ``ITEM_LIMIT`` entities in their order; what is still open is never cut for what is meant so."""
+    if len(items) <= ITEM_LIMIT:
+        return items
+    first = sorted(range(len(items)), key=lambda i: items[i]["known"])[:ITEM_LIMIT]
+    return [items[i] for i in sorted(first)]
 
 
 def _keys(finding: dict[str, Any], part: str) -> list[str]:
@@ -100,6 +109,10 @@ class ExposureKnown:
             finding["added"] = bool(still) and finding["id"] in self.settled
             for item in finding.get("items", []):
                 item["known"] = finding["kind"] in KNOWN_KINDS and item["entity_id"] not in still
+            if "items" in finding:
+                finding["items"] = _cut(finding["items"])
+            if finding["kind"] == "auto_expose":
+                finding["open_assistants"] = [a for a in finding["assistants"] if a in still]
         for key, entry in list(self.items.items()):
             seen = _time(entry["seen"])
             if seen is None or now - seen > timedelta(days=KEEP_DAYS):

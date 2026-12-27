@@ -489,7 +489,7 @@ Was Housekeeper laufend von selbst prüft oder tut, sobald du es einmal eingeric
 #### Freigaben, Zugriffe und Zugangsdaten
 
 - **Was du zuerst siehst**: Jede Seite beginnt mit dem, was dich braucht. Die Beschreibungen darunter erklären, was erkannt wird; Kacheln, Aufklapper und Tabellen gehören zur klassischen Ansicht.
-  - **Freigaben**: Schlösser, Alarmanlagen und Türen, die Google ohne PIN öffnet, stehen vorn. Eine Tabelle zeigt, welcher Assistent was erreicht. „Das ist gewollt“ nimmt eine Auffälligkeit oder eine einzelne Entität aus der Zählung; kommt etwas dazu, meldet sie sich wieder.
+  - **Freigaben**: Schlösser, Alarmanlagen und Türen, die Google ohne PIN öffnet, stehen vorn. Eine Tabelle zeigt, welcher Assistent was erreicht. „Das ist gewollt“ nimmt eine Auffälligkeit aus der Zählung, sobald es für alles darin gilt. Du kannst es auch für einzelne Entitäten sagen; der Plan lässt sie dann in Ruhe. Kommt etwas dazu, meldet sich die Auffälligkeit wieder.
   - **Zugriffe & Datenfluss**: Reiter für Integrationen, Apps und die Wege von außen. Vorn steht, was in den letzten 14 Tagen neu ist oder mehr Rechte bekam; ein hohes Risiko allein ist keine Aufgabe. „Das ist gewollt“ gibt es auch für Apps.
   - **Zugangsdaten**: Jede Integration steht einmal da, mit ihrem dringendsten Grund: neu anmelden, abgeschaltet mit gespeichertem Zugang, neu gespeichert, leeres Feld.
   - **Personen & Konten**: Jede Person und jedes Konto steht einmal da, mit allem, was nicht passt. Fehlende Tracker, fehlende Konten und Admins ohne Zwei-Faktor, die sich von außen anmelden können, stehen vorn. Langzeit-Tokens haben einen eigenen Reiter, die ältesten zuerst.

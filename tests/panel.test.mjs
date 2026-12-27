@@ -1046,8 +1046,10 @@ test("scan settings are validated and sent to the options command", async () => 
   assert.ok(shadow.innerHTML.includes('id="opt-scan_interval_hours" type="number" data-opt="scan_interval_hours" data-saved="24"') && shadow.innerHTML.includes('value="25"') && !/data-opts-save disabled/.test(shadow.innerHTML));
   el.optDraft = {};
   el._btRequested = el._runsRequested = true;
+  for (const name of ["dataflow", "secrets", "persons"]) el.sysState(name).requested = true;
   el.forgetScanViews();
   assert.ok(!el._btRequested && !el._runsRequested);
+  for (const name of ["dataflow", "secrets", "persons"]) assert.ok(!el.sysState(name).requested, name);
   const input = (key, value) => ({ dataset: { opt: key }, value });
   el.shadowRoot.querySelectorAll = selector => (selector === "[data-opt]" ? [input("scan_interval_hours", "6"), input("low_battery_percent", "500")] : []);
   await el.saveOptions();
@@ -12727,6 +12729,17 @@ test("batteries show what is due, what to buy and when", () => {
   assert.deepEqual([...new Set(Object.values(level(html)))], ["now"]);
 });
 
+test("a battery its device calls low is not explained with a level above the limit", () => {
+  const { el } = batteryPage();
+  el.data.objects.find(o => o.object_id === "binary_sensor.lock_low").state = "on";
+  el.wlOpen = "sensor.lock";
+  const html = el.batteriesView();
+  assert.equal(el._wlNav.find(i => i.id === "sensor.lock").level, "now");
+  assert.ok(html.includes(el.t("btnLowFlag")) && !html.includes("counts as low"));
+  el.wlOpen = "sensor.low";
+  assert.ok(el.batteriesView().includes("counts as low"));
+});
+
 test("choosing several on one page does not touch the choice of another one", () => {
   const { el, page } = workPage();
   el.view = "recorder"; el.batSel = new Set(["sensor.a"]);
@@ -12778,6 +12791,14 @@ test("the exposures say what an assistant may do and what is meant so", async ()
   const calls = []; el.newPlan = async actions => { calls.push(actions); return true; };
   await el.makeExposurePlan("sensitive_exposed");
   assert.deepEqual(calls[0].map(a => a.object_id), ["lock.b"]);
+  // What was added comes first and is named; the plan leaves the assistant alone that is meant so.
+  const added = [...many.map(id => ({ ...items(id)[0], known: true })), items("sensor.new")[0]], before = el.exposure.findings;
+  el.exposure.findings = [f("diagnostic_exposed", "hint", { count: 26, open: 1, added: true, items: added }), f("auto_expose", "hint", { count: 2, added: true, assistants: ["cloud.alexa", G], open_assistants: [G] })];
+  el.expoAll = ""; assert.ok(open("diagnostic_exposed").split("<li>")[1].includes("sensor.new"));
+  const auto = open("auto_expose").split("data-expo-plan")[0]; assert.ok(auto.includes("Google Assistant") && !auto.includes("Alexa gets") && !auto.includes("Alexa,"), auto);
+  await el.makeExposurePlan("auto_expose");
+  assert.deepEqual([...calls[1].map(a => a.object_id)], [G]);
+  el.exposure.findings = before;
   const sent = []; el._hass = { language: "en", callWS: async msg => { sent.push(msg); return el.exposure; } };
   await el.setExposureKnown("sensitive_exposed", true, "lock.b");
   assert.equal(JSON.stringify(sent[0]), JSON.stringify({ type: "ha_housekeeper/exposure_known", finding: "sensitive_exposed", known: true, entity_id: "lock.b" }));

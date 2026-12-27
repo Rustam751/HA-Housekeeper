@@ -55,6 +55,7 @@ class ExposureFinding(TypedDict):
     items: NotRequired[list[ExposureItem]]
     assistant: NotRequired[str]
     assistants: NotRequired[list[str]]
+    open_assistants: NotRequired[list[str]]  # those nobody said are meant so
     integrations: NotRequired[list[ExposureIntegration]]
     reach: NotRequired[int]
     alias: NotRequired[str]

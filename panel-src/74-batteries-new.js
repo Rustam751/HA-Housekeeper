@@ -74,6 +74,7 @@ class BatteriesNewMixin {
     const { item, volt, fc, unavailable } = row, id = item.object_id, device = this.batteryName(item).device, limit = this.data.meta.low_battery_percent ?? 20;
     const bound = volt && volt.percent === undefined ? this.voltNum(volt.limit) : this.sysPercent(limit), date = row.low || row.days === null ? "" : this.formatDay(new Date(Date.now() + row.days * 864e5).toISOString());
     const now = volt ? this.voltNum(row.level) : row.level === null ? "" : this.sysPercent(Math.round(row.level));
+    const below = volt && volt.percent === undefined ? row.level <= volt.limit : (volt ? volt.percent : row.level) <= limit; // else the device itself reports it
     const silent = unavailable && this.openFindings().find(f => (f.object_id === id || f.object_id === item.device_id) && ["entity.state_unavailable", "device.down"].includes(f.rule_id) && f.first_detected_at);
     const days = silent ? this.daysSince(silent.first_detected_at) : 0;
     const form = this.btEdit === id ? this.batteryTypeControls(id) : volt && this.bvEdit === id ? this.batteryClassControls(row) : this.bkEdit === id ? this.batteryKindForm(item) : "";
@@ -81,7 +82,7 @@ class BatteriesNewMixin {
     const kind = volt ? `${this.t(`bvType_${volt.type}`).split(" (")[0]}${volt.manual ? ` (${this.t("bvManual")})` : ""}` : "";
     return {
       figure: unavailable ? this.t("batteryUnavailableShort") : now || this.t(row.low ? "btnWeak" : "btLevelOk"),
-      what: unavailable ? (days ? this.tCount("btnGoneSince", days) : this.t("btnGone")) : row.low ? (now ? this.t("btnLow", { now, limit: bound }) : this.t("btnLowFlag")) : date ? this.t("btnUntil", { date, limit: bound }) : fc?.state === "far" ? this.t("btnFar", { n: BATTERY_FAR_DAYS }) : fc?.state === "stable" ? this.t("btnStable") : this.t("btnUnknown"),
+      what: unavailable ? (days ? this.tCount("btnGoneSince", days) : this.t("btnGone")) : row.low ? (now && below ? this.t("btnLow", { now, limit: bound }) : this.t("btnLowFlag")) : date ? this.t("btnUntil", { date, limit: bound }) : fc?.state === "far" ? this.t("btnFar", { n: BATTERY_FAR_DAYS }) : fc?.state === "stable" ? this.t("btnStable") : this.t("btnUnknown"),
       means: unavailable ? this.t("btnGoneMeans") : row.low ? this.t(charge ? "btnLowCharge" : "btnLowMeans") : level === "soon" ? this.t(charge ? "btnSoonCharge" : "btnSoonMeans") : "",
       actionHtml: form ? `<div class="wlform">${form}</div>` : !row.type && can ? `<div class="fxdo"><button type="button" class="btn primary" data-bt-type="${this.esc(id)}">${this.t("btnSetType")}</button><p>${this.t("btnSetTypeHint")}</p></div>` : need,
       chart: `<div data-bat-chart>${this.batChart(id)}</div>`,

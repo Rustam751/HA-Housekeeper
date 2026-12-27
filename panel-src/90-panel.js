@@ -304,6 +304,7 @@ class HAHousekeeperPanel extends HTMLElement {
   forgetScanViews() {
     this._policiesRequested = false; this._exposureRequested = false; this._qualityRequested = false; this._blueprintsRequested = false;
     this._btRequested = false; this._runsRequested = false;
+    for (const name of ["dataflow", "secrets", "persons"]) if (this._sys?.[name]) this._sys[name].requested = false;
     this._btEpoch = (this._btEpoch || 0) + 1;  // a forecast still on its way was asked for before the scan
   }
 

@@ -488,7 +488,7 @@ What Housekeeper checks or does by itself once you have set it up. In the menu e
 #### Exposure, access and credentials
 
 - **What you see first**: each page starts with what needs you. The descriptions below explain what is recognised; tiles, folds and tables belong to the classic view.
-  - **Exposure**: Locks, alarm panels and doors that Google opens without a PIN come first. A table shows which assistant reaches what. “This is meant so” takes a finding or a single entity out of the count; if something is added, it shows up again.
+  - **Exposure**: Locks, alarm panels and doors that Google opens without a PIN come first. A table shows which assistant reaches what. “This is meant so” puts a finding with the rest and takes it out of the count, once it holds for everything it lists. You can also say it for single entities; the plan then leaves them alone. If something is added, the finding shows up again.
   - **Access & data flow**: Tabs for integrations, apps and the ways in from outside. What is new or got more rights in the last 14 days comes first; a high risk alone is no task. “This is meant so” works for apps too.
   - **Credentials**: Each integration stands once, with its most urgent reason: sign in again, switched off with stored credentials, newly stored, empty field.
   - **Persons & accounts**: Each person and each account stands once, with everything that does not fit. A missing tracker, a missing account and admins without two-factor who can sign in from outside come first. Long-lived tokens have a tab of their own, the oldest first.

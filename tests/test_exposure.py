@@ -527,6 +527,25 @@ def test_known_covers_more_than_the_list_shows(hass: HomeAssistant) -> None:
     assert (found["count"], len(found["items"]), found["open"]) == (250, 200, 0)
 
 
+def test_what_was_added_stays_in_a_cut_list(hass: HomeAssistant) -> None:
+    known = ExposureKnown(hass)
+    locks = {f"lock.l{i:03}": entity(domain="lock") for i in range(250)}
+    known.set_known(evaluate(reached(alexa=locks), locks, set()), "sensitive_exposed", True, NOON)
+    more = {**locks, "lock.z": entity(domain="lock")}
+    found = judged(known, reached(alexa=more), more, "sensitive_exposed")
+    assert (found["open"], len(found["items"])) == (1, 200)
+    assert [i["entity_id"] for i in found["items"] if not i["known"]] == ["lock.z"]
+
+
+def test_the_assistant_that_was_added_is_named(hass: HomeAssistant) -> None:
+    known = ExposureKnown(hass)
+    data = {**reached(alexa=[], google=[]), "expose_new": {"cloud.alexa": True}}
+    known.set_known(evaluate(data, {}, set()), "auto_expose", True, NOON)
+    data["expose_new"]["cloud.google_assistant"] = True
+    found = judged(known, data, {}, "auto_expose")
+    assert found["added"] and found["open_assistants"] == ["cloud.google_assistant"]
+
+
 def test_reach_counts_doors_but_no_blinds() -> None:
     entities = {
         "cover.garage": entity(domain="cover", device_class="garage"),

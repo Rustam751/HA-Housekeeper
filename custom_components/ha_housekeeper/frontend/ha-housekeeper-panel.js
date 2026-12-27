@@ -11817,7 +11817,7 @@ class ExposureMixin {
     const f = this.exposure?.findings.find(x => x.kind === kind), spec = EXPO_PLAN_KINDS[kind];
     const items = (f?.items || []).filter(i => this.isClassic() || !i.known); // what is meant so stays exposed
     const actions = spec?.kind === "set_expose_new"
-      ? (f?.assistants || []).map(object_id => ({ kind: spec.kind, object_id, target: spec.target }))
+      ? ((!this.isClassic() && f?.open_assistants) || f?.assistants || []).map(object_id => ({ kind: spec.kind, object_id, target: spec.target }))
       : this.capIds(items, MAX_PLAN_ACTIONS, "planCut").map(i => ({ kind: "set_exposure", object_id: i.entity_id, target: spec.target }));
     if (!spec || !actions.length) return;
     try {
@@ -24587,6 +24587,7 @@ class BatteriesNewMixin {
     const { item, volt, fc, unavailable } = row, id = item.object_id, device = this.batteryName(item).device, limit = this.data.meta.low_battery_percent ?? 20;
     const bound = volt && volt.percent === undefined ? this.voltNum(volt.limit) : this.sysPercent(limit), date = row.low || row.days === null ? "" : this.formatDay(new Date(Date.now() + row.days * 864e5).toISOString());
     const now = volt ? this.voltNum(row.level) : row.level === null ? "" : this.sysPercent(Math.round(row.level));
+    const below = volt && volt.percent === undefined ? row.level <= volt.limit : (volt ? volt.percent : row.level) <= limit; // else the device itself reports it
     const silent = unavailable && this.openFindings().find(f => (f.object_id === id || f.object_id === item.device_id) && ["entity.state_unavailable", "device.down"].includes(f.rule_id) && f.first_detected_at);
     const days = silent ? this.daysSince(silent.first_detected_at) : 0;
     const form = this.btEdit === id ? this.batteryTypeControls(id) : volt && this.bvEdit === id ? this.batteryClassControls(row) : this.bkEdit === id ? this.batteryKindForm(item) : "";
@@ -24594,7 +24595,7 @@ class BatteriesNewMixin {
     const kind = volt ? `${this.t(`bvType_${volt.type}`).split(" (")[0]}${volt.manual ? ` (${this.t("bvManual")})` : ""}` : "";
     return {
       figure: unavailable ? this.t("batteryUnavailableShort") : now || this.t(row.low ? "btnWeak" : "btLevelOk"),
-      what: unavailable ? (days ? this.tCount("btnGoneSince", days) : this.t("btnGone")) : row.low ? (now ? this.t("btnLow", { now, limit: bound }) : this.t("btnLowFlag")) : date ? this.t("btnUntil", { date, limit: bound }) : fc?.state === "far" ? this.t("btnFar", { n: BATTERY_FAR_DAYS }) : fc?.state === "stable" ? this.t("btnStable") : this.t("btnUnknown"),
+      what: unavailable ? (days ? this.tCount("btnGoneSince", days) : this.t("btnGone")) : row.low ? (now && below ? this.t("btnLow", { now, limit: bound }) : this.t("btnLowFlag")) : date ? this.t("btnUntil", { date, limit: bound }) : fc?.state === "far" ? this.t("btnFar", { n: BATTERY_FAR_DAYS }) : fc?.state === "stable" ? this.t("btnStable") : this.t("btnUnknown"),
       means: unavailable ? this.t("btnGoneMeans") : row.low ? this.t(charge ? "btnLowCharge" : "btnLowMeans") : level === "soon" ? this.t(charge ? "btnSoonCharge" : "btnSoonMeans") : "",
       actionHtml: form ? `<div class="wlform">${form}</div>` : !row.type && can ? `<div class="fxdo"><button type="button" class="btn primary" data-bt-type="${this.esc(id)}">${this.t("btnSetType")}</button><p>${this.t("btnSetTypeHint")}</p></div>` : need,
       chart: `<div data-bat-chart>${this.batChart(id)}</div>`,
@@ -24926,14 +24927,14 @@ class ExposureNewMixin {
   expoDetail(f) {
     const plan = f.known ? null : EXPO_PLAN_KINDS[f.kind], advice = this.t(`expoAdvice_${f.kind}`), busy = this.planBusy ? 'disabled aria-busy="true"' : "";
     const button = plan ? `<button type="button" class="btn primary" data-expo-plan="${f.kind}" ${busy}>${this.t(plan.label)}</button>` : f.kind === "alias_duplicate" && !f.known ? `<button type="button" class="btn primary" data-ha-path="${EXPO_HA_PATH}">${this.t("expoOpenNames")}</button>` : "";
-    const all = f.items || [], list = this.expoAll === f.id ? all : all.slice(0, EXPO_SHOWN), one = EXPO_ROW_MENU[f.kind] && f.kind !== "alias_duplicate" ? EXPO_ROW_MENU[f.kind] : () => [];
+    const all = [...(f.items || [])].sort((a, b) => Number(Boolean(a.known)) - Number(Boolean(b.known))), list = this.expoAll === f.id ? all : all.slice(0, EXPO_SHOWN), one = EXPO_ROW_MENU[f.kind] && f.kind !== "alias_duplicate" ? EXPO_ROW_MENU[f.kind] : () => [];
     const rows = list.map(item => {
       const menu = [...one(item, v => this.esc(v)), this.expoMeantRow(f, item.known, item.entity_id)].filter(Boolean);
       return `<li><button type="button" class="link" data-object="entity:${this.esc(item.entity_id)}">${this.esc(item.name || item.entity_id)}</button><small>${this.esc([item.entity_id, this.expoAssistantList(item.assistants), item.known && !f.known ? this.t("expoMeant") : ""].filter(Boolean).join(" · "))}</small>${menu.length ? this.rowMenuHtml(menu) : ""}</li>`;
     });
     const more = all.length > list.length ? `<button type="button" class="link" data-expo-all="${this.esc(f.id)}">${this.t("showAll")} (${this.formatNumber(all.length)})</button>` : f.count > all.length && all.length ? `<p class="factnote">${this.t("expoMore", { n: this.formatNumber(f.count - all.length) })}</p>` : "";
     return {
-      what: [this.esc(this.expoFindingText(f)), f.added ? this.esc(this.tCount("expoAdded", f.open)) : ""],
+      what: [this.esc(this.expoFindingText(f.open_assistants?.length ? { ...f, assistants: f.open_assistants } : f)), f.added ? this.esc(this.tCount("expoAdded", f.open)) : ""],
       means: [this.t(`expoMean_${f.kind}`), button ? "" : f.known ? this.t("expoMeantSince", { date: this.formatDay(f.known.at) }) : f.kind === "llm_exposed" ? this.t("expoAdvice_llm_exposed") : advice],
       actionHtml: button ? `<div class="fxdo">${button}<p>${advice}</p></div>` : "",
       facts: (f.integrations || []).map(i => [i.title || i.domain, this.esc(this.t(`expoTarget_${i.target}`))]),
@@ -34766,6 +34767,7 @@ class HAHousekeeperPanel extends HTMLElement {
   forgetScanViews() {
     this._policiesRequested = false; this._exposureRequested = false; this._qualityRequested = false; this._blueprintsRequested = false;
     this._btRequested = false; this._runsRequested = false;
+    for (const name of ["dataflow", "secrets", "persons"]) if (this._sys?.[name]) this._sys[name].requested = false;
     this._btEpoch = (this._btEpoch || 0) + 1;  // a forecast still on its way was asked for before the scan
   }
 

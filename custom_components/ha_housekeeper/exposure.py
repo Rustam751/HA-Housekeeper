@@ -69,7 +69,6 @@ LLM_LOCAL_DOMAINS = ("ollama", "llama_cpp")  # models that run in the house
 LLM_EXTERNAL_DOMAINS = ("mcp_server",)  # programs that connect from outside
 DIAGNOSTIC_CATEGORIES = ("diagnostic", "config")
 STALE_STATUSES = ("disabled", "orphaned")
-ITEM_LIMIT = 200
 EXPOSED_LIMIT = 2000  # entities listed with the assistants that reach them
 
 
@@ -396,7 +395,7 @@ def evaluate(
     """Judge the collected data. ``entities`` maps entity_id to name, status and registry facts.
 
     Each finding carries ``parts``: everything it is about (entity, integration or assistant) with the
-    assistants it counts for, uncut. ``ExposureKnown.annotate`` reads them and takes them out."""
+    assistants it counts for. ``ExposureKnown.annotate`` reads them, takes them out and cuts the lists."""
     names = {eid: info.get("name") or eid for eid, info in entities.items()}
     known = [eid for eid in entities if eid not in ignored]
     by_entity: dict[str, set[str]] = {}
@@ -417,7 +416,7 @@ def evaluate(
     def items(found: list[str]) -> list[dict[str, Any]]:
         return [
             {"entity_id": eid, "name": names[eid], "assistants": sorted(by_entity[eid])}
-            for eid in found[:ITEM_LIMIT]
+            for eid in found
         ]
 
     findings: list[dict[str, Any]] = []
