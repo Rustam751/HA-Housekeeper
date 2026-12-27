@@ -14329,3 +14329,59 @@ test("every way into the components lands at its part", () => {
   const { el: b } = compPanel({ window: { location: { search: "?view=components&tab=custom&item=integration%3Aown" } } }); b.applyUrl(); assert.equal(b.viewTab.components, "custom"); assert.match(b.componentsView(), /data-wl-row="integration:own"[^]*fxdet/);
   b.prefs.pages = "classic"; b.setListFilter("hacsrepos", "state", "removed"); b.viewTab.components = "hacs"; const html = b.componentsView(); assert.ok(html.includes("me/gone") && !html.includes("me/night"), "the classic list as before");
 });
+
+const graphPanelOf = (data, extra = {}) => {
+  const env = panel("en", extra), { el } = env;
+  el.data = data; el.view = "graph"; el.prefs.pages = "new"; el._fxMode = "split"; el.render = () => {}; el.scheduleRender = () => {};
+  const click = (attr, ds) => { const b = { dataset: ds, addEventListener() {} }; el.shadowRoot.querySelectorAll = q => (q === `[${attr}]` ? [b] : []); el.bind(); b.onclick({ target: { closest: () => null }, stopPropagation() {} }); };
+  const groups = html => Object.fromEntries([...html.matchAll(/data-gf-group="(\w+)"(.*?)(?=data-gf-group=|<div class="gfself|<\/section>)/gs)].map(m => [m[1], [...m[2].matchAll(/data-graph="([^"]+)"|class="gfnode gone" data-gone="([^"]+)"/g)].map(x => x[1] || x[2])]));
+  return { ...env, click, groups, at: key => { el.graphSelected = el.findObject(key); return el.graph(); } };
+};
+
+test("the start of the dependencies shows where most hangs together", () => {
+  const data = invHome(), e = (source, target, relation = "TARGETS") => ({ source, target, relation, confidence: "certain" });
+  data.objects.push({ object_type: "script", object_id: "script.s", name: "Night", status: "active" });
+  data.edges.push(e("automation:automation.a", "entity:light.lamp", "USES_AS_CONDITION"), e("automation:automation.a", "entity:sensor.lamp"), e("script:script.s", "entity:light.lamp"));
+  data.findings.push({ ...data.findings[0], key: "f2", object_id: "automation.a", affected_object: "sensor.hidden", ignored: true });
+  const { el, click } = graphPanelOf(data); let html = el.graph();
+  const most = html.split('data-gf-card="most"')[1].split("</section>")[0], uses = html.split('data-gf-card="uses"')[1].split("</section>")[0], gone = html.split('data-gf-card="gone"')[1].split("</section>")[0], device = html.split('data-gf-card="device"')[1].split("</section>")[0];
+  assert.match(most, /data-graph="entity:light\.lamp"[^]*<strong>2<\/strong>/, "three places of one automation are one user"); assert.ok(!most.includes("sensor.lamp"), "one user is not much");
+  assert.match(uses, /data-graph="automation:automation\.a"[^]*<strong>3<\/strong>/); assert.ok(gone.includes("sensor.no") && !gone.includes("sensor.hidden"));
+  assert.equal(el.repairPoints().filter(p => p.kind === "refs").length, (gone.match(/class="wlline"/g) || []).length); assert.match(device, /data-graph="device:d1"[^]*<b>2<\/b>/);
+  assert.ok(html.includes("&lt;b&gt;Lamp") && !html.includes("<b><b>"), "a name is text"); click("data-graph", { graph: "entity:light.lamp" }); assert.match(el.graph(), /gfself/);
+  const { el: none } = graphPanelOf({ ...DATA, objects: [DATA.objects[1]], edges: [], findings: [] }); html = none.graph(); assert.ok(html.includes(none.t("graphHint")) && html.includes("graphQuery") && !html.includes("data-gf-card"));
+});
+
+test("an object stands between what it comes from and what uses it", () => {
+  const o = (object_type, object_id) => ({ object_type, object_id, name: `N ${object_id}`, status: "active" }), objects = [], edges = [];
+  const e = (source, relation, target, confidence = "certain") => { for (const k of [source, target]) if (!k.includes("lost") && !objects.some(x => `${x.object_type}:${x.object_id}` === k)) objects.push(o(k.split(":")[0], k.slice(k.indexOf(":") + 1))); edges.push({ source, relation, target, confidence }); };
+  const X = "entity:light.x", A = "automation:automation.x";
+  e("device:d", "PROVIDES", X); e("config_entry:c", "PROVIDES", X); e("area:r", "CONTAINS", X); e("label:l", "CONTAINS", X); e(A, "TRIGGERS_ON", X); e(A, "TRIGGERS_ON", X); e(A, "TARGETS", X); e("script:script.s", "USES_AS_CONDITION", X); e("dashboard:home", "SHOWS", X, "probable"); e("config_entry:h", "REFERENCES", X); e(X, "WHATEVER", "entity:sensor.z"); e(X, "TARGETS", X);
+  e(A, "USES_AS_CONDITION", "entity:sensor.lost"); e("script:script.s", "TARGETS", A); e("dashboard:home", "SHOWS", A); e(A, "INCLUDES", "entity:sensor.b"); e("device:d", "VIA_DEVICE", "device:hub"); e("config_entry:c", "CONNECTED", "app:a"); e("config_entry:c", "OWNS", "device:d");
+  for (let i = 0; i < 10; i++) e("scene:scene.s", "TARGETS", `entity:light.n${i}`);
+  const { el, at, groups, click } = graphPanelOf({ ...DATA, objects, edges, findings: [] });
+  const has = (key, want) => { const html = at(key), got = groups(html); for (const [g, list] of Object.entries(want)) assert.equal([...(got[g] || [])].sort().join(), [...list].sort().join(), `${key} ${g}`); return html; };
+  let html = has(X, { device: ["device:d"], integration: ["config_entry:c"], area: ["area:r"], triggers: [A], conditionFor: ["script:script.s"], targetedBy: [A, X], shownOn: ["dashboard:home"] });
+  assert.match(html.split('data-graph="dashboard:home"')[1].split("</button>")[0], /probable/i); assert.ok(html.includes(el.t("gfwBoth", { n: 2, m: 2 })) || html.includes("probably"));
+  html = has(A, { trigger: [X], condition: ["entity:sensor.lost"], startedBy: ["script:script.s"], controls: [X] }); assert.ok(!/data-graph="entity:sensor\.lost"/.test(html) && html.includes("missing"));
+  has("config_entry:c", { app: ["app:a"], gives: [X, "device:d"] }); has("app:a", { hangs: ["config_entry:c"] }); has("device:d", { integration: ["config_entry:c"], gives: [X] }); has("area:r", { inside: [X] }); has("dashboard:home", { shows: [X, A] });
+  for (const x of objects) { // nothing of the former list is lost
+    const key = `${x.object_type}:${x.object_id}`; el._gfOpen = { key, all: true }; const got = Object.values(groups(at(key))).flat();
+    for (const n of [...edges.filter(y => y.source === key).map(y => y.target), ...edges.filter(y => y.target === key).map(y => y.source)]) assert.ok(got.includes(n), `${key} without ${n}`);
+  }
+  el._gfOpen = null; html = at("scene:scene.s"); assert.equal(groups(html).controls.length, 8); assert.ok(html.includes("2 more")); click("data-gf-more", { gfMore: "controls" }); assert.equal(groups(el.graph()).controls.length, 10);
+});
+
+test("the way through the dependencies leads back to where it began", () => {
+  const { el, click } = graphPanelOf(invHome(), { matchMedia: () => ({ matches: true }) }), stations = html => [...html.split('class="gfway"')[1].split("</nav>")[0].replace(/<\/?ha-icon[^>]*>/g, "").matchAll(/<(?:button|b)[^>]*>([^<]*)</g)].map(m => m[1].trim()).join(" > "), scroll = [];
+  const lamp = el.findObject("device:d1"); el.view = "inventory"; el.selected = lamp; el.detailTab = "impact"; el.rememberScroll = () => 77; el.restoreScroll = v => scroll.push(v);
+  el.openGraph(lamp); click("data-graph", { graph: "config_entry:e1" }); click("data-graph", { graph: "area:kitchen" });
+  assert.equal(stations(el.graph()), "Back to: Lamp > Lamp > Hue Bridge > Kitchen".replace("Back to: Lamp", el.t("backToName", { name: "Lamp" }))); assert.ok(!el.heading().includes('data-action="graph-back"'));
+  el.prefs.graphMode = "graph"; assert.match(el.graph(), /gfway[^]*data-graph-depth/); assert.equal(el.graphSelected.object_id, "kitchen"); el.canGraph = () => false; assert.match(el.graph(), /gfself/); el.prefs.graphMode = "list";
+  click("data-gf-at", { gfAt: "0" }); assert.equal(el.graphSelected, lamp); assert.equal(el.graphTrail.length, 0);
+  click("data-graph", { graph: "config_entry:e1" }); click("data-gf-at", { gfAt: "home" }); assert.equal(el.selected, lamp); assert.equal(`${el.view} ${el.detailTab} ${scroll}`, "inventory impact 77");
+  el.selected = null; el.view = "graph"; el.graphSelected = null; click("data-graph", { graph: "device:d1" }); assert.ok(stations(el.graph()).startsWith(el.t("gfwStart"))); assert.ok(el.canGoBack()); click("data-gf-at", { gfAt: "home" }); assert.equal(el.graphSelected, null); assert.match(el.graph(), /data-gf-card/); assert.ok(!el.canGoBack());
+  for (const k of ["area:kitchen", "device:d1", "entity:light.lamp", "automation:automation.a", "config_entry:e1", "area:hall", "entity:sensor.gone"]) click("data-graph", { graph: k });
+  const way = el.graph().split('class="gfway"')[1].split("</nav>")[0]; assert.equal((way.match(/data-gf-at="\d"/g) || []).length, 4, "five stations with the one that is open"); assert.equal(el.graphTrail.length, 6);
+  click("data-graph", { graph: "device:d1" }); assert.equal(el.graphTrail.length, 1, "a station that is met again shortens the way");
+});

@@ -68,7 +68,7 @@ class InventoryNewMixin {
         [this.t("reason"), !calm && this.invReason(item) ? this.esc(this.t(item.reason)) : ""], [this.t("label"), this.esc((item.labels || []).map(id => this.findObject(`label:${id}`)?.name || id).join(", "))]],
       extra: this.objectLines("ivnUsers", users.map(([k, r]) => [k, [this.t(k.split(":")[0]), this.t(`relIn_${r}`)].join(" · ")]), key)
         + this.objectLines("ivnUses", needs.map(([k]) => [k, this.findObject(k) ? this.t(k.split(":")[0]) : ""]), key)
-        + this.objectLines("ivnGives", gives.map(([k]) => { const n = k.startsWith("entity:") ? this.usedByIndex().own.get(k.slice(7)) || 0 : 0; return [k, n ? `${this.t("entity")} · ${this.tCount("ivnUsed", n)}` : this.t(k.split(":")[0])]; }), key)
+        + this.objectLines("ivnGives", gives.map(([k]) => { const n = k.startsWith("entity:") ? this.userCount(k) : 0; return [k, n ? `${this.t("entity")} · ${this.tCount("ivnUsed", n)}` : this.t(k.split(":")[0])]; }), key)
         + this.objectLines("ivnInside", inside.map(([k]) => [k, ""]), key),
     };
   }

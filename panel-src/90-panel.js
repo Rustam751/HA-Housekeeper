@@ -152,7 +152,7 @@ class HAHousekeeperPanel extends HTMLElement {
   // The browser's back button steps back inside the panel. One history entry is kept in front of
   // the panel's own back steps while there is somewhere to go back to.
   canGoBack() {
-    return Boolean(this.view === "graph" ? this.graphTrail?.length || this.graphOrigin : this.selected || this.bpOpen || this.fxAlone() || this.wlAlone() || this.viewTrail?.length);
+    return Boolean(this.view === "graph" ? this.graphTrail?.length || this.graphOrigin || (this.graphSelected && !this.isClassic()) : this.selected || this.bpOpen || this.fxAlone() || this.wlAlone() || this.viewTrail?.length);
   }
 
   onPopState() {
@@ -385,6 +385,8 @@ class HAHousekeeperPanel extends HTMLElement {
 
   // Going to another node of the graph keeps the one left behind for "back".
   noteGraphStep(obj) {
+    const met = this.isClassic() ? -1 : this.graphTrail.indexOf(obj);
+    if (met >= 0) { this.graphTrail.length = met; return; } // the way of the new form names each station once
     if (this.graphSelected && this.graphSelected !== obj) this.graphTrail.push(this.graphSelected);
   }
 
@@ -406,7 +408,7 @@ class HAHousekeeperPanel extends HTMLElement {
     if (previous) { this.graphSelected = previous; this.graphLimit = GRAPH_NODE_STEP; this.render(); return; }
     const from = this.graphOrigin;
     this.graphOrigin = null;
-    if (!from) return;
+    if (!from) { if (!this.isClassic()) { this.graphSelected = null; this.render(); } return; } // to the start
     this.view = from.view; this.selected = from.selected; this.trail = from.trail;
     this.detailTab = from.tab || "overview";
     this.render();
@@ -1064,7 +1066,7 @@ class HAHousekeeperPanel extends HTMLElement {
     const ago = scanned ? `<span class="scanago" title="${this.esc(this.formatDate(scanned))}">${this.t("lastScanAgo", { ago: this.agoText(scanned) })}</span>` : "";
     const from = this.fcWizOn() && !this.selected ? this.wizardBackTarget() : this.viewTrail[this.viewTrail.length - 1];
     // Every back button sits in this row at the top of the page, like the one of the detail page.
-    const graphBack = this.view === "graph" && this.graphSelected && this.graphBackLabel() ? `<button class="btn" data-action="graph-back"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("backToName", { name: this.esc(this.graphBackLabel()) })}</button>` : "";
+    const graphBack = this.view === "graph" && this.isClassic() && this.graphSelected && this.graphBackLabel() ? `<button class="btn" data-action="graph-back"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("backToName", { name: this.esc(this.graphBackLabel()) })}</button>` : "";
     const viewBack = from ? `<button class="btn" data-action="view-back"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.viewBackLabel(from)}</button>` : "";
     const back = graphBack || viewBack ? `<div class="crumbs">${viewBack}${graphBack}</div>` : "";
     // Every page of the cleanup has its own head row (title, stages, figure, the way out, menu), the welcome and the end too.
@@ -1472,6 +1474,7 @@ class HAHousekeeperPanel extends HTMLElement {
     root.querySelectorAll("[data-graph-unfilter]").forEach(el => el.onclick = () => { this.graphRel = ""; this.graphConf = "all"; this.render(); });
     root.querySelectorAll("[data-graph-group]").forEach(el => el.onclick = () => { this.graphOpen.add(el.dataset.graphGroup); this.render(); });
     root.querySelector("[data-graph-regroup]")?.addEventListener("click", () => { this.graphOpen = new Set(); this.render(); });
+    this.bindGraphNew(root);
     root.querySelectorAll("[data-graph]").forEach(el => el.onclick = () => { const obj = this.findObject(el.dataset.graph); if (obj) { this.noteGraphStep(obj); this.graphSelected = obj; this.graphQuery = ""; this.graphLimit = GRAPH_NODE_STEP; this.render(); } });
     root.querySelectorAll("[data-more-info]").forEach(el => el.onclick = () => this.moreInfo(el.dataset.moreInfo));
     root.querySelectorAll("[data-ha-path]").forEach(el => el.onclick = ev => { const inner = ev?.target?.closest?.("button, a, summary, .menupop"); if (inner && inner !== el && el.contains(inner)) return; this.navigateHA(el.dataset.haPath); });

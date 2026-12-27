@@ -98,6 +98,7 @@ for (const view of ["cleanup", "repair", "journal", "exceptions"]) {
   Object.assign(VIEWS, { [`${view}_new`]: `view=${view}&demo=care`, [`${view}_open`]: `view=${view}&demo=care&wopen=1`, [`${view}_classic`]: `view=${view}&demo=care&fpage=classic` });
 }
 Object.assign(VIEWS, { cleanup_picked: "view=cleanup&demo=care&wpick=5", journal_picked: "view=journal&demo=care&wpick=3", exceptions_picked: "view=exceptions&demo=care&wpick=3", exceptions_vacation: "view=exceptions&demo=care&vtab=vacation", cleanup_stats: "view=cleanup&demo=care&vtab=stats" });
+Object.assign(VIEWS, { graph_start: "view=graph&demo=stock", graph_entity: "view=graph&demo=stock&gsel=entity%3Abinary_sensor.flur_bewegung&gway=device%3Abew_flur", graph_auto: "view=graph&demo=stock&gsel=automation%3Aautomation.garten&gway=device%3Apumpe%2Centity%3Aswitch.gartenpumpe", graph_device: "view=graph&demo=stock&gsel=device%3Abew_flur", graph_entry: "view=graph&demo=stock&gsel=config_entry%3Az2m", graph_drawn: "view=graph&demo=stock&graph=1&gobj=entity%3Abinary_sensor.flur_bewegung", graph_classic: "view=graph&demo=stock&fpage=classic&gsel=entity%3Abinary_sensor.flur_bewegung", graph_start_classic: "view=graph&demo=stock&fpage=classic" });
 Object.assign(VIEWS, { inventory_new: "view=inventory&demo=stock", inventory_open: "view=inventory&demo=stock&wid=entity%3Abinary_sensor.flur_bewegung", inventory_auto: "view=inventory&demo=stock&wid=automation%3Aautomation.garten", inventory_picked: "view=inventory&demo=stock&wopen=2&isel=3", inventory_area: "view=inventory&demo=stock&iarea=1", inventory_classic: "view=inventory&demo=stock&fpage=classic" });
 for (const [tab, id] of [["apps", "app:45df7312_zigbee2mqtt"], ["core", "integration:shelly"], ["custom", "integration:awtrix"], ["hacs", "repository:4"]]) {
   Object.assign(VIEWS, { [`components_${tab}`]: `view=components&demo=stock&vtab=${tab}`, [`components_${tab}_open`]: `view=components&demo=stock&vtab=${tab}&wid=${encodeURIComponent(id)}`, [`components_${tab}_classic`]: `view=components&demo=stock&vtab=${tab}&fpage=classic` });
@@ -469,6 +470,7 @@ const PAGE = `<!doctype html><html lang="${language}"><head><meta charset="utf-8
     await el.openFix(f.key);
   }
   if (q.get("graph")) { el.graphSelected = el.findObject(q.get("gobj")); el.graphDepth = 3; el.view = "graph"; }
+  if (q.get("gsel")) { el.graphSelected = el.findObject(q.get("gsel")); el.graphTrail = (q.get("gway") || "").split(",").filter(Boolean).map(k => el.findObject(k)); el.view = "graph"; }
   else if (q.get("object")) { await el.openObject(el.findObject(q.get("object"))); el.detailTab = q.get("tab") || "overview"; }
   el.render();
   await wait(300);

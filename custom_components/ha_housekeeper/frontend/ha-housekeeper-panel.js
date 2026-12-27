@@ -423,7 +423,7 @@ const PAGE_SIZES = [20, 50, 100, 250];
 const DEFAULT_PREFS = { size: "normal", mode: "auto", scheme: "standard", density: "normal", motion: "auto", pageSize: 20, startView: "overview", graphMode: "list", language: "auto", view: "full", details: true, viewAsked: true, moreUses: 0, pages: "new" };
 
 // The pages that come in two forms: the new one and, by one setting for all of them, the classic one. In the order of the menu.
-const REBUILT_VIEWS = ["findingsNav", "maintenance", "reliability", "runs", "recorder", "policies", "batteries", "exposure", "dataflow", "secrets", "persons", "monitor", "autopause", "reminders", "checklog", "storage", "changes", "cleanup", "repair", "journal", "exceptions", "inventory", "components"];
+const REBUILT_VIEWS = ["findingsNav", "maintenance", "reliability", "runs", "recorder", "policies", "batteries", "exposure", "dataflow", "secrets", "persons", "monitor", "autopause", "reminders", "checklog", "storage", "changes", "cleanup", "repair", "journal", "exceptions", "inventory", "components", "graph"];
 const USER_DATA_KEY = "ha_housekeeper";
 const OPTION_LIMITS = { outage_info_minutes: [5, 1440], outage_low_hours: [1, 720], outage_medium_hours: [2, 2160], outage_high_hours: [3, 8760], unused_automation_days: [0, 3650], scan_interval_hours: [0, 720], low_battery_percent: [1, 100], stale_hours: [0, 8760], mqtt_silent_days: [0, 365], history_days: [1, 365], orphan_stat_days: [0, 90], watch_hours: [0, 168] };
 // Text scale only; spacing and icons stay put. Normal is a bit larger than the original 1.0.
@@ -2188,6 +2188,13 @@ class StylesMixin {
       [data-fx-chart]:empty{display:none}.fxev p{margin:0 0 8px;font-size:calc(14px*var(--hk-fs,1));line-height:1.45}.fxev .cx{margin-top:14px}.fxstrip{position:relative;height:22px;border-radius:6px;overflow:hidden;background:var(--hk-soft);box-shadow:inset 0 0 0 1px var(--hk-border)}.fxstrip i{position:absolute;top:0;bottom:0;min-width:2px;background:var(--hk-red)}.fxx{display:flex;justify-content:space-between;margin-top:5px;color:var(--hk-muted);font-size:11.5px}.fxruns{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.fxruns>span{display:grid;grid-template-rows:1fr auto;gap:5px;text-align:center}.fxruns small{color:var(--hk-muted);font-size:11.5px}.fxruns small b{display:block;color:var(--hk-red);font-weight:600}.fxstack{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}.fxstack i{display:grid;place-items:center;box-sizing:border-box;width:20px;height:20px;border:1.5px solid var(--hk-border);border-radius:5px;background:var(--hk-soft);font-style:normal;font-size:15px;font-weight:700;line-height:1}.fxstack .bad{border-color:var(--hk-red);background:color-mix(in srgb,var(--hk-red) 14%,var(--hk-surface));color:var(--hk-red)}.fxruns.cols .fxstack{height:80px;gap:0}.fxruns.cols i{width:min(70%,26px);border:0;border-radius:0;background:var(--hk-gray,var(--hk-muted))}.fxruns.cols i.bad{background:var(--hk-red)}
       .wltabs{display:flex;align-items:flex-end;justify-content:space-between;gap:8px 16px;border-bottom:1px solid var(--hk-border)}.wltabs .tabs{flex:1 1 auto;min-width:0;margin:0;border-bottom:0}.wlwin{display:flex;flex:none;align-items:center;gap:6px;padding-bottom:7px}
       .wllist .wlrow{grid-template-columns:38px minmax(0,1fr) minmax(84px,auto) 34px}.wllist.viz .wlrow{grid-template-columns:38px minmax(0,1.1fr) minmax(0,1fr) 92px 34px}.wlrow .fxgo small{white-space:normal}.wlval{text-align:right;font-variant-numeric:tabular-nums}.wlval b,.wlval small{display:block}.wlval b{font-size:calc(14px*var(--hk-fs,1))}.wlval small{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.wllist.dense .fxrow{min-height:44px;padding-top:3px;padding-bottom:3px}.fxrow.wlaxis{min-height:0}.wlaxis{display:grid;gap:12px;padding:10px 8px 2px 16px}.wlaxis .fxlead{height:0}
+      .gftwo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}.gfby>span:first-child{white-space:normal}.gfby b,.gfby small{display:block;overflow-wrap:anywhere}.gfby small{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.gfby strong{align-self:center;font-variant-numeric:tabular-nums}
+      .gfway{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;font-size:calc(13px*var(--hk-fs,1));--mdc-icon-size:16px}.gfway button{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 8px;border:0;border-radius:8px;background:none;color:var(--hk-blue-text);font:inherit;font-weight:600;cursor:pointer;overflow-wrap:anywhere;text-align:left}.gfway button:hover{background:var(--hk-soft)}.gfway b{padding:4px 8px;overflow-wrap:anywhere}.gfway>ha-icon,.gfway>span{color:var(--hk-muted)}
+      .gfacts{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}.wlpage .pathcard small{color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1))}
+      .gfflow{container-type:inline-size}.gfcols{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(180px,.75fr) auto minmax(0,1fr);gap:16px;align-items:center;padding:18px}.gfcol{display:grid;gap:16px;align-content:center;min-width:0}.gfcol .factnote{margin:0}.gfgroup{display:grid;gap:8px;min-width:0}.gfgroup h3{margin:0;font-size:calc(12px*var(--hk-fs,1));font-weight:600;color:var(--hk-muted)}.gfgroup .link{justify-self:start}.gfarrow{color:var(--hk-muted)}
+      .gfnode{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:9px 11px;border:1px solid var(--hk-border);border-radius:10px;background:var(--hk-surface);color:inherit;font:inherit;text-align:left}button.gfnode{cursor:pointer}button.gfnode:hover{border-color:var(--hk-blue);background:var(--hk-soft)}.gfnode.maybe{border-style:dotted}.gfnode.gone{border:1px dashed var(--hk-red)}.gfnode b,.gfnode small{display:block;overflow-wrap:anywhere}.gfnode b{font-size:calc(14px*var(--hk-fs,1))}.gfnode small{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}
+      .gfself{padding:18px 14px;border:2px solid var(--hk-blue);border-radius:14px;text-align:center;min-width:0}.gfself .tile{margin:0 auto 8px}.gfself b,.gfself small{display:block;overflow-wrap:anywhere}.gfself small{margin-top:2px;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.gfself p{margin:10px 0 0;font-size:calc(13px*var(--hk-fs,1))}.wlpage :is(.gfnode,.gfway button):focus-visible{outline:2px solid var(--hk-blue);outline-offset:2px}
+      @container (max-width:640px){.gfcols{grid-template-columns:minmax(0,1fr);padding:14px}.gfarrow{justify-self:center;transform:rotate(90deg)}}
       .ivntop{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(260px,1fr);gap:16px}.ivntop.one{grid-template-columns:minmax(0,1fr)}.fxpage.wide .ivntop,.fxpage .ivntop{align-items:stretch}
       .wlpage tr[data-wl-row]{cursor:pointer}.wlpage tr[data-wl-row][aria-current=true]>td{background:color-mix(in srgb,var(--hk-blue) 11%,var(--hk-surface))}.wlpage tr[data-wl-row][aria-current=true]>td:first-child{box-shadow:inset 3px 0 0 var(--hk-blue)}.wlpage tr[data-wl-row]:focus-visible{outline:2px solid var(--hk-blue);outline-offset:-2px}
       .wlfold button{display:flex;align-items:center;gap:8px;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;text-align:left;cursor:pointer}.wlfold button ha-icon{margin-left:auto;--mdc-icon-size:20px}.wlpage :is(.wlfold button,.wlby):focus-visible{outline:2px solid var(--hk-blue);outline-offset:-2px}
@@ -7798,7 +7805,7 @@ class InventoryNewMixin {
         [this.t("reason"), !calm && this.invReason(item) ? this.esc(this.t(item.reason)) : ""], [this.t("label"), this.esc((item.labels || []).map(id => this.findObject(`label:${id}`)?.name || id).join(", "))]],
       extra: this.objectLines("ivnUsers", users.map(([k, r]) => [k, [this.t(k.split(":")[0]), this.t(`relIn_${r}`)].join(" · ")]), key)
         + this.objectLines("ivnUses", needs.map(([k]) => [k, this.findObject(k) ? this.t(k.split(":")[0]) : ""]), key)
-        + this.objectLines("ivnGives", gives.map(([k]) => { const n = k.startsWith("entity:") ? this.usedByIndex().own.get(k.slice(7)) || 0 : 0; return [k, n ? `${this.t("entity")} · ${this.tCount("ivnUsed", n)}` : this.t(k.split(":")[0])]; }), key)
+        + this.objectLines("ivnGives", gives.map(([k]) => { const n = k.startsWith("entity:") ? this.userCount(k) : 0; return [k, n ? `${this.t("entity")} · ${this.tCount("ivnUsed", n)}` : this.t(k.split(":")[0])]; }), key)
         + this.objectLines("ivnInside", inside.map(([k]) => [k, ""]), key),
     };
   }
@@ -8105,6 +8112,7 @@ class InventoryMixin {
   }
 
   graph() {
+    if (!this.isClassic()) return this.graphNew();
     const search = `<div class="panel searchpanel"><div class="search">${this.pickerBox("graph", this.t("searchObject"), 'id="graphQuery"')}</div></div>`;
     if (!this.graphSelected) {
       return `${search}<div class="panel"><div class="emptymsg"><ha-icon icon="mdi:graph-outline"></ha-icon>${this.t("graphHint")}</div></div>`;
@@ -8139,6 +8147,151 @@ class InventoryMixin {
       <div class="path">${originHtml}${current}${group(this.t("relGroupUsage"), usageEntries)}${none}</div></div>`;
   }
 }
+
+// GraphNewMixin: the dependencies with a start that says where most hangs together, and an object between what it comes from and
+// what uses it. The graph itself is that of 20-graph.js, the frame the one of 33-worklist.js.
+const GF_LOGIC = ["automation", "script", "scene", "dashboard"], GF_TOP = 8, GF_DEVICES = 5, GF_SHOWN = 8, GF_WAY = 5;
+// The groups at each side in their order; `rest` takes what fits nowhere else, so that no connection is lost.
+const GF_LEFT = ["trigger", "condition", "startedBy", "shows", "device", "integration", "area", "app", "restLeft"];
+const GF_RIGHT = ["controls", "triggers", "conditionFor", "targetedBy", "shownOn", "gives", "inside", "hangs", "restRight"];
+
+class GraphNewMixin {
+  graphNew() {
+    const item = this.graphSelected, find = `<div class="panel searchpanel"><div class="search">${this.pickerBox("graph", this.t("searchObject"), 'id="graphQuery"')}</div></div>`;
+    const page = { id: "graph", tab: "main", tabs: [], items: [], scan: true, side: "" };
+    // The line of the head belongs to pages with cards at their side; here it stands on both.
+    const show = p => { const html = this.worklist({ ...page, ...p }); this._wlHead.sub = this.t("gfwSub"); return html; };
+    if (!item) { const start = this.graphStart(); return show({ top: find, ...start }); }
+    const key = this.objectKey(item), graph = this.useGraph();
+    return show({ top: `${find}${this.graphWay(item)}`, body: `<div class="stack">${this.graphHead(item, key, graph)}${graph ? `${this.graphBar(item, key)}${this.graphPanel(item, key)}` : this.graphFlow(item, key)}</div>` });
+  }
+
+  // How many use an object, each counted once however many places it has.
+  userCount(key) { return new Set(this.edgesTo(key).filter(e => USAGE_RELATIONS.includes(e.relation)).map(e => e.source)).size; }
+
+  graphFigures() {
+    return this.memo("graphFigures", [this.lang], () => {
+      const most = [], uses = [], devices = [], name = o => o.name || o.object_id, order = (a, b) => b[1] - a[1] || name(a[0]).localeCompare(name(b[0]), this.lang);
+      for (const o of this.data.objects) {
+        const key = this.objectKey(o);
+        if (o.object_type === "entity") { const n = this.userCount(key); if (n > 1) most.push([o, n]); }
+        else if (GF_LOGIC.includes(o.object_type) && o.object_type !== "scene") { const n = new Set(this.edgesFrom(key).filter(e => USAGE_RELATIONS.includes(e.relation)).map(e => e.target)).size; if (n) uses.push([o, n]); }
+        else if (o.object_type === "device") { const n = this.impact(o, key)?.hits.length || 0; if (n) devices.push([o, n]); }
+      }
+      return { most: most.sort(order).slice(0, GF_TOP), uses: uses.sort(order).slice(0, GF_TOP), devices: devices.sort(order).slice(0, GF_DEVICES) };
+    });
+  }
+
+  graphPlace(item) { return [this.t(this.isHelper(item) ? "helperKind" : item.object_type), this.findObject(`area:${this.areaIdOf(item)}`)?.name || ""].filter(Boolean).join(" · "); }
+
+  // Nothing chosen yet: where most hangs together, what points at nothing, and what a silent device would take along.
+  graphStart() {
+    const { most, uses, devices } = this.graphFigures(), gone = [...this.missingRefs()], card = (id, title, sub, body) => (body ? `<div data-gf-card="${id}">${this.wlCard(this.t(title), sub, body)}</div>` : "");
+    const bars = list => list.map(([o, n]) => `<button type="button" class="wlby gfby" data-graph="${this.esc(this.objectKey(o))}"><span><b>${this.esc(o.name || o.object_id)}</b><small>${this.esc(this.graphPlace(o))}</small></span><strong>${this.formatNumber(n)}</strong>${this.wlBar((100 * n) / list[0][1])}</button>`).join("");
+    const lost = gone.slice(0, GF_SHOWN).map(([id, list]) => { const users = [...new Set(list.map(f => this.findingKey(f)))]; return this.wlLine(id, this.t("gfwWanted", { name: this.compNames(users.map(k => this.findObject(k)?.name || k)) }), `<span class="pill red">${this.t("ivnMissing")}</span>`, `data-graph="${this.esc(users[0])}"`); }).join("");
+    const side = card("gone", "gfwGone", this.tCount("gfwGoneSub", gone.length), lost && `${lost}<button type="button" class="fxall" data-jump="repair" data-jump-lf="wl_repair_list|kind|refs">${this.t("gfwRepair")}<ha-icon icon="mdi:chevron-right"></ha-icon></button>`)
+      + card("device", "gfwDevice", this.t("gfwDeviceSub"), devices.map(([o, n]) => this.wlLine(o.name || o.object_id, this.findObject(`area:${this.areaIdOf(o)}`)?.name || "", `<b>${this.formatNumber(n)}</b>`, `data-graph="${this.esc(this.objectKey(o))}"`)).join(""));
+    const main = card("most", "gfwMost", this.t("gfwMostSub"), bars(most)) + card("uses", "gfwUses", this.t("gfwUsesSub"), bars(uses));
+    return { body: main ? `<div class="gftwo">${main}</div>` : `<div class="panel"><div class="emptymsg"><ha-icon icon="mdi:graph-outline"></ha-icon>${this.t("graphHint")}</div></div>`, side };
+  }
+
+  // The way here: where it began, the objects passed, the one that is open. The oldest are left out of sight, not forgotten.
+  graphWay(item) {
+    const from = this.graphOrigin, chev = '<ha-icon icon="mdi:chevron-right" aria-hidden="true"></ha-icon>', trail = this.graphTrail, first = Math.max(0, trail.length - GF_WAY + 1);
+    const home = from ? `<ha-icon icon="mdi:arrow-left"></ha-icon>` : "", label = from ? this.t("backToName", { name: from.selected ? from.selected.name : this.t(from.view) }) : this.t("gfwStart");
+    const passed = trail.slice(first).map((o, i) => `${chev}<button type="button" data-gf-at="${first + i}">${this.esc(o.name || o.object_id)}</button>`).join("");
+    return `<nav class="gfway" aria-label="${this.esc(this.t("gfwWay"))}"><button type="button" data-gf-at="home">${home}${this.esc(label)}</button>${first ? `${chev}<span>…</span>` : ""}${passed}${chev}<b aria-current="page">${this.esc(item.name || item.object_id)}</b></nav>`;
+  }
+
+  graphHead(item, key, graph) {
+    const tone = this.tone(item.status);
+    const toggle = graph ? "" : this.canGraph() ? `<div class="seg" role="group" aria-label="${this.esc(this.t("graphMode"))}">${[["list", "graphList"], ["graph", "graphGraph"]].map(([mode, label]) => `<button type="button" class="btn ${mode === "list" ? "primary" : ""}" data-pref="graphMode|${mode}" aria-pressed="${mode === "list"}">${this.t(label)}</button>`).join("")}</div>` : "";
+    return `<div class="panel pathcard">${this.tile(item.object_type, tone === "ok" ? "" : tone)}<div><h2>${this.esc(item.name || item.object_id)} ${this.pill(item.status)}</h2><small>${this.esc(this.graphPlace(item))}</small></div><div class="gfacts">${toggle}<button type="button" class="btn" data-object="${this.esc(key)}">${this.t("details")}</button></div></div>`;
+  }
+
+  // The group an edge belongs to, seen from the object; `out`: it leaves the object.
+  graphGroup(edge, out, logic) {
+    const r = edge.relation, type = (out ? edge.target : edge.source).split(":")[0];
+    if (logic) {
+      if (out && r === "TRIGGERS_ON") return "trigger";
+      if (out && r === "USES_AS_CONDITION") return "condition";
+      if (out && r === "SHOWS") return "shows";
+      if (r === "TARGETS") return out ? "controls" : "startedBy";
+    } else if (!out) {
+      const uses = { TRIGGERS_ON: "triggers", USES_AS_CONDITION: "conditionFor", TARGETS: "targetedBy", SHOWS: "shownOn", CONNECTED: "hangs" }[r];
+      if (uses) return uses;
+      if (["PROVIDES", "OWNS"].includes(r) && ["device", "config_entry"].includes(type)) return type === "device" ? "device" : "integration";
+      if (r === "CONTAINS" && ["area", "floor"].includes(type)) return "area";
+    } else if (r === "CONNECTED") return "app";
+    else if (["PROVIDES", "OWNS", "CONTAINS"].includes(r)) return r === "CONTAINS" ? "inside" : "gives";
+    // As in the graph: what it uses and what it comes from at the left, who uses it and what it leads to at the right.
+    return out === USAGE_RELATIONS.includes(r) ? "restLeft" : "restRight";
+  }
+
+  graphGroups(item, key) {
+    const logic = GF_LOGIC.includes(item.object_type), groups = new Map();
+    const put = (id, other, says, sure) => { const g = groups.get(id) || new Map(), n = g.get(other) || { key: other, says: [], sure: false, places: 0 }; n.places++; n.sure ||= sure; if (!n.says.includes(says)) n.says.push(says); groups.set(id, g.set(other, n)); };
+    const say = (r, way) => (TEXT.en[`rel${way}_${r}`] ? this.t(`rel${way}_${r}`) : r);
+    for (const e of this.edgesTo(key)) put(this.graphGroup(e, false, logic), e.source, say(e.relation, "In"), !e.confidence || e.confidence === "certain");
+    for (const e of this.edgesFrom(key)) put(this.graphGroup(e, true, logic), e.target, say(e.relation, "Out"), !e.confidence || e.confidence === "certain");
+    const area = this.areaIdOf(item); // often only the device has one
+    if (area && !logic && !groups.has("area") && this.findObject(`area:${area}`)) put("area", `area:${area}`, "", true);
+    return groups;
+  }
+
+  graphNode(n, id) {
+    const o = this.findObject(n.key), type = n.key.split(":")[0], name = o?.name || n.key.slice(n.key.indexOf(":") + 1), maybe = n.sure ? "" : this.t("probable");
+    if (!o) return `<div class="gfnode gone" data-gone="${this.esc(n.key)}"><span class="tile red"><ha-icon icon="mdi:link-variant-off"></ha-icon></span><span><b>${this.esc(name)}</b><small>${this.t("ivnGone")}</small></span><span class="pill red">${this.t("ivnMissing")}</span></div>`;
+    const tone = this.tone(o.status), users = id === "gives" && type === "entity" ? this.userCount(n.key) : 0;
+    const small = [this.t(this.isHelper(o) ? "helperKind" : type), id.startsWith("rest") ? n.says.join(", ") : "", n.places > 1 ? this.t("relPlaces", { n: this.formatNumber(n.places) }) : "", users ? this.tCount("ivnUsed", users) : "", maybe].filter(Boolean).join(" · ");
+    return `<button type="button" class="gfnode${n.sure ? "" : " maybe"}" data-graph="${this.esc(n.key)}" aria-label="${this.esc([name, small, n.says.join(", ")].filter(Boolean).join(", "))}">${this.tile(type, tone === "ok" ? "" : tone)}<span><b>${this.esc(name)}</b><small>${this.esc(small)}</small></span>${tone === "ok" ? "" : this.pill(o.status)}</button>`;
+  }
+
+  // From left to right: what it comes from or reacts to, the object, what it does or who uses it.
+  graphFlow(item, key) {
+    const logic = GF_LOGIC.includes(item.object_type), groups = this.graphGroups(item, key), open = this._gfOpen?.key === key ? this._gfOpen : null;
+    const part = id => {
+      const list = [...(groups.get(id)?.values() || [])];
+      if (!list.length) return "";
+      const all = list.length <= GF_SHOWN || open?.all || open?.[id], label = this.t(id.startsWith("rest") ? "gfwRest" : `gfw_${id}`);
+      return `<div class="gfgroup" data-gf-group="${id}" role="group" aria-label="${this.esc(label)}"><h3>${label} <span class="pill mute">${this.formatNumber(list.length)}</span></h3>${(all ? list : list.slice(0, GF_SHOWN)).map(n => this.graphNode(n, id)).join("")}${all ? "" : `<button type="button" class="link" data-gf-more="${id}">${this.t("fxMoreN", { n: this.formatNumber(list.length - GF_SHOWN) })}</button>`}</div>`;
+    };
+    const left = GF_LEFT.map(part).join(""), right = GF_RIGHT.map(part).join(""), none = text => `<p class="factnote">${this.t(text)}</p>`, arrow = '<ha-icon class="gfarrow" icon="mdi:arrow-right" aria-hidden="true"></ha-icon>';
+    const m = this.impact(item, key), sure = m?.certain || 0, maybe = m?.probable || 0, says = !m ? "" : sure && maybe ? this.t("gfwBoth", { n: this.formatNumber(sure), m: this.formatNumber(maybe) }) : sure ? this.tCount("gfwSure", sure) : maybe ? this.tCount("gfwMaybe", maybe) : this.t("gfwNobody");
+    const tone = this.tone(item.status), self = `<div class="gfself">${this.tile(item.object_type, tone === "ok" ? "" : tone)}<b>${this.esc(item.name || item.object_id)}</b><small class="mono">${this.esc(item.object_id)}</small>${says ? `<p>${this.esc(says)}</p>` : ""}</div>`;
+    const near = new Set(GF_RIGHT.flatMap(id => [...(groups.get(id)?.keys() || [])])), far = (m?.hits || []).filter(h => !near.has(h.key)), shown = far.length <= GF_SHOWN || open?.all || open?.far ? far : far.slice(0, GF_SHOWN);
+    const lines = shown.map(h => { const o = this.findObject(h.key); return this.wlLine(o?.name || h.key.slice(h.key.indexOf(":") + 1), this.t(h.key.split(":")[0]), `<span class="pill ${h.certain ? "red" : "warn"}">${this.t(h.certain ? "certain" : "probable")}</span>`, o ? `data-graph="${this.esc(h.key)}"` : ""); }).join("");
+    const more = shown.length < far.length ? `<p class="factnote"><button type="button" class="link" data-gf-more="far">${this.t("fxMoreN", { n: this.formatNumber(far.length - shown.length) })}</button></p>` : "";
+    return `<section class="panel gfflow"><div class="panelhead"><div><h2>${this.t(logic ? "gfwTitleLogic" : "gfwTitle")}</h2><p>${this.t("gfwHint")}</p></div></div><div class="gfcols"><div class="gfcol">${left || none(logic ? "gfwNoCause" : "gfwNoOrigin")}</div>${arrow}${self}${arrow}<div class="gfcol">${right || none(item.object_type === "dashboard" ? "gfwOnlyShows" : logic ? "gfwNoAction" : "gfwNoUse")}</div></div></section>${lines ? this.wlCard(this.t("gfwFar"), this.t("gfwFarSub"), lines + more) : ""}`;
+  }
+
+  bindGraphNew(root) {
+    root.querySelectorAll("[data-gf-more]").forEach(el => el.onclick = () => { const key = this.objectKey(this.graphSelected); this._gfOpen = { ...(this._gfOpen?.key === key ? this._gfOpen : { key }), [el.dataset.gfMore]: true }; this.render(); });
+    root.querySelectorAll("[data-gf-at]").forEach(el => el.onclick = () => {
+      if (el.dataset.gfAt === "home") { this.graphTrail = []; this.graphBack(); return; }
+      const at = Number(el.dataset.gfAt), obj = this.graphTrail[at];
+      if (!obj) return;
+      this.graphTrail.length = at; this.graphSelected = obj; this.graphLimit = GRAPH_NODE_STEP; this.render();
+    });
+  }
+}
+
+Object.assign(TEXT.de, {
+  gfwSub: "Was hängt womit zusammen?", gfwStart: "Start", gfwWay: "Weg", gfwHint: "Ein Klick auf einen Kasten geht dorthin weiter", gfwTitle: "Woher es kommt und wer es nutzt", gfwTitleLogic: "Was hineingeht und was passiert",
+  gfwMost: "Daran hängt am meisten", gfwMostSub: "So viele Stellen nutzen es", gfwUses: "Nutzt am meisten", gfwUsesSub: "So viele Objekte braucht es", gfwGone: "Zeigt ins Leere", gfwGoneSub: "{n} Ziele gibt es nicht mehr", gfwGoneSub1: "1 Ziel gibt es nicht mehr", gfwWanted: "Gesucht von {name}", gfwRepair: "Unter Reparieren ansehen", gfwDevice: "Wenn dieses Gerät ausfällt", gfwDeviceSub: "So viele Stellen merken es",
+  gfw_trigger: "Auslöser", gfw_condition: "Bedingungen", gfw_startedBy: "Wird gestartet von", gfw_shows: "Zeigt", gfw_device: "Gerät", gfw_integration: "Integration", gfw_area: "Bereich", gfw_app: "Hängt an",
+  gfw_controls: "Steuert", gfw_triggers: "Löst aus", gfw_conditionFor: "Ist Bedingung für", gfw_targetedBy: "Wird gesteuert von", gfw_shownOn: "Wird gezeigt auf", gfw_gives: "Liefert", gfw_inside: "Darin", gfw_hangs: "Hängt daran", gfwRest: "Weitere Verbindungen",
+  gfwSure: "Fällt es aus, merken das {n} Stellen.", gfwSure1: "Fällt es aus, merkt das 1 Stelle.", gfwMaybe: "Fällt es aus, merken das wahrscheinlich {n} Stellen.", gfwMaybe1: "Fällt es aus, merkt das wahrscheinlich 1 Stelle.", gfwBoth: "Fällt es aus, merken das {n} Stellen sicher und {m} wahrscheinlich.", gfwNobody: "Fällt es aus, merkt es keine bekannte Stelle.",
+  gfwNoCause: "Kein Auslöser bekannt.", gfwNoOrigin: "Direkt in Home Assistant angelegt.", gfwOnlyShows: "Ein Dashboard zeigt nur an.", gfwNoAction: "Kein gesteuertes Objekt bekannt.", gfwNoUse: "Housekeeper findet keine Stelle, die es nutzt.", gfwFar: "Merken es über Umwege", gfwFarSub: "Sie nutzen etwas, das von hier kommt",
+});
+Object.assign(TEXT.en, {
+  gfwSub: "What hangs together with what?", gfwStart: "Start", gfwWay: "Way", gfwHint: "A click on a box goes on to it", gfwTitle: "Where it comes from and who uses it", gfwTitleLogic: "What goes in and what happens",
+  gfwMost: "Most hangs on these", gfwMostSub: "So many places use it", gfwUses: "These use the most", gfwUsesSub: "So many objects it needs", gfwGone: "Points at nothing", gfwGoneSub: "{n} targets no longer exist", gfwGoneSub1: "1 target no longer exists", gfwWanted: "Wanted by {name}", gfwRepair: "Look at it in Repair", gfwDevice: "If this device fails", gfwDeviceSub: "So many places notice",
+  gfw_trigger: "Triggers", gfw_condition: "Conditions", gfw_startedBy: "Started by", gfw_shows: "Shows", gfw_device: "Device", gfw_integration: "Integration", gfw_area: "Area", gfw_app: "Hangs on",
+  gfw_controls: "Controls", gfw_triggers: "Triggers", gfw_conditionFor: "Is a condition for", gfw_targetedBy: "Controlled by", gfw_shownOn: "Shown on", gfw_gives: "Provides", gfw_inside: "Inside", gfw_hangs: "Hangs on it", gfwRest: "More connections",
+  gfwSure: "If it fails, {n} places notice.", gfwSure1: "If it fails, 1 place notices.", gfwMaybe: "If it fails, {n} places probably notice.", gfwMaybe1: "If it fails, 1 place probably notices.", gfwBoth: "If it fails, {n} places notice for certain and {m} probably.", gfwNobody: "If it fails, no known place notices.",
+  gfwNoCause: "No trigger known.", gfwNoOrigin: "Created directly in Home Assistant.", gfwOnlyShows: "A dashboard only shows things.", gfwNoAction: "No controlled object known.", gfwNoUse: "Housekeeper finds no place that uses it.", gfwFar: "Notice it indirectly", gfwFarSub: "They use something that comes from here",
+});
 
 // GraphMixin: methods of the panel element, mixed into the class in 99-register.js.
 // The graph is a second view of the dependency list: origin on the left, the object in the middle,
@@ -19376,14 +19529,20 @@ class RepairNewMixin {
     return html;
   }
 
+  // What is referred to but no longer exists: target -> its findings, the most wanted first. The dependencies count the same.
+  missingRefs() {
+    const missing = new Map();
+    for (const f of this.openFindings()) if (!f.watching && this.brokenEntityFinding(f)) missing.set(f.affected_object, [...(missing.get(f.affected_object) || []), f]);
+    return new Map([...missing].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])));
+  }
+
   // What Housekeeper can repair here, the wrong values first: { kind values|refs|devices, … } for the list.
   repairPoints() {
-    const open = this.openFindings().filter(f => !f.watching), missing = new Map();
-    for (const f of open) if (this.brokenEntityFinding(f)) missing.set(f.affected_object, [...(missing.get(f.affected_object) || []), f]);
+    const open = this.openFindings().filter(f => !f.watching);
     const sensors = this.counterScan?.available ? this.counterScan.items.map(item => ({ item, f: this.serrWorst(item) })).sort((a, b) => this.serrRank(b.f, b.item.unit) - this.serrRank(a.f, a.item.unit)) : [];
     return [
       ...sensors.map(({ item, f }) => this.repairValue(item, f)),
-      ...[...missing].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])).map(([id, list]) => this.repairRef(id, list)),
+      ...[...this.missingRefs()].map(([id, list]) => this.repairRef(id, list)),
       ...open.filter(f => f.rule_id === "device.down").map(f => this.repairDevice(f)),
     ].map(item => ({ ...item, group: this.t(`rpn_${item.kind}`), tone: "warn" }));
   }
@@ -37376,7 +37535,7 @@ class HAHousekeeperPanel extends HTMLElement {
   // The browser's back button steps back inside the panel. One history entry is kept in front of
   // the panel's own back steps while there is somewhere to go back to.
   canGoBack() {
-    return Boolean(this.view === "graph" ? this.graphTrail?.length || this.graphOrigin : this.selected || this.bpOpen || this.fxAlone() || this.wlAlone() || this.viewTrail?.length);
+    return Boolean(this.view === "graph" ? this.graphTrail?.length || this.graphOrigin || (this.graphSelected && !this.isClassic()) : this.selected || this.bpOpen || this.fxAlone() || this.wlAlone() || this.viewTrail?.length);
   }
 
   onPopState() {
@@ -37609,6 +37768,8 @@ class HAHousekeeperPanel extends HTMLElement {
 
   // Going to another node of the graph keeps the one left behind for "back".
   noteGraphStep(obj) {
+    const met = this.isClassic() ? -1 : this.graphTrail.indexOf(obj);
+    if (met >= 0) { this.graphTrail.length = met; return; } // the way of the new form names each station once
     if (this.graphSelected && this.graphSelected !== obj) this.graphTrail.push(this.graphSelected);
   }
 
@@ -37630,7 +37791,7 @@ class HAHousekeeperPanel extends HTMLElement {
     if (previous) { this.graphSelected = previous; this.graphLimit = GRAPH_NODE_STEP; this.render(); return; }
     const from = this.graphOrigin;
     this.graphOrigin = null;
-    if (!from) return;
+    if (!from) { if (!this.isClassic()) { this.graphSelected = null; this.render(); } return; } // to the start
     this.view = from.view; this.selected = from.selected; this.trail = from.trail;
     this.detailTab = from.tab || "overview";
     this.render();
@@ -38288,7 +38449,7 @@ class HAHousekeeperPanel extends HTMLElement {
     const ago = scanned ? `<span class="scanago" title="${this.esc(this.formatDate(scanned))}">${this.t("lastScanAgo", { ago: this.agoText(scanned) })}</span>` : "";
     const from = this.fcWizOn() && !this.selected ? this.wizardBackTarget() : this.viewTrail[this.viewTrail.length - 1];
     // Every back button sits in this row at the top of the page, like the one of the detail page.
-    const graphBack = this.view === "graph" && this.graphSelected && this.graphBackLabel() ? `<button class="btn" data-action="graph-back"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("backToName", { name: this.esc(this.graphBackLabel()) })}</button>` : "";
+    const graphBack = this.view === "graph" && this.isClassic() && this.graphSelected && this.graphBackLabel() ? `<button class="btn" data-action="graph-back"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("backToName", { name: this.esc(this.graphBackLabel()) })}</button>` : "";
     const viewBack = from ? `<button class="btn" data-action="view-back"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.viewBackLabel(from)}</button>` : "";
     const back = graphBack || viewBack ? `<div class="crumbs">${viewBack}${graphBack}</div>` : "";
     // Every page of the cleanup has its own head row (title, stages, figure, the way out, menu), the welcome and the end too.
@@ -38696,6 +38857,7 @@ class HAHousekeeperPanel extends HTMLElement {
     root.querySelectorAll("[data-graph-unfilter]").forEach(el => el.onclick = () => { this.graphRel = ""; this.graphConf = "all"; this.render(); });
     root.querySelectorAll("[data-graph-group]").forEach(el => el.onclick = () => { this.graphOpen.add(el.dataset.graphGroup); this.render(); });
     root.querySelector("[data-graph-regroup]")?.addEventListener("click", () => { this.graphOpen = new Set(); this.render(); });
+    this.bindGraphNew(root);
     root.querySelectorAll("[data-graph]").forEach(el => el.onclick = () => { const obj = this.findObject(el.dataset.graph); if (obj) { this.noteGraphStep(obj); this.graphSelected = obj; this.graphQuery = ""; this.graphLimit = GRAPH_NODE_STEP; this.render(); } });
     root.querySelectorAll("[data-more-info]").forEach(el => el.onclick = () => this.moreInfo(el.dataset.moreInfo));
     root.querySelectorAll("[data-ha-path]").forEach(el => el.onclick = ev => { const inner = ev?.target?.closest?.("button, a, summary, .menupop"); if (inner && inner !== el && el.contains(inner)) return; this.navigateHA(el.dataset.haPath); });
@@ -39027,7 +39189,7 @@ class HAHousekeeperPanel extends HTMLElement {
 }
 
 // Mix the grouped methods into the panel element and register it.
-for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, FindingsListMixin, FindingsSideMixin, ChangesMixin, SettingsMixin, CleanupMixin, CleanupNewMixin, JournalNewMixin, ExceptionsNewMixin, InventoryMixin, InventoryNewMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, MaintenanceNewMixin, ReliabilityMixin, ReliabilityNewMixin, RunsMixin, RunsNewMixin, StormsMixin, RecorderNewMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, PoliciesNewMixin, SearchMixin, SearchPagesMixin, LayoutMixin, WorklistMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, BatteriesNewMixin, ExposureNewMixin, DataflowNewMixin, SecretsNewMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, RepairNewMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, ComponentsNewMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PersonsNewMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, MonitorNewMixin, AutoPauseNewMixin, RemindersNewMixin, CheckLogNewMixin, StorageNewMixin, ChangesNewMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin, TourMixin, TourAlikeMixin, TourCardsMixin, TourPagesMixin]) {
+for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, FindingsListMixin, FindingsSideMixin, ChangesMixin, SettingsMixin, CleanupMixin, CleanupNewMixin, JournalNewMixin, ExceptionsNewMixin, InventoryMixin, InventoryNewMixin, GraphMixin, GraphNewMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, MaintenanceNewMixin, ReliabilityMixin, ReliabilityNewMixin, RunsMixin, RunsNewMixin, StormsMixin, RecorderNewMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, PoliciesNewMixin, SearchMixin, SearchPagesMixin, LayoutMixin, WorklistMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, BatteriesNewMixin, ExposureNewMixin, DataflowNewMixin, SecretsNewMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, RepairNewMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, ComponentsNewMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PersonsNewMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, MonitorNewMixin, AutoPauseNewMixin, RemindersNewMixin, CheckLogNewMixin, StorageNewMixin, ChangesNewMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin, TourMixin, TourAlikeMixin, TourCardsMixin, TourPagesMixin]) {
   for (const name of Object.getOwnPropertyNames(mixin.prototype)) {
     if (name !== "constructor") Object.defineProperty(HAHousekeeperPanel.prototype, name, Object.getOwnPropertyDescriptor(mixin.prototype, name));
   }
