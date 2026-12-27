@@ -63,6 +63,7 @@
   - Scripts: whatever calls a script directly as an action (`action: script.name`) now counts as a use.
 - **Classic pages:** Under Settings → View, “Classic” brings back all previous pages with tiles and tables, the findings included.
 - **Dutch:** community translation by the-cyberspace.
+- **Turkish:** community translation by aktastarik, for now of the setup, the entities and the services. The panel stays in English.
 - **Rejected automations:** a finding of their own.
   - If Home Assistant cannot load an automation or script, it now shows at once under “Look now”.
 - **Message to your phone about safety:** Housekeeper tells you when a smoke detector, leak sensor or lock goes down.

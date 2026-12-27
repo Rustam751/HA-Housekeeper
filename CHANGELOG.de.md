@@ -63,6 +63,7 @@
   - Skripte: Wer ein Skript direkt als Aktion aufruft (`action: script.name`), zählt jetzt als Verwendung.
 - **Klassische Seiten:** Unter Einstellungen → Ansicht bringt „Klassisch“ alle bisherigen Seiten mit Kacheln und Tabellen zurück, auch die Befunde.
 - **Niederländisch:** Übersetzung aus der Community von the-cyberspace.
+- **Türkisch:** Übersetzung aus der Community von aktastarik, vorerst für Einrichtung, Entitäten und Dienste. Das Panel bleibt auf Englisch.
 - **Abgelehnte Automationen:** eigener Befund.
   - Kann Home Assistant eine Automation oder ein Skript nicht laden, steht das jetzt sofort unter „Jetzt ansehen“.
 - **Meldung aufs Handy bei Sicherheit:** Housekeeper sagt dir, wenn ein Rauchmelder, Wassermelder oder Schloss ausfällt.
