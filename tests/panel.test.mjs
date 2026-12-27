@@ -13259,3 +13259,86 @@ test("the rest is put off at once or by kind", async () => {
   await el.fcUndo(done.entry.id);
   assert.deepEqual(open().map(c => [c.rule, c.count]), [["entity.unknown", 3]], "exactly this kind is back");
 });
+
+test("the start says how much matters and which steps belong to it", async () => {
+  const mk = (keys, urgency) => keys.map(k => tourFinding(k, { rule_id: "automation.missing_entity", object_id: `automation.${k}`, topic: "broken_references", urgency, first_detected_at: TOUR_AT }));
+  const stages = { 1: ["a", "b"], 3: ["c", "d", "e"], 5: ["x", "y"] }, findings = [...mk(stages[1], "now"), ...mk(stages[3], "soon"), ...mk(stages[5], "whenever")];
+  const calls = [], env = tourPanel(stages, { findings, step: 0, callWS: async msg => {
+    calls.push(msg);
+    if (msg.type.endsWith("/history_series")) return { points: [] };
+    if (msg.action === "begin") env.el.fc = { ...env.el.fc, state: { ...env.el.fc.state, started_at: TOUR_AT, short: msg.short, stage: 1 } };
+    if (msg.action === "stage") env.el.fc = { ...env.el.fc, state: { ...env.el.fc.state, stage: msg.stage } };
+    return env.el.fc;
+  } }), { el } = env;
+  Object.assign(el.fc.state, { started_at: null });
+  el.fcWizSet(0);
+  const steps = html => [...html.matchAll(/<li class="trstep( in)?/g)].map(m => Boolean(m[1]));
+  let html = el.wizardView();
+  assert.match(html, /<h2[^>]*>7 findings are open, 5 cards matter/);
+  assert.deepEqual(steps(html), [true, false, true, false, false]);
+  assert.match(html, /data-tour-begin[^>]*>[^<]*5/);
+  assert.doesNotMatch(html, /data-fc-lasthist/, "no pass before the first");
+  el.tourScope = "all"; html = el.wizardView();
+  assert.deepEqual(steps(html), [true, true, true, true, true]);
+  assert.match(html, /data-tour-begin[^>]*>[^<]*6/);
+  assert.equal([...html.matchAll(/data-tour-first=/g)].length, 4);
+
+  // Days without the figure are missing, not 0; with less than three there is no chart.
+  const day = i => new Date(Date.parse(TOUR_AT) + i * 864e5).toISOString();
+  el.series = { points: [{ at: day(0), entry_topics: { down: 5 } }, { at: day(1) }, { at: day(2), entry_topics: { down: 4, unneeded: 2 } }] };
+  assert.deepEqual([...el.tourPoints()].map(p => [...p]), [[Date.parse(day(0)), 5], [Date.parse(day(2)), 6]]);
+  assert.doesNotMatch(el.wizardView(), /class="cx"/);
+  el.series.points.push({ at: day(3), entry_topics: {} });
+  assert.match(el.wizardView(), /class="cx"/);
+  el.fc.state.last = { ended_at: day(2), started_at: day(1), cards_done: 9, cards_left: 2, findings: 9, log: [{ id: "o" }] };
+  assert.match(html = el.wizardView(), /data-fc-lasthist/); assert.match(html, /cx-pass/);
+  el.data.meta = { ...el.data.meta, protection: "read_only" };
+  assert.match(el.wizardView(), /data-goto-protection/);
+  el.data.meta = { ...el.data.meta, protection: "protected" };
+
+  // A card of "this comes first" begins the tour at it.
+  await el.tourBegin("3:automation:automation.d");
+  assert.equal(el.fcWiz.step, 3); assert.equal(el.fcFocus, "d");
+  assert.deepEqual(calls.filter(c => c.action === "begin").map(c => c.short), [false]);
+
+  // Without anything that matters there is one way only.
+  const calm = tourPanel({ 5: ["x", "y"] }, { findings: mk(["x", "y"], "whenever"), step: 0 }).el;
+  calm.fc.state.started_at = null; calm.fcWizSet(0);
+  assert.doesNotMatch(calm.wizardView(), /data-tour-scope/);
+  assert.deepEqual(steps(calm.wizardView()), [true, true, true, true, true]);
+});
+
+test("the end counts the answers and says what comes back when", () => {
+  const soon = new Date(Date.now() + 90 * 864e5), late = new Date(Date.now() + 200 * 864e5);
+  const f = (k, until) => tourFinding(k, { rule_id: "entity.stale", object_id: `sensor.${k}`, ignored: Boolean(until), ignore_info: until ? { kind: "snooze", until: until.toISOString() } : null, first_detected_at: TOUR_AT });
+  const findings = [f("a", soon), f("b", soon), f("c", late), f("k", null), f("p", null), f("o", null)];
+  const e = (id, action, keys, extra = {}) => ({ id, at: TOUR_AT, stage: 3, action, key: keys[0], keys, n: keys.length, name: `Name ${id}`, ...extra });
+  const log = [e("1", "later", ["a", "b"]), e("2", "later", ["c"]), e("3", "fixed", ["gone"]), e("4", "pick", ["p"]), e("5", "skip", ["o"]), e("6", "hidden", ["h"]), e("7", "keep", ["z"], { n: 0 })];
+  const { el } = tourPanel({ 3: ["k", "p", "o"] }, { findings, step: 6, log });
+  Object.assign(el.fc.state, { done: [1, 2, 3, 4, 5], finished_at: TOUR_AT, start_count: 6 });
+  const sums = { ...el.tourSums() };
+  assert.deepEqual(sums, { fixed: 1, picked: 1, later: 2, note: 0, keep: 0, wrong: 1, declined: 0 });
+  assert.equal(sums.fixed + sums.later + sums.note + sums.keep + sums.wrong + sums.declined, el.fcWayCounts().done, "what is only marked is not done");
+  assert.deepEqual([...el.tourBack()].map(x => x.n), [2, 1]);
+  let html = el.wizardView();
+  assert.match(html, /class="trbig"[\s\S]*6[\s\S]*3/);
+  assert.match(html, /2 new/, "what came in since the start stands beside it");
+  assert.match(html, /class="trstack"/);
+  for (const way of ["data-fc-history=\"1\"", "data-fc-newround", "data-fc-close", "data-fc-openlist=\"3\"", "data-fc-goto="]) assert.ok(html.includes(way), way);
+
+  // Another time for an answer moves it; an answer taken back is gone.
+  findings[2].ignore_info.until = soon.toISOString();
+  assert.deepEqual([...el.tourBack()].map(x => x.n), [3]);
+  el.fcLogGet().shift(); findings[0].ignored = findings[1].ignored = false;
+  assert.deepEqual([...el.tourBack()].map(x => x.n), [1]);
+
+  // The short way: the rest put off together, going on, a new pass.
+  Object.assign(el.fc.state, { short: true });
+  el.fc.stages = { ...el.fc.stages, 3: [], 5: ["k"] };
+  html = el.wizardView();
+  for (const way of ["data-fc-restlater", "data-fc-continue", "data-fc-history=\"1\"", "data-fc-reset"]) assert.ok(html.includes(way), way);
+  // Nothing answered: no empty chart, but the way to the first card.
+  Object.assign(el.fc.state, { short: false, log: [] }); el.fc.stages = { ...el.fc.stages, 3: ["k"], 5: [] };
+  html = el.wizardView();
+  assert.doesNotMatch(html, /class="trstack"/); assert.match(html, /data-fc-goto="3"/);
+});

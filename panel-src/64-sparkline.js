@@ -17,7 +17,7 @@ class SparklineMixin {
       const result = await this._hass.callWS({ type: "ha_housekeeper/history_series" });
       if (this.data !== data) return;
       this.series = Array.isArray(result?.points) ? result : null;
-      if (["overview", "findingsNav"].includes(this.view) && !this.selected) this.render();
+      if ((["overview", "findingsNav"].includes(this.view) && !this.selected) || this.tourOn()) this.render();
     } catch (_) { if (this.data === data) this.series = null; }
   }
 

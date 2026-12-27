@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"3fb073135d"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"b2ac68f308"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"26f732969d"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"084d9dfc19"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"343bec7003"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"771e3fb58a"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"c2e06c900f"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"7e6fa5936d"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"4906c30b7a"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"456a8013c7"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"7751dfd497"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"a679c02f8d"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"60f024ca8a"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"34ba3c57f9"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"db2bb00a48"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"9f6771e571"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"f15e187598"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"3ff89d5a85"}];
 
 const TEXT = {
   de: {
@@ -2145,6 +2145,13 @@ class StylesMixin {
       .trrest{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-content:start;justify-items:start}.trrest>*{width:100%;box-sizing:border-box}.trrest>.btn{width:auto}.trrest>[data-fx-chart]:empty{display:none}.trrest h4,.trask h4{margin:0 0 8px;font-size:calc(14px*var(--hk-fs,1))}.trlistbox>p{margin:-4px 0 8px;color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1))}
       .trask .fixgrp{margin:16px 0 6px}.trans{display:flex;align-items:flex-start;gap:10px;box-sizing:border-box;width:100%;min-height:44px;margin:0 0 6px;padding:9px 12px;border:1px solid var(--hk-border);border-radius:10px;background:var(--hk-surface);color:var(--hk-text);font:inherit;text-align:left;text-decoration:none;cursor:pointer}.trans>ha-icon{flex:none;--mdc-icon-size:20px;color:var(--hk-muted);margin-top:1px}.trans>span{flex:1;min-width:0;overflow-wrap:anywhere}.trans b{display:block;font-weight:600;font-size:calc(14px*var(--hk-fs,1))}.trans small{display:block;color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1));line-height:1.4}.trans em{display:inline-block;margin-top:3px;padding:0 7px;border:1px solid var(--hk-border);border-radius:99px;color:var(--hk-muted);font-style:normal;font-size:calc(11.5px*var(--hk-fs,1))}.trans:hover{background:var(--hk-soft)}.trans:focus-visible{outline:2px solid var(--hk-blue);outline-offset:2px}.trans:disabled,.trans[aria-disabled]{opacity:.65;cursor:default}.trans[aria-expanded=true]{border-color:var(--hk-blue);margin-bottom:0;border-radius:10px 10px 0 0}
       .trans.rec{border-color:transparent;background:var(--hk-blue-solid);color:var(--hk-on,#fff)}.trans.rec :is(small,em,ha-icon,kbd){color:inherit;border-color:currentColor}.trans kbd{flex:none;min-width:20px;padding:1px 0;border:1px solid var(--hk-border);border-radius:5px;color:var(--hk-muted);font:inherit;font-size:calc(11.5px*var(--hk-fs,1));text-align:center}.trform{margin:0 0 8px;padding:12px;border:1px solid var(--hk-blue);border-top:0;border-radius:0 0 10px 10px}.trform>.mbtns{margin-top:10px}.fcstack .trwhy{margin:2px 0 0;color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1))}
+      .trhero{padding:20px 22px}.trintro{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px}.trintro>div:first-child{flex:1 1 320px;min-width:0}.trhero h2{margin:0;font-size:calc(24px*var(--hk-fs,1));line-height:1.25;outline:none}.trhero h2:focus-visible{outline:2px solid var(--hk-blue);outline-offset:3px;border-radius:4px}.fcstack .trintro p{margin:6px 0 0;color:var(--hk-muted)}.trgo{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}.trgo .seg{display:flex;gap:6px}.trhero>.notice{margin-top:14px}
+      .trsteps{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;list-style:none;margin:20px 0 0;padding:0}.trstep{min-width:0;padding-top:10px;border-top:3px solid var(--hk-border)}.trstep.in{border-color:var(--hk-blue)}.trstep :is(b,em,small){display:block}.trstep b{font-size:calc(14px*var(--hk-fs,1));font-weight:500}.trstep.in b{font-weight:650}.trstep em{margin:2px 0;font-style:normal;font-size:calc(13px*var(--hk-fs,1))}.trstep small{color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1));line-height:1.45}
+      .trthree{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px;align-items:stretch}.trthree>.panel{margin:0}.trbox{display:flex;flex-direction:column;padding:16px 18px;min-width:0}.trbox>h3{margin:0;font-size:calc(16px*var(--hk-fs,1))}.fcstack .trsub{margin:2px 0 0;color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1))}.trbox .trrows{margin:0 -8px;padding-top:10px}.trbox>.link{align-self:flex-start;margin-top:10px;padding:0}.trbox .notice{margin-top:12px}.trrow.plain{cursor:default;box-sizing:border-box}.trrow.plain:hover{background:none}.trrow.plain :is(b,small),.trbox .trrow small{white-space:normal}.trrow>ha-icon{color:var(--hk-muted);--mdc-icon-size:18px}
+      .trstack{display:flex;gap:2px;height:16px;margin-top:14px;border-radius:6px;overflow:hidden}.trstack i{min-width:4px}.trlegend{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}.trlegend li{display:grid;grid-template-columns:12px minmax(20px,auto) minmax(0,1fr);gap:8px;align-items:start;font-size:calc(14px*var(--hk-fs,1))}.trlegend i{width:12px;height:12px;margin-top:4px;border-radius:3px}.trlegend small{display:block;color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1));overflow-wrap:anywhere}.t-fixed{background:var(--hk-green)}.t-later{background:var(--hk-blue)}.t-note{background:var(--hk-violet)}.t-keep{background:var(--hk-gray)}.t-wrong{background:var(--hk-amber)}.t-declined{background:color-mix(in srgb,var(--hk-gray) 45%,var(--hk-surface))}
+      .trbig{display:grid;grid-template-columns:repeat(3,auto);align-items:center;gap:6px 16px;color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1))}.trbig span b{display:block;font-size:calc(28px*var(--hk-fs,1));line-height:1.1;font-variant-numeric:tabular-nums}.trbig .now b{color:var(--hk-text)}.trbig small{grid-column:1/-1}
+      .trtime{list-style:none;margin:12px 0 0;padding:0}.trtime li{position:relative;padding:0 0 14px 22px}.trtime li::before{content:"";position:absolute;left:0;top:5px;width:10px;height:10px;border-radius:50%;background:var(--hk-blue)}.trtime li:not(:last-child)::after{content:"";position:absolute;left:4px;top:18px;bottom:-2px;width:2px;background:var(--hk-border)}.trtime :is(b,small){display:block}.trtime small{color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1))}.trways{margin-top:auto;padding-top:14px}.trways .mbtns{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+      .cx-pass{position:absolute;top:0;bottom:0;border-left:2px dashed var(--hk-green)}.fcstack .trpass{display:flex;align-items:center;gap:8px;margin:8px 0 0;color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1))}.trpass i{height:14px;border-left:2px dashed var(--hk-green)}
       .trshare{display:block;height:4px;margin-top:5px;border-radius:2px;background:var(--hk-soft);overflow:hidden}.trshare>i{display:block;height:100%;border-radius:2px;background:var(--hk-blue)}.trrow em{font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}.fcstack .trwhen{margin:0 0 8px}.trask .seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.trask .seg+.trwhy{margin-bottom:14px}
       .trnames .fcitems{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}.trnames .fcitems>.fcitem{border-top:0}.trnames .fcitemsrest{grid-column:1/-1}.trnames .fcitemsrest[open]{display:grid;grid-template-columns:inherit}.trallbtn{padding:8px 16px 4px}
       .trmoreways{margin-top:12px}.trmoreways>summary{margin-bottom:6px;padding:6px 0;color:var(--hk-blue-text);font-weight:600;cursor:pointer}.trfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}.trfoot .btn{margin-left:-10px}.trkeys{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}@media(hover:none){.trans kbd,.trkeys{display:none}}
@@ -3180,8 +3187,8 @@ class OverviewChartsMixin {
   }
 
   // Lines over time. `series` is [{ name, values }] on the shared `times`; the first one is filled, a second one is grey.
-  // `mark` draws a dashed line at a limit.
-  ovLines({ times, series, ticks, format, when, from, to, label, mark = null }) {
+  // `mark` draws a dashed line at a limit, `pass` an upright one at a time.
+  ovLines({ times, series, ticks, format, when, from, to, label, mark = null, pass = null }) {
     const hi = ticks[ticks.length - 1], t0 = times[0], span = times[times.length - 1] - t0 || 1;
     const x = times.map(t => (100 * (t - t0)) / span), y = v => 100 - (100 * Math.min(v, hi)) / hi;
     const drawn = series.map(({ values }, k) => {
@@ -3191,7 +3198,7 @@ class OverviewChartsMixin {
     const dots = series.map(({ values }, k) => { const last = values[values.length - 1]; return Number.isFinite(last) ? `<b class="cx-dot s${k}" style="top:${y(last).toFixed(1)}%"></b>` : ""; }).join("");
     const text = i => `${when(times[i])}: ${series.map(s => `${series.length > 1 ? `${s.name} ` : ""}${Number.isFinite(s.values[i]) ? format(s.values[i]) : "–"}`).join(" · ")}`;
     const cells = x.map((c, i) => [i ? (x[i - 1] + c) / 2 : 0, i < x.length - 1 ? (c + x[i + 1]) / 2 : 100, text(i)]);
-    return `<div class="cx" role="img" aria-label="${this.esc(label)}"><div class="cx-plot">${this.ovGrid(ticks, format)}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${drawn}</svg>${mark === null ? "" : `<span class="cx-avg" style="top:${y(mark).toFixed(1)}%"></span>`}${dots}${this.ovHits(cells)}</div><div class="cx-x"><span>${this.esc(from)}</span><span>${this.esc(to)}</span></div></div>`;
+    return `<div class="cx" role="img" aria-label="${this.esc(label)}"><div class="cx-plot">${this.ovGrid(ticks, format)}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${drawn}</svg>${mark === null ? "" : `<span class="cx-avg" style="top:${y(mark).toFixed(1)}%"></span>`}${pass === null ? "" : `<span class="cx-pass" style="left:${((100 * (pass - t0)) / span).toFixed(1)}%"></span>`}${dots}${this.ovHits(cells)}</div><div class="cx-x"><span>${this.esc(from)}</span><span>${this.esc(to)}</span></div></div>`;
   }
 
   ovChartCard(title, jump, link, body) {
@@ -22485,7 +22492,7 @@ class SparklineMixin {
       const result = await this._hass.callWS({ type: "ha_housekeeper/history_series" });
       if (this.data !== data) return;
       this.series = Array.isArray(result?.points) ? result : null;
-      if (["overview", "findingsNav"].includes(this.view) && !this.selected) this.render();
+      if ((["overview", "findingsNav"].includes(this.view) && !this.selected) || this.tourOn()) this.render();
     } catch (_) { if (this.data === data) this.series = null; }
   }
 
@@ -31429,6 +31436,16 @@ class FirstCleanupMixin {
   // The end after the important ones only: it claims no more than that, names what is left as chips and offers to put the
   // rest off. The recommended way is the button of the foot, going on beside it; the rest is in the menu.
   fcShortEnd() {
+    const end = this.fcShortParts();
+    return this.fcPage({
+      anim: "short", card: true, cls: "fcend", sr: end.title,
+      head: { icon: end.important ? "mdi:pause" : "mdi:check-bold", tone: end.important ? "mute" : "green", question: this.esc(end.title), objLine: this.esc(end.sub), chips: end.chips },
+      foot: { effect: this.esc(end.effect), more: end.more, main: `${end.menu}${end.main}` },
+    });
+  }
+
+  // What this end says and offers; both forms of the page are drawn from it.
+  fcShortParts() {
     const t = (k, p) => this.t(k, p), esc = v => this.esc(v), n = v => this.formatNumber(v);
     // "The rest to Later" holds stages 4 and 5 only; the devices of stage 2 wait for their own answer.
     // Cards, as the counter above counts them; "the rest to Later" names findings, which is what it puts off.
@@ -31457,11 +31474,7 @@ class FirstCleanupMixin {
       { icon: "mdi:restart", label: t("fcNewRound"), attrs: "data-fc-reset" },
     ]);
     const title = important ? this.tCount("fcShortOpen", important) : t("fcShortDone");
-    return this.fcPage({
-      anim: "short", card: true, cls: "fcend", sr: title,
-      head: { icon: important ? "mdi:pause" : "mdi:check-bold", tone: important ? "mute" : "green", question: esc(title), objLine: esc(important ? waiting : calm ? "" : t("fcShortNoCalm")), chips },
-      foot: { effect: esc(effect), more: main.includes("data-fc-continue") ? "" : go(false), main: `${menu}${main}` },
-    });
+    return { title, important, sub: important ? waiting : calm ? "" : t("fcShortNoCalm"), chips, effect, more: main.includes("data-fc-continue") ? "" : go(false), menu, main };
   }
 
   // What was done in the tour, one line per decision. The history is kept on the server with the rest of the tour, so it
@@ -31610,6 +31623,17 @@ class FirstCleanupMixin {
   // The closing page: how it went as chips in its head (cards done, put off, left open, the share of the findings), what is
   // still pending, one list of the stages with their result and what is left, and in the foot the one way on that fits.
   fcFinish() {
+    const end = this.fcFinishParts();
+    return this.fcPage({
+      anim: "finish", card: true, cls: "fcend", sr: end.title,
+      head: { icon: end.mode === "none" ? "mdi:pause" : "mdi:check-bold", tone: end.mode === "none" ? "mute" : "green", question: this.esc(end.title), objLine: this.esc(end.sub), chips: end.chips },
+      body: `${end.pending}${end.closedAt ? "" : `<div class="fcrows">${end.rows}</div>`}`,
+      foot: { effect: this.esc(end.effect), more: end.more, main: `${end.menu}${end.main}` },
+    });
+  }
+
+  // What this end says and offers; both forms of the page are drawn from it.
+  fcFinishParts() {
     const facts = this.fcFacts(), left = facts.left, following = this.fcFollowing(), n = v => this.formatNumber(v), t = (k, p) => this.t(k, p), esc = v => this.esc(v);
     const mode = !left ? "all" : facts.done ? "done" : "none";
     const until = new Date(Date.now() + (this.fc.later_days || 90) * 864e5).toLocaleDateString(this.lang);
@@ -31651,12 +31675,7 @@ class FirstCleanupMixin {
         : closedAt ? { effect: t("fcNextTipDate", { date: new Date(Date.parse(closedAt) + 30 * 864e5).toLocaleDateString(this.lang) }), menu: [hist, again], main: btn("data-fc-exit", "fcToFindingsAll") }
           : { effect: t("fcNextTip"), menu: [hist, item("mdi:arrow-left", "fcEndBack", 'data-fc-goto="5"'), again], main: btn("data-fc-exit", "fcToFindings") };
     const title = t(open ? "fcEndTitle_open" : `fcEndTitle_${mode}`);
-    return this.fcPage({
-      anim: "finish", card: true, cls: "fcend", sr: title,
-      head: { icon: mode === "none" ? "mdi:pause" : "mdi:check-bold", tone: mode === "none" ? "mute" : "green", question: esc(title), objLine: esc(sub), chips },
-      body: `${pending}${closedAt ? "" : `<div class="fcrows">${rows}</div>`}`,
-      foot: { effect: esc(foot.effect || ""), more: foot.more || "", main: `${this.fcMenu(foot.menu)}${foot.main}` },
-    });
+    return { title, mode, closedAt, sub, chips, pending, rows, effect: foot.effect || "", more: foot.more || "", menu: this.fcMenu(foot.menu), main: foot.main };
   }
 
   // Every decision of the tour, the newest first, each with its way back in the menu of its row.
@@ -32343,16 +32362,16 @@ class FirstCleanupMixin {
     // Before the start and at the end the way out is "back" to where the tour was opened from, as the head of a page.
     const back = () => `<button type="button" class="btn quiet" data-action="view-back">${this.viewBackLabel(this.wizardBackTarget())}</button>`;
     if (n === 0) {
-      const top = `<div class="tourtop">${title}<span class="tourcount">${this.t("firstSubtitle")}</span>${back()}<details class="rowmenu fcmenu"><summary aria-label="${this.esc(this.t("rowMenu"))}"><ha-icon icon="mdi:dots-vertical"></ha-icon></summary><div class="menupop">${activity}</div></details></div>`;
+      const top = `<div class="tourtop">${title}<span class="tourcount">${fresh && this.fcWiz.history !== "last" ? "" : this.t("firstSubtitle")}</span>${back()}<details class="rowmenu fcmenu"><summary aria-label="${this.esc(this.t("rowMenu"))}"><ha-icon icon="mdi:dots-vertical"></ha-icon></summary><div class="menupop">${activity}</div></details></div>`;
       if (this.fcWiz.history === "last") return `<div class="stack fcstack">${error}${top}${this.fcLastPanel()}</div>`;
-      return `<div class="stack fcstack">${error}${top}${this.fcReleasedPanel(1)}${this.fcWelcome()}</div>`;
+      return `<div class="stack fcstack${fresh ? " tourpage" : ""}">${error}${top}${this.fcReleasedPanel(1)}${fresh ? this.tourStart() : this.fcWelcome()}</div>`;
     }
     const { html: counter, pct, title: done } = this.fcCounterHtml(n !== 6);
     const bar = `<div class="tourbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-valuetext="${this.esc(done)}" aria-label="${this.esc(this.t("fcProgress"))}" title="${this.esc(done)}"><i style="width:${pct}%"></i></div>`;
     if (n === 6 && !this.fcWiz.history) {
       // The end page has its own figures; the counter of the way would only repeat them. Its progress is the top edge.
-      const end = this.fcShort() ? this.fcShortEnd() : this.fcFinish();
-      return `<div class="stack fcstack">${error}<div class="tourtop">${title}${this.fcTourSteps(n)}<span class="tourcount"></span>${back()}${toast}</div>${this.fcReleasedPanel(n)}${this.fcEditPanel()}${end.replace("<!--tourbar-->", () => bar)}</div>`;
+      const end = fresh ? this.tourEnd() : this.fcShort() ? this.fcShortEnd() : this.fcFinish();
+      return `<div class="stack fcstack${fresh ? " tourpage" : ""}">${error}<div class="tourtop">${title}${this.fcTourSteps(n)}<span class="tourcount"></span>${back()}${toast}</div>${this.fcReleasedPanel(n)}${this.fcEditPanel()}${end.replace("<!--tourbar-->", () => bar)}</div>`;
     }
     const count = this.stageCount(n), look = this.fcWiz.look, tour = fresh && !look && !this.fcWiz.history ? { list: this.tourCards(n) } : null;
     if (tour) tour.at = this.tourAt(n, tour.list);
@@ -32451,6 +32470,7 @@ class FirstCleanupMixin {
     root.querySelectorAll("[data-fc-looknow]").forEach(el => el.onclick = () => this.fcLookNow(el.dataset.fcLooknow));
     this.bindFcInfo(root);
     this.bindTour(root);
+    this.bindTourPages(root);
     this.bindFcRound(root);
     this.bindFcPlan(root);
     root.querySelectorAll("[data-fc-object]").forEach(el => el.onclick = () => { const obj = this.findObject(el.dataset.fcObject); if (obj) this.openObject(obj); });
@@ -33030,6 +33050,167 @@ class TourCardsMixin {
     root.querySelector("[data-tour-skip]")?.addEventListener("click", () => this.tourSkip());
     root.querySelector("[data-tour-go]")?.addEventListener("click", () => { this.tourDone = ""; this.render(); this.tourShow(true); });
     root.querySelectorAll("[data-tour-ways]").forEach(el => el.addEventListener("toggle", () => { this.tourMoreOn = el.open ? el.dataset.tourWays : ""; }));
+  }
+}
+
+// TourPagesMixin: the first and the last page of the cleanup tour in its new form. The start says how much matters, which
+// steps belong to it and what comes first; the end what was answered, what comes back when and what is still open.
+Object.assign(TEXT.de, {
+  tourImportant: ", {n} Karten davon sind wichtig", tourImportant1: ", {n} Karte davon ist wichtig", tourStartSub: "Nichts passiert von allein. Du entscheidest bei jeder Karte und kannst jederzeit pausieren.",
+  tourScope: "Umfang", tourScopeAll: "Alles", tourGo: "Los, {n} Karten", tourGo1: "Los, {n} Karte", tourStepOut: "nicht dabei",
+  tourFirstHead: "Das kommt zuerst", tourFirstSub: "Tippe eine Karte an, um mit ihr zu beginnen.", tourTrend: "Offene Befunde", tourPassMark: "Letzter Durchgang, {date}", tourBesides: "Außerdem",
+  tourLastDone: "erledigt", tourLastLeft: "liegen gelassen", tourBefore: "vorher", tourNow: "jetzt offen", tourFreshSince: "{n} neu seit Beginn", tourFreshSince1: "{n} neu seit Beginn",
+  tourAnswers: "Deine {n} Antworten", tourAnswers1: "Deine Antwort", tourAnswersNone: "Noch nichts beantwortet", tourAnswersAll: "Alle Antworten ansehen und ändern",
+  tourSum_fixed: "Erledigt", tourSum_picked: "Vorgemerkt, noch nicht ausgeführt", tourSum_note: "Notiz gesetzt",
+  tourWhen: "Wann kommt etwas wieder?", tourWhenSoon: "Bei den nächsten Scans", tourWhenFixed: "Housekeeper prüft, ob das Erledigte läuft.", tourWhenPass: "Guter Zeitpunkt für den nächsten Durchgang.", tourWhenBack: "{n} Befunde stehen wieder an.", tourWhenBack1: "{n} Befund steht wieder an.", tourWhenMore: "Später", tourWhenRest: "{n} weitere Befunde stehen dann nach und nach an.", tourWhenRest1: "{n} weiterer Befund steht dann an.",
+  tourOpenHead: "Noch offen", tourToFirst: "Zur ersten Karte",
+});
+Object.assign(TEXT.en, {
+  tourImportant: ", {n} cards matter", tourImportant1: ", {n} card matters", tourStartSub: "Nothing happens on its own. You decide on each card and can pause at any time.",
+  tourScope: "Scope", tourScopeAll: "Everything", tourGo: "Start, {n} cards", tourGo1: "Start, {n} card", tourStepOut: "not included",
+  tourFirstHead: "This comes first", tourFirstSub: "Tap a card to begin with it.", tourTrend: "Open findings", tourPassMark: "Last pass, {date}", tourBesides: "Also",
+  tourLastDone: "done", tourLastLeft: "left open", tourBefore: "before", tourNow: "open now", tourFreshSince: "{n} new since the start", tourFreshSince1: "{n} new since the start",
+  tourAnswers: "Your {n} answers", tourAnswers1: "Your answer", tourAnswersNone: "Nothing answered yet", tourAnswersAll: "See and change all answers",
+  tourSum_fixed: "Done", tourSum_picked: "Marked, not carried out yet", tourSum_note: "Note set",
+  tourWhen: "When does something come back?", tourWhenSoon: "With the next scans", tourWhenFixed: "Housekeeper checks whether what is done works.", tourWhenPass: "A good time for the next pass.", tourWhenBack: "{n} findings are due again.", tourWhenBack1: "{n} finding is due again.", tourWhenMore: "Later", tourWhenRest: "{n} more findings are due then, one after the other.", tourWhenRest1: "{n} more finding is due then.",
+  tourOpenHead: "Still open", tourToFirst: "To the first card",
+});
+const TOUR_FIRST = 4, TOUR_TREND_DAYS = 90, TOUR_BACK_ROWS = 4, TOUR_PASS_DAYS = 30;
+// The kinds of answers in the order of the bar: [sum, text].
+const TOUR_SUMS = [["fixed", "tourSum_fixed"], ["later", "fcLater"], ["note", "tourSum_note"], ["keep", "fcKeep"], ["wrong", "fcLogHidden"], ["declined", "fcNoThanks"]];
+
+class TourPagesMixin {
+  // The open findings per day, as the list counts them; a day that did not store the figure is left out.
+  tourPoints() {
+    const points = (this.series?.points || []).filter(p => p.entry_topics).map(p => [Date.parse(p.at), Object.values(p.entry_topics).reduce((a, b) => a + b, 0)]);
+    const since = points.length ? points[points.length - 1][0] - TOUR_TREND_DAYS * 864e5 : 0;
+    return points.filter(([t]) => t >= since);
+  }
+
+  // When the findings answered in this pass come back, by day.
+  tourBack() {
+    const keys = new Set(this.fcLogGet().filter(e => !["skip", "pick"].includes(e.action)).flatMap(e => e.keys || [e.key])), days = new Map();
+    for (const f of this.data?.findings || []) {
+      const until = keys.has(f.key) && f.ignored ? Date.parse(f.ignore_info?.until) : NaN;
+      if (!Number.isFinite(until)) continue;
+      const day = new Date(until).toLocaleDateString(this.lang), at = days.get(day);
+      if (at) { at.n += 1; at.at = Math.min(at.at, until); } else days.set(day, { date: day, at: until, n: 1 });
+    }
+    return [...days.values()].sort((a, b) => a.at - b.at);
+  }
+
+  // The answers of this pass in cards. What is marked for a plan is told apart: nothing has happened to it yet.
+  tourSums() {
+    const log = this.fcLogGet().filter(e => e.action !== "skip" && e.n !== 0), count = (...actions) => log.filter(e => actions.includes(e.action)).length;
+    const ran = new Set(log.filter(e => e.action === "ran").flatMap(e => e.keys || [e.key]));
+    return {
+      fixed: count(...FC_FINAL_ACTIONS), picked: log.filter(e => e.action === "pick" && (e.keys || [e.key]).some(k => !ran.has(k))).length,
+      later: count("later", "later_all"), note: count("mark"), keep: count("keep"), wrong: count("hidden"), declined: count("nothanks"),
+    };
+  }
+
+  // The cards the tour begins with: the important ones, else the devices and suggestions of stage 2.
+  tourFirst() {
+    const steps = this.fcOpenIn(1, 3) ? [1, 3] : [2];
+    return steps.flatMap(n => this.tourCards(n).open.map(card => ({ ...card, n })));
+  }
+
+  async tourBegin(id = "") {
+    const card = id ? this.tourFirst().find(c => c.id === id) : null;
+    await this.fcBeginRun(this.tourWay() === "short");
+    if (!card || !this.fc?.state?.started_at) return;
+    if (this.fcWiz.step !== card.n) await this.fcWizEnter(card.n);
+    this.tourDone = ""; this.fcFocus = card.key;
+    this.render();
+    this.tourShow(true);
+  }
+
+  // How much is gone through; with nothing important there is only "everything".
+  tourWay() { return this.fcOpenIn(1, 3) && this.tourScope !== "all" ? "short" : "all"; }
+
+  tourPanel(title, body, sub = "") { return `<section class="panel trbox"><h3>${title}</h3>${sub ? `<p class="trsub">${sub}</p>` : ""}${body}</section>`; }
+
+  tourLine(icon, title, sub, attrs = "") {
+    const inner = `<span class="fcii fcii-mute"><ha-icon icon="${icon}"></ha-icon></span><span><b>${this.esc(title)}</b>${sub ? `<small>${this.esc(sub)}</small>` : ""}</span>`;
+    return attrs ? `<li><button type="button" class="trrow" ${attrs}>${inner}<ha-icon icon="mdi:chevron-right"></ha-icon></button></li>` : `<li><div class="trrow plain">${inner}</div></li>`;
+  }
+
+  // Parts of a whole as one bar; each part is named with its figure below it: [tone, name, n, note].
+  tourStack(parts) {
+    const label = parts.map(([, name, n]) => `${name}: ${this.formatNumber(n)}`).join(", ");
+    return `<div class="trstack" role="img" aria-label="${this.esc(label)}">${parts.map(([tone, , n]) => `<i class="t-${tone}" style="flex:${n}"></i>`).join("")}</div><ul class="trlegend">${parts.map(([tone, name, n, note]) => `<li><i class="t-${tone}"></i><b>${this.formatNumber(n)}</b><span>${this.esc(name)}${note ? `<small>${this.esc(note)}</small>` : ""}</span></li>`).join("")}</ul>`;
+  }
+
+  tourTrendPanel() {
+    this.ensureSeries();
+    const points = this.tourPoints(), t = (k, p) => this.t(k, p), whole = v => this.formatNumber(Math.round(v));
+    if (points.length < OV_CHART_MIN) return this.tourPanel(t("tourTrend"), this.ovBuilding("sparkBuilding"));
+    const first = points[0], end = points[points.length - 1], d = end[1] - first[1], ended = Date.parse(this.fc?.state?.last?.ended_at);
+    const change = t("sparkChange", { change: `${d > 0 ? "+" : d < 0 ? "−" : "±"}${this.formatNumber(Math.abs(d))}`, days: this.formatNumber(Math.max(1, Math.round((end[0] - first[0]) / 864e5))) });
+    const pass = ended >= first[0] && ended <= end[0] ? ended : null, said = pass ? t("tourPassMark", { date: this.shortDate(pass) }) : "";
+    const chart = this.ovLines({ times: points.map(p => p[0]), series: [{ name: "", values: points.map(p => p[1]) }], ticks: this.ovTicks(Math.max(3, ...points.map(p => p[1]))), format: whole, when: x => this.shortDate(x), from: this.shortDate(first[0]), to: t("ovToday"), label: [t("tourTrend"), `${whole(first[1])} – ${whole(end[1])}`, change, said].filter(Boolean).join(", "), pass });
+    return this.tourPanel(t("tourTrend"), `${chart}${said ? `<p class="trpass"><i></i>${this.esc(said)}</p>` : ""}`, this.esc(change));
+  }
+
+  // The start: how much matters, how far to go, the five steps in one row, and below what comes first and how it went before.
+  tourStart() {
+    const t = (k, p) => this.t(k, p), esc = v => this.esc(v), num = v => this.formatNumber(v), way = this.tourWay(), important = this.fcOpenIn(1, 3);
+    const suggestions = (this.oftenSuggestions?.() || []).length, cards = i => this.fcOpenCards(i).size + (i === 2 ? suggestions : 0), sum = steps => steps.reduce((c, i) => c + cards(i), 0);
+    const matter = sum([1, 3]), total = way === "short" ? matter : sum([1, 2, 3, 4, 5]);
+    const scope = important ? `<div class="seg" role="group" aria-label="${esc(t("tourScope"))}">${[["short", "fcOnlyImportant"], ["all", "tourScopeAll"]].map(([id, text]) => `<button type="button" class="chip${way === id ? " active" : ""}" data-tour-scope="${id}" aria-pressed="${way === id}">${t(text)}</button>`).join("")}</div>` : "";
+    const steps = [1, 2, 3, 4, 5].map(i => {
+      const c = this.stageCount(i), inWay = way === "all" || [1, 3].includes(i), what = !c ? t("fcSumNone") : i === 5 ? this.oftenFindings(c) : this.tCount("fcCards", cards(i));
+      return `<li class="trstep${inWay ? " in" : ""}"><b>${i}. ${t(`fcStage${i}`)}</b><em>${esc(what)}${inWay ? "" : ` · ${t("tourStepOut")}`}</em><small>${t(`fcStage${i}Hint`)}</small></li>`;
+    }).join("");
+    const off = this.fcReadOnly() ? this.notice("warn", t("fcOffWelcome", { mode: this.modeName() }), { extra: `<button type="button" class="linkbtn" data-goto-protection>${t("modeBlockLink")}</button>` }) : "";
+    const hero = `<section class="panel trhero"><div class="trintro"><div><h2 tabindex="-1">${esc(`${this.tCount("fcWelTitle", this.fcOpenShown())}${matter ? this.tCount("tourImportant", matter) : ""}`)}</h2><p>${t("tourStartSub")}</p></div><div class="trgo">${scope}<button type="button" class="btn primary" data-tour-begin>${esc(total ? this.tCount("tourGo", total) : t("fcAll"))}</button></div></div>${off}<ol class="trsteps">${steps}</ol></section>`;
+    const first = this.tourFirst().slice(0, TOUR_FIRST);
+    const firstPanel = first.length ? this.tourPanel(t("tourFirstHead"), `<ul class="trrows">${first.map(c => this.tourLine(c.icon, c.name, c.sub, `data-tour-first="${esc(c.id)}"`)).join("")}</ul>`, t("tourFirstSub")) : "";
+    const watched = this.fcWatched(), following = this.fcFollowing(), gone = this.leftoverCount(), last = this.fc?.state?.last;
+    const lines = [
+      watched ? this.tourLine("mdi:eye-outline", t("overviewQuiet", { n: num(watched) }), this.tCount("fcWelWatched", watched)) : "",
+      following ? this.tourLine("mdi:link-variant", this.tCount("fcFollowsChip", following), this.tCount("fcWelFollow", following)) : "",
+      gone ? this.tourLine("mdi:archive-outline", t(gone === 1 ? "wzSumEntriesOne" : "wzSumEntries", { n: num(gone) }), this.tCount("fcWelGone", gone)) : "",
+    ].join(""), list = lines ? `<ul class="trrows">${lines}</ul>` : "";
+    let lastPanel = list ? this.tourPanel(t("tourBesides"), list) : "";
+    if (last) {
+      const parts = [["fixed", t("tourLastDone"), last.cards_done], ["keep", t("tourLastLeft"), last.cards_left]].filter(p => p[2]);
+      const hist = last.log?.length || last.closed ? `<button type="button" class="link" data-fc-lasthist>${t("fcLastHistory")}</button>` : "";
+      lastPanel = this.tourPanel(t("fcLastTitle"), `${parts.length ? this.tourStack(parts) : ""}${hist}${list}`, esc(new Date(last.ended_at).toLocaleDateString(this.lang)));
+    }
+    return `${hero}<div class="trthree">${firstPanel}${this.tourTrendPanel()}${lastPanel}</div>`;
+  }
+
+  // The end, after the important ones, after everything or closed by hand: the same figures, with the ways on of each.
+  tourEnd() {
+    const t = (k, p) => this.t(k, p), esc = v => this.esc(v), num = v => this.formatNumber(v), end = this.fcShort() ? this.fcShortParts() : this.fcFinishParts(), facts = this.fcFacts(), sums = this.tourSums();
+    const answered = TOUR_SUMS.reduce((c, [id]) => c + sums[id], 0), day = at => new Date(at).toLocaleDateString(this.lang);
+    const big = facts.start ? `<div class="trbig"><span><b>${num(facts.start)}</b>${t("tourBefore")}</span><ha-icon icon="mdi:arrow-right"></ha-icon><span class="now"><b>${num(facts.left)}</b>${t("tourNow")}</span>${facts.fresh ? `<small>${esc(this.tCount("tourFreshSince", facts.fresh))}</small>` : ""}</div>` : "";
+    const hero = `<section class="panel trhero"><div class="trintro"><div><h2 tabindex="-1">${esc(end.title)}</h2>${end.sub ? `<p>${esc(end.sub)}</p>` : ""}</div>${big}</div></section>`;
+    const actions = { fixed: FC_FINAL_ACTIONS, later: ["later", "later_all"], note: ["mark"], keep: ["keep"], wrong: ["hidden"], declined: ["nothanks"] };
+    const names = id => { const all = [...new Set(this.fcLogGet().filter(e => actions[id].includes(e.action) && e.n !== 0 && e.name).map(e => e.name))]; return `${all.slice(0, 3).join(", ")}${all.length > 3 ? " …" : ""}`; };
+    const parts = TOUR_SUMS.filter(([id]) => sums[id]).map(([id, text]) => [id, t(text), sums[id], names(id)]);
+    const picked = sums.picked ? `<ul class="trrows">${this.tourLine("mdi:playlist-check", `${num(sums.picked)} · ${t("tourSum_picked")}`, "")}</ul>` : "";
+    const change = answered || sums.picked ? `<button type="button" class="link" data-fc-history="1">${t("tourAnswersAll")}</button>` : "";
+    const answers = this.tourPanel(answered ? esc(this.tCount("tourAnswers", answered)) : t("tourAnswersNone"), `${parts.length ? this.tourStack(parts) : ""}${picked}${end.pending || ""}${change}`);
+    // The next pass is worth it a month after this one; what was put off comes back on its own day.
+    const over = Date.parse(this.fc?.state?.closed_at || this.fc?.state?.finished_at) || Date.now(), back = this.tourBack(), rest = back.slice(TOUR_BACK_ROWS).reduce((c, x) => c + x.n, 0);
+    const dated = [...back.slice(0, TOUR_BACK_ROWS).map(x => [x.at, x.date, this.tCount("tourWhenBack", x.n)]), [over + TOUR_PASS_DAYS * 864e5, day(over + TOUR_PASS_DAYS * 864e5), t("tourWhenPass")]].sort((a, b) => a[0] - b[0]).map(x => x.slice(1));
+    const when = [...(sums.fixed ? [[t("tourWhenSoon"), t("tourWhenFixed")]] : []), ...dated, ...(rest ? [[t("tourWhenMore"), this.tCount("tourWhenRest", rest)]] : [])];
+    const time = this.tourPanel(t("tourWhen"), `<ol class="trtime">${when.map(([head, text]) => `<li><b>${esc(head)}</b><small>${esc(text)}</small></li>`).join("")}</ol>`);
+    const following = this.fcFollowing(), left = [1, 2, 3, 4, 5].filter(n => this.stageCount(n));
+    const rows = left.map(n => { const c = this.fcOpenCards(n).size + (n === 2 ? (this.oftenSuggestions?.() || []).length : 0); return this.tourLine(["", "mdi:alert-circle-outline", "mdi:devices", "mdi:wrench-outline", "mdi:playlist-remove", "mdi:clock-outline"][n], t(`fcStage${n}`), n === 5 ? this.oftenFindings(this.stageCount(5)) : this.tCount("fcCardsOpen", c), `data-fc-openlist="${n}"`); }).join("");
+    const lines = `${rows}${following ? this.tourLine("mdi:link-variant", t("fcEndFollow"), t(following === 1 ? "fcEndFollowN1" : "fcEndFollowN", { n: num(following) }), 'data-fc-openlist="0"') : ""}`;
+    // Nothing answered yet: the way leads to the first card there is.
+    const go = !answered && !sums.picked && left.length && !this.fcShort() ? `<button type="button" class="btn primary" data-fc-goto="${left[0]}">${t("tourToFirst")}</button>` : end.main;
+    const open = this.tourPanel(t("tourOpenHead"), `${lines ? `<ul class="trrows">${lines}</ul>` : `<p class="trsub">${t("fcEndSubAll")}</p>`}<div class="trways">${end.effect ? `<p class="trsub">${esc(end.effect)}</p>` : ""}<div class="mbtns">${go}${end.more}${end.menu}</div></div>`);
+    return `${hero}<div class="trthree">${answers}${time}${open}</div>`;
+  }
+
+  bindTourPages(root) {
+    root.querySelectorAll("[data-tour-scope]").forEach(el => el.addEventListener("click", () => { this.tourScope = el.dataset.tourScope; this.render(); }));
+    root.querySelector("[data-tour-begin]")?.addEventListener("click", () => this.onlyOnce("fcBegin", () => this.tourBegin()));
+    root.querySelectorAll("[data-tour-first]").forEach(el => el.addEventListener("click", () => this.onlyOnce("fcBegin", () => this.tourBegin(el.dataset.tourFirst))));
   }
 }
 
@@ -36812,7 +36993,7 @@ class HAHousekeeperPanel extends HTMLElement {
 }
 
 // Mix the grouped methods into the panel element and register it.
-for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, FindingsListMixin, FindingsSideMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, MaintenanceNewMixin, ReliabilityMixin, ReliabilityNewMixin, RunsMixin, RunsNewMixin, StormsMixin, RecorderNewMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, PoliciesNewMixin, SearchMixin, SearchPagesMixin, LayoutMixin, WorklistMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, BatteriesNewMixin, ExposureNewMixin, DataflowNewMixin, SecretsNewMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PersonsNewMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin, TourMixin, TourCardsMixin]) {
+for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, FindingsListMixin, FindingsSideMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, MaintenanceNewMixin, ReliabilityMixin, ReliabilityNewMixin, RunsMixin, RunsNewMixin, StormsMixin, RecorderNewMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, PoliciesNewMixin, SearchMixin, SearchPagesMixin, LayoutMixin, WorklistMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, BatteriesNewMixin, ExposureNewMixin, DataflowNewMixin, SecretsNewMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PersonsNewMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin, TourMixin, TourCardsMixin, TourPagesMixin]) {
   for (const name of Object.getOwnPropertyNames(mixin.prototype)) {
     if (name !== "constructor") Object.defineProperty(HAHousekeeperPanel.prototype, name, Object.getOwnPropertyDescriptor(mixin.prototype, name));
   }

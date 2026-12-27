@@ -29,8 +29,8 @@ class OverviewChartsMixin {
   }
 
   // Lines over time. `series` is [{ name, values }] on the shared `times`; the first one is filled, a second one is grey.
-  // `mark` draws a dashed line at a limit.
-  ovLines({ times, series, ticks, format, when, from, to, label, mark = null }) {
+  // `mark` draws a dashed line at a limit, `pass` an upright one at a time.
+  ovLines({ times, series, ticks, format, when, from, to, label, mark = null, pass = null }) {
     const hi = ticks[ticks.length - 1], t0 = times[0], span = times[times.length - 1] - t0 || 1;
     const x = times.map(t => (100 * (t - t0)) / span), y = v => 100 - (100 * Math.min(v, hi)) / hi;
     const drawn = series.map(({ values }, k) => {
@@ -40,7 +40,7 @@ class OverviewChartsMixin {
     const dots = series.map(({ values }, k) => { const last = values[values.length - 1]; return Number.isFinite(last) ? `<b class="cx-dot s${k}" style="top:${y(last).toFixed(1)}%"></b>` : ""; }).join("");
     const text = i => `${when(times[i])}: ${series.map(s => `${series.length > 1 ? `${s.name} ` : ""}${Number.isFinite(s.values[i]) ? format(s.values[i]) : "–"}`).join(" · ")}`;
     const cells = x.map((c, i) => [i ? (x[i - 1] + c) / 2 : 0, i < x.length - 1 ? (c + x[i + 1]) / 2 : 100, text(i)]);
-    return `<div class="cx" role="img" aria-label="${this.esc(label)}"><div class="cx-plot">${this.ovGrid(ticks, format)}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${drawn}</svg>${mark === null ? "" : `<span class="cx-avg" style="top:${y(mark).toFixed(1)}%"></span>`}${dots}${this.ovHits(cells)}</div><div class="cx-x"><span>${this.esc(from)}</span><span>${this.esc(to)}</span></div></div>`;
+    return `<div class="cx" role="img" aria-label="${this.esc(label)}"><div class="cx-plot">${this.ovGrid(ticks, format)}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${drawn}</svg>${mark === null ? "" : `<span class="cx-avg" style="top:${y(mark).toFixed(1)}%"></span>`}${pass === null ? "" : `<span class="cx-pass" style="left:${((100 * (pass - t0)) / span).toFixed(1)}%"></span>`}${dots}${this.ovHits(cells)}</div><div class="cx-x"><span>${this.esc(from)}</span><span>${this.esc(to)}</span></div></div>`;
   }
 
   ovChartCard(title, jump, link, body) {

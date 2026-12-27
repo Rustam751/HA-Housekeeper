@@ -431,6 +431,16 @@ class FirstCleanupMixin {
   // The end after the important ones only: it claims no more than that, names what is left as chips and offers to put the
   // rest off. The recommended way is the button of the foot, going on beside it; the rest is in the menu.
   fcShortEnd() {
+    const end = this.fcShortParts();
+    return this.fcPage({
+      anim: "short", card: true, cls: "fcend", sr: end.title,
+      head: { icon: end.important ? "mdi:pause" : "mdi:check-bold", tone: end.important ? "mute" : "green", question: this.esc(end.title), objLine: this.esc(end.sub), chips: end.chips },
+      foot: { effect: this.esc(end.effect), more: end.more, main: `${end.menu}${end.main}` },
+    });
+  }
+
+  // What this end says and offers; both forms of the page are drawn from it.
+  fcShortParts() {
     const t = (k, p) => this.t(k, p), esc = v => this.esc(v), n = v => this.formatNumber(v);
     // "The rest to Later" holds stages 4 and 5 only; the devices of stage 2 wait for their own answer.
     // Cards, as the counter above counts them; "the rest to Later" names findings, which is what it puts off.
@@ -459,11 +469,7 @@ class FirstCleanupMixin {
       { icon: "mdi:restart", label: t("fcNewRound"), attrs: "data-fc-reset" },
     ]);
     const title = important ? this.tCount("fcShortOpen", important) : t("fcShortDone");
-    return this.fcPage({
-      anim: "short", card: true, cls: "fcend", sr: title,
-      head: { icon: important ? "mdi:pause" : "mdi:check-bold", tone: important ? "mute" : "green", question: esc(title), objLine: esc(important ? waiting : calm ? "" : t("fcShortNoCalm")), chips },
-      foot: { effect: esc(effect), more: main.includes("data-fc-continue") ? "" : go(false), main: `${menu}${main}` },
-    });
+    return { title, important, sub: important ? waiting : calm ? "" : t("fcShortNoCalm"), chips, effect, more: main.includes("data-fc-continue") ? "" : go(false), menu, main };
   }
 
   // What was done in the tour, one line per decision. The history is kept on the server with the rest of the tour, so it
@@ -612,6 +618,17 @@ class FirstCleanupMixin {
   // The closing page: how it went as chips in its head (cards done, put off, left open, the share of the findings), what is
   // still pending, one list of the stages with their result and what is left, and in the foot the one way on that fits.
   fcFinish() {
+    const end = this.fcFinishParts();
+    return this.fcPage({
+      anim: "finish", card: true, cls: "fcend", sr: end.title,
+      head: { icon: end.mode === "none" ? "mdi:pause" : "mdi:check-bold", tone: end.mode === "none" ? "mute" : "green", question: this.esc(end.title), objLine: this.esc(end.sub), chips: end.chips },
+      body: `${end.pending}${end.closedAt ? "" : `<div class="fcrows">${end.rows}</div>`}`,
+      foot: { effect: this.esc(end.effect), more: end.more, main: `${end.menu}${end.main}` },
+    });
+  }
+
+  // What this end says and offers; both forms of the page are drawn from it.
+  fcFinishParts() {
     const facts = this.fcFacts(), left = facts.left, following = this.fcFollowing(), n = v => this.formatNumber(v), t = (k, p) => this.t(k, p), esc = v => this.esc(v);
     const mode = !left ? "all" : facts.done ? "done" : "none";
     const until = new Date(Date.now() + (this.fc.later_days || 90) * 864e5).toLocaleDateString(this.lang);
@@ -653,12 +670,7 @@ class FirstCleanupMixin {
         : closedAt ? { effect: t("fcNextTipDate", { date: new Date(Date.parse(closedAt) + 30 * 864e5).toLocaleDateString(this.lang) }), menu: [hist, again], main: btn("data-fc-exit", "fcToFindingsAll") }
           : { effect: t("fcNextTip"), menu: [hist, item("mdi:arrow-left", "fcEndBack", 'data-fc-goto="5"'), again], main: btn("data-fc-exit", "fcToFindings") };
     const title = t(open ? "fcEndTitle_open" : `fcEndTitle_${mode}`);
-    return this.fcPage({
-      anim: "finish", card: true, cls: "fcend", sr: title,
-      head: { icon: mode === "none" ? "mdi:pause" : "mdi:check-bold", tone: mode === "none" ? "mute" : "green", question: esc(title), objLine: esc(sub), chips },
-      body: `${pending}${closedAt ? "" : `<div class="fcrows">${rows}</div>`}`,
-      foot: { effect: esc(foot.effect || ""), more: foot.more || "", main: `${this.fcMenu(foot.menu)}${foot.main}` },
-    });
+    return { title, mode, closedAt, sub, chips, pending, rows, effect: foot.effect || "", more: foot.more || "", menu: this.fcMenu(foot.menu), main: foot.main };
   }
 
   // Every decision of the tour, the newest first, each with its way back in the menu of its row.
@@ -1345,16 +1357,16 @@ class FirstCleanupMixin {
     // Before the start and at the end the way out is "back" to where the tour was opened from, as the head of a page.
     const back = () => `<button type="button" class="btn quiet" data-action="view-back">${this.viewBackLabel(this.wizardBackTarget())}</button>`;
     if (n === 0) {
-      const top = `<div class="tourtop">${title}<span class="tourcount">${this.t("firstSubtitle")}</span>${back()}<details class="rowmenu fcmenu"><summary aria-label="${this.esc(this.t("rowMenu"))}"><ha-icon icon="mdi:dots-vertical"></ha-icon></summary><div class="menupop">${activity}</div></details></div>`;
+      const top = `<div class="tourtop">${title}<span class="tourcount">${fresh && this.fcWiz.history !== "last" ? "" : this.t("firstSubtitle")}</span>${back()}<details class="rowmenu fcmenu"><summary aria-label="${this.esc(this.t("rowMenu"))}"><ha-icon icon="mdi:dots-vertical"></ha-icon></summary><div class="menupop">${activity}</div></details></div>`;
       if (this.fcWiz.history === "last") return `<div class="stack fcstack">${error}${top}${this.fcLastPanel()}</div>`;
-      return `<div class="stack fcstack">${error}${top}${this.fcReleasedPanel(1)}${this.fcWelcome()}</div>`;
+      return `<div class="stack fcstack${fresh ? " tourpage" : ""}">${error}${top}${this.fcReleasedPanel(1)}${fresh ? this.tourStart() : this.fcWelcome()}</div>`;
     }
     const { html: counter, pct, title: done } = this.fcCounterHtml(n !== 6);
     const bar = `<div class="tourbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-valuetext="${this.esc(done)}" aria-label="${this.esc(this.t("fcProgress"))}" title="${this.esc(done)}"><i style="width:${pct}%"></i></div>`;
     if (n === 6 && !this.fcWiz.history) {
       // The end page has its own figures; the counter of the way would only repeat them. Its progress is the top edge.
-      const end = this.fcShort() ? this.fcShortEnd() : this.fcFinish();
-      return `<div class="stack fcstack">${error}<div class="tourtop">${title}${this.fcTourSteps(n)}<span class="tourcount"></span>${back()}${toast}</div>${this.fcReleasedPanel(n)}${this.fcEditPanel()}${end.replace("<!--tourbar-->", () => bar)}</div>`;
+      const end = fresh ? this.tourEnd() : this.fcShort() ? this.fcShortEnd() : this.fcFinish();
+      return `<div class="stack fcstack${fresh ? " tourpage" : ""}">${error}<div class="tourtop">${title}${this.fcTourSteps(n)}<span class="tourcount"></span>${back()}${toast}</div>${this.fcReleasedPanel(n)}${this.fcEditPanel()}${end.replace("<!--tourbar-->", () => bar)}</div>`;
     }
     const count = this.stageCount(n), look = this.fcWiz.look, tour = fresh && !look && !this.fcWiz.history ? { list: this.tourCards(n) } : null;
     if (tour) tour.at = this.tourAt(n, tour.list);
@@ -1453,6 +1465,7 @@ class FirstCleanupMixin {
     root.querySelectorAll("[data-fc-looknow]").forEach(el => el.onclick = () => this.fcLookNow(el.dataset.fcLooknow));
     this.bindFcInfo(root);
     this.bindTour(root);
+    this.bindTourPages(root);
     this.bindFcRound(root);
     this.bindFcPlan(root);
     root.querySelectorAll("[data-fc-object]").forEach(el => el.onclick = () => { const obj = this.findObject(el.dataset.fcObject); if (obj) this.openObject(obj); });
