@@ -14497,9 +14497,10 @@ test("a list of the shared frame can show columns under their titles", () => {
   const made = [], cols = el.wlCols([["<Size>", x => { made.push(x.id); return "<b>5</b>"; }], ["Used", x => x.used]]);
   const items = ["a", "b", "c"].map(id => { const x = { id, group: "G", name: id, icon: "mdi:x", line: "", used: id === "a" ? "3" : undefined }; return { ...x, viz: () => cols.viz(x) }; });
   const html = el.worklist({ id: "components", tab: "core", tabs: [], title: "T", items, axis: cols.axis });
-  const cells = part => /class="wlcols" style="--c:(\d)">(.*?)<\/span><\/span>/s.exec(part);
+  const cells = part => /class="wlfields" style="--c:(\d)">(.*?)<\/span><\/span>/s.exec(part);
   const axis = html.split("wlaxis")[1].split("fxrows")[0], rows = html.split('data-wl-row="').slice(1);
   assert.equal(cells(axis)[1], "2"); assert.ok(axis.includes("&lt;Size&gt;") && !axis.includes("<Size>"));
   assert.ok(rows[0].includes("<span><b>5</b></span><span>3</span>") && rows[1].includes("<span><b>5</b></span><span>–</span>"));
   assert.equal(made.join(), "a,b", "only what is on screen is drawn");
+  assert.equal((el.styles().match(/\.wlfields\{display/g) || []).length, 1, "no other part of the panel uses the name");
 });

@@ -240,7 +240,7 @@ class WorklistMixin {
   wlBar(share, tone = "") { return `<span class="wlbar" aria-hidden="true"><i class="${tone}" style="width:${Math.max(1, Math.min(100, share || 0)).toFixed(1)}%"></i></span>`; }
   // Columns of a list: [[title, item => ready HTML]]. `axis` names them over the list, `viz(item)` fills them for one row; a narrow list has none.
   wlCols(cols) {
-    const row = cells => `<span class="wlcols" style="--c:${cols.length}">${cells.map(c => `<span>${c}</span>`).join("")}</span>`;
+    const row = cells => `<span class="wlfields" style="--c:${cols.length}">${cells.map(c => `<span>${c}</span>`).join("")}</span>`;
     return { axis: row(cols.map(([title]) => this.esc(title))), viz: item => row(cols.map(([, make]) => make(item) ?? "–")) };
   }
   // One line of a card or of the details: a name, a sentence below it and something at its end (ready HTML). With `attr` it is a button.
