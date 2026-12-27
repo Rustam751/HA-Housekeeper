@@ -9638,5 +9638,14 @@
 "cpnKindsSub": "Een klik toont alleen deze soort",
 "gfwUnknown": "Geen herkomst bekend.",
 "cpnWhatIdle": "Geen item is actief, ze zijn genegeerd of uitgeschakeld.",
-"cpnRepoEnd": "Geïnstalleerd. Er komen geen updates meer."
+"cpnRepoEnd": "Geïnstalleerd. Er komen geen updates meer.",
+"gfwNoStart": "Geen trigger bekend. Als een automatisering het script rechtstreeks als actie aanroept, ziet Housekeeper dat niet.",
+"tag": "NFC-tag",
+"cpn_open": "Status onduidelijk",
+"cpn_end": "Geen updates meer",
+"cpnAppFailed": "De app is met een fout gestopt.",
+"cpnAppFailedHint": "Het logboek van de app in Home Assistant noemt meestal de reden.",
+"cpnAppStarting": "De app start op.",
+"cpnAppUnknown": "Home Assistant meldt niet of de app draait.",
+"cpnAppLater": "Dit kan zo veranderen. Vernieuw de pagina over een paar minuten."
 }

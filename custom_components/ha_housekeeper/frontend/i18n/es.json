@@ -9638,5 +9638,14 @@
 "cpnKindsSub": "Un clic muestra solo este tipo",
 "gfwUnknown": "No se conoce el origen.",
 "cpnWhatIdle": "Ninguna entrada está activa: están ignoradas o desactivadas.",
-"cpnRepoEnd": "Instalado. Ya no hay actualizaciones."
+"cpnRepoEnd": "Instalado. Ya no hay actualizaciones.",
+"gfwNoStart": "No se conoce ningún disparador. Si una automatización llama al script directamente como acción, Housekeeper no lo ve.",
+"tag": "Etiqueta NFC",
+"cpn_open": "Estado incierto",
+"cpn_end": "Sin más actualizaciones",
+"cpnAppFailed": "La aplicación terminó con un error.",
+"cpnAppFailedHint": "El registro de la aplicación en Home Assistant suele indicar el motivo.",
+"cpnAppStarting": "La aplicación se está iniciando.",
+"cpnAppUnknown": "Home Assistant no informa de si la aplicación funciona.",
+"cpnAppLater": "Puede cambiar en breve. Actualiza la página en unos minutos."
 }

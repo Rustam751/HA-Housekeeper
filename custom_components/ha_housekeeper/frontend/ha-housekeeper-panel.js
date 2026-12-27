@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"c17f0c5821"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"78fc703817"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"dc8a9a5b1e"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"0eda588581"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"4bc932265f"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"995b6861aa"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"5a71602ede"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"5eb28f120e"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"b7a814096b"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"e43e3483dd"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"ff509f6480"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"d0432fa550"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"87eac3a1c1"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"10242a4321"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"66425716a7"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"432defb295"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"a0e598b0f8"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"069fdebe99"}];
 
 const TEXT = {
   de: {
@@ -7773,6 +7773,15 @@ class InventoryNewMixin {
     });
   }
 
+  // The areas to filter by; one that no longer exists leaves the filter, or the list would stay empty with nothing to see why.
+  get areaList() {
+    const f = this.invState().f, set = this.isClassic() ? [] : this.lfList(f.area);
+    if (!set.length) return set;
+    const known = new Set(this.areaCounts().map(([id]) => id)), kept = set.filter(id => known.has(id));
+    if (kept.length < set.length) { if (kept.length) f.area = kept; else delete f.area; }
+    return kept;
+  }
+
   // rows: what the filters leave; types: the card with the ring; table(open, tight): the list as on the classic page.
   inventoryNew({ rows, types, table }) {
     this._wlId = "inventory";
@@ -7786,7 +7795,9 @@ class InventoryNewMixin {
 
   // A line that leads to another object: inside the list where it is part of it, else to its page.
   objectLine(key, sub) {
-    const item = this.findObject(key), id = key.slice(key.indexOf(":") + 1);
+    const item = this.graphObject(key), id = key.slice(key.indexOf(":") + 1);
+    if (!item && !this.isGone(key)) return this.wlLine(id, sub || this.t(key.split(":")[0]), "");
+    if (item) key = this.objectKey(item);
     if (!item) return this.wlLine(id, sub || this.t("ivnGone"), `<span class="pill red">${this.t("ivnMissing")}</span>`);
     const listed = this.view === "inventory" && this.memo("invKeys", [], () => new Set(this.invObjects().map(o => this.objectKey(o)))).has(key);
     return this.wlLine(item.name || id, sub || this.t(item.object_type), '<ha-icon icon="mdi:chevron-right"></ha-icon>', `${listed ? "data-wl-show" : "data-object"}="${this.esc(key)}"`);
@@ -7804,7 +7815,7 @@ class InventoryNewMixin {
   // What the entry beside the table says about one object.
   invPoint(item) {
     const key = this.objectKey(item), type = item.object_type, device = item.device_id ? this.findObject(`device:${item.device_id}`) : null, usage = e => USAGE_RELATIONS.includes(e.relation);
-    const users = this.neighbours(this.edgesTo(key).filter(usage), "source"), needs = this.neighbours(this.edgesFrom(key).filter(usage), "target");
+    const users = this.neighbours(this.edgesInto(key).filter(usage), "source"), needs = this.neighbours(this.edgesFrom(key).filter(usage), "target");
     const gives = this.neighbours(this.edgesFrom(key).filter(e => ["PROVIDES", "OWNS"].includes(e.relation)), "target"), hangs = this.neighbours(this.edgesFrom(key).filter(e => e.relation === "CONNECTED"), "target"), inside = this.neighbours(this.edgesFrom(key).filter(e => e.relation === "CONTAINS"), "target");
     const area = this.findObject(`area:${this.areaIdOf(item)}`)?.name || "", entry = this.findObject(`config_entry:${item.config_entry_id || item.config_entry_ids?.[0]}`), integ = item.integration_name || entry?.integration_name || this.objectIntegrations(key)[0] || "";
     const broken = (this.data.findings || []).filter(f => this.brokenEntityFinding(f) && this.findingKey(f) === key), tone = this.tone(item.status), calm = tone === "ok" && !broken.length;
@@ -7822,7 +7833,7 @@ class InventoryNewMixin {
       facts: [[this.t("chId"), `<span class="mono">${this.esc(item.object_id)}</span>`], [this.t("sortIntegration"), this.esc(integ)], [this.t("ivnModel"), type === "device" ? this.esc([item.manufacturer, item.model].filter(Boolean).join(" ")) : ""], [this.t("compColVersion"), this.esc(item.integration_version || item.version || "")],
         [this.t("reason"), !calm && this.invReason(item) ? this.esc(this.t(item.reason)) : ""], [this.t("label"), this.esc((item.labels || []).map(id => this.findObject(`label:${id}`)?.name || id).join(", "))]],
       extra: this.objectLines("ivnUsers", users.map(([k, r]) => [k, [this.t(k.split(":")[0]), this.t(`relIn_${r}`)].join(" · ")]), key)
-        + this.objectLines("ivnUses", needs.map(([k]) => [k, this.findObject(k) ? this.t(k.split(":")[0]) : ""]), key)
+        + this.objectLines("ivnUses", needs.map(([k]) => [k, this.graphObject(k) ? this.t(k.split(":")[0]) : ""]), key)
         + this.objectLines("gfw_app", hangs.map(([k]) => [k, ""]), key)
         + this.objectLines("ivnGives", gives.map(([k]) => { const n = k.startsWith("entity:") ? this.userCount(k) : 0; return [k, n ? `${this.t("entity")} · ${this.tCount("ivnUsed", n)}` : this.t(k.split(":")[0])]; }), key)
         + this.objectLines("ivnInside", inside.map(([k]) => [k, ""]), key),
@@ -7884,7 +7895,7 @@ class InventoryMixin {
   filtered() {
     if (!this.data) return [];
     const st = this.invState(), q = st.q.trim().toLowerCase(), sort = st.sort, desc = st.dir === "desc";
-    const type = this.typeFilter, status = this.statusList, origin = this.originFilter, idle = this.helperIdle, gap = this.helperGapList, label = this.labelList, why = this.reasonList, area = this.isClassic() ? [] : this.lfList(st.f.area);
+    const type = this.typeFilter, status = this.statusList, origin = this.originFilter, idle = this.helperIdle, gap = this.helperGapList, label = this.labelList, why = this.reasonList, area = this.areaList;
     return this.memo("inventory", [q, type, status.join(","), why.join(","), origin, idle, gap.join(","), label.join("\u0001"), area.join("\u0001"), sort, st.dir, this.lang], () => {
       const { natural, ids } = this.collators();
       const reason = item => (this.invReason(item) ? this.t(item.reason) : item.missing_reference_count ? String(item.missing_reference_count) : "");
@@ -8171,6 +8182,7 @@ class InventoryMixin {
 // GraphNewMixin: the dependencies with a start that says where most hangs together, and an object between what it comes from and
 // what uses it. The graph itself is that of 20-graph.js, the frame the one of 33-worklist.js.
 const GF_LOGIC = ["automation", "script", "scene", "dashboard"], GF_TOP = 8, GF_DEVICES = 5, GF_SHOWN = 8, GF_WAY = 5;
+const GF_LISTED = ["entity", "device", "area", "floor", "label", "config_entry", "integration", "automation", "script", "scene", "dashboard", "app"];
 // The groups at each side in their order; `rest` takes what fits nowhere else, so that no connection is lost.
 const GF_LEFT = ["trigger", "condition", "startedBy", "shows", "device", "integration", "area", "app", "restLeft"];
 const GF_RIGHT = ["controls", "triggers", "conditionFor", "targetedBy", "shownOn", "gives", "inside", "hangs", "restRight"];
@@ -8186,8 +8198,26 @@ class GraphNewMixin {
     return show({ top: `${find}${this.graphWay(item)}`, body: `<div class="stack">${this.graphHead(item, key, graph)}${graph ? `${this.graphBar(item, key)}${this.graphPanel(item, key)}` : this.graphFlow(item, key)}</div>` });
   }
 
+  // Whoever calls or shows an automation, a script or a scene names its entity: those connections belong to it as well.
+  edgesInto(key) {
+    const at = key.indexOf(":"), own = this.edgesTo(key);
+    return ["automation", "script", "scene"].includes(key.slice(0, at)) ? [...own, ...this.edgesTo(`entity${key.slice(at)}`).filter(e => USAGE_RELATIONS.includes(e.relation) && e.source !== key)] : own;
+  }
+
+  // The object a connection leads to. A script without an entity of its own is still there.
+  graphObject(key) {
+    const id = key.slice(key.indexOf(":") + 1), type = id.split(".")[0];
+    return this.findObject(key) || (key.startsWith("entity:") && ["automation", "script", "scene"].includes(type) && this.findObject(`${type}:${id}`)) || null;
+  }
+
+  // Only what the inventory lists can be missing from it; a tag or a file of the configuration never stands there.
+  isGone(key) {
+    const at = key.indexOf(":"), id = key.slice(at + 1);
+    return GF_LISTED.includes(key.slice(0, at)) || (this.data.findings || []).some(f => f.affected_object === id && /missing/.test(f.rule_id));
+  }
+
   // How many use an object, each counted once however many places it has.
-  userCount(key) { return new Set(this.edgesTo(key).filter(e => USAGE_RELATIONS.includes(e.relation)).map(e => e.source)).size; }
+  userCount(key) { return new Set(this.edgesInto(key).filter(e => USAGE_RELATIONS.includes(e.relation)).map(e => e.source)).size; }
 
   graphFigures() {
     return this.memo("graphFigures", [this.lang], () => {
@@ -8230,14 +8260,16 @@ class GraphNewMixin {
   }
 
   // The group an edge belongs to, seen from the object; `out`: it leaves the object.
-  graphGroup(edge, out, logic) {
+  graphGroup(edge, out, logic, kind) {
     const r = edge.relation, type = (out ? edge.target : edge.source).split(":")[0];
     if (logic) {
       if (out && r === "TRIGGERS_ON") return "trigger";
       if (out && r === "USES_AS_CONDITION") return "condition";
       if (out && r === "SHOWS") return "shows";
-      if (r === "TARGETS") return out ? "controls" : "startedBy";
-    } else if (!out) {
+      if (out && r === "TARGETS") return "controls";
+      if (r === "TARGETS" && kind !== "automation") return "startedBy"; // an automation may as well be switched off by it
+    }
+    if (!out) {
       const uses = { TRIGGERS_ON: "triggers", USES_AS_CONDITION: "conditionFor", TARGETS: "targetedBy", SHOWS: "shownOn", CONNECTED: "hangs" }[r];
       if (uses) return uses;
       if (["PROVIDES", "OWNS"].includes(r) && ["device", "config_entry"].includes(type)) return type === "device" ? "device" : "integration";
@@ -8252,7 +8284,7 @@ class GraphNewMixin {
     const logic = GF_LOGIC.includes(item.object_type), groups = new Map();
     const put = (id, other, says, sure) => { const g = groups.get(id) || new Map(), n = g.get(other) || { key: other, says: [], sure: false, places: 0 }; n.places++; n.sure ||= sure; if (!n.says.includes(says)) n.says.push(says); groups.set(id, g.set(other, n)); };
     const say = (r, way) => (TEXT.en[`rel${way}_${r}`] ? this.t(`rel${way}_${r}`) : r);
-    for (const e of this.edgesTo(key)) put(this.graphGroup(e, false, logic), e.source, say(e.relation, "In"), !e.confidence || e.confidence === "certain");
+    for (const e of this.edgesInto(key)) put(this.graphGroup(e, false, logic, item.object_type), e.source, say(e.relation, "In"), !e.confidence || e.confidence === "certain");
     for (const e of this.edgesFrom(key)) put(this.graphGroup(e, true, logic), e.target, say(e.relation, "Out"), !e.confidence || e.confidence === "certain");
     const area = this.areaIdOf(item); // often only the device has one
     if (area && !logic && !groups.has("area") && this.findObject(`area:${area}`)) put("area", `area:${area}`, "", true);
@@ -8260,11 +8292,12 @@ class GraphNewMixin {
   }
 
   graphNode(n, id) {
-    const o = this.findObject(n.key), type = n.key.split(":")[0], name = o?.name || n.key.slice(n.key.indexOf(":") + 1), maybe = n.sure ? "" : this.t("probable");
+    const o = this.graphObject(n.key), type = n.key.split(":")[0], name = o?.name || n.key.slice(n.key.indexOf(":") + 1), maybe = n.sure ? "" : this.t("probable");
+    if (!o && !this.isGone(n.key)) return `<div class="gfnode">${this.tile(type, "")}<span><b>${this.esc(name)}</b><small>${this.t(type)}</small></span></div>`;
     if (!o) return `<div class="gfnode gone" data-gone="${this.esc(n.key)}"><span class="tile red"><ha-icon icon="mdi:link-variant-off"></ha-icon></span><span><b>${this.esc(name)}</b><small>${this.t("ivnGone")}</small></span><span class="pill red">${this.t("ivnMissing")}</span></div>`;
     const tone = this.tone(o.status), users = id === "gives" && type === "entity" ? this.userCount(n.key) : 0;
     const small = [this.t(this.isHelper(o) ? "helperKind" : type), id.startsWith("rest") ? n.says.join(", ") : "", n.places > 1 ? this.t("relPlaces", { n: this.formatNumber(n.places) }) : "", users ? this.tCount("ivnUsed", users).replace(/[.。]$/, "") : "", maybe].filter(Boolean).join(" · ");
-    return `<button type="button" class="gfnode${n.sure ? "" : " maybe"}" data-graph="${this.esc(n.key)}" aria-label="${this.esc([name, small, n.says.join(", ")].filter(Boolean).join(", "))}">${this.tile(type, tone === "ok" ? "" : tone)}<span><b>${this.esc(name)}</b><small>${this.esc(small)}</small></span>${tone === "ok" ? "" : this.pill(o.status)}</button>`;
+    return `<button type="button" class="gfnode${n.sure ? "" : " maybe"}" data-graph="${this.esc(this.objectKey(o))}" aria-label="${this.esc([name, small, n.says.join(", ")].filter(Boolean).join(", "))}">${this.tile(type, tone === "ok" ? "" : tone)}<span><b>${this.esc(name)}</b><small>${this.esc(small)}</small></span>${tone === "ok" ? "" : this.pill(o.status)}</button>`;
   }
 
   // From left to right: what it comes from or reacts to, the object, what it does or who uses it.
@@ -8277,12 +8310,15 @@ class GraphNewMixin {
       return `<div class="gfgroup" data-gf-group="${id}" role="group" aria-label="${this.esc(label)}"><h3>${label} <span class="pill mute">${this.formatNumber(list.length)}</span></h3>${(all ? list : list.slice(0, GF_SHOWN)).map(n => this.graphNode(n, id)).join("")}${all ? "" : `<button type="button" class="link" data-gf-more="${id}">${this.t("fxMoreN", { n: this.formatNumber(list.length - GF_SHOWN) })}</button>`}</div>`;
     };
     const left = GF_LEFT.map(part).join(""), right = GF_RIGHT.map(part).join(""), none = text => `<p class="factnote">${this.t(text)}</p>`, arrow = '<ha-icon class="gfarrow" icon="mdi:arrow-right" aria-hidden="true"></ha-icon>';
-    const m = ["entity", "device", "config_entry", "integration"].includes(item.object_type) ? this.impact(item, key) : null, sure = m?.certain || 0, maybe = m?.probable || 0, says = !m ? "" : sure && maybe ? this.t("gfwBoth", { n: this.formatNumber(sure), m: this.formatNumber(maybe) }) : sure ? this.tCount("gfwSure", sure) : maybe ? this.tCount("gfwMaybe", maybe) : this.t("gfwNobody");
+    const m = ["entity", "device", "config_entry", "integration"].includes(item.object_type) ? this.impact(item, key) : null;
+    // Uses that the count of a failure leaves out, such as a person with its tracker: no reason to say that nobody would notice.
+    const others = m && !m.hits.length ? new Set([...m.scope].flatMap(k => this.edgesTo(k).filter(e => USAGE_RELATIONS.includes(e.relation) && !m.scope.has(e.source)).map(e => e.source))).size : 0;
+    const sure = m?.certain || 0, maybe = m?.probable || 0, says = !m ? "" : sure && maybe ? this.t("gfwBoth", { n: this.formatNumber(sure), m: this.formatNumber(maybe) }) : sure ? this.tCount("gfwSure", sure) : maybe ? this.tCount("gfwMaybe", maybe) : others ? this.tCount("ivnUsed", others) : this.t("gfwNobody");
     const tone = this.tone(item.status), self = `<div class="gfself">${this.tile(item.object_type, tone === "ok" ? "" : tone)}<b>${this.esc(item.name || item.object_id)}</b><small class="mono">${this.esc(item.object_id)}</small>${says ? `<p>${this.esc(says)}</p>` : ""}</div>`;
     const near = new Set(GF_RIGHT.flatMap(id => [...(groups.get(id)?.keys() || [])])), far = (m?.hits || []).filter(h => !near.has(h.key)), shown = far.length <= GF_SHOWN || open?.all || open?.far ? far : far.slice(0, GF_SHOWN);
     const lines = shown.map(h => { const o = this.findObject(h.key); return this.wlLine(o?.name || h.key.slice(h.key.indexOf(":") + 1), this.t(h.key.split(":")[0]), `<span class="pill ${h.certain ? "red" : "warn"}">${this.t(h.certain ? "certain" : "probable")}</span>`, o ? `data-graph="${this.esc(h.key)}"` : ""); }).join("");
     const more = shown.length < far.length ? `<p class="factnote"><button type="button" class="link" data-gf-more="far">${this.t("fxMoreN", { n: this.formatNumber(far.length - shown.length) })}</button></p>` : "";
-    return `<section class="panel gfflow"><div class="panelhead"><div><h2>${this.t(logic ? "gfwTitleLogic" : "gfwTitle")}</h2><p>${this.t("gfwHint")}</p></div></div><div class="gfcols"><div class="gfcol">${left || none(logic ? "gfwNoCause" : this.isHelper(item) ? "gfwNoOrigin" : "gfwUnknown")}</div>${arrow}${self}${arrow}<div class="gfcol">${right || none(item.object_type === "dashboard" ? "gfwOnlyShows" : logic ? "gfwNoAction" : "gfwNoUse")}</div></div></section>${lines ? `<div data-gf-card="far">${this.wlCard(this.t("gfwFar"), this.t("gfwFarSub"), lines + more)}</div>` : ""}`;
+    return `<section class="panel gfflow"><div class="panelhead"><div><h2>${this.t(logic ? "gfwTitleLogic" : "gfwTitle")}</h2><p>${this.t("gfwHint")}</p></div></div><div class="gfcols"><div class="gfcol">${left || none(item.object_type === "script" ? "gfwNoStart" : logic ? "gfwNoCause" : this.isHelper(item) ? "gfwNoOrigin" : "gfwUnknown")}</div>${arrow}${self}${arrow}<div class="gfcol">${right || none(item.object_type === "dashboard" ? "gfwOnlyShows" : logic ? "gfwNoAction" : "gfwNoUse")}</div></div></section>${lines ? `<div data-gf-card="far">${this.wlCard(this.t("gfwFar"), this.t("gfwFarSub"), lines + more)}</div>` : ""}`;
   }
 
   // After a step the focus goes to what came up: the clicked box is gone with the old page.
@@ -8318,7 +8354,7 @@ Object.assign(TEXT.de, {
   gfw_trigger: "Auslöser", gfw_condition: "Bedingungen", gfw_startedBy: "Wird gestartet von", gfw_shows: "Zeigt", gfw_device: "Gerät", gfw_integration: "Integration", gfw_area: "Bereich", gfw_app: "Hängt an",
   gfw_controls: "Steuert", gfw_triggers: "Löst aus", gfw_conditionFor: "Ist Bedingung für", gfw_targetedBy: "Wird gesteuert von", gfw_shownOn: "Wird gezeigt auf", gfw_gives: "Liefert", gfw_inside: "Darin", gfw_hangs: "Hängt daran", gfwRest: "Weitere Verbindungen",
   gfwSure: "Fällt es aus, merken das {n} Stellen.", gfwSure1: "Fällt es aus, merkt das 1 Stelle.", gfwMaybe: "Fällt es aus, merken das wahrscheinlich {n} Stellen.", gfwMaybe1: "Fällt es aus, merkt das wahrscheinlich 1 Stelle.", gfwBoth: "Fällt es aus, merken das {n} Stellen sicher und {m} wahrscheinlich.", gfwNobody: "Fällt es aus, merkt es keine bekannte Stelle.",
-  gfwNoCause: "Kein Auslöser bekannt.", gfwNoOrigin: "Direkt in Home Assistant angelegt.", gfwUnknown: "Keine Herkunft bekannt.", gfwOnlyShows: "Ein Dashboard zeigt nur an.", gfwNoAction: "Kein gesteuertes Objekt bekannt.", gfwNoUse: "Housekeeper findet keine Stelle, die es nutzt.", gfwFar: "Merken es über Umwege", gfwFarSub: "Sie nutzen etwas, das von hier kommt",
+  gfwNoCause: "Kein Auslöser bekannt.", gfwNoOrigin: "Direkt in Home Assistant angelegt.", gfwUnknown: "Keine Herkunft bekannt.", gfwNoStart: "Kein Auslöser bekannt. Ruft eine Automation das Skript direkt als Aktion auf, sieht Housekeeper das nicht.", tag: "NFC-Tag", gfwOnlyShows: "Ein Dashboard zeigt nur an.", gfwNoAction: "Kein gesteuertes Objekt bekannt.", gfwNoUse: "Housekeeper findet keine Stelle, die es nutzt.", gfwFar: "Merken es über Umwege", gfwFarSub: "Sie nutzen etwas, das von hier kommt",
 });
 Object.assign(TEXT.en, {
   gfwSub: "What is connected to what?", gfwStart: "Start", gfwWay: "Way", gfwHint: "A click on a box goes on to it", gfwTitle: "Where it comes from and who uses it", gfwTitleLogic: "What goes in and what happens",
@@ -8326,7 +8362,7 @@ Object.assign(TEXT.en, {
   gfw_trigger: "Triggers", gfw_condition: "Conditions", gfw_startedBy: "Started by", gfw_shows: "Shows", gfw_device: "Device", gfw_integration: "Integration", gfw_area: "Area", gfw_app: "Depends on",
   gfw_controls: "Controls", gfw_triggers: "Triggers", gfw_conditionFor: "Is a condition for", gfw_targetedBy: "Controlled by", gfw_shownOn: "Shown on", gfw_gives: "Provides", gfw_inside: "Inside", gfw_hangs: "Depends on it", gfwRest: "More connections",
   gfwSure: "If it fails, {n} places notice.", gfwSure1: "If it fails, 1 place notices.", gfwMaybe: "If it fails, {n} places probably notice.", gfwMaybe1: "If it fails, 1 place probably notices.", gfwBoth: "If it fails, {n} places notice for certain and {m} probably.", gfwNobody: "If it fails, no known place notices.",
-  gfwNoCause: "No trigger known.", gfwNoOrigin: "Created directly in Home Assistant.", gfwUnknown: "No origin known.", gfwOnlyShows: "A dashboard only shows things.", gfwNoAction: "No controlled object known.", gfwNoUse: "Housekeeper finds no place that uses it.", gfwFar: "Notice it indirectly", gfwFarSub: "They use something that comes from here",
+  gfwNoCause: "No trigger known.", gfwNoOrigin: "Created directly in Home Assistant.", gfwUnknown: "No origin known.", gfwNoStart: "No trigger known. If an automation calls the script directly as an action, Housekeeper does not see it.", tag: "NFC tag", gfwOnlyShows: "A dashboard only shows things.", gfwNoAction: "No controlled object known.", gfwNoUse: "Housekeeper finds no place that uses it.", gfwFar: "Notice it indirectly", gfwFarSub: "They use something that comes from here",
 });
 
 // GraphMixin: methods of the panel element, mixed into the class in 99-register.js.
@@ -9386,7 +9422,7 @@ class DiagnosisMixin {
     const hits = [...byAutomation.values()].sort((a, b) => Number(b.certain) - Number(a.certain));
     const certain = hits.filter(h => h.certain).length;
     const tone = certain ? "red" : hits.length ? "warn" : "ok";
-    return { hits, certain, probable: hits.length - certain, tone, related: scope.size - 1 };
+    return { hits, certain, probable: hits.length - certain, tone, related: scope.size - 1, scope };
   }
 
   impactCard(item, key) {
@@ -28074,7 +28110,7 @@ class LooseReferencesMixin {
 
 // ComponentsNewMixin: apps and integrations with the four tiles as before; below them each tile has a list that begins with
 // what does not run. Numbers, tiles and exports are those of 78-components.js, the frame is the one of 33-worklist.js.
-const COMP_STEPS = ["bad", "look", "update", "ok", "off"], COMP_TONE = { bad: "red", look: "warn", update: "warn", ok: "mute", off: "mute" };
+const COMP_STEPS = ["bad", "look", "update", "open", "ok", "end", "off"], COMP_TONE = { bad: "red", look: "warn", update: "warn", open: "mute", ok: "mute", end: "mute", off: "mute" };
 const COMP_BARS = 6, COMP_ENTRIES = 8;
 
 class ComponentsNewMixin {
@@ -28191,16 +28227,16 @@ class ComponentsNewMixin {
   }
 
   compAppPoint(a, load) {
-    const key = this.objectKey(a), running = a.state === "started", use = this.usageOfApp(a), step = a.update_available ? "update" : running ? "ok" : "off", known = v => v !== null && v !== undefined;
+    const key = this.objectKey(a), running = a.state === "started", use = this.usageOfApp(a), said = running ? "cpnAppRuns" : { stopped: "cpnAppStopped", error: "cpnAppFailed", startup: "cpnAppStarting" }[a.state] || "cpnAppUnknown", step = a.state === "error" ? "bad" : a.update_available ? "update" : running ? "ok" : a.state === "stopped" ? "off" : "open", known = v => v !== null && v !== undefined;
     const cpu = known(load?.cpu_percent) ? this.sysAppCpu(load) : "", ram = known(load?.memory_usage) ? this.sysAppRam(load) : "", data = known(load?.size_bytes) ? this.formatBytes(load.size_bytes) : "", path = this.haPath(a);
-    const versions = { installed_version: a.version, available_version: a.update_available ? a.version_latest : "" }, state = this.t(running ? "sysAppRunning" : "sysAppStopped");
+    const versions = { installed_version: a.version, available_version: a.update_available ? a.version_latest : "" }, state = this.t(running ? "sysAppRunning" : a.state === "stopped" ? "sysAppStopped" : said);
     return {
       id: key, object: key, source: a, load, step, use, name: a.name || a.object_id, icon: "mdi:apps", search: `${a.name} ${a.object_id}`, version: a.version || "", cpu: load?.cpu_percent, ram: load?.memory_usage, bytes: load?.size_bytes,
       line: this.esc([state, ram ? `${this.formatBytes(load.memory_usage)} ${this.t("sysColRam")}` : "", data ? `${data} ${this.t("sysColData")}` : ""].filter(Boolean).join(" · ")),
       ...(step === "update" ? { value: a.version_latest || "", unit: this.t("cpnNew") } : running && cpu ? { value: cpu, unit: this.t("sysColCpu") } : {}),
       menu: () => this.compMenu(key),
       detail: () => ({
-        figure: "", what: [this.t(running ? "cpnAppRuns" : "cpnAppStopped"), a.update_available ? this.esc(this.t("cpnWhatUpdate", { name: a.name || a.object_id })) : ""], means: running ? "" : this.t(use.sources.some(s => s.status === "problem") ? "cpnAppNeeded" : "cpnAppOnDemand"),
+        figure: "", what: [this.t(said), a.update_available ? this.esc(this.t("cpnWhatUpdate", { name: a.name || a.object_id })) : ""], means: running ? "" : this.t(use.sources.some(s => s.status === "problem") ? "cpnAppNeeded" : a.state === "error" ? "cpnAppFailedHint" : a.state === "stopped" ? "cpnAppOnDemand" : "cpnAppLater"),
         action: a.update_available && path ? this.compGo("cpnSeeUpdate", `data-ha-path="${this.esc(path)}"`) : "", extra: this.compUsers(use.sources, use, key, "cpnHangs"),
         facts: [[this.t("compColVersion"), this.esc(this.compFrom(versions) || a.version || "")], [this.t("sysColCpu"), cpu], [this.t("sysColRam"), ram], [this.t("sysColData"), data], ["Slug", `<span class="mono">${this.esc(a.object_id)}</span>`]],
       }),
@@ -28208,7 +28244,7 @@ class ComponentsNewMixin {
   }
 
   compRepoPoint(r) {
-    const key = this.hacsPage(r), use = this.usageOfRepo(r), look = this.compLook(r, use), step = look ? "look" : r.pending_update ? "update" : "ok", kind = this.hacsKind(r), name = r.name || r.full_name;
+    const key = this.hacsPage(r), use = this.usageOfRepo(r), look = this.compLook(r, use), step = look ? "look" : r.pending_update ? "update" : r.removed || r.archived ? "end" : "ok", kind = this.hacsKind(r), name = r.name || r.full_name;
     const said = look ? this.t(`cpnLook_${look}`) : use?.key === "used" ? this.usageNote(use) : r.full_name;
     return {
       id: `repository:${r.id}`, object: key, source: r, step, use, kind: r.category, name, icon: { integration: "mdi:puzzle-plus-outline", theme: "mdi:palette-outline", plugin: "mdi:cards-outline" }[r.category] || "mdi:store-outline", search: `${name} ${r.full_name}`, version: r.installed_version || "",
@@ -28244,27 +28280,27 @@ class ComponentsNewMixin {
 
 Object.assign(TEXT.de, {
   cpnSubFine: "Keine Integration meldet ein Problem", cpnSubBad: "{n} Integrationen laufen nicht", cpnSubBad1: "1 Integration läuft nicht", cpnSubUpdates: "{n} Updates", cpnSubUpdates1: "1 Update",
-  cpn_bad: "Läuft nicht", cpn_look: "Ansehen", cpn_update: "Update da", cpn_ok: "Läuft", cpn_off: "Ausgeschaltet",
+  cpn_bad: "Läuft nicht", cpn_look: "Ansehen", cpn_update: "Update da", cpn_open: "Zustand unklar", cpn_ok: "Läuft", cpn_end: "Keine Updates mehr", cpn_off: "Ausgeschaltet",
   cpnTitle_apps: "Deine Apps", cpnHint_apps: "Mit CPU, Arbeitsspeicher und Daten", cpnTitle_core: "Core-Integrationen", cpnHint_core: "Von Home Assistant mitgeliefert", cpnTitle_custom: "Custom-Integrationen", cpnHint_custom: "Selbst installiert, mit eigener Version", cpnTitle_hacs: "Aus HACS installiert", cpnHint_hacs: "Integrationen, Karten und Themes",
   cpnOf: "{n} von {m} Einträgen", cpnDays: "Tage", cpnDay: "Tag", cpnNew: "neu", cpnInstalled: "installiert", cpnDevices: "{n} Geräte", cpnDevices1: "1 Gerät", cpnEntities: "{n} Entitäten", cpnEntities1: "1 Entität", cpnSource: "Quelle", cpnHangs: "Hängt daran",
   cpnLook_removed: "Aus HACS entfernt, bekommt keine Updates mehr", cpnLook_archived: "Wird nicht mehr gepflegt, aber noch benutzt", cpnLook_idle: "Installiert, aber nicht eingerichtet", cpnLook_none: "Auf keinem Dashboard gefunden",
   cpnWhat_removed: "HACS hat {name} aus seiner Liste genommen. Grund: {reason}", cpnWhat_archived: "{name} ist archiviert. Es kommen keine Updates mehr, und du benutzt es noch.", cpnWhat_idle: "{name} ist installiert, läuft aber nicht.", cpnWhat_none: "Kein Dashboard nutzt {name}.",
   cpnWhatUpdate: "Für {name} gibt es eine neuere Version.", cpnWhatOff: "Alle Einträge sind ausgeschaltet.", cpnWhatIdle: "Kein Eintrag ist aktiv, sie sind ignoriert oder ausgeschaltet.", cpnWhatRuns: "Läuft und liefert {n} Entitäten.", cpnWhatRuns1: "Läuft und liefert 1 Entität.", cpnRepoFine: "Installiert und auf dem neuesten Stand.", cpnRepoEnd: "Installiert. Es kommen keine Updates mehr.",
   cpnMeansDevices: "Ihre Geräte reagieren bis dahin womöglich nicht.", cpnMeansValues: "Ihre Werte fehlen bis dahin womöglich.", cpnHurt: "Daran hängen: {names}.", cpnCardNone: "Housekeeper erkennt nicht jede Verwendung. Prüf es kurz, bevor du etwas entfernst.",
-  hacsTodoHint1: "Es läuft weiter, bekommt aber keine Updates mehr.", cpnAppRuns: "Die App läuft.", cpnAppStopped: "Die App ist gestoppt.", cpnAppOnDemand: "Das ist in Ordnung, wenn du sie nur bei Bedarf startest.", cpnAppNeeded: "Eine Integration, die vermutlich an ihr hängt, läuft gerade nicht.",
+  hacsTodoHint1: "Es läuft weiter, bekommt aber keine Updates mehr.", cpnAppRuns: "Die App läuft.", cpnAppStopped: "Die App ist gestoppt.", cpnAppFailed: "Die App wurde mit einem Fehler beendet.", cpnAppFailedHint: "Das Protokoll der App in Home Assistant nennt meist den Grund.", cpnAppStarting: "Die App startet gerade.", cpnAppUnknown: "Home Assistant meldet nicht, ob die App läuft.", cpnAppLater: "Der Stand kann sich gleich ändern. Aktualisiere die Seite in ein paar Minuten.", cpnAppOnDemand: "Das ist in Ordnung, wenn du sie nur bei Bedarf startest.", cpnAppNeeded: "Eine Integration, die vermutlich an ihr hängt, läuft gerade nicht.",
   cpnLogin: "Neu anmelden", cpnSetUp: "Einrichten", cpnSeeUpdate: "Update ansehen", cpnGoHint: "Öffnet Home Assistant. Housekeeper ändert hier nichts.",
   cpnMost: "Liefert am meisten", cpnMostSub: "Entitäten je Integration", cpnSpace: "Am meisten Platz", cpnSpaceApps: "Daten der Apps", cpnSpaceFolders: "Ordner auf der Platte", cpnKinds: "Nach Art", cpnKindsSub: "Ein Klick zeigt nur diese Art",
 });
 Object.assign(TEXT.en, {
   cpnSubFine: "No integration reports a problem", cpnSubBad: "{n} integrations do not run", cpnSubBad1: "1 integration does not run", cpnSubUpdates: "{n} updates", cpnSubUpdates1: "1 update",
-  cpn_bad: "Does not run", cpn_look: "Have a look", cpn_update: "Update available", cpn_ok: "Runs", cpn_off: "Switched off",
+  cpn_bad: "Does not run", cpn_look: "Have a look", cpn_update: "Update available", cpn_open: "State unclear", cpn_ok: "Runs", cpn_end: "No more updates", cpn_off: "Switched off",
   cpnTitle_apps: "Your apps", cpnHint_apps: "With CPU, memory and data", cpnTitle_core: "Core integrations", cpnHint_core: "Part of Home Assistant", cpnTitle_custom: "Custom integrations", cpnHint_custom: "Installed by you, with a version of their own", cpnTitle_hacs: "Installed from HACS", cpnHint_hacs: "Integrations, cards and themes",
   cpnOf: "{n} of {m} entries", cpnDays: "days", cpnDay: "day", cpnNew: "new", cpnInstalled: "installed", cpnDevices: "{n} devices", cpnDevices1: "1 device", cpnEntities: "{n} entities", cpnEntities1: "1 entity", cpnSource: "Source", cpnHangs: "Depends on it",
   cpnLook_removed: "Removed from HACS, gets no more updates", cpnLook_archived: "No longer maintained, but still in use", cpnLook_idle: "Installed, but not set up", cpnLook_none: "Found on no dashboard",
   cpnWhat_removed: "HACS took {name} out of its list. Reason: {reason}", cpnWhat_archived: "{name} is archived. There are no more updates, and you still use it.", cpnWhat_idle: "{name} is installed but does not run.", cpnWhat_none: "No dashboard uses {name}.",
   cpnWhatUpdate: "There is a newer version of {name}.", cpnWhatOff: "All entries are switched off.", cpnWhatIdle: "No entry is active, they are ignored or switched off.", cpnWhatRuns: "Runs and provides {n} entities.", cpnWhatRuns1: "Runs and provides 1 entity.", cpnRepoFine: "Installed and up to date.", cpnRepoEnd: "Installed. There are no more updates.",
   cpnMeansDevices: "Its devices may not respond until then.", cpnMeansValues: "Its values may be missing until then.", cpnHurt: "These depend on it: {names}.", cpnCardNone: "Housekeeper does not recognise every use. Have a quick look before you remove anything.",
-  hacsTodoHint1: "It keeps running but gets no more updates.", cpnAppRuns: "The app is running.", cpnAppStopped: "The app is stopped.", cpnAppOnDemand: "That is fine if you only start it when you need it.", cpnAppNeeded: "An integration that probably depends on it does not run at the moment.",
+  hacsTodoHint1: "It keeps running but gets no more updates.", cpnAppRuns: "The app is running.", cpnAppStopped: "The app is stopped.", cpnAppFailed: "The app ended with an error.", cpnAppFailedHint: "The log of the app in Home Assistant usually names the reason.", cpnAppStarting: "The app is starting.", cpnAppUnknown: "Home Assistant does not report whether the app runs.", cpnAppLater: "This may change soon. Refresh the page in a few minutes.", cpnAppOnDemand: "That is fine if you only start it when you need it.", cpnAppNeeded: "An integration that probably depends on it does not run at the moment.",
   cpnLogin: "Sign in again", cpnSetUp: "Set up", cpnSeeUpdate: "Look at the update", cpnGoHint: "Opens Home Assistant. Housekeeper changes nothing here.",
   cpnMost: "Provides the most", cpnMostSub: "Entities per integration", cpnSpace: "Takes the most space", cpnSpaceApps: "Data of the apps", cpnSpaceFolders: "Folders on the disk", cpnKinds: "By kind", cpnKindsSub: "A click shows only this kind",
 });

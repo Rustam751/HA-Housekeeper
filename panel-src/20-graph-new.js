@@ -1,6 +1,7 @@
 // GraphNewMixin: the dependencies with a start that says where most hangs together, and an object between what it comes from and
 // what uses it. The graph itself is that of 20-graph.js, the frame the one of 33-worklist.js.
 const GF_LOGIC = ["automation", "script", "scene", "dashboard"], GF_TOP = 8, GF_DEVICES = 5, GF_SHOWN = 8, GF_WAY = 5;
+const GF_LISTED = ["entity", "device", "area", "floor", "label", "config_entry", "integration", "automation", "script", "scene", "dashboard", "app"];
 // The groups at each side in their order; `rest` takes what fits nowhere else, so that no connection is lost.
 const GF_LEFT = ["trigger", "condition", "startedBy", "shows", "device", "integration", "area", "app", "restLeft"];
 const GF_RIGHT = ["controls", "triggers", "conditionFor", "targetedBy", "shownOn", "gives", "inside", "hangs", "restRight"];
@@ -16,8 +17,26 @@ class GraphNewMixin {
     return show({ top: `${find}${this.graphWay(item)}`, body: `<div class="stack">${this.graphHead(item, key, graph)}${graph ? `${this.graphBar(item, key)}${this.graphPanel(item, key)}` : this.graphFlow(item, key)}</div>` });
   }
 
+  // Whoever calls or shows an automation, a script or a scene names its entity: those connections belong to it as well.
+  edgesInto(key) {
+    const at = key.indexOf(":"), own = this.edgesTo(key);
+    return ["automation", "script", "scene"].includes(key.slice(0, at)) ? [...own, ...this.edgesTo(`entity${key.slice(at)}`).filter(e => USAGE_RELATIONS.includes(e.relation) && e.source !== key)] : own;
+  }
+
+  // The object a connection leads to. A script without an entity of its own is still there.
+  graphObject(key) {
+    const id = key.slice(key.indexOf(":") + 1), type = id.split(".")[0];
+    return this.findObject(key) || (key.startsWith("entity:") && ["automation", "script", "scene"].includes(type) && this.findObject(`${type}:${id}`)) || null;
+  }
+
+  // Only what the inventory lists can be missing from it; a tag or a file of the configuration never stands there.
+  isGone(key) {
+    const at = key.indexOf(":"), id = key.slice(at + 1);
+    return GF_LISTED.includes(key.slice(0, at)) || (this.data.findings || []).some(f => f.affected_object === id && /missing/.test(f.rule_id));
+  }
+
   // How many use an object, each counted once however many places it has.
-  userCount(key) { return new Set(this.edgesTo(key).filter(e => USAGE_RELATIONS.includes(e.relation)).map(e => e.source)).size; }
+  userCount(key) { return new Set(this.edgesInto(key).filter(e => USAGE_RELATIONS.includes(e.relation)).map(e => e.source)).size; }
 
   graphFigures() {
     return this.memo("graphFigures", [this.lang], () => {
@@ -60,14 +79,16 @@ class GraphNewMixin {
   }
 
   // The group an edge belongs to, seen from the object; `out`: it leaves the object.
-  graphGroup(edge, out, logic) {
+  graphGroup(edge, out, logic, kind) {
     const r = edge.relation, type = (out ? edge.target : edge.source).split(":")[0];
     if (logic) {
       if (out && r === "TRIGGERS_ON") return "trigger";
       if (out && r === "USES_AS_CONDITION") return "condition";
       if (out && r === "SHOWS") return "shows";
-      if (r === "TARGETS") return out ? "controls" : "startedBy";
-    } else if (!out) {
+      if (out && r === "TARGETS") return "controls";
+      if (r === "TARGETS" && kind !== "automation") return "startedBy"; // an automation may as well be switched off by it
+    }
+    if (!out) {
       const uses = { TRIGGERS_ON: "triggers", USES_AS_CONDITION: "conditionFor", TARGETS: "targetedBy", SHOWS: "shownOn", CONNECTED: "hangs" }[r];
       if (uses) return uses;
       if (["PROVIDES", "OWNS"].includes(r) && ["device", "config_entry"].includes(type)) return type === "device" ? "device" : "integration";
@@ -82,7 +103,7 @@ class GraphNewMixin {
     const logic = GF_LOGIC.includes(item.object_type), groups = new Map();
     const put = (id, other, says, sure) => { const g = groups.get(id) || new Map(), n = g.get(other) || { key: other, says: [], sure: false, places: 0 }; n.places++; n.sure ||= sure; if (!n.says.includes(says)) n.says.push(says); groups.set(id, g.set(other, n)); };
     const say = (r, way) => (TEXT.en[`rel${way}_${r}`] ? this.t(`rel${way}_${r}`) : r);
-    for (const e of this.edgesTo(key)) put(this.graphGroup(e, false, logic), e.source, say(e.relation, "In"), !e.confidence || e.confidence === "certain");
+    for (const e of this.edgesInto(key)) put(this.graphGroup(e, false, logic, item.object_type), e.source, say(e.relation, "In"), !e.confidence || e.confidence === "certain");
     for (const e of this.edgesFrom(key)) put(this.graphGroup(e, true, logic), e.target, say(e.relation, "Out"), !e.confidence || e.confidence === "certain");
     const area = this.areaIdOf(item); // often only the device has one
     if (area && !logic && !groups.has("area") && this.findObject(`area:${area}`)) put("area", `area:${area}`, "", true);
@@ -90,11 +111,12 @@ class GraphNewMixin {
   }
 
   graphNode(n, id) {
-    const o = this.findObject(n.key), type = n.key.split(":")[0], name = o?.name || n.key.slice(n.key.indexOf(":") + 1), maybe = n.sure ? "" : this.t("probable");
+    const o = this.graphObject(n.key), type = n.key.split(":")[0], name = o?.name || n.key.slice(n.key.indexOf(":") + 1), maybe = n.sure ? "" : this.t("probable");
+    if (!o && !this.isGone(n.key)) return `<div class="gfnode">${this.tile(type, "")}<span><b>${this.esc(name)}</b><small>${this.t(type)}</small></span></div>`;
     if (!o) return `<div class="gfnode gone" data-gone="${this.esc(n.key)}"><span class="tile red"><ha-icon icon="mdi:link-variant-off"></ha-icon></span><span><b>${this.esc(name)}</b><small>${this.t("ivnGone")}</small></span><span class="pill red">${this.t("ivnMissing")}</span></div>`;
     const tone = this.tone(o.status), users = id === "gives" && type === "entity" ? this.userCount(n.key) : 0;
     const small = [this.t(this.isHelper(o) ? "helperKind" : type), id.startsWith("rest") ? n.says.join(", ") : "", n.places > 1 ? this.t("relPlaces", { n: this.formatNumber(n.places) }) : "", users ? this.tCount("ivnUsed", users).replace(/[.。]$/, "") : "", maybe].filter(Boolean).join(" · ");
-    return `<button type="button" class="gfnode${n.sure ? "" : " maybe"}" data-graph="${this.esc(n.key)}" aria-label="${this.esc([name, small, n.says.join(", ")].filter(Boolean).join(", "))}">${this.tile(type, tone === "ok" ? "" : tone)}<span><b>${this.esc(name)}</b><small>${this.esc(small)}</small></span>${tone === "ok" ? "" : this.pill(o.status)}</button>`;
+    return `<button type="button" class="gfnode${n.sure ? "" : " maybe"}" data-graph="${this.esc(this.objectKey(o))}" aria-label="${this.esc([name, small, n.says.join(", ")].filter(Boolean).join(", "))}">${this.tile(type, tone === "ok" ? "" : tone)}<span><b>${this.esc(name)}</b><small>${this.esc(small)}</small></span>${tone === "ok" ? "" : this.pill(o.status)}</button>`;
   }
 
   // From left to right: what it comes from or reacts to, the object, what it does or who uses it.
@@ -107,12 +129,15 @@ class GraphNewMixin {
       return `<div class="gfgroup" data-gf-group="${id}" role="group" aria-label="${this.esc(label)}"><h3>${label} <span class="pill mute">${this.formatNumber(list.length)}</span></h3>${(all ? list : list.slice(0, GF_SHOWN)).map(n => this.graphNode(n, id)).join("")}${all ? "" : `<button type="button" class="link" data-gf-more="${id}">${this.t("fxMoreN", { n: this.formatNumber(list.length - GF_SHOWN) })}</button>`}</div>`;
     };
     const left = GF_LEFT.map(part).join(""), right = GF_RIGHT.map(part).join(""), none = text => `<p class="factnote">${this.t(text)}</p>`, arrow = '<ha-icon class="gfarrow" icon="mdi:arrow-right" aria-hidden="true"></ha-icon>';
-    const m = ["entity", "device", "config_entry", "integration"].includes(item.object_type) ? this.impact(item, key) : null, sure = m?.certain || 0, maybe = m?.probable || 0, says = !m ? "" : sure && maybe ? this.t("gfwBoth", { n: this.formatNumber(sure), m: this.formatNumber(maybe) }) : sure ? this.tCount("gfwSure", sure) : maybe ? this.tCount("gfwMaybe", maybe) : this.t("gfwNobody");
+    const m = ["entity", "device", "config_entry", "integration"].includes(item.object_type) ? this.impact(item, key) : null;
+    // Uses that the count of a failure leaves out, such as a person with its tracker: no reason to say that nobody would notice.
+    const others = m && !m.hits.length ? new Set([...m.scope].flatMap(k => this.edgesTo(k).filter(e => USAGE_RELATIONS.includes(e.relation) && !m.scope.has(e.source)).map(e => e.source))).size : 0;
+    const sure = m?.certain || 0, maybe = m?.probable || 0, says = !m ? "" : sure && maybe ? this.t("gfwBoth", { n: this.formatNumber(sure), m: this.formatNumber(maybe) }) : sure ? this.tCount("gfwSure", sure) : maybe ? this.tCount("gfwMaybe", maybe) : others ? this.tCount("ivnUsed", others) : this.t("gfwNobody");
     const tone = this.tone(item.status), self = `<div class="gfself">${this.tile(item.object_type, tone === "ok" ? "" : tone)}<b>${this.esc(item.name || item.object_id)}</b><small class="mono">${this.esc(item.object_id)}</small>${says ? `<p>${this.esc(says)}</p>` : ""}</div>`;
     const near = new Set(GF_RIGHT.flatMap(id => [...(groups.get(id)?.keys() || [])])), far = (m?.hits || []).filter(h => !near.has(h.key)), shown = far.length <= GF_SHOWN || open?.all || open?.far ? far : far.slice(0, GF_SHOWN);
     const lines = shown.map(h => { const o = this.findObject(h.key); return this.wlLine(o?.name || h.key.slice(h.key.indexOf(":") + 1), this.t(h.key.split(":")[0]), `<span class="pill ${h.certain ? "red" : "warn"}">${this.t(h.certain ? "certain" : "probable")}</span>`, o ? `data-graph="${this.esc(h.key)}"` : ""); }).join("");
     const more = shown.length < far.length ? `<p class="factnote"><button type="button" class="link" data-gf-more="far">${this.t("fxMoreN", { n: this.formatNumber(far.length - shown.length) })}</button></p>` : "";
-    return `<section class="panel gfflow"><div class="panelhead"><div><h2>${this.t(logic ? "gfwTitleLogic" : "gfwTitle")}</h2><p>${this.t("gfwHint")}</p></div></div><div class="gfcols"><div class="gfcol">${left || none(logic ? "gfwNoCause" : this.isHelper(item) ? "gfwNoOrigin" : "gfwUnknown")}</div>${arrow}${self}${arrow}<div class="gfcol">${right || none(item.object_type === "dashboard" ? "gfwOnlyShows" : logic ? "gfwNoAction" : "gfwNoUse")}</div></div></section>${lines ? `<div data-gf-card="far">${this.wlCard(this.t("gfwFar"), this.t("gfwFarSub"), lines + more)}</div>` : ""}`;
+    return `<section class="panel gfflow"><div class="panelhead"><div><h2>${this.t(logic ? "gfwTitleLogic" : "gfwTitle")}</h2><p>${this.t("gfwHint")}</p></div></div><div class="gfcols"><div class="gfcol">${left || none(item.object_type === "script" ? "gfwNoStart" : logic ? "gfwNoCause" : this.isHelper(item) ? "gfwNoOrigin" : "gfwUnknown")}</div>${arrow}${self}${arrow}<div class="gfcol">${right || none(item.object_type === "dashboard" ? "gfwOnlyShows" : logic ? "gfwNoAction" : "gfwNoUse")}</div></div></section>${lines ? `<div data-gf-card="far">${this.wlCard(this.t("gfwFar"), this.t("gfwFarSub"), lines + more)}</div>` : ""}`;
   }
 
   // After a step the focus goes to what came up: the clicked box is gone with the old page.
@@ -148,7 +173,7 @@ Object.assign(TEXT.de, {
   gfw_trigger: "Auslöser", gfw_condition: "Bedingungen", gfw_startedBy: "Wird gestartet von", gfw_shows: "Zeigt", gfw_device: "Gerät", gfw_integration: "Integration", gfw_area: "Bereich", gfw_app: "Hängt an",
   gfw_controls: "Steuert", gfw_triggers: "Löst aus", gfw_conditionFor: "Ist Bedingung für", gfw_targetedBy: "Wird gesteuert von", gfw_shownOn: "Wird gezeigt auf", gfw_gives: "Liefert", gfw_inside: "Darin", gfw_hangs: "Hängt daran", gfwRest: "Weitere Verbindungen",
   gfwSure: "Fällt es aus, merken das {n} Stellen.", gfwSure1: "Fällt es aus, merkt das 1 Stelle.", gfwMaybe: "Fällt es aus, merken das wahrscheinlich {n} Stellen.", gfwMaybe1: "Fällt es aus, merkt das wahrscheinlich 1 Stelle.", gfwBoth: "Fällt es aus, merken das {n} Stellen sicher und {m} wahrscheinlich.", gfwNobody: "Fällt es aus, merkt es keine bekannte Stelle.",
-  gfwNoCause: "Kein Auslöser bekannt.", gfwNoOrigin: "Direkt in Home Assistant angelegt.", gfwUnknown: "Keine Herkunft bekannt.", gfwOnlyShows: "Ein Dashboard zeigt nur an.", gfwNoAction: "Kein gesteuertes Objekt bekannt.", gfwNoUse: "Housekeeper findet keine Stelle, die es nutzt.", gfwFar: "Merken es über Umwege", gfwFarSub: "Sie nutzen etwas, das von hier kommt",
+  gfwNoCause: "Kein Auslöser bekannt.", gfwNoOrigin: "Direkt in Home Assistant angelegt.", gfwUnknown: "Keine Herkunft bekannt.", gfwNoStart: "Kein Auslöser bekannt. Ruft eine Automation das Skript direkt als Aktion auf, sieht Housekeeper das nicht.", tag: "NFC-Tag", gfwOnlyShows: "Ein Dashboard zeigt nur an.", gfwNoAction: "Kein gesteuertes Objekt bekannt.", gfwNoUse: "Housekeeper findet keine Stelle, die es nutzt.", gfwFar: "Merken es über Umwege", gfwFarSub: "Sie nutzen etwas, das von hier kommt",
 });
 Object.assign(TEXT.en, {
   gfwSub: "What is connected to what?", gfwStart: "Start", gfwWay: "Way", gfwHint: "A click on a box goes on to it", gfwTitle: "Where it comes from and who uses it", gfwTitleLogic: "What goes in and what happens",
@@ -156,5 +181,5 @@ Object.assign(TEXT.en, {
   gfw_trigger: "Triggers", gfw_condition: "Conditions", gfw_startedBy: "Started by", gfw_shows: "Shows", gfw_device: "Device", gfw_integration: "Integration", gfw_area: "Area", gfw_app: "Depends on",
   gfw_controls: "Controls", gfw_triggers: "Triggers", gfw_conditionFor: "Is a condition for", gfw_targetedBy: "Controlled by", gfw_shownOn: "Shown on", gfw_gives: "Provides", gfw_inside: "Inside", gfw_hangs: "Depends on it", gfwRest: "More connections",
   gfwSure: "If it fails, {n} places notice.", gfwSure1: "If it fails, 1 place notices.", gfwMaybe: "If it fails, {n} places probably notice.", gfwMaybe1: "If it fails, 1 place probably notices.", gfwBoth: "If it fails, {n} places notice for certain and {m} probably.", gfwNobody: "If it fails, no known place notices.",
-  gfwNoCause: "No trigger known.", gfwNoOrigin: "Created directly in Home Assistant.", gfwUnknown: "No origin known.", gfwOnlyShows: "A dashboard only shows things.", gfwNoAction: "No controlled object known.", gfwNoUse: "Housekeeper finds no place that uses it.", gfwFar: "Notice it indirectly", gfwFarSub: "They use something that comes from here",
+  gfwNoCause: "No trigger known.", gfwNoOrigin: "Created directly in Home Assistant.", gfwUnknown: "No origin known.", gfwNoStart: "No trigger known. If an automation calls the script directly as an action, Housekeeper does not see it.", tag: "NFC tag", gfwOnlyShows: "A dashboard only shows things.", gfwNoAction: "No controlled object known.", gfwNoUse: "Housekeeper finds no place that uses it.", gfwFar: "Notice it indirectly", gfwFarSub: "They use something that comes from here",
 });

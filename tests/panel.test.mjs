@@ -14302,7 +14302,7 @@ test("apps and integrations keep their four tiles and list first what does not r
   assert.equal(rows(html), "integration:bad_one,integration:never,integration:own"); assert.ok(box.includes("1.0 → 1.1") && box.includes(el.t("cpnLogin")) && /data-ha-path="\/config\/integrations\/integration\/bad_one"/.test(box), "a fault comes before an update, which is still named");
   box = detail(show("custom", "integration:own")); assert.ok(box.includes(el.t("originKindCustom")) && !box.includes("/hacs/"));
   assert.equal(rows(show("apps")), "app:zigbee,app:files,app:mosquitto");
-  html = show("hacs", "repository:2"); assert.equal(rows(html), "repository:2,repository:7,repository:5,repository:1,repository:6,repository:3,repository:4"); assert.ok(html.includes("no &lt;b&gt;licence") && !html.includes("<b>licence") && detail(html).includes(el.t("hacsStep2")));
+  html = show("hacs", "repository:2"); assert.equal(rows(html), "repository:2,repository:7,repository:5,repository:1,repository:3,repository:4,repository:6"); assert.ok(html.includes("no &lt;b&gt;licence") && !html.includes("<b>licence") && detail(html).includes(el.t("hacsStep2")));
   for (const [tab, id, classic] of [["apps", "apps", "compapps"], ["custom", "custom", "compint_custom"], ["hacs", "hacs", "hacsrepos"]]) { show(tab); const x = el._exporters[`wl_components_${id}`]; el.prefs.pages = "classic"; el.componentsView(); const y = el._exporters[classic]; assert.equal(JSON.stringify([x.header, x.rows().length]), JSON.stringify([y.header, y.rows().length])); el.prefs.pages = "new"; }
 });
 
@@ -14313,7 +14313,7 @@ test("the lists of the components say nothing they do not know", () => {
   assert.doesNotMatch(row(show("hacs", "repository:7"), "repository:7"), /no dashboard/i);
   el._sys.storage = st(null, "broken"); html = show("apps"); assert.ok(html.includes("broken") && html.includes('data-wl-row="app:files"'));
   const { el: b, st: s2, show: s } = compPanel();
-  for (const id of ["repository:3", "repository:4"]) { const x = s("hacs", id); assert.ok(!x.includes(b.t("usage_none")) && !x.includes(b.t("usage_na")) && !x.split("fxdet")[1].includes(b.t("cpnUnused")), id); }
+  for (const id of ["repository:3", "repository:4"]) { const x = s("hacs", id); assert.ok(!x.includes(b.t("usage_none")) && !x.includes(b.t("usage_na")) && !x.split("fxdet")[1].includes(b.t("cpnCardNone")), id); }
   assert.ok(s("hacs", "repository:7").split("fxdet")[1].includes(b.t("usageX_card").slice(0, 30)));
   b._sys.hacs = { ...s2(null), loading: true }; html = s("hacs"); assert.ok(html.includes("skeleton") && html.includes("components|core")); assert.ok(s("core").includes("integration:hue"));
   b._sys.hacs = s2(null, "no answer"); html = s("hacs"); assert.ok(html.includes("no answer")); assert.match(b.wlHeadActions(), /data-sys-refresh="hacs"/);
@@ -14358,14 +14358,14 @@ test("an object stands between what it comes from and what uses it", () => {
   const e = (source, relation, target, confidence = "certain") => { for (const k of [source, target]) if (!k.includes("lost") && !objects.some(x => `${x.object_type}:${x.object_id}` === k)) objects.push(o(k.split(":")[0], k.slice(k.indexOf(":") + 1))); edges.push({ source, relation, target, confidence }); };
   const X = "entity:light.x", A = "automation:automation.x";
   e("device:d", "PROVIDES", X); e("config_entry:c", "PROVIDES", X); e("area:r", "CONTAINS", X); e("label:l", "CONTAINS", X); e(A, "TRIGGERS_ON", X); e(A, "TRIGGERS_ON", X); e(A, "TARGETS", X); e("script:script.s", "USES_AS_CONDITION", X); e("dashboard:home", "SHOWS", X, "probable"); e("config_entry:h", "REFERENCES", X); e(X, "WHATEVER", "entity:sensor.z"); e(X, "TARGETS", X);
-  e(A, "USES_AS_CONDITION", "entity:sensor.lost"); e("script:script.s", "TARGETS", A); e("dashboard:home", "SHOWS", A); e(A, "INCLUDES", "entity:sensor.b"); e("device:d", "VIA_DEVICE", "device:hub"); e("config_entry:c", "CONNECTED", "app:a"); e("config_entry:c", "OWNS", "device:d");
+  e(A, "USES_AS_CONDITION", "entity:sensor.lost"); e("script:script.s", "TARGETS", "entity:automation.x"); e("dashboard:home", "SHOWS", "entity:automation.x"); e(A, "INCLUDES", "entity:sensor.b"); e("device:d", "VIA_DEVICE", "device:hub"); e("config_entry:c", "CONNECTED", "app:a"); e("config_entry:c", "OWNS", "device:d");
   for (let i = 0; i < 10; i++) e("scene:scene.s", "TARGETS", `entity:light.n${i}`);
   const { el, at, groups, click } = graphPanelOf({ ...DATA, objects, edges, findings: [] });
   const has = (key, want) => { const html = at(key), got = groups(html); for (const [g, list] of Object.entries(want)) assert.equal([...(got[g] || [])].sort().join(), [...list].sort().join(), `${key} ${g}`); return html; };
   let html = has(X, { device: ["device:d"], integration: ["config_entry:c"], area: ["area:r"], triggers: [A], conditionFor: ["script:script.s"], targetedBy: [A, X], shownOn: ["dashboard:home"] });
   assert.match(html.split('data-graph="dashboard:home"')[1].split("</button>")[0], /probable/i); assert.ok(html.includes(el.t("gfwBoth", { n: 2, m: 2 })) || html.includes("probably"));
-  html = has(A, { trigger: [X], condition: ["entity:sensor.lost"], startedBy: ["script:script.s"], controls: [X] }); assert.ok(!/data-graph="entity:sensor\.lost"/.test(html) && html.includes("missing"));
-  has("config_entry:c", { app: ["app:a"], gives: [X, "device:d"] }); has("app:a", { hangs: ["config_entry:c"] }); has("device:d", { integration: ["config_entry:c"], gives: [X] }); has("area:r", { inside: [X] }); has("dashboard:home", { shows: [X, A] });
+  html = has(A, { trigger: [X], condition: ["entity:sensor.lost"], targetedBy: ["script:script.s"], shownOn: ["dashboard:home"], controls: [X] }); assert.ok(!/data-graph="entity:sensor\.lost"/.test(html) && html.includes("missing"));
+  has("config_entry:c", { app: ["app:a"], gives: [X, "device:d"] }); has("app:a", { hangs: ["config_entry:c"] }); has("device:d", { integration: ["config_entry:c"], gives: [X] }); has("area:r", { inside: [X] }); has("dashboard:home", { shows: [X, "entity:automation.x"] });
   for (const x of objects) { // nothing of the former list is lost
     const key = `${x.object_type}:${x.object_id}`; el._gfOpen = { key, all: true }; const got = Object.values(groups(at(key))).flat();
     for (const n of [...edges.filter(y => y.source === key).map(y => y.target), ...edges.filter(y => y.target === key).map(y => y.source)]) assert.ok(got.includes(n), `${key} without ${n}`);
@@ -14410,5 +14410,35 @@ test("findings of the final review of inventory, components and dependencies", a
   c.data = { ...DATA, objects: [obj("config_entry", "i", { domain: "i", status: "ignored" }), obj("config_entry", "p", { domain: "p", status: "problem", state: "setup_retry", status_since: new Date().toISOString() })], edges: [], findings: [], meta: { ...DATA.meta, custom_installed: [] } };
   ok("9 ignored is not switched off", !show("core", "integration:i").includes(c.t("cpnWhatOff"))); ok("12 not 0 days", !/<b>0<\/b>/.test(show("core").split('data-wl-row="integration:p"')[1].split("data-wl-row=")[0]) && show("core").includes(c.t("ovToday")));
   c.data = { ...c.data, objects: [] }; c.componentsView(); ok("8 no integration, no praise", !c._wlHead.sub.includes(c.t("cpnSubFine")));
+  assert.deepEqual(wrong, []);
+});
+
+test("the new stock pages say only what the data of Home Assistant tells", () => {
+  const wrong = [], ok = (name, yes) => { if (!yes) wrong.push(name); }, obj = (object_type, object_id, x = {}) => ({ object_type, object_id, name: `N ${object_id}`, status: "active", ...x }), e = (source, relation, target) => ({ source, relation, target, confidence: "certain" });
+  // What calls a script points at its entity; a person at its tracker; a tag has no object of its own.
+  const objects = [obj("automation", "automation.a"), obj("automation", "automation.b"), obj("script", "script.s"), obj("entity", "script.s"), obj("script", "script.alone"), obj("script", "script.yaml"), obj("entity", "person.p"), obj("device", "d"), obj("entity", "device_tracker.t"), obj("dashboard", "home")];
+  const edges = [e("automation:automation.a", "TARGETS", "entity:script.s"), e("automation:automation.a", "TARGETS", "entity:script.yaml"), e("automation:automation.a", "TARGETS", "entity:automation.b"), e("dashboard:home", "SHOWS", "entity:script.s"), e("automation:automation.a", "TRIGGERS_ON", "tag:abc"), e("automation:automation.a", "TRIGGERS_ON", "tag:lost"), e("entity:person.p", "REFERENCES", "entity:device_tracker.t"), e("device:d", "PROVIDES", "entity:device_tracker.t")];
+  const { el, at, groups } = graphPanelOf({ ...DATA, objects, edges, findings: [{ rule_id: "automation.missing_tag", object_id: "automation.a", affected_object: "lost", key: "f" }] });
+  let html = at("script:script.s"), got = groups(html);
+  ok("1 who starts a script", got.startedBy?.join() === "automation:automation.a" && got.shownOn?.join() === "dashboard:home" && !html.includes(el.t("gfwNoStart")));
+  ok("1 an automation is controlled, not started", groups(at("automation:automation.b")).targetedBy?.join() === "automation:automation.a");
+  ok("1 a direct call is not seen", at("script:script.alone").includes(el.t("gfwNoStart")) && el.t("gfwNoStart") !== "gfwNoStart");
+  ok("1 beside the inventory", /automation:automation\.a[^]*dashboard:home/.test(el.invPoint(objects[2]).extra) && el.userCount("script:script.s") === 2);
+  html = at("automation:automation.a");
+  ok("1 a script without an entity is not gone", groups(html).controls?.includes("script:script.yaml"));
+  ok("5 a tag is not gone", !html.includes('data-gone="tag:abc"') && html.includes(">abc<") && html.includes('data-gone="tag:lost"')); const uses = el.invPoint(objects[0]).extra;
+  ok("5 beside the inventory", uses.split(el.t("ivnMissing")).length === 2 && uses.includes("abc"));
+  ok("4 a use is a use", !at("entity:device_tracker.t").includes(el.t("gfwNobody")) && !at("device:d").includes(el.t("gfwNobody")) && at("entity:person.p").includes(el.t("gfwNobody")));
+  // HACS: what gets no more updates is not up to date. Apps: only a stopped one is stopped.
+  const { el: c, st, show } = compPanel(), row = (x, id) => x.split(`data-wl-row="${id}"`)[1].split("data-wl-row=")[0], repo = (id, x) => ({ id, name: `R${id}`, full_name: `a/${id}`, category: "theme", installed_version: "1", available_version: "1", ...x });
+  c._sys.hacs = st({ repositories: [repo("7", { removed: { reason: "x", ignored: true } }), repo("8", { archived: true, known: true }), repo("9")] });
+  for (const id of ["7", "8", "9"]) { const x = show("hacs", `repository:${id}`).split("fxdet")[1]; ok(`2 repository ${id}`, x.includes(c.t("hacsStateCurrent")) === (id === "9") && x.includes(c.t("cpn_end")) === (id !== "9")); }
+  c.data = { ...c.data, objects: [["bad", "error"], ["boot", "startup"], ["odd", "unknown"], ["none"], ["off", "stopped"], ["on", "started"]].map(([id, state]) => obj("app", id, { state, status: state === "started" ? "active" : "stopped" })) };
+  const said = Object.fromEntries(["bad", "boot", "odd", "none", "off", "on"].map(id => { const x = show("apps", `app:${id}`); return [id, `${row(x, `app:${id}`)}${x.split("fxdet")[1]}`]; }));
+  ok("3 only stopped is stopped", Object.entries(said).every(([id, x]) => x.includes(c.t("cpnAppStopped")) === (id === "off") && x.includes(c.t("cpnAppOnDemand")) === (id === "off")));
+  ok("3 an error does not run", said.bad.includes(c.t("cpnAppFailed")) && said.bad.includes(c.t("cpn_bad")) && said.boot.includes(c.t("cpnAppStarting")) && said.odd.includes(c.t("cpnAppUnknown")) && said.none.includes(c.t("cpnAppUnknown")));
+  // An area that was deleted no longer filters.
+  const { el: i } = graphPanelOf(invHome()); i.view = "inventory"; i.invState().f.area = ["old", "kitchen"]; const some = i.filtered().length; i.invState().f.area = ["old"]; const all = i.filtered().length;
+  ok("6 a deleted area does not filter", some > 0 && all > some && !i.invState().f.area);
   assert.deepEqual(wrong, []);
 });

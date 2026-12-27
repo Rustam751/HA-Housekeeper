@@ -9668,7 +9668,16 @@
 "cpnKindsSub": "37d6a75d",
 "gfwUnknown": "088f9103",
 "cpnWhatIdle": "d02fb9e3",
-"cpnRepoEnd": "2e27051f"
+"cpnRepoEnd": "2e27051f",
+"gfwNoStart": "27880ad1",
+"tag": "171b1a31",
+"cpn_open": "6caec441",
+"cpn_end": "c229c5a4",
+"cpnAppFailed": "aa1084a5",
+"cpnAppFailedHint": "e30a2ef8",
+"cpnAppStarting": "b2c0ee96",
+"cpnAppUnknown": "1cde2666",
+"cpnAppLater": "76e455ff"
 },
 "setup": {
 "title": "644c2647",

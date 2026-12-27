@@ -196,7 +196,7 @@ class DiagnosisMixin {
     const hits = [...byAutomation.values()].sort((a, b) => Number(b.certain) - Number(a.certain));
     const certain = hits.filter(h => h.certain).length;
     const tone = certain ? "red" : hits.length ? "warn" : "ok";
-    return { hits, certain, probable: hits.length - certain, tone, related: scope.size - 1 };
+    return { hits, certain, probable: hits.length - certain, tone, related: scope.size - 1, scope };
   }
 
   impactCard(item, key) {

@@ -18,6 +18,15 @@ class InventoryNewMixin {
     });
   }
 
+  // The areas to filter by; one that no longer exists leaves the filter, or the list would stay empty with nothing to see why.
+  get areaList() {
+    const f = this.invState().f, set = this.isClassic() ? [] : this.lfList(f.area);
+    if (!set.length) return set;
+    const known = new Set(this.areaCounts().map(([id]) => id)), kept = set.filter(id => known.has(id));
+    if (kept.length < set.length) { if (kept.length) f.area = kept; else delete f.area; }
+    return kept;
+  }
+
   // rows: what the filters leave; types: the card with the ring; table(open, tight): the list as on the classic page.
   inventoryNew({ rows, types, table }) {
     this._wlId = "inventory";
@@ -31,7 +40,9 @@ class InventoryNewMixin {
 
   // A line that leads to another object: inside the list where it is part of it, else to its page.
   objectLine(key, sub) {
-    const item = this.findObject(key), id = key.slice(key.indexOf(":") + 1);
+    const item = this.graphObject(key), id = key.slice(key.indexOf(":") + 1);
+    if (!item && !this.isGone(key)) return this.wlLine(id, sub || this.t(key.split(":")[0]), "");
+    if (item) key = this.objectKey(item);
     if (!item) return this.wlLine(id, sub || this.t("ivnGone"), `<span class="pill red">${this.t("ivnMissing")}</span>`);
     const listed = this.view === "inventory" && this.memo("invKeys", [], () => new Set(this.invObjects().map(o => this.objectKey(o)))).has(key);
     return this.wlLine(item.name || id, sub || this.t(item.object_type), '<ha-icon icon="mdi:chevron-right"></ha-icon>', `${listed ? "data-wl-show" : "data-object"}="${this.esc(key)}"`);
@@ -49,7 +60,7 @@ class InventoryNewMixin {
   // What the entry beside the table says about one object.
   invPoint(item) {
     const key = this.objectKey(item), type = item.object_type, device = item.device_id ? this.findObject(`device:${item.device_id}`) : null, usage = e => USAGE_RELATIONS.includes(e.relation);
-    const users = this.neighbours(this.edgesTo(key).filter(usage), "source"), needs = this.neighbours(this.edgesFrom(key).filter(usage), "target");
+    const users = this.neighbours(this.edgesInto(key).filter(usage), "source"), needs = this.neighbours(this.edgesFrom(key).filter(usage), "target");
     const gives = this.neighbours(this.edgesFrom(key).filter(e => ["PROVIDES", "OWNS"].includes(e.relation)), "target"), hangs = this.neighbours(this.edgesFrom(key).filter(e => e.relation === "CONNECTED"), "target"), inside = this.neighbours(this.edgesFrom(key).filter(e => e.relation === "CONTAINS"), "target");
     const area = this.findObject(`area:${this.areaIdOf(item)}`)?.name || "", entry = this.findObject(`config_entry:${item.config_entry_id || item.config_entry_ids?.[0]}`), integ = item.integration_name || entry?.integration_name || this.objectIntegrations(key)[0] || "";
     const broken = (this.data.findings || []).filter(f => this.brokenEntityFinding(f) && this.findingKey(f) === key), tone = this.tone(item.status), calm = tone === "ok" && !broken.length;
@@ -67,7 +78,7 @@ class InventoryNewMixin {
       facts: [[this.t("chId"), `<span class="mono">${this.esc(item.object_id)}</span>`], [this.t("sortIntegration"), this.esc(integ)], [this.t("ivnModel"), type === "device" ? this.esc([item.manufacturer, item.model].filter(Boolean).join(" ")) : ""], [this.t("compColVersion"), this.esc(item.integration_version || item.version || "")],
         [this.t("reason"), !calm && this.invReason(item) ? this.esc(this.t(item.reason)) : ""], [this.t("label"), this.esc((item.labels || []).map(id => this.findObject(`label:${id}`)?.name || id).join(", "))]],
       extra: this.objectLines("ivnUsers", users.map(([k, r]) => [k, [this.t(k.split(":")[0]), this.t(`relIn_${r}`)].join(" · ")]), key)
-        + this.objectLines("ivnUses", needs.map(([k]) => [k, this.findObject(k) ? this.t(k.split(":")[0]) : ""]), key)
+        + this.objectLines("ivnUses", needs.map(([k]) => [k, this.graphObject(k) ? this.t(k.split(":")[0]) : ""]), key)
         + this.objectLines("gfw_app", hangs.map(([k]) => [k, ""]), key)
         + this.objectLines("ivnGives", gives.map(([k]) => { const n = k.startsWith("entity:") ? this.userCount(k) : 0; return [k, n ? `${this.t("entity")} · ${this.tCount("ivnUsed", n)}` : this.t(k.split(":")[0])]; }), key)
         + this.objectLines("ivnInside", inside.map(([k]) => [k, ""]), key),
