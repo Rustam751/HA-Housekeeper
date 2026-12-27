@@ -128,6 +128,7 @@
   - Die Nachkontrolle beobachtet auch die Entitäten der Integration.
   - Rückgängig wird nicht mehr angeboten, weil sich ein Neuladen nicht zurücknehmen lässt.
 - **Oberfläche:** Tooltips und kleine Korrekturen.
+  - Recorder, „Speicherplatz“: Die letzten Zahlen bleiben sichtbar, während neu gelesen wird.
   - Tooltips mit Name und ID bleiben nicht mehr stehen, wenn du einen Eintrag öffnest oder die Seite wechselst.
   - Auf Touchscreens erscheinen sie nur noch bei langem Drücken oder beim Tippen auf (i).
   - Loslassen nach langem Drücken öffnet den Eintrag nicht mehr.

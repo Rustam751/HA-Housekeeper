@@ -128,6 +128,7 @@
   - The follow-up also watches the entities of the integration.
   - Undo is no longer offered, because a reload cannot be taken back.
 - **Interface:** tooltips and small corrections.
+  - Recorder, “Storage space”: the last numbers stay visible while they are read again.
   - Tooltips with name and ID no longer stay on the screen after you open an entry or change the page.
   - On touch screens they only appear on a long press or a tap on (i).
   - Letting go after a long press no longer opens the entry.
