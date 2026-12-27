@@ -842,6 +842,7 @@ class HAHousekeeperPanel extends HTMLElement {
     if (this.view === "findingsNav") { this.clearFindingFilters(); this.findingStatus = ""; }
     if (params.get("filter")) { if (this.view === "monitor") this.monitorFilter = params.get("filter"); else if (this.view === "policies") this.setListFilter("polviol", "age", params.get("filter")); else this.findingFilter = params.get("filter"); }
     if (this.view === "findingsNav" && params.get("finding")) this.findOpen = params.get("finding");
+    if (view === "checklog") (this._lfPending ||= {}).wl_checklog_list = {}; // an address shows all of the history, not a filter from before
     if (this.wlOn() && params.get("item")) { this.wlOpen = params.get("item"); this._wlFor = ""; }
     if (this.view === "monitor" && this.monitorFunctions().some(item => item.id === params.get("function"))) this.monitorShow(params.get("function"));
     this._pendingTab = params.get("tab");
@@ -1265,7 +1266,7 @@ class HAHousekeeperPanel extends HTMLElement {
       // The outages of one level ("high", "medium") or all of them.
       this.findingOutages = el.dataset.jumpOutages !== undefined ? el.dataset.jumpOutages || true : false;
       if (el.dataset.jumpCause) this.findingCause = el.dataset.jumpCause;
-      if (el.dataset.jumpCl) { this.clCheck = el.dataset.jumpCl; const st = this.lv?.checklog; if (st) { st.q = ""; st.f = {}; this.persistLv("checklog"); } else (this._lfPending ||= {}).checklog = {}; } // the history, only the check the row speaks of
+      if (el.dataset.jumpCl) { this.clCheck = el.dataset.jumpCl; for (const id of ["checklog", "wl_checklog_list"]) { const st = this.lv?.[id]; if (st) { st.q = ""; st.f = {}; this.persistLv(id); } else (this._lfPending ||= {})[id] = {}; } } // the history, only the check the row speaks of
       if (el.dataset.jumpJournal) this.setListFilter("journal", "origin", el.dataset.jumpJournal); // e.g. "ai_open": the proposals of the AI that wait
       if (el.dataset.jumpTab) (this.viewTab ||= {})[this.view] = el.dataset.jumpTab;
       if (el.dataset.jumpTask) { this.repairTask = this.cleanupKind = el.dataset.jumpTask; this.counterOpen = ""; this.su = null; }

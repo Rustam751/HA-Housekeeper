@@ -2883,6 +2883,39 @@ test("reminders show what is due and what comes in the next months", async () =>
   assert.ok(html.includes(el.t("remEmpty")) && !html.includes("wlgrow") && el.wlHeadActions().includes("data-rem-new"));
 });
 
+test("the history opens on its days and still finds flapping, updates and one check", async () => {
+  const { el } = panel("en"), noon = new Date(); noon.setHours(12, 0, 0, 0);
+  const at = (day, h, m = 0) => { const d = new Date(noon); d.setDate(d.getDate() - day); d.setHours(h, m); return d.toISOString(); };
+  const change = (id, when, to, x = {}) => ({ id, at: when, kind: "change", area: "backup", check: "last_run", from: to === "ok" ? "problem" : "ok", to, cause: {}, ...x });
+  const log = { ...CHECK_LOG, total: 12, recurring: [{ area: "backup", check: "last_run", count: 3 }], summary: { ...CHECK_LOG.summary, flapping: 1 }, entries: [
+    change("late", at(1, 23, 59), "problem", { cause: { gap_minutes: 90 } }), change("back", at(0, 0, 1), "ok", { lasted_seconds: 2280 }), change("flap", at(2, 9), "note", { area: "system", check: "disk", flaps: 4, from: "ok" }),
+    { at: at(2, 8), kind: "start", down_seconds: 130, reason: "update", first_check_seconds: 45, after: { problem: 2 }, updates: [{ kind: "update", what: "core", from: "1", to: "2" }] }, { at: at(3, 7), kind: "start", reason: "restart" },
+    { at: at(3, 6), kind: "update", what: "integration", domain: "x<y", from: "1", to: "2" }, { at: at(3, 5), kind: "backup_run", id: "run", ended: at(3, 6), seconds: 3600 }, { at: at(3, 4), kind: "config", area: "config", key: "automation.gone" }] };
+  el.data = DATA; el.view = "checklog"; el.prefs.pages = "new"; el._fxMode = "split"; el.checkLog = log; el._clRequested = true; el.render = () => {}; el._hass.callWS = async () => log;
+  const rows = html => [...html.matchAll(/data-wl-row="([^"]+)"/g)].map(m => m[1]), cells = html => [...html.matchAll(/data-wl-filter="kind\|(\w+)" aria-pressed="\w+"><b>(\d+)/g)].map(m => `${m[1]} ${m[2]}`).join();
+  let html = el.checkLogView();
+  assert.equal(rows(html).slice(0, 3).join(), "back,late,flap", "the newest first");
+  assert.deepEqual([...html.matchAll(/<h3 class="foldhd todogrp">([^<]+) </g)].map(m => m[1]).slice(0, 2), ["Today", "Yesterday"]);
+  assert.equal(cells(html), "problem 1,note 1,ok 1,start 2");
+  assert.ok(html.includes("4 older entries are not included here.") && html.includes("x&lt;y") && !html.includes("x<y"));
+  for (const id of rows(html)) { el.wlOpen = id.replace("&lt;", "<"); const page = el.checkLogView(), detail = page.slice(page.indexOf("fxdb")); assert.ok(page.includes("fxdb") && detail.includes("<h3>What is going on?</h3>") && !/undefined|NaN|null/.test(detail), id); }
+  el.wlOpen = "late"; html = el.checkLogView();
+  assert.ok(html.includes('data-jump="maintenance">Open the check') && html.includes('data-cl-open="back"') && html.includes("Today, "));
+  el.wlOpen = "back"; assert.ok(!el.checkLogView().includes("btn primary"), "what is good again needs no button");
+  const st = el.lv.wl_checklog_list; el.wlOpen = "";
+  st.f = { kind: ["flap"] }; assert.equal(rows(el.checkLogView()).join(), "flap");
+  st.f = { kind: ["update"] }; assert.equal(rows(el.checkLogView()).length, 2);
+  st.f = { kind: ["problem", "ok"], area: ["backup"], since: "today" }; assert.equal(rows(el.checkLogView()).join(), "back");
+  st.f = { kind: ["flap"] }; el.checkLogView(); el.clOpen("late");
+  assert.equal(`${el.wlOpen} ${Object.keys(st.f)}`, "late ", "an entry opens also when a filter hid it");
+  el.clCheck = "backup/last_run"; html = el.checkLogView();
+  assert.ok(rows(html).join() === "back,late" && html.includes("Only: ") && html.includes("data-cl-check-off"));
+  el.clCheck = ""; el.wlOpen = "late"; el.checkLog = { ...log, entries: log.entries.map(e => (e.id === "late" ? { ...e, dismissed: "restart" } : e)) };
+  html = el.checkLogView();
+  assert.ok(cells(html).startsWith("problem 0") && el.wlOpen === "late" && html.includes("False alarm · restart") && html.includes("data-cl-unmark"));
+  const side = el.clNotable({ ...log, recurring: [], summary: {} }); assert.equal(side, "", "nothing stands out: no card");
+});
+
 test("the menu Monitoring says the state of each view in words, and old links land on the new pages", () => {
   const { el, shadow } = panel("en");
   el.data = { ...DATA, meta: { ...DATA.meta, vacation: { active: true } }, reminders: [{ state: "due" }, { state: "due" }] };

@@ -222,6 +222,7 @@ class CheckLogMixin {
         });
       }
       row.areaName = this.clAreaName(row.area);
+      row.near = e.kind === "change" ? follows(e) : "";
       return row;
     });
   }
@@ -304,18 +305,19 @@ class CheckLogMixin {
     return `<section class="panel">${note}${bar}${table}${pg.footer}${foot}</section>`;
   }
 
-  clStrips(log) {
+  clStrips(log, attr = 'data-lf-set="checklog|area|') {
     if (!log.strips?.length) return "";
     const lines = log.strips.map(s => {
       const label = this.clAreaName(s.area);
       const bar = s.segments.map(g => `<i class="cl-${g.level}" style="flex:${Math.max(g.share, 0.001)}"></i>`).join("");
-      return `<div class="clstripline"><button type="button" class="linkbtn" data-lf-set="checklog|area|${this.esc(s.area)}" title="${this.esc(this.t("clStripFilter", { area: label }))}">${this.esc(label)}</button><span class="clstrip" role="img" aria-label="${this.esc(label)}">${bar}</span></div>`;
+      return `<div class="clstripline"><button type="button" class="linkbtn" ${attr}${this.esc(s.area)}" title="${this.esc(this.t("clStripFilter", { area: label }))}">${this.esc(label)}</button><span class="clstrip" role="img" aria-label="${this.esc(label)}">${bar}</span></div>`;
     }).join("");
     const legend = [["ok", "clLegendOk"], ["note", "clLegendNote"], ["problem", "clLegendProblem"], ["unknown", "clLegendUnknown"], ["none", "clLegendNone"]].map(([k, key]) => `<span><i class="cl-${k}"></i>${this.t(key)}</span>`).join("");
     return `<section class="panel"><div class="panelhead"><div><h2>${this.t("clStrips")}</h2><p>${this.t("clStripsHint", { days: log.days })}</p></div></div><div class="clstrips">${lines}</div><div class="cllegend">${legend}</div></section>`;
   }
 
   checkLogView() {
+    if (!this.isClassic()) return this.checkLogViewNew();
     this.ensureCheckLog();
     const log = this.checkLog;
     const days = this.clDays || 7;
@@ -364,9 +366,10 @@ class CheckLogMixin {
   bindCheckLog(root) {
     root.querySelectorAll("[data-cl-mark]").forEach(el => el.onclick = () => { const v = el.dataset.clMark, cut = v.lastIndexOf("|"); this.clMark(v.slice(0, cut), v.slice(cut + 1)); });
     root.querySelectorAll("[data-cl-unmark]").forEach(el => el.onclick = () => this.clMark(el.dataset.clUnmark, null));
-    root.querySelectorAll("[data-cl-check]").forEach(el => el.onclick = () => { this.clCheck = el.dataset.clCheck; this.render(); });
+    root.querySelectorAll("[data-cl-check]").forEach(el => el.onclick = () => { this.clCheck = el.dataset.clCheck; this.wlOpen = ""; this.render(); });
+    root.querySelectorAll("[data-cl-open]").forEach(el => el.onclick = () => this.clOpen(el.dataset.clOpen));
     root.querySelector("[data-cl-check-off]")?.addEventListener("click", () => { this.clCheck = ""; this.render(); });
-    root.querySelectorAll("[data-cl-days]").forEach(el => el.onclick = () => { this.clDays = Number(el.dataset.clDays); this.loadCheckLog(); });
+    root.querySelectorAll("[data-cl-days]").forEach(el => el.onclick = () => { this.clDays = Number(el.dataset.clDays); this.wlOpen = ""; this.loadCheckLog(); });
     root.querySelector("[data-cl-flap]")?.addEventListener("click", () => { this.clFlap = !this.clFlap; this.render(); });
     root.querySelector("[data-cl-refresh]")?.addEventListener("click", () => this.loadCheckLog());
   }
