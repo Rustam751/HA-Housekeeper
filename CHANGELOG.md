@@ -107,6 +107,7 @@
   - On touch screens they only appear on a long press or a tap on (i).
   - Letting go after a long press no longer opens the entry.
   - The type of a battery is also shown without a recorder, and every file of Housekeeper has a readable name.
+  - The yellow number in the menu is easier to read in light mode.
 - **Rating of findings:** what matters is no longer rated too low or hidden.
   - Missing locks, detectors and entities still in use no longer count as unneeded.
   - Leak sensors are no longer hidden for coming and going, and switched-off automations no longer call for “Look now”.

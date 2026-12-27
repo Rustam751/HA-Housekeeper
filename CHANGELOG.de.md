@@ -107,6 +107,7 @@
   - Auf Touchscreens erscheinen sie nur noch bei langem Drücken oder beim Tippen auf (i).
   - Loslassen nach langem Drücken öffnet den Eintrag nicht mehr.
   - Der Typ einer Batterie steht auch ohne Recorder da, und jede Datei von Housekeeper hat einen lesbaren Namen.
+  - Die gelbe Zahl im Menü ist im hellen Modus besser lesbar.
 - **Einstufung der Befunde:** Wichtiges wird nicht mehr zu niedrig eingestuft oder versteckt.
   - Fehlende Schlösser, Melder und noch genutzte Entitäten gelten nicht mehr als Überflüssiges.
   - Wassermelder werden nicht mehr ausgeblendet, weil sie kommen und gehen, und ausgeschaltete Automationen rufen nicht mehr „Jetzt ansehen“.
