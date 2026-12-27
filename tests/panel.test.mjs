@@ -14178,3 +14178,36 @@ test("every way into the exceptions lands at its part and keeps what was typed",
   assert.equal(el.view, "exceptions"); assert.equal(el.wlOpen, "decision:d:hides"); el.decide.reason = "still <b>"; el.data = { ...el.data }; el._rev++; html = el.exceptionsView(); assert.match(html, /data-decide-form="d:hides"/); assert.ok(html.includes("still &lt;b&gt;"));
   assert.ok(exc.rules.length);
 });
+
+test("a page can keep its table and open a row beside it", () => {
+  const { el } = panel("en");
+  el.view = "inventory"; el.prefs.pages = "new"; el.pageSize = 2; el._fxMode = "split"; el.render = () => {};
+  const rows = ["a", "b", "c", "d", "e"].map(k => ({ k })), made = [];
+  let list = rows;
+  const draw = () => { made.length = 0; return el.wlBeside({ id: "inventory", list: "inventory", sub: "five", rows: list, idOf: r => r.k, point: r => { made.push(r.k); return { name: `N ${r.k}`, icon: "mdi:x", group: "G", what: `about ${r.k}` }; }, above: "<i>above</i>", table: open => `<table data-open="${open}"></table>`, side: "<u>side</u>" }); };
+  let html = draw();
+  assert.ok(html.includes("<i>above</i>") && html.includes('data-open=""') && !html.includes("fxdet") && html.includes("<u>side</u>"), "closed: the table and the cards");
+  assert.equal(made.length, 0, "nothing is worked out for a row nobody opened");
+  el.wlOpen = "b"; html = draw();
+  assert.ok(html.includes('data-open="b"') && html.includes("about b") && html.includes("2 of 5") && !html.includes("<u>side</u>")); assert.equal(made.join(), "b");
+  el.wlStep(1); draw(); assert.equal(el.wlOpen, "c"); assert.equal(el.pages.inventory, 2, "the table goes along to the next page");
+  list = rows.filter(r => r.k !== "c"); html = draw(); assert.equal(el.wlOpen, "d", "one that is gone makes room for the next"); assert.ok(html.includes("about d"));
+  list = []; html = draw(); assert.ok(!html.includes("fxdet") && html.includes("<u>side</u>"), "no empty column is left");
+  list = rows; el._fxMode = "single"; el.wlOpen = "a"; html = draw(); assert.ok(html.includes("alone") && !html.includes("<table"), "on a phone the entry stands alone");
+  el._fxMode = "wide"; el.wlOpen = ""; el.pages = { inventory: 2 }; assert.ok(draw().includes("about c"), "the first row on screen"); el.pages = {}; html = draw(); assert.ok(html.includes("about a") && html.includes("<u>side</u>"), "three columns never leave the middle empty");
+  el.wlOn = () => true;
+  const shown = [], tr = { tagName: "TR", dataset: { wlRow: "b", wlOpen: "b" }, addEventListener(type, f) { this[type] = f; } };
+  el.wlShow = id => shown.push(id); el.bindWorklist({ querySelectorAll: q => (q === "[data-wl-row]" || q === "[data-wl-open]" ? [tr] : []), querySelector: () => null });
+  const hit = what => ({ closest: q => (q.split(", ").includes(what) ? {} : null) });
+  for (const what of ["input", "summary", "button"]) tr.onclick({ target: hit(what) });
+  assert.equal(shown.length, 0, "box, menu and copy button open nothing"); tr.onclick({ target: hit("td") });
+  tr.keydown({ key: "Enter", target: tr, preventDefault() {} }); tr.keydown({ key: "Enter", target: {}, preventDefault() {} }); assert.equal(shown.join(), "b,b");
+});
+
+test("a list may give each of its groups a tone", () => {
+  const { el } = panel("en");
+  el.view = "components"; el.prefs.pages = "new"; el._fxMode = "split";
+  const item = (id, group) => ({ id, group, name: id, icon: "mdi:x", line: "" });
+  const html = el.worklist({ id: "components", tab: "core", tabs: [], title: "T", items: [item("a", "Broken"), item("b", "Runs"), item("c", "Look")], groupTone: { Broken: "red", Runs: "mute" } });
+  assert.match(html, /foldhd todogrp red">Broken <span class="pill red">1/); assert.match(html, /foldhd todogrp">Runs <span class="pill mute">1/); assert.match(html, /todogrp">Look <span class="pill warn">1/);
+});

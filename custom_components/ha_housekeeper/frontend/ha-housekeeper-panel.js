@@ -2188,6 +2188,7 @@ class StylesMixin {
       [data-fx-chart]:empty{display:none}.fxev p{margin:0 0 8px;font-size:calc(14px*var(--hk-fs,1));line-height:1.45}.fxev .cx{margin-top:14px}.fxstrip{position:relative;height:22px;border-radius:6px;overflow:hidden;background:var(--hk-soft);box-shadow:inset 0 0 0 1px var(--hk-border)}.fxstrip i{position:absolute;top:0;bottom:0;min-width:2px;background:var(--hk-red)}.fxx{display:flex;justify-content:space-between;margin-top:5px;color:var(--hk-muted);font-size:11.5px}.fxruns{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.fxruns>span{display:grid;grid-template-rows:1fr auto;gap:5px;text-align:center}.fxruns small{color:var(--hk-muted);font-size:11.5px}.fxruns small b{display:block;color:var(--hk-red);font-weight:600}.fxstack{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}.fxstack i{display:grid;place-items:center;box-sizing:border-box;width:20px;height:20px;border:1.5px solid var(--hk-border);border-radius:5px;background:var(--hk-soft);font-style:normal;font-size:15px;font-weight:700;line-height:1}.fxstack .bad{border-color:var(--hk-red);background:color-mix(in srgb,var(--hk-red) 14%,var(--hk-surface));color:var(--hk-red)}.fxruns.cols .fxstack{height:80px;gap:0}.fxruns.cols i{width:min(70%,26px);border:0;border-radius:0;background:var(--hk-gray,var(--hk-muted))}.fxruns.cols i.bad{background:var(--hk-red)}
       .wltabs{display:flex;align-items:flex-end;justify-content:space-between;gap:8px 16px;border-bottom:1px solid var(--hk-border)}.wltabs .tabs{flex:1 1 auto;min-width:0;margin:0;border-bottom:0}.wlwin{display:flex;flex:none;align-items:center;gap:6px;padding-bottom:7px}
       .wllist .wlrow{grid-template-columns:38px minmax(0,1fr) minmax(84px,auto) 34px}.wllist.viz .wlrow{grid-template-columns:38px minmax(0,1.1fr) minmax(0,1fr) 92px 34px}.wlrow .fxgo small{white-space:normal}.wlval{text-align:right;font-variant-numeric:tabular-nums}.wlval b,.wlval small{display:block}.wlval b{font-size:calc(14px*var(--hk-fs,1))}.wlval small{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.wllist.dense .fxrow{min-height:44px;padding-top:3px;padding-bottom:3px}.fxrow.wlaxis{min-height:0}.wlaxis{display:grid;gap:12px;padding:10px 8px 2px 16px}.wlaxis .fxlead{height:0}
+      .wlpage tr[data-wl-row]{cursor:pointer}.wlpage tr[data-wl-row][aria-current=true]>td{background:color-mix(in srgb,var(--hk-blue) 11%,var(--hk-surface))}.wlpage tr[data-wl-row][aria-current=true]>td:first-child{box-shadow:inset 3px 0 0 var(--hk-blue)}.wlpage tr[data-wl-row]:focus-visible{outline:2px solid var(--hk-blue);outline-offset:-2px}
       .wlfold button{display:flex;align-items:center;gap:8px;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;text-align:left;cursor:pointer}.wlfold button ha-icon{margin-left:auto;--mdc-icon-size:20px}.wlpage :is(.wlfold button,.wlby):focus-visible{outline:2px solid var(--hk-blue);outline-offset:-2px}
       .wlbar{display:block;height:8px;border-radius:4px;overflow:hidden;background:var(--hk-soft);box-shadow:inset 0 0 0 1px var(--hk-border)}.wlbar i{display:block;height:100%;border-radius:4px;background:var(--hk-gray,var(--hk-muted))}.wlbar .red{background:var(--hk-red)}.wlbar .warn{background:var(--hk-amber)}
       .wlby{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;width:100%;padding:10px 16px;border:0;border-top:1px solid var(--hk-border);background:none;color:inherit;font:inherit;font-size:calc(13px*var(--hk-fs,1));text-align:left}.wlby>:first-child{overflow:hidden;text-overflow:ellipsis}.wlby b{font-variant-numeric:tabular-nums}.wlby .wlbar{grid-column:1/-1}button.wlby{cursor:pointer}button.wlby:hover{background:var(--hk-soft)}button.wlby[aria-pressed=true]{background:color-mix(in srgb,var(--hk-blue) 11%,var(--hk-surface));box-shadow:inset 3px 0 0 var(--hk-blue)}.wlcard>.factnote{margin:0;padding:10px 16px 14px;border-top:1px solid var(--hk-border)}.wlcard .panelhead p{margin:2px 0 0}
@@ -13721,7 +13722,7 @@ const WL_HOME = { cleanup: "way", journal: "plans", repair: "list", exceptions: 
 
 class WorklistMixin {
   // A page in the new form is on screen: not the classic one, not the page of an object, not an assistant over the full width.
-  wlOn() { return REBUILT_VIEWS.includes(this.view) && this.view !== "findingsNav" && !this.selected && !this.isClassic() && !this.fcWizOn() && !this.bpOpen && !(WL_FORMS[this.view] || []).some(key => this[key]); }
+  wlOn() { return REBUILT_VIEWS.includes(this.view) && this.view !== "findingsNav" && !this.selected && !this.isClassic() && !this.fcWizOn() && !this.bpOpen && !(this.view === "inventory" && this.xp?.open) && !(WL_FORMS[this.view] || []).some(key => this[key]); }
   // Leads to one part of such a list. What was looked for there before is taken away: it would hide what the jump speaks of.
   jumpInto(view, { tab = "", ...parts } = {}) {
     if (this.isClassic()) return;
@@ -13740,14 +13741,14 @@ class WorklistMixin {
      body: ready HTML instead of a list (a tab that keeps its content), with `side` beside its cards. state: HTML while there is nothing to list (loading, an error).
      items: [{ id, level now|soon|good, icon, name, line, viz, value, unit, what, means, action, menu, chart, facts [[label, value, bad]],
        extra, group, box, search, plus what the filters read }], already in the order of their weight. more: how many the server left out.
-     levels: a sentence for each level; without them the rows are grouped by `group`. goodName: what the third level is called here.
+     levels: a sentence for each level; without them the rows are grouped by `group` (groupTone: { group: tone } for its number). goodName: what the third level is called here.
      title, hint, listHint, axis, sorts, filters, filterFns, exporter, picking, bulk, pending (its data is not there yet), menuRows, windows, top, side, below, foot, alert (also over an entry that stands alone): optional HTML and options of the list. */
   worklist(p) {
     const key = `${p.id}|${p.tab}`;
     // Another page or tab starts closed; what the address asked for (no page yet) stays open.
     // While the page loads its tab may still change: nothing is closed then.
     if (this._wlFor !== key && !p.state && !p.pending) { if (this._wlFor) { this.wlOpen = ""; this.wlLevel = ""; this.wlPick = false; } this._wlFor = key; }
-    this._wlHead = { sub: p.state || (p.body && !p.side) ? "" : p.sub || "", at: p.at || null, loading: Boolean(p.loading), refresh: p.refresh || "", hint: p.refreshHint || "", exportId: p.state ? "" : p.exportId || "", scan: Boolean(p.scan), extra: p.headExtra || "" };
+    this.wlHeadOf(p);
     if (!p.picking && this.selOnly?.[p.id]) this.selOnly[p.id] = false; // with nothing picked "only the picked" ends, so the next pick does not narrow the list
     this._wlNav = []; this._wlFull = false; this._wlGoodName = p.goodName || ""; this._wlPicking = Boolean(p.picking);
     const tabs = p.tabs.length ? `<div class="wltabs">${this.viewTabBar(p.id, p.tabs.map(t => ({ ...t, count: t.count || undefined })), p.tab)}${p.windows && !p.body ? `<div class="wlwin">${p.windows}</div>` : ""}</div>` : "";
@@ -13775,6 +13776,25 @@ class WorklistMixin {
     const cols = mode === "single" || bare ? "single" : wide && detail && side ? "wide" : "split";
     return frame(`${p.top || ""}${p.levels ? this.wlLevels(p) : p.cells ? this.wlCells(p.cells, st) : ""}<div class="fxcols"><div class="fxmain">${list}${p.below || ""}</div>${detail}${side && (!detail || cols === "wide") ? `<div class="fxside">${side}</div>` : ""}</div>`, ` ${cols}`);
   }
+
+  wlHeadOf(p) { this._wlHead = { sub: p.state || (p.body && !p.side) ? "" : p.sub || "", at: p.at || null, loading: Boolean(p.loading), refresh: p.refresh || "", hint: p.refreshHint || "", exportId: p.state ? "" : p.exportId || "", scan: Boolean(p.scan), extra: p.headExtra || "" }; }
+
+  /* A page that keeps its own table: a row opens beside it instead of on another page.
+     list (the id of its list state), rows (all that the filters leave, in their order), idOf(row), point(row): the entry as in `items` above,
+     worked out only for the open one. above, side: HTML. table(id, tight): HTML with the open row marked; tight: it shares its width with the entry.
+     A row carries `wlRowAttrs(id, open, name)`. */
+  wlBeside(p) {
+    const key = `${p.id}|`, mode = this.fxMode();
+    if (this._wlFor !== key) { if (this._wlFor) this.wlOpen = ""; this._wlFor = key; }
+    this.wlHeadOf(p); this.wlLevel = ""; this.wlPick = this._wlPicking = this._wlFull = false; this._wlGoodName = "";
+    const nav = p.rows.map(row => ({ id: p.idOf(row) })), at = Math.max(0, ((this.pages[p.list] || 1) - 1) * this.pageSize), current = this.wlCurrent(nav, nav[at] || nav[0]);
+    this._wlNav = nav; this._wlId = p.list;
+    const detail = current ? this.wlDetail({ id: p.id, whatLabel: p.whatLabel }, Object.assign(current, p.point(p.rows[nav.indexOf(current)]), { id: current.id }), nav) : "";
+    if (mode === "single" && detail) { this._wlFull = true; return `<div class="fxpage wlpage alone">${detail}</div>`; }
+    const wide = mode === "wide" && detail && p.side, cols = mode === "single" || (!detail && !p.side) ? "single" : wide ? "wide" : "split";
+    return `<div class="fxpage wlpage ${cols}">${p.above || ""}<div class="fxcols"><div class="fxmain">${p.table(current?.id || "", Boolean(detail) && mode !== "wide")}</div>${detail}${p.side && (!detail || wide) ? `<div class="fxside">${p.side}</div>` : ""}</div></div>`;
+  }
+  wlRowAttrs(id, open, name) { return `data-wl-row="${this.esc(id)}" data-wl-open="${this.esc(id)}" tabindex="0" role="button" aria-label="${this.esc(name)}"${id === open ? ' aria-current="true"' : ""}`; }
 
   wlCount(p, level) { return p.items.filter(item => item.level === level).length + (level === "good" ? p.more || 0 : 0); }
   wlLevelName(level) { return level === "good" ? this._wlGoodName || this.t("wlGood") : this.t(`level_${level}`); }
@@ -13820,8 +13840,8 @@ class WorklistMixin {
 
   wlGroupHead(p, key, shown, foldable) {
     const n = p.levels ? (this.lv[this._wlId]?.q || Object.keys(this.lv[this._wlId]?.f || {}).length ? shown.filter(item => item.level === key).length : this.wlCount(p, key)) : shown.filter(item => item.group === key).length;
-    const name = p.levels ? this.wlLevelName(key) : key, tone = p.levels ? WL_TONE[key] : p.cells ? "mute" : "warn", inner = `${this.esc(name)} <span class="pill ${tone}">${this.formatNumber(n)}</span>`;
-    if (key !== "good" || !foldable) return `<h3 class="foldhd todogrp${key === "now" ? " red" : ""}">${inner}</h3>`;
+    const name = p.levels ? this.wlLevelName(key) : key, tone = p.levels ? WL_TONE[key] : p.groupTone?.[key] || (p.cells ? "mute" : "warn"), inner = `${this.esc(name)} <span class="pill ${tone}">${this.formatNumber(n)}</span>`;
+    if (key !== "good" || !foldable) return `<h3 class="foldhd todogrp${key === "now" || (!p.levels && tone === "red") ? " red" : ""}">${inner}</h3>`;
     const open = this.foldOpen("wl_good", this.fxMode() !== "single");
     return `<h3 class="foldhd todogrp wlfold"><button type="button" data-fold="wl_good" aria-expanded="${open}">${inner}<ha-icon icon="mdi:chevron-${open ? "up" : "down"}"></ha-icon></button></h3>`;
   }
@@ -13847,7 +13867,7 @@ class WorklistMixin {
     const list = facts.length ? `<div class="fxq"><h3>${this.t("wlFacts")}</h3><dl class="wlfacts">${facts.map(([a, b, bad]) => `<dt>${this.esc(a)}</dt><dd${bad ? ' class="bad"' : ""}>${b}</dd>`).join("")}</dl></div>` : "";
     const figure = item.figure ?? [item.value, item.unit].filter(Boolean).join(" ");
     const title = `<div class="fxdt">${this.wlTile(item)}<div><h2 tabindex="-1">${this.esc(item.name)}</h2><p><span class="pill ${tone}">${this.esc(item.tone && item.pill ? item.pill : p.levels ? this.wlLevelName(item.level) : item.group)}</span>${figure ? `<span>${this.esc(figure)}</span>` : ""}</p></div></div>`;
-    return `<section class="panel fxdet wldet" aria-label="${this.esc(item.name)}">${head}<div class="fxdb">${title}${sect("ratingWhat", item.what)}${sect("fxMeans", item.means)}${item.action ? `<div class="fxdo">${item.action}</div>` : ""}${item.actionHtml || ""}${item.chart || ""}${list}${item.extra || ""}</div>${item.object ? `<button type="button" class="fxall" data-object="${this.esc(item.object)}">${this.t("fxAll")}<ha-icon icon="mdi:chevron-right"></ha-icon></button>` : ""}</section>`;
+    return `<section class="panel fxdet wldet" aria-label="${this.esc(item.name)}">${head}<div class="fxdb">${title}${sect(p.whatLabel || "ratingWhat", item.what)}${sect("fxMeans", item.means)}${item.action ? `<div class="fxdo">${item.action}</div>` : ""}${item.actionHtml || ""}${item.chart || ""}${list}${item.extra || ""}</div>${item.object ? `<button type="button" class="fxall" data-object="${this.esc(item.object)}">${this.t("fxAll")}<ha-icon icon="mdi:chevron-right"></ha-icon></button>` : ""}</section>`;
   }
 
   // The head of the page: one line that says how it stands, and one button, which reads the data of this page again.
@@ -13890,8 +13910,12 @@ class WorklistMixin {
   bindWorklist(root) {
     if (!this.wlOn()) return;
     const rows = [...root.querySelectorAll("[data-wl-open]")];
-    root.querySelectorAll("[data-wl-row]").forEach(el => el.onclick = ev => { if (ev.target.closest("input, a, summary, .menupop, .fxlead, [data-obj-link], [data-jump]")) return; this.wlShow(el.dataset.wlRow); });
+    root.querySelectorAll("[data-wl-row]").forEach(el => el.onclick = ev => { if (ev.target.closest("input, a, summary, .menupop, .fxlead, [data-obj-link], [data-jump]") || (el.tagName === "TR" && ev.target.closest("button"))) return; this.wlShow(el.dataset.wlRow); });
     rows.forEach((el, i) => el.addEventListener("keydown", ev => {
+      if (el.tagName === "TR") { // a row of a table is no native button; its boxes and menus keep their keys
+        if (ev.target !== el) return;
+        if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); this.wlShow(el.dataset.wlOpen); return; }
+      }
       const next = ev.key === "ArrowDown" ? rows[i + 1] : ev.key === "ArrowUp" ? rows[i - 1] : null;
       if (next) { ev.preventDefault(); next.focus(); }
     }));
