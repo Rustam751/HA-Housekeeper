@@ -50,6 +50,11 @@
   - History: sorted by day, with what stands out beside it.
   - Storage & system: how fast the disk fills and how long it will last.
   - Changes: each object stands once, with everything that changed.
+- **Cleanup, Repair, Journal, Exception rules:** rebuilt the same way.
+  - Cleanup: one list with the next step, from disabling through quarantine to removal.
+  - Repair: what was found, each with the right tool.
+  - Journal: in words what a plan did, with what waits for you first.
+  - Exception rules: rules, decisions and object notes in one list, first what you wanted to check.
 - **Classic pages:** Under Settings → View, “Classic” brings back all previous pages with tiles and tables, the findings included.
 - **Dutch:** community translation by the-cyberspace.
 - **Rejected automations:** a finding of their own.

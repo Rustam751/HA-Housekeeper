@@ -50,6 +50,11 @@
   - Verlauf: nach Tagen geordnet, daneben was auffällt.
   - Speicher & System: wie schnell sich der Datenträger füllt und wie lange er noch reicht.
   - Änderungen: Jedes Objekt steht einmal da, mit allem, was sich geändert hat.
+- **Bereinigen, Reparieren, Journal, Ausnahmeregeln:** ebenso neu aufgebaut.
+  - Bereinigen: eine Liste mit dem nächsten Schritt, vom Deaktivieren über die Quarantäne bis zum Entfernen.
+  - Reparieren: was gefunden wurde, jeweils mit dem passenden Werkzeug.
+  - Journal: in Worten, was ein Plan getan hat, und vorn, was auf dich wartet.
+  - Ausnahmeregeln: Regeln, Entscheidungen und Objekt-Notizen in einer Liste, zuerst was du prüfen wolltest.
 - **Klassische Seiten:** Unter Einstellungen → Ansicht bringt „Klassisch“ alle bisherigen Seiten mit Kacheln und Tabellen zurück, auch die Befunde.
 - **Niederländisch:** Übersetzung aus der Community von the-cyberspace.
 - **Abgelehnte Automationen:** eigener Befund.
