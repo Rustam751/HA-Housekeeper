@@ -37,6 +37,7 @@ class WorklistMixin {
     // While the page loads its tab may still change: nothing is closed then.
     if (this._wlFor !== key && !p.state && !p.pending) { if (this._wlFor) { this.wlOpen = ""; this.wlLevel = ""; this.wlPick = false; } this._wlFor = key; }
     this._wlHead = { sub: p.state || (p.body && !p.side) ? "" : p.sub || "", at: p.at || null, loading: Boolean(p.loading), refresh: p.refresh || "", hint: p.refreshHint || "", exportId: p.state ? "" : p.exportId || "", scan: Boolean(p.scan), extra: p.headExtra || "" };
+    if (!p.picking && this.selOnly?.[p.id]) this.selOnly[p.id] = false; // with nothing picked "only the picked" ends, so the next pick does not narrow the list
     this._wlNav = []; this._wlFull = false; this._wlGoodName = p.goodName || ""; this._wlPicking = Boolean(p.picking);
     const tabs = p.tabs.length ? `<div class="wltabs">${this.viewTabBar(p.id, p.tabs.map(t => ({ ...t, count: t.count || undefined })), p.tab)}${p.windows && !p.body ? `<div class="wlwin">${p.windows}</div>` : ""}</div>` : "";
     const frame = (inner, cls = "") => `<div class="fxpage wlpage${cls}">${tabs}${inner}</div>`;
@@ -56,7 +57,7 @@ class WorklistMixin {
     if (this.wlOpen && !nav.some(item => item.id === this.wlOpen) && shown.some(item => item.id === this.wlOpen)) nav = shown;
     const pg = this.paginate(id, unfolded ? shown : shown.filter(item => item.level !== "good"));
     const current = this.wlCurrent(nav, pg.rows[0]);
-    this._wlNav = nav; this._wlId = id;
+    this._wlNav = nav; this._wlId = id; this._wlRows = pg.rows;
     if (mode === "single" && current) { this._wlFull = true; return `<div class="fxpage wlpage alone">${p.alert || ""}${this.wlDetail(p, current, nav)}</div>`; }
     const list = this.wlList(p, { id, st, sorts, shown, pg, current, ranked, narrowed, foldable, unfolded });
     const side = p.side || "", detail = current ? this.wlDetail(p, current, nav) : "", wide = mode === "wide" && (detail || side), bare = !detail && !side;
@@ -186,7 +187,7 @@ class WorklistMixin {
     root.querySelectorAll("[data-wl-go]").forEach(el => el.onclick = () => this.wlStep(Number(el.dataset.wlGo)));
     root.querySelectorAll("[data-wl-show]").forEach(el => el.onclick = () => { // a card names one point of the list, which a filter may hide
       const id = el.dataset.wlShow, st = this.lv[this._wlId];
-      if (st && !(this._wlNav || []).some(item => item.id === id)) { st.q = ""; st.f = {}; this.wlLevel = ""; this.persistLv(this._wlId); }
+      if (st && !(this._wlNav || []).some(item => item.id === id)) { st.q = ""; st.f = {}; this.wlLevel = ""; this.selOnly = {}; this.persistLv(this._wlId); }
       this.wlShow(id);
     });
     root.querySelectorAll("[data-wl-close]").forEach(el => el.onclick = () => this.wlClose());

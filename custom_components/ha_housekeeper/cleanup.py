@@ -2144,6 +2144,8 @@ def public_plan(plan: dict[str, Any]) -> dict[str, Any]:
     shown = {**plan, "actions": [action_view(action) for action in plan.get("actions", [])]}
     if "followup" in shown:
         shown["followup"] = followup.public(shown["followup"])
+    # Its row of the journal list, so a plan just made or run stands there like the ones read from the list.
+    shown["journal"] = plan_summary(plan)
     return shown
 
 

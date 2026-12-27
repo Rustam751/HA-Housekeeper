@@ -427,7 +427,7 @@ class CleanupMixin {
     try {
       const plan = await this._hass.callWS({ type: "ha_housekeeper/plan_renew", plan_id: planId });
       this.plan = plan; this.reopenedPlanId = null; this.confirmation = null; this.ack = new Set(); this.confirmWord = "";
-      this.journal = [plan, ...(this.journal || []).filter(p => p.plan_id !== planId)];
+      this.journal = [this.journalRow(plan), ...(this.journal || []).filter(p => p.plan_id !== planId)];
       this.showPlanView();
       this.toast(this.t("toastRenewed"));
     } catch (err) { this.failPlan(err, "renew"); }
@@ -527,9 +527,12 @@ class CleanupMixin {
   // True while a plan is executed: the backend refuses scans then, so the button is disabled.
   cleanupRunning() { return ["backup", "running"].includes(this.plan?.status); }
 
+  // What the journal list keeps of a plan: the short entry the server sends along; an older server has none.
+  journalRow(plan) { return plan.journal || plan; }
+
   adoptPlan(plan) {
     if (this.plan?.plan_id === plan.plan_id) this.plan = plan;
-    this.journal = (this.journal || []).map(p => (p.plan_id === plan.plan_id ? plan : p));
+    this.journal = (this.journal || []).map(p => (p.plan_id === plan.plan_id ? this.journalRow(plan) : p));
   }
 
   async undoPlan(objectIds) {
@@ -566,7 +569,7 @@ class CleanupMixin {
       const result = await this._hass.callWS({ type: "ha_housekeeper/plan_merge", plan_ids: ids });
       this.plan = result.plan; this.confirmation = null; this.ack = new Set(); this.confirmWord = ""; this.mergeSel = new Set();
       this.showPlanView();
-      this.journal = [result.plan, ...(this.journal || []).filter(p => !result.merged.includes(p.plan_id))];
+      this.journal = [this.journalRow(result.plan), ...(this.journal || []).filter(p => !result.merged.includes(p.plan_id))];
       this.mergeNote = result.conflicts.length ? this.t("mergeConflicts", { count: result.conflicts.length, list: result.conflicts.slice(0, 5).map(c => `${c.object_id} (${c.kinds.join(" / ")})`).join(", ") }) : this.t("mergeDone", { count: result.merged.length });
     } catch (err) { this.cleanupError = this.errText(err); }
     this.cleanupBusy = false; this.render();
@@ -968,7 +971,7 @@ class CleanupMixin {
   // (`view` "card"); otherwise `view` is kept for the callers' sake.
   openNewPlan(plan, view) {
     this.plan = plan; this.confirmation = null; this.ack = new Set(); this.confirmWord = "";
-    this.journal = [plan, ...(this.journal || [])];
+    this.journal = [this.journalRow(plan), ...(this.journal || [])];
     if (view !== "card") this.showPlanView();
   }
 

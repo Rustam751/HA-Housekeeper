@@ -14023,6 +14023,48 @@ test("repair lists wrong values, missing references and silent devices with the 
   assert.ok(html.includes(el.t("counterNoRecorder"))); assert.match(html, /<b>–<\/b>/); assert.ok(!html.includes("data-counter-scan"));
 });
 
+test("a choice in cleanup means the rows a person sees and ends with the page it was made on", () => {
+  const { el, shadow, rows, entity, finding } = cleanupPanel(), many = Array.from({ length: 60 }, (_, i) => `s.m${String(i).padStart(2, "0")}`);
+  // One device alone: its choice for the recorder data shows, also one made earlier in the bar.
+  el.data.quarantine = [...el.data.quarantine, { object_type: "device", object_id: "dead", plan_id: "p", since: new Date(Date.now() - 30 * 864e5).toISOString() }];
+  el.cleanupRecorder = "states"; el.wlOpen = "device:dead";
+  assert.match(el.cleanupView(), /fxdet[\s\S]*data-cu-do="device:dead"[\s\S]*data-recorder-choice[\s\S]*value="states" selected/);
+  // "Only the picked" ends with the last pick.
+  el.wlOpen = ""; el.cleanupSel = new Set(["s.a"]); el.selOnly = { cleanup: true }; assert.equal(rows(el.cleanupView()), "s.a");
+  el.cleanupSel.clear(); el.cleanupView(); el.cleanupSel.add("s.b"); assert.ok(rows(el.cleanupView()).split(",").length > 1);
+  // A card opens its entry although only the picked ones show.
+  el.selOnly = { cleanup: true }; el.cleanupView();
+  const soon = { dataset: { wlShow: "entity:s.q13" } }; el.bindWorklist({ querySelectorAll: q => (q === "[data-wl-show]" ? [soon] : []), querySelector: () => null }); soon.onclick();
+  assert.match(el.cleanupView(), /fxdet[\s\S]*data-release="entity:s\.q13"/);
+  // Shift takes the rows of the page on screen, and no start from a choice that was cleared.
+  el.data = { ...el.data, objects: many.map(id => entity(id)), findings: many.map(id => finding(id)), quarantine: [] }; el.wlOpen = ""; el.selOnly = {}; el.cleanupSel = new Set(["s.m00"]);
+  const seen = rows(el.cleanupView()).split(","); assert.ok(seen.length < 60); assert.deepEqual([...el._cleanupVisible], seen);
+  el.cleanupSel = new Set(); el._lastPick = { sel: seen[0] }; el._shift = true; el.pickRows("sel", seen[4], true, el.cleanupSel, el._cleanupVisible); el._shift = false;
+  assert.deepEqual([...el.cleanupSel], [seen[4]]);
+  // The former pages have one action for a whole choice: a mixed one does not come along.
+  el.cleanupAsked = new Set(["s.a"]); el.savePrefs = () => {}; el.setPref("pages", "classic");
+  assert.equal(el.cleanupSel.size + el.cleanupAsked.size, 0);
+});
+
+test("the way back leaves an assistant of repair, and the menu a form of the exceptions", () => {
+  const { el, shadow } = cleanupPanel(); el.journal = []; el.view = "repair"; el.viewTrail = [];
+  el.startCleanup("exchange_device", () => { el.repairTask = "exchange_device"; }); el.repairTask = "exchange_device"; el.view = "repair";
+  assert.match(el.repairView(), /data-repair-task="exchange_device"/);
+  el.viewBack(); assert.equal(el.view, "repair"); assert.equal(el.repairTask, null); assert.match(el.repairView(), /wllist/);
+  const menu = { dataset: { view: "exceptions" } }; shadow.querySelectorAll = q => (q === "[data-view]" ? [menu] : []); el.bind();
+  el.vacOpen = true; menu.onclick(); assert.equal(el.vacOpen, false);
+});
+
+test("a new plan stands in the journal like one that was read from the list", async () => {
+  const { el } = cleanupPanel(), row = { plan_id: "n", created_at: new Date().toISOString(), status: "dry_run", executed: false, run: false, summary: { total: 1 }, kind_counts: { disable_entity: 1 }, names: ["Lamp"], objects: ["s.a"] };
+  const full = { plan_id: "n", created_at: row.created_at, status: "dry_run", summary: { total: 1 }, actions: [{ kind: "disable_entity", object_id: "s.a" }], journal: row };
+  el.openNewPlan(full); assert.equal(el.plan, full); assert.equal(el.planTitle(el.journal[0]), "Disable 1 entity");
+  el.adoptPlan({ ...full, status: "verified", executed: true, journal: { ...row, status: "verified", executed: true, undoable: true } });
+  assert.equal(el.planTitle(el.journal[0]), "1 entity disabled"); assert.equal(el.journal[0].undoable, true); assert.equal(el.plan.status, "verified");
+  el._hass = { language: "en", callWS: async () => full }; el.cleanupBusy = false; await el.renewPlan("n"); assert.equal(el.journal[0], row);
+  el._hass = { language: "en", callWS: async () => ({ plan: full, merged: ["a", "b"], conflicts: [] }) }; el.journal = [{ plan_id: "a" }, { plan_id: "b" }]; el.mergeSel = new Set(["a", "b"]); await el.mergePlans(); assert.equal(el.journal.length, 1); assert.equal(el.journal[0], row);
+});
+
 test("the journal says in words what a plan did and what waits", async () => {
   const env = panel("en"), { el, shadow } = env, ago = h => new Date(Date.now() - h * 36e5).toISOString(), sent = [];
   let detail = async () => ({ plan_id: "reg", actions: [], followup: { state: "regression", new: [{ classification: "problem", object_id: "automation.c" }] } });

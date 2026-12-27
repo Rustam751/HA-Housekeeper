@@ -396,6 +396,7 @@ class HAHousekeeperPanel extends HTMLElement {
     if (this.selected) Object.assign(entry, { selected: this.selected, trail: [...this.trail], tab: this.detailTab });
     // The page Fix decides on its own picks; they wait in the trail while the list has its selection back.
     if (this.view === "fix") entry.fixSel = new Set(this.findSel);
+    if (this.view === "repair") entry.task = this.repairTask || null;
     this.viewTrail.push(entry);
   }
 
@@ -458,6 +459,7 @@ class HAHousekeeperPanel extends HTMLElement {
     if (this.view === "fix" && this._findSelBack) { this.findSel = this._findSelBack; this._findSelBack = null; }
     if (this.view === "fix") this.fixFormsClose();  // a form of the page does not open under the row
     this.view = from.view; this.pages = {};
+    if (from.view === "repair" && "task" in from) this.repairTask = from.task; // the list, not the assistant it led to
     // Back on the page Fix: its own picks again, the selection of the list waits once more.
     if (from.fixSel) { this._findSelBack = this.findSel; this.findSel = new Set([...from.fixSel].filter(k => this.findingByKey(k))); }
     // A scan in between made new objects: the page opens the current one of the same key.
@@ -1137,7 +1139,7 @@ class HAHousekeeperPanel extends HTMLElement {
 
   bind() {
     const root = this.shadowRoot;
-    root.querySelectorAll("[data-view]").forEach(el => el.onclick = () => { this.findOpen = this.wlOpen = ""; const wasFindings = this.view === "findingsNav"; this.fcWizEnd(); this.fixFormsClose(); this.menuOpen = null; this.navOpen = false; this.view = el.dataset.view; if (this.phoneSwap) this.phoneSwapClose(); this.personLeaves = null; if (this.view === "findingsNav" && !wasFindings) { this.findingStatus = this.defaultFindingStatus(); this.findingLevel = ""; } this.pages = {}; this.findingOutages = false; this.findingHeld = false; this.findingStage = 0; this.findingCause = ""; this.findingCorr = ""; this.selected = null; this.trail = []; this.viewTrail = []; this.graphTrail = []; this.graphOrigin = null; this.render(); if (this.view === "changes" && !this.compare) this.loadCompare(); });
+    root.querySelectorAll("[data-view]").forEach(el => el.onclick = () => { this.findOpen = this.wlOpen = ""; const wasFindings = this.view === "findingsNav"; this.fcWizEnd(); this.fixFormsClose(); this.menuOpen = null; this.navOpen = false; this.view = el.dataset.view; this.vacOpen = false; if (this.phoneSwap) this.phoneSwapClose(); this.personLeaves = null; if (this.view === "findingsNav" && !wasFindings) { this.findingStatus = this.defaultFindingStatus(); this.findingLevel = ""; } this.pages = {}; this.findingOutages = false; this.findingHeld = false; this.findingStage = 0; this.findingCause = ""; this.findingCorr = ""; this.selected = null; this.trail = []; this.viewTrail = []; this.graphTrail = []; this.graphOrigin = null; this.render(); if (this.view === "changes" && !this.compare) this.loadCompare(); });
     root.querySelectorAll("[data-menu]").forEach(el => el.onclick = () => { this.menuOpen = this.menuOpen === el.dataset.menu ? null : el.dataset.menu; this.render(); });
     this.bindQuick(root);
     root.querySelector("[data-navtoggle]")?.addEventListener("click", () => { this.navOpen = !this.navOpen; this.render(); });

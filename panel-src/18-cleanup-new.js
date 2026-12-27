@@ -101,7 +101,7 @@ class CleanupNewMixin {
     const free = !q ? "" : !q.plan_id ? `<p>${this.t("releaseByHand")}</p>` : asks || (this.cleanupRunning() ? "" : `<button type="button" class="btn primary" data-release="${key}">${this.t("releaseAction")}</button><p>${this.t("cunFreeHint")}</p>`);
     const go = `<button type="button" class="btn primary" data-cu-do="${key}" ${this.cleanupBusy ? "disabled" : ""}>${this.t(kind === "forget_device" ? "cunForget" : step === "remove" ? "cunRemove" : "cunDisable")}</button><p>${this.t("cunLook")}</p>`;
     if (kind === "remove_entity" && step === "remove") this.ensureHistRows([x.object_id]);
-    const own = kind === "remove_entity" && step === "remove" ? this.recorderOwn(x, kind) : "";
+    const own = step !== "remove" || kind === "forget_device" ? "" : device ? this.recorderChoice(true, false) : this.recorderOwn(x, kind);
     const at = { remove: 3, disable: 1, wait: 2 }[step], stage = (label, i) => ({ label, state: i < at ? "done" : i === at ? "cur" : "todo" });
     const quarantine = q || (step === "disable" && limit), way = [stage(this.t("cunWayFound"), 0), ...(q || step === "disable" ? [stage(this.t("cunWayOff"), 1)] : []), ...(quarantine ? [stage(this.tCount("cunWayWait", limit), 2)] : []), stage(this.t("cunWayGone"), 3)];
     const list = members.slice(0, 20).map(o => this.wlLine(o.name || o.object_id, this.t(o.status), "", `data-object="${this.esc(this.objectKey(o))}"`)).join("");
@@ -119,7 +119,8 @@ class CleanupNewMixin {
   cleanupBar(all, shown) {
     const n = this.cleanupSel.size, of = step => all.filter(item => item.step === step && this.cleanupSel.has(item.oid)), off = of("disable"), gone = of("remove"), num = v => this.formatNumber(v);
     const free = shown.filter(item => item.step !== "wait").map(item => item.oid), max = Math.max(off.length, gone.length);
-    this._cleanupVisible = this._cleanupAll = free;
+    this._cleanupAll = free;
+    this._cleanupVisible = (this._wlRows || []).filter(item => item.step !== "wait").map(item => item.oid);
     const button = (step, list, tone) => (list.length ? `<button type="button" class="btn ${tone}" data-cu-make="${step}" ${this.cleanupBusy ? "disabled" : ""}>${this.t(step === "remove" ? "cunRemoveN" : "cunDisableN", { n: num(list.length) })}</button>` : "");
     return `<div class="toolbar${n ? "" : " nosel"}">${this.selTools("cleanup", n, "data-sel-clear", free.every(id => this.cleanupSel.has(id)) ? null : { attr: "data-sel-all", label: this.t("selAllOfList", { count: num(free.length) }) }, max > MAX_PLAN_ACTIONS ? { label: this.t("selOverMax", { n: num(max), max: MAX_PLAN_ACTIONS }), over: true } : {})}<span class="toolgap"></span>${gone.length ? this.recorderChoice(true, gone.some(item => item.type === "entity")) : ""}${button("disable", off, "primary")}${button("remove", gone, "dangersoft")}</div>`;
   }

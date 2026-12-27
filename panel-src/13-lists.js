@@ -179,7 +179,7 @@ class ListsMixin {
 
   // A range of ticks with Shift-click: from the last ticked row to this one, within the shown page.
   pickRows(key, id, checked, set, page) {
-    const last = this._lastPick?.[key], list = page || [];
+    const last = set.size ? this._lastPick?.[key] : undefined, list = page || [];
     const a = list.indexOf(last), b = list.indexOf(id);
     const ids = this._shift && a >= 0 && b >= 0 && last !== id ? list.slice(Math.min(a, b), Math.max(a, b) + 1) : [id];
     ids.forEach(x => (checked ? set.add(x) : set.delete(x)));

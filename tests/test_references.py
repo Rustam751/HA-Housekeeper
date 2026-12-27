@@ -1066,6 +1066,8 @@ async def test_the_panel_never_receives_the_restore_data_of_a_plan(
             reply = await client.receive_json()
             assert reply["success"] is True
             assert not internal & _keys_anywhere(reply["result"]), message["type"]
+            sent = reply["result"].get("plan", reply["result"])
+            assert sent.pop("journal") == listing[0]
             assert len(json.dumps(reply["result"])) < len(json.dumps(plan))
         # Undo still works from the server-side data.
         outcome = await scanner.cleanup.undo(plan["plan_id"], None)

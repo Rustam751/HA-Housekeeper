@@ -1615,7 +1615,10 @@ class ThemeMixin {
     if (key === "details" && this.prefs.details && this.isSimple() && this.prefs.moreUses >= 0) this.prefs.moreUses = Math.min(99, this.prefs.moreUses + 1); // counts how often the simple view is widened by hand
     if (key === "pageSize") { this.pageSize = value; this.pages = {}; }
     if (key === "language") this.ensureLanguage();
-    if (key === "pages") this.findOpen = this.wlOpen = "";
+    if (key === "pages") {
+      this.findOpen = this.wlOpen = "";
+      this.cleanupSel?.clear(); this.cleanupAsked = new Set(); // the former page has one action for all picks, the new one one for each
+    }
     this.savePrefs();
     this.render();
   }
@@ -2471,7 +2474,7 @@ class ListsMixin {
 
   // A range of ticks with Shift-click: from the last ticked row to this one, within the shown page.
   pickRows(key, id, checked, set, page) {
-    const last = this._lastPick?.[key], list = page || [];
+    const last = set.size ? this._lastPick?.[key] : undefined, list = page || [];
     const a = list.indexOf(last), b = list.indexOf(id);
     const ids = this._shift && a >= 0 && b >= 0 && last !== id ? list.slice(Math.min(a, b), Math.max(a, b) + 1) : [id];
     ids.forEach(x => (checked ? set.add(x) : set.delete(x)));
@@ -6156,7 +6159,7 @@ class CleanupNewMixin {
     const free = !q ? "" : !q.plan_id ? `<p>${this.t("releaseByHand")}</p>` : asks || (this.cleanupRunning() ? "" : `<button type="button" class="btn primary" data-release="${key}">${this.t("releaseAction")}</button><p>${this.t("cunFreeHint")}</p>`);
     const go = `<button type="button" class="btn primary" data-cu-do="${key}" ${this.cleanupBusy ? "disabled" : ""}>${this.t(kind === "forget_device" ? "cunForget" : step === "remove" ? "cunRemove" : "cunDisable")}</button><p>${this.t("cunLook")}</p>`;
     if (kind === "remove_entity" && step === "remove") this.ensureHistRows([x.object_id]);
-    const own = kind === "remove_entity" && step === "remove" ? this.recorderOwn(x, kind) : "";
+    const own = step !== "remove" || kind === "forget_device" ? "" : device ? this.recorderChoice(true, false) : this.recorderOwn(x, kind);
     const at = { remove: 3, disable: 1, wait: 2 }[step], stage = (label, i) => ({ label, state: i < at ? "done" : i === at ? "cur" : "todo" });
     const quarantine = q || (step === "disable" && limit), way = [stage(this.t("cunWayFound"), 0), ...(q || step === "disable" ? [stage(this.t("cunWayOff"), 1)] : []), ...(quarantine ? [stage(this.tCount("cunWayWait", limit), 2)] : []), stage(this.t("cunWayGone"), 3)];
     const list = members.slice(0, 20).map(o => this.wlLine(o.name || o.object_id, this.t(o.status), "", `data-object="${this.esc(this.objectKey(o))}"`)).join("");
@@ -6174,7 +6177,8 @@ class CleanupNewMixin {
   cleanupBar(all, shown) {
     const n = this.cleanupSel.size, of = step => all.filter(item => item.step === step && this.cleanupSel.has(item.oid)), off = of("disable"), gone = of("remove"), num = v => this.formatNumber(v);
     const free = shown.filter(item => item.step !== "wait").map(item => item.oid), max = Math.max(off.length, gone.length);
-    this._cleanupVisible = this._cleanupAll = free;
+    this._cleanupAll = free;
+    this._cleanupVisible = (this._wlRows || []).filter(item => item.step !== "wait").map(item => item.oid);
     const button = (step, list, tone) => (list.length ? `<button type="button" class="btn ${tone}" data-cu-make="${step}" ${this.cleanupBusy ? "disabled" : ""}>${this.t(step === "remove" ? "cunRemoveN" : "cunDisableN", { n: num(list.length) })}</button>` : "");
     return `<div class="toolbar${n ? "" : " nosel"}">${this.selTools("cleanup", n, "data-sel-clear", free.every(id => this.cleanupSel.has(id)) ? null : { attr: "data-sel-all", label: this.t("selAllOfList", { count: num(free.length) }) }, max > MAX_PLAN_ACTIONS ? { label: this.t("selOverMax", { n: num(max), max: MAX_PLAN_ACTIONS }), over: true } : {})}<span class="toolgap"></span>${gone.length ? this.recorderChoice(true, gone.some(item => item.type === "entity")) : ""}${button("disable", off, "primary")}${button("remove", gone, "dangersoft")}</div>`;
   }
@@ -6652,7 +6656,7 @@ class CleanupMixin {
     try {
       const plan = await this._hass.callWS({ type: "ha_housekeeper/plan_renew", plan_id: planId });
       this.plan = plan; this.reopenedPlanId = null; this.confirmation = null; this.ack = new Set(); this.confirmWord = "";
-      this.journal = [plan, ...(this.journal || []).filter(p => p.plan_id !== planId)];
+      this.journal = [this.journalRow(plan), ...(this.journal || []).filter(p => p.plan_id !== planId)];
       this.showPlanView();
       this.toast(this.t("toastRenewed"));
     } catch (err) { this.failPlan(err, "renew"); }
@@ -6752,9 +6756,12 @@ class CleanupMixin {
   // True while a plan is executed: the backend refuses scans then, so the button is disabled.
   cleanupRunning() { return ["backup", "running"].includes(this.plan?.status); }
 
+  // What the journal list keeps of a plan: the short entry the server sends along; an older server has none.
+  journalRow(plan) { return plan.journal || plan; }
+
   adoptPlan(plan) {
     if (this.plan?.plan_id === plan.plan_id) this.plan = plan;
-    this.journal = (this.journal || []).map(p => (p.plan_id === plan.plan_id ? plan : p));
+    this.journal = (this.journal || []).map(p => (p.plan_id === plan.plan_id ? this.journalRow(plan) : p));
   }
 
   async undoPlan(objectIds) {
@@ -6791,7 +6798,7 @@ class CleanupMixin {
       const result = await this._hass.callWS({ type: "ha_housekeeper/plan_merge", plan_ids: ids });
       this.plan = result.plan; this.confirmation = null; this.ack = new Set(); this.confirmWord = ""; this.mergeSel = new Set();
       this.showPlanView();
-      this.journal = [result.plan, ...(this.journal || []).filter(p => !result.merged.includes(p.plan_id))];
+      this.journal = [this.journalRow(result.plan), ...(this.journal || []).filter(p => !result.merged.includes(p.plan_id))];
       this.mergeNote = result.conflicts.length ? this.t("mergeConflicts", { count: result.conflicts.length, list: result.conflicts.slice(0, 5).map(c => `${c.object_id} (${c.kinds.join(" / ")})`).join(", ") }) : this.t("mergeDone", { count: result.merged.length });
     } catch (err) { this.cleanupError = this.errText(err); }
     this.cleanupBusy = false; this.render();
@@ -7193,7 +7200,7 @@ class CleanupMixin {
   // (`view` "card"); otherwise `view` is kept for the callers' sake.
   openNewPlan(plan, view) {
     this.plan = plan; this.confirmation = null; this.ack = new Set(); this.confirmWord = "";
-    this.journal = [plan, ...(this.journal || [])];
+    this.journal = [this.journalRow(plan), ...(this.journal || [])];
     if (view !== "card") this.showPlanView();
   }
 
@@ -13741,6 +13748,7 @@ class WorklistMixin {
     // While the page loads its tab may still change: nothing is closed then.
     if (this._wlFor !== key && !p.state && !p.pending) { if (this._wlFor) { this.wlOpen = ""; this.wlLevel = ""; this.wlPick = false; } this._wlFor = key; }
     this._wlHead = { sub: p.state || (p.body && !p.side) ? "" : p.sub || "", at: p.at || null, loading: Boolean(p.loading), refresh: p.refresh || "", hint: p.refreshHint || "", exportId: p.state ? "" : p.exportId || "", scan: Boolean(p.scan), extra: p.headExtra || "" };
+    if (!p.picking && this.selOnly?.[p.id]) this.selOnly[p.id] = false; // with nothing picked "only the picked" ends, so the next pick does not narrow the list
     this._wlNav = []; this._wlFull = false; this._wlGoodName = p.goodName || ""; this._wlPicking = Boolean(p.picking);
     const tabs = p.tabs.length ? `<div class="wltabs">${this.viewTabBar(p.id, p.tabs.map(t => ({ ...t, count: t.count || undefined })), p.tab)}${p.windows && !p.body ? `<div class="wlwin">${p.windows}</div>` : ""}</div>` : "";
     const frame = (inner, cls = "") => `<div class="fxpage wlpage${cls}">${tabs}${inner}</div>`;
@@ -13760,7 +13768,7 @@ class WorklistMixin {
     if (this.wlOpen && !nav.some(item => item.id === this.wlOpen) && shown.some(item => item.id === this.wlOpen)) nav = shown;
     const pg = this.paginate(id, unfolded ? shown : shown.filter(item => item.level !== "good"));
     const current = this.wlCurrent(nav, pg.rows[0]);
-    this._wlNav = nav; this._wlId = id;
+    this._wlNav = nav; this._wlId = id; this._wlRows = pg.rows;
     if (mode === "single" && current) { this._wlFull = true; return `<div class="fxpage wlpage alone">${p.alert || ""}${this.wlDetail(p, current, nav)}</div>`; }
     const list = this.wlList(p, { id, st, sorts, shown, pg, current, ranked, narrowed, foldable, unfolded });
     const side = p.side || "", detail = current ? this.wlDetail(p, current, nav) : "", wide = mode === "wide" && (detail || side), bare = !detail && !side;
@@ -13890,7 +13898,7 @@ class WorklistMixin {
     root.querySelectorAll("[data-wl-go]").forEach(el => el.onclick = () => this.wlStep(Number(el.dataset.wlGo)));
     root.querySelectorAll("[data-wl-show]").forEach(el => el.onclick = () => { // a card names one point of the list, which a filter may hide
       const id = el.dataset.wlShow, st = this.lv[this._wlId];
-      if (st && !(this._wlNav || []).some(item => item.id === id)) { st.q = ""; st.f = {}; this.wlLevel = ""; this.persistLv(this._wlId); }
+      if (st && !(this._wlNav || []).some(item => item.id === id)) { st.q = ""; st.f = {}; this.wlLevel = ""; this.selOnly = {}; this.persistLv(this._wlId); }
       this.wlShow(id);
     });
     root.querySelectorAll("[data-wl-close]").forEach(el => el.onclick = () => this.wlClose());
@@ -37269,6 +37277,7 @@ class HAHousekeeperPanel extends HTMLElement {
     if (this.selected) Object.assign(entry, { selected: this.selected, trail: [...this.trail], tab: this.detailTab });
     // The page Fix decides on its own picks; they wait in the trail while the list has its selection back.
     if (this.view === "fix") entry.fixSel = new Set(this.findSel);
+    if (this.view === "repair") entry.task = this.repairTask || null;
     this.viewTrail.push(entry);
   }
 
@@ -37331,6 +37340,7 @@ class HAHousekeeperPanel extends HTMLElement {
     if (this.view === "fix" && this._findSelBack) { this.findSel = this._findSelBack; this._findSelBack = null; }
     if (this.view === "fix") this.fixFormsClose();  // a form of the page does not open under the row
     this.view = from.view; this.pages = {};
+    if (from.view === "repair" && "task" in from) this.repairTask = from.task; // the list, not the assistant it led to
     // Back on the page Fix: its own picks again, the selection of the list waits once more.
     if (from.fixSel) { this._findSelBack = this.findSel; this.findSel = new Set([...from.fixSel].filter(k => this.findingByKey(k))); }
     // A scan in between made new objects: the page opens the current one of the same key.
@@ -38010,7 +38020,7 @@ class HAHousekeeperPanel extends HTMLElement {
 
   bind() {
     const root = this.shadowRoot;
-    root.querySelectorAll("[data-view]").forEach(el => el.onclick = () => { this.findOpen = this.wlOpen = ""; const wasFindings = this.view === "findingsNav"; this.fcWizEnd(); this.fixFormsClose(); this.menuOpen = null; this.navOpen = false; this.view = el.dataset.view; if (this.phoneSwap) this.phoneSwapClose(); this.personLeaves = null; if (this.view === "findingsNav" && !wasFindings) { this.findingStatus = this.defaultFindingStatus(); this.findingLevel = ""; } this.pages = {}; this.findingOutages = false; this.findingHeld = false; this.findingStage = 0; this.findingCause = ""; this.findingCorr = ""; this.selected = null; this.trail = []; this.viewTrail = []; this.graphTrail = []; this.graphOrigin = null; this.render(); if (this.view === "changes" && !this.compare) this.loadCompare(); });
+    root.querySelectorAll("[data-view]").forEach(el => el.onclick = () => { this.findOpen = this.wlOpen = ""; const wasFindings = this.view === "findingsNav"; this.fcWizEnd(); this.fixFormsClose(); this.menuOpen = null; this.navOpen = false; this.view = el.dataset.view; this.vacOpen = false; if (this.phoneSwap) this.phoneSwapClose(); this.personLeaves = null; if (this.view === "findingsNav" && !wasFindings) { this.findingStatus = this.defaultFindingStatus(); this.findingLevel = ""; } this.pages = {}; this.findingOutages = false; this.findingHeld = false; this.findingStage = 0; this.findingCause = ""; this.findingCorr = ""; this.selected = null; this.trail = []; this.viewTrail = []; this.graphTrail = []; this.graphOrigin = null; this.render(); if (this.view === "changes" && !this.compare) this.loadCompare(); });
     root.querySelectorAll("[data-menu]").forEach(el => el.onclick = () => { this.menuOpen = this.menuOpen === el.dataset.menu ? null : el.dataset.menu; this.render(); });
     this.bindQuick(root);
     root.querySelector("[data-navtoggle]")?.addEventListener("click", () => { this.navOpen = !this.navOpen; this.render(); });

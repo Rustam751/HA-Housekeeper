@@ -80,7 +80,10 @@ class ThemeMixin {
     if (key === "details" && this.prefs.details && this.isSimple() && this.prefs.moreUses >= 0) this.prefs.moreUses = Math.min(99, this.prefs.moreUses + 1); // counts how often the simple view is widened by hand
     if (key === "pageSize") { this.pageSize = value; this.pages = {}; }
     if (key === "language") this.ensureLanguage();
-    if (key === "pages") this.findOpen = this.wlOpen = "";
+    if (key === "pages") {
+      this.findOpen = this.wlOpen = "";
+      this.cleanupSel?.clear(); this.cleanupAsked = new Set(); // the former page has one action for all picks, the new one one for each
+    }
     this.savePrefs();
     this.render();
   }
