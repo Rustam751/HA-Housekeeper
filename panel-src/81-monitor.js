@@ -253,6 +253,7 @@ class MonitorMixin {
     const minutes = Math.round(seconds / 60), hours = Math.floor(minutes / 60), days = Math.floor(hours / 24);
     if (seconds > 0 && minutes < 1) return this.t("monitorDurLess");
     if (days) return this.t("monitorDurDays", { d: days, h: hours % 24 });
+    if (hours && !(minutes % 60)) return `${hours} ${this.t("unitHour")}`;
     return hours ? this.t("monitorDurHours", { h: hours, m: minutes % 60 }) : this.t("monitorDurMinutes", { n: minutes });
   }
 

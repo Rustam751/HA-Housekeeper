@@ -113,7 +113,7 @@ test("home functions show what is impaired first and what they rely on", () => {
   const rows = html => [...html.matchAll(/data-wl-row="(\w+)"/g)].map(m => m[1]).join(), levels = html => [...html.matchAll(/data-wl-level="(\w+)"[^>]*><b>(\d+)/g)].map(m => m[1] + m[2]).join();
   let html = el.monitorView();
   assert.equal(`${rows(html)} ${levels(html)}`, "bad,open,gap,ok,off now2,soon1,good2");
-  assert.match(html, /7 h 0 min/); assert.ok(!html.includes("undefined"));
+  assert.match(html, /<b>7 h<\/b>/); assert.ok(!html.includes("undefined"));
   assert.match(html, /config_entry:e1: paused/i, "a paused integration is no defect of its own");
   assert.ok(html.includes("Much depends on this") && html.includes('data-object="entity:sensor.b"') && !/class="wlline" data-object="entity:sensor\.a"/.test(html), "only switched on functions count");
   el.monitorFilter = "problem"; html = el.monitorView();

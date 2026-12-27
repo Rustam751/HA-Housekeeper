@@ -41,6 +41,13 @@
   - Zugriffe & Datenfluss: Neues und mehr Rechte stehen vorn, jetzt auch bei Apps.
   - Zugangsdaten und Personen & Konten: Jeder Eintrag steht einmal da, mit allem, was nicht passt.
   - Die Zahlen im Menü zählen, was dort einen Blick braucht.
+- **Hausfunktionen, Auto-Pause, Erinnerungen, Verlauf, Speicher & System, Änderungen:** ebenso neu aufgebaut.
+  - Hausfunktionen: seit wann etwas beeinträchtigt ist, und woran mehrere Funktionen hängen.
+  - Auto-Pause: vorn steht, was von selbst nicht wiederkommt.
+  - Erinnerungen: was fällig ist, und was in den nächsten sechs Monaten kommt.
+  - Verlauf: nach Tagen geordnet, daneben was auffällt.
+  - Speicher & System: wie schnell sich der Datenträger füllt und wie lange er noch reicht.
+  - Änderungen: Jedes Objekt steht einmal da, mit allem, was sich geändert hat.
 - **Klassische Seiten:** Unter Einstellungen → Ansicht bringt „Klassisch“ alle bisherigen Seiten mit Kacheln und Tabellen zurück, auch die Befunde.
 - **Niederländisch:** Übersetzung aus der Community von the-cyberspace.
 - **Abgelehnte Automationen:** eigener Befund.

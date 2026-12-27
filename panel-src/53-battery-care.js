@@ -31,7 +31,7 @@ class BatteryCareMixin {
 
   // The reminders table: one row each with its due day as a pill, the history folds open under the row.
   remDay(iso) {
-    try { return new Intl.DateTimeFormat(this.lang, { dateStyle: "medium" }).format(new Date(`${iso}T12:00:00Z`)); }
+    try { return this.formatter("day", lang => new Intl.DateTimeFormat(lang, { dateStyle: "medium" })).format(new Date(`${iso}T12:00:00Z`)); }
     catch (_) { return iso; }
   }
 

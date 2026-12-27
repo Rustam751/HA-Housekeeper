@@ -37,7 +37,7 @@ class AutoPauseNewMixin {
     const id = this.esc(p.entry_id), name = this.apLabel(p), now = Date.now(), total = a.schedule.offsets.length, since = this.apSpan(now - Date.parse(p.since)), manual = p.reason === "manual", done = Math.min(p.done, total);
     const next = !p.exhausted && p.next ? this.t("apNext", { span: this.apSpan(Math.max(0, Date.parse(p.next) - now)) }) : "", cause = this.t(manual ? "apReasonManual" : "apReasonAuto", { n: this.formatNumber(p.failures || 0) });
     return {
-      id: p.entry_id, level: p.exhausted ? "now" : "soon", order: p.exhausted ? 0 : 1, share: 0, kinds: [], icon: "mdi:pause-circle-outline", name, search: `${name} ${p.name || ""} ${p.domain}`, value: since, unit: this.t("apPaused"),
+      id: p.entry_id, level: p.exhausted ? "now" : "soon", order: p.exhausted ? 0 : 1, share: 0, kinds: [], icon: "mdi:pause-circle-outline", name, search: `${name} ${p.name || ""} ${p.domain}`, value: since, unit: this.t("apPaused"), figure: `${since} · ${this.t("apPaused")}`,
       line: this.esc([p.exhausted ? this.t("apExhausted") : next ? `${this.t("apTry", { n: Math.min(done + 1, total), total })}, ${next}` : "", manual ? cause : ""].filter(Boolean).join(" · ")),
       box: `<input type="checkbox" class="selbox" data-ap-sel="${id}" ${this.apSel?.has(p.entry_id) ? "checked" : ""} aria-label="${this.esc(name)}">`,
       menu: () => this.rowMenuHtml([["mdi:refresh", "apTryNow", `data-ap-try="${id}"`], ["mdi:play-circle-outline", "apEnd", `data-ap-end="${id}"`], ["mdi:cancel", "apNever", `data-ap-never="${id}"`]]),

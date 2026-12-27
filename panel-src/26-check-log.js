@@ -134,7 +134,7 @@ class CheckLogMixin {
     return parts.join(" · ");
   }
 
-  clTime(iso) { return new Intl.DateTimeFormat(this.lang, { timeStyle: "short" }).format(new Date(iso)); }
+  clTime(iso) { return this.formatter("cltime", lang => new Intl.DateTimeFormat(lang, { timeStyle: "short" })).format(new Date(iso)); }
 
   clUpdateTitle(e) { return this.t(`clUpdate_${e.what}`, { domain: e.domain || "" }); }
 
@@ -246,7 +246,8 @@ class CheckLogMixin {
     const day = new Date(iso), today = new Date(), ago = Math.round((new Date(today.getFullYear(), today.getMonth(), today.getDate()) - new Date(day.getFullYear(), day.getMonth(), day.getDate())) / 864e5);
     if (ago === 0) return this.t("clToday");
     if (ago === 1) return this.t("clYesterday");
-    return new Intl.DateTimeFormat(this.lang, { weekday: "long", day: "numeric", month: "long", year: day.getFullYear() === today.getFullYear() ? undefined : "numeric" }).format(day);
+    const year = day.getFullYear() === today.getFullYear() ? undefined : "numeric";
+    return this.formatter(year ? "cldayyear" : "clday", lang => new Intl.DateTimeFormat(lang, { weekday: "long", day: "numeric", month: "long", year })).format(day);
   }
 
   // The list of the page: the standard table with search, filters, sorting and pages.

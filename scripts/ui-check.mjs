@@ -89,6 +89,12 @@ for (const [name, view] of [["maintenance", "maintenance"], ["reliability", "rel
 }
 for (const tab of ["apps", "inbound"]) VIEWS[`dataflow_${tab}`] = `view=dataflow&vtab=${tab}&wopen=1`;
 VIEWS.persons_tokens = "view=persons&vtab=tokens&wopen=1";
+// The pages with example data of their own (ui-check-demo.js).
+for (const view of ["monitor", "autopause", "reminders", "checklog", "storage", "changes"]) {
+  Object.assign(VIEWS, { [view]: `view=${view}&demo=1`, [`${view}_classic`]: `view=${view}&demo=1&fpage=classic` });
+  if (view !== "storage") VIEWS[`${view}_open`] = `view=${view}&demo=1&wopen=1`;
+}
+for (const tab of ["folder", "misc", "starts"]) VIEWS[`storage_${tab}`] = `view=storage&demo=1&vtab=${tab}`;
 // The cleanup tour: the start, a card of each stage, an answered one, the end, and the classic form.
 for (const n of [0, 1, 2, 3, 4, 5, 6]) VIEWS[`tour_${n}`] = `tour=${n}`;
 Object.assign(VIEWS, { tour_done: "tour=1&tdone=1", tour_classic: "tour=1&fpage=classic" });
@@ -148,7 +154,7 @@ const TREND = {
 };
 
 const PAGE = `<!doctype html><html lang="${language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ui-check</title><style>body{margin:0}</style></head><body>
-<script src="/panel.js"></script><script src="/axe.js"></script>
+<script src="/panel.js"></script><script src="/axe.js"></script><script src="/demo.js"></script>
 <script>
 (async () => {
   const q = new URLSearchParams(location.search), wait = ms => new Promise(r => setTimeout(r, ms));
@@ -167,6 +173,7 @@ const PAGE = `<!doctype html><html lang="${language}"><head><meta charset="utf-8
     backups: [70, 94, 118].map((h, i) => ({ date: ago(h), size: (900 - i * 10) * MB, agents: ["hassio.local"], protected: false, automatic: true, failed_agents: [] })),
     attest: { emergency_kit: null, restore_test: ago(24 * 37) } };
   const data = await (await fetch("/data.json")).json(), trend = await (await fetch("/trend.json")).json();
+  if (q.get("demo")) DEMODATA(data);
   // Two marks for the page of exceptions and marks: one current, one whose review date has passed.
   const devices = data.objects.filter(o => o.object_type === "device");
   if (devices[0]) devices[0].mark = { kind: "expected_offline", reason: "nachts aus", until: null, window: { mode: "time", from: "22:00", to: "07:00" }, at: ago(240) };
@@ -177,6 +184,8 @@ const PAGE = `<!doctype html><html lang="${language}"><head><meta charset="utf-8
   const GB = 1024 ** 3;
   el.hass = { language: "${language}", themes: { darkMode: q.get("scheme") === "dark" }, locale: { language: "${language}" }, dockedSidebar: q.get("sidebar") === "hidden" ? "always_hidden" : "docked",
     callWS: async msg => { const t = msg.type;
+      const own = q.get("demo") && DEMO(t, msg);
+      if (own) return own;
       if (t.endsWith("/inventory") || t.endsWith("/scan")) return data;
       if (t.endsWith("/status")) return { running: false };
       if (t.endsWith("/exceptions")) return { rules: [{ id: "r1", kind: "area", targets: ["garten"], action: "delay", days: 3, scope: "always", enabled: true, note: "", effect: { hold: 5, due: 0 } }], areas: [{ id: "garten", name: "Garten" }], labels: [], integrations: [], domains: [], devices: [], entities: [], vacation: {}, days_max: 365 };
@@ -481,6 +490,7 @@ function serve(data) {
   const axePath = process.env.AXE_PATH || path.join(root, "node_modules/axe-core/axe.min.js");
   const routes = {
     "/": ["text/html", PAGE], "/frame": ["text/html", FRAME], "/panel.js": ["text/javascript", panel], "/data.json": ["application/json", JSON.stringify(data)],
+    "/demo.js": ["text/javascript", fs.readFileSync(path.join(root, "scripts/ui-check-demo.js"), "utf8")],
     "/trend.json": ["application/json", JSON.stringify(TREND)],
     "/axe.js": ["text/javascript", fs.existsSync(axePath) ? fs.readFileSync(axePath, "utf8") : "window.axe=undefined;"],
   };

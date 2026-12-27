@@ -41,6 +41,13 @@
   - Access & data flow: what is new or got more rights comes first, now for apps too.
   - Credentials and Persons & accounts: each entry stands once, with everything that does not fit.
   - The numbers in the menu count what needs a look there.
+- **Home functions, Auto-pause, Reminders, History, Storage & system, Changes:** rebuilt the same way.
+  - Home functions: since when something is impaired, and what several functions depend on.
+  - Auto-pause: what will not come back by itself stands first.
+  - Reminders: what is due, and what comes in the next six months.
+  - History: sorted by day, with what stands out beside it.
+  - Storage & system: how fast the disk fills and how long it will last.
+  - Changes: each object stands once, with everything that changed.
 - **Classic pages:** Under Settings → View, “Classic” brings back all previous pages with tiles and tables, the findings included.
 - **Dutch:** community translation by the-cyberspace.
 - **Rejected automations:** a finding of their own.

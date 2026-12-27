@@ -30,7 +30,7 @@ class RemindersNewMixin {
     const id = this.esc(r.id), history = r.history || [], left = r.days_left, every = this.tCount("remEveryN", r.interval_days);
     return {
       id: r.id, level: { due: "now", soon: "soon" }[r.state] || "good", icon: "mdi:calendar-clock-outline", name: r.name, every: r.interval_days, last: r.last_done || "", due: r.due, note: r.note || "",
-      value: this.remWhen(left), unit: this.remDay(r.due), line: this.esc([every, r.note].filter(Boolean).join(" · ")), search: `${r.name} ${r.note || ""}`,
+      value: this.remWhen(left), unit: this.remDay(r.due), figure: `${this.remWhen(left)} · ${this.remDay(r.due)}`, line: this.esc([every, r.note].filter(Boolean).join(" · ")), search: `${r.name} ${r.note || ""}`,
       box: `<input type="checkbox" class="selbox" data-rem-sel="${id}" ${this.remSel?.has(r.id) ? "checked" : ""} aria-label="${this.esc(r.name)}">`,
       menu: () => this.rowMenuHtml([["mdi:check", "remDone", `data-rem-done="${id}"`], ["mdi:pencil-outline", "remEdit", `data-rem-edit="${id}"`], null, ["mdi:delete-outline", "remDelete", `data-rem-del="${id}"`]]),
       detail: () => {
