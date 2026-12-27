@@ -66,6 +66,9 @@
 
 ### Geändert
 
+- **Farben und Flächen:** Alle Seiten sind leichter zu überblicken.
+  - Karten heben sich klarer vom Hintergrund ab, die wichtigste Karte einer Seite hat einen farbigen Kopf.
+  - Stufen, Gruppen und Bereiche tragen ihre Farbe als Fläche: rot, gelb oder grün.
 - **Plan ausführen:** Du siehst, was gerade passiert.
   - Jeder Schritt steht einzeln da, mit seiner Dauer: Vorbereitung, Prüfung der Datenbank, Backup, Änderungen, Prüfung des Ergebnisses.
   - Das Backup steht nicht mehr als erledigt da, während noch die Datenbank geprüft wird.

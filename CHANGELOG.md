@@ -66,6 +66,9 @@
 
 ### Changed
 
+- **Colours and surfaces:** all pages are easier to take in.
+  - Cards stand out more clearly from the background, and the most important card of a page has a coloured head.
+  - Levels, groups and areas carry their colour as a filled field: red, yellow or green.
 - **Carrying out a plan:** you see what is happening.
   - Every step has its own line with its duration: preparation, check of the database, backup, changes, check of the result.
   - The backup no longer shows as done while the database is still being checked.
