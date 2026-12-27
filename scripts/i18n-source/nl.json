@@ -9174,7 +9174,14 @@
 "tourAskBoth": "069a7211",
 "tourAlikeOwn": "1788fe83",
 "tourAlikeSort": "f8f29978",
-"tourAlikeConfirm": "17c6524b"
+"tourAlikeConfirm": "17c6524b",
+"staleDays": "ab51004e",
+"tourLimitGo": "7d0835f9",
+"tourLimitGo1": "86837b2c",
+"tourLimitHint": "65902c67",
+"tourLimitOther": "60089e0c",
+"fcStaleLeft": "3cd208ae",
+"fcStaleLeft1": "7a2e131e"
 },
 "setup": {
 "title": "644c2647",

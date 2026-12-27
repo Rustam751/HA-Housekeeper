@@ -9144,5 +9144,12 @@
 "tourAskBoth": "¿Qué debe pasar con ambos?",
 "tourAlikeOwn": "Solo para el objeto abierto",
 "tourAlikeSort": "Vale para las respuestas de «Clasificar».",
-"tourAlikeConfirm": "«{answer}» vale entonces para {n} tarjetas. Puedes deshacer la respuesta entera."
+"tourAlikeConfirm": "«{answer}» vale entonces para {n} tarjetas. Puedes deshacer la respuesta entera.",
+"staleDays": "días",
+"tourLimitGo": "Cambiar el límite a {n} días",
+"tourLimitGo1": "Cambiar el límite a {n} día",
+"tourLimitHint": "Encaja si el sensor informa poco a propósito.",
+"tourLimitOther": "Introducir otro límite",
+"fcStaleLeft": "{n} sensores llevan en silencio más que el nuevo límite y siguen abiertos.",
+"fcStaleLeft1": "{n} sensor lleva en silencio más que el nuevo límite y sigue abierto."
 }

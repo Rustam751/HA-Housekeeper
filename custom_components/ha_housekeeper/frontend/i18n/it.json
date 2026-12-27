@@ -9144,5 +9144,12 @@
 "tourAskBoth": "Cosa fare con entrambi?",
 "tourAlikeOwn": "Solo per l’oggetto aperto",
 "tourAlikeSort": "Vale per le risposte sotto «Classifica».",
-"tourAlikeConfirm": "«{answer}» vale allora per {n} schede. Puoi annullare la risposta per intero."
+"tourAlikeConfirm": "«{answer}» vale allora per {n} schede. Puoi annullare la risposta per intero.",
+"staleDays": "giorni",
+"tourLimitGo": "Porta il limite a {n} giorni",
+"tourLimitGo1": "Porta il limite a {n} giorno",
+"tourLimitHint": "Va bene se il sensore segnala di rado di proposito.",
+"tourLimitOther": "Inserisci un altro limite",
+"fcStaleLeft": "{n} sensori tacciono da più tempo del nuovo limite e restano aperti.",
+"fcStaleLeft1": "{n} sensore tace da più tempo del nuovo limite e resta aperto."
 }

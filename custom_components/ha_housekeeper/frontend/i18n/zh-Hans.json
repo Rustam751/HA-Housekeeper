@@ -9144,5 +9144,12 @@
 "tourAskBoth": "这两个要怎么处理？",
 "tourAlikeOwn": "仅限当前打开的对象",
 "tourAlikeSort": "适用于“归类”下的回答。",
-"tourAlikeConfirm": "“{answer}”将应用于 {n} 张卡片。你可以一次性撤回该回答。"
+"tourAlikeConfirm": "“{answer}”将应用于 {n} 张卡片。你可以一次性撤回该回答。",
+"staleDays": "天",
+"tourLimitGo": "将限值改为 {n} 天",
+"tourLimitGo1": "将限值改为 {n} 天",
+"tourLimitHint": "适合本来就很少上报的传感器。",
+"tourLimitOther": "输入其他限值",
+"fcStaleLeft": "{n} 个传感器的静默时间已超过新限值，仍保持未处理。",
+"fcStaleLeft1": "{n} 个传感器的静默时间已超过新限值，仍保持未处理。"
 }

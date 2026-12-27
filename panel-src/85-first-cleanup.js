@@ -496,7 +496,11 @@ class FirstCleanupMixin {
     return full;
   }
 
+  // What cannot be taken back; a limit can when the entry knows the limits of before.
+  fcFinal(e) { return FC_FINAL_ACTIONS.includes(e.action) && !(e.action === "limit" && Object.keys(e.limits || {}).length); }
+
   fcEntryLabel(e) {
+    if (e.action === "limit" && e.n > 1) return `${this.t("fcLogLimit")} · ${this.t("fcLogN", { n: this.formatNumber(e.n) })}`;
     if (e.action === "later_all") return this.t("fcLogLaterAll", { n: this.formatNumber(e.n || 0) });
     // In the round of stage 4 "keep" also protects the object, and says so.
     if (e.stage === 4 && e.action === "keep") return `${this.t("fcRoundKeep")}${e.n > 1 ? ` · ${this.t("fcLogN", { n: this.formatNumber(e.n) })}` : ""}`;
@@ -510,7 +514,7 @@ class FirstCleanupMixin {
   // finding (it takes one click) always shows it and offers to change time and reason; anything else only for many at once.
   fcNotify(entry, days = 0, said = "") {
     const decision = ["keep", "later", "hidden"].includes(entry.action);
-    if (!decision && entry.action !== "later_all" && (entry.n || 1) < 2) return;
+    if (!decision && entry.action !== "later_all" && !entry.limits && (entry.n || 1) < 2) return;
     this.fcToast = { id: entry.id, edit: decision, text: `${entry.name ? `${entry.name}: ` : ""}${said || `${this.fcEntryLabel(entry)}${days ? `, ${this.t("decideDays", { n: days })}` : ""}`}` };
     clearTimeout(this._fcToastTimer);
     this._fcToastTimer = setTimeout(() => { if (this.fcToast?.id === entry.id) { this.fcToast = null; this.shadowRoot?.querySelector?.(".toastband")?.remove?.(); this.shadowRoot?.querySelector?.("[data-fc-prev]")?.removeAttribute("hidden"); } }, 12000);
@@ -550,6 +554,7 @@ class FirstCleanupMixin {
       } else if (entry.action === "pick") (entry.keys || [entry.key]).forEach(k => this.round?.picked.delete(k));
       else if (entry.action === "later_all") await this.fcLift(entry.keys || []);
       else if (entry.action === "mark") await this.fcClearMarks(entry.targets);
+      else if (entry.action === "limit") await this.fcLimitsBack(entry.limits);
       else if (entry.action === "nothanks") this.fcUnskipOften(entry.key, entry.keys);
     } catch (err) { this.failed(err); this.render(); return; }
     log.splice(i, 1); this.fcLogCall({ action: "log_remove", entry_id: id });
@@ -680,7 +685,7 @@ class FirstCleanupMixin {
     const log = [...this.fcLogGet()].reverse(), st = this.fc?.state || {};
     // The close of the pass stands on top: it is no decision on a card and has no way back here (a stage opened again opens the pass).
     const closed = st.closed_at ? `<li class="fchclosed"><span class="fchstage">${this.esc(new Date(st.closed_at).toLocaleDateString(this.lang))}</span><span class="fchtext"><b>${this.t("fcLogClosed")}</b>${st.closed_open ? ` · ${this.esc(this.tCount("fcLogClosedLeft", st.closed_open))}` : ""}</span></li>` : "";
-    const rows = closed + log.map(e => `<li><span class="fchstage">${this.fcShort() ? this.t(`fcStage${e.stage}`) : this.t("fcStage", { n: e.stage })}</span><span class="fchtext">${e.name ? `<b>${this.esc(e.name)}</b> · ` : ""}${this.esc(this.fcEntryLabel(e))}</span>${FC_FINAL_ACTIONS.includes(e.action) ? "" : this.rowMenuHtml([["mdi:undo", "fcUndo", `data-fc-undo="${this.esc(e.id)}"`]])}</li>`).join("");
+    const rows = closed + log.map(e => `<li><span class="fchstage">${this.fcShort() ? this.t(`fcStage${e.stage}`) : this.t("fcStage", { n: e.stage })}</span><span class="fchtext">${e.name ? `<b>${this.esc(e.name)}</b> · ` : ""}${this.esc(this.fcEntryLabel(e))}</span>${this.fcFinal(e) ? "" : this.rowMenuHtml([["mdi:undo", "fcUndo", `data-fc-undo="${this.esc(e.id)}"`]])}</li>`).join("");
     const cut = this.fc?.state?.log_dropped ? this.t("fcHistoryCut", { n: this.formatNumber(this.fc.state.log_dropped) }) : "";
     return this.fcPage({
       anim: "history", card: true, sr: this.t("fcHistory"),
@@ -970,13 +975,13 @@ class FirstCleanupMixin {
   fcPrevLast(n) { return [...this.fcLogGet()].reverse().find(e => e.stage === n && (this.fcPrevActions(n).includes(e.action) || FC_FINAL_ACTIONS.includes(e.action))); }
 
   fcPrevButton(n) {
-    const last = this.fcPrevLast(n), locked = Boolean(last && FC_FINAL_ACTIONS.includes(last.action));
+    const last = this.fcPrevLast(n), locked = Boolean(last && this.fcFinal(last));
     return `<button type="button" class="btn" data-fc-prev ${last && !locked ? "" : "disabled"}${this.fcToast ? " hidden" : ""} title="${this.esc(this.t(locked ? "fcPrevLocked" : "fcPrevHint"))}"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("fcPrev")}</button>`;
   }
 
   fcPrev() {
     const last = this.fcPrevLast(this.fcWiz.step);
-    if (last && !FC_FINAL_ACTIONS.includes(last.action)) this.fcUndo(last.id);
+    if (last && !this.fcFinal(last)) this.fcUndo(last.id);
   }
 
   // The suggestions of stage 2 still to be looked at: those skipped wait until the others are through.
@@ -1407,7 +1412,7 @@ class FirstCleanupMixin {
     const inFoot = /<!--fcnext(:main)?-->/.test(body);
     if (inFoot) body = body.replace("<!--fcnext:main-->", () => `${lookOff}${nextBtn(" primary")}`).replace("<!--fcnext-->", () => `${lookOff}${nextBtn("")}`);
     // The card has no "Undo last" of its own any more: it is an item of the menu, as the way back to the stage before.
-    const last = this.fcPrevLast(n), locked = Boolean(last && FC_FINAL_ACTIONS.includes(last.action));
+    const last = this.fcPrevLast(n), locked = Boolean(last && this.fcFinal(last));
     const menuPrev = framed ? `<button type="button" class="menuitem" data-fc-prev ${last && !locked ? "" : "disabled"} title="${this.esc(this.t(locked ? "fcPrevLocked" : "fcPrevHint"))}"><ha-icon icon="mdi:undo"></ha-icon>${this.t("fcPrev")}</button>` : "";
     const menuStage = inCards ? `<button type="button" class="menuitem" data-fc-next><ha-icon icon="mdi:skip-next-outline"></ha-icon>${this.t(this.fcWord("fcSkip", "fcSkipStep"))}</button>` : "";
     const menuList = !look ? `<button type="button" class="menuitem" data-fc-look="1"><ha-icon icon="mdi:format-list-bulleted"></ha-icon>${this.t("fcAsList")}</button>` : "";

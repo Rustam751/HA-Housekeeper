@@ -9144,5 +9144,12 @@
 "tourAskBoth": "Wat moet er met beide gebeuren?",
 "tourAlikeOwn": "Alleen voor het geopende object",
 "tourAlikeSort": "Geldt voor de antwoorden onder ‘Ordenen’.",
-"tourAlikeConfirm": "‘{answer}’ geldt dan voor {n} kaarten. Je kunt het antwoord in één keer terugnemen."
+"tourAlikeConfirm": "‘{answer}’ geldt dan voor {n} kaarten. Je kunt het antwoord in één keer terugnemen.",
+"staleDays": "dagen",
+"tourLimitGo": "Grens op {n} dagen zetten",
+"tourLimitGo1": "Grens op {n} dag zetten",
+"tourLimitHint": "Past als de sensor bewust zelden meldt.",
+"tourLimitOther": "Andere grens invoeren",
+"fcStaleLeft": "{n} sensoren zijn al langer stil dan de nieuwe grens en blijven open.",
+"fcStaleLeft1": "{n} sensor is al langer stil dan de nieuwe grens en blijft open."
 }

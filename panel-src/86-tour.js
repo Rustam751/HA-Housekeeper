@@ -110,7 +110,7 @@ class TourMixin {
     // An answer for several objects without a name of its own is not named after the first of them.
     const many = !entry.name && (entry.action === "later_all" || (entry.n ?? 1) > 1), whole = many && entry.action === "later_all" ? this.t("fcStage5") : many ? this.t("fcLogN", { n: this.formatNumber(entry.n ?? 1) }) : "";
     const f = this.findingByKey(entry.key || entry.keys?.[0]), obj = this.findObject(entry.object || (f ? this.findingKey(f) : entry.key));
-    return { id: `done:${entry.id}`, entry, icon: this.fcIcon(obj?.object_type), name: entry.name || whole || obj?.name || f?.object_id || this.t("fcLogN", { n: this.formatNumber(entry.n ?? 1) }), answer: this.fcEntryLabel(entry), final: FC_FINAL_ACTIONS.includes(entry.action) };
+    return { id: `done:${entry.id}`, entry, icon: this.fcIcon(obj?.object_type), name: entry.name || whole || obj?.name || f?.object_id || this.t("fcLogN", { n: this.formatNumber(entry.n ?? 1) }), answer: this.fcEntryLabel(entry), final: this.fcFinal(entry) };
   }
 
   // The card that is open: the one that was, as long as it is in the list, else the first that is not skipped. It is

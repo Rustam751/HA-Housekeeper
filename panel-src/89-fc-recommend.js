@@ -7,7 +7,7 @@ Object.assign(TEXT.de, {
   fcRecFix: "Beheben.", fcRecFixRuns: "Gewertet werden die Läufe der letzten 7 Tage. Änderst du die Automation oder das Skript, zählen nur die Läufe ab dem Tag danach.", fcRecLater: "Später.", fcRecTake: "Objekt-Notiz setzen.", fcRecPick: "Zum Entfernen vormerken.", fcRecPickAll: "Alle vormerken.", fcRecMerge: "Zusammenführen.",
   fcRecLimit: "Limit ändern.", fcRecMqttUsed: "Seit {span} keine Nachricht. Prüfe Batterie und Empfang. Der letzte Wert kann normal aussehen, obwohl nichts mehr ankommt.", fcRecStale: "Meldet der Sensor bewusst selten, warte länger. Ein echter Ausfall fällt dann trotzdem auf.",
   fcRecLook: "Selbst nachsehen.", fcRecStaleLong: "Seit {span} nichts Neues, weit mehr als ein Sensor erklärt, der selten meldet. Prüfe die Quelle, bei einem SQL-Sensor die Abfrage und die Datenbank.",
-  fcStaleHead: "Limit ändern", fcStaleSub: "Ein längeres Limit passt, wenn der Sensor bewusst selten meldet.", fcStaleDone: "Limit gespeichert: der Befund ist weg.",
+  fcStaleHead: "Limit ändern", fcStaleSub: "Ein längeres Limit passt, wenn der Sensor bewusst selten meldet.", fcStaleDone: "Limit gespeichert: der Befund ist weg.", fcStaleLeft: "{n} Sensoren sind schon länger still als das neue Limit und bleiben offen.", fcStaleLeft1: "{n} Sensor ist schon länger still als das neue Limit und bleibt offen.",
   fcRecFixRejected: "Öffne den Editor und behebe den Fehler. Vorher lässt sich nichts speichern.",
   fcRecFixBroken: "Ein kaputter Verweis oder Fehler geht nicht von selbst weg.",
   fcRecFixLoneAdvised: "Der Aufruf ist ihre einzige Aktion, und Housekeeper findet nichts, das sie verwendet. Ohne den Aufruf tut sie nichts mehr.",
@@ -52,7 +52,7 @@ Object.assign(TEXT.en, {
   fcRecFix: "Fix.", fcRecFixRuns: "Judged from the runs of the last 7 days. If you change the automation or script, only the runs from the day after count.", fcRecLater: "Later.", fcRecTake: "Set an object note.", fcRecPick: "Mark for removal.", fcRecPickAll: "Mark them all.", fcRecMerge: "Merge.",
   fcRecLimit: "Change the limit.", fcRecMqttUsed: "No message for {span}. Check the battery and the reception. The last value can look normal although nothing arrives any more.", fcRecStale: "If the sensor reports rarely on purpose, wait longer. A real outage is still caught then.",
   fcRecLook: "Look yourself.", fcRecStaleLong: "Nothing new for {span}, far more than a sensor that reports rarely explains. Check the source; for an SQL sensor, the query and the database.",
-  fcStaleHead: "Change the limit", fcStaleSub: "A longer limit fits when the sensor reports rarely on purpose.", fcStaleDone: "Limit saved: the finding is gone.",
+  fcStaleHead: "Change the limit", fcStaleSub: "A longer limit fits when the sensor reports rarely on purpose.", fcStaleDone: "Limit saved: the finding is gone.", fcStaleLeft: "{n} sensors have been silent for longer than the new limit and stay open.", fcStaleLeft1: "{n} sensor has been silent for longer than the new limit and stays open.",
   fcRecFixRejected: "Open the editor and fix the fault. Nothing can be saved before that.",
   fcRecFixBroken: "A broken reference or a fault does not go away by itself.",
   fcRecFixLoneAdvised: "The call is its only action, and Housekeeper finds nothing that uses it. Without the call it does nothing any more.",
@@ -290,23 +290,40 @@ class FcRecommendMixin {
   async fcStaleSet(entityId, hours) {
     if (this.busy || this._staleBusy || !(hours >= 1 && hours <= 8760)) return;
     const f = this.data?.findings?.find(x => x.rule_id === "entity.stale" && x.object_id === entityId), stage = this.fcWiz?.step;
-    const name = f ? this.findObject(this.findingKey(f))?.name || entityId : entityId;
+    const name = f ? this.findObject(this.findingKey(f))?.name || entityId : entityId, limits = this.fcLimitsNow([entityId]);
     this._staleBusy = true;
     try { await this.setStaleLimit(entityId, hours); } finally { this._staleBusy = false; }
     const still = (this.data?.findings || []).some(x => x.rule_id === "entity.stale" && x.object_id === entityId && !x.ignored);
     if (!still && f && this.data && !this.error) {
-      this.toast(this.t("fcStaleDone"));
-      if (this.view !== "fix") this.fcLogAdd({ stage, key: f.key, keys: [f.key], n: 1, action: "limit", name });
+      if (this.view === "fix") this.toast(this.t("fcStaleDone"));
+      else this.fcLimitSaid({ stage, key: f.key, keys: [f.key], n: 1, name, limits });
       // Saved on the page Fix: back to the list, as after sorting in.
       if (this.view === "fix" && !this.fixMany && !this.selected && this.fixKey === f.key) this.fixOneDone(); else this.render();
     }
   }
 
-  // The card for several findings: one limit for all of its silent sensors, one scan; the card goes when none is left.
-  async fcStaleSetMany(keys, hours) {
+  // The limit each sensor has of its own, null for the default: what taking the answer back sets again.
+  fcLimitsNow(ids) { return Object.fromEntries(ids.map(id => [id, this.findObject(`entity:${id}`)?.stale_override ?? null])); }
+
+  fcLimitSaid(entry) {
+    // The server keeps the limits of 200 sensors; an answer for more cannot be taken back.
+    const { limits, ...rest } = entry, full = this.fcLogAdd({ ...rest, action: "limit", ...(Object.keys(limits).length <= 200 ? { limits } : {}) });
+    if (full?.limits) this.fcNotify(full); else this.toast(this.t("fcStaleDone"));
+  }
+
+  // The limits of before again, one call for each value; a sensor that is gone needs none.
+  async fcLimitsBack(limits) {
+    const groups = new Map();
+    for (const [id, hours] of Object.entries(limits || {})) if (this.findObject(`entity:${id}`)) groups.set(hours, [...(groups.get(hours) || []), id]);
+    for (const [hours, ids] of groups) await this._hass.callWS({ type: "ha_housekeeper/set_stale_limit", entity_ids: ids, hours });
+  }
+
+  // The card for several findings: one limit for all of its silent sensors, one scan. Those silent for longer than the new
+  // limit stay open. ``alike``: each finding is a card of its own.
+  async fcStaleSetMany(keys, hours, alike = false) {
     const list = keys.map(k => this.data?.findings?.find(x => x.key === k)).filter(Boolean), ids = [...new Set(list.map(x => x.object_id))];
     if (this.busy || this._staleBusy || !ids.length || !(hours >= 1 && hours <= 8760)) return;
-    const stage = this.fcWiz?.step, name = this.findObject(this.findingKey(list[0]))?.name || ids[0];
+    const stage = this.fcWiz?.step, name = alike && list.length > 1 ? this.tourKindName(list[0]) : this.findObject(this.findingKey(list[0]))?.name || ids[0], limits = this.fcLimitsNow(ids);
     this._staleBusy = true;
     try {
       // The server takes 200 sensors in one call; more go in turns.
@@ -314,10 +331,11 @@ class FcRecommendMixin {
       await this.refreshData();
     } catch (err) { this.toast(this.t("staleFailed", { reason: this.errText(err) }), true); this._staleBusy = false; this.render(); return; }
     this._staleBusy = false;
-    const left = (this.data?.findings || []).some(x => x.rule_id === "entity.stale" && ids.includes(x.object_id) && !x.ignored);
-    if (!left && this.data && !this.error) {
-      this.toast(this.t("fcStaleDone"));
-      if (this.view !== "fix") this.fcLogAdd({ stage, key: keys[0], keys, n: keys.length, action: "limit", name });
+    const left = new Set((this.data?.findings || []).filter(x => x.rule_id === "entity.stale" && ids.includes(x.object_id) && !x.ignored).map(x => x.key)), done = keys.filter(k => !left.has(k));
+    if (this.data && !this.error) {
+      if (this.view === "fix") { if (!left.size) this.toast(this.t("fcStaleDone")); }
+      else if (done.length) this.fcLimitSaid({ stage, key: done[0], keys: done, n: done.length, name, limits, ...(alike ? { cards: done.length } : {}) });
+      if (left.size && this.view !== "fix") this.toast(this.tCount("fcStaleLeft", left.size), true);
     }
     this.render();
   }

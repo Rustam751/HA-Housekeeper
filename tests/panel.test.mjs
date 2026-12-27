@@ -13770,3 +13770,46 @@ test("one answer of the tour holds for all that are alike", async () => {
   for (const o of el.data.objects) delete o.platform;
   assert.ok(!el.wizardView().includes("data-tour-alike"));
 });
+
+test("the limit of silent sensors is set with one click and can be taken back", async () => {
+  // The server scans after a new limit: whatever is silent for less than its limit is no finding any more.
+  const setup = own => {
+    const env = tourSilent({ own }), { el } = env, inner = el._hass.callWS;
+    const all = [...el.data.findings];
+    el._hass.callWS = async msg => {
+      if (msg.type.endsWith("/set_stale_limit")) for (const id of msg.entity_ids) el.findObject(`entity:${id}`).stale_override = msg.hours;
+      return inner(msg);
+    };
+    el.refreshData = async () => { el.data = { ...el.data, findings: all.filter(f => f.evidence[0].idle_hours >= (el.findObject(`entity:${f.object_id}`).stale_override ?? 168)) }; el._rev++; };
+    return { ...env, sets: () => env.asked("set_stale_limit").map(c => [[...c.entity_ids].join(), c.hours]) };
+  };
+  let env = setup(), { el } = env;
+  assert.match(el.wizardView(), /class="trans rec"[^>]*data-tour-answer="limit"[\s\S]*?Change the limit to 10 days/);
+  await Promise.all([env.answer("limit"), el.tourAnswer("limit")]);
+  assert.deepEqual(env.sets(), [["sensor.s1", 240]], "a second click sets nothing");
+
+  env = setup({ s3: { longest_pause_hours: 742 } }); ({ el } = env);
+  el.findObject("entity:sensor.s3").stale_override = 48;
+  el.wizardView(); env.tick(); for (const k of ["s4", "s5", "s6", "s7"]) env.tick(k);
+  assert.match(el.wizardView(), /Change the limit to 47 days/);
+  await env.answer("limit");
+  assert.deepEqual(env.sets(), [["sensor.s1,sensor.s2,sensor.s3", 1128]]);
+  const entry = el.fcLogGet().at(-1);
+  assert.deepEqual([entry.action, entry.cards, { ...entry.limits }], ["limit", 3, { "sensor.s1": null, "sensor.s2": null, "sensor.s3": 48 }]);
+  assert.equal(el.fcFinal(entry), false);
+  assert.equal(el.fcToast?.id, entry.id, "the note under the card offers to take it back");
+  await el.fcUndoRun(entry.id);
+  assert.deepEqual(env.sets().slice(1), [["sensor.s1,sensor.s2", null], ["sensor.s3", 48]]);
+  assert.equal(el.tourCards(1).open.length, 9);
+
+  // A limit of one's own that is too short for one of them: it stays open, the history names the others.
+  env = setup({ s2: { idle_hours: 230 } }); ({ el } = env);
+  el.wizardView(); env.tick(); for (const k of ["s4", "s5", "s6", "s7"]) env.tick(k);
+  el._tourSaid = 0;
+  await el.tourLimitSet(9);
+  assert.deepEqual([[...el.fcLogGet().at(-1).keys].join(), el.fcLogGet().at(-1).cards, Object.keys(el.fcLogGet().at(-1).limits).length], ["s1,s3", 2, 3]);
+  assert.ok(el.tourCards(1).open.some(c => c.key === "s2"));
+
+  // An entry of before knows no limits to go back to.
+  assert.equal(el.fcFinal({ action: "limit" }), true);
+});

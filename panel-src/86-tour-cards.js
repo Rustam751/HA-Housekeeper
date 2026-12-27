@@ -145,6 +145,7 @@ class TourCardsMixin {
     const device = n === 2 && obj?.object_type === "device";
     if (device) this.tourNormalAnswers(answers, key, keys);
     const alike = this.tourAlike(at), picked = this.tourPicked(alike);
+    if (stale) this.tourLimitAnswers(answers, picked, keys);
     const fix = answers.fix.slice(0, FIX_SHOWN), over = answers.fix.slice(FIX_SHOWN);
     const groups = [{ id: "sort", name: t("fixGroupSort"), sub: t("fixGroupSortSub"), rows: answers.sort }, { id: "fix", name: t("fixGroupFix"), sub: t("fixGroupFixShort"), rows: fix }];
     if (fix.some(e => e.rec)) groups.reverse();
@@ -281,7 +282,7 @@ class TourCardsMixin {
     if (kind === "other") { const el = this.shadowRoot?.querySelector?.(`[data-tour-answer="${id.replace(/["\\]/g, "\\$&")}"]`); el?.click?.(); return Boolean(el); }
     if (kind === "fold") { await this.tourFoldSet(e); return true; }
     if (kind === "plan" && this.planBusy) return false;
-    if (card.picked?.length > 1 && this.tourForAll(e)) { await this.tourRunPicked(card, e.name, () => this.onlyOnce("fcDecide", () => this.fcDecide(card.picked, e.kind, null, true))); return true; }
+    if (card.picked?.length > 1 && this.tourForAll(e)) { await this.tourRunPicked(card, e.name, () => (e.run ? e.run() : this.onlyOnce("fcDecide", () => this.fcDecide(card.picked, e.kind, null, true)))); return true; }
     this._tourSaid = Date.now(); this._tourWant = "";
     this._tourBusy = card.id;
     try { await this.tourAnswerRun(card, e, kind); } finally { if (this._tourBusy === card.id) this._tourBusy = ""; }
@@ -350,6 +351,7 @@ class TourCardsMixin {
     // The buttons of other parts of the panel are bound there.
     root.querySelectorAll("[data-tour-answer]:not([data-tour-way])").forEach(el => el.onclick = () => this.tourAnswer(el.dataset.tourAnswer));
     root.querySelectorAll("[data-tour-way]").forEach(el => el.addEventListener("click", ev => { if (this.tourHeld()) { ev.preventDefault(); ev.stopImmediatePropagation(); } }, true));
+    root.querySelector("[data-tour-limit]")?.addEventListener("submit", ev => { ev.preventDefault(); this.tourLimitSet(Math.round(Number(ev.target.querySelector("[data-tour-limit-days]").value))); });
     root.querySelector("[data-tour-alike]")?.addEventListener("change", ev => this.tourAlikeSet(ev.target.checked));
     root.querySelectorAll("[data-tour-alike-one]").forEach(el => el.addEventListener("change", () => this.tourAlikeOne(el.dataset.tourAlikeOne, el.checked)));
     root.querySelector("[data-tour-allnormal]")?.addEventListener("click", () => this.tourAllNormal());

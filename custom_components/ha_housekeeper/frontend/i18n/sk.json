@@ -9824,5 +9824,12 @@
 "tourAskBoth": "Čo sa má stať s oboma?",
 "tourAlikeOwn": "Len pre otvorený objekt",
 "tourAlikeSort": "Platí pre odpovede pod „Zaradiť“.",
-"tourAlikeConfirm": "„{answer}“ potom platí pre karty: {n}. Odpoveď môžeš vziať späť naraz."
+"tourAlikeConfirm": "„{answer}“ potom platí pre karty: {n}. Odpoveď môžeš vziať späť naraz.",
+"staleDays": "dní",
+"tourLimitGo": "Zmeniť limit na {n} dní",
+"tourLimitGo1": "Zmeniť limit na {n} deň",
+"tourLimitHint": "Hodí sa, ak senzor zámerne hlási zriedka.",
+"tourLimitOther": "Zadať iný limit",
+"fcStaleLeft": "Senzory, ktoré mlčia dlhšie než nový limit a zostávajú otvorené: {n}.",
+"fcStaleLeft1": "{n} senzor mlčí dlhšie než nový limit a zostáva otvorený."
 }

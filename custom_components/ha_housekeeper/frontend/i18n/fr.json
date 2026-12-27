@@ -9144,5 +9144,12 @@
 "tourAskBoth": "Que faire des deux ?",
 "tourAlikeOwn": "Seulement pour l’objet ouvert",
 "tourAlikeSort": "Vaut pour les réponses sous « Classer ».",
-"tourAlikeConfirm": "« {answer} » vaut alors pour {n} cartes. Tu peux annuler la réponse en une fois."
+"tourAlikeConfirm": "« {answer} » vaut alors pour {n} cartes. Tu peux annuler la réponse en une fois.",
+"staleDays": "jours",
+"tourLimitGo": "Passer la limite à {n} jours",
+"tourLimitGo1": "Passer la limite à {n} jour",
+"tourLimitHint": "Convient si le capteur rapporte rarement exprès.",
+"tourLimitOther": "Saisir une autre limite",
+"fcStaleLeft": "{n} capteurs sont silencieux depuis plus longtemps que la nouvelle limite et restent ouverts.",
+"fcStaleLeft1": "{n} capteur est silencieux depuis plus longtemps que la nouvelle limite et reste ouvert."
 }

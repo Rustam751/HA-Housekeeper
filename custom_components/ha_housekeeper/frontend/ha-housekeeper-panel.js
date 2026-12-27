@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"f08a4dbff7"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"092e3cb36b"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"6b335c7946"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"534ebb246c"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"98a79cdade"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"a891a650ca"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"f90748eedb"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"ed3c4ad41c"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"d95fba342f"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"4c10a53700"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"cf4ddc9069"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"4269a9935d"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"be18aa0af2"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"863a1b0386"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"7f77cf19c9"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"eb2ef6575e"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"9383eb94a4"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"a1ae973fd7"}];
 
 const TEXT = {
   de: {
@@ -32146,7 +32146,11 @@ class FirstCleanupMixin {
     return full;
   }
 
+  // What cannot be taken back; a limit can when the entry knows the limits of before.
+  fcFinal(e) { return FC_FINAL_ACTIONS.includes(e.action) && !(e.action === "limit" && Object.keys(e.limits || {}).length); }
+
   fcEntryLabel(e) {
+    if (e.action === "limit" && e.n > 1) return `${this.t("fcLogLimit")} · ${this.t("fcLogN", { n: this.formatNumber(e.n) })}`;
     if (e.action === "later_all") return this.t("fcLogLaterAll", { n: this.formatNumber(e.n || 0) });
     // In the round of stage 4 "keep" also protects the object, and says so.
     if (e.stage === 4 && e.action === "keep") return `${this.t("fcRoundKeep")}${e.n > 1 ? ` · ${this.t("fcLogN", { n: this.formatNumber(e.n) })}` : ""}`;
@@ -32160,7 +32164,7 @@ class FirstCleanupMixin {
   // finding (it takes one click) always shows it and offers to change time and reason; anything else only for many at once.
   fcNotify(entry, days = 0, said = "") {
     const decision = ["keep", "later", "hidden"].includes(entry.action);
-    if (!decision && entry.action !== "later_all" && (entry.n || 1) < 2) return;
+    if (!decision && entry.action !== "later_all" && !entry.limits && (entry.n || 1) < 2) return;
     this.fcToast = { id: entry.id, edit: decision, text: `${entry.name ? `${entry.name}: ` : ""}${said || `${this.fcEntryLabel(entry)}${days ? `, ${this.t("decideDays", { n: days })}` : ""}`}` };
     clearTimeout(this._fcToastTimer);
     this._fcToastTimer = setTimeout(() => { if (this.fcToast?.id === entry.id) { this.fcToast = null; this.shadowRoot?.querySelector?.(".toastband")?.remove?.(); this.shadowRoot?.querySelector?.("[data-fc-prev]")?.removeAttribute("hidden"); } }, 12000);
@@ -32200,6 +32204,7 @@ class FirstCleanupMixin {
       } else if (entry.action === "pick") (entry.keys || [entry.key]).forEach(k => this.round?.picked.delete(k));
       else if (entry.action === "later_all") await this.fcLift(entry.keys || []);
       else if (entry.action === "mark") await this.fcClearMarks(entry.targets);
+      else if (entry.action === "limit") await this.fcLimitsBack(entry.limits);
       else if (entry.action === "nothanks") this.fcUnskipOften(entry.key, entry.keys);
     } catch (err) { this.failed(err); this.render(); return; }
     log.splice(i, 1); this.fcLogCall({ action: "log_remove", entry_id: id });
@@ -32330,7 +32335,7 @@ class FirstCleanupMixin {
     const log = [...this.fcLogGet()].reverse(), st = this.fc?.state || {};
     // The close of the pass stands on top: it is no decision on a card and has no way back here (a stage opened again opens the pass).
     const closed = st.closed_at ? `<li class="fchclosed"><span class="fchstage">${this.esc(new Date(st.closed_at).toLocaleDateString(this.lang))}</span><span class="fchtext"><b>${this.t("fcLogClosed")}</b>${st.closed_open ? ` · ${this.esc(this.tCount("fcLogClosedLeft", st.closed_open))}` : ""}</span></li>` : "";
-    const rows = closed + log.map(e => `<li><span class="fchstage">${this.fcShort() ? this.t(`fcStage${e.stage}`) : this.t("fcStage", { n: e.stage })}</span><span class="fchtext">${e.name ? `<b>${this.esc(e.name)}</b> · ` : ""}${this.esc(this.fcEntryLabel(e))}</span>${FC_FINAL_ACTIONS.includes(e.action) ? "" : this.rowMenuHtml([["mdi:undo", "fcUndo", `data-fc-undo="${this.esc(e.id)}"`]])}</li>`).join("");
+    const rows = closed + log.map(e => `<li><span class="fchstage">${this.fcShort() ? this.t(`fcStage${e.stage}`) : this.t("fcStage", { n: e.stage })}</span><span class="fchtext">${e.name ? `<b>${this.esc(e.name)}</b> · ` : ""}${this.esc(this.fcEntryLabel(e))}</span>${this.fcFinal(e) ? "" : this.rowMenuHtml([["mdi:undo", "fcUndo", `data-fc-undo="${this.esc(e.id)}"`]])}</li>`).join("");
     const cut = this.fc?.state?.log_dropped ? this.t("fcHistoryCut", { n: this.formatNumber(this.fc.state.log_dropped) }) : "";
     return this.fcPage({
       anim: "history", card: true, sr: this.t("fcHistory"),
@@ -32620,13 +32625,13 @@ class FirstCleanupMixin {
   fcPrevLast(n) { return [...this.fcLogGet()].reverse().find(e => e.stage === n && (this.fcPrevActions(n).includes(e.action) || FC_FINAL_ACTIONS.includes(e.action))); }
 
   fcPrevButton(n) {
-    const last = this.fcPrevLast(n), locked = Boolean(last && FC_FINAL_ACTIONS.includes(last.action));
+    const last = this.fcPrevLast(n), locked = Boolean(last && this.fcFinal(last));
     return `<button type="button" class="btn" data-fc-prev ${last && !locked ? "" : "disabled"}${this.fcToast ? " hidden" : ""} title="${this.esc(this.t(locked ? "fcPrevLocked" : "fcPrevHint"))}"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("fcPrev")}</button>`;
   }
 
   fcPrev() {
     const last = this.fcPrevLast(this.fcWiz.step);
-    if (last && !FC_FINAL_ACTIONS.includes(last.action)) this.fcUndo(last.id);
+    if (last && !this.fcFinal(last)) this.fcUndo(last.id);
   }
 
   // The suggestions of stage 2 still to be looked at: those skipped wait until the others are through.
@@ -33057,7 +33062,7 @@ class FirstCleanupMixin {
     const inFoot = /<!--fcnext(:main)?-->/.test(body);
     if (inFoot) body = body.replace("<!--fcnext:main-->", () => `${lookOff}${nextBtn(" primary")}`).replace("<!--fcnext-->", () => `${lookOff}${nextBtn("")}`);
     // The card has no "Undo last" of its own any more: it is an item of the menu, as the way back to the stage before.
-    const last = this.fcPrevLast(n), locked = Boolean(last && FC_FINAL_ACTIONS.includes(last.action));
+    const last = this.fcPrevLast(n), locked = Boolean(last && this.fcFinal(last));
     const menuPrev = framed ? `<button type="button" class="menuitem" data-fc-prev ${last && !locked ? "" : "disabled"} title="${this.esc(this.t(locked ? "fcPrevLocked" : "fcPrevHint"))}"><ha-icon icon="mdi:undo"></ha-icon>${this.t("fcPrev")}</button>` : "";
     const menuStage = inCards ? `<button type="button" class="menuitem" data-fc-next><ha-icon icon="mdi:skip-next-outline"></ha-icon>${this.t(this.fcWord("fcSkip", "fcSkipStep"))}</button>` : "";
     const menuList = !look ? `<button type="button" class="menuitem" data-fc-look="1"><ha-icon icon="mdi:format-list-bulleted"></ha-icon>${this.t("fcAsList")}</button>` : "";
@@ -33400,10 +33405,12 @@ Object.assign(TEXT.en, {
 // same integration. The tick is off on every new card; each of the others can be left out.
 Object.assign(TEXT.de, {
   tourAlike: "Auch für {n} ähnliche übernehmen", tourAlikeOne: "Auch für „{name}“ übernehmen", tourAlikeSub: "Derselbe Befund, dieselbe Integration ({name})", tourAskAll: "Was soll mit allen {n} passieren?", tourAskBoth: "Was soll mit beiden passieren?",
+  staleDays: "Tage", tourLimitGo: "Limit auf {n} Tage ändern", tourLimitGo1: "Limit auf {n} Tag ändern", tourLimitHint: "Passt, wenn der Sensor bewusst selten meldet.", tourLimitOther: "Anderes Limit eingeben",
   tourAlikeOwn: "Nur für das geöffnete Objekt", tourAlikeSort: "Gilt für die Antworten unter „Einordnen“.", tourAlikeConfirm: "„{answer}“ gilt dann für {n} Karten. Du kannst die Antwort als Ganzes zurücknehmen.",
 });
 Object.assign(TEXT.en, {
   tourAlike: "Also for {n} alike", tourAlikeOne: "Also for “{name}”", tourAlikeSub: "The same finding, the same integration ({name})", tourAskAll: "What should happen with all {n}?", tourAskBoth: "What should happen with both?",
+  staleDays: "days", tourLimitGo: "Change the limit to {n} days", tourLimitGo1: "Change the limit to {n} day", tourLimitHint: "Fits when the sensor reports rarely on purpose.", tourLimitOther: "Enter another limit",
   tourAlikeOwn: "For the open object only", tourAlikeSort: "Holds for the answers under “Sort it out”.", tourAlikeConfirm: "“{answer}” then holds for {n} cards. You can take the answer back as a whole.",
 });
 
@@ -33451,6 +33458,33 @@ class TourAlikeMixin {
     const text = others.length === 1 ? t("tourAlikeOne", { name: name(others[0]) }) : t("tourAlike", { n: this.formatNumber(others.length) });
     const chosen = new Set(picked), list = on ? `<div class="tralikes" role="group" aria-label="${esc(text)}">${others.map(f => `<label><input type="checkbox" data-tour-alike-one="${esc(f.key)}"${chosen.has(f) ? " checked" : ""}><span>${esc(name(f))}</span>${this.tourRowSub({ unit: [f], name: name(f) }) ? `<small>${esc(this.tourRowSub({ unit: [f], name: name(f) }))}</small>` : ""}</label>`).join("")}</div>` : "";
     return `<div class="tralike"><label><input type="checkbox" data-tour-alike="1"${on ? " checked" : ""}><span><b>${esc(text)}</b><small>${esc(t("tourAlikeSub", { name: integration }))}${sortOnly ? ` ${esc(t("tourAlikeSort"))}` : ""}</small></span></label>${on && others.length > 1 ? list : ""}</div>`;
+  }
+
+  // The limit suggested for silent sensors in whole days, as it is said and as it is set.
+  tourLimitDays(findings) { return Math.min(365, Math.ceil(this.staleSuggestion(findings).hours / 24)); }
+
+  // The limit on the card: recommended, it is one click with the value in its name, another value folds open below. It
+  // changes Housekeeper only, so it stands with the answers that sort out.
+  tourLimitAnswers(answers, picked, keys) {
+    const at = answers.fix.findIndex(e => e.id === "limit");
+    if (at < 0) return;
+    const [e] = answers.fix.splice(at, 1), t = (k, p) => this.t(k, p), found = picked.length ? picked : keys.map(k => this.findingByKey(k)).filter(f => f?.rule_id === "entity.stale"), days = this.tourLimitDays(found);
+    const body = `<form class="polform" data-tour-limit><span class="unitfield"><input type="number" min="1" max="365" required data-tour-limit-days value="${days}" aria-label="${this.esc(t("staleDays"))}"><span>${t("staleDays")}</span></span><button type="submit" class="btn primary">${t("staleSet")}</button></form>`;
+    const own = { ...e, id: e.rec ? "limitown" : "limit", rec: false, all: true, name: this.esc(t(e.rec ? "tourLimitOther" : "fcStaleHead")), hint: e.rec ? "" : e.hint, body, action: "", effect: "" };
+    if (!e.rec) { answers.sort.push(own); return; }
+    answers.sort.unshift({ ...e, all: true, name: this.esc(this.tCount("tourLimitGo", days)), hint: t("tourLimitHint"), body: "", action: "", run: () => this.tourLimitRun(days) }, own);
+  }
+
+  tourLimitRun(days) {
+    const c = this._tourCard, keys = c.picked?.length ? c.picked : c.keys.filter(k => this.findingByKey(k)?.rule_id === "entity.stale");
+    return this.fcStaleSetMany(keys, days * 24, Boolean(c.picked?.length));
+  }
+
+  // The value of the form.
+  async tourLimitSet(days) {
+    const c = this._tourCard;
+    if (!c || this.tourHeld(c) || !(days >= 1 && days <= 365)) return;
+    await this.tourRunPicked(c, this.tCount("tourLimitGo", days), () => { this.tourFold = null; return this.tourLimitRun(days); });
   }
 
   // Whether an answer holds for all that are ticked, or for the open object only.
@@ -33621,6 +33655,7 @@ class TourCardsMixin {
     const device = n === 2 && obj?.object_type === "device";
     if (device) this.tourNormalAnswers(answers, key, keys);
     const alike = this.tourAlike(at), picked = this.tourPicked(alike);
+    if (stale) this.tourLimitAnswers(answers, picked, keys);
     const fix = answers.fix.slice(0, FIX_SHOWN), over = answers.fix.slice(FIX_SHOWN);
     const groups = [{ id: "sort", name: t("fixGroupSort"), sub: t("fixGroupSortSub"), rows: answers.sort }, { id: "fix", name: t("fixGroupFix"), sub: t("fixGroupFixShort"), rows: fix }];
     if (fix.some(e => e.rec)) groups.reverse();
@@ -33757,7 +33792,7 @@ class TourCardsMixin {
     if (kind === "other") { const el = this.shadowRoot?.querySelector?.(`[data-tour-answer="${id.replace(/["\\]/g, "\\$&")}"]`); el?.click?.(); return Boolean(el); }
     if (kind === "fold") { await this.tourFoldSet(e); return true; }
     if (kind === "plan" && this.planBusy) return false;
-    if (card.picked?.length > 1 && this.tourForAll(e)) { await this.tourRunPicked(card, e.name, () => this.onlyOnce("fcDecide", () => this.fcDecide(card.picked, e.kind, null, true))); return true; }
+    if (card.picked?.length > 1 && this.tourForAll(e)) { await this.tourRunPicked(card, e.name, () => (e.run ? e.run() : this.onlyOnce("fcDecide", () => this.fcDecide(card.picked, e.kind, null, true)))); return true; }
     this._tourSaid = Date.now(); this._tourWant = "";
     this._tourBusy = card.id;
     try { await this.tourAnswerRun(card, e, kind); } finally { if (this._tourBusy === card.id) this._tourBusy = ""; }
@@ -33826,6 +33861,7 @@ class TourCardsMixin {
     // The buttons of other parts of the panel are bound there.
     root.querySelectorAll("[data-tour-answer]:not([data-tour-way])").forEach(el => el.onclick = () => this.tourAnswer(el.dataset.tourAnswer));
     root.querySelectorAll("[data-tour-way]").forEach(el => el.addEventListener("click", ev => { if (this.tourHeld()) { ev.preventDefault(); ev.stopImmediatePropagation(); } }, true));
+    root.querySelector("[data-tour-limit]")?.addEventListener("submit", ev => { ev.preventDefault(); this.tourLimitSet(Math.round(Number(ev.target.querySelector("[data-tour-limit-days]").value))); });
     root.querySelector("[data-tour-alike]")?.addEventListener("change", ev => this.tourAlikeSet(ev.target.checked));
     root.querySelectorAll("[data-tour-alike-one]").forEach(el => el.addEventListener("change", () => this.tourAlikeOne(el.dataset.tourAlikeOne, el.checked)));
     root.querySelector("[data-tour-allnormal]")?.addEventListener("click", () => this.tourAllNormal());
@@ -34109,7 +34145,7 @@ class TourMixin {
     // An answer for several objects without a name of its own is not named after the first of them.
     const many = !entry.name && (entry.action === "later_all" || (entry.n ?? 1) > 1), whole = many && entry.action === "later_all" ? this.t("fcStage5") : many ? this.t("fcLogN", { n: this.formatNumber(entry.n ?? 1) }) : "";
     const f = this.findingByKey(entry.key || entry.keys?.[0]), obj = this.findObject(entry.object || (f ? this.findingKey(f) : entry.key));
-    return { id: `done:${entry.id}`, entry, icon: this.fcIcon(obj?.object_type), name: entry.name || whole || obj?.name || f?.object_id || this.t("fcLogN", { n: this.formatNumber(entry.n ?? 1) }), answer: this.fcEntryLabel(entry), final: FC_FINAL_ACTIONS.includes(entry.action) };
+    return { id: `done:${entry.id}`, entry, icon: this.fcIcon(obj?.object_type), name: entry.name || whole || obj?.name || f?.object_id || this.t("fcLogN", { n: this.formatNumber(entry.n ?? 1) }), answer: this.fcEntryLabel(entry), final: this.fcFinal(entry) };
   }
 
   // The card that is open: the one that was, as long as it is in the list, else the first that is not skipped. It is
@@ -35277,7 +35313,7 @@ Object.assign(TEXT.de, {
   fcRecFix: "Beheben.", fcRecFixRuns: "Gewertet werden die Läufe der letzten 7 Tage. Änderst du die Automation oder das Skript, zählen nur die Läufe ab dem Tag danach.", fcRecLater: "Später.", fcRecTake: "Objekt-Notiz setzen.", fcRecPick: "Zum Entfernen vormerken.", fcRecPickAll: "Alle vormerken.", fcRecMerge: "Zusammenführen.",
   fcRecLimit: "Limit ändern.", fcRecMqttUsed: "Seit {span} keine Nachricht. Prüfe Batterie und Empfang. Der letzte Wert kann normal aussehen, obwohl nichts mehr ankommt.", fcRecStale: "Meldet der Sensor bewusst selten, warte länger. Ein echter Ausfall fällt dann trotzdem auf.",
   fcRecLook: "Selbst nachsehen.", fcRecStaleLong: "Seit {span} nichts Neues, weit mehr als ein Sensor erklärt, der selten meldet. Prüfe die Quelle, bei einem SQL-Sensor die Abfrage und die Datenbank.",
-  fcStaleHead: "Limit ändern", fcStaleSub: "Ein längeres Limit passt, wenn der Sensor bewusst selten meldet.", fcStaleDone: "Limit gespeichert: der Befund ist weg.",
+  fcStaleHead: "Limit ändern", fcStaleSub: "Ein längeres Limit passt, wenn der Sensor bewusst selten meldet.", fcStaleDone: "Limit gespeichert: der Befund ist weg.", fcStaleLeft: "{n} Sensoren sind schon länger still als das neue Limit und bleiben offen.", fcStaleLeft1: "{n} Sensor ist schon länger still als das neue Limit und bleibt offen.",
   fcRecFixRejected: "Öffne den Editor und behebe den Fehler. Vorher lässt sich nichts speichern.",
   fcRecFixBroken: "Ein kaputter Verweis oder Fehler geht nicht von selbst weg.",
   fcRecFixLoneAdvised: "Der Aufruf ist ihre einzige Aktion, und Housekeeper findet nichts, das sie verwendet. Ohne den Aufruf tut sie nichts mehr.",
@@ -35322,7 +35358,7 @@ Object.assign(TEXT.en, {
   fcRecFix: "Fix.", fcRecFixRuns: "Judged from the runs of the last 7 days. If you change the automation or script, only the runs from the day after count.", fcRecLater: "Later.", fcRecTake: "Set an object note.", fcRecPick: "Mark for removal.", fcRecPickAll: "Mark them all.", fcRecMerge: "Merge.",
   fcRecLimit: "Change the limit.", fcRecMqttUsed: "No message for {span}. Check the battery and the reception. The last value can look normal although nothing arrives any more.", fcRecStale: "If the sensor reports rarely on purpose, wait longer. A real outage is still caught then.",
   fcRecLook: "Look yourself.", fcRecStaleLong: "Nothing new for {span}, far more than a sensor that reports rarely explains. Check the source; for an SQL sensor, the query and the database.",
-  fcStaleHead: "Change the limit", fcStaleSub: "A longer limit fits when the sensor reports rarely on purpose.", fcStaleDone: "Limit saved: the finding is gone.",
+  fcStaleHead: "Change the limit", fcStaleSub: "A longer limit fits when the sensor reports rarely on purpose.", fcStaleDone: "Limit saved: the finding is gone.", fcStaleLeft: "{n} sensors have been silent for longer than the new limit and stay open.", fcStaleLeft1: "{n} sensor has been silent for longer than the new limit and stays open.",
   fcRecFixRejected: "Open the editor and fix the fault. Nothing can be saved before that.",
   fcRecFixBroken: "A broken reference or a fault does not go away by itself.",
   fcRecFixLoneAdvised: "The call is its only action, and Housekeeper finds nothing that uses it. Without the call it does nothing any more.",
@@ -35560,23 +35596,40 @@ class FcRecommendMixin {
   async fcStaleSet(entityId, hours) {
     if (this.busy || this._staleBusy || !(hours >= 1 && hours <= 8760)) return;
     const f = this.data?.findings?.find(x => x.rule_id === "entity.stale" && x.object_id === entityId), stage = this.fcWiz?.step;
-    const name = f ? this.findObject(this.findingKey(f))?.name || entityId : entityId;
+    const name = f ? this.findObject(this.findingKey(f))?.name || entityId : entityId, limits = this.fcLimitsNow([entityId]);
     this._staleBusy = true;
     try { await this.setStaleLimit(entityId, hours); } finally { this._staleBusy = false; }
     const still = (this.data?.findings || []).some(x => x.rule_id === "entity.stale" && x.object_id === entityId && !x.ignored);
     if (!still && f && this.data && !this.error) {
-      this.toast(this.t("fcStaleDone"));
-      if (this.view !== "fix") this.fcLogAdd({ stage, key: f.key, keys: [f.key], n: 1, action: "limit", name });
+      if (this.view === "fix") this.toast(this.t("fcStaleDone"));
+      else this.fcLimitSaid({ stage, key: f.key, keys: [f.key], n: 1, name, limits });
       // Saved on the page Fix: back to the list, as after sorting in.
       if (this.view === "fix" && !this.fixMany && !this.selected && this.fixKey === f.key) this.fixOneDone(); else this.render();
     }
   }
 
-  // The card for several findings: one limit for all of its silent sensors, one scan; the card goes when none is left.
-  async fcStaleSetMany(keys, hours) {
+  // The limit each sensor has of its own, null for the default: what taking the answer back sets again.
+  fcLimitsNow(ids) { return Object.fromEntries(ids.map(id => [id, this.findObject(`entity:${id}`)?.stale_override ?? null])); }
+
+  fcLimitSaid(entry) {
+    // The server keeps the limits of 200 sensors; an answer for more cannot be taken back.
+    const { limits, ...rest } = entry, full = this.fcLogAdd({ ...rest, action: "limit", ...(Object.keys(limits).length <= 200 ? { limits } : {}) });
+    if (full?.limits) this.fcNotify(full); else this.toast(this.t("fcStaleDone"));
+  }
+
+  // The limits of before again, one call for each value; a sensor that is gone needs none.
+  async fcLimitsBack(limits) {
+    const groups = new Map();
+    for (const [id, hours] of Object.entries(limits || {})) if (this.findObject(`entity:${id}`)) groups.set(hours, [...(groups.get(hours) || []), id]);
+    for (const [hours, ids] of groups) await this._hass.callWS({ type: "ha_housekeeper/set_stale_limit", entity_ids: ids, hours });
+  }
+
+  // The card for several findings: one limit for all of its silent sensors, one scan. Those silent for longer than the new
+  // limit stay open. ``alike``: each finding is a card of its own.
+  async fcStaleSetMany(keys, hours, alike = false) {
     const list = keys.map(k => this.data?.findings?.find(x => x.key === k)).filter(Boolean), ids = [...new Set(list.map(x => x.object_id))];
     if (this.busy || this._staleBusy || !ids.length || !(hours >= 1 && hours <= 8760)) return;
-    const stage = this.fcWiz?.step, name = this.findObject(this.findingKey(list[0]))?.name || ids[0];
+    const stage = this.fcWiz?.step, name = alike && list.length > 1 ? this.tourKindName(list[0]) : this.findObject(this.findingKey(list[0]))?.name || ids[0], limits = this.fcLimitsNow(ids);
     this._staleBusy = true;
     try {
       // The server takes 200 sensors in one call; more go in turns.
@@ -35584,10 +35637,11 @@ class FcRecommendMixin {
       await this.refreshData();
     } catch (err) { this.toast(this.t("staleFailed", { reason: this.errText(err) }), true); this._staleBusy = false; this.render(); return; }
     this._staleBusy = false;
-    const left = (this.data?.findings || []).some(x => x.rule_id === "entity.stale" && ids.includes(x.object_id) && !x.ignored);
-    if (!left && this.data && !this.error) {
-      this.toast(this.t("fcStaleDone"));
-      if (this.view !== "fix") this.fcLogAdd({ stage, key: keys[0], keys, n: keys.length, action: "limit", name });
+    const left = new Set((this.data?.findings || []).filter(x => x.rule_id === "entity.stale" && ids.includes(x.object_id) && !x.ignored).map(x => x.key)), done = keys.filter(k => !left.has(k));
+    if (this.data && !this.error) {
+      if (this.view === "fix") { if (!left.size) this.toast(this.t("fcStaleDone")); }
+      else if (done.length) this.fcLimitSaid({ stage, key: done[0], keys: done, n: done.length, name, limits, ...(alike ? { cards: done.length } : {}) });
+      if (left.size && this.view !== "fix") this.toast(this.tCount("fcStaleLeft", left.size), true);
     }
     this.render();
   }
