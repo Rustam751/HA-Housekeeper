@@ -12,9 +12,9 @@ class WorklistMixin {
   // A page in the new form is on screen: not the classic one, not the page of an object, not an assistant over the full width.
   wlOn() { return REBUILT_VIEWS.includes(this.view) && this.view !== "findingsNav" && !this.selected && !this.isClassic() && !this.fcWizOn() && !this.bpOpen && !(WL_FORMS[this.view] || []).some(key => this[key]); }
   // Leads to one part of such a list. What was looked for there before is taken away: it would hide what the jump speaks of.
-  jumpInto(view, { tab = "", step = "", kind = "" } = {}) {
+  jumpInto(view, { tab = "", ...parts } = {}) {
     if (this.isClassic()) return;
-    const home = WL_HOME[view], open = tab || home, id = `wl_${view}_${open}`, f = { ...(step && { step: [step] }), ...(kind && { kind: [kind] }) };
+    const home = WL_HOME[view], open = tab || home, id = `wl_${view}_${open}`, f = Object.fromEntries(Object.entries(parts).filter(([, value]) => value).map(([name, value]) => [name, [value]]));
     (this.viewTab ||= {})[view] = open;
     this.wlOpen = this._wlFor = this.wlLevel = ""; this.wlPick = false; this.pages = {};
     if (open !== home) return;
@@ -184,6 +184,11 @@ class WorklistMixin {
       if (next) { ev.preventDefault(); next.focus(); }
     }));
     root.querySelectorAll("[data-wl-go]").forEach(el => el.onclick = () => this.wlStep(Number(el.dataset.wlGo)));
+    root.querySelectorAll("[data-wl-show]").forEach(el => el.onclick = () => { // a card names one point of the list, which a filter may hide
+      const id = el.dataset.wlShow, st = this.lv[this._wlId];
+      if (st && !(this._wlNav || []).some(item => item.id === id)) { st.q = ""; st.f = {}; this.wlLevel = ""; this.persistLv(this._wlId); }
+      this.wlShow(id);
+    });
     root.querySelectorAll("[data-wl-close]").forEach(el => el.onclick = () => this.wlClose());
     root.querySelectorAll("[data-wl-level]").forEach(el => el.onclick = () => { const l = el.dataset.wlLevel; this.wlLevel = this.wlLevel === l ? "" : l; this.wlOpen = ""; this.pages = {}; this.render(); });
     root.querySelectorAll("[data-wl-filter]").forEach(el => el.onclick = () => { const [name, value] = el.dataset.wlFilter.split("|"), st = this.lv[this._wlId]; if (!st) return; if (el.closest?.(".fxside")) this.clCheck = ""; const on = this.lfList(st.f[name]).includes(value); if (on) delete st.f[name]; else st.f[name] = [value]; this.persistLv(this._wlId); this.wlOpen = ""; this.wlLevel = ""; this.pages = {}; this.render(); });

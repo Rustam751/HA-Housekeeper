@@ -1280,6 +1280,7 @@ class HAHousekeeperPanel extends HTMLElement {
       if (el.dataset.jumpTab === "provided") { this.cleanupKind = "remove_entity"; this.cleanupSel = new Set(); }
       if (el.dataset.policyHiddenOn !== undefined) this.policyShowHidden = true;
       if (el.dataset.jumpLf) { const [id, name, value] = el.dataset.jumpLf.split("|"); this.setListFilter(id, name, value); }
+      if (!this.isClassic() && this.view === "cleanup") this.cleanupInto(el.dataset.jumpTab, el.dataset.jumpLf === "cleanup|readiness|ready");
       if (el.dataset.jumpBattery) {
         this.batteryFilter = el.dataset.jumpBattery;
         if (!this.isClassic()) { // the new page: its list, only what is due now, nothing left from before
@@ -1390,6 +1391,7 @@ class HAHousekeeperPanel extends HTMLElement {
     this.bindMonitor(root);
     this.bindFindingsPage(root);
     this.bindWorklist(root);
+    this.bindCleanupNew(root);
     // In the list and on the page of an object a decision opens on the page Fix; elsewhere (cleanup tabs, decided findings) the form opens in place.
     root.querySelectorAll("[data-decide-open]").forEach(el => el.onclick = ev => {
       if (!this.findingsListShown() && !this.selected && !this.wlOn()) return this.openDecide(el.dataset.decideOpen, el.dataset.decidePreset);
@@ -1511,7 +1513,7 @@ class HAHousekeeperPanel extends HTMLElement {
     root.querySelectorAll("[data-sel-dev]").forEach(box => { box.indeterminate = box.hasAttribute("data-partial"); box.onchange = () => { (this._devPicks?.[box.dataset.selDev] || []).forEach(id => (box.checked ? this.cleanupSel.add(id) : this.cleanupSel.delete(id))); this.render(); }; });
     root.querySelector("[data-sel-clear]")?.addEventListener("click", () => { this.cleanupSel.clear(); this.render(); });
     root.querySelector("[data-sel-all]")?.addEventListener("click", () => { (this._cleanupAll || []).forEach(id => this.cleanupSel.add(id)); this.render(); });
-    root.querySelector("[data-recorder-choice]")?.addEventListener("change", ev => { this.cleanupRecorder = ev.target.value; this.render(); });
+    root.querySelectorAll("[data-recorder-choice]").forEach(el => el.onchange = ev => { this.cleanupRecorder = ev.target.value; this.render(); });
     root.querySelectorAll("[data-rec-own]").forEach(el => el.addEventListener("click", () => { const [id, value] = el.dataset.recOwn.split("|"); this.cleanupRecorderOwn = { ...(this.cleanupRecorderOwn || {}), [id]: value }; this.render(); }));
     root.querySelectorAll("[data-qtype]").forEach(el => el.onclick = () => { this.quarantineType = el.dataset.qtype; this.cleanupKind = el.dataset.qtype === "device" ? "remove_device" : "remove_entity"; this.cleanupSel = new Set(); if (this.lv.cleanup) this.lv.cleanup.f = {}; this.pages = {}; this.render(); });
     const kind = root.querySelector("[data-cleanup-kind]"); if (kind) kind.onchange = () => { this.cleanupKind = kind.value; this.cleanupSel = new Set(); if (this.lv.cleanup) this.lv.cleanup.f = {}; this.pages = {}; this.render(); };
@@ -1546,7 +1548,8 @@ class HAHousekeeperPanel extends HTMLElement {
     root.querySelector("[data-xfer-energy]")?.addEventListener("change", ev => { this.xfer.followEnergy = ev.currentTarget.checked; this.render(); });
     root.querySelector("[data-xfer-create]")?.addEventListener("click", () => this.xferCreate());
     root.querySelector("[data-costs-load]")?.addEventListener("click", ev => this.loadCosts(ev.currentTarget.hasAttribute("data-refresh")));
-    root.querySelectorAll("[data-release]").forEach(el => el.onclick = () => { this.releaseConfirm = el.dataset.release; this.releaseMessage = ""; this.render(); });
+    root.querySelectorAll("[data-release]").forEach(el => el.onclick = () => { this.releaseConfirm = el.dataset.release; this.releaseMessage = ""; if (this.wlOn()) this.wlOpen = el.dataset.release; // the question stands in the open point
+      this.render(); });
     root.querySelectorAll("[data-release-yes]").forEach(el => el.onclick = () => this.releaseQuarantine(el.dataset.releaseYes));
     root.querySelectorAll("[data-release-no]").forEach(el => el.onclick = () => { this.releaseConfirm = null; this.render(); });
     root.querySelectorAll("[data-conflict-key]").forEach(el => el.onclick = async () => {

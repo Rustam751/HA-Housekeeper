@@ -313,10 +313,9 @@ class CleanupMixin {
 
   // Removing an entity can also delete its recorder data: a default for the whole plan, and for each entity its own
   // choice (a removal of devices keeps the one choice). The Energy dashboard's entities keep their data.
-  recorderChoice(removal) {
+  recorderChoice(removal, perEntity = this.cleanupKind === "remove_entity") {
     if (!removal || !this.data?.meta?.recorder_available) return "";
     const value = this.cleanupRecorder || "keep";
-    const perEntity = this.cleanupKind === "remove_entity";
     const label = this.t(perEntity ? "recChoiceDefault" : "recChoiceLabel");
     const anyDelete = value !== "keep" || (perEntity && [...this.cleanupSel].some(id => (this.cleanupRecorderOwn || {})[id] && this.cleanupRecorderOwn[id] !== "keep"));
     return `<label class="recchoice"><span>${label}</span><select data-recorder-choice aria-label="${this.esc(label)}">${["keep", "statistics", "states"].map(k => `<option value="${k}" ${value === k ? "selected" : ""}>${this.t(`recChoice_${k}`)}</option>`).join("")}</select></label>${anyDelete ? `<small class="recwarn">${this.t(perEntity ? "recChoiceWarnOwn" : "recChoiceWarn")}</small>` : ""}`;
@@ -331,8 +330,8 @@ class CleanupMixin {
   }
 
   // The choice of one row of the removal list; only entities that have a say: statistics, or at least a history to delete.
-  recorderOwn(item) {
-    if (this.cleanupKind !== "remove_entity" || item.object_type !== "entity" || !this.data?.meta?.recorder_available) return "";
+  recorderOwn(item, kind = this.cleanupKind) {
+    if (kind !== "remove_entity" || item.object_type !== "entity" || !this.data?.meta?.recorder_available) return "";
     if (this.energyLocked(item.object_id)) return `<span class="recown lock">${this.t("recOwnLock")}</span>`;
     const value = this.recorderFor(item.object_id), id = this.esc(item.object_id), rows = this.histRows?.[item.object_id];
     const options = item.has_statistics ? [["keep", "recOwnKeep"], ["statistics", "recOwnStats"], ["states", "recOwnStates"]] : [["keep", "recOwnKeep"], ["states", "recOwnStatesOnly"]];
@@ -364,16 +363,18 @@ class CleanupMixin {
     return tags.length ? `<p class="factnote recsum">${tags.join(" ")}</p>` : "";
   }
 
-  async createPlan() {
-    if (this.cleanupKind === "exchange_device") return this.createExchangePlan();
-    const pair = this.cleanupKind === "replace_wizard" ? [this.replOld, this.replNew] : this.cleanupKind === "repair_counter" ? [this.counterSel, "-"] : null;
-    if (pair ? !(pair[0] && pair[1]) : !this.cleanupSel.size) return;
+  // `points` ([{ oid, kind }]): these, each with its own action, instead of the picks under the one action chosen.
+  async createPlan(points = null) {
+    if (!points && this.cleanupKind === "exchange_device") return this.createExchangePlan();
+    const pair = points ? null : this.cleanupKind === "replace_wizard" ? [this.replOld, this.replNew] : this.cleanupKind === "repair_counter" ? [this.counterSel, "-"] : null;
+    if (pair ? !(pair[0] && pair[1]) : !(points || [...this.cleanupSel]).length) return;
     this.cleanupBusy = true; this.cleanupError = ""; this.render();
     try {
-      const actions = this.cleanupKind === "replace_wizard" ? this.rwOneActions()
-        : this.cleanupKind === "repair_counter" ? [this.counterRangeReq ? { kind: "repair_range", object_id: this.counterSel, mode: this.counterRangeReq.mode, range: this.counterRangeReq.range } : { kind: "repair_counter", object_id: this.counterSel, mode: this.counterMode || "hold" }]
-        : this.capIds([...this.cleanupSel]).map(object_id => ({ kind: this.cleanupKind, object_id, ...(REMOVAL_KINDS.includes(this.cleanupKind) && this.recorderFor(object_id) !== "keep" ? { recorder: this.recorderFor(object_id) } : {}) }));
-      const taken = new Set(actions.map(a => a.object_id)), capped = !pair && this.cleanupSel.size > actions.length;
+      const kindOf = points && new Map(points.map(item => [item.oid, item.kind])), mixed = points && [...this.cleanupSel].some(id => !kindOf.has(id));
+      const actions = !points && this.cleanupKind === "replace_wizard" ? this.rwOneActions()
+        : !points && this.cleanupKind === "repair_counter" ? [this.counterRangeReq ? { kind: "repair_range", object_id: this.counterSel, mode: this.counterRangeReq.mode, range: this.counterRangeReq.range } : { kind: "repair_counter", object_id: this.counterSel, mode: this.counterMode || "hold" }]
+        : this.capIds(points ? [...kindOf.keys()] : [...this.cleanupSel]).map(object_id => ({ kind: kindOf?.get(object_id) || this.cleanupKind, object_id, ...(REMOVAL_KINDS.includes(kindOf?.get(object_id) || this.cleanupKind) && this.recorderFor(object_id) !== "keep" ? { recorder: this.recorderFor(object_id) } : {}) }));
+      const taken = new Set(actions.map(a => a.object_id)), capped = !pair && (points ? mixed || points.length > actions.length : this.cleanupSel.size > actions.length);
       const plan = await this._hass.callWS({ type: "ha_housekeeper/plan_create", actions });
       if (capped) this.cleanupSel = new Set([...this.cleanupSel].filter(id => !taken.has(id)));
       this.openNewPlan(plan, null); this.toast(this.t("previewReady"));
@@ -832,6 +833,7 @@ class CleanupMixin {
   }
 
   cleanupView() {
+    if (!this.isClassic()) return this.cleanupViewNew();
     this.ensureJournal();
     const purges = this.purges || [];
     const limit = this.data.meta.quarantine_days ?? 14;

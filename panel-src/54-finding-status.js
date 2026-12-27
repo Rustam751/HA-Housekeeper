@@ -720,7 +720,7 @@ class FindingStatusMixin {
       ev.stopPropagation(); el.closest("details")?.removeAttribute("open");
       const back = this.findSel;
       this.findSel = new Set([el.dataset.rowLabel]);
-      if (this.findingsListShown()) return this.openFixMany({ label: true, back });  // a way of the page Fix; the picks of the list wait for the way back
+      if (this.findingsListShown() || this.wlOn()) return this.openFixMany({ label: true, back });  // a way of the page Fix; the picks of the list wait for the way back
       this.bulk = { kind: "label", reason: "", days: 30, markKind: "", error: "", from: this.view }; this.render();
     });
     root.querySelectorAll("[data-fstatus]").forEach(el => el.onclick = () => { const s = el.dataset.fstatus === "open" ? "" : el.dataset.fstatus; this.findingStatus = this.findingStatus === s ? "" : s; this.findingLevel = ""; this.findOpen = ""; this.pages = {}; this.render(); });

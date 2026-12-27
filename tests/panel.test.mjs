@@ -13889,3 +13889,95 @@ test("a jump opens the new list at its part and leaves nothing from before", () 
   el.jumpInto("cleanup", { step: "wait" });
   assert.equal(`${st.q}|${filters()}|${el.viewTab.cleanup}`, 'kept|{"step":["remove"]}|undefined', "the classic page knows nothing of it");
 });
+
+// The rebuilt cleanup: a house with something in each of its three parts.
+function cleanupPanel(over = {}) {
+  const env = panel("en"), { el } = env, ago = n => new Date(Date.now() - n * 864e5 - 36e5).toISOString(), sent = [];
+  const entity = (id, x = {}) => ({ object_type: "entity", object_id: id, name: `E ${id}`, status: "orphaned", platform: "hue", ...x }), device = (id, x = {}) => ({ object_type: "device", object_id: id, name: `D ${id}`, status: "active", removal_supported: true, ...x });
+  const finding = (id, x = {}) => ({ key: `f:${id}`, rule_id: "entity.state_missing", object_id: id, classification: "orphaned", confidence: 0.9, first_detected_at: ago(40), ...x });
+  const gone = (id, x) => finding(id, { rule_id: "entity.not_provided", ...x });
+  el.data = { ...DATA, meta: { ...DATA.meta, quarantine_days: 14, recorder_available: true }, edges: [], orphaned_statistics: [], recurring_devices: [{ device_id: "back", name: "Came back", forgotten_at: ago(3), domains: ["hue"] }],
+    objects: [entity("s.q13", { status: "disabled" }), entity("s.q14", { status: "disabled" }), entity("s.q20", { status: "disabled", platform: "tuya" }), entity("s.gone", { reason: "not_provided" }), entity("s.needed", { reason: "not_provided" }),
+      entity("s.a"), entity("s.b"), device("dead"), ...[1, 2, 3, 4, 5].map(i => entity(`s.d${i}`, { device_id: "dead" }))],
+    findings: [gone("s.gone"), gone("s.needed", { still_needed: true }), finding("s.a"), finding("s.b", { first_detected_at: ago(2), classification: "unavailable" }), ...[1, 2, 3, 4, 5].map(i => finding(`s.d${i}`))],
+    quarantine: [["s.q13", 13], ["s.q14", 14], ["s.q20", 20]].map(([object_id, n]) => ({ object_type: "entity", object_id, plan_id: "p", since: ago(n) })), ...over };
+  el._hass = { language: "en", callWS: async msg => { sent.push(msg); return msg.type.endsWith("plan_create") ? { plan_id: "n", created_at: ago(0), status: "dry_run", summary: {}, actions: msg.actions.map(a => ({ ...a })) } : { plans: [] }; } };
+  el.journal = []; el.view = "cleanup"; el.prefs.pages = "new"; el._fxMode = "split"; el.render = () => {};
+  const rows = html => [...html.matchAll(/data-wl-row="([^"]+)"/g)].map(m => m[1].split(":")[1]).join(), cells = html => [...html.matchAll(/data-wl-filter="step\|(\w+)" aria-pressed="\w+"><b>([\d,]+)/g)].map(m => `${m[1]} ${m[2]}`).join();
+  return { ...env, sent, ago, entity, device, finding, rows, cells };
+}
+
+test("cleanup shows in one list what can go, what is switched off first and what waits", () => {
+  const { el, rows, cells, entity, finding } = cleanupPanel();
+  let html = el.cleanupView();
+  assert.equal(cells(html), "remove 3,disable 3,wait 1");
+  assert.equal(rows(html), "s.gone,s.q20,s.q14,s.a,s.b,dead,s.q13", "what is still needed is no leftover, the entities of a dead device stand with it");
+  assert.ok(html.includes("1 day to go") && !html.includes("data-sel=\"s.q13\""));
+  assert.match(html, /Came back/); assert.match(html, /data-wl-filter="integ\|hue"/);
+  el.wlOpen = "device:dead"; html = el.cleanupView();
+  assert.equal((html.match(/data-object="entity:s\.d\d"/g) || []).length, 5);
+  assert.match(html, /class="stepper"/); assert.match(html, /data-cu-do="device:dead"/);
+  el.wlOpen = "entity:s.q13"; html = el.cleanupView();
+  assert.match(html, /data-release="entity:s\.q13"/); assert.ok(!html.includes('data-cu-do="entity:s.q13"'));
+  el.releaseConfirm = "entity:s.q13"; assert.match(el.cleanupView(), /data-release-yes="entity:s\.q13"/); el.releaseConfirm = null;
+  delete el.data.quarantine[0].plan_id; assert.ok(el.cleanupView().includes(el.t("releaseByHand")));
+  el.wlOpen = "entity:s.q20"; assert.match(el.cleanupView(), /data-rec-own="s\.q20\|states"/);
+  el.cleanupSel = new Set(["s.d3", "s.needed"]); html = el.cleanupView();
+  assert.ok(rows(html).includes("s.d3") && rows(html).includes("s.needed") && !rows(html).includes("s.d2"), "what is picked always has a row of its own");
+  el.data.meta.quarantine_days = 0; el.cleanupSel = new Set(); el.wlOpen = "entity:s.a";
+  assert.equal((el.cleanupView().match(/class="st /g) || []).length, 3, "without a quarantine there is no waiting on the way");
+  el.data.meta.quarantine_days = 14; el.wlOpen = "";
+  const many = Array.from({ length: 1200 }, (_, i) => `s.m${i}`);
+  el.data = { ...el.data, objects: many.map(id => entity(id)), findings: many.map(id => finding(id)), quarantine: [] };
+  html = el.cleanupView();
+  assert.equal(cells(html), "remove 0,disable 1,200,wait 0"); assert.equal(rows(html).split(",").length, 20);
+  el.data = { ...el.data, objects: [], findings: [], recurring_devices: [] };
+  assert.ok(el.cleanupView().includes(el.t("cleanupNone")));
+});
+
+test("a mixed choice in cleanup makes one plan for each step", async () => {
+  const { el, sent, entity, finding } = cleanupPanel(), plans = () => sent.filter(m => m.type.endsWith("plan_create")).map(m => m.actions.map(a => [a.kind, a.object_id, a.recorder].filter(Boolean).join(" ")).join());
+  el.cleanupSel = new Set(["s.a", "s.b", "dead", "s.q20", "s.q13"]);
+  let html = el.cleanupView();
+  assert.match(html, /data-cu-make="disable"[^>]*>Disable 3/); assert.match(html, /data-cu-make="remove"[^>]*>Remove 1/);
+  assert.ok(!el.cleanupSel.has("s.q13"), "what waits cannot be picked");
+  await el.cleanupMake("disable");
+  assert.equal(plans()[0], "disable_entity s.a,disable_entity s.b,disable_device dead");
+  assert.equal([...el.cleanupSel].join(), "s.q20");
+  el.cleanupRecorder = "statistics"; el.cleanupRecorderOwn = { "s.gone": "states" }; el.cleanupSel = new Set(["s.q20", "s.gone", "s.q14"]);
+  el.data = { ...el.data, edges: [{ source: "dashboard:energy", target: "entity:s.q14", relation: "SHOWS" }] };
+  html = el.cleanupView(); assert.match(html, /data-recorder-choice/);
+  await el.cleanupMake("remove");
+  assert.equal(plans()[1], "remove_entity s.gone states,remove_entity s.q20 statistics,remove_entity s.q14");
+  el.cleanupSel = new Set(); el.wlOpen = "entity:s.a"; el.cleanupView();
+  const button = { dataset: { cuDo: "entity:s.a" } }; el.bindCleanupNew({ querySelectorAll: q => (q === "[data-cu-do]" ? [button] : []) }); button.onclick(); await new Promise(r => setImmediate(r));
+  assert.equal(plans()[2], "disable_entity s.a", "the main button of the open entry is about that one alone");
+  const many = Array.from({ length: 260 }, (_, i) => `s.m${i}`);
+  el.data = { ...el.data, objects: many.map(id => entity(id)), findings: many.map(id => finding(id)), quarantine: [] };
+  el.cleanupSel = new Set(many);
+  assert.ok(el.cleanupView().includes("260 of max. 250"));
+  await el.cleanupMake("disable");
+  assert.equal(plans()[3].split(",").length, 250); assert.equal(el.cleanupSel.size, 10);
+});
+
+test("every way into cleanup lands at its part", () => {
+  const { el, shadow, rows } = cleanupPanel();
+  const go = data => { const a = { dataset: { jump: "cleanup", ...data } }; shadow.querySelectorAll = s => (s === "[data-jump]" ? [a] : []); el.bind(); el.view = "overview"; a.onclick(); return rows(el.cleanupView()); };
+  assert.equal(go({ jumpTab: "entities" }), "s.a,s.b,dead");
+  assert.equal(go({ jumpTab: "devices" }), "dead");
+  assert.equal(go({ jumpTab: "quarantine", jumpClear: "cleanup" }), "s.q20,s.q14,s.q13");
+  assert.equal(go({ jumpTab: "quarantine", jumpLf: "cleanup|readiness|ready" }), "s.q20,s.q14");
+  assert.equal(go({ jumpTab: "provided" }), "s.gone");
+  assert.equal(go({}).split(",").length, 7, "the page itself shows all of it");
+  go({ jumpTab: "unused", jumpClear: "unreferenced" }); assert.equal(`${el.viewTab.cleanup}|${el.unrefTab}`, "unused|entities");
+  el.viewTab = { cleanup: "stats" }; el.cleanupView(); assert.equal(el.unrefTab, "statistics", "as the repair hint of Home Assistant opens it");
+  el.startCleanup("disable_entity", () => el.cleanupSel.add("s.d2"));
+  const html = el.cleanupView();
+  assert.ok(rows(html).includes("s.d2") && /fxselbar[\s\S]*data-cu-make="disable"/.test(html));
+  el.data = { ...el.data, objects: [...el.data.objects, { object_type: "device", object_id: "live", name: "Still works", status: "active" }, { object_type: "entity", object_id: "s.live", name: "s.live", status: "active", device_id: "live" }] };
+  el.startCleanup("disable_device", () => el.cleanupSel.add("live"));
+  assert.ok(rows(el.cleanupView()).split(",").includes("live") && el.cleanupSel.has("live"), "a device picked elsewhere is listed although it still works");
+  el.setListFilter("wl_cleanup_way", "step", "disable"); el.cleanupView();
+  const soon = { dataset: { wlShow: "entity:s.q13" } }; el.bindWorklist({ querySelectorAll: q => (q === "[data-wl-show]" ? [soon] : []), querySelector: () => null }); soon.onclick();
+  assert.match(el.cleanupView(), /fxdet[\s\S]*data-release="entity:s\.q13"/, "a card opens its entry also past a filter");
+});
