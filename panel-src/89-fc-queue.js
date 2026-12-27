@@ -150,12 +150,11 @@ class FcQueueMixin {
     this.loadFixWays(f.key);
   }
 
-  // What a card offers, as the list of the page Fix: the answers in two groups ("Fix" and "Sort it out") with the recommended one
-  // picked, the details of the picked one beside them, and the foot with what it does, "Skip" and the one button that does it.
-  // Nothing saves on a click in the list: the button of the foot does. A plan is only marked for the end of the stage.
-  // ``may``: what may be behind it, said in the details of "Check it yourself".
-  fcOptions({ f, keys, key, obj, many, rec, chosen, kattr, group = null, may = "" }) {
-    const t = (k, p) => this.t(k, p), esc = v => this.esc(v), card = keys.join();
+  // The answers of a card, for either form of the tour: ``fix`` the ways to repair it, ``sort`` the answers that sort it
+  // out, the recommended one first in each; ``more(over)`` the further ways, after those of ``over`` that found no room.
+  // ``checkMay``: what may be behind it, said in the details of "Check it yourself".
+  fcAnswers({ f, keys, key, obj, many, rec, kattr, group = null, checkMay: may = "" }) {
+    const t = (k, p) => this.t(k, p), esc = v => this.esc(v);
     const fixable = Boolean(obj && this.fcFixable(f, key));
     const check = Boolean(group || (obj && this.fcLooksItself(f, key, rec?.act)));
     const critical = keys.some(k => { const x = this.data.findings.find(y => y.key === k); return x && this.findingCritical(x); });
@@ -188,8 +187,25 @@ class FcQueueMixin {
       outageNote || group?.alive ? null : status("keep"),
       status("ignore"),
     ].filter(Boolean);
-    const all = [...fix, ...sort];
-    const recEntry = all.find(e => e.rec) || null;
+    const first = list => [...list].sort((a, b) => Number(b.rec) - Number(a.rec));
+    // Two ways of the same name (an object item and a way of Fix) are one answer.
+    const fixList = first(fix).filter((e, i, a) => a.findIndex(x => x.name === e.name) === i);
+    const more = over => {
+      const menu = over.map(e => ({ icon: e.icon, name: e.name, hint: e.hint, attrs: `data-fc-pick="${esc(e.id)}"` }));
+      if (obj && fixable && (this.fixItems(obj, key).items.some(it => !it.plan && !it.ap) || !this.fixItems(obj, key).items.length)) menu.push({ icon: "mdi:tools", name: t("fixOpenActions"), hint: t("fixMoreActionsHint"), attrs: `data-fix-object="${esc(key)}"` });
+      if (f.topic === "broken_references") menu.push({ icon: "mdi:check", name: t("fcRecheckBtn"), hint: t(this.fcRecheckState?.key === f.key ? "fcRecheckOpen" : "fcRecheckAsk"), attrs: `data-fc-recheck="${esc(f.key)}"${this.busy ? " disabled" : ""}` });
+      menu.push({ icon: "mdi:open-in-new", name: t("fcOwnPage"), hint: t("fcAllWaysText"), attrs: keys.length > 1 ? `data-fix-many-keys="${esc(JSON.stringify(keys))}"` : `data-fix-open="${esc(f.key)}"` });
+      return menu;
+    };
+    return { fix: fixList, sort: first(sort), more, rec, critical, outageNote, recEntry: [...fix, ...sort].find(e => e.rec) || null };
+  }
+
+  // What a card offers, as the list of the page Fix: the answers in two groups ("Fix" and "Sort it out") with the recommended one
+  // picked, the details of the picked one beside them, and the foot with what it does, "Skip" and the one button that does it.
+  // Nothing saves on a click in the list: the button of the foot does. A plan is only marked for the end of the stage.
+  fcOptions(ctx) {
+    const { f, keys, key, obj, many, chosen, kattr } = ctx, t = (k, p) => this.t(k, p), esc = v => this.esc(v), card = keys.join();
+    const { fix: fixList, sort: sortList, more, rec, critical, recEntry } = this.fcAnswers(ctx), all = [...fixList, ...sortList];
     // What is open is what is picked: a form of this card, else the answer picked last, else the recommended one.
     const ruleOpen = Boolean(this.excForm?.here && keys.includes(this.excForm.fcKey));
     const formOn = ruleOpen ? "unknown" : chosen === "mark" ? "mark" : ["snooze", "keep", "ignore"].includes(chosen) ? chosen : "";
@@ -201,23 +217,18 @@ class FcQueueMixin {
       if (!this.markForm) picked = "";
     }
     // Four ways stay in view, the recommended one first; the rest goes into the menu, unless it is the one picked from there.
-    // Two ways of the same name (an object item and a way of Fix) are one answer.
-    const fixList = [...fix].sort((a, b) => Number(b.rec) - Number(a.rec)).filter((e, i, a) => a.findIndex(x => x.name === e.name) === i), sortList = [...sort].sort((a, b) => Number(b.rec) - Number(a.rec));
     const visible = fixList.slice(0, FIX_SHOWN), over = fixList.slice(FIX_SHOWN).filter(e => e.id !== picked);
     if (over.length < fixList.length - FIX_SHOWN) visible.push(fixList.find(e => e.id === picked));
     // The answers of sorting all stay in their group: "More ways" only holds ways of fixing, and it folds open in the list.
     const sortShown = sortList;
-    const menu = over.map(e => ({ icon: e.icon, name: e.name, hint: e.hint, attrs: `data-fc-pick="${esc(e.id)}"` }));
-    if (obj && fixable && (this.fixItems(obj, key).items.some(it => !it.plan && !it.ap) || !this.fixItems(obj, key).items.length)) menu.push({ icon: "mdi:tools", name: t("fixOpenActions"), hint: t("fixMoreActionsHint"), attrs: `data-fix-object="${esc(key)}"` });
-    if (f.topic === "broken_references") menu.push({ icon: "mdi:check", name: t("fcRecheckBtn"), hint: t(this.fcRecheckState?.key === f.key ? "fcRecheckOpen" : "fcRecheckAsk"), attrs: `data-fc-recheck="${esc(f.key)}"${this.busy ? " disabled" : ""}` });
-    menu.push({ icon: "mdi:open-in-new", name: t("fcOwnPage"), hint: t("fcAllWaysText"), attrs: keys.length > 1 ? `data-fix-many-keys="${esc(JSON.stringify(keys))}"` : `data-fix-open="${esc(f.key)}"` });
+    const menu = more(over);
     const rows = list => list.map(e => ({ ...e, attr: `data-fc-pick="${esc(e.id)}"` }));
     const fixRows = rows(visible), sortRows = rows(sortShown);
     const fixGroup = fixRows.length ? { id: "fxg-fix", name: t("fixGroupFix"), sub: t("fixGroupFixShort"), rows: fixRows } : null;
     const sortGroup = { id: "fxg-sort", name: t("fixGroupSort"), sub: t("fixGroupSortSub"), rows: sortRows };
-    const groups = (recEntry && fix.includes(recEntry) ? [fixGroup, sortGroup] : [sortGroup, fixGroup]).filter(Boolean);
+    const groups = (recEntry && fixList.includes(recEntry) ? [fixGroup, sortGroup] : [sortGroup, fixGroup]).filter(Boolean);
     // The menu stands after the ways it holds, else at the end of the list.
-    (over.some(e => fix.includes(e)) && fixGroup ? fixGroup : groups[groups.length - 1]).more = menu;
+    (over.some(e => fixList.includes(e)) && fixGroup ? fixGroup : groups[groups.length - 1]).more = menu;
     const sel = [...fixRows, ...sortRows].find(e => e.id === picked) || null;
     const { body, foot, lines } = this.fcPickedParts(sel, { f, keys, key, kattr, many, critical, rec, recEntry });
     const empty = rec && !recEntry ? `<p class="fixwhy fixrecline"><b>${esc(t("fcRecLabel"))}: ${esc(rec.head)}</b> ${esc(rec.body)}</p>` : `<p class="factnote">${t("fixPaneEmpty")}</p>`;

@@ -31805,7 +31805,19 @@ class FirstCleanupMixin {
       const rest = this.fcSkippedCards(n);
       return this.fcDoneCard(n, this.fcCardsLeftText(rest, n), rest);
     }
-    const unit = (this.fcFocus && queue.find(u => u.some(x => x.key === this.fcFocus))) || queue[0], keys = unit.map(x => x.key), many = unit.length > 1, kattr = `data-keys="${this.esc(JSON.stringify(keys))}"`, key = many ? this.ownerKey(unit[0]) : this.findingKey(unit[0]);
+    const card = this.fcCardFacts(n, (this.fcFocus && queue.find(u => u.some(x => x.key === this.fcFocus))) || queue[0]);
+    const { unit, keys, f, obj, facts, since, many, main, asked, titled, question, objLine, may } = card;
+    const options = this.fcOptions(card);
+    // The level is the stage, so the card does not say it again; what is new since the start is a chip.
+    const own = many && !main ? "" : this.fixChips({ ...f, impact: null }, obj || {}, { since, outage: this.outageRule(f) && Boolean(since), cause: null, own: false, asked: Boolean(asked) });
+    const { chips, popover } = this.fcChipLists(facts.lists, keys.join());
+    return this.fcFrame({ anim: `${n}:${keys.join()}`, icon: this.fcIcon(obj?.object_type), question: this.esc(question).replace("\u0001", titled.html), sr: question.replace("\u0001", titled.plain), objLine, may, chips: `${own}${chips}`, popover, pos: this.fcCardPos(n, queue.length), fresh: this.fcIsNew(unit), body: options });
+  }
+
+  // What the card of these findings says, for either form of the tour: the question, the facts with their lists, who it is
+  // about and what is recommended. It also closes a form that belongs to another card.
+  fcCardFacts(n, unit) {
+    const keys = unit.map(x => x.key), many = unit.length > 1, kattr = `data-keys="${this.esc(JSON.stringify(keys))}"`, key = many ? this.ownerKey(unit[0]) : this.findingKey(unit[0]);
     // A card of several findings speaks about the one on the object itself, where there is exactly one kind of it.
     const main = many ? this.fcMainFinding(unit, key) : unit[0], f = main || unit[0], obj = this.findObject(key);
     this.ensureAutoPause();
@@ -31821,7 +31833,6 @@ class FirstCleanupMixin {
     this.fcCardCtx = { n, keys, f, key };
     this.fcEnsureWays(f, key, obj);
     const check = Boolean(group || (obj && this.fcLooksItself(f, key, rec?.act)));
-    const options = this.fcOptions({ f, keys, key, obj, many, rec, chosen, kattr, group, may: check ? facts.may : "" });
     // The head band: the question with the object as its link, the object line in plain type, one line of chips.
     const name = obj ? `<button type="button" class="link" data-object="${this.esc(key)}">${this.esc(obj.name || obj.object_id)}</button>` : this.esc(f.object_id);
     const since = f.first_detected_at || f.first_seen_at, span = since ? this.spanText(Math.max(0, (Date.now() - Date.parse(since)) / 3600000)) : "";
@@ -31832,10 +31843,7 @@ class FirstCleanupMixin {
     const objLine = this.fcObjectLine(obj, titled.named) || this.esc(f.object_id), may = !check && facts.may ? this.esc(facts.may) : "";
     const follows = this.fcFollowerKeys(keys, "snooze").map(k => this.data.findings.find(x => x.key === k && !x.ignored)).filter(Boolean);
     if (follows.length) facts.lists.unshift({ id: "follows", icon: "mdi:link-variant", text: this.tCount("fcFollowsChip", follows.length), head: this.tCount("fcFollowsHead", follows.length), note: this.t("fcFollowsCover"), rows: follows.map(x => { const k = this.findingKey(x), o = this.findObject(k); return this.fcRow(k, "mdi:flash-outline", "mute", o?.name || x.object_id, o ? `${this.t(o.object_type)} · ${this.fcShortSaid(x)}` : this.findingTitle(x)); }) });
-    // The level is the stage, so the card does not say it again; what is new since the start is a chip.
-    const own = many && !main ? "" : this.fixChips({ ...f, impact: null }, obj || {}, { since, outage: this.outageRule(f) && Boolean(since), cause: null, own: false, asked: Boolean(asked) });
-    const { chips, popover } = this.fcChipLists(facts.lists, keys.join());
-    return this.fcFrame({ anim: `${n}:${keys.join()}`, icon: this.fcIcon(obj?.object_type), question: this.esc(question).replace("\u0001", titled.html), sr: question.replace("\u0001", titled.plain), objLine, may, chips: `${own}${chips}`, popover, pos: this.fcCardPos(n, queue.length), fresh: this.fcIsNew(unit), body: options });
+    return { n, unit, keys, key, kattr, many, main, f, obj, facts, group, rec, chosen, since, span, asked, titled, question, objLine, may, checkMay: check ? facts.may : "", follows };
   }
 
   // The icon of the head band of a card for the kind of its object.
@@ -31959,12 +31967,19 @@ class FirstCleanupMixin {
       info.mean_seconds ? this.fixChip("timer-outline", t("fcInfoMean", { span: this.spanText(info.mean_seconds / 3600) })) : "",
       r.hides ? this.fixChip("eye-off-outline", this.oftenFindings(r.hides), "", t(r.hides === 1 ? "fcInfoHides1" : "fcInfoHides", { n: this.formatNumber(r.hides) })) : "",
     ].join("");
+    const { rows, more } = this.fcOftenAnswers(r, Boolean(when));
+    const body = this.fcChoices({ card: keys.join(), groups: [{ id: "fxg-sort", name: t("fixGroupSort"), sub: t("fixGroupSortSub"), rows, more }], skip: this.fcSkipQuiet(r.key, kattr) });
+    return this.fcFrame({ anim: `2:${r.key}`, icon: group ? "mdi:devices" : this.fcIcon(r.type), question: esc(question).replace("\u0001", titled.html), sr: question.replace("\u0001", titled.plain), objLine, chips, pos: this.fcCardPos(2, items.length + this.fcUnits(2).length), body });
+  }
+
+  // The answers of a suggestion: take the note or decline it; all at once is a further way.
+  fcOftenAnswers(r, when) {
+    const t = (k, p) => this.t(k, p), esc = v => this.esc(v), all = this.oftenSuggestions?.() || [];
     const take = { id: "take", rec: true, icon: FSEL_ICONS.mark, name: esc(t("fcTake")), hint: t(when ? "fcSugMayWhen" : "fcSugMay"), short: "", action: `<button type="button" class="btn" data-fc-take="${esc(r.key)}">${esc(t("fcTake"))}</button>`, effect: t(r.hides === 1 ? "fcSugTake1" : r.hides ? "fcSugTake" : "fcSugTake0", { n: this.formatNumber(r.hides) }) };
     const decline = { id: "no", icon: "mdi:close-circle-outline", name: esc(t("fcNoThanks")), hint: t("fcSugNo"), action: `<button type="button" class="btn" data-fc-oskip="${esc(r.key)}">${esc(t("fcNoThanks"))}</button>` };
     // All suggestions at once is a further way of the card, not a way through the stage.
     const more = all.length > 1 ? [{ icon: "mdi:bookmark-multiple-outline", name: esc(t("fcTakeAll", { n: this.formatNumber(all.length) })), hint: t("fcTakeAllText"), attrs: "data-fc-takeall" }] : [];
-    const body = this.fcChoices({ card: keys.join(), groups: [{ id: "fxg-sort", name: t("fixGroupSort"), sub: t("fixGroupSortSub"), rows: [take, decline], more }], skip: this.fcSkipQuiet(r.key, kattr) });
-    return this.fcFrame({ anim: `2:${r.key}`, icon: group ? "mdi:devices" : this.fcIcon(r.type), question: esc(question).replace("\u0001", titled.html), sr: question.replace("\u0001", titled.plain), objLine, chips, pos: this.fcCardPos(2, items.length + this.fcUnits(2).length), body });
+    return { rows: [take, decline], more };
   }
 
   fcTake(keys) { return this.onlyOnce("fcTake", () => this.fcTakeRun(keys)); }
@@ -33230,15 +33245,10 @@ class FcRoundMixin {
     const rec = this.fcRecRound(r), t = (k, p) => this.t(k, p), esc = v => this.esc(v), merge = r.kind === "merge", safe = r.group === "safe" && !merge;
     const reasons = (r.reasons || []).filter(x => x !== "config_rewrite").map(x => t(`reason_${x}`));
     const is = merge ? t("roundDuplicateOf", { name: r.duplicate_of || "?" }) : t(safe ? "fcRoundOneSafe" : "fcRoundOneLook");
-    const days = this.fc?.later_days || 90, date = new Date(Date.now() + days * 864e5).toLocaleDateString(this.lang);
     this.fcCardCtx = { n: 4, keys, f: finding || { key: r.finding_key, object_id: r.object_id }, key: link };
-    const first = merge
-      ? { id: "merge", rec: rec.act === "merge", icon: "mdi:call-merge", name: esc(t("roundMerge")), hint: t("fcRoundHint_merge"), effect: t("fixEffPage"), body: this.fcRoundUndoNote(true), action: `<button type="button" class="btn" data-fc-rmerge="${esc(r.object_id)}" data-into="${esc(r.duplicate_of || "")}">${esc(t("roundMerge"))}</button>` }
-      : { id: "pick", rec: rec.act === "pick", icon: "mdi:playlist-plus", name: esc(t("fcRoundPick")), hint: t(rec.act === "pick" ? "fcRoundPickNone" : "fcRoundPickRun"), effect: [r.first_step ? t("roundFirstStep") : "", t(`fcRoundHint_${r.kind}`)].filter(Boolean).join(", "), body: this.fcRoundUndoNote(), action: `<button type="button" class="btn" data-fc-rpick="${esc(r.finding_key)}" data-name="${esc(r.name)}">${esc(t("fcRoundPick"))}</button>` };
-    const later = { id: "later", rec: rec.act === "later", icon: STATUS_TONES.snooze.icon, tone: STATUS_TONES.snooze.tone, name: esc(t("fcLater")), hint: t("fcRoundLaterHint", { days }), effect: t("fcRestBackOn", { date }), label: `${t("fcLater")} · ${t("decideDays", { n: days })}`, action: `<button type="button" class="btn" data-fc-rlater="${esc(r.finding_key)}">${esc(t("fcLater"))}</button>` };
-    const keep = { id: "keep", icon: "mdi:shield-check-outline", tone: "green", name: esc(t("fcRoundKeep")), hint: t("fcRoundKeepHint", { days: this.keepDays(Boolean(finding) && this.findingCritical(finding)) }), action: `<button type="button" class="btn" data-fc-rkeep="${esc(r.finding_key)}" data-link="${esc(link)}" data-name="${esc(r.name)}">${esc(t("fcRoundKeep"))}</button>` };
+    const { first, sort: sorts } = this.fcRoundAnswers(r);
     const fix = { id: "fxg-fix", name: t("fixGroupFix"), sub: t("fixGroupFixShort"), rows: [first] };
-    const sort = { id: "fxg-sort", name: t("fixGroupSort"), sub: t("fixGroupSortSub"), rows: [later, keep] };
+    const sort = { id: "fxg-sort", name: t("fixGroupSort"), sub: t("fixGroupSortSub"), rows: sorts };
     // As on the cards of the other stages: the page Fix for the same finding, with every way at one place, is in the menu at the end.
     const groups = first.rec ? [fix, sort] : [sort, fix];
     groups[groups.length - 1].more = [this.fcOwnPageItem(keys)];
@@ -33251,6 +33261,18 @@ class FcRoundMixin {
     const titled = this.fcCardName(obj, name, r.name);
     const objLine = [this.fcObjectLine(obj, titled.named) || esc(r.object_id), merge || safe ? "" : esc(reasons.join(" "))].filter(Boolean).join(" · ");
     return this.fcFrame({ anim: `4:${r.finding_key}`, icon: this.fcIcon(r.object_type), question: esc(question).replace("\u0001", titled.html), sr: question.replace("\u0001", titled.plain), objLine, chips, pos: this.fcCardPos(4, this.fcRoundLeft(queue)), fresh: this.fcIsNew([finding]), body });
+  }
+
+  // The answers of one object of the round: mark it (or merge it), later, keep.
+  fcRoundAnswers(r) {
+    const t = (k, p) => this.t(k, p), esc = v => this.esc(v), rec = this.fcRecRound(r), finding = this.data.findings.find(f => f.key === r.finding_key), link = `${r.object_type}:${r.object_id}`;
+    const days = this.fc?.later_days || 90, date = new Date(Date.now() + days * 864e5).toLocaleDateString(this.lang);
+    const first = r.kind === "merge"
+      ? { id: "merge", rec: rec.act === "merge", icon: "mdi:call-merge", name: esc(t("roundMerge")), hint: t("fcRoundHint_merge"), effect: t("fixEffPage"), body: this.fcRoundUndoNote(true), action: `<button type="button" class="btn" data-fc-rmerge="${esc(r.object_id)}" data-into="${esc(r.duplicate_of || "")}">${esc(t("roundMerge"))}</button>` }
+      : { id: "pick", rec: rec.act === "pick", icon: "mdi:playlist-plus", name: esc(t("fcRoundPick")), hint: t(rec.act === "pick" ? "fcRoundPickNone" : "fcRoundPickRun"), effect: [r.first_step ? t("roundFirstStep") : "", t(`fcRoundHint_${r.kind}`)].filter(Boolean).join(", "), body: this.fcRoundUndoNote(), action: `<button type="button" class="btn" data-fc-rpick="${esc(r.finding_key)}" data-name="${esc(r.name)}">${esc(t("fcRoundPick"))}</button>` };
+    const later = { id: "later", rec: rec.act === "later", icon: STATUS_TONES.snooze.icon, tone: STATUS_TONES.snooze.tone, name: esc(t("fcLater")), hint: t("fcRoundLaterHint", { days }), effect: t("fcRestBackOn", { date }), label: `${t("fcLater")} · ${t("decideDays", { n: days })}`, action: `<button type="button" class="btn" data-fc-rlater="${esc(r.finding_key)}">${esc(t("fcLater"))}</button>` };
+    const keep = { id: "keep", icon: "mdi:shield-check-outline", tone: "green", name: esc(t("fcRoundKeep")), hint: t("fcRoundKeepHint", { days: this.keepDays(Boolean(finding) && this.findingCritical(finding)) }), action: `<button type="button" class="btn" data-fc-rkeep="${esc(r.finding_key)}" data-link="${esc(link)}" data-name="${esc(r.name)}">${esc(t("fcRoundKeep"))}</button>` };
+    return { first, sort: [later, keep], rec };
   }
 
   // "Handle on its own page" in the menu of a card: the page Fix for the same findings, with every way at one place.
@@ -33272,16 +33294,24 @@ class FcRoundMixin {
     const found = keys.map(k => this.data.findings.find(f => f.key === k)), oldest = found.map(f => f?.first_detected_at).filter(Boolean).sort()[0];
     this.fcCardCtx = { n: 4, keys, f: found[0] || { key: keys[0], object_id: "" }, key: "" };
     // While Housekeeper runs no plans nothing is recommended, and the card says why.
-    const rec = this.fcRecSafe(), picks = rec.act === "pick";
-    const pick = { id: "pick", rec: picks, icon: "mdi:playlist-plus", name: esc(t("fcRoundPickAll", { n })), hint: t("fcRoundPickNone"), effect: t("fcRoundLaterRun"), body: this.fcRoundUndoNote(), action: `<button type="button" class="btn" data-fc-rpick="${esc(keys[0])}" ${attr} data-name="${esc(t("fcLogSeveral", { n: safe.length }))}">${esc(t("fcRoundPickAll", { n }))}</button>` };
-    const single = { id: "single", icon: "mdi:format-list-bulleted", name: esc(t("fcRoundSingle")), hint: t("fcRoundSingleHint"), action: `<button type="button" class="btn" data-fc-rsingle>${esc(t("fcRoundSingle"))}</button>` };
-    const groups = [{ id: "fxg-fix", name: t("fixGroupFix"), sub: t("fixGroupFixShort"), rows: [pick, single], more: [this.fcOwnPageItem(keys)] }];
+    const rec = this.fcRecSafe();
+    const { rows } = this.fcRoundCollectAnswers(safe);
+    const groups = [{ id: "fxg-fix", name: t("fixGroupFix"), sub: t("fixGroupFixShort"), rows, more: [this.fcOwnPageItem(keys)] }];
     const body = this.fcChoices({ card: keys.join(), groups, skip: this.fcSkipQuiet(keys[0], attr), rec });
     // Which objects they are is the list behind a chip; what they are is the object line.
     const list = { id: "objects", icon: "mdi:format-list-bulleted", text: t("fcRoundCollectName", { n }), head: t("fcRoundCollectName", { n }), note: t("fcRoundUnused"), rows: this.fcRoundList(safe) };
     const { chips, popover } = this.fcChipLists([list], keys.join());
     const question = `${t("fcRoundCollectIs", { n })}${oldest ? ` ${t("fcRoundCollectOld", { age: this.agoText(oldest) })}` : ""}`;
     return this.fcFrame({ anim: "4:collect", icon: "mdi:playlist-remove", question: esc(question), sr: question, objLine: esc(this.fcRoundKind(safe)), chips, popover, pos: this.fcCardPos(4, this.fcRoundLeft(queue)), fresh: this.fcIsNew(found), body });
+  }
+
+  // The answers of the card for all that nothing uses: mark them all, or go through them one by one.
+  fcRoundCollectAnswers(safe) {
+    const keys = safe.map(r => r.finding_key), attr = `data-keys="${this.esc(JSON.stringify(keys))}"`, n = this.formatNumber(safe.length), t = (k, p) => this.t(k, p), esc = v => this.esc(v);
+    const rec = this.fcRecSafe(), picks = rec.act === "pick";
+    const pick = { id: "pick", rec: picks, icon: "mdi:playlist-plus", name: esc(t("fcRoundPickAll", { n })), hint: t("fcRoundPickNone"), effect: t("fcRoundLaterRun"), body: this.fcRoundUndoNote(), action: `<button type="button" class="btn" data-fc-rpick="${esc(keys[0])}" ${attr} data-name="${esc(t("fcLogSeveral", { n: safe.length }))}">${esc(t("fcRoundPickAll", { n }))}</button>` };
+    const single = { id: "single", icon: "mdi:format-list-bulleted", name: esc(t("fcRoundSingle")), hint: t("fcRoundSingleHint"), action: `<button type="button" class="btn" data-fc-rsingle>${esc(t("fcRoundSingle"))}</button>` };
+    return { rows: [pick, single], rec };
   }
 
   // Everything is answered: the marked ones go into one plan. The card is the last one of the stage; the way on is in its foot.
@@ -33549,12 +33579,11 @@ class FcQueueMixin {
     this.loadFixWays(f.key);
   }
 
-  // What a card offers, as the list of the page Fix: the answers in two groups ("Fix" and "Sort it out") with the recommended one
-  // picked, the details of the picked one beside them, and the foot with what it does, "Skip" and the one button that does it.
-  // Nothing saves on a click in the list: the button of the foot does. A plan is only marked for the end of the stage.
-  // ``may``: what may be behind it, said in the details of "Check it yourself".
-  fcOptions({ f, keys, key, obj, many, rec, chosen, kattr, group = null, may = "" }) {
-    const t = (k, p) => this.t(k, p), esc = v => this.esc(v), card = keys.join();
+  // The answers of a card, for either form of the tour: ``fix`` the ways to repair it, ``sort`` the answers that sort it
+  // out, the recommended one first in each; ``more(over)`` the further ways, after those of ``over`` that found no room.
+  // ``checkMay``: what may be behind it, said in the details of "Check it yourself".
+  fcAnswers({ f, keys, key, obj, many, rec, kattr, group = null, checkMay: may = "" }) {
+    const t = (k, p) => this.t(k, p), esc = v => this.esc(v);
     const fixable = Boolean(obj && this.fcFixable(f, key));
     const check = Boolean(group || (obj && this.fcLooksItself(f, key, rec?.act)));
     const critical = keys.some(k => { const x = this.data.findings.find(y => y.key === k); return x && this.findingCritical(x); });
@@ -33587,8 +33616,25 @@ class FcQueueMixin {
       outageNote || group?.alive ? null : status("keep"),
       status("ignore"),
     ].filter(Boolean);
-    const all = [...fix, ...sort];
-    const recEntry = all.find(e => e.rec) || null;
+    const first = list => [...list].sort((a, b) => Number(b.rec) - Number(a.rec));
+    // Two ways of the same name (an object item and a way of Fix) are one answer.
+    const fixList = first(fix).filter((e, i, a) => a.findIndex(x => x.name === e.name) === i);
+    const more = over => {
+      const menu = over.map(e => ({ icon: e.icon, name: e.name, hint: e.hint, attrs: `data-fc-pick="${esc(e.id)}"` }));
+      if (obj && fixable && (this.fixItems(obj, key).items.some(it => !it.plan && !it.ap) || !this.fixItems(obj, key).items.length)) menu.push({ icon: "mdi:tools", name: t("fixOpenActions"), hint: t("fixMoreActionsHint"), attrs: `data-fix-object="${esc(key)}"` });
+      if (f.topic === "broken_references") menu.push({ icon: "mdi:check", name: t("fcRecheckBtn"), hint: t(this.fcRecheckState?.key === f.key ? "fcRecheckOpen" : "fcRecheckAsk"), attrs: `data-fc-recheck="${esc(f.key)}"${this.busy ? " disabled" : ""}` });
+      menu.push({ icon: "mdi:open-in-new", name: t("fcOwnPage"), hint: t("fcAllWaysText"), attrs: keys.length > 1 ? `data-fix-many-keys="${esc(JSON.stringify(keys))}"` : `data-fix-open="${esc(f.key)}"` });
+      return menu;
+    };
+    return { fix: fixList, sort: first(sort), more, rec, critical, outageNote, recEntry: [...fix, ...sort].find(e => e.rec) || null };
+  }
+
+  // What a card offers, as the list of the page Fix: the answers in two groups ("Fix" and "Sort it out") with the recommended one
+  // picked, the details of the picked one beside them, and the foot with what it does, "Skip" and the one button that does it.
+  // Nothing saves on a click in the list: the button of the foot does. A plan is only marked for the end of the stage.
+  fcOptions(ctx) {
+    const { f, keys, key, obj, many, chosen, kattr } = ctx, t = (k, p) => this.t(k, p), esc = v => this.esc(v), card = keys.join();
+    const { fix: fixList, sort: sortList, more, rec, critical, recEntry } = this.fcAnswers(ctx), all = [...fixList, ...sortList];
     // What is open is what is picked: a form of this card, else the answer picked last, else the recommended one.
     const ruleOpen = Boolean(this.excForm?.here && keys.includes(this.excForm.fcKey));
     const formOn = ruleOpen ? "unknown" : chosen === "mark" ? "mark" : ["snooze", "keep", "ignore"].includes(chosen) ? chosen : "";
@@ -33600,23 +33646,18 @@ class FcQueueMixin {
       if (!this.markForm) picked = "";
     }
     // Four ways stay in view, the recommended one first; the rest goes into the menu, unless it is the one picked from there.
-    // Two ways of the same name (an object item and a way of Fix) are one answer.
-    const fixList = [...fix].sort((a, b) => Number(b.rec) - Number(a.rec)).filter((e, i, a) => a.findIndex(x => x.name === e.name) === i), sortList = [...sort].sort((a, b) => Number(b.rec) - Number(a.rec));
     const visible = fixList.slice(0, FIX_SHOWN), over = fixList.slice(FIX_SHOWN).filter(e => e.id !== picked);
     if (over.length < fixList.length - FIX_SHOWN) visible.push(fixList.find(e => e.id === picked));
     // The answers of sorting all stay in their group: "More ways" only holds ways of fixing, and it folds open in the list.
     const sortShown = sortList;
-    const menu = over.map(e => ({ icon: e.icon, name: e.name, hint: e.hint, attrs: `data-fc-pick="${esc(e.id)}"` }));
-    if (obj && fixable && (this.fixItems(obj, key).items.some(it => !it.plan && !it.ap) || !this.fixItems(obj, key).items.length)) menu.push({ icon: "mdi:tools", name: t("fixOpenActions"), hint: t("fixMoreActionsHint"), attrs: `data-fix-object="${esc(key)}"` });
-    if (f.topic === "broken_references") menu.push({ icon: "mdi:check", name: t("fcRecheckBtn"), hint: t(this.fcRecheckState?.key === f.key ? "fcRecheckOpen" : "fcRecheckAsk"), attrs: `data-fc-recheck="${esc(f.key)}"${this.busy ? " disabled" : ""}` });
-    menu.push({ icon: "mdi:open-in-new", name: t("fcOwnPage"), hint: t("fcAllWaysText"), attrs: keys.length > 1 ? `data-fix-many-keys="${esc(JSON.stringify(keys))}"` : `data-fix-open="${esc(f.key)}"` });
+    const menu = more(over);
     const rows = list => list.map(e => ({ ...e, attr: `data-fc-pick="${esc(e.id)}"` }));
     const fixRows = rows(visible), sortRows = rows(sortShown);
     const fixGroup = fixRows.length ? { id: "fxg-fix", name: t("fixGroupFix"), sub: t("fixGroupFixShort"), rows: fixRows } : null;
     const sortGroup = { id: "fxg-sort", name: t("fixGroupSort"), sub: t("fixGroupSortSub"), rows: sortRows };
-    const groups = (recEntry && fix.includes(recEntry) ? [fixGroup, sortGroup] : [sortGroup, fixGroup]).filter(Boolean);
+    const groups = (recEntry && fixList.includes(recEntry) ? [fixGroup, sortGroup] : [sortGroup, fixGroup]).filter(Boolean);
     // The menu stands after the ways it holds, else at the end of the list.
-    (over.some(e => fix.includes(e)) && fixGroup ? fixGroup : groups[groups.length - 1]).more = menu;
+    (over.some(e => fixList.includes(e)) && fixGroup ? fixGroup : groups[groups.length - 1]).more = menu;
     const sel = [...fixRows, ...sortRows].find(e => e.id === picked) || null;
     const { body, foot, lines } = this.fcPickedParts(sel, { f, keys, key, kattr, many, critical, rec, recEntry });
     const empty = rec && !recEntry ? `<p class="fixwhy fixrecline"><b>${esc(t("fcRecLabel"))}: ${esc(rec.head)}</b> ${esc(rec.body)}</p>` : `<p class="factnote">${t("fixPaneEmpty")}</p>`;

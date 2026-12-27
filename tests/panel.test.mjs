@@ -12975,3 +12975,49 @@ test("the menu counts what the open form of the page shows", () => {
   st.at = "2026-12-26T09:00:00.000Z";
   assert.equal(el.navFigures().counts.secrets, 3);
 });
+
+// ---- The cleanup tour in its new form ----
+
+const TOUR_AT = "2026-11-01T00:00:00+00:00";
+const tourFinding = (key, extra = {}) => ({ key, rule_id: "entity.state_unavailable", object_id: `sensor.${key}`, classification: "unavailable", topic: "down", impact: "high", confidence: 0.9, ignored: false, first_detected_at: TOUR_AT, evidence: [], ...extra });
+
+// A panel in the middle of the tour: ``stages`` as the server sends them, ``step`` the stage that is open.
+function tourPanel(stages, { findings = [], objects = [], edges = [], step = 1, log = [], pages = "new", lang = "en", callWS = async () => ({}) } = {}) {
+  const env = panel(lang, { clearTimeout: () => {} }), { el } = env;
+  el.prefs = { ...el.prefs, pages };
+  el._hass = { language: lang, callWS };
+  el.render = () => {};
+  el.oftenSuggestions = () => [];
+  el.data = { ...DATA, findings, objects, edges, causes: [] };
+  el.fc = { later_days: 90, open: findings.length, state: { started_at: TOUR_AT, stage: step, done: [], log, start_count: findings.length }, stages: { 1: [], 2: [], 3: [], 4: [], 5: [], ...stages } };
+  el.fcWiz = { step, on: true };
+  el.view = "firstcleanup";
+  return env;
+}
+
+test("the answers of a card are the same list the classic card draws", () => {
+  const picks = html => [...new Set([...html.matchAll(/data-fc-pick="([^"]+)"/g)].map(m => m[1]))].sort();
+  const findings = [
+    tourFinding("d", { rule_id: "device.down", object_id: "d1" }),
+    ...["", "1", "2"].map(n => tourFinding(`a${n}`, { rule_id: "automation.missing_entity", object_id: n ? "automation.two" : "automation.one", topic: "broken_references", affected_object: `sensor.gone${n}`, evidence: [{ location: `actions[${n || 0}]` }] })),
+  ];
+  const objects = [{ object_type: "device", object_id: "d1", name: "Washer", status: "active" }, { object_type: "automation", object_id: "automation.one", name: "One", automation_id: "1" }, { object_type: "automation", object_id: "automation.two", name: "Two", automation_id: "2" }];
+  const { el } = tourPanel({ 3: findings.map(f => f.key) }, { findings, objects, step: 3, pages: "classic" });
+  for (const [focus, many] of [["d", false], ["a", false], ["a1", true]]) {
+    el.fcFocus = focus;
+    const html = el.fcCards(3), card = el.fcCardFacts(3, el.fcUnits(3).find(u => u.some(x => x.key === focus))), answers = el.fcAnswers(card);
+    assert.equal(card.many, many);
+    const ids = [...answers.fix, ...answers.sort].map(e => e.id);
+    assert.ok(ids.length > 2);
+    assert.deepEqual(picks(html), [...new Set(ids)].sort(), focus);
+    assert.equal(html.match(/<input[^>]*data-fc-pick="([^"]+)"[^>]*checked/)?.[1] ?? html.match(/<input[^>]*checked[^>]*data-fc-pick="([^"]+)"/)?.[1], answers.recEntry?.id, focus);
+  }
+  const first = { key: "entity:sensor.a", hides: 3, often: { days: 30, info: { episodes: 18 } } };
+  el.oftenSuggestions = () => [first]; el.fcFocus = ""; el.fcWiz = { step: 2, on: true };
+  assert.deepEqual(picks(el.fcOftenStep(1)), [...el.fcOftenAnswers(el.oftenRowOf(first), false).rows].map(e => e.id).sort());
+  el.fcWiz = { step: 4, on: true };
+  const row = { finding_key: "r", object_type: "entity", object_id: "sensor.r", name: "R", kind: "remove_entity", group: "safe", reasons: [] };
+  el.round = { rows: [row], picked: new Set(), error: "" };
+  const round = el.fcRoundAnswers(row);
+  assert.deepEqual(picks(el.fcRoundOne(row, [row])), [round.first, ...round.sort].map(e => e.id).sort());
+});

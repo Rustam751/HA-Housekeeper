@@ -108,15 +108,10 @@ class FcRoundMixin {
     const rec = this.fcRecRound(r), t = (k, p) => this.t(k, p), esc = v => this.esc(v), merge = r.kind === "merge", safe = r.group === "safe" && !merge;
     const reasons = (r.reasons || []).filter(x => x !== "config_rewrite").map(x => t(`reason_${x}`));
     const is = merge ? t("roundDuplicateOf", { name: r.duplicate_of || "?" }) : t(safe ? "fcRoundOneSafe" : "fcRoundOneLook");
-    const days = this.fc?.later_days || 90, date = new Date(Date.now() + days * 864e5).toLocaleDateString(this.lang);
     this.fcCardCtx = { n: 4, keys, f: finding || { key: r.finding_key, object_id: r.object_id }, key: link };
-    const first = merge
-      ? { id: "merge", rec: rec.act === "merge", icon: "mdi:call-merge", name: esc(t("roundMerge")), hint: t("fcRoundHint_merge"), effect: t("fixEffPage"), body: this.fcRoundUndoNote(true), action: `<button type="button" class="btn" data-fc-rmerge="${esc(r.object_id)}" data-into="${esc(r.duplicate_of || "")}">${esc(t("roundMerge"))}</button>` }
-      : { id: "pick", rec: rec.act === "pick", icon: "mdi:playlist-plus", name: esc(t("fcRoundPick")), hint: t(rec.act === "pick" ? "fcRoundPickNone" : "fcRoundPickRun"), effect: [r.first_step ? t("roundFirstStep") : "", t(`fcRoundHint_${r.kind}`)].filter(Boolean).join(", "), body: this.fcRoundUndoNote(), action: `<button type="button" class="btn" data-fc-rpick="${esc(r.finding_key)}" data-name="${esc(r.name)}">${esc(t("fcRoundPick"))}</button>` };
-    const later = { id: "later", rec: rec.act === "later", icon: STATUS_TONES.snooze.icon, tone: STATUS_TONES.snooze.tone, name: esc(t("fcLater")), hint: t("fcRoundLaterHint", { days }), effect: t("fcRestBackOn", { date }), label: `${t("fcLater")} · ${t("decideDays", { n: days })}`, action: `<button type="button" class="btn" data-fc-rlater="${esc(r.finding_key)}">${esc(t("fcLater"))}</button>` };
-    const keep = { id: "keep", icon: "mdi:shield-check-outline", tone: "green", name: esc(t("fcRoundKeep")), hint: t("fcRoundKeepHint", { days: this.keepDays(Boolean(finding) && this.findingCritical(finding)) }), action: `<button type="button" class="btn" data-fc-rkeep="${esc(r.finding_key)}" data-link="${esc(link)}" data-name="${esc(r.name)}">${esc(t("fcRoundKeep"))}</button>` };
+    const { first, sort: sorts } = this.fcRoundAnswers(r);
     const fix = { id: "fxg-fix", name: t("fixGroupFix"), sub: t("fixGroupFixShort"), rows: [first] };
-    const sort = { id: "fxg-sort", name: t("fixGroupSort"), sub: t("fixGroupSortSub"), rows: [later, keep] };
+    const sort = { id: "fxg-sort", name: t("fixGroupSort"), sub: t("fixGroupSortSub"), rows: sorts };
     // As on the cards of the other stages: the page Fix for the same finding, with every way at one place, is in the menu at the end.
     const groups = first.rec ? [fix, sort] : [sort, fix];
     groups[groups.length - 1].more = [this.fcOwnPageItem(keys)];
@@ -129,6 +124,18 @@ class FcRoundMixin {
     const titled = this.fcCardName(obj, name, r.name);
     const objLine = [this.fcObjectLine(obj, titled.named) || esc(r.object_id), merge || safe ? "" : esc(reasons.join(" "))].filter(Boolean).join(" · ");
     return this.fcFrame({ anim: `4:${r.finding_key}`, icon: this.fcIcon(r.object_type), question: esc(question).replace("\u0001", titled.html), sr: question.replace("\u0001", titled.plain), objLine, chips, pos: this.fcCardPos(4, this.fcRoundLeft(queue)), fresh: this.fcIsNew([finding]), body });
+  }
+
+  // The answers of one object of the round: mark it (or merge it), later, keep.
+  fcRoundAnswers(r) {
+    const t = (k, p) => this.t(k, p), esc = v => this.esc(v), rec = this.fcRecRound(r), finding = this.data.findings.find(f => f.key === r.finding_key), link = `${r.object_type}:${r.object_id}`;
+    const days = this.fc?.later_days || 90, date = new Date(Date.now() + days * 864e5).toLocaleDateString(this.lang);
+    const first = r.kind === "merge"
+      ? { id: "merge", rec: rec.act === "merge", icon: "mdi:call-merge", name: esc(t("roundMerge")), hint: t("fcRoundHint_merge"), effect: t("fixEffPage"), body: this.fcRoundUndoNote(true), action: `<button type="button" class="btn" data-fc-rmerge="${esc(r.object_id)}" data-into="${esc(r.duplicate_of || "")}">${esc(t("roundMerge"))}</button>` }
+      : { id: "pick", rec: rec.act === "pick", icon: "mdi:playlist-plus", name: esc(t("fcRoundPick")), hint: t(rec.act === "pick" ? "fcRoundPickNone" : "fcRoundPickRun"), effect: [r.first_step ? t("roundFirstStep") : "", t(`fcRoundHint_${r.kind}`)].filter(Boolean).join(", "), body: this.fcRoundUndoNote(), action: `<button type="button" class="btn" data-fc-rpick="${esc(r.finding_key)}" data-name="${esc(r.name)}">${esc(t("fcRoundPick"))}</button>` };
+    const later = { id: "later", rec: rec.act === "later", icon: STATUS_TONES.snooze.icon, tone: STATUS_TONES.snooze.tone, name: esc(t("fcLater")), hint: t("fcRoundLaterHint", { days }), effect: t("fcRestBackOn", { date }), label: `${t("fcLater")} · ${t("decideDays", { n: days })}`, action: `<button type="button" class="btn" data-fc-rlater="${esc(r.finding_key)}">${esc(t("fcLater"))}</button>` };
+    const keep = { id: "keep", icon: "mdi:shield-check-outline", tone: "green", name: esc(t("fcRoundKeep")), hint: t("fcRoundKeepHint", { days: this.keepDays(Boolean(finding) && this.findingCritical(finding)) }), action: `<button type="button" class="btn" data-fc-rkeep="${esc(r.finding_key)}" data-link="${esc(link)}" data-name="${esc(r.name)}">${esc(t("fcRoundKeep"))}</button>` };
+    return { first, sort: [later, keep], rec };
   }
 
   // "Handle on its own page" in the menu of a card: the page Fix for the same findings, with every way at one place.
@@ -150,16 +157,24 @@ class FcRoundMixin {
     const found = keys.map(k => this.data.findings.find(f => f.key === k)), oldest = found.map(f => f?.first_detected_at).filter(Boolean).sort()[0];
     this.fcCardCtx = { n: 4, keys, f: found[0] || { key: keys[0], object_id: "" }, key: "" };
     // While Housekeeper runs no plans nothing is recommended, and the card says why.
-    const rec = this.fcRecSafe(), picks = rec.act === "pick";
-    const pick = { id: "pick", rec: picks, icon: "mdi:playlist-plus", name: esc(t("fcRoundPickAll", { n })), hint: t("fcRoundPickNone"), effect: t("fcRoundLaterRun"), body: this.fcRoundUndoNote(), action: `<button type="button" class="btn" data-fc-rpick="${esc(keys[0])}" ${attr} data-name="${esc(t("fcLogSeveral", { n: safe.length }))}">${esc(t("fcRoundPickAll", { n }))}</button>` };
-    const single = { id: "single", icon: "mdi:format-list-bulleted", name: esc(t("fcRoundSingle")), hint: t("fcRoundSingleHint"), action: `<button type="button" class="btn" data-fc-rsingle>${esc(t("fcRoundSingle"))}</button>` };
-    const groups = [{ id: "fxg-fix", name: t("fixGroupFix"), sub: t("fixGroupFixShort"), rows: [pick, single], more: [this.fcOwnPageItem(keys)] }];
+    const rec = this.fcRecSafe();
+    const { rows } = this.fcRoundCollectAnswers(safe);
+    const groups = [{ id: "fxg-fix", name: t("fixGroupFix"), sub: t("fixGroupFixShort"), rows, more: [this.fcOwnPageItem(keys)] }];
     const body = this.fcChoices({ card: keys.join(), groups, skip: this.fcSkipQuiet(keys[0], attr), rec });
     // Which objects they are is the list behind a chip; what they are is the object line.
     const list = { id: "objects", icon: "mdi:format-list-bulleted", text: t("fcRoundCollectName", { n }), head: t("fcRoundCollectName", { n }), note: t("fcRoundUnused"), rows: this.fcRoundList(safe) };
     const { chips, popover } = this.fcChipLists([list], keys.join());
     const question = `${t("fcRoundCollectIs", { n })}${oldest ? ` ${t("fcRoundCollectOld", { age: this.agoText(oldest) })}` : ""}`;
     return this.fcFrame({ anim: "4:collect", icon: "mdi:playlist-remove", question: esc(question), sr: question, objLine: esc(this.fcRoundKind(safe)), chips, popover, pos: this.fcCardPos(4, this.fcRoundLeft(queue)), fresh: this.fcIsNew(found), body });
+  }
+
+  // The answers of the card for all that nothing uses: mark them all, or go through them one by one.
+  fcRoundCollectAnswers(safe) {
+    const keys = safe.map(r => r.finding_key), attr = `data-keys="${this.esc(JSON.stringify(keys))}"`, n = this.formatNumber(safe.length), t = (k, p) => this.t(k, p), esc = v => this.esc(v);
+    const rec = this.fcRecSafe(), picks = rec.act === "pick";
+    const pick = { id: "pick", rec: picks, icon: "mdi:playlist-plus", name: esc(t("fcRoundPickAll", { n })), hint: t("fcRoundPickNone"), effect: t("fcRoundLaterRun"), body: this.fcRoundUndoNote(), action: `<button type="button" class="btn" data-fc-rpick="${esc(keys[0])}" ${attr} data-name="${esc(t("fcLogSeveral", { n: safe.length }))}">${esc(t("fcRoundPickAll", { n }))}</button>` };
+    const single = { id: "single", icon: "mdi:format-list-bulleted", name: esc(t("fcRoundSingle")), hint: t("fcRoundSingleHint"), action: `<button type="button" class="btn" data-fc-rsingle>${esc(t("fcRoundSingle"))}</button>` };
+    return { rows: [pick, single], rec };
   }
 
   // Everything is answered: the marked ones go into one plan. The card is the last one of the stage; the way on is in its foot.

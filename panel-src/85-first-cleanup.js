@@ -833,7 +833,19 @@ class FirstCleanupMixin {
       const rest = this.fcSkippedCards(n);
       return this.fcDoneCard(n, this.fcCardsLeftText(rest, n), rest);
     }
-    const unit = (this.fcFocus && queue.find(u => u.some(x => x.key === this.fcFocus))) || queue[0], keys = unit.map(x => x.key), many = unit.length > 1, kattr = `data-keys="${this.esc(JSON.stringify(keys))}"`, key = many ? this.ownerKey(unit[0]) : this.findingKey(unit[0]);
+    const card = this.fcCardFacts(n, (this.fcFocus && queue.find(u => u.some(x => x.key === this.fcFocus))) || queue[0]);
+    const { unit, keys, f, obj, facts, since, many, main, asked, titled, question, objLine, may } = card;
+    const options = this.fcOptions(card);
+    // The level is the stage, so the card does not say it again; what is new since the start is a chip.
+    const own = many && !main ? "" : this.fixChips({ ...f, impact: null }, obj || {}, { since, outage: this.outageRule(f) && Boolean(since), cause: null, own: false, asked: Boolean(asked) });
+    const { chips, popover } = this.fcChipLists(facts.lists, keys.join());
+    return this.fcFrame({ anim: `${n}:${keys.join()}`, icon: this.fcIcon(obj?.object_type), question: this.esc(question).replace("\u0001", titled.html), sr: question.replace("\u0001", titled.plain), objLine, may, chips: `${own}${chips}`, popover, pos: this.fcCardPos(n, queue.length), fresh: this.fcIsNew(unit), body: options });
+  }
+
+  // What the card of these findings says, for either form of the tour: the question, the facts with their lists, who it is
+  // about and what is recommended. It also closes a form that belongs to another card.
+  fcCardFacts(n, unit) {
+    const keys = unit.map(x => x.key), many = unit.length > 1, kattr = `data-keys="${this.esc(JSON.stringify(keys))}"`, key = many ? this.ownerKey(unit[0]) : this.findingKey(unit[0]);
     // A card of several findings speaks about the one on the object itself, where there is exactly one kind of it.
     const main = many ? this.fcMainFinding(unit, key) : unit[0], f = main || unit[0], obj = this.findObject(key);
     this.ensureAutoPause();
@@ -849,7 +861,6 @@ class FirstCleanupMixin {
     this.fcCardCtx = { n, keys, f, key };
     this.fcEnsureWays(f, key, obj);
     const check = Boolean(group || (obj && this.fcLooksItself(f, key, rec?.act)));
-    const options = this.fcOptions({ f, keys, key, obj, many, rec, chosen, kattr, group, may: check ? facts.may : "" });
     // The head band: the question with the object as its link, the object line in plain type, one line of chips.
     const name = obj ? `<button type="button" class="link" data-object="${this.esc(key)}">${this.esc(obj.name || obj.object_id)}</button>` : this.esc(f.object_id);
     const since = f.first_detected_at || f.first_seen_at, span = since ? this.spanText(Math.max(0, (Date.now() - Date.parse(since)) / 3600000)) : "";
@@ -860,10 +871,7 @@ class FirstCleanupMixin {
     const objLine = this.fcObjectLine(obj, titled.named) || this.esc(f.object_id), may = !check && facts.may ? this.esc(facts.may) : "";
     const follows = this.fcFollowerKeys(keys, "snooze").map(k => this.data.findings.find(x => x.key === k && !x.ignored)).filter(Boolean);
     if (follows.length) facts.lists.unshift({ id: "follows", icon: "mdi:link-variant", text: this.tCount("fcFollowsChip", follows.length), head: this.tCount("fcFollowsHead", follows.length), note: this.t("fcFollowsCover"), rows: follows.map(x => { const k = this.findingKey(x), o = this.findObject(k); return this.fcRow(k, "mdi:flash-outline", "mute", o?.name || x.object_id, o ? `${this.t(o.object_type)} · ${this.fcShortSaid(x)}` : this.findingTitle(x)); }) });
-    // The level is the stage, so the card does not say it again; what is new since the start is a chip.
-    const own = many && !main ? "" : this.fixChips({ ...f, impact: null }, obj || {}, { since, outage: this.outageRule(f) && Boolean(since), cause: null, own: false, asked: Boolean(asked) });
-    const { chips, popover } = this.fcChipLists(facts.lists, keys.join());
-    return this.fcFrame({ anim: `${n}:${keys.join()}`, icon: this.fcIcon(obj?.object_type), question: this.esc(question).replace("\u0001", titled.html), sr: question.replace("\u0001", titled.plain), objLine, may, chips: `${own}${chips}`, popover, pos: this.fcCardPos(n, queue.length), fresh: this.fcIsNew(unit), body: options });
+    return { n, unit, keys, key, kattr, many, main, f, obj, facts, group, rec, chosen, since, span, asked, titled, question, objLine, may, checkMay: check ? facts.may : "", follows };
   }
 
   // The icon of the head band of a card for the kind of its object.
@@ -987,12 +995,19 @@ class FirstCleanupMixin {
       info.mean_seconds ? this.fixChip("timer-outline", t("fcInfoMean", { span: this.spanText(info.mean_seconds / 3600) })) : "",
       r.hides ? this.fixChip("eye-off-outline", this.oftenFindings(r.hides), "", t(r.hides === 1 ? "fcInfoHides1" : "fcInfoHides", { n: this.formatNumber(r.hides) })) : "",
     ].join("");
+    const { rows, more } = this.fcOftenAnswers(r, Boolean(when));
+    const body = this.fcChoices({ card: keys.join(), groups: [{ id: "fxg-sort", name: t("fixGroupSort"), sub: t("fixGroupSortSub"), rows, more }], skip: this.fcSkipQuiet(r.key, kattr) });
+    return this.fcFrame({ anim: `2:${r.key}`, icon: group ? "mdi:devices" : this.fcIcon(r.type), question: esc(question).replace("\u0001", titled.html), sr: question.replace("\u0001", titled.plain), objLine, chips, pos: this.fcCardPos(2, items.length + this.fcUnits(2).length), body });
+  }
+
+  // The answers of a suggestion: take the note or decline it; all at once is a further way.
+  fcOftenAnswers(r, when) {
+    const t = (k, p) => this.t(k, p), esc = v => this.esc(v), all = this.oftenSuggestions?.() || [];
     const take = { id: "take", rec: true, icon: FSEL_ICONS.mark, name: esc(t("fcTake")), hint: t(when ? "fcSugMayWhen" : "fcSugMay"), short: "", action: `<button type="button" class="btn" data-fc-take="${esc(r.key)}">${esc(t("fcTake"))}</button>`, effect: t(r.hides === 1 ? "fcSugTake1" : r.hides ? "fcSugTake" : "fcSugTake0", { n: this.formatNumber(r.hides) }) };
     const decline = { id: "no", icon: "mdi:close-circle-outline", name: esc(t("fcNoThanks")), hint: t("fcSugNo"), action: `<button type="button" class="btn" data-fc-oskip="${esc(r.key)}">${esc(t("fcNoThanks"))}</button>` };
     // All suggestions at once is a further way of the card, not a way through the stage.
     const more = all.length > 1 ? [{ icon: "mdi:bookmark-multiple-outline", name: esc(t("fcTakeAll", { n: this.formatNumber(all.length) })), hint: t("fcTakeAllText"), attrs: "data-fc-takeall" }] : [];
-    const body = this.fcChoices({ card: keys.join(), groups: [{ id: "fxg-sort", name: t("fixGroupSort"), sub: t("fixGroupSortSub"), rows: [take, decline], more }], skip: this.fcSkipQuiet(r.key, kattr) });
-    return this.fcFrame({ anim: `2:${r.key}`, icon: group ? "mdi:devices" : this.fcIcon(r.type), question: esc(question).replace("\u0001", titled.html), sr: question.replace("\u0001", titled.plain), objLine, chips, pos: this.fcCardPos(2, items.length + this.fcUnits(2).length), body });
+    return { rows: [take, decline], more };
   }
 
   fcTake(keys) { return this.onlyOnce("fcTake", () => this.fcTakeRun(keys)); }
