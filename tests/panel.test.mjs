@@ -13767,6 +13767,15 @@ test("one answer of the tour holds for all that are alike", async () => {
   // One that is to be looked at is not alike one whose limit is too short; without an integration nothing is.
   env = tourSilent({ own: { s2: { idle_hours: 7200 } } }); ({ el } = env);
   assert.match(el.wizardView(), /Also for 5 alike/);
+  // Nor is one whose long pause would set the limit of all, seen from either side.
+  env = tourSilent({ own: { s2: { longest_pause_hours: 5000 }, s3: { longest_pause_hours: 320 } } }); ({ el } = env);
+  assert.match(el.wizardView(), /Also for 5 alike/);
+  env.tick();
+  assert.match(el.wizardView(), /Change the limit to 20 days/);
+  el.fcFocus = "s2";
+  assert.ok(!el.wizardView().includes("data-tour-alike"));
+  el.fcFocus = "s1";
+  assert.ok(el.wizardView().includes("data-tour-alike"));
   for (const o of el.data.objects) delete o.platform;
   assert.ok(!el.wizardView().includes("data-tour-alike"));
 });
@@ -13788,12 +13797,12 @@ test("the limit of silent sensors is set with one click and can be taken back", 
   await Promise.all([env.answer("limit"), el.tourAnswer("limit")]);
   assert.deepEqual(env.sets(), [["sensor.s1", 240]], "a second click sets nothing");
 
-  env = setup({ s3: { longest_pause_hours: 742 } }); ({ el } = env);
+  env = setup({ s3: { longest_pause_hours: 320 } }); ({ el } = env);
   el.findObject("entity:sensor.s3").stale_override = 48;
   el.wizardView(); env.tick(); for (const k of ["s4", "s5", "s6", "s7"]) env.tick(k);
-  assert.match(el.wizardView(), /Change the limit to 47 days/);
+  assert.match(el.wizardView(), /Change the limit to 20 days/);
   await env.answer("limit");
-  assert.deepEqual(env.sets(), [["sensor.s1,sensor.s2,sensor.s3", 1128]]);
+  assert.deepEqual(env.sets(), [["sensor.s1,sensor.s2,sensor.s3", 480]]);
   const entry = el.fcLogGet().at(-1);
   assert.deepEqual([entry.action, entry.cards, { ...entry.limits }], ["limit", 3, { "sensor.s1": null, "sensor.s2": null, "sensor.s3": 48 }]);
   assert.equal(el.fcFinal(entry), false);

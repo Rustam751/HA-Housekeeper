@@ -33419,12 +33419,14 @@ class TourAlikeMixin {
   tourIntegration(f) { return this.objectIntegrations(this.findingKey(f))[0] || ""; }
 
   // The findings one answer can hold for, the one of the card first. A sensor that is to be looked at is not alike one whose
-  // limit is only too short: its long silence would set the limit of all.
+  // limit is only too short, and neither is one whose own limit would be far from that of the card: a single long silence
+  // or pause would set the limit of all.
   tourAlike(card, open = this.tourCards(this.fcWiz.step).open) {
     const own = card?.unit?.length === 1 ? card.unit[0] : null, name = own ? this.tourIntegration(own) : "";
     if (!own || !name || card.skipped || ![1, 3].includes(this.fcWiz?.step)) return own ? [own] : [];
     const type = f => this.findObject(this.findingKey(f))?.object_type, act = f => (f.rule_id === "entity.stale" ? this.fcStaleRec(f, this.findingKey(f)).act : "");
-    const alike = f => f.rule_id === own.rule_id && f !== own && type(f) === type(own) && this.tourIntegration(f) === name && act(f) === act(own);
+    const days = f => this.tourLimitDays([f]), near = f => own.rule_id !== "entity.stale" || Math.max(days(f), days(own)) <= FC_STALE_LONG * Math.min(days(f), days(own));
+    const alike = f => f.rule_id === own.rule_id && f !== own && type(f) === type(own) && this.tourIntegration(f) === name && act(f) === act(own) && near(f);
     return [own, ...open.filter(c => !c.skipped && c.unit?.length === 1 && alike(c.unit[0])).map(c => c.unit[0])].slice(0, TOUR_ALL_MOST);
   }
 
