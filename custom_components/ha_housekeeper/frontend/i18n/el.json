@@ -9169,5 +9169,13 @@
 "tourFactPause": "Μεγαλύτερη παύση",
 "tourLimitDefault": "Προεπιλογή",
 "tourLimitOwn": "ορίστηκε από εσένα",
-"tourPauseNone": "άγνωστο"
+"tourPauseNone": "άγνωστο",
+"tourAlike": "Και για {n} παρόμοια",
+"tourAlikeOne": "Και για «{name}»",
+"tourAlikeSub": "Το ίδιο εύρημα, η ίδια ενσωμάτωση ({name})",
+"tourAskAll": "Τι να γίνει και με τα {n};",
+"tourAskBoth": "Τι να γίνει και με τα δύο;",
+"tourAlikeOwn": "Μόνο για το ανοιχτό αντικείμενο",
+"tourAlikeSort": "Ισχύει για τις απαντήσεις στο «Ταξινόμηση».",
+"tourAlikeConfirm": "Το «{answer}» ισχύει τότε για {n} κάρτες. Μπορείς να αναιρέσεις ολόκληρη την απάντηση."
 }

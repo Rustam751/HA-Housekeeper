@@ -13706,3 +13706,67 @@ test("a silent sensor says when it last reported, its limit and its longest paus
   el.fcFocus = "a1";
   assert.ok(!el.wizardView().includes('class="trfacts"'));
 });
+
+// Seven silent sensors of one integration and two of another, in the middle of the tour; ``fail`` is the call of the decision that fails.
+function tourSilent({ fail = 0, more = [], own = {} } = {}) {
+  const calls = [], stale = (key, extra = {}) => [key, "entity.stale", { evidence: [{ idle_hours: 208, limit_hours: 168, ...extra }] }];
+  const env = tourList([...["s1", "s2", "s3", "s4", "s5", "s6", "s7", "z1", "z2"].map(k => stale(k, own[k])), ...more], { callWS: async msg => {
+    calls.push(msg);
+    if (msg.type.endsWith("/ignore") && fail && calls.filter(c => c.type === msg.type).length === fail) throw new Error("no");
+    return msg.type.endsWith("/first_cleanup") ? env.el.fc : {};
+  } });
+  const { el } = env;
+  for (const k of ["z1", "z2"]) el.findObject(`entity:sensor.${k}`).platform = "zha";
+  el.reloadAfterDecision = () => {}; el.refreshData = async () => {};
+  const tick = (key = "") => { if (key) el.tourAlikeOne(key, false); else el.tourAlikeSet(true); return el.wizardView(); };
+  const answer = async id => { el._tourSaid = 0; return el.tourAnswer(id); };
+  return { ...env, calls, tick, answer, asked: type => calls.filter(c => c.type === `ha_housekeeper/${type}`) };
+}
+
+test("one answer of the tour holds for all that are alike", async () => {
+  let env = tourSilent({ more: [["b1", "script.missing_entity"]] }), { el } = env;
+  let html = el.wizardView();
+  assert.match(html, /data-tour-alike="1"(?![^>]*checked)[^>]*>[\s\S]*?Also for 6 alike/);
+  // Not ticked, it is the answer of the one card.
+  await env.answer("snooze");
+  assert.deepEqual(env.asked("ignore").map(c => c.finding_key), ["s1"]);
+
+  env = tourSilent(); ({ el } = env);
+  el.wizardView();
+  html = env.tick();
+  assert.ok(html.includes("What should happen with all 7?") && html.match(/data-tour-alike-one="s[2-7]" checked/g).length === 6);
+  html = env.tick("s4");
+  assert.ok(html.includes("What should happen with all 6?"));
+  // A finding that is gone after a scan counts no more, a new one is not ticked by itself.
+  const gone = el.findingByKey("s7"), fresh = tourFinding("s8", { rule_id: "entity.stale", evidence: gone.evidence });
+  el.data = { ...el.data, findings: [...el.data.findings, fresh], objects: [...el.data.objects, { object_type: "entity", object_id: "sensor.s8", name: "Sensor s8", status: "active", platform: "mqtt" }] };
+  el.fc.stages[1] = [...el.fc.stages[1], "s8"]; el._rev++; el._index = null;
+  html = el.wizardView();
+  assert.ok(html.includes("What should happen with all 6?") && /data-tour-alike-one="s8"(?! checked)/.test(html));
+  // The keys answer while the tick has the focus, a note is for the open object only.
+  const box = { matches: s => s.includes("input"), localName: "input" };
+  const key = matches => { let id = ""; const was = el.tourAnswer; el.tourAnswer = x => { id = x; }; el.tourKey({ key: "2", composedPath: () => [{ ...box, matches }, el], preventDefault() {}, stopPropagation() {} }); el.tourAnswer = was; return id; };
+  assert.ok(key(s => s.includes("[data-tour-alike]")) && !key(s => !s.includes("tour-alike")));
+  assert.match(html, /data-tour-answer="mark"[\s\S]*?<small>For the open object only<\/small>/);
+  await env.answer("snooze");
+  assert.deepEqual(env.asked("ignore").map(c => [c.finding_key, c.kind, c.days]), ["s1", "s2", "s3", "s5", "s6", "s7"].map(k => [k, "snooze", 90]));
+  const entry = el.fcLogGet().at(-1);
+  assert.deepEqual([entry.cards, entry.n, entry.action], [6, 6, "later"]);
+  html = el.wizardView();
+  assert.ok(html.includes("4 of 10 cards left") && !/data-tour-alike="1" checked/.test(html), "the next card begins without the tick");
+  await el.fcUndoRun(entry.id);
+  assert.equal(el.tourCards(1).open.length, 10);
+  assert.ok(!/data-tour-alike="1" checked/.test(el.wizardView()));
+
+  // The fourth fails: three are answered, the others stay open.
+  env = tourSilent({ fail: 4 }); ({ el } = env);
+  el.failed = () => {}; el.wizardView(); env.tick();
+  await env.answer("keep");
+  assert.deepEqual([el.fcLogGet().at(-1).cards, el.tourCards(1).open.length, el.tourAt(1).key], [3, 6, "s4"]);
+
+  // One that is to be looked at is not alike one whose limit is too short; without an integration nothing is.
+  env = tourSilent({ own: { s2: { idle_hours: 7200 } } }); ({ el } = env);
+  assert.match(el.wizardView(), /Also for 5 alike/);
+  for (const o of el.data.objects) delete o.platform;
+  assert.ok(!el.wizardView().includes("data-tour-alike"));
+});

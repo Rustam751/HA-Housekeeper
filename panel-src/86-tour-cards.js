@@ -144,11 +144,12 @@ class TourCardsMixin {
     const chips = many && !main ? "" : this.fixChips({ ...f, impact: null }, obj || {}, { since: stale ? "" : since, outage: this.outageRule(f) && Boolean(since), cause: null, own: false, asked: Boolean(asked) });
     const device = n === 2 && obj?.object_type === "device";
     if (device) this.tourNormalAnswers(answers, key, keys);
+    const alike = this.tourAlike(at), picked = this.tourPicked(alike);
     const fix = answers.fix.slice(0, FIX_SHOWN), over = answers.fix.slice(FIX_SHOWN);
     const groups = [{ id: "sort", name: t("fixGroupSort"), sub: t("fixGroupSortSub"), rows: answers.sort }, { id: "fix", name: t("fixGroupFix"), sub: t("fixGroupFixShort"), rows: fix }];
     if (fix.some(e => e.rec)) groups.reverse();
     return this.tourCard({
-      anim: `${n}:${keys.join()}`, card: { n, key, keys, f, many, critical: answers.critical }, icon: at.icon, name: n === 2 && asked ? card.question.replace("\u0001", titled.plain) : titled.plain, fresh: at.fresh, line: card.objLine, chips, what: facts.what, may: facts.may, facts: stale ? this.tourStaleFacts(f) : [],
+      anim: `${n}:${keys.join()}`, card: { n, key, keys, f, many, critical: answers.critical || picked.some(x => this.findingCritical(x)), key1: alike[0]?.key, alike: alike.length > 1 ? alike.map(x => x.key) : null, picked: picked.map(x => x.key) }, alike, picked, icon: at.icon, name: n === 2 && asked ? card.question.replace("\u0001", titled.plain) : titled.plain, fresh: at.fresh, line: card.objLine, chips, what: facts.what, may: facts.may, facts: stale ? this.tourStaleFacts(f) : [],
       chart: many && !main ? "" : this.fxChart(f), lists: facts.lists, object: obj ? key : "", groups, over, menu: answers.more([]), rec: answers.rec, skip: true,
     });
   }
@@ -166,7 +167,7 @@ class TourCardsMixin {
 
   // The card, from top to bottom: what is the matter (with the figures ``facts`` that decide it), "What should happen?",
   // then what else is known.
-  tourCard({ anim, card, icon, name, fresh, line, chips, what, may, facts = [], chart = "", lists = [], body = "", object, groups, over = [], menu = [], rec, skip, lead = "", foot = "" }) {
+  tourCard({ anim, card, icon, name, fresh, line, chips, what, may, facts = [], chart = "", lists = [], body = "", object, groups, over = [], menu = [], rec, skip, lead = "", foot = "", alike = [], picked = [] }) {
     const t = (k, p) => this.t(k, p), esc = v => this.esc(v), id = card.keys.join();
     const all = groups.flatMap(g => g.rows), recEntry = all.find(e => e.rec && !e.off) || null;
     const numbered = [...(recEntry ? [recEntry] : []), ...groups.flatMap(g => g.rows.filter(e => e !== recEntry))];
@@ -188,7 +189,9 @@ class TourCardsMixin {
     const more = over.length || menu.length ? `<details class="trmoreways" data-tour-ways="${esc(id)}"${open ? " open" : ""}><summary>${t("tourMoreWays")}</summary>${over.map(btn).join("")}${items}</details>` : "";
     const skipBtn = skip ? `<button type="button" class="btn quiet trskip" data-tour-skip>${t("tourSkip")}</button>` : "";
     const keysHint = numbered.length > 1 ? `<small class="trkeys">${t("tourKeys", { n: Math.min(9, numbered.length) })}</small>` : "";
-    const ask = `<section class="trask" aria-label="${esc(t("fcAsk"))}"><h4>${t("fcAsk")}</h4>${lead}${first}${rest}${more}<div class="trfoot">${skipBtn}${keysHint}</div>${foot}</section>`;
+    const question = picked.length > 2 ? t("tourAskAll", { n: this.formatNumber(picked.length) }) : t(picked.length === 2 ? "tourAskBoth" : "fcAsk");
+    const both = this.tourAlikeHtml(alike, picked, Boolean(recEntry && !this.tourForAll(recEntry)));
+    const ask = `<section class="trask${this._tourBusy === "*" ? " busy" : ""}" aria-label="${esc(question)}"${this._tourBusy === "*" ? ' aria-busy="true"' : ""}><h4>${esc(question)}</h4>${both}${lead}${first}${rest}${more}<div class="trfoot">${skipBtn}${keysHint}</div>${foot}</section>`;
     const rows = lists.map(l => `<div class="trlistbox"><h4>${esc(l.head)}</h4>${l.note ? `<p>${esc(l.note)}</p>` : ""}${l.rows.length ? this.fcRowList(l.id, l.rows) : ""}</div>`).join("");
     const below = `${chart}${body}${rows}`;
     return `<section class="panel fccard trcard${this.fcAnim(anim)}"><!--tourbar-->${head}${ask}${below ? `<div class="trrest">${below}</div>` : ""}</section>`;
@@ -218,6 +221,7 @@ class TourCardsMixin {
 
   // What one click does, in a few words beside the name of the answer: when it comes back, what it changes, where it leads.
   tourHint(e) {
+    if (this._tourCard.picked?.length > 1 && !this.tourForAll(e)) return this.t("tourAlikeOwn");
     if (e.id === "mark") return e.hint ? this.t("tourNoteShort") : "";
     if (!e.kind) return e.short || this.fixShort(e.hint); // the first sentence; the whole text is the tooltip
     if (e.kind === "ignore") return this.t("tourWrongShort");
@@ -230,7 +234,7 @@ class TourCardsMixin {
   // The same in full, as the tooltip.
   tourHintFull(e) {
     if (!e.kind) return [e.hint, e.leaves].filter(Boolean).join(" ");
-    const many = this._tourCard.keys.length > 1, n = this.formatNumber(this._tourCard.keys.length);
+    const count = Math.max(this._tourCard.keys.length, this._tourCard.picked?.length || 0), many = count > 1, n = this.formatNumber(count);
     if (e.kind === "ignore") return this.t(many ? "fcIgnoreHintMany" : "fcIgnoreHint", { n });
     const days = this.tourHintDays(e);
     if (!days) return e.hint;
@@ -277,6 +281,7 @@ class TourCardsMixin {
     if (kind === "other") { const el = this.shadowRoot?.querySelector?.(`[data-tour-answer="${id.replace(/["\\]/g, "\\$&")}"]`); el?.click?.(); return Boolean(el); }
     if (kind === "fold") { await this.tourFoldSet(e); return true; }
     if (kind === "plan" && this.planBusy) return false;
+    if (card.picked?.length > 1 && this.tourForAll(e)) { await this.tourRunPicked(card, e.name, () => this.onlyOnce("fcDecide", () => this.fcDecide(card.picked, e.kind, null, true))); return true; }
     this._tourSaid = Date.now(); this._tourWant = "";
     this._tourBusy = card.id;
     try { await this.tourAnswerRun(card, e, kind); } finally { if (this._tourBusy === card.id) this._tourBusy = ""; }
@@ -310,7 +315,7 @@ class TourCardsMixin {
     if (!this.tourOn() || !(this.fcWiz.step >= 1 && this.fcWiz.step <= 5) || !this._tourCard || this.fcWiz.history || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey || ev.repeat || ev.defaultPrevented || !/^[1-9]$/.test(String(ev.key))) return false;
     const path = ev.composedPath?.() || [], from = path[0];
     if (!path.includes(this) && from?.localName !== "body") return false;
-    if (from?.isContentEditable || from?.matches?.("input,textarea,select")) return false;
+    if (from?.isContentEditable || (from?.matches?.("input,textarea,select") && !from.matches("[data-tour-alike],[data-tour-alike-one]"))) return false;
     if (this.quickOpen || this.quickShown || this.menuOpen || this.navOpen || this.confirmState || this.activeModal() || this.shadowRoot?.querySelector?.("details.rowmenu[open]")) return false;
     const e = this._tourCard.numbered[Number(ev.key) - 1];
     if (!e || this.tourKind(e) === "off") return false;
@@ -345,6 +350,8 @@ class TourCardsMixin {
     // The buttons of other parts of the panel are bound there.
     root.querySelectorAll("[data-tour-answer]:not([data-tour-way])").forEach(el => el.onclick = () => this.tourAnswer(el.dataset.tourAnswer));
     root.querySelectorAll("[data-tour-way]").forEach(el => el.addEventListener("click", ev => { if (this.tourHeld()) { ev.preventDefault(); ev.stopImmediatePropagation(); } }, true));
+    root.querySelector("[data-tour-alike]")?.addEventListener("change", ev => this.tourAlikeSet(ev.target.checked));
+    root.querySelectorAll("[data-tour-alike-one]").forEach(el => el.addEventListener("change", () => this.tourAlikeOne(el.dataset.tourAlikeOne, el.checked)));
     root.querySelector("[data-tour-allnormal]")?.addEventListener("click", () => this.tourAllNormal());
     root.querySelectorAll("[data-tour-days]").forEach(el => el.addEventListener("click", () => { this.tourRestDays = Number(el.dataset.tourDays); this.render(); }));
     root.querySelector("[data-tour-skip]")?.addEventListener("click", () => this.tourSkip());

@@ -100,6 +100,7 @@ class TourMixin {
 
   // How many cards an answer stands for: a note for several devices or suggestions, the kinds put off in stage 5.
   tourEntryCards(e) {
+    if (e.cards > 0) return e.cards;
     if (e.stage === 2 && e.action === "mark") return Math.max(1, e.keys?.length || 1);
     if (e.action === "later_all") return Math.max(1, new Set((e.keys || []).map(k => this.findingByKey(k)?.rule_id).filter(Boolean)).size);
     return 1;

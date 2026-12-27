@@ -9136,5 +9136,13 @@
 "tourFactPause": "Pausa mais longa",
 "tourLimitDefault": "Predefinido",
 "tourLimitOwn": "definido por ti",
-"tourPauseNone": "não se sabe"
+"tourPauseNone": "não se sabe",
+"tourAlike": "Aplicar também a {n} semelhantes",
+"tourAlikeOne": "Aplicar também a «{name}»",
+"tourAlikeSub": "A mesma constatação, a mesma integração ({name})",
+"tourAskAll": "O que deve acontecer com os {n}?",
+"tourAskBoth": "O que deve acontecer com ambos?",
+"tourAlikeOwn": "Só para o objeto aberto",
+"tourAlikeSort": "Vale para as respostas em «Classificar».",
+"tourAlikeConfirm": "«{answer}» vale então para {n} cartões. Podes anular a resposta por inteiro."
 }

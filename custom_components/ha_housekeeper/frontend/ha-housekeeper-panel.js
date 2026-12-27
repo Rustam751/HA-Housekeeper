@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"3058fef80d"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"eaf5c5ee35"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"bcaa63aa4f"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"67023d1473"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"b847eeba7b"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"0aab1826f8"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"ff7f0e1226"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"fdb47503f0"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"01e6197470"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"f08a4dbff7"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"092e3cb36b"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"6b335c7946"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"534ebb246c"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"98a79cdade"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"a891a650ca"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"f90748eedb"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"ed3c4ad41c"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"d95fba342f"}];
 
 const TEXT = {
   de: {
@@ -2158,7 +2158,7 @@ class StylesMixin {
       @container (min-width:880px){.trcols{grid-template-columns:300px minmax(0,1fr)}.trfold{display:none}.trlead{display:block;padding:14px 16px 12px}.trall{display:block}}
       .main:has(.trcols){max-width:1210px}.trask{padding-top:18px;border-top:1px solid var(--hk-border)}.trname>div{flex:1;min-width:0}.trname h3{width:fit-content;max-width:100%}.trabout{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;margin:-4px -8px 0 0;padding:4px 8px;border:0;border-radius:8px;background:none;color:var(--hk-blue-text);font:inherit;font-size:calc(13px*var(--hk-fs,1));font-weight:600;cursor:pointer}.trabout ha-icon{--mdc-icon-size:18px}.trabout:hover{background:var(--hk-soft)}.trabout:focus-visible{outline:2px solid var(--hk-blue);outline-offset:2px}
       .trrec .fceyebrow{display:block;margin-bottom:4px}.trrec>.trans{margin-bottom:0;padding:12px 14px}.trrec>.trwhy{margin-top:6px}.trlines{border:1px solid var(--hk-border);border-radius:10px;overflow:hidden}.trlines>.trans{align-items:center;min-height:46px;margin:0;padding:8px 14px;border:0;border-radius:0}.trlines>*+.trans{border-top:1px solid var(--hk-border)}.trlines>.trans>ha-icon{margin-top:0}.trlines>.trans>span{display:flex;align-items:baseline;gap:2px 12px}.trlines>.trans small{flex:1;text-align:right}.trlines>.trans em{flex:none;margin-top:0}.trlines>.trans:focus-visible{outline-offset:-2px}.trlines>.trform{margin:0;border:0;border-top:1px solid var(--hk-border);border-radius:0;background:var(--hk-soft)}
-      .trall h3.trgh{display:flex;justify-content:space-between;gap:10px;margin:14px 18px 4px 16px}.trgh span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trgh em{font-style:normal;font-variant-numeric:tabular-nums}.trfacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:16px 0 0;border:1px solid var(--hk-border);border-radius:10px}.trfacts>div{min-width:0;padding:10px 14px}.trfacts>div+div{border-left:1px solid var(--hk-border)}.trfacts dt{color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1))}.trfacts dd{margin:1px 0 0;font-size:calc(16px*var(--hk-fs,1));font-weight:600;font-variant-numeric:tabular-nums}.trfacts small{display:block;color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1));font-weight:400}
+      .trall h3.trgh{display:flex;justify-content:space-between;gap:10px;margin:14px 18px 4px 16px}.trgh span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trgh em{font-style:normal;font-variant-numeric:tabular-nums}.tralike{margin:0 0 14px;border:1px solid var(--hk-border);border-radius:10px}.tralike label{display:flex;align-items:center;gap:10px;min-height:36px;padding:4px 14px;cursor:pointer}.tralike>label{align-items:flex-start;padding:10px 14px}.tralike input{flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:var(--hk-blue)}.tralike label>span{flex:1;min-width:0;overflow-wrap:anywhere}.tralike small{color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1))}.tralike>label small{display:block}.tralikes{max-height:228px;overflow:auto;padding:4px 0;border-top:1px solid var(--hk-border)}.trask.busy{opacity:.6;pointer-events:none}.trfacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:16px 0 0;border:1px solid var(--hk-border);border-radius:10px}.trfacts>div{min-width:0;padding:10px 14px}.trfacts>div+div{border-left:1px solid var(--hk-border)}.trfacts dt{color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1))}.trfacts dd{margin:1px 0 0;font-size:calc(16px*var(--hk-fs,1));font-weight:600;font-variant-numeric:tabular-nums}.trfacts small{display:block;color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1));font-weight:400}
       @container (max-width:620px){.trcard{padding:16px}.trlines>.trans>span{display:block}.trlines>.trans small{text-align:left}.trabout{justify-content:center;min-width:44px;min-height:44px;margin:-8px -10px 0 0}.trabout>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.trfacts{grid-template-columns:minmax(0,1fr)}.trfacts>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:baseline;padding:9px 14px}.trfacts>div+div{border-left:0;border-top:1px solid var(--hk-border)}.trfacts dd{margin:0;text-align:right}.trfacts small{font-size:calc(12px*var(--hk-fs,1))}}
       .main:has(.fxpage){max-width:2400px}.fxpage .panel{margin:0}.fxpage>*{margin-bottom:16px}.fxpage>.panel{margin-bottom:16px}.fxsub .link{display:inline;padding:0;min-height:0;font-size:inherit}
       .fxcols{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}.fxpage.split .fxcols{grid-template-columns:minmax(0,1.75fr) minmax(320px,1fr)}.fxpage.wide .fxcols{grid-template-columns:minmax(0,1.5fr) minmax(380px,1fr) minmax(300px,.7fr)}.fxmain,.fxside{display:grid;gap:16px;min-width:0;align-content:start}
@@ -32946,8 +32946,8 @@ class FirstCleanupMixin {
     return { pct, title, html: `<span class="fccounter">${text}</span>` };
   }
 
-  // ``normal``: the time of "for these it is normal" in days, 0 for good.
-  async fcDecide(keyOrKeys, kind, normal = null) {
+  // ``normal``: the time of "for these it is normal" in days, 0 for good. ``alike``: each finding is a card of its own.
+  async fcDecide(keyOrKeys, kind, normal = null, alike = false) {
     const open = k => this.data.findings.find(x => x.key === k && !x.ignored);
     const list = [].concat(keyOrKeys).map(open).filter(Boolean), f = list[0], key = f?.key;
     if (!f) return;
@@ -32960,7 +32960,7 @@ class FirstCleanupMixin {
     const record = () => {
       if (!done.length) return;
       const own = done.filter(x => list.includes(x)), owner = own.length > 1 ? this.ownerKey(f) : this.findingKey(f), several = new Set(own.map(x => this.ownerKey(x))).size > 1;
-      this.fcNotify(this.fcLogAdd({ stage: this.fcWiz?.step, key, keys: done.map(x => x.key), n: own.length, action: { keep: "keep", snooze: "later", ignore: "hidden" }[kind], name: several ? "" : this.findObject(owner)?.name || f.object_id }), days, normal !== null ? this.t("fcNormalDone", { n: this.formatNumber(own.length) }) : "");
+      this.fcNotify(this.fcLogAdd({ stage: this.fcWiz?.step, key, keys: done.map(x => x.key), n: own.length, action: { keep: "keep", snooze: "later", ignore: "hidden" }[kind], name: alike && several ? this.tourKindName(f) : several ? "" : this.findObject(owner)?.name || f.object_id, ...(alike ? { cards: own.length } : {}) }), days, normal !== null ? this.t("fcNormalDone", { n: this.formatNumber(own.length) }) : "");
       if (done.some(x => x.key === this.fcFocus)) this.fcFocus = "";
     };
     try {
@@ -33396,6 +33396,84 @@ Object.assign(TEXT.en, {
   act_plan: "Plan run", act_plan_undo: "Plan undone", act_plan_followup_done: "Regression marked as done", act_note: "Logbook", act_note_save: "Logbook entry", act_note_delete: "Logbook entry deleted", act_auto: "By itself", act_auto_lifted: "Back by itself because it got worse:",
 });
 
+// TourAlikeMixin: one answer of the tour for all cards that are alike: the same finding on the same kind of object of the
+// same integration. The tick is off on every new card; each of the others can be left out.
+Object.assign(TEXT.de, {
+  tourAlike: "Auch für {n} ähnliche übernehmen", tourAlikeOne: "Auch für „{name}“ übernehmen", tourAlikeSub: "Derselbe Befund, dieselbe Integration ({name})", tourAskAll: "Was soll mit allen {n} passieren?", tourAskBoth: "Was soll mit beiden passieren?",
+  tourAlikeOwn: "Nur für das geöffnete Objekt", tourAlikeSort: "Gilt für die Antworten unter „Einordnen“.", tourAlikeConfirm: "„{answer}“ gilt dann für {n} Karten. Du kannst die Antwort als Ganzes zurücknehmen.",
+});
+Object.assign(TEXT.en, {
+  tourAlike: "Also for {n} alike", tourAlikeOne: "Also for “{name}”", tourAlikeSub: "The same finding, the same integration ({name})", tourAskAll: "What should happen with all {n}?", tourAskBoth: "What should happen with both?",
+  tourAlikeOwn: "For the open object only", tourAlikeSort: "Holds for the answers under “Sort it out”.", tourAlikeConfirm: "“{answer}” then holds for {n} cards. You can take the answer back as a whole.",
+});
+
+class TourAlikeMixin {
+  // The integration behind a finding; "" where it is not known.
+  tourIntegration(f) { return this.objectIntegrations(this.findingKey(f))[0] || ""; }
+
+  // The findings one answer can hold for, the one of the card first. A sensor that is to be looked at is not alike one whose
+  // limit is only too short: its long silence would set the limit of all.
+  tourAlike(card, open = this.tourCards(this.fcWiz.step).open) {
+    const own = card?.unit?.length === 1 ? card.unit[0] : null, name = own ? this.tourIntegration(own) : "";
+    if (!own || !name || card.skipped || ![1, 3].includes(this.fcWiz?.step)) return own ? [own] : [];
+    const type = f => this.findObject(this.findingKey(f))?.object_type, act = f => (f.rule_id === "entity.stale" ? this.fcStaleRec(f, this.findingKey(f)).act : "");
+    const alike = f => f.rule_id === own.rule_id && f !== own && type(f) === type(own) && this.tourIntegration(f) === name && act(f) === act(own);
+    return [own, ...open.filter(c => !c.skipped && c.unit?.length === 1 && alike(c.unit[0])).map(c => c.unit[0])].slice(0, TOUR_ALL_MOST);
+  }
+
+  // What is ticked, of what is alike now; a card that was not open before begins without the tick.
+  tourPicked(alike) {
+    const own = alike[0];
+    if (!this.tourAlikeState || this.tourAlikeState.key !== own?.key) this.tourAlikeState = { key: own?.key, on: false, picked: new Set() };
+    const s = this.tourAlikeState;
+    return s.on ? alike.filter(f => f === own || s.picked.has(f.key)) : alike.slice(0, 1);
+  }
+
+  tourAlikeSet(on) {
+    const c = this._tourCard;
+    if (!c?.alike || this.tourHeld(c)) return this.render();
+    this.tourAlikeState = { key: c.key1, on, picked: new Set(on ? c.alike : []) };
+    this.render();
+  }
+
+  tourAlikeOne(key, on) {
+    const s = this.tourAlikeState;
+    if (!s?.on || this.tourHeld()) return this.render();
+    if (on) s.picked.add(key); else s.picked.delete(key);
+    this.render();
+  }
+
+  // The tick above the answers; ``sortOnly``: the recommended answer is none that holds for several.
+  tourAlikeHtml(alike, picked, sortOnly) {
+    if (alike.length < 2) return "";
+    const t = (k, p) => this.t(k, p), esc = v => this.esc(v), on = this.tourAlikeState.on, others = alike.slice(1), name = f => this.findObject(this.findingKey(f))?.name || f.object_id;
+    const domain = this.tourIntegration(alike[0]), entry = this.findObject(`config_entry:${this.findObject(this.findingKey(alike[0]))?.config_entry_id}`), integration = entry?.domain === domain ? entry.integration_name || domain : domain;
+    const text = others.length === 1 ? t("tourAlikeOne", { name: name(others[0]) }) : t("tourAlike", { n: this.formatNumber(others.length) });
+    const chosen = new Set(picked), list = on ? `<div class="tralikes" role="group" aria-label="${esc(text)}">${others.map(f => `<label><input type="checkbox" data-tour-alike-one="${esc(f.key)}"${chosen.has(f) ? " checked" : ""}><span>${esc(name(f))}</span>${this.tourRowSub({ unit: [f], name: name(f) }) ? `<small>${esc(this.tourRowSub({ unit: [f], name: name(f) }))}</small>` : ""}</label>`).join("")}</div>` : "";
+    return `<div class="tralike"><label><input type="checkbox" data-tour-alike="1"${on ? " checked" : ""}><span><b>${esc(text)}</b><small>${esc(t("tourAlikeSub", { name: integration }))}${sortOnly ? ` ${esc(t("tourAlikeSort"))}` : ""}</small></span></label>${on && others.length > 1 ? list : ""}</div>`;
+  }
+
+  // Whether an answer holds for all that are ticked, or for the open object only.
+  tourForAll(e) { return Boolean(e.kind || e.all); }
+
+  // Runs an answer for what is ticked. Many are asked about once more; while they are saved no card can be answered.
+  async tourRunPicked(card, name, run) {
+    const n = card.picked?.length || 1;
+    const go = async () => {
+      this._tourSaid = Date.now(); this._tourWant = ""; this._tourBusy = n > 1 ? "*" : card.id;
+      if (n > 1) this.render(); // the card says that it is being saved
+      try { await run(); } finally { this._tourBusy = ""; }
+      const next = this.tourAt(this.fcWiz?.step);
+      if (!card.keys.includes(next?.key)) this.tourAlikeState = null;
+      this.render();
+      if (!card.keys.includes(next?.key)) this.tourShow(true);
+    };
+    if (n < TOUR_ASK_FROM) return go();
+    const answer = String(name).replace(/<[^>]*>/g, "");
+    this.confirmAsk(this.t("tourAlikeConfirm", { answer, n: this.formatNumber(n) }), go, { title: answer, yes: answer, danger: false });
+  }
+}
+
 // TourCardsMixin: the open card of the new cleanup tour, one column: what is known about the object, right below it the
 // answers as buttons: one click answers the card and the next one shows. What a card offers and what an answer does come
 // from ``fcCardFacts``, ``fcAnswers`` and the ways behind them, the same as in the classic form.
@@ -33542,11 +33620,12 @@ class TourCardsMixin {
     const chips = many && !main ? "" : this.fixChips({ ...f, impact: null }, obj || {}, { since: stale ? "" : since, outage: this.outageRule(f) && Boolean(since), cause: null, own: false, asked: Boolean(asked) });
     const device = n === 2 && obj?.object_type === "device";
     if (device) this.tourNormalAnswers(answers, key, keys);
+    const alike = this.tourAlike(at), picked = this.tourPicked(alike);
     const fix = answers.fix.slice(0, FIX_SHOWN), over = answers.fix.slice(FIX_SHOWN);
     const groups = [{ id: "sort", name: t("fixGroupSort"), sub: t("fixGroupSortSub"), rows: answers.sort }, { id: "fix", name: t("fixGroupFix"), sub: t("fixGroupFixShort"), rows: fix }];
     if (fix.some(e => e.rec)) groups.reverse();
     return this.tourCard({
-      anim: `${n}:${keys.join()}`, card: { n, key, keys, f, many, critical: answers.critical }, icon: at.icon, name: n === 2 && asked ? card.question.replace("\u0001", titled.plain) : titled.plain, fresh: at.fresh, line: card.objLine, chips, what: facts.what, may: facts.may, facts: stale ? this.tourStaleFacts(f) : [],
+      anim: `${n}:${keys.join()}`, card: { n, key, keys, f, many, critical: answers.critical || picked.some(x => this.findingCritical(x)), key1: alike[0]?.key, alike: alike.length > 1 ? alike.map(x => x.key) : null, picked: picked.map(x => x.key) }, alike, picked, icon: at.icon, name: n === 2 && asked ? card.question.replace("\u0001", titled.plain) : titled.plain, fresh: at.fresh, line: card.objLine, chips, what: facts.what, may: facts.may, facts: stale ? this.tourStaleFacts(f) : [],
       chart: many && !main ? "" : this.fxChart(f), lists: facts.lists, object: obj ? key : "", groups, over, menu: answers.more([]), rec: answers.rec, skip: true,
     });
   }
@@ -33564,7 +33643,7 @@ class TourCardsMixin {
 
   // The card, from top to bottom: what is the matter (with the figures ``facts`` that decide it), "What should happen?",
   // then what else is known.
-  tourCard({ anim, card, icon, name, fresh, line, chips, what, may, facts = [], chart = "", lists = [], body = "", object, groups, over = [], menu = [], rec, skip, lead = "", foot = "" }) {
+  tourCard({ anim, card, icon, name, fresh, line, chips, what, may, facts = [], chart = "", lists = [], body = "", object, groups, over = [], menu = [], rec, skip, lead = "", foot = "", alike = [], picked = [] }) {
     const t = (k, p) => this.t(k, p), esc = v => this.esc(v), id = card.keys.join();
     const all = groups.flatMap(g => g.rows), recEntry = all.find(e => e.rec && !e.off) || null;
     const numbered = [...(recEntry ? [recEntry] : []), ...groups.flatMap(g => g.rows.filter(e => e !== recEntry))];
@@ -33586,7 +33665,9 @@ class TourCardsMixin {
     const more = over.length || menu.length ? `<details class="trmoreways" data-tour-ways="${esc(id)}"${open ? " open" : ""}><summary>${t("tourMoreWays")}</summary>${over.map(btn).join("")}${items}</details>` : "";
     const skipBtn = skip ? `<button type="button" class="btn quiet trskip" data-tour-skip>${t("tourSkip")}</button>` : "";
     const keysHint = numbered.length > 1 ? `<small class="trkeys">${t("tourKeys", { n: Math.min(9, numbered.length) })}</small>` : "";
-    const ask = `<section class="trask" aria-label="${esc(t("fcAsk"))}"><h4>${t("fcAsk")}</h4>${lead}${first}${rest}${more}<div class="trfoot">${skipBtn}${keysHint}</div>${foot}</section>`;
+    const question = picked.length > 2 ? t("tourAskAll", { n: this.formatNumber(picked.length) }) : t(picked.length === 2 ? "tourAskBoth" : "fcAsk");
+    const both = this.tourAlikeHtml(alike, picked, Boolean(recEntry && !this.tourForAll(recEntry)));
+    const ask = `<section class="trask${this._tourBusy === "*" ? " busy" : ""}" aria-label="${esc(question)}"${this._tourBusy === "*" ? ' aria-busy="true"' : ""}><h4>${esc(question)}</h4>${both}${lead}${first}${rest}${more}<div class="trfoot">${skipBtn}${keysHint}</div>${foot}</section>`;
     const rows = lists.map(l => `<div class="trlistbox"><h4>${esc(l.head)}</h4>${l.note ? `<p>${esc(l.note)}</p>` : ""}${l.rows.length ? this.fcRowList(l.id, l.rows) : ""}</div>`).join("");
     const below = `${chart}${body}${rows}`;
     return `<section class="panel fccard trcard${this.fcAnim(anim)}"><!--tourbar-->${head}${ask}${below ? `<div class="trrest">${below}</div>` : ""}</section>`;
@@ -33616,6 +33697,7 @@ class TourCardsMixin {
 
   // What one click does, in a few words beside the name of the answer: when it comes back, what it changes, where it leads.
   tourHint(e) {
+    if (this._tourCard.picked?.length > 1 && !this.tourForAll(e)) return this.t("tourAlikeOwn");
     if (e.id === "mark") return e.hint ? this.t("tourNoteShort") : "";
     if (!e.kind) return e.short || this.fixShort(e.hint); // the first sentence; the whole text is the tooltip
     if (e.kind === "ignore") return this.t("tourWrongShort");
@@ -33628,7 +33710,7 @@ class TourCardsMixin {
   // The same in full, as the tooltip.
   tourHintFull(e) {
     if (!e.kind) return [e.hint, e.leaves].filter(Boolean).join(" ");
-    const many = this._tourCard.keys.length > 1, n = this.formatNumber(this._tourCard.keys.length);
+    const count = Math.max(this._tourCard.keys.length, this._tourCard.picked?.length || 0), many = count > 1, n = this.formatNumber(count);
     if (e.kind === "ignore") return this.t(many ? "fcIgnoreHintMany" : "fcIgnoreHint", { n });
     const days = this.tourHintDays(e);
     if (!days) return e.hint;
@@ -33675,6 +33757,7 @@ class TourCardsMixin {
     if (kind === "other") { const el = this.shadowRoot?.querySelector?.(`[data-tour-answer="${id.replace(/["\\]/g, "\\$&")}"]`); el?.click?.(); return Boolean(el); }
     if (kind === "fold") { await this.tourFoldSet(e); return true; }
     if (kind === "plan" && this.planBusy) return false;
+    if (card.picked?.length > 1 && this.tourForAll(e)) { await this.tourRunPicked(card, e.name, () => this.onlyOnce("fcDecide", () => this.fcDecide(card.picked, e.kind, null, true))); return true; }
     this._tourSaid = Date.now(); this._tourWant = "";
     this._tourBusy = card.id;
     try { await this.tourAnswerRun(card, e, kind); } finally { if (this._tourBusy === card.id) this._tourBusy = ""; }
@@ -33708,7 +33791,7 @@ class TourCardsMixin {
     if (!this.tourOn() || !(this.fcWiz.step >= 1 && this.fcWiz.step <= 5) || !this._tourCard || this.fcWiz.history || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey || ev.repeat || ev.defaultPrevented || !/^[1-9]$/.test(String(ev.key))) return false;
     const path = ev.composedPath?.() || [], from = path[0];
     if (!path.includes(this) && from?.localName !== "body") return false;
-    if (from?.isContentEditable || from?.matches?.("input,textarea,select")) return false;
+    if (from?.isContentEditable || (from?.matches?.("input,textarea,select") && !from.matches("[data-tour-alike],[data-tour-alike-one]"))) return false;
     if (this.quickOpen || this.quickShown || this.menuOpen || this.navOpen || this.confirmState || this.activeModal() || this.shadowRoot?.querySelector?.("details.rowmenu[open]")) return false;
     const e = this._tourCard.numbered[Number(ev.key) - 1];
     if (!e || this.tourKind(e) === "off") return false;
@@ -33743,6 +33826,8 @@ class TourCardsMixin {
     // The buttons of other parts of the panel are bound there.
     root.querySelectorAll("[data-tour-answer]:not([data-tour-way])").forEach(el => el.onclick = () => this.tourAnswer(el.dataset.tourAnswer));
     root.querySelectorAll("[data-tour-way]").forEach(el => el.addEventListener("click", ev => { if (this.tourHeld()) { ev.preventDefault(); ev.stopImmediatePropagation(); } }, true));
+    root.querySelector("[data-tour-alike]")?.addEventListener("change", ev => this.tourAlikeSet(ev.target.checked));
+    root.querySelectorAll("[data-tour-alike-one]").forEach(el => el.addEventListener("change", () => this.tourAlikeOne(el.dataset.tourAlikeOne, el.checked)));
     root.querySelector("[data-tour-allnormal]")?.addEventListener("click", () => this.tourAllNormal());
     root.querySelectorAll("[data-tour-days]").forEach(el => el.addEventListener("click", () => { this.tourRestDays = Number(el.dataset.tourDays); this.render(); }));
     root.querySelector("[data-tour-skip]")?.addEventListener("click", () => this.tourSkip());
@@ -34014,6 +34099,7 @@ class TourMixin {
 
   // How many cards an answer stands for: a note for several devices or suggestions, the kinds put off in stage 5.
   tourEntryCards(e) {
+    if (e.cards > 0) return e.cards;
     if (e.stage === 2 && e.action === "mark") return Math.max(1, e.keys?.length || 1);
     if (e.action === "later_all") return Math.max(1, new Set((e.keys || []).map(k => this.findingByKey(k)?.rule_id).filter(Boolean)).size);
     return 1;
@@ -37741,7 +37827,7 @@ class HAHousekeeperPanel extends HTMLElement {
 }
 
 // Mix the grouped methods into the panel element and register it.
-for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, FindingsListMixin, FindingsSideMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, MaintenanceNewMixin, ReliabilityMixin, ReliabilityNewMixin, RunsMixin, RunsNewMixin, StormsMixin, RecorderNewMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, PoliciesNewMixin, SearchMixin, SearchPagesMixin, LayoutMixin, WorklistMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, BatteriesNewMixin, ExposureNewMixin, DataflowNewMixin, SecretsNewMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PersonsNewMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, MonitorNewMixin, AutoPauseNewMixin, RemindersNewMixin, CheckLogNewMixin, StorageNewMixin, ChangesNewMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin, TourMixin, TourCardsMixin, TourPagesMixin]) {
+for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, FindingsListMixin, FindingsSideMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, MaintenanceNewMixin, ReliabilityMixin, ReliabilityNewMixin, RunsMixin, RunsNewMixin, StormsMixin, RecorderNewMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, PoliciesNewMixin, SearchMixin, SearchPagesMixin, LayoutMixin, WorklistMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, BatteriesNewMixin, ExposureNewMixin, DataflowNewMixin, SecretsNewMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PersonsNewMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, MonitorNewMixin, AutoPauseNewMixin, RemindersNewMixin, CheckLogNewMixin, StorageNewMixin, ChangesNewMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin, TourMixin, TourAlikeMixin, TourCardsMixin, TourPagesMixin]) {
   for (const name of Object.getOwnPropertyNames(mixin.prototype)) {
     if (name !== "constructor") Object.defineProperty(HAHousekeeperPanel.prototype, name, Object.getOwnPropertyDescriptor(mixin.prototype, name));
   }

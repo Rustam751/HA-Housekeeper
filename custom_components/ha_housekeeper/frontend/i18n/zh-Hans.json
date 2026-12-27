@@ -9136,5 +9136,13 @@
 "tourFactPause": "最长停顿",
 "tourLimitDefault": "默认",
 "tourLimitOwn": "由你设置",
-"tourPauseNone": "未知"
+"tourPauseNone": "未知",
+"tourAlike": "同时应用到 {n} 个相似项",
+"tourAlikeOne": "同时应用到“{name}”",
+"tourAlikeSub": "相同发现，相同集成（{name}）",
+"tourAskAll": "这 {n} 个要怎么处理？",
+"tourAskBoth": "这两个要怎么处理？",
+"tourAlikeOwn": "仅限当前打开的对象",
+"tourAlikeSort": "适用于“归类”下的回答。",
+"tourAlikeConfirm": "“{answer}”将应用于 {n} 张卡片。你可以一次性撤回该回答。"
 }

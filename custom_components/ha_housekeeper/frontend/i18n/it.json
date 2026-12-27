@@ -9136,5 +9136,13 @@
 "tourFactPause": "Pausa più lunga",
 "tourLimitDefault": "Predefinito",
 "tourLimitOwn": "impostato da te",
-"tourPauseNone": "non nota"
+"tourPauseNone": "non nota",
+"tourAlike": "Applica anche a {n} simili",
+"tourAlikeOne": "Applica anche a «{name}»",
+"tourAlikeSub": "Stesso rilievo, stessa integrazione ({name})",
+"tourAskAll": "Cosa fare con tutti e {n}?",
+"tourAskBoth": "Cosa fare con entrambi?",
+"tourAlikeOwn": "Solo per l’oggetto aperto",
+"tourAlikeSort": "Vale per le risposte sotto «Classifica».",
+"tourAlikeConfirm": "«{answer}» vale allora per {n} schede. Puoi annullare la risposta per intero."
 }

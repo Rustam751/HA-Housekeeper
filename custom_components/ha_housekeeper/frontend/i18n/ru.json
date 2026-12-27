@@ -10551,5 +10551,13 @@
 "tourFactPause": "Самая длинная пауза",
 "tourLimitDefault": "По умолчанию",
 "tourLimitOwn": "задан тобой",
-"tourPauseNone": "неизвестно"
+"tourPauseNone": "неизвестно",
+"tourAlike": "Применить и к похожим ({n})",
+"tourAlikeOne": "Применить и к «{name}»",
+"tourAlikeSub": "Та же находка, та же интеграция ({name})",
+"tourAskAll": "Что сделать со всеми ({n})?",
+"tourAskBoth": "Что сделать с обоими?",
+"tourAlikeOwn": "Только для открытого объекта",
+"tourAlikeSort": "Действует для ответов в разделе «Распределить».",
+"tourAlikeConfirm": "«{answer}» будет действовать для карточек: {n}. Ответ можно отменить целиком."
 }

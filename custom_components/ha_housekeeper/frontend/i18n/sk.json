@@ -9816,5 +9816,13 @@
 "tourFactPause": "Najdlhšia pauza",
 "tourLimitDefault": "Predvolený",
 "tourLimitOwn": "nastavený tebou",
-"tourPauseNone": "nie je známe"
+"tourPauseNone": "nie je známe",
+"tourAlike": "Použiť aj pre {n} podobných",
+"tourAlikeOne": "Použiť aj pre „{name}“",
+"tourAlikeSub": "To isté zistenie, tá istá integrácia ({name})",
+"tourAskAll": "Čo sa má stať so všetkými ({n})?",
+"tourAskBoth": "Čo sa má stať s oboma?",
+"tourAlikeOwn": "Len pre otvorený objekt",
+"tourAlikeSort": "Platí pre odpovede pod „Zaradiť“.",
+"tourAlikeConfirm": "„{answer}“ potom platí pre karty: {n}. Odpoveď môžeš vziať späť naraz."
 }

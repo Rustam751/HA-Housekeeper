@@ -9136,5 +9136,13 @@
 "tourFactPause": "Langste pauze tot nu toe",
 "tourLimitDefault": "Standaard",
 "tourLimitOwn": "door jou ingesteld",
-"tourPauseNone": "niet bekend"
+"tourPauseNone": "niet bekend",
+"tourAlike": "Ook voor {n} vergelijkbare",
+"tourAlikeOne": "Ook voor ‘{name}’",
+"tourAlikeSub": "Dezelfde bevinding, dezelfde integratie ({name})",
+"tourAskAll": "Wat moet er met alle {n} gebeuren?",
+"tourAskBoth": "Wat moet er met beide gebeuren?",
+"tourAlikeOwn": "Alleen voor het geopende object",
+"tourAlikeSort": "Geldt voor de antwoorden onder ‘Ordenen’.",
+"tourAlikeConfirm": "‘{answer}’ geldt dan voor {n} kaarten. Je kunt het antwoord in één keer terugnemen."
 }

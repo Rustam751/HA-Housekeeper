@@ -134,6 +134,15 @@ async def test_the_history_of_the_tour_is_kept_for_the_house_and_cleared_with_it
     assert [e["id"] for e in store.state()["log"]] == ["a1", "s1", "f1"], (
         "a repeat and an unknown shape are dropped; what the person did themselves is kept"
     )
+    limits = {"sensor.a": None, "sensor.b": 48, "sensor.c": -1, "sensor.d": True, "sensor.e": "x"}
+    store.log_add({"id": "c1", "stage": 1, "action": "limit", "cards": 7, "limits": limits})
+    assert store.state()["log"][-1]["cards"] == 7, "how many cards one answer stood for"
+    assert store.state()["log"][-1]["limits"] == {"sensor.a": None, "sensor.b": 48}
+    store.log_remove("c1")
+    for i, cards in enumerate((0, True, "7")):
+        store.log_add({"id": f"c{i}", "stage": 1, "action": "later", "cards": cards})
+        assert "cards" not in store.state()["log"][-1]
+        store.log_remove(f"c{i}")
     store.log_remove("f1")
     store.log_unskip(3)
     assert [e["id"] for e in store.state()["log"]] == ["a1"], "the skips of a stage leave"

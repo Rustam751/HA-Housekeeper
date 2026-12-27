@@ -1296,8 +1296,8 @@ class FirstCleanupMixin {
     return { pct, title, html: `<span class="fccounter">${text}</span>` };
   }
 
-  // ``normal``: the time of "for these it is normal" in days, 0 for good.
-  async fcDecide(keyOrKeys, kind, normal = null) {
+  // ``normal``: the time of "for these it is normal" in days, 0 for good. ``alike``: each finding is a card of its own.
+  async fcDecide(keyOrKeys, kind, normal = null, alike = false) {
     const open = k => this.data.findings.find(x => x.key === k && !x.ignored);
     const list = [].concat(keyOrKeys).map(open).filter(Boolean), f = list[0], key = f?.key;
     if (!f) return;
@@ -1310,7 +1310,7 @@ class FirstCleanupMixin {
     const record = () => {
       if (!done.length) return;
       const own = done.filter(x => list.includes(x)), owner = own.length > 1 ? this.ownerKey(f) : this.findingKey(f), several = new Set(own.map(x => this.ownerKey(x))).size > 1;
-      this.fcNotify(this.fcLogAdd({ stage: this.fcWiz?.step, key, keys: done.map(x => x.key), n: own.length, action: { keep: "keep", snooze: "later", ignore: "hidden" }[kind], name: several ? "" : this.findObject(owner)?.name || f.object_id }), days, normal !== null ? this.t("fcNormalDone", { n: this.formatNumber(own.length) }) : "");
+      this.fcNotify(this.fcLogAdd({ stage: this.fcWiz?.step, key, keys: done.map(x => x.key), n: own.length, action: { keep: "keep", snooze: "later", ignore: "hidden" }[kind], name: alike && several ? this.tourKindName(f) : several ? "" : this.findObject(owner)?.name || f.object_id, ...(alike ? { cards: own.length } : {}) }), days, normal !== null ? this.t("fcNormalDone", { n: this.formatNumber(own.length) }) : "");
       if (done.some(x => x.key === this.fcFocus)) this.fcFocus = "";
     };
     try {

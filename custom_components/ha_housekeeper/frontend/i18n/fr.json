@@ -9136,5 +9136,13 @@
 "tourFactPause": "Plus longue pause",
 "tourLimitDefault": "Par défaut",
 "tourLimitOwn": "définie par toi",
-"tourPauseNone": "inconnue"
+"tourPauseNone": "inconnue",
+"tourAlike": "Appliquer aussi à {n} semblables",
+"tourAlikeOne": "Appliquer aussi à « {name} »",
+"tourAlikeSub": "Même constat, même intégration ({name})",
+"tourAskAll": "Que faire des {n} ?",
+"tourAskBoth": "Que faire des deux ?",
+"tourAlikeOwn": "Seulement pour l’objet ouvert",
+"tourAlikeSort": "Vaut pour les réponses sous « Classer ».",
+"tourAlikeConfirm": "« {answer} » vaut alors pour {n} cartes. Tu peux annuler la réponse en une fois."
 }

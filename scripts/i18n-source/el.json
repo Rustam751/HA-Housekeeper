@@ -9170,7 +9170,15 @@
 "tourFactPause": "a38f5e42",
 "tourLimitDefault": "21b111cb",
 "tourLimitOwn": "b4707f43",
-"tourPauseNone": "b99520f7"
+"tourPauseNone": "b99520f7",
+"tourAlike": "0cb7f454",
+"tourAlikeOne": "df10e8de",
+"tourAlikeSub": "45325e9e",
+"tourAskAll": "fb58bb1b",
+"tourAskBoth": "069a7211",
+"tourAlikeOwn": "1788fe83",
+"tourAlikeSort": "f8f29978",
+"tourAlikeConfirm": "17c6524b"
 },
 "setup": {
 "title": "644c2647",
