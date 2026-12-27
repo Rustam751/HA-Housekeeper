@@ -107,7 +107,7 @@ class HAHousekeeperPanel extends HTMLElement {
   // Scans also run in the background (every few hours); an open panel would keep showing the old one.
   // Once a minute, and when the tab is shown again, the time of the last scan is asked for; a newer one reloads like after a scan of its own.
   startScanWatch() {
-    this._onVisible = () => { if (!globalThis.document?.hidden) this.checkNewScan(); };
+    this._onVisible = () => { if (globalThis.document?.hidden) return; if (this.tourWent && !this.busy) this.tourLook(); else this.checkNewScan(); };
     globalThis.document?.addEventListener?.("visibilitychange", this._onVisible);
     this._scanWatch = globalThis.setInterval?.(() => this.checkNewScan(), SCAN_WATCH_MS);
   }
@@ -256,6 +256,7 @@ class HAHousekeeperPanel extends HTMLElement {
       this.data = await this._hass.callWS({ type: fresh ? "ha_housekeeper/scan" : "ha_housekeeper/inventory" });
       // The effect of each rule is from the last scan: a loaded list is renewed with the new one.
       if (this.exc && this.data?.meta?.scanned_at !== scannedBefore) this._hass.callWS({ type: "ha_housekeeper/exceptions" }).then(exc => { this.exc = exc; this.render(); }, () => {});
+      this.tourWentSettle();
       this.firstContact();
       this.pruneSelections();
       if (this.data?.meta?.scanned_at !== scannedBefore) this.forgetScanViews();

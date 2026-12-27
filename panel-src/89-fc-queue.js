@@ -193,7 +193,7 @@ class FcQueueMixin {
     const more = over => {
       const menu = over.map(e => ({ icon: e.icon, name: e.name, hint: e.hint, attrs: `data-fc-pick="${esc(e.id)}"` }));
       if (obj && fixable && (this.fixItems(obj, key).items.some(it => !it.plan && !it.ap) || !this.fixItems(obj, key).items.length)) menu.push({ icon: "mdi:tools", name: t("fixOpenActions"), hint: t("fixMoreActionsHint"), attrs: `data-fix-object="${esc(key)}"` });
-      if (f.topic === "broken_references") menu.push({ icon: "mdi:check", name: t("fcRecheckBtn"), hint: t(this.fcRecheckState?.key === f.key ? "fcRecheckOpen" : "fcRecheckAsk"), attrs: `data-fc-recheck="${esc(f.key)}"${this.busy ? " disabled" : ""}` });
+      if (f.topic === "broken_references" || f.rule_id === "config_entry.reauth") menu.push({ icon: "mdi:check", name: t("fcRecheckBtn"), hint: t(this.fcRecheckState?.key === f.key ? "fcRecheckOpen" : "fcRecheckAsk"), attrs: `data-fc-recheck="${esc(f.key)}"${this.busy ? " disabled" : ""}` });
       menu.push({ icon: "mdi:open-in-new", name: t("fcOwnPage"), hint: t("fcAllWaysText"), attrs: keys.length > 1 ? `data-fix-many-keys="${esc(JSON.stringify(keys))}"` : `data-fix-open="${esc(f.key)}"` });
       return menu;
     };

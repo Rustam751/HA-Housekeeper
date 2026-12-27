@@ -13194,8 +13194,8 @@ const TOUR_AT = "2026-11-01T00:00:00+00:00";
 const tourFinding = (key, extra = {}) => ({ key, rule_id: "entity.state_unavailable", object_id: `sensor.${key}`, classification: "unavailable", topic: "down", impact: "high", confidence: 0.9, ignored: false, first_detected_at: TOUR_AT, evidence: [], ...extra });
 
 // A panel in the middle of the tour: ``stages`` as the server sends them, ``step`` the stage that is open.
-function tourPanel(stages, { findings = [], objects = [], edges = [], step = 1, log = [], pages = "new", lang = "en", callWS = async () => ({}) } = {}) {
-  const env = panel(lang, { clearTimeout: () => {} }), { el } = env;
+function tourPanel(stages, { findings = [], objects = [], edges = [], step = 1, log = [], pages = "new", lang = "en", callWS = async () => ({}), globals = {} } = {}) {
+  const env = panel(lang, { clearTimeout: () => {}, ...globals }), { el } = env;
   el.prefs = { ...el.prefs, pages };
   el._hass = { language: lang, callWS };
   el.render = () => {};
@@ -13281,6 +13281,39 @@ function tourOutages(extra = {}, callWS = null) {
   el.shadowRoot.querySelector = sel => (sel.startsWith(".fccard,") ? card : sel === ".fccard h3" ? head : null);
   return { ...env, calls, head, asked: type => calls.filter(c => c.type === `ha_housekeeper/${type}`) };
 }
+
+test("after the way to a new login the card looks by itself and counts as done", async () => {
+  const finding = tourFinding("r", { rule_id: "config_entry.reauth", object_id: "e1" }), other = tourFinding("z"), calls = [];
+  const objects = [{ object_type: "config_entry", object_id: "e1", name: "Cloud Hub", domain: "hue", status: "problem" }, { object_type: "entity", object_id: "sensor.z", name: "Z", status: "unavailable" }];
+  let live = "open", scanned = 0;
+  const { el } = tourPanel({ 1: ["r", "z"] }, { findings: [finding, other], objects, globals: { window: { location: { search: "", pathname: "/hk" }, setInterval: () => 0, clearInterval() {}, clearTimeout() {} } }, callWS: async msg => {
+    calls.push(msg.type.split("/")[1]);
+    if (msg.type.endsWith("/fix_check")) return { result: live, detail: "reauth" };
+    if (msg.type.endsWith("/scan")) return { ...DATA, meta: { ...DATA.meta, scanned_at: `2026-12-27T22:0${++scanned}:00Z` }, findings: [other], objects, edges: [], causes: [] };
+    return msg.type.endsWith("/first_cleanup") ? el.fc : {};
+  } });
+  const toasts = []; el.toast = text => toasts.push(text);
+  el.fixKey = "r"; el.fixWays = [{ way: "reauth", kind: "link", recommended: true, path: "/config/integrations/integration/hue" }];
+  assert.match(el.wizardView(), /data-tour-way[^>]*data-ha-path="\/config\/integrations\/integration\/hue"/);
+  assert.ok(!el.wizardView().includes("data-tour-look"), "nothing to look at before the way was taken");
+  assert.ok(!el.wizardView().includes("does not wait"), "a login is nothing to wait for");
+  await el.tourLook();
+  assert.ok(!calls.includes("fix_check"));
+
+  el.tourLeave();
+  assert.match(el.wizardView(), /Logged in\?[\s\S]*data-tour-look/);
+  await el.tourLook();
+  assert.match(el.wizardView(), /Still open/);
+  assert.ok(!calls.includes("scan"), "no scan while Home Assistant still asks for the login");
+
+  live = "fixed";
+  await el.tourLook();
+  assert.equal(calls.filter(c => c === "scan").length, 1);
+  assert.deepEqual([...el.fcLogGet()].map(e => [e.action, e.key, e.name]), [["fixed", "r", "Cloud Hub"]]);
+  assert.deepEqual(toasts, [el.t("fcRecheckDone")]);
+  assert.equal(el.tourWent, null);
+  assert.equal(el.tourAt(1).key, "z");
+});
 
 test("one click answers a card of the tour and shows the next one", async () => {
   const { el, asked, head } = tourOutages();

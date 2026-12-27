@@ -4,11 +4,13 @@
 Object.assign(TEXT.de, {
   tourObject: "Alles zu diesem Objekt", tourMoreWays: "Weitere Möglichkeiten", tourPlanTag: "wird vorgemerkt", tourPageTag: "öffnet eine eigene Seite", tourHaTag: "öffnet Home Assistant", tourSkip: "Überspringen", tourTakeBack: "Antwort zurücknehmen", tourFinal: "Das ist schon ausgeführt oder eingestellt und lässt sich hier nicht zurücknehmen.", tourAnsweredAt: "Beantwortet am {date}", tourUntil: "Kommt am {date} wieder.", tourToOpen: "Weiter mit den offenen Karten", tourKeys: "Zahlentasten 1 bis {n} antworten", tourWrongShort: "Housekeeper liegt falsch, der Befund verschwindet", tourNoteShort: "Künftig nicht mehr melden", tourFactLast: "Letzte Meldung", tourFactLimit: "Limit", tourFactPause: "Längste Pause bisher", tourLimitDefault: "Standard", tourLimitOwn: "selbst gesetzt", tourPauseNone: "nicht bekannt",
   tourRestAsk: "In wie vielen Tagen soll Housekeeper wieder fragen?", tourRestWhen: "Am {date}. In Home Assistant ändert sich nichts.", tourRestOne: "Nur diese {n}", tourRestN: "{n} Befunde", tourRestN1: "{n} Befund",
+  tourWentAway: "Angemeldet? Housekeeper sieht nach, sobald du zurück bist.", tourWentLook: "Housekeeper sieht nach …", tourWentOpen: "Noch offen: Home Assistant wartet weiter auf die Anmeldung.",
   tourNormalYes: "Ja, das ist normal", tourNormalHint: "Setzt die Notiz „{note}“. Housekeeper meldet das Gerät dann nicht mehr.", tourOtherNote: "Andere Notiz", tourAllNormal: "Alle {n} sind normal", tourAllNormalTitle: "Sind alle {n} Geräte normal?", tourAllNormalText: "Diese {n} Geräte bekommen die Notiz „{note}“ und werden dann nicht mehr gemeldet: {names}.",
 });
 Object.assign(TEXT.en, {
   tourObject: "Everything about this object", tourMoreWays: "More options", tourPlanTag: "added to the plan", tourPageTag: "opens a page of its own", tourHaTag: "opens Home Assistant", tourSkip: "Skip", tourTakeBack: "Take the answer back", tourFinal: "This has been carried out or set already and cannot be taken back here.", tourAnsweredAt: "Answered on {date}", tourUntil: "Comes back on {date}.", tourToOpen: "Go on with the open cards", tourKeys: "Number keys 1 to {n} answer", tourWrongShort: "Housekeeper is wrong, the finding goes away", tourNoteShort: "Not reported any more from now on", tourFactLast: "Last report", tourFactLimit: "Limit", tourFactPause: "Longest pause so far", tourLimitDefault: "Default", tourLimitOwn: "set by you", tourPauseNone: "not known",
   tourRestAsk: "In how many days should Housekeeper ask again?", tourRestWhen: "On {date}. Nothing changes in Home Assistant.", tourRestOne: "Only these {n}", tourRestN: "{n} findings", tourRestN1: "{n} finding",
+  tourWentAway: "Logged in? Housekeeper looks as soon as you are back.", tourWentLook: "Housekeeper is looking …", tourWentOpen: "Still open: Home Assistant is still waiting for the login.",
   tourNormalYes: "Yes, that is normal", tourNormalHint: "Sets the note “{note}”. Housekeeper then no longer reports the device.", tourOtherNote: "Another note", tourAllNormal: "All {n} are normal", tourAllNormalTitle: "Are all {n} devices normal?", tourAllNormalText: "These {n} devices get the note “{note}” and are then no longer reported: {names}.",
 });
 const TOUR_ALL_MOST = 200, TOUR_NAMES = 18, TOUR_ASK_FROM = 50; // the history keeps the targets of an entry up to 200
@@ -149,10 +151,55 @@ class TourCardsMixin {
     const fix = answers.fix.slice(0, FIX_SHOWN), over = answers.fix.slice(FIX_SHOWN);
     const groups = [{ id: "sort", name: t("fixGroupSort"), sub: t("fixGroupSortSub"), rows: answers.sort }, { id: "fix", name: t("fixGroupFix"), sub: t("fixGroupFixShort"), rows: fix }];
     if (fix.some(e => e.rec)) groups.reverse();
+    // A login is nothing to wait for: how long it has been open is no reason, only what hangs on it is one.
+    const login = f.rule_id === "config_entry.reauth", rec = login && answers.rec?.act === "fix" && this.fcCovered(f) < 5 ? { ...answers.rec, body: "" } : answers.rec;
     return this.tourCard({
       anim: `${n}:${keys.join()}`, card: { n, key, keys, f, many, critical: answers.critical || picked.some(x => this.findingCritical(x)), key1: alike[0]?.key, alike: alike.length > 1 ? alike.map(x => x.key) : null, picked: picked.map(x => x.key) }, alike, picked, icon: at.icon, name: n === 2 && asked ? card.question.replace("\u0001", titled.plain) : titled.plain, fresh: at.fresh, line: card.objLine, chips, what: facts.what, may: facts.may, facts: stale ? this.tourStaleFacts(f) : [],
-      chart: many && !main ? "" : this.fxChart(f), lists: facts.lists, object: obj ? key : "", groups, over, menu: answers.more([]), rec: answers.rec, skip: true,
+      chart: many && !main ? "" : this.fxChart(f), lists: facts.lists, object: obj ? key : "", groups, over, menu: answers.more([]), rec, skip: true, went: login ? this.tourWentHtml(f.key) : "", login,
     });
+  }
+
+  // The way to a new login leads to Home Assistant: from then on the card says that Housekeeper looks again, and how that went.
+  tourLeave() {
+    const c = this._tourCard, obj = c && this.findObject(this.findingKey(c.f));
+    if (!c?.login) return;
+    this.tourWent = { key: c.f.key, stage: c.n, name: obj?.name || c.f.object_id, state: "away" };
+    this.render();
+  }
+
+  tourWentHtml(key) {
+    const went = this.tourWent?.key === key ? this.tourWent.state : "";
+    if (!went) return "";
+    const [tone, text] = { away: ["info", "tourWentAway"], look: ["info", "tourWentLook"], open: ["warn", "tourWentOpen"], error: ["warn", "fixLiveError"] }[went];
+    return `<div class="trwent">${this.notice(tone, this.t(text))}<button type="button" class="btn" data-tour-look${went === "look" || this.busy ? " disabled" : ""}><ha-icon icon="mdi:magnify"></ha-icon>${this.t("fcRecheckBtn")}</button></div>`;
+  }
+
+  // A quick look whether Home Assistant still asks for the login; only when it does not, a scan, which closes the finding.
+  async tourLook() {
+    const went = this.tourWent;
+    if (!went || went.state === "look" || this.busy) return;
+    went.state = "look"; this.render();
+    let result;
+    try { ({ result } = await this._hass.callWS({ type: "ha_housekeeper/fix_check", finding_key: went.key })); } catch (err) { result = err?.code === "not_found" ? "gone" : "error"; }
+    if (this.tourWent !== went) return;
+    if (!["open", "error"].includes(result)) {
+      // Not in the latest scan any more: that one is only fetched.
+      await this.load(result !== "gone");
+      if (this.tourWent !== went) return;
+      result = this.error ? "error" : "open";
+    }
+    went.state = result;
+    this.render();
+  }
+
+  // After each load of the findings: the one whose login was opened is gone, by the look of the card or a scan in the background.
+  tourWentSettle() {
+    const went = this.tourWent;
+    if (!went || this.data?.meta?.preliminary || (this.data?.findings || []).some(f => f.key === went.key)) return;
+    this.tourWent = null;
+    if (!this.fc?.state) return;
+    this.fcLogAdd({ stage: went.stage, key: went.key, keys: [went.key], n: 1, action: "fixed", name: went.name });
+    this.toast(this.t("fcRecheckDone"));
   }
 
   // The figures that decide whether a silent sensor is out or only slow: its last report, the limit, the longest pause.
@@ -168,11 +215,11 @@ class TourCardsMixin {
 
   // The card, from top to bottom: what is the matter (with the figures ``facts`` that decide it), "What should happen?",
   // then what else is known.
-  tourCard({ anim, card, icon, name, fresh, line, chips, what, may, facts = [], chart = "", lists = [], body = "", object, groups, over = [], menu = [], rec, skip, lead = "", foot = "", alike = [], picked = [] }) {
+  tourCard({ anim, card, icon, name, fresh, line, chips, what, may, facts = [], chart = "", lists = [], body = "", object, groups, over = [], menu = [], rec, skip, lead = "", foot = "", went = "", login = false, alike = [], picked = [] }) {
     const t = (k, p) => this.t(k, p), esc = v => this.esc(v), id = card.keys.join();
     const all = groups.flatMap(g => g.rows), recEntry = all.find(e => e.rec && !e.off) || null;
     const numbered = [...(recEntry ? [recEntry] : []), ...groups.flatMap(g => g.rows.filter(e => e !== recEntry))];
-    this._tourCard = { ...card, id, entries: [...numbered, ...over], numbered };
+    this._tourCard = { ...card, id, login, entries: [...numbered, ...over], numbered };
     // The ways of a finding come a moment after its card: a click or key on its way was meant for the order before.
     const order = numbered.map(e => e.id).join("\n");
     if (this._tourOrder?.id === id && this._tourOrder.order !== order) this._tourSaid = Date.now();
@@ -192,7 +239,7 @@ class TourCardsMixin {
     const keysHint = numbered.length > 1 ? `<small class="trkeys">${t("tourKeys", { n: Math.min(9, numbered.length) })}</small>` : "";
     const question = picked.length > 2 ? t("tourAskAll", { n: this.formatNumber(picked.length) }) : t(picked.length === 2 ? "tourAskBoth" : "fcAsk");
     const both = this.tourAlikeHtml(alike, picked, Boolean(recEntry && !this.tourForAll(recEntry)));
-    const ask = `<section class="trask${this._tourBusy === "*" ? " busy" : ""}" aria-label="${esc(question)}"${this._tourBusy === "*" ? ' aria-busy="true"' : ""}><h4>${esc(question)}</h4>${both}${lead}${first}${rest}${more}<div class="trfoot">${skipBtn}${keysHint}</div>${foot}</section>`;
+    const ask = `<section class="trask${this._tourBusy === "*" ? " busy" : ""}" aria-label="${esc(question)}"${this._tourBusy === "*" ? ' aria-busy="true"' : ""}><h4>${esc(question)}</h4>${both}${lead}${first}${went}${rest}${more}<div class="trfoot">${skipBtn}${keysHint}</div>${foot}</section>`;
     const rows = lists.map(l => `<div class="trlistbox"><h4>${esc(l.head)}</h4>${l.note ? `<p>${esc(l.note)}</p>` : ""}${l.rows.length ? this.fcRowList(l.id, l.rows) : ""}</div>`).join("");
     const below = `${chart}${body}${rows}`;
     return `<section class="panel fccard trcard${this.fcAnim(anim)}"><!--tourbar-->${head}${ask}${below ? `<div class="trrest">${below}</div>` : ""}</section>`;
@@ -351,6 +398,8 @@ class TourCardsMixin {
     // The buttons of other parts of the panel are bound there.
     root.querySelectorAll("[data-tour-answer]:not([data-tour-way])").forEach(el => el.onclick = () => this.tourAnswer(el.dataset.tourAnswer));
     root.querySelectorAll("[data-tour-way]").forEach(el => el.addEventListener("click", ev => { if (this.tourHeld()) { ev.preventDefault(); ev.stopImmediatePropagation(); } }, true));
+    root.querySelectorAll("[data-tour-way][data-ha-path]").forEach(el => el.addEventListener("click", () => this.tourLeave()));
+    root.querySelector("[data-tour-look]")?.addEventListener("click", () => this.tourLook());
     root.querySelector("[data-tour-limit]")?.addEventListener("submit", ev => { ev.preventDefault(); this.tourLimitSet(Math.round(Number(ev.target.querySelector("[data-tour-limit-days]").value))); });
     root.querySelector("[data-tour-alike]")?.addEventListener("change", ev => this.tourAlikeSet(ev.target.checked));
     root.querySelectorAll("[data-tour-alike-one]").forEach(el => el.addEventListener("change", () => this.tourAlikeOne(el.dataset.tourAlikeOne, el.checked)));

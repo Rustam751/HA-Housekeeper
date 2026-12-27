@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"8020a72b6d"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"0f3f19da93"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"f848a28046"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"1b893ec895"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"ba1dda4cf2"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"9417aaedf4"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"0bbf620d63"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"dc5ac9ea40"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"b98c8a26c0"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"ad9c8c3dde"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"0d5f32c86f"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"80dcd1a995"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"9110a0ba9b"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"a38ac84bc4"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"bf3100f251"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"ecd5a8555e"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"a1d445a767"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"3b3ca68a03"}];
 
 const TEXT = {
   de: {
@@ -2160,7 +2160,7 @@ class StylesMixin {
       .trmoreways{margin-top:12px}.trmoreways>summary{margin-bottom:6px;padding:6px 0;color:var(--hk-blue-text);font-weight:600;cursor:pointer}.trfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}.trfoot .btn{margin-left:-10px}.trkeys{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}@media(hover:none){.trans kbd,.trkeys{display:none}}
       @container (min-width:880px){.trcols{grid-template-columns:300px minmax(0,1fr)}.trfold{display:none}.trlead{display:block;padding:14px 16px 12px}.trall{display:block}}
       .main:has(.trcols){max-width:1210px}.trask{padding-top:18px;border-top:1px solid var(--hk-border)}.trname>div{flex:1;min-width:0}.trname h3{width:fit-content;max-width:100%}.trabout{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;margin:-4px -8px 0 0;padding:4px 8px;border:0;border-radius:8px;background:none;color:var(--hk-blue-text);font:inherit;font-size:calc(13px*var(--hk-fs,1));font-weight:600;cursor:pointer}.trabout ha-icon{--mdc-icon-size:18px}.trabout:hover{background:var(--hk-soft)}.trabout:focus-visible{outline:2px solid var(--hk-blue);outline-offset:2px}
-      .trrec .fceyebrow{display:block;margin-bottom:4px}.trrec>.trans{margin-bottom:0;padding:12px 14px}.trrec>.trwhy{margin-top:6px}.trlines{border:1px solid var(--hk-border);border-radius:10px;overflow:hidden}.trlines>.trans{align-items:center;min-height:46px;margin:0;padding:8px 14px;border:0;border-radius:0}.trlines>*+.trans{border-top:1px solid var(--hk-border)}.trlines>.trans>ha-icon{margin-top:0}.trlines>.trans>span{display:flex;align-items:baseline;gap:2px 12px}.trlines>.trans small{flex:1;text-align:right}.trlines>.trans em{flex:none;margin-top:0}.trlines>.trans:focus-visible{outline-offset:-2px}.trlines>.trform{margin:0;border:0;border-top:1px solid var(--hk-border);border-radius:0;background:var(--hk-soft)}
+      .trrec .fceyebrow{display:block;margin-bottom:4px}.trrec>.trans{margin-bottom:0;padding:12px 14px}.trrec>.trwhy{margin-top:6px}.trwent{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}.trwent>.notice{flex:1 1 260px;margin:0}.trlines{border:1px solid var(--hk-border);border-radius:10px;overflow:hidden}.trlines>.trans{align-items:center;min-height:46px;margin:0;padding:8px 14px;border:0;border-radius:0}.trlines>*+.trans{border-top:1px solid var(--hk-border)}.trlines>.trans>ha-icon{margin-top:0}.trlines>.trans>span{display:flex;align-items:baseline;gap:2px 12px}.trlines>.trans small{flex:1;text-align:right}.trlines>.trans em{flex:none;margin-top:0}.trlines>.trans:focus-visible{outline-offset:-2px}.trlines>.trform{margin:0;border:0;border-top:1px solid var(--hk-border);border-radius:0;background:var(--hk-soft)}
       .trall h3.trgh{display:flex;justify-content:space-between;gap:10px;margin:14px 18px 4px 16px}.trgh span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trgh em{font-style:normal;font-variant-numeric:tabular-nums}.tralike{margin:0 0 14px;border:1px solid var(--hk-border);border-radius:10px}.tralike label{display:flex;align-items:center;gap:10px;min-height:36px;padding:4px 14px;cursor:pointer}.tralike>label{align-items:flex-start;padding:10px 14px}.tralike input{flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:var(--hk-blue)}.tralike label>span{flex:1;min-width:0;overflow-wrap:anywhere}.tralike small{color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1))}.tralike>label small{display:block}.tralikes{max-height:228px;overflow:auto;padding:4px 0;border-top:1px solid var(--hk-border)}.trask.busy{opacity:.6;pointer-events:none}.trfacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:16px 0 0;border:1px solid var(--hk-border);border-radius:10px}.trfacts>div{min-width:0;padding:10px 14px}.trfacts>div+div{border-left:1px solid var(--hk-border)}.trfacts dt{color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1))}.trfacts dd{margin:1px 0 0;font-size:calc(16px*var(--hk-fs,1));font-weight:600;font-variant-numeric:tabular-nums}.trfacts small{display:block;color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1));font-weight:400}
       @container (max-width:620px){.trcard{padding:16px}.trlines>.trans>span{display:block}.trlines>.trans small{text-align:left}.trabout{justify-content:center;min-width:44px;min-height:44px;margin:-8px -10px 0 0}.trabout>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.trfacts{grid-template-columns:minmax(0,1fr)}.trfacts>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:baseline;padding:9px 14px}.trfacts>div+div{border-left:0;border-top:1px solid var(--hk-border)}.trfacts dd{margin:0;text-align:right}.trfacts small{font-size:calc(12px*var(--hk-fs,1))}}
       .main:has(.fxpage){max-width:2400px}.fxpage .panel{margin:0}.fxpage>*{margin-bottom:16px}.fxpage>.panel{margin-bottom:16px}.fxsub .link{display:inline;padding:0;min-height:0;font-size:inherit}
@@ -34893,11 +34893,13 @@ class TourAlikeMixin {
 Object.assign(TEXT.de, {
   tourObject: "Alles zu diesem Objekt", tourMoreWays: "Weitere Möglichkeiten", tourPlanTag: "wird vorgemerkt", tourPageTag: "öffnet eine eigene Seite", tourHaTag: "öffnet Home Assistant", tourSkip: "Überspringen", tourTakeBack: "Antwort zurücknehmen", tourFinal: "Das ist schon ausgeführt oder eingestellt und lässt sich hier nicht zurücknehmen.", tourAnsweredAt: "Beantwortet am {date}", tourUntil: "Kommt am {date} wieder.", tourToOpen: "Weiter mit den offenen Karten", tourKeys: "Zahlentasten 1 bis {n} antworten", tourWrongShort: "Housekeeper liegt falsch, der Befund verschwindet", tourNoteShort: "Künftig nicht mehr melden", tourFactLast: "Letzte Meldung", tourFactLimit: "Limit", tourFactPause: "Längste Pause bisher", tourLimitDefault: "Standard", tourLimitOwn: "selbst gesetzt", tourPauseNone: "nicht bekannt",
   tourRestAsk: "In wie vielen Tagen soll Housekeeper wieder fragen?", tourRestWhen: "Am {date}. In Home Assistant ändert sich nichts.", tourRestOne: "Nur diese {n}", tourRestN: "{n} Befunde", tourRestN1: "{n} Befund",
+  tourWentAway: "Angemeldet? Housekeeper sieht nach, sobald du zurück bist.", tourWentLook: "Housekeeper sieht nach …", tourWentOpen: "Noch offen: Home Assistant wartet weiter auf die Anmeldung.",
   tourNormalYes: "Ja, das ist normal", tourNormalHint: "Setzt die Notiz „{note}“. Housekeeper meldet das Gerät dann nicht mehr.", tourOtherNote: "Andere Notiz", tourAllNormal: "Alle {n} sind normal", tourAllNormalTitle: "Sind alle {n} Geräte normal?", tourAllNormalText: "Diese {n} Geräte bekommen die Notiz „{note}“ und werden dann nicht mehr gemeldet: {names}.",
 });
 Object.assign(TEXT.en, {
   tourObject: "Everything about this object", tourMoreWays: "More options", tourPlanTag: "added to the plan", tourPageTag: "opens a page of its own", tourHaTag: "opens Home Assistant", tourSkip: "Skip", tourTakeBack: "Take the answer back", tourFinal: "This has been carried out or set already and cannot be taken back here.", tourAnsweredAt: "Answered on {date}", tourUntil: "Comes back on {date}.", tourToOpen: "Go on with the open cards", tourKeys: "Number keys 1 to {n} answer", tourWrongShort: "Housekeeper is wrong, the finding goes away", tourNoteShort: "Not reported any more from now on", tourFactLast: "Last report", tourFactLimit: "Limit", tourFactPause: "Longest pause so far", tourLimitDefault: "Default", tourLimitOwn: "set by you", tourPauseNone: "not known",
   tourRestAsk: "In how many days should Housekeeper ask again?", tourRestWhen: "On {date}. Nothing changes in Home Assistant.", tourRestOne: "Only these {n}", tourRestN: "{n} findings", tourRestN1: "{n} finding",
+  tourWentAway: "Logged in? Housekeeper looks as soon as you are back.", tourWentLook: "Housekeeper is looking …", tourWentOpen: "Still open: Home Assistant is still waiting for the login.",
   tourNormalYes: "Yes, that is normal", tourNormalHint: "Sets the note “{note}”. Housekeeper then no longer reports the device.", tourOtherNote: "Another note", tourAllNormal: "All {n} are normal", tourAllNormalTitle: "Are all {n} devices normal?", tourAllNormalText: "These {n} devices get the note “{note}” and are then no longer reported: {names}.",
 });
 const TOUR_ALL_MOST = 200, TOUR_NAMES = 18, TOUR_ASK_FROM = 50; // the history keeps the targets of an entry up to 200
@@ -35038,10 +35040,55 @@ class TourCardsMixin {
     const fix = answers.fix.slice(0, FIX_SHOWN), over = answers.fix.slice(FIX_SHOWN);
     const groups = [{ id: "sort", name: t("fixGroupSort"), sub: t("fixGroupSortSub"), rows: answers.sort }, { id: "fix", name: t("fixGroupFix"), sub: t("fixGroupFixShort"), rows: fix }];
     if (fix.some(e => e.rec)) groups.reverse();
+    // A login is nothing to wait for: how long it has been open is no reason, only what hangs on it is one.
+    const login = f.rule_id === "config_entry.reauth", rec = login && answers.rec?.act === "fix" && this.fcCovered(f) < 5 ? { ...answers.rec, body: "" } : answers.rec;
     return this.tourCard({
       anim: `${n}:${keys.join()}`, card: { n, key, keys, f, many, critical: answers.critical || picked.some(x => this.findingCritical(x)), key1: alike[0]?.key, alike: alike.length > 1 ? alike.map(x => x.key) : null, picked: picked.map(x => x.key) }, alike, picked, icon: at.icon, name: n === 2 && asked ? card.question.replace("\u0001", titled.plain) : titled.plain, fresh: at.fresh, line: card.objLine, chips, what: facts.what, may: facts.may, facts: stale ? this.tourStaleFacts(f) : [],
-      chart: many && !main ? "" : this.fxChart(f), lists: facts.lists, object: obj ? key : "", groups, over, menu: answers.more([]), rec: answers.rec, skip: true,
+      chart: many && !main ? "" : this.fxChart(f), lists: facts.lists, object: obj ? key : "", groups, over, menu: answers.more([]), rec, skip: true, went: login ? this.tourWentHtml(f.key) : "", login,
     });
+  }
+
+  // The way to a new login leads to Home Assistant: from then on the card says that Housekeeper looks again, and how that went.
+  tourLeave() {
+    const c = this._tourCard, obj = c && this.findObject(this.findingKey(c.f));
+    if (!c?.login) return;
+    this.tourWent = { key: c.f.key, stage: c.n, name: obj?.name || c.f.object_id, state: "away" };
+    this.render();
+  }
+
+  tourWentHtml(key) {
+    const went = this.tourWent?.key === key ? this.tourWent.state : "";
+    if (!went) return "";
+    const [tone, text] = { away: ["info", "tourWentAway"], look: ["info", "tourWentLook"], open: ["warn", "tourWentOpen"], error: ["warn", "fixLiveError"] }[went];
+    return `<div class="trwent">${this.notice(tone, this.t(text))}<button type="button" class="btn" data-tour-look${went === "look" || this.busy ? " disabled" : ""}><ha-icon icon="mdi:magnify"></ha-icon>${this.t("fcRecheckBtn")}</button></div>`;
+  }
+
+  // A quick look whether Home Assistant still asks for the login; only when it does not, a scan, which closes the finding.
+  async tourLook() {
+    const went = this.tourWent;
+    if (!went || went.state === "look" || this.busy) return;
+    went.state = "look"; this.render();
+    let result;
+    try { ({ result } = await this._hass.callWS({ type: "ha_housekeeper/fix_check", finding_key: went.key })); } catch (err) { result = err?.code === "not_found" ? "gone" : "error"; }
+    if (this.tourWent !== went) return;
+    if (!["open", "error"].includes(result)) {
+      // Not in the latest scan any more: that one is only fetched.
+      await this.load(result !== "gone");
+      if (this.tourWent !== went) return;
+      result = this.error ? "error" : "open";
+    }
+    went.state = result;
+    this.render();
+  }
+
+  // After each load of the findings: the one whose login was opened is gone, by the look of the card or a scan in the background.
+  tourWentSettle() {
+    const went = this.tourWent;
+    if (!went || this.data?.meta?.preliminary || (this.data?.findings || []).some(f => f.key === went.key)) return;
+    this.tourWent = null;
+    if (!this.fc?.state) return;
+    this.fcLogAdd({ stage: went.stage, key: went.key, keys: [went.key], n: 1, action: "fixed", name: went.name });
+    this.toast(this.t("fcRecheckDone"));
   }
 
   // The figures that decide whether a silent sensor is out or only slow: its last report, the limit, the longest pause.
@@ -35057,11 +35104,11 @@ class TourCardsMixin {
 
   // The card, from top to bottom: what is the matter (with the figures ``facts`` that decide it), "What should happen?",
   // then what else is known.
-  tourCard({ anim, card, icon, name, fresh, line, chips, what, may, facts = [], chart = "", lists = [], body = "", object, groups, over = [], menu = [], rec, skip, lead = "", foot = "", alike = [], picked = [] }) {
+  tourCard({ anim, card, icon, name, fresh, line, chips, what, may, facts = [], chart = "", lists = [], body = "", object, groups, over = [], menu = [], rec, skip, lead = "", foot = "", went = "", login = false, alike = [], picked = [] }) {
     const t = (k, p) => this.t(k, p), esc = v => this.esc(v), id = card.keys.join();
     const all = groups.flatMap(g => g.rows), recEntry = all.find(e => e.rec && !e.off) || null;
     const numbered = [...(recEntry ? [recEntry] : []), ...groups.flatMap(g => g.rows.filter(e => e !== recEntry))];
-    this._tourCard = { ...card, id, entries: [...numbered, ...over], numbered };
+    this._tourCard = { ...card, id, login, entries: [...numbered, ...over], numbered };
     // The ways of a finding come a moment after its card: a click or key on its way was meant for the order before.
     const order = numbered.map(e => e.id).join("\n");
     if (this._tourOrder?.id === id && this._tourOrder.order !== order) this._tourSaid = Date.now();
@@ -35081,7 +35128,7 @@ class TourCardsMixin {
     const keysHint = numbered.length > 1 ? `<small class="trkeys">${t("tourKeys", { n: Math.min(9, numbered.length) })}</small>` : "";
     const question = picked.length > 2 ? t("tourAskAll", { n: this.formatNumber(picked.length) }) : t(picked.length === 2 ? "tourAskBoth" : "fcAsk");
     const both = this.tourAlikeHtml(alike, picked, Boolean(recEntry && !this.tourForAll(recEntry)));
-    const ask = `<section class="trask${this._tourBusy === "*" ? " busy" : ""}" aria-label="${esc(question)}"${this._tourBusy === "*" ? ' aria-busy="true"' : ""}><h4>${esc(question)}</h4>${both}${lead}${first}${rest}${more}<div class="trfoot">${skipBtn}${keysHint}</div>${foot}</section>`;
+    const ask = `<section class="trask${this._tourBusy === "*" ? " busy" : ""}" aria-label="${esc(question)}"${this._tourBusy === "*" ? ' aria-busy="true"' : ""}><h4>${esc(question)}</h4>${both}${lead}${first}${went}${rest}${more}<div class="trfoot">${skipBtn}${keysHint}</div>${foot}</section>`;
     const rows = lists.map(l => `<div class="trlistbox"><h4>${esc(l.head)}</h4>${l.note ? `<p>${esc(l.note)}</p>` : ""}${l.rows.length ? this.fcRowList(l.id, l.rows) : ""}</div>`).join("");
     const below = `${chart}${body}${rows}`;
     return `<section class="panel fccard trcard${this.fcAnim(anim)}"><!--tourbar-->${head}${ask}${below ? `<div class="trrest">${below}</div>` : ""}</section>`;
@@ -35240,6 +35287,8 @@ class TourCardsMixin {
     // The buttons of other parts of the panel are bound there.
     root.querySelectorAll("[data-tour-answer]:not([data-tour-way])").forEach(el => el.onclick = () => this.tourAnswer(el.dataset.tourAnswer));
     root.querySelectorAll("[data-tour-way]").forEach(el => el.addEventListener("click", ev => { if (this.tourHeld()) { ev.preventDefault(); ev.stopImmediatePropagation(); } }, true));
+    root.querySelectorAll("[data-tour-way][data-ha-path]").forEach(el => el.addEventListener("click", () => this.tourLeave()));
+    root.querySelector("[data-tour-look]")?.addEventListener("click", () => this.tourLook());
     root.querySelector("[data-tour-limit]")?.addEventListener("submit", ev => { ev.preventDefault(); this.tourLimitSet(Math.round(Number(ev.target.querySelector("[data-tour-limit-days]").value))); });
     root.querySelector("[data-tour-alike]")?.addEventListener("change", ev => this.tourAlikeSet(ev.target.checked));
     root.querySelectorAll("[data-tour-alike-one]").forEach(el => el.addEventListener("change", () => this.tourAlikeOne(el.dataset.tourAlikeOne, el.checked)));
@@ -36544,7 +36593,7 @@ class FcQueueMixin {
     const more = over => {
       const menu = over.map(e => ({ icon: e.icon, name: e.name, hint: e.hint, attrs: `data-fc-pick="${esc(e.id)}"` }));
       if (obj && fixable && (this.fixItems(obj, key).items.some(it => !it.plan && !it.ap) || !this.fixItems(obj, key).items.length)) menu.push({ icon: "mdi:tools", name: t("fixOpenActions"), hint: t("fixMoreActionsHint"), attrs: `data-fix-object="${esc(key)}"` });
-      if (f.topic === "broken_references") menu.push({ icon: "mdi:check", name: t("fcRecheckBtn"), hint: t(this.fcRecheckState?.key === f.key ? "fcRecheckOpen" : "fcRecheckAsk"), attrs: `data-fc-recheck="${esc(f.key)}"${this.busy ? " disabled" : ""}` });
+      if (f.topic === "broken_references" || f.rule_id === "config_entry.reauth") menu.push({ icon: "mdi:check", name: t("fcRecheckBtn"), hint: t(this.fcRecheckState?.key === f.key ? "fcRecheckOpen" : "fcRecheckAsk"), attrs: `data-fc-recheck="${esc(f.key)}"${this.busy ? " disabled" : ""}` });
       menu.push({ icon: "mdi:open-in-new", name: t("fcOwnPage"), hint: t("fcAllWaysText"), attrs: keys.length > 1 ? `data-fix-many-keys="${esc(JSON.stringify(keys))}"` : `data-fix-open="${esc(f.key)}"` });
       return menu;
     };
@@ -36923,6 +36972,7 @@ class FcRecommendMixin {
   async fcRecheck(key) {
     if (this.busy) return;
     this.fcRecheckState = null;
+    if (this.tourWent?.key === key) this.tourWent = null; // said here
     // The object may be gone after the scan (it was deleted): its name and stage are taken first.
     const before = this.data?.findings?.find(x => x.key === key), stage = this.fcWiz?.step;
     const name = before ? this.findObject(this.findingKey(before))?.name || before.object_id : "";
@@ -37574,7 +37624,7 @@ class HAHousekeeperPanel extends HTMLElement {
   // Scans also run in the background (every few hours); an open panel would keep showing the old one.
   // Once a minute, and when the tab is shown again, the time of the last scan is asked for; a newer one reloads like after a scan of its own.
   startScanWatch() {
-    this._onVisible = () => { if (!globalThis.document?.hidden) this.checkNewScan(); };
+    this._onVisible = () => { if (globalThis.document?.hidden) return; if (this.tourWent && !this.busy) this.tourLook(); else this.checkNewScan(); };
     globalThis.document?.addEventListener?.("visibilitychange", this._onVisible);
     this._scanWatch = globalThis.setInterval?.(() => this.checkNewScan(), SCAN_WATCH_MS);
   }
@@ -37723,6 +37773,7 @@ class HAHousekeeperPanel extends HTMLElement {
       this.data = await this._hass.callWS({ type: fresh ? "ha_housekeeper/scan" : "ha_housekeeper/inventory" });
       // The effect of each rule is from the last scan: a loaded list is renewed with the new one.
       if (this.exc && this.data?.meta?.scanned_at !== scannedBefore) this._hass.callWS({ type: "ha_housekeeper/exceptions" }).then(exc => { this.exc = exc; this.render(); }, () => {});
+      this.tourWentSettle();
       this.firstContact();
       this.pruneSelections();
       if (this.data?.meta?.scanned_at !== scannedBefore) this.forgetScanViews();

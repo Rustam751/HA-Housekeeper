@@ -9679,7 +9679,10 @@
 "cpnAppLater": "76e455ff",
 "CALLS": "f46f5990",
 "relIn_CALLS": "69f9ab02",
-"relOut_CALLS": "27a391d4"
+"relOut_CALLS": "27a391d4",
+"tourWentAway": "3bf8deab",
+"tourWentLook": "f35156df",
+"tourWentOpen": "220fca4c"
 },
 "setup": {
 "title": "644c2647",

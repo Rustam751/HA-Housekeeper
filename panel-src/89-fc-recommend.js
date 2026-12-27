@@ -238,6 +238,7 @@ class FcRecommendMixin {
   async fcRecheck(key) {
     if (this.busy) return;
     this.fcRecheckState = null;
+    if (this.tourWent?.key === key) this.tourWent = null; // said here
     // The object may be gone after the scan (it was deleted): its name and stage are taken first.
     const before = this.data?.findings?.find(x => x.key === key), stage = this.fcWiz?.step;
     const name = before ? this.findObject(this.findingKey(before))?.name || before.object_id : "";
