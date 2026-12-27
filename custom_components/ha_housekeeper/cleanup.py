@@ -2048,6 +2048,7 @@ INTERNAL_RESULT_KEYS = frozenset({"restore", "counter"})
 INTERNAL_SOURCE_KEYS = frozenset({"before", "file_before", "file_after_hash"})
 
 
+NAME_LIST_LIMIT = 5
 OBJECT_LIST_LIMIT = (
     300  # objects per plan in the journal list; the panel only marks findings with them
 )
@@ -2065,6 +2066,21 @@ def _undoable(action: dict[str, Any]) -> bool:
         return True
     result = action["result"]  # merged statistics return only from a backup
     return bool(result.get("sources" if result.get("mode") == METER_REFERENCE_MODE else "take_id"))
+
+
+def _kind_counts(plan: dict[str, Any]) -> dict[str, int]:
+    """How many objects each kind is about: all of a preview or a running plan, else what was done.
+
+    What was undone since counts as well, so the list can say what was taken back.
+    """
+    ran = (plan.get("executed") or plan.get("run")) and plan.get("status") not in RUN_STATES
+    objects: dict[str, set[str]] = {}
+    for action in plan.get("actions", []):
+        if ran and (action.get("result") or {}).get("state") not in ("done", "undone"):
+            continue
+        if action.get("kind") and action.get("object_id"):
+            objects.setdefault(action["kind"], set()).add(action["object_id"])
+    return {kind: len(ids) for kind, ids in sorted(objects.items())}
 
 
 def plan_summary(plan: dict[str, Any]) -> dict[str, Any]:
@@ -2091,6 +2107,15 @@ def plan_summary(plan: dict[str, Any]) -> dict[str, Any]:
         # The full number and the kinds of what was done, for the "Done" list of the findings page.
         "done_count": len(done_objects),
         "kinds": sorted({a["kind"] for a in actions if a.get("kind") and _done(a)}),
+        "kind_counts": _kind_counts(plan),
+        # The first five in the order of the plan; what was removed has no name anywhere else.
+        "names": list(
+            {
+                a["object_id"]: a.get("name") or a["object_id"]
+                for a in actions
+                if a.get("object_id")
+            }.values()
+        )[:NAME_LIST_LIMIT],
         # Apart from the rest, so a sensor the plan only disabled does not pass for a repaired one.
         "repaired": sorted(
             {a["object_id"] for a in actions if a.get("kind") in REPAIR_KINDS and _done(a)}

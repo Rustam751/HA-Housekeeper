@@ -333,6 +333,8 @@ class PlanSummary(TypedDict):
     done_objects: list[str]
     done_count: int
     kinds: list[str]
+    kind_counts: dict[str, int]
+    names: list[str]
     repaired: list[str]
 
 

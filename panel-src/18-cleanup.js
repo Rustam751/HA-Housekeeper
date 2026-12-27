@@ -1117,6 +1117,7 @@ class CleanupMixin {
 
   // Every plan from Cleanup and Repair: what changed, what was checked, and what can be undone.
   journalView() {
+    if (!this.isClassic()) return this.journalViewNew();
     this.ensureJournal();
     const plans = this.journal || [];
     const fuState = plan => this.followupState(plan);

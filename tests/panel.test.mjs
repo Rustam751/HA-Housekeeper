@@ -14022,3 +14022,39 @@ test("repair lists wrong values, missing references and silent devices with the 
   el.counterScan = { available: false, items: [] }; el.lv.wl_repair_list.f = {}; html = el.repairView();
   assert.ok(html.includes(el.t("counterNoRecorder"))); assert.match(html, /<b>–<\/b>/); assert.ok(!html.includes("data-counter-scan"));
 });
+
+test("the journal says in words what a plan did and what waits", async () => {
+  const env = panel("en"), { el, shadow } = env, ago = h => new Date(Date.now() - h * 36e5).toISOString(), sent = [];
+  let detail = async () => ({ plan_id: "reg", actions: [], followup: { state: "regression", new: [{ classification: "problem", object_id: "automation.c" }] } });
+  el._hass = { language: "en", callWS: async msg => { sent.push(msg); return msg.type.endsWith("plan_detail") ? detail() : {}; } };
+  el.data = DATA; el.view = "journal"; el.prefs.pages = "new"; el._fxMode = "split"; el.render = () => {}; el.defer = fn => fn(); el.removed = [{ object_id: "x", name: "Old bridge", kind: "remove_device", group: "device", at: ago(9), irreversible: true }, { object_id: "y", name: "Comes back", kind: "remove_entity", group: "entity", at: ago(8) }]; el.purges = [];
+  const plan = (plan_id, status, kind_counts, x = {}) => { const ran = status !== "dry_run", n = Object.values(kind_counts || {}).reduce((a, b) => a + b, 0); return { plan_id, status, created_at: ago(2), executed: ran, run: ran, finished_at: ran ? ago(1) : null, undoable: false, summary: { total: n, ok: n, review: 0, blocked: 0 }, followup: null, objects: [], done_objects: [], done_count: ran ? n : 0, kinds: [], kind_counts, names: ["Lamp <b>", "Two", "Three"], repaired: [], ...x }; };
+  const rows = html => [...html.matchAll(/data-wl-row="([^"]+)"/g)].map(m => m[1]).join(), row = (html, id) => html.split(`data-wl-row="${id}"`)[1].split('data-wl-row="')[0];
+  const cells = html => [...html.matchAll(/data-wl-filter="step\|(\w+)" aria-pressed="\w+"><b>([\d,]+)/g)].map(m => `${m[1]} ${m[2]}`).join();
+  el.journal = [plan("ok", "verified", { disable_entity: 2 }), plan("reg", "verified", { disable_entity: 1 }, { followup: "regression", created_at: ago(90) }), plan("ack", "verified", { remove_device: 1 }, { followup: "acknowledged" }), plan("pre", "dry_run", { disable_entity: 3 }), plan("ai", "dry_run", { replace_references: 1 }, { via: "mcp" }), plan("old", "dry_run", { remove_entity: 2 }, { created_at: ago(30) }),
+    plan("run", "running", { disable_entity: 4 }), plan("bak", "backup", { disable_entity: 1 }), plan("watch", "executed", { disable_entity: 1, remove_entity: 2 }, { followup: "watching", followup_until: ago(-5) }), plan("part", "partial", { a: 1, disable_entity: 5, remove_entity: 2 }, { summary: { total: 9, ok: 8, review: 0, blocked: 1 } }), plan("stop", "aborted", {}), plan("back", "undone", { disable_entity: 2 }), plan("some", "partially_undone", { from_the_future: 5 }), plan("before", "verified", undefined, { summary: { total: 7, ok: 7, review: 0, blocked: 0 }, names: undefined })];
+  let html = el.journalView();
+  assert.equal(cells(html), "you 4,watch 3,done 7"); assert.ok(rows(html).startsWith("reg,"), "a setback comes first");
+  const step = Object.fromEntries(el.journal.map(p => [p.plan_id, el.planStep(p)]));
+  assert.deepEqual(Object.entries(step).filter(([, s]) => s === "you").map(([id]) => id).sort().join(), "ai,old,pre,reg"); assert.deepEqual(Object.entries(step).filter(([, s]) => s === "watch").map(([id]) => id).sort().join(), "bak,run,watch");
+  const title = id => el.planTitle(el.journal.find(p => p.plan_id === id));
+  assert.equal(title("ok"), "2 entities disabled"); assert.equal(title("pre"), "Disable 3 entities"); assert.equal(title("ack"), "1 device removed"); assert.equal(title("run"), "Disable 4 entities");
+  assert.equal(title("back"), "2 entities disabled, then undone"); assert.equal(title("watch"), "2 entities removed, 1 entity disabled"); assert.equal(title("part"), "5 entities disabled and more"); assert.equal(title("some"), "5 changes, partly undone"); assert.equal(title("stop"), "Nothing changed");
+  assert.ok(title("before").includes(el.formatDate(el.journal.at(-1).created_at)) && row(html, "before").includes("7"), "an older server names no kinds");
+  assert.ok(html.includes("Lamp &lt;b&gt;") && !html.includes("Lamp <b>")); assert.ok(html.includes("Old bridge") && !html.includes("Comes back"));
+  assert.match(row(html, "pre"), /data-merge-sel="pre"|fxlead/); assert.ok(!html.includes('data-merge-sel="ok"'));
+  // The setback names what failed since; it is read once.
+  el.wlOpen = "reg"; el.journalView(); await new Promise(r => setImmediate(r)); html = el.journalView(); el.journalView();
+  assert.match(html, /data-object="automation:automation\.c"/); assert.match(html, /data-followup-done="reg"/); assert.match(html, /class="btn primary" data-plan-open="reg"/); assert.equal(sent.filter(m => m.type.endsWith("plan_detail")).length, 1);
+  el._planSince = {}; detail = async () => { throw new Error("no <way>"); }; el.journalView(); await new Promise(r => setImmediate(r)); assert.ok(el.journalView().includes("no &lt;way&gt;"));
+  el.wlOpen = "old"; assert.match(el.journalView(), /class="btn primary" data-plan-renew="old"/);
+  // Only what never ran can be merged or deleted, up to ten at once.
+  el.wlOpen = ""; el.mergeSel = new Set(["pre", "ai", "ok"]); html = el.journalView();
+  assert.match(html, /data-merge >[^<]*2|data-merge\s*>[^<]*\(2\)/); assert.match(html, /data-merge-delete/); assert.ok(!el.mergeSel.has("ok") && !html.includes('data-merge-sel="ok"') && html.includes('data-merge-sel="pre"'));
+  const all = el.journal; el.journal = Array.from({ length: 11 }, (_, i) => plan(`p${i}`, "dry_run", { disable_entity: 1 })); el.mergeSel = new Set(el.journal.map(p => p.plan_id));
+  assert.match(el.journalView(), /data-merge disabled/); el.journal = all; el.mergeSel = new Set();
+  // The ways in show exactly the plans they speak of.
+  const go = data => { const a = { dataset: { jump: "journal", ...data } }; shadow.querySelectorAll = q => (q === "[data-jump]" ? [a] : []); el.bind(); el.viewTab = { journal: "activity" }; a.onclick(); return rows(el.journalView()); };
+  assert.equal(go({ jumpTab: "plans", jumpLf: "journal|follow|regression" }), "reg"); assert.equal(go({ jumpJournal: "ai_open" }), "ai");
+  el.journal = []; el.lv.wl_journal_plans.f = {}; html = el.journalView(); assert.ok(html.includes(el.t("journalEmpty")) && html.includes('data-jump="repair"'));
+});

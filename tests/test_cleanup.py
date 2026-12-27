@@ -390,6 +390,34 @@ def test_the_journal_list_counts_what_was_done_and_names_the_kinds() -> None:
     assert (listed["done_count"], listed["kinds"]) == (1, ["disable_entity"])
 
 
+def test_the_journal_list_counts_each_kind() -> None:
+    from custom_components.ha_housekeeper.cleanup import plan_summary
+
+    steps = [("disable_entity", "s.a"), ("disable_entity", "s.b"), ("remove_entity", "s.c")]
+    actions = [{"kind": kind, "object_id": object_id} for kind, object_id in steps]
+    preview = plan_summary({"plan_id": "p", "status": "dry_run", "actions": actions})
+    assert preview["kind_counts"] == {"disable_entity": 2, "remove_entity": 1}
+    assert preview["kinds"] == []
+
+    states = ["done", "failed", "undone"]
+    ran = [{**a, "result": {"state": s}} for a, s in zip(actions, states, strict=True)]
+    plan = {"plan_id": "p", "status": "partial", "executed": True, "actions": ran}
+    assert plan_summary(plan)["kind_counts"] == {"disable_entity": 1, "remove_entity": 1}
+    assert plan_summary({**plan, "status": "running"})["kind_counts"]["disable_entity"] == 2
+
+
+def test_the_journal_list_keeps_five_names() -> None:
+    from custom_components.ha_housekeeper.cleanup import plan_summary
+
+    actions = [
+        {"kind": "disable_entity", "object_id": f"s.{i}", "name": f"Name {i}"}
+        for i in (6, 5, 4, 3, 2, 1, 0)
+    ]
+    del actions[1]["name"]
+    listed = plan_summary({"plan_id": "p", "actions": [actions[0], *actions]})
+    assert listed["names"] == ["Name 6", "s.5", "Name 4", "Name 3", "Name 2"]
+
+
 def test_a_new_entity_named_twice_or_replaced_itself_blocks_both_sides() -> None:
     objects = [entity(i, "active") for i in ("light.a", "light.b", "light.c", "light.n")]
     requests = [

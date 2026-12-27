@@ -97,7 +97,7 @@ for (const view of ["monitor", "autopause", "reminders", "checklog", "storage", 
 for (const view of ["cleanup", "repair", "journal", "exceptions"]) {
   Object.assign(VIEWS, { [`${view}_new`]: `view=${view}&demo=care`, [`${view}_open`]: `view=${view}&demo=care&wopen=1`, [`${view}_classic`]: `view=${view}&demo=care&fpage=classic` });
 }
-Object.assign(VIEWS, { cleanup_picked: "view=cleanup&demo=care&wpick=5", cleanup_stats: "view=cleanup&demo=care&vtab=stats" });
+Object.assign(VIEWS, { cleanup_picked: "view=cleanup&demo=care&wpick=5", journal_picked: "view=journal&demo=care&wpick=3", cleanup_stats: "view=cleanup&demo=care&vtab=stats" });
 for (const tab of ["folder", "misc", "starts"]) VIEWS[`storage_${tab}`] = `view=storage&demo=1&vtab=${tab}`;
 // The cleanup tour: the start, a card of each stage, an answered one, the end, and the classic form.
 for (const n of [0, 1, 2, 3, 4, 5, 6]) VIEWS[`tour_${n}`] = `tour=${n}`;

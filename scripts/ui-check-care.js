@@ -67,7 +67,7 @@
     data.meta.object_count = objects.length; data.meta.quarantine_days = 14; data.meta.status_counts = {}; for (const o of objects) data.meta.status_counts[o.status] = (data.meta.status_counts[o.status] || 0) + 1;
   };
   window.CARE = (t, msg) => {
-    if (t.endsWith("/plan_detail")) { const p = PLANS.find(x => x.plan_id === msg.plan_id); return { ...p, actions: (p.objects || []).map(object_id => ({ kind: Object.keys(p.kind_counts)[0], object_id, name: object_id, verdict: "ok", reasons: [], used_by: [], result: { state: "done" } })), followup_result: null }; }
+    if (t.endsWith("/plan_detail")) { const p = PLANS.find(x => x.plan_id === msg.plan_id); return { ...p, actions: (p.objects || []).map(object_id => ({ kind: Object.keys(p.kind_counts)[0], object_id, name: object_id, verdict: "ok", reasons: [], used_by: [], result: { state: "done" } })), followup: p.followup === "regression" ? { state: "regression", new_count: 1, new: [{ classification: "problem", object_id: "automation.flur" }] } : null }; }
     if (t.endsWith("/plan_list")) return { plans: PLANS, purges: [], removed: REMOVED };
     if (t.endsWith("/exceptions")) return EXC;
     if (/\/sensor_watch(_do)?$/.test(t)) return WATCH;
