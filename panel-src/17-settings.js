@@ -254,11 +254,29 @@ class SettingsMixin {
     return days !== null && days >= MARK_QUIET_DAYS ? "quiet" : "rests";
   }
 
+  // Every decision about a finding: the ones that hide it, the ones whose time ran out, and those resting while it is away.
+  decisionList() { return [...(this.data?.findings || []).filter(f => (f.ignored && f.ignored_by === "user") || (f.resurfaced && !f.ignored)), ...this.restingDecisions()]; }
+
+  // What was left out under the rules or under the ways in from outside is listed there.
+  keptElsewhere() {
+    const kept = this.data?.policy_decisions || {};
+    const where = [["rules", "polKeptRules", 'data-jump="policies" data-jump-tab="violations" data-policy-hidden-on'], ["inbound", "polKeptInbound", 'data-jump="dataflow"']]
+      .filter(([k]) => kept[k]).map(([k, text, jump]) => `${this.tCount(text, kept[k])} <button type="button" class="link" ${jump}>${this.t("polKeptShow")}</button>`).join(" · ");
+    return where ? `<p class="factnote pad">${where}</p>` : "";
+  }
+
+  // What the notes do right now: how many findings each hides, and the days without an outage after which one asks whether it is still needed.
+  marksNow() {
+    const count = new Map();
+    for (const f of this.data?.findings || []) if (f.ignored_by === "mark") { const owner = this.markOwner(f); if (owner) count.set(owner, (count.get(owner) || 0) + 1); }
+    const hides = o => count.get(this.objectKey(o)) || 0;
+    return { hides, quiet: o => (!o.mark_due && !hides(o) ? this.markQuietDays(o) : null) };
+  }
+
   // The findings with a status of their own, as a list: the ones whose time ran out (due) first, then the ones that hide
   // their finding, then the resting ones under a head of their own. Marks, rules and labels have their own cards.
   statusCard() {
-    const resting = this.restingDecisions();
-    const list = [...(this.data?.findings || []).filter(f => (f.ignored && f.ignored_by === "user") || (f.resurfaced && !f.ignored)), ...resting];
+    const list = this.decisionList();
     const sel = (this.decSel ||= new Set());
     for (const key of [...sel]) if (!list.some(f => f.key === key)) sel.delete(key);
     const state = f => (f.ignored ? this.decidedState(f) : "due"), now = f => this.decisionNow(f);
@@ -306,23 +324,14 @@ class SettingsMixin {
     const n = sel.size;
     const tools = list.length ? `<div class="toolbar${n ? "" : " nosel"}">${this.selTools("decided", n, "data-dec-clear")}<span class="toolgap"></span>${n ? `<button type="button" class="btn" data-dec-remove><ha-icon icon="mdi:delete-outline"></ha-icon>${this.t("decRemoveN", { n: this.formatNumber(n) })}</button>` : ""}</div>` : "";
     const body = refined.length ? table : `<div class="emptymsg">${list.length ? this.noMatches("decided") : `<ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.t("decStatusNone")}`}</div>`;
-    // What was left out under the rules or under the ways in from outside is listed there.
-    const kept = this.data?.policy_decisions || {};
-    const where = [["rules", "polKeptRules", 'data-jump="policies" data-jump-tab="violations" data-policy-hidden-on'], ["inbound", "polKeptInbound", 'data-jump="dataflow"']]
-      .filter(([k]) => kept[k]).map(([k, text, jump]) => `${this.tCount(text, kept[k])} <button type="button" class="link" ${jump}>${this.t("polKeptShow")}</button>`).join(" · ");
-    const elsewhere = where ? `<p class="factnote pad">${where}</p>` : "";
-    return `<section class="panel" id="hk-sec-status"><div class="panelhead"><div><h2>${this.t("decStatusTitle")} (${this.formatNumber(list.length)})</h2><p>${this.t("decStatusHint")}</p></div></div>${bar}${tools}${body}${pg.footer}${elsewhere}</section>`;
+    return `<section class="panel" id="hk-sec-status"><div class="panelhead"><div><h2>${this.t("decStatusTitle")} (${this.formatNumber(list.length)})</h2><p>${this.t("decStatusHint")}</p></div></div>${bar}${tools}${body}${pg.footer}${this.keptElsewhere()}</section>`;
   }
 
   // Every mark, also one that hides nothing right now: what it says, when it applies and what it does at the moment.
   marksCard() {
     const list = (this.data?.objects || []).filter(o => o.mark);
-    const hides = new Map();
-    for (const f of this.data?.findings || []) if (f.ignored_by === "mark") { const owner = this.markOwner(f); if (owner) hides.set(owner, (hides.get(owner) || 0) + 1); }
-    const keyOf = o => `${o.object_type}:${o.object_id}`;
-    // A mark on an object that has run without a gap for a long time asks whether it is still needed.
-    const quiet = o => (!o.mark_due && !hides.get(keyOf(o)) ? this.markQuietDays(o) : null), isQuiet = o => quiet(o) !== null;
-    const effect = o => (o.mark_due ? this.t("markEffDue") : o.mark.kind === "keep" ? this.t("markEffKeep") : hides.get(keyOf(o)) ? this.tCount("markEffHides", hides.get(keyOf(o))) : isQuiet(o) ? this.t("markEffQuiet", { n: this.formatNumber(quiet(o)) }) : this.t("markEffNone"));
+    const keyOf = o => `${o.object_type}:${o.object_id}`, { hides, quiet } = this.marksNow(), isQuiet = o => quiet(o) !== null;
+    const effect = o => (o.mark_due ? this.t("markEffDue") : o.mark.kind === "keep" ? this.t("markEffKeep") : hides(o) ? this.tCount("markEffHides", hides(o)) : isQuiet(o) ? this.t("markEffQuiet", { n: this.formatNumber(quiet(o)) }) : this.t("markEffNone"));
     const sorts = [{ key: "name", label: "hidColObject", dir: "asc", get: o => o.name || o.object_id }, { key: "kind", label: "markKind", dir: "asc", get: o => this.markName(o.mark) }, { key: "review", label: "markReview", dir: "asc", get: o => o.mark.until || "9999" }];
     // One filter for each column it narrows: the kind, the date of the review, the effect.
     const filters = [
@@ -352,7 +361,7 @@ class SettingsMixin {
       { key: "kind", label: "markColKind", cell: o => `<strong>${this.esc(this.markName(o.mark))}</strong>${o.mark.window || o.mark.target || o.mark.auto_clear ? `<small class="muted u-block">${this.esc([o.mark.window ? this.windowLine(o.mark) : "", o.mark.auto_clear ? this.t("markAutoClearLine") : "", o.mark.target ? `→ ${o.mark.target}` : ""].filter(Boolean).join(" · "))}</small>` : ""}` },
       { key: "reason", label: "markColReason", sortable: false, cell: o => (o.mark.reason ? this.esc(o.mark.reason) : "–") },
       { key: "review", label: "markColReview", cell: o => (o.mark.until ? this.esc(this.formatDay(o.mark.until)) : this.t("markNever")) },
-      { key: "effect", label: "decColEffect", sortable: false, cell: o => (!o.mark_due && hides.get(keyOf(o)) ? `<button type="button" class="pill mute linkpill" data-mark-hidden="${this.esc(keyOf(o))}" title="${this.esc(this.t("markShowHidden"))}">${this.esc(effect(o))}</button>` : `<span class="pill ${o.mark_due || isQuiet(o) ? "warn" : "mute"}">${this.esc(effect(o))}</span>`) },
+      { key: "effect", label: "decColEffect", sortable: false, cell: o => (!o.mark_due && hides(o) ? `<button type="button" class="pill mute linkpill" data-mark-hidden="${this.esc(keyOf(o))}" title="${this.esc(this.t("markShowHidden"))}">${this.esc(effect(o))}</button>` : `<span class="pill ${o.mark_due || isQuiet(o) ? "warn" : "mute"}">${this.esc(effect(o))}</span>`) },
       { key: "menu", label: "rowMenu", menu: true, narrow: true, sortable: false, cell: menu },
     ];
     const table = refined.length ? this.listTable("marks", columns, pg.rows, { cls: "objs", rowAttrs: o => `class="static${o.mark_due ? " duerow" : ""}"` }) : "";

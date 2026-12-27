@@ -94,7 +94,7 @@ class JournalNewMixin {
       : status === "undone" ? this.t("jrnUndoneWhat") : status === "partially_undone" ? this.t("jrnPartUndoneWhat") : follow === "watching" ? this.t("jrnWatching") : follow === "clean" ? this.t("jrnClean") : follow === "acknowledged" ? this.t("jrnAck") : this.t("jrnDoneWhat");
     const means = follow === "regression" ? this.t("jrnBackMeans") : stale ? this.t("planStaleHint") : open ? this.t("jrnOpenMeans") : ["partial", "aborted"].includes(status) ? this.t("jrnWhy") : "";
     const undone = status === "undone", until = follow === "watching" && plan.followup_until ? this.esc(this.formatDate(plan.followup_until)) : "";
-    const found = !since || since.list?.length === 0 ? "" : `<div class="fxq"><h3>${this.t("jrnBackList")}</h3>${since.error ? `<p>${this.esc(this.t("jrnBackFail", { error: since.error }))}</p>` : !since.list ? this.skeleton("loading") : since.list.map(x => { const key = ["entity", "automation", "script", "scene", "device", "config_entry", "dashboard"].map(type => `${type}:${x.object_id}`).find(k => this.findObject(k)), label = `fu_class_${x.classification}`; return this.wlLine((key && this.findObject(key).name) || x.object_id, this.t(TEXT.en[label] ? label : x.classification), "", key ? `data-object="${this.esc(key)}"` : ""); }).join("")}</div>`;
+    const found = !since || since.list?.length === 0 ? "" : `<div class="fxq"><h3>${this.t("jrnBackList")}</h3>${since.error ? `<p>${this.esc(this.t("jrnBackFail", { error: since.error }))}</p>` : !since.list ? this.skeleton("loading") : since.list.map(x => { const key = this.keyOfId(x.object_id), label = `fu_class_${x.classification}`; return this.wlLine((key && this.findObject(key).name) || x.object_id, this.t(TEXT.en[label] ? label : x.classification), "", key ? `data-object="${this.esc(key)}"` : ""); }).join("")}</div>`;
     const touched = names.length ? `<div class="fxq"><h3>${this.t("jrnTouched")}</h3>${names.map(name => this.wlLine(name, "")).join("")}${count > names.length ? `<p>${this.t("fxMoreN", { n: n(count - names.length) })}</p>` : ""}</div>` : "";
     return {
       what: this.esc(what), means: this.esc(means),
@@ -103,6 +103,9 @@ class JournalNewMixin {
       extra: `${found}${touched}`,
     };
   }
+
+  // The key of an object that is only named by its id; "" when it is gone.
+  keyOfId(id) { return ["entity", "automation", "script", "scene", "device", "config_entry", "dashboard"].map(type => `${type}:${id}`).find(key => this.findObject(key)) || ""; }
 
   // What failed since a plan is only in the plan itself: read once for each scan, when its entry is opened.
   planSince(plan) {

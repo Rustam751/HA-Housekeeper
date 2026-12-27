@@ -237,6 +237,7 @@ class ExceptionsMixin {
 
   // The page "Exceptions": the rules (with the labels), the vacation mode, the decisions about findings and the notes on objects.
   exceptionsView() {
+    if (!this.isClassic()) return this.exceptionsViewNew();
     if (!this.exc && this._excLoadError) return `<section class="panel"><div class="panelhead"><div><h2>${this.t("exceptions")}</h2><p>${this.t("excHint")}</p></div></div><div class="pad">${this.notice("err", this.t("actionFailed", { detail: this._excLoadError }))}<button class="btn" data-exc-reload>${this.t("actRetry")}</button></div></section>`;
     if (!this.exc) { this.loadExceptions(); return `<section class="panel"><div class="panelhead"><div><h2>${this.t("exceptions")}</h2><p>${this.t("excHint")}</p></div></div><div class="pad"><p class="factnote">${this.t("excLoading")}</p></div></section>`; }
     const v = this.exc.vacation || {};
@@ -266,12 +267,12 @@ class ExceptionsMixin {
     const dirty = this.vacDirty();
     const ids = Object.keys(this._hass?.states || {}).filter(id => /^(input_boolean|binary_sensor|switch|schedule|calendar)\./.test(id)).sort();
     return `<form data-vac-form><div class="setrow"><div><strong>${this.t("vacEntity")}</strong><small>${this.t("vacEntityHint")}</small></div>
-        <div><input list="hk-vac-ids" data-vac-entity autocomplete="off" value="${this.esc(form.entity)}"><datalist id="hk-vac-ids">${ids.map(id => `<option value="${this.esc(id)}">`).join("")}</datalist>
+        <div><input list="hk-vac-ids" aria-label="${this.esc(this.t("vacEntity"))}" data-vac-entity autocomplete="off" value="${this.esc(form.entity)}"><datalist id="hk-vac-ids">${ids.map(id => `<option value="${this.esc(id)}">`).join("")}</datalist>
         ${v.suggestion && !v.entity && form.entity === v.suggestion ? `<small role="status">${this.t("vacAuto")}</small>` : ""}${v.entity && v.ended_at ? `<small role="status">${this.t("vacEnded", { date: this.formatDate(v.ended_at) })}</small>` : ""}</div></div>
       ${form.entity.trim().startsWith("calendar.") ? `<div class="setrow"><div><strong>${this.t("vacKeyword")}</strong><small>${this.t("vacKeywordHint")}</small></div>
-        <div><input data-vac-keyword maxlength="60" autocomplete="off" placeholder="${this.esc(this.t("vacKeywordExample"))}" value="${this.esc(form.keyword)}"></div></div>` : ""}
+        <div><input aria-label="${this.esc(this.t("vacKeyword"))}" data-vac-keyword maxlength="60" autocomplete="off" placeholder="${this.esc(this.t("vacKeywordExample"))}" value="${this.esc(form.keyword)}"></div></div>` : ""}
       <div class="setrow"><div><strong>${this.t("vacGrace")}</strong><small>${this.t("vacGraceHint")}</small></div>
-        <div class="excnum"><input type="number" min="0" max="${v.grace_max || 720}" data-vac-grace value="${this.esc(form.grace)}"> <span>${this.t("vacGraceUnit")}</span></div></div>
+        <div class="excnum"><input type="number" min="0" max="${v.grace_max || 720}" aria-label="${this.esc(this.t("vacGrace"))}" data-vac-grace value="${this.esc(form.grace)}"> <span>${this.t("vacGraceUnit")}</span></div></div>
       ${form.error ? `<div class="pad">${this.notice("err", form.error)}</div>` : ""}
       <div class="formfoot"><small class="vacdirty" data-vac-dirty ${dirty ? "" : "hidden"}>${this.t("vacUnsaved")}</small><button type="button" class="btn quiet" data-vac-cancel ${dirty ? "" : "hidden"}>${this.t("excCancel")}</button><button type="submit" class="btn primary" data-vac-save ${dirty ? "" : "hidden"}>${this.t("vacSave")}</button></div></form>`;
   }
@@ -289,7 +290,7 @@ class ExceptionsMixin {
     if (String(form.grace).trim() === "" || !Number.isInteger(grace) || grace < 0 || grace > max) { form.error = this.t("vacGraceInvalid", { max }); this.render(); return; }
     try {
       await this._hass.callWS({ type: "ha_housekeeper/vacation_set", entity: entity || null, grace_hours: grace, keyword: entity.startsWith("calendar.") ? form.keyword.trim() : "" });
-      this.vacForm = null;
+      this.vacForm = null; this.vacOpen = false;
       this.exc = await this._hass.callWS({ type: "ha_housekeeper/exceptions" });
       await this.refreshData();
     } catch (err) { form.error = this.t("vacFailed", { reason: this.errText(err) }); }
@@ -561,6 +562,7 @@ class ExceptionsMixin {
   }
 
   bindExceptions(root) {
+    this.bindExceptionsNew(root);
     root.querySelectorAll("[data-copy]").forEach(el => el.onclick = async () => {
       try {
         await globalThis.navigator?.clipboard?.writeText(el.dataset.copy);
@@ -585,7 +587,7 @@ class ExceptionsMixin {
     root.querySelectorAll("[data-exc-selclear]").forEach(el => el.onclick = () => { excSel().clear(); this.render(); });
     root.querySelectorAll("[data-exc-bulk]").forEach(el => el.onclick = () => {
       // Only the rules of the table the button belongs to: the other group keeps its own ticks.
-      const mode = el.dataset.excBulk, sel = excSel(), inScope = new Set((this.exc?.rules || []).filter(r => (r.scope || "always") === el.dataset.excScope).map(r => r.id)), ids = new Set([...sel].filter(id => inScope.has(id)));
+      const mode = el.dataset.excBulk, sel = excSel(), inScope = new Set((this.exc?.rules || []).filter(r => el.dataset.excScope === "all" || (r.scope || "always") === el.dataset.excScope).map(r => r.id)), ids = new Set([...sel].filter(id => inScope.has(id)));
       const apply = all => (mode === "delete" ? all.filter(r => !ids.has(r.id)) : all.map(r => (!ids.has(r.id) ? r : mode === "renew" ? (r.action === "hide" && (r.scope || "always") === "always" ? { ...r, review_at: null } : r) : { ...r, enabled: mode === "on" })));
       const run = async () => { if (await this.saveExceptions(apply, null) && mode === "delete") { ids.forEach(id => sel.delete(id)); this.render(); } };
       if (mode === "delete") this.confirmAsk(this.t("confirmExcRules", { count: ids.size }), run); else run();
@@ -603,7 +605,7 @@ class ExceptionsMixin {
         const dirty = this.vacDirty();
         form.querySelector("[data-vac-dirty]").hidden = !dirty; form.querySelector("[data-vac-save]").hidden = !dirty; form.querySelector("[data-vac-cancel]").hidden = !dirty;
       };
-      form.querySelector("[data-vac-cancel]").onclick = () => { this.vacForm = null; this.render(); };
+      form.querySelector("[data-vac-cancel]").onclick = () => { this.vacForm = null; this.vacOpen = false; this.render(); };
       form.querySelector("[data-vac-entity]").oninput = ev => {
         const calendar = x => x.trim().startsWith("calendar.");
         const switched = calendar(v.entity) !== calendar(ev.target.value);

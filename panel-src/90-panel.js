@@ -1395,6 +1395,7 @@ class HAHousekeeperPanel extends HTMLElement {
     this.bindCleanupNew(root);
     // In the list and on the page of an object a decision opens on the page Fix; elsewhere (cleanup tabs, decided findings) the form opens in place.
     root.querySelectorAll("[data-decide-open]").forEach(el => el.onclick = ev => {
+      if (!this.selected && this.view === "exceptions" && this.wlOn()) { this.wlOpen = `decision:${el.dataset.decideOpen}`; return this.openDecide(el.dataset.decideOpen, el.dataset.decidePreset); }
       if (!this.findingsListShown() && !this.selected && !this.wlOn()) return this.openDecide(el.dataset.decideOpen, el.dataset.decidePreset);
       ev.stopPropagation(); el.closest("details")?.removeAttribute("open");
       this.openFix(el.dataset.decideOpen); this.openDecide(el.dataset.decideOpen, el.dataset.decidePreset);

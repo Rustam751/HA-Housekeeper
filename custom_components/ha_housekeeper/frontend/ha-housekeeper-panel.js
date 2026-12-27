@@ -423,7 +423,7 @@ const PAGE_SIZES = [20, 50, 100, 250];
 const DEFAULT_PREFS = { size: "normal", mode: "auto", scheme: "standard", density: "normal", motion: "auto", pageSize: 20, startView: "overview", graphMode: "list", language: "auto", view: "full", details: true, viewAsked: true, moreUses: 0, pages: "new" };
 
 // The pages that come in two forms: the new one and, by one setting for all of them, the classic one. In the order of the menu.
-const REBUILT_VIEWS = ["findingsNav", "maintenance", "reliability", "runs", "recorder", "policies", "batteries", "exposure", "dataflow", "secrets", "persons", "monitor", "autopause", "reminders", "checklog", "storage", "changes", "cleanup", "repair", "journal"];
+const REBUILT_VIEWS = ["findingsNav", "maintenance", "reliability", "runs", "recorder", "policies", "batteries", "exposure", "dataflow", "secrets", "persons", "monitor", "autopause", "reminders", "checklog", "storage", "changes", "cleanup", "repair", "journal", "exceptions"];
 const USER_DATA_KEY = "ha_housekeeper";
 const OPTION_LIMITS = { outage_info_minutes: [5, 1440], outage_low_hours: [1, 720], outage_medium_hours: [2, 2160], outage_high_hours: [3, 8760], unused_automation_days: [0, 3650], scan_interval_hours: [0, 720], low_battery_percent: [1, 100], stale_hours: [0, 8760], mqtt_silent_days: [0, 365], history_days: [1, 365], orphan_stat_days: [0, 90], watch_hours: [0, 168] };
 // Text scale only; spacing and icons stay put. Normal is a bit larger than the original 1.0.
@@ -2194,6 +2194,7 @@ class StylesMixin {
       .wlnote{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-left:4px solid var(--hk-amber)}.wlnote h2{font-size:calc(15px*var(--hk-fs,1))}.wlnote p{margin:4px 0 0;line-height:1.5}
       .wlruns{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;align-items:center}.wlruns>span{display:flex;flex-wrap:wrap;gap:3px}.wlruns i{display:grid;place-items:center;width:14px;height:14px;border:1.5px solid var(--hk-border);border-radius:4px;background:var(--hk-soft);font-style:normal;font-size:12px;font-weight:700;line-height:1}.wlruns i.bad{border-color:var(--hk-red);background:color-mix(in srgb,var(--hk-red) 14%,var(--hk-surface));color:var(--hk-red)}.wlruns small,.wltxt{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}
       .wlcols{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}.wlcols>span{display:grid;gap:5px;text-align:center}.wlcols small{color:var(--hk-muted);font-size:calc(11.5px*var(--hk-fs,1))}.wlstack{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:110px;border-bottom:1px solid var(--hk-border)}.wlstack em{font-style:normal;font-size:calc(11.5px*var(--hk-fs,1));font-variant-numeric:tabular-nums}.wlstack i{width:min(60%,24px);border-radius:3px}.wlcols .b1,.wlkeys .b1{background:var(--hk-red)}.wlcols .b2,.wlkeys .b2{background:var(--hk-amber)}.wlcols .b3,.wlkeys .b3{background:var(--hk-gray,var(--hk-muted))}.wlkeys{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 0;font-size:calc(12px*var(--hk-fs,1))}.wlkeys i{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px}.wlhint{display:grid;gap:2px;padding:10px 16px;border-top:1px solid var(--hk-border);font-size:calc(13px*var(--hk-fs,1))}.wlhint small{color:var(--hk-muted)}
+      .formfoot .btn[hidden]{display:none}
       .cx-x.even span{flex:1 1 0;text-align:center}.cx-bars.even span{max-width:none;margin:0 2.5%}
       .fxq p.rpnow{display:flex;align-items:center;gap:14px;margin:0}
       .rpnow small{display:block;color:var(--hk-muted)}
@@ -5688,11 +5689,29 @@ class SettingsMixin {
     return days !== null && days >= MARK_QUIET_DAYS ? "quiet" : "rests";
   }
 
+  // Every decision about a finding: the ones that hide it, the ones whose time ran out, and those resting while it is away.
+  decisionList() { return [...(this.data?.findings || []).filter(f => (f.ignored && f.ignored_by === "user") || (f.resurfaced && !f.ignored)), ...this.restingDecisions()]; }
+
+  // What was left out under the rules or under the ways in from outside is listed there.
+  keptElsewhere() {
+    const kept = this.data?.policy_decisions || {};
+    const where = [["rules", "polKeptRules", 'data-jump="policies" data-jump-tab="violations" data-policy-hidden-on'], ["inbound", "polKeptInbound", 'data-jump="dataflow"']]
+      .filter(([k]) => kept[k]).map(([k, text, jump]) => `${this.tCount(text, kept[k])} <button type="button" class="link" ${jump}>${this.t("polKeptShow")}</button>`).join(" · ");
+    return where ? `<p class="factnote pad">${where}</p>` : "";
+  }
+
+  // What the notes do right now: how many findings each hides, and the days without an outage after which one asks whether it is still needed.
+  marksNow() {
+    const count = new Map();
+    for (const f of this.data?.findings || []) if (f.ignored_by === "mark") { const owner = this.markOwner(f); if (owner) count.set(owner, (count.get(owner) || 0) + 1); }
+    const hides = o => count.get(this.objectKey(o)) || 0;
+    return { hides, quiet: o => (!o.mark_due && !hides(o) ? this.markQuietDays(o) : null) };
+  }
+
   // The findings with a status of their own, as a list: the ones whose time ran out (due) first, then the ones that hide
   // their finding, then the resting ones under a head of their own. Marks, rules and labels have their own cards.
   statusCard() {
-    const resting = this.restingDecisions();
-    const list = [...(this.data?.findings || []).filter(f => (f.ignored && f.ignored_by === "user") || (f.resurfaced && !f.ignored)), ...resting];
+    const list = this.decisionList();
     const sel = (this.decSel ||= new Set());
     for (const key of [...sel]) if (!list.some(f => f.key === key)) sel.delete(key);
     const state = f => (f.ignored ? this.decidedState(f) : "due"), now = f => this.decisionNow(f);
@@ -5740,23 +5759,14 @@ class SettingsMixin {
     const n = sel.size;
     const tools = list.length ? `<div class="toolbar${n ? "" : " nosel"}">${this.selTools("decided", n, "data-dec-clear")}<span class="toolgap"></span>${n ? `<button type="button" class="btn" data-dec-remove><ha-icon icon="mdi:delete-outline"></ha-icon>${this.t("decRemoveN", { n: this.formatNumber(n) })}</button>` : ""}</div>` : "";
     const body = refined.length ? table : `<div class="emptymsg">${list.length ? this.noMatches("decided") : `<ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.t("decStatusNone")}`}</div>`;
-    // What was left out under the rules or under the ways in from outside is listed there.
-    const kept = this.data?.policy_decisions || {};
-    const where = [["rules", "polKeptRules", 'data-jump="policies" data-jump-tab="violations" data-policy-hidden-on'], ["inbound", "polKeptInbound", 'data-jump="dataflow"']]
-      .filter(([k]) => kept[k]).map(([k, text, jump]) => `${this.tCount(text, kept[k])} <button type="button" class="link" ${jump}>${this.t("polKeptShow")}</button>`).join(" · ");
-    const elsewhere = where ? `<p class="factnote pad">${where}</p>` : "";
-    return `<section class="panel" id="hk-sec-status"><div class="panelhead"><div><h2>${this.t("decStatusTitle")} (${this.formatNumber(list.length)})</h2><p>${this.t("decStatusHint")}</p></div></div>${bar}${tools}${body}${pg.footer}${elsewhere}</section>`;
+    return `<section class="panel" id="hk-sec-status"><div class="panelhead"><div><h2>${this.t("decStatusTitle")} (${this.formatNumber(list.length)})</h2><p>${this.t("decStatusHint")}</p></div></div>${bar}${tools}${body}${pg.footer}${this.keptElsewhere()}</section>`;
   }
 
   // Every mark, also one that hides nothing right now: what it says, when it applies and what it does at the moment.
   marksCard() {
     const list = (this.data?.objects || []).filter(o => o.mark);
-    const hides = new Map();
-    for (const f of this.data?.findings || []) if (f.ignored_by === "mark") { const owner = this.markOwner(f); if (owner) hides.set(owner, (hides.get(owner) || 0) + 1); }
-    const keyOf = o => `${o.object_type}:${o.object_id}`;
-    // A mark on an object that has run without a gap for a long time asks whether it is still needed.
-    const quiet = o => (!o.mark_due && !hides.get(keyOf(o)) ? this.markQuietDays(o) : null), isQuiet = o => quiet(o) !== null;
-    const effect = o => (o.mark_due ? this.t("markEffDue") : o.mark.kind === "keep" ? this.t("markEffKeep") : hides.get(keyOf(o)) ? this.tCount("markEffHides", hides.get(keyOf(o))) : isQuiet(o) ? this.t("markEffQuiet", { n: this.formatNumber(quiet(o)) }) : this.t("markEffNone"));
+    const keyOf = o => `${o.object_type}:${o.object_id}`, { hides, quiet } = this.marksNow(), isQuiet = o => quiet(o) !== null;
+    const effect = o => (o.mark_due ? this.t("markEffDue") : o.mark.kind === "keep" ? this.t("markEffKeep") : hides(o) ? this.tCount("markEffHides", hides(o)) : isQuiet(o) ? this.t("markEffQuiet", { n: this.formatNumber(quiet(o)) }) : this.t("markEffNone"));
     const sorts = [{ key: "name", label: "hidColObject", dir: "asc", get: o => o.name || o.object_id }, { key: "kind", label: "markKind", dir: "asc", get: o => this.markName(o.mark) }, { key: "review", label: "markReview", dir: "asc", get: o => o.mark.until || "9999" }];
     // One filter for each column it narrows: the kind, the date of the review, the effect.
     const filters = [
@@ -5786,7 +5796,7 @@ class SettingsMixin {
       { key: "kind", label: "markColKind", cell: o => `<strong>${this.esc(this.markName(o.mark))}</strong>${o.mark.window || o.mark.target || o.mark.auto_clear ? `<small class="muted u-block">${this.esc([o.mark.window ? this.windowLine(o.mark) : "", o.mark.auto_clear ? this.t("markAutoClearLine") : "", o.mark.target ? `→ ${o.mark.target}` : ""].filter(Boolean).join(" · "))}</small>` : ""}` },
       { key: "reason", label: "markColReason", sortable: false, cell: o => (o.mark.reason ? this.esc(o.mark.reason) : "–") },
       { key: "review", label: "markColReview", cell: o => (o.mark.until ? this.esc(this.formatDay(o.mark.until)) : this.t("markNever")) },
-      { key: "effect", label: "decColEffect", sortable: false, cell: o => (!o.mark_due && hides.get(keyOf(o)) ? `<button type="button" class="pill mute linkpill" data-mark-hidden="${this.esc(keyOf(o))}" title="${this.esc(this.t("markShowHidden"))}">${this.esc(effect(o))}</button>` : `<span class="pill ${o.mark_due || isQuiet(o) ? "warn" : "mute"}">${this.esc(effect(o))}</span>`) },
+      { key: "effect", label: "decColEffect", sortable: false, cell: o => (!o.mark_due && hides(o) ? `<button type="button" class="pill mute linkpill" data-mark-hidden="${this.esc(keyOf(o))}" title="${this.esc(this.t("markShowHidden"))}">${this.esc(effect(o))}</button>` : `<span class="pill ${o.mark_due || isQuiet(o) ? "warn" : "mute"}">${this.esc(effect(o))}</span>`) },
       { key: "menu", label: "rowMenu", menu: true, narrow: true, sortable: false, cell: menu },
     ];
     const table = refined.length ? this.listTable("marks", columns, pg.rows, { cls: "objs", rowAttrs: o => `class="static${o.mark_due ? " duerow" : ""}"` }) : "";
@@ -7590,7 +7600,7 @@ class JournalNewMixin {
       : status === "undone" ? this.t("jrnUndoneWhat") : status === "partially_undone" ? this.t("jrnPartUndoneWhat") : follow === "watching" ? this.t("jrnWatching") : follow === "clean" ? this.t("jrnClean") : follow === "acknowledged" ? this.t("jrnAck") : this.t("jrnDoneWhat");
     const means = follow === "regression" ? this.t("jrnBackMeans") : stale ? this.t("planStaleHint") : open ? this.t("jrnOpenMeans") : ["partial", "aborted"].includes(status) ? this.t("jrnWhy") : "";
     const undone = status === "undone", until = follow === "watching" && plan.followup_until ? this.esc(this.formatDate(plan.followup_until)) : "";
-    const found = !since || since.list?.length === 0 ? "" : `<div class="fxq"><h3>${this.t("jrnBackList")}</h3>${since.error ? `<p>${this.esc(this.t("jrnBackFail", { error: since.error }))}</p>` : !since.list ? this.skeleton("loading") : since.list.map(x => { const key = ["entity", "automation", "script", "scene", "device", "config_entry", "dashboard"].map(type => `${type}:${x.object_id}`).find(k => this.findObject(k)), label = `fu_class_${x.classification}`; return this.wlLine((key && this.findObject(key).name) || x.object_id, this.t(TEXT.en[label] ? label : x.classification), "", key ? `data-object="${this.esc(key)}"` : ""); }).join("")}</div>`;
+    const found = !since || since.list?.length === 0 ? "" : `<div class="fxq"><h3>${this.t("jrnBackList")}</h3>${since.error ? `<p>${this.esc(this.t("jrnBackFail", { error: since.error }))}</p>` : !since.list ? this.skeleton("loading") : since.list.map(x => { const key = this.keyOfId(x.object_id), label = `fu_class_${x.classification}`; return this.wlLine((key && this.findObject(key).name) || x.object_id, this.t(TEXT.en[label] ? label : x.classification), "", key ? `data-object="${this.esc(key)}"` : ""); }).join("")}</div>`;
     const touched = names.length ? `<div class="fxq"><h3>${this.t("jrnTouched")}</h3>${names.map(name => this.wlLine(name, "")).join("")}${count > names.length ? `<p>${this.t("fxMoreN", { n: n(count - names.length) })}</p>` : ""}</div>` : "";
     return {
       what: this.esc(what), means: this.esc(means),
@@ -7599,6 +7609,9 @@ class JournalNewMixin {
       extra: `${found}${touched}`,
     };
   }
+
+  // The key of an object that is only named by its id; "" when it is gone.
+  keyOfId(id) { return ["entity", "automation", "script", "scene", "device", "config_entry", "dashboard"].map(type => `${type}:${id}`).find(key => this.findObject(key)) || ""; }
 
   // What failed since a plan is only in the plan itself: read once for each scan, when its entry is opened.
   planSince(plan) {
@@ -21775,6 +21788,208 @@ class PlanWizardMixin {
   }
 }
 
+// ExceptionsNewMixin: the exceptions in the shared frame (33-worklist.js): rules, decisions about findings and notes on objects in one list,
+// by what they do right now. The forms, saving and the classic page are in 62-exceptions.js, 17-settings.js and 39-marks.js.
+const EXC_STEPS = ["due", "idle", "works", "vac"], EXC_TAB_KIND = { rules: "rule", findings: "decision", objects: "mark" };
+const EXC_ICONS = { area: "mdi:floor-plan", label: "mdi:label-outline", integration: "mdi:puzzle-outline", domain: "mdi:shape-outline", device: "mdi:devices", entity: "mdi:shape-outline", pattern: "mdi:asterisk" };
+const EXC_LABELS = { keep: [1, 0], ignore: [1, 0, 2], critical: [1, 2, 0] };
+
+class ExceptionsNewMixin {
+  excVacOn() { return this.exc?.vacation?.state === "on"; }
+  excHeldBy(rule) { return (rule.effect?.hide || 0) + (rule.effect?.hold || 0); }
+
+  // The findings that something in this list holds back, each once: two rules may meet the same one.
+  excHeld() { return (this.data?.findings || []).filter(f => f.ignored && ["user", "mark", "rule"].includes(f.ignored_by)).length; }
+
+  exceptionPoints() {
+    const marks = this.marksNow(), points = [...this.exc.rules.map(r => this.excRulePoint(r)), ...this.decisionList().map(f => this.excDecisionPoint(f)), ...(this.data?.objects || []).filter(o => o.mark).map(o => this.excMarkPoint(o, marks))];
+    return points.sort((a, b) => EXC_STEPS.indexOf(a.step) - EXC_STEPS.indexOf(b.step) || b.n - a.n || a.name.localeCompare(b.name, this.lang));
+  }
+
+  // What the three kinds share: the group, the colour and the text the search reads.
+  excPoint(p) {
+    const held = p.n ? this.tCount("excnHeld", p.n) : "";
+    return { group: this.t(p.step === "vac" && this.excVacOn() ? "excn_vacNow" : `excn_${p.step}`), tone: { due: "warn", idle: "mute", works: "ok", vac: this.excVacOn() ? "ok" : "mute" }[p.step], value: p.off ? this.t("excnOff") : held, held, search: [p.name, p.note, p.does, p.objectId].filter(Boolean).join(" "), line: this.esc([this.t(`excnKind_${p.kind}`), p.does, p.note].filter(Boolean).join(" · ")), ...p };
+  }
+
+  excRulePoint(rule) {
+    const n = rule.enabled ? this.excHeldBy(rule) : 0, vac = (rule.scope || "always") === "vacation", due = rule.enabled && this.excReviewDue(rule), id = this.esc(rule.id), name = this.excRuleName(rule), lost = rule.enabled && rule.effect?.reach === 0;
+    const renew = rule.action === "hide" && !vac && rule.review_at, turn = `data-exc-switch="${id}" data-on="${rule.enabled ? 0 : 1}"`;
+    return this.excPoint({
+      id: `rule:${rule.id}`, kind: "rule", step: due ? "due" : vac ? "vac" : n ? "works" : "idle", n, off: !rule.enabled, name, note: rule.note, does: this.excRuleLine(rule), until: rule.review_at || "", icon: EXC_ICONS[rule.kind] || "mdi:filter-remove-outline",
+      box: `<input type="checkbox" class="selbox" data-exc-sel="${id}" ${this.excSel?.has(rule.id) ? "checked" : ""} aria-label="${this.esc(name)}">`,
+      menu: () => this.rowMenuHtml([rule.effect?.objects ? ["mdi:format-list-bulleted", "excHits", `data-exc-hits="${id}"`] : null, ["mdi:pencil-outline", "excnEdit", `data-exc-edit="${id}"`], [`mdi:toggle-switch-${rule.enabled ? "off-" : ""}outline`, rule.enabled ? "excnSwitchOff" : "excnSwitchOn", turn], renew ? ["mdi:calendar-refresh-outline", "excRenew", `data-exc-renew="${id}"`] : null].filter(Boolean).concat([null, ["mdi:delete-outline", "excDelete", `data-exc-delete="${id}"`]])),
+      detail: () => {
+        const button = (label, attr) => `<button type="button" class="btn primary" ${attr}>${this.t(label)}</button>`, hits = (rule.enabled && rule.effect?.hits) || [], total = rule.effect?.objects || hits.length;
+        const now = !rule.enabled ? this.t("excnRuleOff") : vac && !this.excVacOn() ? (n ? this.tCount("excnRuleVac", n) : this.t("excnRuleVacNone")) : n ? this.tCount("excnRuleNow", n) : this.t("excnRuleNone");
+        return {
+          what: [this.esc(rule.action === "delay" ? this.tCount("excnSaysDelay", rule.days) : this.t(rule.only ? "excnSaysUnknown" : "excnSaysHide")), this.esc(now)], means: this.esc(due ? this.t("excnRuleDue") : lost ? this.t("excnRuleLost") : rule.enabled && !n ? this.t("excnRuleCalm") : ""),
+          action: !rule.enabled ? button("excnSwitchOn", turn) : due ? button("excRenew", `data-exc-renew="${id}"`) : lost ? button("excnDelete", `data-exc-delete="${id}"`) : button("excnEditRule", `data-exc-edit="${id}"`),
+          facts: [[this.t("excnWhy"), rule.note ? this.esc(rule.note) : ""], [this.t("excnReview"), renew ? this.esc(this.formatDate(rule.review_at)) : rule.action === "hide" && !vac ? this.t("markNever") : "", due], [this.t("excnFits"), rule.enabled && rule.effect?.reach !== undefined ? this.tCount("excnObjects", rule.effect.reach) : ""]],
+          extra: hits.length ? `<div class="fxq"><h3>${this.t("excnHits")}</h3>${hits.slice(0, 5).map(h => { const key = this.keyOfId(h.object_id); return this.wlLine(h.name || h.object_id, "", `<small>${this.tCount("excnHeld", h.findings || 0)}</small>`, key ? `data-object="${this.esc(key)}"` : ""); }).join("")}${total > 5 ? `<p>${this.t("fxMoreN", { n: this.formatNumber(total - 5) })}</p>` : ""}</div>` : "",
+        };
+      },
+    });
+  }
+
+  excDecisionPoint(f) {
+    const now = this.decisionNow(f), key = this.findingKey(f), object = this.findObject(key), info = f.ignore_info || {}, state = this.t(f.ignored ? `state_${this.decidedState(f)}` : "dueLabel"), id = this.esc(f.key), name = object?.name || f.object_id;
+    const change = `data-decide-open="${id}" data-decide-preset="${this.esc(info.kind || "keep")}"`, away = `data-ignore="${id}" data-ignore-value="0" data-ignore-ask`, spare = now === "gone" || now === "quiet";
+    return this.excPoint({
+      id: `decision:${f.key}`, kind: "decision", step: now === "due" ? "due" : now === "hides" ? "works" : "idle", n: now === "hides" ? 1 : 0, name, note: info.reason, does: state, objectId: f.object_id, until: info.until || "", icon: info.kind === "snooze" ? "mdi:alarm-snooze" : "mdi:checkbox-marked-circle-outline", object: object ? key : "",
+      box: `<input type="checkbox" class="selbox" data-dec-sel="${id}" ${this.decSel?.has(f.key) ? "checked" : ""} aria-label="${this.esc(name)}">`,
+      menu: () => this.rowMenuHtml([object ? ["mdi:open-in-new", "decOpenObject", `data-object="${this.esc(key)}"`] : null, [FSEL_ICONS.status, f.ignored ? "fselStatusChange" : "fselStatus", change]].filter(Boolean).concat([null, f.ignored && !f.resting ? ["mdi:eye-outline", "showFinding", `data-ignore="${id}" data-ignore-value="0"`] : ["mdi:delete-outline", "decRemove", away]])),
+      detail: () => ({
+        what: this.esc(this.t("excnDecWhat", { finding: this.findingTitle(f), state })), means: this.esc(this.t(`excnDec_${now}`)),
+        action: this.decide?.key === f.key ? "" : spare ? `<button type="button" class="btn primary" ${away}>${this.t("decRemove")}</button>` : `<button type="button" class="btn primary" ${change}>${this.t(now === "due" ? "excnDecAgain" : "excnDecChange")}</button>`,
+        actionHtml: this.decide?.key === f.key ? this.decideForm(f) : "",
+        facts: [[this.t("excnWhy"), info.reason ? this.esc(info.reason) : ""], [this.t("excnUntil"), info.until ? this.esc(this.formatDate(info.until)) : f.ignored ? this.t("excnForever") : "", now === "due"], [this.t("excnSeen"), f.resting && f.seen ? this.esc(this.formatDate(f.seen)) : ""]],
+      }),
+    });
+  }
+
+  excMarkPoint(o, marks) {
+    const key = this.objectKey(o), n = o.mark_due ? 0 : marks.hides(o), quiet = marks.quiet(o), mark = o.mark, name = o.name || o.object_id, id = this.esc(key), change = `data-watch-mark="${id}"`, clear = `data-mark-clear="${id}"`;
+    return this.excPoint({
+      id: `mark:${key}`, kind: "mark", step: o.mark_due ? "due" : quiet !== null ? "idle" : "works", n, name, note: mark.reason, does: this.markName(mark), objectId: o.object_id, until: mark.until || "", icon: "mdi:note-text-outline", object: key,
+      box: `<input type="checkbox" class="selbox" data-mark-sel="${id}" ${this.markSel?.has(key) ? "checked" : ""} aria-label="${this.esc(name)}">`,
+      menu: () => this.rowMenuHtml([["mdi:open-in-new", "decOpenObject", `data-object="${id}"`], n ? ["mdi:eye-outline", "markShowHidden", `data-mark-hidden="${id}"`] : null, [FSEL_ICONS.mark, "excnMarkChange", change]].filter(Boolean).concat([null, ["mdi:bookmark-remove-outline", "markClear", clear]])),
+      detail: () => ({
+        what: this.esc(this.t("excnMarkWhat", { kind: this.markName(mark) })),
+        means: this.esc(o.mark_due ? this.t("excnMarkDue") : quiet !== null ? this.t("excnMarkQuiet", { n: this.formatNumber(quiet) }) : mark.kind === "keep" ? this.t("excnMarkKeep") : n ? this.tCount("excnMarkNow", n) : this.t("excnMarkCalm")),
+        action: quiet !== null ? `<button type="button" class="btn primary" ${clear}>${this.t("markClear")}</button>` : `<button type="button" class="btn primary" ${change}>${this.t("excnMarkChange")}</button>`,
+        facts: [[this.t("excnWhy"), mark.reason ? this.esc(mark.reason) : ""], [this.t("excnWhen"), this.esc([mark.window ? this.windowLine(mark) : "", mark.auto_clear ? this.t("markAutoClearLine") : ""].filter(Boolean).join(", "))], [this.t("excnReplaced"), mark.target ? this.esc(mark.target) : ""], [this.t("excnReview"), mark.until ? this.esc(this.formatDay(mark.until)) : this.t("markNever"), Boolean(o.mark_due)]],
+      }),
+    });
+  }
+
+  exceptionsViewNew() {
+    const page = { id: "exceptions", tab: "list", tabs: [], items: [], scan: true };
+    if (!this.exc) {
+      if (!this._excLoadError) this.loadExceptions();
+      return this.worklist({ ...page, state: this._excLoadError ? `<div class="pad">${this.notice("err", this.t("actionFailed", { detail: this._excLoadError }))}<button type="button" class="btn" data-exc-reload>${this.t("actRetry")}</button></div>` : this.skeleton("loading") });
+    }
+    // The ways in name the tabs of the classic page. A form that is open goes first, and leaves the whole list behind.
+    const from = this.viewTab?.exceptions;
+    if (this.excForm) { this.vacOpen = false; (this.viewTab ||= {}).exceptions = "list"; return `<section class="panel excgroup"><div class="panelhead"><div><h2>${this.t(this.excForm.scope === "vacation" ? "excGroupVacation" : "excTitle")}</h2><p>${this.t(this.excForm.scope === "vacation" ? "excScopeHint" : "excHint")}</p></div></div>${this.excFormHtml(this.excForm)}</section>`; }
+    if (from === "vacation") { this.jumpInto("exceptions"); this.vacOpen = true; } else if (EXC_TAB_KIND[from]) { this.vacOpen = false; this.jumpInto("exceptions", { kind: EXC_TAB_KIND[from] }); }
+    if (this.vacOpen) return `<div class="stack"><div><button type="button" class="btn" data-vac-close><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("exceptions")}</button></div><section class="panel"><div class="panelhead"><div><h2>${this.t("vacTitle")} ${this.excVacPill()}</h2><p>${this.t("vacHint")}</p></div></div>${this.vacationHtml()}</section></div>`;
+    const items = this.exceptionPoints(), n = step => items.filter(p => p.step === step).length, held = this.excHeld(), now = this.excVacOn();
+    const alive = kind => new Set(items.filter(p => p.kind === kind).map(p => p.id.slice(kind.length + 1)));
+    for (const [kind, sel] of [["rule", (this.excSel ||= new Set())], ["decision", (this.decSel ||= new Set())], ["mark", (this.markSel ||= new Set())]]) { const ids = alive(kind); for (const id of [...sel]) if (!ids.has(id)) sel.delete(id); }
+    const picked = this.excSel.size + this.decSel.size + this.markSel.size, chosen = p => ({ rule: this.excSel, decision: this.decSel, mark: this.markSel })[p.kind].has(p.id.slice(p.kind.length + 1));
+    const kinds = ["rule", "decision", "mark"].filter(kind => items.some(p => p.kind === kind)), tones = { due: n("due") ? "warn" : "ok", idle: "mute", works: "ok", vac: now ? "ok" : "mute" };
+    return this.worklist({
+      ...page, items: this.selOnlyOn("exceptions", picked) ? items.filter(chosen) : items, sub: held ? this.tCount("excnSub", held) : this.t("excnSub0"), title: this.t("excnTitle"), hint: this.t("excnHint"), groupLabel: "decColEffect", empty: this.t("excEmptyAlways"),
+      headExtra: `<button type="button" class="btn" data-exc-edit="" data-exc-new="always"><ha-icon icon="mdi:plus"></ha-icon>${this.t("excAddShort")}</button><button type="button" class="btn" data-exc-markadd aria-expanded="${Boolean(this.excMarkAdd)}"><ha-icon icon="mdi:bookmark-plus-outline"></ha-icon>${this.t("excnMarkAdd")}</button>`,
+      top: this.excMarkAdd ? `<section class="panel ovvis"><div class="pad">${this.pickerBox("markadd", this.t("marksSet"))}</div></section>` : "",
+      cells: EXC_STEPS.map(step => ({ n: n(step), name: this.t(step === "vac" && now ? "excn_vacNow" : `excn_${step}`), sub: this.t(step === "vac" ? (now ? "excnSub_vacNow" : "excnSub_vac") : `excnSub_${step}`), tone: tones[step], filter: `step|${step}` })),
+      filters: [{ name: "kind", label: "excKind", all: this.t("excnAllKinds"), multi: true, options: kinds.length > 1 ? kinds.map(kind => [kind, this.t(`excnKind_${kind}`)]) : [] }],
+      filterFns: { step: (p, v) => p.step === v, kind: (p, v) => p.kind === v },
+      sorts: [{ key: "held", label: "excnSortHeld", dir: "desc", get: p => p.n }, { key: "until", label: "decColUntil", dir: "asc", get: p => p.until || "9999" }],
+      exporter: { name: "exceptions", header: [this.t("excKind"), this.t("sortName"), "ID", this.t("excColAction"), this.t("excnWhy"), this.t("excnUntil"), this.t("decColEffect"), this.t("excnSortHeld")], rows: list => list.map(p => [this.t(`excnKind_${p.kind}`), p.name, p.objectId || "", p.does, p.note || "", p.until ? this.formatDate(p.until) : "", p.off ? this.t("excnOff") : p.group, p.n]) }, exportId: "wl_exceptions_list",
+      picking: picked > 0, bulk: items.length ? () => this.excBulkBar(picked) : undefined, side: `${this.excVacCard(n("vac"))}${this.excTopCard(items)}${this.excLabelCard()}`,
+      below: [this.exc.rules.length > 1 ? `<p class="factnote pad">${this.t("excWinner")}</p>` : "", this.keptElsewhere()].join(""),
+    });
+  }
+
+  // Actions that fit all of the choice: those of one kind, or for a mixed one only taking them away.
+  excBulkBar(picked) {
+    const rules = this.excSel.size, decisions = this.decSel.size, marks = this.markSel.size, num = n => this.formatNumber(n), btn = (attr, label, n, cls = "") => `<button type="button" class="btn${cls}" ${attr}>${this.t(label, { n: num(n) })}</button>`;
+    let acts = `<small class="u-dim">${this.t("excnPick")}</small>`;
+    if (picked && picked === rules) acts = ["on|excOnN", "off|excOffN", "renew|excRenewN", "delete|excDeleteN"].map(x => x.split("|")).filter(([mode]) => mode !== "renew" || this.exc.rules.some(r => this.excSel.has(r.id) && r.review_at)).map(([mode, label]) => btn(`data-exc-bulk="${mode}" data-exc-scope="all"`, label, rules, mode === "delete" ? " dangersoft" : "")).join("");
+    else if (picked && picked === marks) acts = `${btn('data-mark-bulk="review"', "marksReviewN", marks)}${btn('data-mark-bulk="kind"', "marksKindN", marks)}${btn("data-mark-bulk-remove", "marksRemoveN", marks, " dangersoft")}`;
+    else if (picked && picked === decisions) acts = btn("data-dec-remove", "decRemoveN", decisions, " dangersoft");
+    else if (picked) acts = btn("data-exc-drop", "excnDropN", picked, " dangersoft");
+    return `<div class="toolbar${picked ? "" : " nosel"}">${this.selTools("exceptions", picked, "data-exc-pickclear")}<span class="toolgap"></span>${acts}</div>${picked && picked === marks && this.markBulk ? this.markBulkForm(this.markBulk, marks) : ""}`;
+  }
+
+  // Takes a mixed choice away. What fails stays picked, so a second try sends only that.
+  askDropExceptions() {
+    const rules = [...this.excSel], decisions = [...this.decSel], marks = [...this.markSel], total = rules.length + decisions.length + marks.length;
+    const parts = [["excnRules", rules], ["excnDecisions", decisions], ["excnMarks", marks]].filter(([, list]) => list.length).map(([key, list]) => this.tCount(key, list.length));
+    this.confirmAsk(this.t("excnDropAsk", { parts: parts.join(", ") }), () => this.onlyOnce("excDrop", async () => {
+      let done = 0, detail = "";
+      const each = async (keys, set, send) => { for (const key of keys) { try { await send(key); set.delete(key); done += 1; } catch (err) { detail = this.errText(err); } } };
+      if (rules.length) { const sink = { error: "" }; if (await this.saveExceptions(all => all.filter(r => !rules.includes(r.id)), sink)) { rules.forEach(id => this.excSel.delete(id)); done += rules.length; } else detail = sink.error; }
+      await each(decisions, this.decSel, key => this._hass.callWS({ type: "ha_housekeeper/ignore", finding_key: key, ignored: false }));
+      await each(marks, this.markSel, key => { const [object_type, ...rest] = key.split(":"); return this._hass.callWS({ type: "ha_housekeeper/mark_clear", object_type, object_id: rest.join(":") }); });
+      if (done < total) this.toast(this.t("bulkPartial", { done, total, failed: total - done, detail }), true);
+      this.render();
+      await this.reloadAfterDecision();
+    }));
+  }
+
+  excVacPill() {
+    const v = this.exc.vacation || {}, state = !v.entity ? "vacStateNone" : v.state === "on" ? "vacStateOn" : v.state && !["unavailable", "unknown"].includes(v.state) ? "vacStateOff" : "vacStateMissing";
+    return `<span class="pill ${state === "vacStateOn" ? "ok" : state === "vacStateMissing" || (state === "vacStateNone" && this.exc.rules.some(r => r.scope === "vacation")) ? "warn" : "mute"}">${this.t(state)}</span>`;
+  }
+
+  excVacCard(n) {
+    const v = this.exc.vacation || {};
+    return this.wlCard(this.t("vacTitle"), this.t("excnVacSub"), `${n && !v.entity ? `<div class="pad">${this.notice("warn", this.t("excnVacNone"))}</div>` : ""}${this.wlLine(this.t("excnVacNow"), v.entity || "", this.excVacPill())}${n ? this.wlLine(this.t("excnVacRules"), "", `<b>${this.formatNumber(n)}</b>`, 'data-wl-filter="step|vac"') : ""}${v.entity ? this.wlLine(this.t("excnVacGrace"), this.t("excnVacGraceSub"), `<small>${this.esc(this.t("excnHours", { n: this.formatNumber(v.grace_hours ?? 24) }))}</small>`) : ""}<button type="button" class="fxall" data-vac-open>${this.t("excnVacSet")}<ha-icon icon="mdi:chevron-right"></ha-icon></button>`);
+  }
+
+  excTopCard(items) {
+    const top = items.filter(p => p.kind === "rule" && p.n && (p.step !== "vac" || this.excVacOn())).sort((a, b) => b.n - a.n).slice(0, 4);
+    return top.length < 2 ? "" : this.wlCard(this.t("excnTop"), this.t("excnTopSub"), top.map(p => this.wlBy(p.name, p.held, (100 * p.n) / top[0].n)).join(""));
+  }
+
+  // The three labels that work without a rule: how many objects carry each, and what it does when asked for.
+  excLabelCard() {
+    const open = this.foldOpen("exc_labels", false), list = this.invObjects(), kinds = Object.keys(EXC_LABELS);
+    const rows = kinds.map(kind => { const id = `housekeeper_${kind}`, n = list.filter(o => (o.labels || []).includes(id)).length; return this.wlLine(id, this.t(`lblKind_${kind}`), `<small>${this.esc(n ? this.tCount("excnObjects", n) : this.t(this.findObject(`label:${id}`) ? "lblNoUse" : "lblMissing"))}</small>`, n ? `data-jump="inventory" data-jump-lf="inventory|label|${id}"` : ""); }).join("");
+    const more = open ? `<div class="pad"><p class="factnote">${this.t("lblHint")}</p>${kinds.map(kind => `<h3>${this.esc(this.t(`lblKind_${kind}`))}</h3><ul class="labfx">${EXC_LABELS[kind].map(x => `<li${x ? "" : ' class="note"'}>${this.esc(this.t(`lblFx_${kind}_${x}`))}</li>`).join("")}</ul>`).join("")}${kinds.some(kind => !this.findObject(`label:housekeeper_${kind}`)) ? `<p class="factnote">${this.esc(this.t("lblHow"))}</p>` : ""}<p class="factnote">${this.t("lblFoot")}</p><button type="button" class="btn" data-ha-path="/config/labels"><ha-icon icon="mdi:open-in-new"></ha-icon>${this.t("lblOpenHa")}</button></div>` : "";
+    return this.wlCard(this.t("excnLabels"), this.t("excnLabelsSub"), `${rows}${more}<button type="button" class="fxall" data-fold="exc_labels" aria-expanded="${open}">${this.t(open ? "excnLess" : "excnMore")}<ha-icon icon="mdi:chevron-${open ? "up" : "down"}"></ha-icon></button>`);
+  }
+
+  bindExceptionsNew(root) {
+    root.querySelectorAll("[data-exc-switch]").forEach(el => el.onclick = () => this.saveExceptions(all => all.map(r => (r.id === el.dataset.excSwitch ? { ...r, enabled: el.dataset.on === "1" } : r)), null));
+    root.querySelectorAll("[data-exc-markadd]").forEach(el => el.onclick = () => { this.excMarkAdd = !this.excMarkAdd; this.render(); });
+    root.querySelectorAll("[data-exc-pickclear]").forEach(el => el.onclick = () => { for (const set of [this.excSel, this.decSel, this.markSel]) set?.clear(); this.markBulk = null; this.render(); });
+    root.querySelectorAll("[data-exc-drop]").forEach(el => el.onclick = () => this.askDropExceptions());
+    root.querySelectorAll("[data-vac-open]").forEach(el => el.onclick = () => { this.vacOpen = true; this.render(); });
+    root.querySelectorAll("[data-vac-close]").forEach(el => el.onclick = () => { this.vacOpen = false; this.vacForm = null; this.render(); });
+  }
+}
+
+Object.assign(TEXT.de, {
+  excn_due: "Bitte nachsehen", excn_idle: "Ohne Wirkung", excn_works: "Wirkt gerade", excn_vac: "Nur im Urlaub", excn_vacNow: "Gilt gerade im Urlaub",
+  excnSub_due: "Frist abgelaufen", excnSub_idle: "Hält gerade nichts zurück", excnSub_works: "Regeln, Entscheidungen, Notizen", excnSub_vac: "Ruht bis dahin", excnSub_vacNow: "Bis du zurück bist",
+  excnKind_rule: "Regel", excnKind_decision: "Entscheidung", excnKind_mark: "Objekt-Notiz", excnAllKinds: "Alle Arten",
+  excnTitle: "Was Housekeeper nicht meldet", excnHint: "Regeln, Entscheidungen und Objekt-Notizen in einer Liste", excnSub: "{n} Befunde werden gerade zurückgehalten.", excnSub1: "Ein Befund wird gerade zurückgehalten.", excnSub0: "Gerade wird kein Befund zurückgehalten.",
+  excnHeld: "{n} Befunde", excnHeld1: "1 Befund", excnSortHeld: "Zurückgehaltene Befunde", excnOff: "aus", excnObjects: "{n} Objekte", excnObjects1: "1 Objekt",
+  excnEdit: "Regel bearbeiten …", excnEditRule: "Regel bearbeiten", excnSwitchOn: "Einschalten", excnSwitchOff: "Ausschalten", excnDelete: "Regel löschen …", excnHits: "Trifft gerade", excnFits: "Passt auf",
+  excnSaysHide: "Housekeeper meldet hier nichts.", excnSaysUnknown: "Housekeeper meldet hier nicht, wenn ein Zustand unbekannt ist.", excnSaysDelay: "Housekeeper meldet Ausfälle hier erst nach {n} Tagen.", excnSaysDelay1: "Housekeeper meldet Ausfälle hier erst nach einem Tag.",
+  excnRuleOff: "Die Regel ist ausgeschaltet.", excnRuleNow: "Gerade hält sie {n} Befunde zurück.", excnRuleNow1: "Gerade hält sie einen Befund zurück.", excnRuleNone: "Gerade hält sie nichts zurück.", excnRuleVac: "Sie gilt nur im Urlaub. Dann hielte sie {n} Befunde zurück.", excnRuleVac1: "Sie gilt nur im Urlaub. Dann hielte sie einen Befund zurück.", excnRuleVacNone: "Sie gilt nur im Urlaub.",
+  excnRuleDue: "Du wolltest nachsehen, ob du die Regel noch brauchst. Bestätige sie, wenn sie bleiben soll.", excnRuleLost: "Die Regel passt auf kein Objekt mehr. Du kannst sie löschen, ohne dass sich etwas ändert.", excnRuleCalm: "Sobald an einem passenden Objekt etwas auffällt, greift sie.",
+  excnWhy: "Grund", excnReview: "Prüfen am", excnUntil: "Gilt bis", excnForever: "unbegrenzt", excnSeen: "Zuletzt aufgetreten", excnWhen: "Gilt", excnReplaced: "Ersetzt durch",
+  excnDecWhat: "Du hast über „{finding}“ entschieden: {state}.", excnDec_hides: "Housekeeper zeigt den Befund deshalb nicht in der Liste.", excnDec_due: "Die Frist ist um, der Befund steht wieder in der Liste.", excnDec_rests: "Der Befund tritt gerade nicht auf. Kommt er wieder, gilt deine Entscheidung.", excnDec_quiet: "Der Befund ist lange nicht mehr aufgetreten. Vielleicht brauchst du die Entscheidung nicht mehr.", excnDec_gone: "Das Objekt gibt es nicht mehr, die Entscheidung bewirkt also nichts.",
+  excnDecAgain: "Neu entscheiden …", excnDecChange: "Entscheidung ändern …", excnMarkChange: "Notiz ändern …", excnMarkAdd: "Notiz setzen",
+  excnMarkWhat: "Deine Notiz zu diesem Objekt: {kind}.", excnMarkDue: "Das Prüfdatum ist erreicht, die Notiz blendet nichts mehr aus. Stimmt sie noch?", excnMarkQuiet: "Seit {n} Tagen gab es keinen Ausfall. Vielleicht brauchst du die Notiz nicht mehr.", excnMarkKeep: "Housekeeper schlägt das Objekt nicht zum Bereinigen vor.", excnMarkNow: "Gerade blendet sie {n} Befunde aus.", excnMarkNow1: "Gerade blendet sie einen Befund aus.", excnMarkCalm: "Gerade blendet sie nichts aus.",
+  excnPick: "Wähle Regeln, Entscheidungen oder Notizen aus.", excnDropN: "Aufheben ({n}) …", excnDropAsk: "Das wird aufgehoben: {parts}. Was dadurch ausgeblendet war, erscheint wieder.", excnRules: "{n} Regeln", excnRules1: "1 Regel", excnDecisions: "{n} Entscheidungen", excnDecisions1: "1 Entscheidung", excnMarks: "{n} Objekt-Notizen", excnMarks1: "1 Objekt-Notiz",
+  excnVacSub: "Hält Meldungen zurück, solange du weg bist", excnVacNow: "Schalter", excnVacRules: "Regeln nur für den Urlaub", excnVacGrace: "Nach der Rückkehr", excnVacGraceSub: "So lange wartet Housekeeper noch mit Ausfällen", excnHours: "{n} Std.", excnVacSet: "Einstellen", excnVacNone: "Ohne Schalter für den Urlaubsmodus greifen diese Regeln nie. Wähle ihn unter „Einstellen“.",
+  excnTop: "Hält am meisten zurück", excnTopSub: "Befunde je Regel", excnLabels: "Labels in Home Assistant", excnLabelsSub: "Wirken ohne Regel", excnMore: "Mehr dazu", excnLess: "Weniger",
+});
+Object.assign(TEXT.en, {
+  excn_due: "Please check", excn_idle: "Without effect", excn_works: "Working now", excn_vac: "Only on vacation", excn_vacNow: "In force on vacation",
+  excnSub_due: "The time is up", excnSub_idle: "Holds nothing back right now", excnSub_works: "Rules, decisions, notes", excnSub_vac: "Rests until then", excnSub_vacNow: "Until you are back",
+  excnKind_rule: "Rule", excnKind_decision: "Decision", excnKind_mark: "Object note", excnAllKinds: "All kinds",
+  excnTitle: "What Housekeeper does not report", excnHint: "Rules, decisions and object notes in one list", excnSub: "{n} findings are held back right now.", excnSub1: "One finding is held back right now.", excnSub0: "No finding is held back right now.",
+  excnHeld: "{n} findings", excnHeld1: "1 finding", excnSortHeld: "Findings held back", excnOff: "off", excnObjects: "{n} objects", excnObjects1: "1 object",
+  excnEdit: "Edit the rule …", excnEditRule: "Edit the rule", excnSwitchOn: "Switch on", excnSwitchOff: "Switch off", excnDelete: "Delete the rule …", excnHits: "Applies right now to", excnFits: "Fits",
+  excnSaysHide: "Housekeeper reports nothing here.", excnSaysUnknown: "Housekeeper does not report an unknown state here.", excnSaysDelay: "Housekeeper reports outages here only after {n} days.", excnSaysDelay1: "Housekeeper reports outages here only after one day.",
+  excnRuleOff: "The rule is switched off.", excnRuleNow: "Right now it holds back {n} findings.", excnRuleNow1: "Right now it holds back one finding.", excnRuleNone: "Right now it holds nothing back.", excnRuleVac: "It only applies on vacation. Then it would hold back {n} findings.", excnRuleVac1: "It only applies on vacation. Then it would hold back one finding.", excnRuleVacNone: "It only applies on vacation.",
+  excnRuleDue: "You wanted to check whether you still need the rule. Confirm it if it should stay.", excnRuleLost: "The rule fits no object any more. You can delete it without changing anything.", excnRuleCalm: "It takes effect as soon as something shows up at an object it fits.",
+  excnWhy: "Reason", excnReview: "Review on", excnUntil: "Valid until", excnForever: "without limit", excnSeen: "Last seen", excnWhen: "Applies", excnReplaced: "Replaced by",
+  excnDecWhat: "You decided about “{finding}”: {state}.", excnDec_hides: "That is why Housekeeper does not show the finding in the list.", excnDec_due: "The time is up, the finding is back in the list.", excnDec_rests: "The finding does not occur right now. If it comes back, your decision applies.", excnDec_quiet: "The finding has not occurred for a long time. Perhaps you no longer need the decision.", excnDec_gone: "The object is gone, so the decision has no effect.",
+  excnDecAgain: "Decide again …", excnDecChange: "Change the decision …", excnMarkChange: "Change the note …", excnMarkAdd: "Set a note",
+  excnMarkWhat: "Your note on this object: {kind}.", excnMarkDue: "The review date is reached, the note hides nothing any more. Is it still right?", excnMarkQuiet: "There has been no outage for {n} days. Perhaps you no longer need the note.", excnMarkKeep: "Housekeeper does not suggest the object for cleanup.", excnMarkNow: "Right now it hides {n} findings.", excnMarkNow1: "Right now it hides one finding.", excnMarkCalm: "Right now it hides nothing.",
+  excnPick: "Pick rules, decisions or notes.", excnDropN: "Take away ({n}) …", excnDropAsk: "This will be taken away: {parts}. What was hidden by it appears again.", excnRules: "{n} rules", excnRules1: "1 rule", excnDecisions: "{n} decisions", excnDecisions1: "1 decision", excnMarks: "{n} object notes", excnMarks1: "1 object note",
+  excnVacSub: "Holds messages back while you are away", excnVacNow: "Switch", excnVacRules: "Rules only for the vacation", excnVacGrace: "After your return", excnVacGraceSub: "Housekeeper waits this long with outages", excnHours: "{n} h", excnVacSet: "Set up", excnVacNone: "Without a switch for the vacation mode these rules never apply. Choose it under “Set up”.",
+  excnTop: "Holds back the most", excnTopSub: "Findings for each rule", excnLabels: "Labels in Home Assistant", excnLabelsSub: "Work without a rule", excnMore: "More about this", excnLess: "Less",
+});
+
 // Exception rules: objects in an area or with a label are left out of the findings; mixed into the panel in 99-register.js.
 Object.assign(TEXT.de, {
   confirmExcRule: "Die Regel wird gelöscht. Befunde, die sie ausblendet, erscheinen wieder.", confirmExcRules: "{count} Regeln werden gelöscht. Befunde, die sie ausblenden, erscheinen wieder.",
@@ -22014,6 +22229,7 @@ class ExceptionsMixin {
 
   // The page "Exceptions": the rules (with the labels), the vacation mode, the decisions about findings and the notes on objects.
   exceptionsView() {
+    if (!this.isClassic()) return this.exceptionsViewNew();
     if (!this.exc && this._excLoadError) return `<section class="panel"><div class="panelhead"><div><h2>${this.t("exceptions")}</h2><p>${this.t("excHint")}</p></div></div><div class="pad">${this.notice("err", this.t("actionFailed", { detail: this._excLoadError }))}<button class="btn" data-exc-reload>${this.t("actRetry")}</button></div></section>`;
     if (!this.exc) { this.loadExceptions(); return `<section class="panel"><div class="panelhead"><div><h2>${this.t("exceptions")}</h2><p>${this.t("excHint")}</p></div></div><div class="pad"><p class="factnote">${this.t("excLoading")}</p></div></section>`; }
     const v = this.exc.vacation || {};
@@ -22043,12 +22259,12 @@ class ExceptionsMixin {
     const dirty = this.vacDirty();
     const ids = Object.keys(this._hass?.states || {}).filter(id => /^(input_boolean|binary_sensor|switch|schedule|calendar)\./.test(id)).sort();
     return `<form data-vac-form><div class="setrow"><div><strong>${this.t("vacEntity")}</strong><small>${this.t("vacEntityHint")}</small></div>
-        <div><input list="hk-vac-ids" data-vac-entity autocomplete="off" value="${this.esc(form.entity)}"><datalist id="hk-vac-ids">${ids.map(id => `<option value="${this.esc(id)}">`).join("")}</datalist>
+        <div><input list="hk-vac-ids" aria-label="${this.esc(this.t("vacEntity"))}" data-vac-entity autocomplete="off" value="${this.esc(form.entity)}"><datalist id="hk-vac-ids">${ids.map(id => `<option value="${this.esc(id)}">`).join("")}</datalist>
         ${v.suggestion && !v.entity && form.entity === v.suggestion ? `<small role="status">${this.t("vacAuto")}</small>` : ""}${v.entity && v.ended_at ? `<small role="status">${this.t("vacEnded", { date: this.formatDate(v.ended_at) })}</small>` : ""}</div></div>
       ${form.entity.trim().startsWith("calendar.") ? `<div class="setrow"><div><strong>${this.t("vacKeyword")}</strong><small>${this.t("vacKeywordHint")}</small></div>
-        <div><input data-vac-keyword maxlength="60" autocomplete="off" placeholder="${this.esc(this.t("vacKeywordExample"))}" value="${this.esc(form.keyword)}"></div></div>` : ""}
+        <div><input aria-label="${this.esc(this.t("vacKeyword"))}" data-vac-keyword maxlength="60" autocomplete="off" placeholder="${this.esc(this.t("vacKeywordExample"))}" value="${this.esc(form.keyword)}"></div></div>` : ""}
       <div class="setrow"><div><strong>${this.t("vacGrace")}</strong><small>${this.t("vacGraceHint")}</small></div>
-        <div class="excnum"><input type="number" min="0" max="${v.grace_max || 720}" data-vac-grace value="${this.esc(form.grace)}"> <span>${this.t("vacGraceUnit")}</span></div></div>
+        <div class="excnum"><input type="number" min="0" max="${v.grace_max || 720}" aria-label="${this.esc(this.t("vacGrace"))}" data-vac-grace value="${this.esc(form.grace)}"> <span>${this.t("vacGraceUnit")}</span></div></div>
       ${form.error ? `<div class="pad">${this.notice("err", form.error)}</div>` : ""}
       <div class="formfoot"><small class="vacdirty" data-vac-dirty ${dirty ? "" : "hidden"}>${this.t("vacUnsaved")}</small><button type="button" class="btn quiet" data-vac-cancel ${dirty ? "" : "hidden"}>${this.t("excCancel")}</button><button type="submit" class="btn primary" data-vac-save ${dirty ? "" : "hidden"}>${this.t("vacSave")}</button></div></form>`;
   }
@@ -22066,7 +22282,7 @@ class ExceptionsMixin {
     if (String(form.grace).trim() === "" || !Number.isInteger(grace) || grace < 0 || grace > max) { form.error = this.t("vacGraceInvalid", { max }); this.render(); return; }
     try {
       await this._hass.callWS({ type: "ha_housekeeper/vacation_set", entity: entity || null, grace_hours: grace, keyword: entity.startsWith("calendar.") ? form.keyword.trim() : "" });
-      this.vacForm = null;
+      this.vacForm = null; this.vacOpen = false;
       this.exc = await this._hass.callWS({ type: "ha_housekeeper/exceptions" });
       await this.refreshData();
     } catch (err) { form.error = this.t("vacFailed", { reason: this.errText(err) }); }
@@ -22338,6 +22554,7 @@ class ExceptionsMixin {
   }
 
   bindExceptions(root) {
+    this.bindExceptionsNew(root);
     root.querySelectorAll("[data-copy]").forEach(el => el.onclick = async () => {
       try {
         await globalThis.navigator?.clipboard?.writeText(el.dataset.copy);
@@ -22362,7 +22579,7 @@ class ExceptionsMixin {
     root.querySelectorAll("[data-exc-selclear]").forEach(el => el.onclick = () => { excSel().clear(); this.render(); });
     root.querySelectorAll("[data-exc-bulk]").forEach(el => el.onclick = () => {
       // Only the rules of the table the button belongs to: the other group keeps its own ticks.
-      const mode = el.dataset.excBulk, sel = excSel(), inScope = new Set((this.exc?.rules || []).filter(r => (r.scope || "always") === el.dataset.excScope).map(r => r.id)), ids = new Set([...sel].filter(id => inScope.has(id)));
+      const mode = el.dataset.excBulk, sel = excSel(), inScope = new Set((this.exc?.rules || []).filter(r => el.dataset.excScope === "all" || (r.scope || "always") === el.dataset.excScope).map(r => r.id)), ids = new Set([...sel].filter(id => inScope.has(id)));
       const apply = all => (mode === "delete" ? all.filter(r => !ids.has(r.id)) : all.map(r => (!ids.has(r.id) ? r : mode === "renew" ? (r.action === "hide" && (r.scope || "always") === "always" ? { ...r, review_at: null } : r) : { ...r, enabled: mode === "on" })));
       const run = async () => { if (await this.saveExceptions(apply, null) && mode === "delete") { ids.forEach(id => sel.delete(id)); this.render(); } };
       if (mode === "delete") this.confirmAsk(this.t("confirmExcRules", { count: ids.size }), run); else run();
@@ -22380,7 +22597,7 @@ class ExceptionsMixin {
         const dirty = this.vacDirty();
         form.querySelector("[data-vac-dirty]").hidden = !dirty; form.querySelector("[data-vac-save]").hidden = !dirty; form.querySelector("[data-vac-cancel]").hidden = !dirty;
       };
-      form.querySelector("[data-vac-cancel]").onclick = () => { this.vacForm = null; this.render(); };
+      form.querySelector("[data-vac-cancel]").onclick = () => { this.vacForm = null; this.vacOpen = false; this.render(); };
       form.querySelector("[data-vac-entity]").oninput = ev => {
         const calendar = x => x.trim().startsWith("calendar.");
         const switched = calendar(v.entity) !== calendar(ev.target.value);
@@ -38051,6 +38268,7 @@ class HAHousekeeperPanel extends HTMLElement {
     this.bindCleanupNew(root);
     // In the list and on the page of an object a decision opens on the page Fix; elsewhere (cleanup tabs, decided findings) the form opens in place.
     root.querySelectorAll("[data-decide-open]").forEach(el => el.onclick = ev => {
+      if (!this.selected && this.view === "exceptions" && this.wlOn()) { this.wlOpen = `decision:${el.dataset.decideOpen}`; return this.openDecide(el.dataset.decideOpen, el.dataset.decidePreset); }
       if (!this.findingsListShown() && !this.selected && !this.wlOn()) return this.openDecide(el.dataset.decideOpen, el.dataset.decidePreset);
       ev.stopPropagation(); el.closest("details")?.removeAttribute("open");
       this.openFix(el.dataset.decideOpen); this.openDecide(el.dataset.decideOpen, el.dataset.decidePreset);
@@ -38456,7 +38674,7 @@ class HAHousekeeperPanel extends HTMLElement {
 }
 
 // Mix the grouped methods into the panel element and register it.
-for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, FindingsListMixin, FindingsSideMixin, ChangesMixin, SettingsMixin, CleanupMixin, CleanupNewMixin, JournalNewMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, MaintenanceNewMixin, ReliabilityMixin, ReliabilityNewMixin, RunsMixin, RunsNewMixin, StormsMixin, RecorderNewMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, PoliciesNewMixin, SearchMixin, SearchPagesMixin, LayoutMixin, WorklistMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, BatteriesNewMixin, ExposureNewMixin, DataflowNewMixin, SecretsNewMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, RepairNewMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PersonsNewMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, MonitorNewMixin, AutoPauseNewMixin, RemindersNewMixin, CheckLogNewMixin, StorageNewMixin, ChangesNewMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin, TourMixin, TourAlikeMixin, TourCardsMixin, TourPagesMixin]) {
+for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, FindingsListMixin, FindingsSideMixin, ChangesMixin, SettingsMixin, CleanupMixin, CleanupNewMixin, JournalNewMixin, ExceptionsNewMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, MaintenanceNewMixin, ReliabilityMixin, ReliabilityNewMixin, RunsMixin, RunsNewMixin, StormsMixin, RecorderNewMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, PoliciesNewMixin, SearchMixin, SearchPagesMixin, LayoutMixin, WorklistMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, BatteriesNewMixin, ExposureNewMixin, DataflowNewMixin, SecretsNewMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, RepairNewMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PersonsNewMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, MonitorNewMixin, AutoPauseNewMixin, RemindersNewMixin, CheckLogNewMixin, StorageNewMixin, ChangesNewMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin, TourMixin, TourAlikeMixin, TourCardsMixin, TourPagesMixin]) {
   for (const name of Object.getOwnPropertyNames(mixin.prototype)) {
     if (name !== "constructor") Object.defineProperty(HAHousekeeperPanel.prototype, name, Object.getOwnPropertyDescriptor(mixin.prototype, name));
   }

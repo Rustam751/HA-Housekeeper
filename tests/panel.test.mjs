@@ -14058,3 +14058,81 @@ test("the journal says in words what a plan did and what waits", async () => {
   assert.equal(go({ jumpTab: "plans", jumpLf: "journal|follow|regression" }), "reg"); assert.equal(go({ jumpJournal: "ai_open" }), "ai");
   el.journal = []; el.lv.wl_journal_plans.f = {}; html = el.journalView(); assert.ok(html.includes(el.t("journalEmpty")) && html.includes('data-jump="repair"'));
 });
+
+// The exceptions in the new form: rules, decisions and notes in every state.
+function exceptionsPage() {
+  const env = panel("en"), { el, shadow } = env, day = 864e5, at = d => new Date(Date.now() + d * day).toISOString(), sent = [];
+  const reply = { fail: () => false };
+  const rule = (id, x = {}) => ({ id, kind: "integration", targets: [id], action: "hide", scope: "always", enabled: true, note: "", days: null, effect: { hide: 0, hold: 0, due: 0, objects: 0, reach: 3, hits: [] }, ...x });
+  const eff = (hide, x = {}) => ({ hide, hold: 0, due: 0, objects: hide, reach: 9, hits: [], ...x });
+  const exc = { rules: [rule("late", { review_at: at(-1), review_days: 90, effect: eff(2) }), rule("works", { note: "a <b>note</b>", effect: eff(2, { hits: [{ object_id: "sensor.b", name: "Hit <b>", findings: 2 }] }) }), rule("wait", { action: "delay", days: 3, effect: eff(0, { hold: 1 }) }), rule("calm"), rule("gone", { effect: eff(0, { reach: 0 }) }), rule("off", { enabled: false, effect: eff(0, { reach: 0 }) }), rule("trip", { scope: "vacation", effect: eff(1) })], areas: [], labels: [], integrations: [], domains: [], devices: [], entities: [], vacation: { entity: "input_boolean.away", state: "off", grace_hours: 24 }, days_max: 365 };
+  el._hass = { language: "en", states: {}, callWS: async msg => { if (reply.fail(msg)) throw new Error("no <way>"); sent.push(msg); if (msg.type.endsWith("exceptions_set")) exc.rules = exc.rules.filter(r => msg.rules.some(x => x.id === r.id)); return msg.type.endsWith("/exceptions") ? exc : msg.type.endsWith("/inventory") ? { ...el.data } : {}; } };
+  const ob = (object_id, x = {}) => ({ object_type: object_id.includes(".") ? "entity" : "device", object_id, name: `N ${object_id}`, status: "active", labels: [], ...x }), mark = (kind, x = {}) => ({ kind, reason: "", until: null, at: at(-9), ...x });
+  const fi = (key, object_id, x = {}) => ({ key, rule_id: "entity.state_missing", object_id, classification: "orphaned", confidence: 1, evidence: [], ...x }), decided = (kind, x = {}) => ({ ignored: true, ignored_by: "user", ignore_info: { kind, reason: "", until: null, ...x } });
+  el.data = { ...DATA, objects: [ob("sensor.a"), ob("sensor.b"), ob("sensor.c"), ob("m_due", { mark: mark("spare", { until: at(-1) }), mark_due: true }), ob("m_quiet", { mark: mark("spare", { reason: "In the <b>box</b>" }) }), ob("sensor.q", { device_id: "m_quiet", status_since: at(-99) }), ob("m_works", { mark: mark("seasonal") })],
+    findings: [fi("d:hides", "sensor.a", decided("keep", { reason: "On purpose" })), fi("d:due", "sensor.b", { resurfaced: true, ignore_info: { kind: "snooze", reason: "", until: at(-1) } }), fi("r:both", "sensor.b", { ignored: true, ignored_by: "rule", ignore_rule: { id: "works" } }), fi("r:one", "sensor.b", { ignored: true, ignored_by: "rule", ignore_rule: { id: "late" } }), fi("l:x", "sensor.c", { ignored: true, ignored_by: "label" }), fi("plain", "sensor.c")],
+    resting_decisions: [{ key: "entity.state_missing|sensor.c|", kind: "keep", reason: "", until: null, seen: at(-3) }, { key: "entity.state_missing|sensor.a|", kind: "keep", reason: "", until: null, seen: at(-90) }, { key: "entity.state_missing|sensor.never|", kind: "keep", reason: "", until: null, seen: at(-3) }] };
+  Object.assign(el, { exc, view: "exceptions", _fxMode: "split", render: () => {}, defer: fn => fn(), failed: () => {} }); el.prefs.pages = "new";
+  const row = (html, id) => html.split(`data-wl-row="${id}"`)[1].split('data-wl-row="')[0], rows = html => [...html.matchAll(/data-wl-row="([^"]+)"/g)].map(m => m[1]);
+  return { el, shadow, exc, sent, reply, row, rows, at };
+}
+
+test("exceptions name first what wants a look and count what is held back once", async () => {
+  const { el, exc, row, rows } = exceptionsPage(), rest = id => `decision:entity.state_missing|sensor.${id}|`;
+  let html = el.exceptionsView();
+  const steps = Object.groupBy(el.exceptionPoints(), p => p.step), ids = step => steps[step].map(p => p.id).sort().join();
+  assert.equal(ids("due"), "decision:d:due,mark:device:m_due,rule:late"); assert.equal(steps.due.length, el.exceptionsDue());
+  assert.equal(ids("idle"), [rest("a"), rest("c"), rest("never"), "mark:device:m_quiet", "rule:calm", "rule:gone", "rule:off"].sort().join());
+  assert.equal(ids("works"), "decision:d:hides,mark:device:m_works,rule:wait,rule:works"); assert.equal(ids("vac"), "rule:trip");
+  assert.ok(["rule:late", "decision:d:due", "mark:device:m_due"].includes(rows(html)[0]));
+  // Two rules may meet the same finding, and a label is no entry of this list: three findings, not five.
+  assert.equal(el.excHeld(), 3); assert.ok(el.wlHeadLine().includes(el.t("excnSub", { n: 3 })));
+  const main = id => { el.wlOpen = id; const page = el.exceptionsView(); return page.split('class="fxdo"')[1]?.split("</div>")[0] || ""; };
+  assert.match(main("rule:calm"), /data-exc-edit="calm"/); assert.match(main("rule:gone"), /data-exc-delete="gone"/); assert.match(main("rule:late"), /data-exc-renew="late"/);
+  assert.match(main("rule:off"), /data-exc-switch="off" data-on="1"/); assert.doesNotMatch(main("rule:off"), /data-exc-delete/); assert.ok(row(html, "rule:off").includes(el.t("excnOff")));
+  assert.match(main("decision:d:due"), /data-decide-open="d:due"/); assert.match(main(rest("never")), /data-ignore="[^"]*never\|" data-ignore-value="0" data-ignore-ask/); assert.match(main(rest("a")), /data-ignore-ask/); assert.match(main("mark:device:m_due"), /data-watch-mark="device:m_due"/); assert.match(main("mark:device:m_quiet"), /data-mark-clear="device:m_quiet"/);
+  el.wlOpen = "rule:works"; html = el.exceptionsView();
+  assert.match(html, /data-object="entity:sensor\.b"/); assert.ok(html.includes("Hit &lt;b&gt;") && html.includes("a &lt;b&gt;note&lt;/b&gt;") && html.includes("In the &lt;b&gt;box&lt;/b&gt;") && !/<b>(note|box)/.test(html));
+  // While the vacation runs its rules hold back as well; without a switch they never do.
+  el.wlOpen = ""; assert.ok(html.includes(el.t("excn_vac"))); exc.vacation.state = "on"; html = el.exceptionsView(); assert.ok(html.includes(el.t("excn_vacNow")) && !html.includes(el.t("excnVacNone")));
+  exc.vacation = { entity: "", state: null, grace_hours: 24 }; assert.ok(el.exceptionsView().includes(el.t("excnVacNone")));
+});
+
+test("a mixed choice of exceptions offers only what fits all of it", async () => {
+  const { el, shadow, sent, reply } = exceptionsPage(), has = (html, ...parts) => parts.map(x => html.includes(x)).join();
+  const all = ['data-exc-bulk="on"', 'data-exc-bulk="renew"', 'data-exc-bulk="delete"', 'data-mark-bulk="review"', "data-mark-bulk-remove", "data-dec-remove", "data-exc-drop"], pick = (r, d, m) => { el.excSel = new Set(r); el.decSel = new Set(d); el.markSel = new Set(m); return has(el.exceptionsView(), ...all); };
+  assert.equal(pick(["late", "trip"], [], []), "true,true,true,false,false,false,false"); assert.equal(pick([], [], ["device:m_due"]), "false,false,false,true,true,false,false"); assert.equal(pick([], ["d:hides"], []), "false,false,false,false,false,true,false");
+  assert.equal(pick(["works"], ["d:hides"], ["device:m_due", "device:m_quiet"]), "false,false,false,false,false,false,true");
+  let asked = "", run = null; el.confirmAsk = (text, yes) => { asked = text; run = yes; };
+  const drop = { dataset: {} }; shadow.querySelectorAll = q => (q === "[data-exc-drop]" ? [drop] : []); el.bindExceptions(shadow); drop.onclick();
+  for (const part of [el.tCount("excnRules", 1), el.tCount("excnDecisions", 1), el.tCount("excnMarks", 2)]) assert.ok(asked.includes(part), part);
+  // One of them fails: the others are gone, and only the failed one stays picked.
+  let told = ""; el.toast = text => { told = text; }; reply.fail = msg => msg.object_id === "m_quiet"; await run();
+  assert.deepEqual([[...el.excSel], [...el.decSel], [...el.markSel]], [[], [], ["device:m_quiet"]]); assert.ok(told.includes("3 of 4"), told);
+  assert.ok(!sent.find(m => m.type.endsWith("exceptions_set")).rules.some(r => r.id === "works")); assert.ok(sent.some(m => m.type.endsWith("/ignore") && m.finding_key === "d:hides" && m.ignored === false));
+  // The rules of both groups are switched together.
+  el.excSel = new Set(["calm", "trip"]); const off = { dataset: { excBulk: "off", excScope: "all" } }; shadow.querySelectorAll = q => (q === "[data-exc-bulk]" ? [off] : []); el.bindExceptions(shadow); sent.length = 0; off.onclick(); await el._excSaving;
+  assert.equal(sent.find(m => m.type.endsWith("exceptions_set")).rules.filter(r => !r.enabled).map(r => r.id).sort().join(), "calm,off,trip");
+});
+
+test("every way into the exceptions lands at its part and keeps what was typed", async () => {
+  const { el, shadow, exc, rows } = exceptionsPage();
+  const go = tab => { el.vacOpen = false; el.viewTab = { exceptions: tab }; return el.exceptionsView(); }, kinds = html => [...new Set(rows(html).map(id => id.split(":")[0]))].join();
+  assert.equal(kinds(go("rules")), "rule"); assert.equal(kinds(go("findings")), "decision"); assert.equal(kinds(go("objects")), "mark");
+  assert.match(go("vacation"), /data-vac-form/); assert.equal(el.vacOpen, true); assert.equal(el.wlOn(), false);
+  // New data arrive while something is typed.
+  el.vacForm.entity = "switch.typed"; el.data = { ...el.data }; el._rev++; assert.match(el.exceptionsView(), /value="switch\.typed"/);
+  const close = { dataset: {} }; shadow.querySelectorAll = q => (q === "[data-vac-close]" ? [close] : []); el.bindExceptions(shadow); close.onclick(); assert.ok(rows(el.exceptionsView()).length > 5, "the whole list is back"); assert.equal(el.vacForm, null);
+  // The bar of the vacation mode and "new rule".
+  const bar = { dataset: { vacGo: "new" } }; shadow.querySelectorAll = q => (q === "[data-vac-go]" ? [bar] : []); el.bindExceptions(shadow); await bar.onclick({ preventDefault() {} });
+  let html = el.exceptionsView(); assert.match(html, /data-exc-form/); assert.doesNotMatch(html, /data-wl-row/); assert.equal(el.excForm.scope, "vacation");
+  el.excForm.note = "typed <b>"; el.data = { ...el.data }; el._rev++; assert.ok(el.exceptionsView().includes("typed &lt;b&gt;"));
+  el.excForm = null; assert.ok(rows(el.exceptionsView()).length > 5);
+  // "Open rule" at a finding, then saved: the whole list again.
+  const open = { dataset: { excGoto: "works" } }; shadow.querySelectorAll = q => (q === "[data-exc-goto]" ? [open] : []); el.bindExceptions(shadow); await open.onclick({ stopPropagation() {} }); assert.match(el.exceptionsView(), /data-exc-form/);
+  await el.commitException(); assert.equal(el.excForm, null); assert.equal(kinds(el.exceptionsView()).split(",").length, 3);
+  // A decision is changed inside its open entry.
+  const change = { dataset: { decideOpen: "d:hides", decidePreset: "keep" }, closest: () => null }; shadow.querySelectorAll = q => (q === "[data-decide-open]" ? [change] : []); el.bind(); change.onclick({ stopPropagation() {} });
+  assert.equal(el.view, "exceptions"); assert.equal(el.wlOpen, "decision:d:hides"); el.decide.reason = "still <b>"; el.data = { ...el.data }; el._rev++; html = el.exceptionsView(); assert.match(html, /data-decide-form="d:hides"/); assert.ok(html.includes("still &lt;b&gt;"));
+  assert.ok(exc.rules.length);
+});
