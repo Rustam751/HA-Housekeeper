@@ -120,6 +120,8 @@
   - Undoing also works when you have already enabled the entity or device again yourself and changed nothing else about it.
   - The status line, the journal and an opened plan show the current state after a scan, without reloading.
   - The journal no longer stays empty after you take something out of quarantine.
+- **Renaming scripts:** direct calls keep working.
+  - When you rename the entity of a script, `action: script.name` stays as it is, because Home Assistant keeps that name. The same goes for `notify`.
 - **Reloading an integration:** the plan runs to its end.
   - It no longer hangs at the check of the result.
   - The follow-up also watches the entities of the integration.

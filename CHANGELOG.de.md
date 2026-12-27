@@ -120,6 +120,8 @@
   - Rückgängig geht auch, wenn du die Entität oder das Gerät schon selbst wieder aktiviert und sonst nichts daran geändert hast.
   - Statusleiste, Journal und ein geöffneter Plan zeigen nach einem Scan den aktuellen Stand, ohne neu zu laden.
   - Das Journal bleibt nicht mehr leer, wenn du etwas aus der Quarantäne holst.
+- **Umbenennen von Skripten:** Direkte Aufrufe laufen weiter.
+  - Benennst du die Entität eines Skripts um, bleibt `action: script.name` unverändert. Home Assistant behält diesen Namen. Dasselbe gilt für `notify`.
 - **Integration neu laden:** Der Plan läuft bis zum Ende durch.
   - Er bleibt nicht mehr bei der Prüfung des Ergebnisses hängen.
   - Die Nachkontrolle beobachtet auch die Entitäten der Integration.

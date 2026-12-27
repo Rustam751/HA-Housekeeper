@@ -77,6 +77,25 @@ def test_rewrite_replaces_exact_ids_keys_and_lists_but_not_templates() -> None:
     assert config["trigger"][0]["entity_id"] == OLD  # the input is untouched
 
 
+def test_rewrite_leaves_the_call_of_an_action_that_is_named_like_the_entity() -> None:
+    """A script keeps its action when its entity is renamed, so a rewritten call would run nothing."""
+    for old, new in (("script.tidy", "script.clean"), ("notify.phone", "notify.mobile")):
+        config = {
+            "actions": [
+                {"action": old},
+                {"service": "script.turn_on", "target": {"entity_id": old}},
+                {"action": "browser_mod.popup", "data": {"tap_action": {"perform_action": old}}},
+            ]
+        }
+        result, changes, manual = rewrite(config, old, new)
+        assert [c["location"] for c in changes] == ["actions/1/target/entity_id"]
+        assert manual == []  # nothing to adjust: a mention would block the rename
+        assert result["actions"][0] == {"action": old}
+        assert result["actions"][2] == config["actions"][2]
+    # A card may keep an entity under such a key.
+    assert rewrite({"service": OLD}, OLD, NEW)[0] == {"service": NEW}
+
+
 def test_rewrite_does_not_merge_into_an_existing_key() -> None:
     result, changes, manual = rewrite({"entities": {OLD: 1, NEW: 2}}, OLD, NEW)
     assert (

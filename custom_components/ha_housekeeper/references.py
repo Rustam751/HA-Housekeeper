@@ -30,6 +30,8 @@ YAML_FILES = {"automation": "automations.yaml", "script": "scripts.yaml", "scene
 ENERGY_PARTS = ("energy_sources", "device_consumption", "device_consumption_water")
 # Targets that are plain identifiers and are replaced only under the key that names them.
 ID_KEYS = {"area": "area_id", "floor": "floor_id", "label": "label_id"}
+# Entities of these domains can share their name with an action, which keeps it when the entity is renamed.
+ACTION_DOMAINS = ("script", "notify")
 _ENTITY_ID = re.compile(r"^[a-z0-9_]+\.[a-z0-9_]+$")
 _TAGS = re.compile(r"!\s*(secret|include\w*|env_var)\b")
 
@@ -136,7 +138,8 @@ def rewrite(
     """Return ``value`` with ``old`` replaced by ``new``, the changes made and the manual mentions.
 
     The input is never modified. Changes are ``{"location", "from", "to"}``; manual mentions are
-    the locations of templates that contain the old ID.
+    the locations of templates that contain the old ID. The call of an action that is named like
+    the entity (``action: script.x``) stays as it is and is no mention: it does not name the entity.
     """
     if target_kind in ID_KEYS:
         return rewrite_id(value, old, new, ID_KEYS[target_kind])
@@ -144,6 +147,7 @@ def rewrite(
         return rewrite_action(value, old, new)
     changes: list[dict[str, str]] = []
     manual: list[str] = []
+    call_keys = SERVICE_KEYS if old.split(".", 1)[0] in ACTION_DOMAINS else ()
 
     def change(path: str, before: str, after: str) -> None:
         changes.append({"location": path, "from": before, "to": after})
@@ -173,7 +177,8 @@ def rewrite(
                     else:
                         new_key = new
                         change(child_path, old, new)
-                result[new_key] = walk(child, child_path)
+                is_call = key in call_keys and child == old
+                result[new_key] = child if is_call else walk(child, child_path)
             return result
         if isinstance(node, list):
             return [
