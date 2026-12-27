@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"ef13413f3a"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"caedeae006"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"5ea0b87208"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"9922d8f383"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"1f798b9ec9"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"0a17e361b1"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"5be02ea80f"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"a4bb39bf22"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"4c4eb5cc9c"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"eed15627d7"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"9ed04067c3"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"8642b0b9fe"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"b0487348ce"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"0eb6b41bf9"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"62f5f8f17f"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"47e710c83b"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"97cc9a8e1c"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"5cfafe7252"}];
 
 const TEXT = {
   de: {
@@ -10,8 +10,8 @@ const TEXT = {
     scan: "Neu scannen", scanHint: "Liest das ganze Inventar neu: Entitäten, Automationen, Dashboards und Befunde.", scanning: "Scan läuft …", all: "Alle Typen",
     allStatus: "Alle Zustände", search: "Name, ID, Integration …",
     name: "Name", type: "Typ", status: "Zustand", reason: "Begründung",
-    tabsLabel: "Abschnitte des Objekts", tabOverview: "Übersicht", tabRelations: "Abhängigkeiten", tabTechnical: "Technische Daten", tabAttributes: "Attribute",
-    sumCause: "Ursache", sumIntegration: "Integration", sumDevice: "Gerät", sumArea: "Bereich", sumEntity: "Entität", sumBelongsTo: "Gehört zu", sumRisk: "Risiko beim Entfernen", riskNone: "keine Verwendung gefunden", riskHits: "{n} Verwendungen, davon sicher: {c}", riskHits1: "1 Verwendung, davon sicher: {c}",
+    tabsLabel: "Abschnitte des Objekts", tabOverview: "Übersicht", tabRelations: "Verbindungen", tabTechnical: "Technische Daten",
+    sumIntegration: "Integration", sumDevice: "Gerät", sumArea: "Bereich", sumEntity: "Entität", sumBelongsTo: "Gehört zu",
     since: "Beobachtet seit", dependencies: "Beziehungen", objects: "Objekte",
     findings: "Befunde", active: "Aktiv", stopped: "Gestoppt", app: "App", orphaned: "Verwaist",
     unavailable: "Nicht verfügbar", disabled: "Deaktiviert", unknown: "Unbekannt",
@@ -44,28 +44,24 @@ const TEXT = {
     total: "Gesamt",
     recentFindings: "Aktuelle Befunde", affected: "Betroffenes Objekt",
     systemState: "Systemzustand", health: "Housekeeping-Status", healthGood: "In Ordnung", healthCheck: "Offen",
-    healthBad: "Dringend", healthHint: "Zustand in Punkten von 100, nach den Befunden der Objekte", 
+    healthBad: "Dringend", healthHint: "Zustand in Punkten von 100, nach den Befunden der Objekte",
     openFindings: "Befunde",
     actTitle: "Was muss ich jetzt tun?", actSub: "Nach Wirkung sortiert", todoNone: "Nichts zu tun. Letzter Scan: {date}.",
     outagesFilter: "Ausfälle aus der Übersicht ({n})", outagesFilterHigh: "Ausfälle ({n})", outagesFilterMedium: "Weitere Ausfälle ({n})", heldFilter: "Im Urlaub zurückgehalten ({n})",
     actQuarantine: "Quarantäne abgelaufen", actQuarantineHint: "Bereit zur Entfernung nach deiner Bestätigung",
-    trendNewFindings: "Neue Befunde", trendResolved: "Behoben", trendChanged: "Statuswechsel", trendNewObjects: "Neue Objekte", 
+    trendNewFindings: "Neue Befunde", trendResolved: "Behoben", trendChanged: "Statuswechsel", trendNewObjects: "Neue Objekte",
     allFindings: "Alle Befunde",
     byType: "Nach Objekttyp", noFindings: "Keine Befunde – alles unauffällig.",
     openInHA: "In HA öffnen", diagnosis: "Ursachendiagnose", present: "Vorhanden", missing: "Fehlt", notInInventory: "Nicht im Inventar", relPlaces: "{n} Stellen",
     certain: "Bestätigt", probable: "Wahrscheinlich", confidence: "Sicherheit", origin: "Herkunft",
     usage: "Verwendung", pathSubtitle: "Herkunft und Verwendung eines Objekts prüfen.",
-    searchObject: "Objekt suchen …", noRelations: "Keine Beziehungen gefunden.", firstSeenNote: "seit erster Beobachtung",
+    searchObject: "Objekt suchen …", noRelations: "Keine Beziehungen gefunden.",
     findingsSubtitle: "Was Housekeeper gefunden hat.", inventorySubtitle: "Alle erfassten Objekte der Installation.",
     scanDone: "Scan aktuell", of_total: "von", shown: "angezeigt", integration: "Integration",
     PROVIDES: "stellt bereit", CONNECTED: "Verbindung (vermutet)", OWNS: "besitzt", CONTAINS: "enthält", VIA_DEVICE: "über Gerät",
     TRIGGERS_ON: "löst aus durch", USES_AS_CONDITION: "prüft als Bedingung", TARGETS: "steuert", CALLS: "ruft auf", REFERENCES: "verweist auf",
     runtimeState: "Laufzeit-Zustand", usedBy: "verwendet von",
-    impactTitle: "Auswirkung einer Entfernung", impactSubtitle: "Reine Analyse – Housekeeper entfernt nichts.",
-    impactNone: "Keine bekannte Verwendung", impactNoneText: "Keine Automation, kein Skript, keine Szene und kein Dashboard verwendet dieses Objekt oder seine zugehörigen Entitäten.",
-    impactCertain: "Nicht sicher entfernbar", impactCertainText: "{count} Stellen verweisen sicher auf dieses Objekt und würden ins Leere laufen.", impactCertainText1: "1 Stelle verweist sicher auf dieses Objekt und würde ins Leere laufen.",
-    impactProbable: "Vorher prüfen", impactProbableText: "{count} Stellen verweisen wahrscheinlich darauf (z. B. über Templates).", impactProbableText1: "1 Stelle verweist wahrscheinlich darauf (z. B. über Templates).",
-    impactScope: "Betrachtet werden das Objekt und {count} zugehörige Entitäten.", impactScopeOne: "Betrachtet wird nur dieses Objekt.",
+    impactNoneText: "Keine Automation, kein Skript, keine Szene und kein Dashboard verwendet dieses Objekt oder seine zugehörigen Entitäten.",
     impactLimits: "Nicht geprüft: automatisch erzeugte Dashboards, dynamische Templates, die Zustandshistorie im Recorder und externe Systeme.",
     changes: "Änderungen", changesSubtitle: "Was sich verändert hat: seit einem früheren Scan und was du im Logbuch festgehalten hast.", compareWith: "Vergleichen mit", previousScan: "Letzter Scan davor",
     historyTitle: "Verlauf der Scans", historyHint: "Je Tag bleibt der letzte Scan {days} Tage erhalten. Eigene Punkte bleiben, bis du sie löschst. Ein Klick wählt einen Punkt als Vergleichsbasis. Der Balken zeigt die Zahl der Befunde.", historyAll: "Alle {n} anzeigen", historyLess: "Weniger anzeigen", historyBuilding: "Der Verlauf baut sich auf: Housekeeper speichert den letzten Scan jedes Tages {days} Tage lang (einstellbar unter Einstellungen). Weitere Vergleichspunkte erscheinen mit jedem neuen Tag.", currentScan: "Aktueller Scan", storedScan: "Gespeicherter Scan", historyCounts: "{objects} Objekte · {findings} Befunde", optHistoryDays: "Scan-Verlauf aufbewahren (Tage)",
@@ -85,7 +81,7 @@ const TEXT = {
     INCLUDES: "hat als Mitglied", missing_member: "Gruppenmitglied",
     cause_group_broken: "Die Gruppe enthält {count} Mitglieder, die nicht mehr existieren.", cause_group_broken1: "Die Gruppe enthält 1 Mitglied, das nicht mehr existiert.", hint_group_broken: "Die Gruppe bearbeiten und die fehlenden Mitglieder entfernen.",
     cause_helper_broken: "Dieser Helfer baut auf {count} Entität/Entitäten auf, die nicht mehr existieren.", hint_helper_broken: "Den Helfer bearbeiten und die fehlenden Quellen ersetzen.",
-    showFinding: "Wieder einblenden", ignoredLabel: "Nicht gezeigt", 
+    showFinding: "Wieder einblenden", ignoredLabel: "Nicht gezeigt",
     ignoredByLabel: "Nicht gezeigt: Label housekeeper_ignore („Nicht melden“)", findingsOfObject: "Befunde zu diesem Objekt",
     batteries: "Batterien", batteriesSubtitle: "Stand, Bedarf und Prognose deiner Batterien.", batteryLow: "Niedrig", batteryUnavailable: "Nicht verfügbar", batteryUnavailableShort: "nicht verfügbar", batteryUnavailableSub: "meldet nichts, oft ist die Batterie leer", batteryAll: "Alle",
     settings: "Einstellungen", settingsSubtitle: "Schutzmodus, Ansicht, Scan, KI-Zugriff und Darstellung.", about: "Über Housekeeper", version: "Version", haVersion: "Home Assistant",
@@ -99,7 +95,7 @@ const TEXT = {
     denseOn: "Kompakte Zeilen", denseOff: "Ausführliche Zeilen", sortAscending: "Aufsteigend", sortDescending: "Absteigend", searchList: "In der Liste suchen …", noMatches: "Keine Treffer für diese Filter.",
     density: "Dichte", densityNormal: "Normal", densityCompact: "Kompakt", motion: "Animationen", motionAuto: "Wie System", motionReduced: "Reduziert",
     motionHint: "Wie System folgt der Einstellung „Bewegung reduzieren“ deines Geräts.", prefsNote: "Die Darstellung wird in deinem Home-Assistant-Benutzerprofil gespeichert (und zusätzlich in diesem Browser).",
-    scanSettings: "Scan und Schwellenwerte", scanSettingsHint: "Ändert die Optionen der Integration. Housekeeper lädt danach neu.", 
+    scanSettings: "Scan und Schwellenwerte", scanSettingsHint: "Ändert die Optionen der Integration. Housekeeper lädt danach neu.",
     optUnusedAutomation: "Ungenutzte Automationen nach (Tage, 0 = aus)", optScanInterval: "Automatischer Scan alle (Stunden, 0 = aus)", optLowBattery: "Schwache Batterie ab (Prozent)",
     saveOptions: "Speichern", optionsSaved: "Gespeichert. Housekeeper lädt neu …", optionsBusy: "Gerade läuft ein Plan, ein Rückgängigmachen oder eine Löschung. Die Einstellungen lassen sich danach speichern.", optionsInvalid: "Bitte Werte im erlaubten Bereich eingeben.",
     cleanupSubtitle: "Erst deaktivieren, nach der Quarantäne entfernen; Reste in der Datenbank löschen.",
@@ -120,7 +116,7 @@ const TEXT = {
     openPlan: "Öffnen", deletePlan: "Löschen", usedBy: "Verwendet von",
     reason_entity_working: "Die Entität funktioniert noch und ist kein Kandidat.", reason_used_certain: "Wird sicher verwendet – Entfernen würde Verweise brechen.", reason_used_probable: "Wird vermutlich verwendet (Template oder Dashboard).",
     reason_has_statistics: "Hat Langzeitstatistiken im Recorder; sie blieben ohne Entität zurück.", reason_ignored_by_label: "Trägt das Label housekeeper_ignore oder fällt unter eine Ausnahmeregel.", reason_not_found: "Im letzten Scan nicht gefunden.", reason_unsupported_action: "Diese Aktion wird nicht unterstützt.",
-    longTermStats: "Langzeitstatistik", yes: "Ja", no: "Nein", statsNote: "Für diese Entität gibt es Langzeitstatistiken im Recorder. Beim Entfernen über Housekeeper kannst du sie mitlöschen (Auswahl „Recorder-Daten“). Sonst bleiben sie zurück und gehören zu keiner Entität mehr; du findest sie dann unter „Verwaiste Statistiken“.",
+    longTermStats: "Langzeitstatistik", yes: "Ja", no: "Nein",
     energyDashboard: "Energie-Dashboard",
     orphanStats: "Verwaiste Statistiken", unreferencedEntities: "Entitäten", noOrphanStats: "Keine verwaisten Statistiken.", noRecorder: "Der Recorder ist nicht verfügbar; es gibt keine Statistiken zu prüfen.",
     kindSum: "Zähler (Summe)", kindMean: "Messwert (Mittelwert)", kindBoth: "Zähler und Messwert", inEnergy: "Im Energie-Dashboard", inEnergyLocked: "Im Energie-Dashboard, darum nicht löschbar", sortUnit: "Einheit", allKinds: "Alle Arten",
@@ -140,7 +136,7 @@ const TEXT = {
     undo_undone: "wieder aktiviert", undo_conflict_changed: "nicht rückgängig gemacht: zwischenzeitlich geändert", undo_conflict_gone: "nicht rückgängig gemacht: Entität existiert nicht mehr",
     verification: "Prüfung nach dem Lauf", check_disabled: "Entität ist deaktiviert", check_no_new_broken_references: "Keine neuen fehlenden Referenzen",
     err_bad_token: "Bestätigung ungültig oder abgelaufen.", err_wrong_user: "Diesen Plan hat ein anderer Administrator bestätigt.", err_busy: "Gerade läuft schon etwas, zum Beispiel ein Plan oder eine Löschung. Versuche es gleich noch einmal.", err_unsendable_reply: "Die Antwort enthielt Daten, die sich nicht senden lassen. Das Home-Assistant-Protokoll nennt die Ursache.", sourceUndoPerItem: "Datei zu groß für eine Kopie: Rückgängig stellt diese Quelle nur Eintrag für Eintrag wieder her (Kommentare und Formatierung kehren nicht zurück).", snapshotDropped: "Die Dateikopie wurde aus Platzgründen entfernt; Rückgängig stellt nur einzelne Einträge wieder her.", err_plan_not_open: "Dieser Plan wurde bereits bestätigt oder ausgeführt.", err_plan_too_old: "Der Plan ist älter als 24 Stunden. Bitte neu erstellen.", err_nothing_to_do: "Nichts auszuführen: blockierte Einträge laufen nie, „Zu prüfen“ braucht eine ausdrückliche Bestätigung.", err_not_found: "Plan nicht gefunden.",
-    quarantine: "Quarantäne", 
+    quarantine: "Quarantäne",
     quarantineSince: "seit {date} · {days} Tagen", quarantineWait: "Noch {days} Tage", quarantineReady: "Frühestens entfernbar", quarantineFact: "seit {date} ({days} Tage)",
     largeShareEntity: "Ungewöhnlich viel: {count} von {total} Entitäten ({percent} %)", largeShareDevice: "Ungewöhnlich viel: {count} von {total} Geräten ({percent} %)", largeShareHint: "Dieser Plan entfernt mehr als die Hälfte. Prüfe die Auswahl, bevor du fortfährst.",
     confirmWordRemove: "ENTFERNEN", confirmedSummaryRemove: "{count} Entitäten werden entfernt. Wiederherstellen geht, solange die Entitäts-ID frei ist und die Integration noch existiert.",
@@ -148,13 +144,13 @@ const TEXT = {
     abort_backup_failed: "Das Backup ist fehlgeschlagen – es wurde nichts geändert.", abort_backup_small_failed: "Das Backup nur von Home Assistant ist fehlgeschlagen – es wurde nichts geändert.", repeatFull: "Mit vollem Backup wiederholen", repeatFullHint: "Ein volles Backup nach deinen Backup-Einstellungen (mit Apps und Ordnern) dauert länger, zählt aber nicht als automatisches Backup. Oder wiederhole den Plan mit dem kleinen Backup.", backupFullPlanned: "Volles Backup nach deinen Backup-Einstellungen", abort_interrupted: "Der Lauf wurde unterbrochen (Neustart von Home Assistant); dieser Schritt lief nicht.", abort_interrupted_mid: "Der Lauf wurde unterbrochen (Neustart von Home Assistant), während dieser Schritt lief. Prüfe, ob er etwas geändert hat; von hier aus lässt es sich nicht rückgängig machen.", abort_database_corrupt: "Die Recorder-Datenbank ist beschädigt („database disk image is malformed“) – es wurde nichts geändert. Prüfe sie mit PRAGMA integrity_check (zum Beispiel in SQLite Web), repariere betroffene Indizes mit REINDEX oder spiele ein Backup ein.", abort_backup_unverified: "Das Backup wurde gemeldet, ist aber nicht wie erwartet in der Backup-Liste (fehlt, ist leer oder ohne Datenbank) – es wurde nichts geändert. Prüfe Einstellungen → System → Backups.", abort_backup_running: "Home Assistant erstellt gerade selbst ein Backup – es wurde nichts geändert. Versuche es danach noch einmal.", abort_recorder_migrating: "Der Recorder baut gerade die Datenbank um (Migration) – es wurde nichts geändert. Warte, bis er fertig ist.", abort_recorder_backlog: "Der Recorder kommt mit dem Schreiben nicht nach (große Warteschlange) – es wurde nichts geändert. Versuche es später noch einmal.", abort_disk_low: "Auf dem Datenträger der Recorder-Datenbank ist zu wenig Platz frei für das Backup und die Änderung (mindestens 512 MB und etwa die halbe Datenbankgröße) – es wurde nichts geändert. Schaffe zuerst Platz.", abort_no_backup_agent: "Es ist kein Backup-Ziel eingerichtet (Einstellungen → System → Backups) – es wurde nichts geändert.",
     result_removed: "Entfernt", undo_restored: "wiederhergestellt (wieder in Quarantäne)", undo_conflict_taken: "nicht wiederhergestellt: inzwischen wieder da oder ID belegt", undo_conflict_unrestorable: "nicht wiederhergestellt: Integration existiert nicht mehr",
     check_removed: "Entität ist entfernt", plan_status_backup: "Backup läuft", backupRunning: "Backup läuft … das kann etwas dauern.", daysLeftShort: "noch {days} Tage", removalCandidatesHint: "Entitäten in Quarantäne. Entfernen ist erst nach {days} Tagen möglich.", removalReady: "Bereit", waitingShort: "Wartet",
-    perPage: "Pro Seite", cleanup: "Bereinigen", 
+    perPage: "Pro Seite", cleanup: "Bereinigen",
     unreferenced: "Ohne Verweis", unreferencedSubtitle: "Aktive Entitäten ohne Verwendung in Automationen, Skripten, Szenen, Gruppen, Helfern und Dashboards.",
     unreferencedHint: "Nur ein Hinweis, keine Empfehlung zum Löschen: Entitäten können auch über Sprachassistenten, Apps, das Energie-Dashboard, automatisch erzeugte Dashboards oder externe Systeme genutzt werden. Diagnose- und Konfigurations-Entitäten sind ausgeblendet.",
     noUnreferenced: "Alle aktiven Entitäten werden irgendwo verwendet.", unrefShown: "{shown} von {total} angezeigt – nach Domäne filtern, um weitere zu sehen.", allDomains: "Alle Domains",
     noBatteries: "Keine Batterie-Entitäten gefunden.", batteryLevel: "Ladestand",
-    backTo: "Zurück zu", facts: "Eckdaten", relations: "Beziehungen", showInGraph: "Im Abhängigkeitsdiagramm", noState: "Kein Zustand vorhanden", notExpected: "Nicht erwartet",
-    available: "Verfügbar", causeLabel: "Ursache", hintLabel: "Empfehlung", certainty: "Gewissheit", finding: "Befund", noFinding: "Kein Befund",
+    backTo: "Zurück zu", facts: "Eckdaten", relations: "Verbindungen", showInGraph: "Im Abhängigkeitsdiagramm", noState: "Kein Zustand vorhanden", notExpected: "Nicht erwartet",
+    available: "Verfügbar", causeLabel: "Ursache", certainty: "Gewissheit", finding: "Befund",
     belowThreshold: "Noch kein Befund: ein Ausfall wird erst nach {span} gemeldet.", refCount: "Verwendet von",
     automationOff: "Automation ist ausgeschaltet", refsResolved: "Alle Referenzen aufgelöst", entities: "Entitäten",
     cs_loaded: "Geladen", cs_setup_error: "Fehler beim Einrichten", cs_setup_retry: "Einrichtung wird wiederholt", cs_not_loaded: "Nicht geladen",
@@ -194,8 +190,8 @@ const TEXT = {
     scan: "Scan now", scanHint: "Reads the whole inventory again: entities, automations, dashboards and findings.", scanning: "Scanning …", all: "All types",
     allStatus: "All states", search: "Name, ID, integration …",
     name: "Name", type: "Type", status: "Status", reason: "Reason",
-    tabsLabel: "Sections of the object", tabOverview: "Overview", tabRelations: "Dependencies", tabTechnical: "Technical data", tabAttributes: "Attributes",
-    sumCause: "Cause", sumIntegration: "Integration", sumDevice: "Device", sumArea: "Area", sumEntity: "Entity", sumBelongsTo: "Belongs to", sumRisk: "Risk when removed", riskNone: "no use found", riskHits: "{n} uses, certain: {c}", riskHits1: "1 use, certain: {c}",
+    tabsLabel: "Sections of the object", tabOverview: "Overview", tabRelations: "Connections", tabTechnical: "Technical data",
+    sumIntegration: "Integration", sumDevice: "Device", sumArea: "Area", sumEntity: "Entity", sumBelongsTo: "Belongs to",
     since: "Observed since", dependencies: "Relations", objects: "Objects",
     findings: "Findings", active: "Active", stopped: "Stopped", app: "App", orphaned: "Orphaned",
     unavailable: "Unavailable", disabled: "Disabled", unknown: "Unknown",
@@ -228,28 +224,24 @@ const TEXT = {
     total: "Total",
     recentFindings: "Current findings", affected: "Affected object",
     systemState: "System health", health: "Housekeeping status", healthGood: "In order", healthCheck: "Open",
-    healthBad: "Urgent", healthHint: "State in points out of 100, by the findings of the objects", 
+    healthBad: "Urgent", healthHint: "State in points out of 100, by the findings of the objects",
     openFindings: "Findings",
     actTitle: "What needs doing now?", actSub: "Sorted by impact", todoNone: "Nothing to do. Last scan: {date}.",
     outagesFilter: "Outages from the overview ({n})", outagesFilterHigh: "Outages ({n})", outagesFilterMedium: "Further outages ({n})", heldFilter: "Held back for the vacation ({n})",
     actQuarantine: "Quarantine over", actQuarantineHint: "Ready for removal once you confirm",
-    trendNewFindings: "New findings", trendResolved: "Resolved", trendChanged: "Status changes", trendNewObjects: "New objects", 
+    trendNewFindings: "New findings", trendResolved: "Resolved", trendChanged: "Status changes", trendNewObjects: "New objects",
     allFindings: "All findings",
     byType: "By object type", noFindings: "No findings – everything looks fine.",
     openInHA: "Open in HA", diagnosis: "Root-cause diagnosis", present: "Present", missing: "Missing", notInInventory: "Not in inventory", relPlaces: "{n} places",
     certain: "Confirmed", probable: "Probable", confidence: "Confidence", origin: "Origin",
     usage: "Usage", pathSubtitle: "Inspect the origin and usage of an object.",
-    searchObject: "Search object …", noRelations: "No relationships found.", firstSeenNote: "since first observation",
+    searchObject: "Search object …", noRelations: "No relationships found.",
     findingsSubtitle: "What Housekeeper found.", inventorySubtitle: "All recorded objects of the installation.",
     scanDone: "Scan up to date", of_total: "of", shown: "shown", integration: "Integration",
     PROVIDES: "provides", CONNECTED: "connection (assumed)", OWNS: "owns", CONTAINS: "contains", VIA_DEVICE: "via device",
     TRIGGERS_ON: "triggers on", USES_AS_CONDITION: "checks as condition", TARGETS: "targets", CALLS: "calls", REFERENCES: "references",
     runtimeState: "Runtime state", usedBy: "used by",
-    impactTitle: "Impact of removal", impactSubtitle: "Analysis only – Housekeeper removes nothing.",
-    impactNone: "No known usage", impactNoneText: "No automation, script, scene or dashboard uses this object or its related entities.",
-    impactCertain: "Not safe to remove", impactCertainText: "{count} places reference this object for certain and would run into nothing.", impactCertainText1: "1 place references this object for certain and would run into nothing.",
-    impactProbable: "Check first", impactProbableText: "{count} places probably reference it (for example through templates).", impactProbableText1: "1 place probably references it (for example through templates).",
-    impactScope: "Covers this object and {count} related entities.", impactScopeOne: "Covers only this object.",
+    impactNoneText: "No automation, script, scene or dashboard uses this object or its related entities.",
     impactLimits: "Not checked: auto-generated dashboards, dynamic templates, the state history in the recorder, and external systems.",
     changes: "Changes", changesSubtitle: "What changed: since an earlier scan, and what you noted in the logbook.", compareWith: "Compare with", previousScan: "Previous scan",
     historyTitle: "Scan history", historyHint: "The last scan of each day is kept for {days} days. Your own points stay until you delete them. Click one to use it as the comparison base. The bar shows the number of findings.", historyAll: "Show all {n}", historyLess: "Show fewer", historyBuilding: "The history is building up: Housekeeper keeps the last scan of each day for {days} days (adjustable in Settings). More comparison points appear with each new day.", currentScan: "Current scan", storedScan: "Stored scan", historyCounts: "{objects} objects · {findings} findings", optHistoryDays: "Keep scan history for (days)",
@@ -269,7 +261,7 @@ const TEXT = {
     INCLUDES: "has as member", missing_member: "Group member",
     cause_group_broken: "The group contains {count} members that no longer exist.", cause_group_broken1: "The group contains 1 member that no longer exists.", hint_group_broken: "Edit the group and remove the missing members.",
     cause_helper_broken: "This helper builds on {count} entity/entities that no longer exist.", hint_helper_broken: "Edit the helper and replace the missing sources.",
-    showFinding: "Show again", ignoredLabel: "Not shown", 
+    showFinding: "Show again", ignoredLabel: "Not shown",
     ignoredByLabel: "Not shown: label housekeeper_ignore (“Do not report”)", findingsOfObject: "Findings for this object",
     batteries: "Batteries", batteriesSubtitle: "Level, need and forecast of your batteries.", batteryLow: "Low", batteryUnavailable: "Unavailable", batteryUnavailableShort: "unavailable", batteryUnavailableSub: "reports nothing, often the battery is empty", batteryAll: "All",
     settings: "Settings", settingsSubtitle: "Protection mode, view, scan, AI access and appearance.", about: "About Housekeeper", version: "Version", haVersion: "Home Assistant",
@@ -283,7 +275,7 @@ const TEXT = {
     denseOn: "Compact rows", denseOff: "Detailed rows", sortAscending: "Ascending", sortDescending: "Descending", searchList: "Search this list …", noMatches: "No matches for these filters.",
     density: "Density", densityNormal: "Normal", densityCompact: "Compact", motion: "Animation", motionAuto: "Like system", motionReduced: "Reduced",
     motionHint: "Like system follows your device's “reduce motion” setting.", prefsNote: "Appearance is stored in your Home Assistant user profile (and in this browser as well).",
-    scanSettings: "Scan and thresholds", scanSettingsHint: "Changes the integration options. Housekeeper reloads afterwards.", 
+    scanSettings: "Scan and thresholds", scanSettingsHint: "Changes the integration options. Housekeeper reloads afterwards.",
     optUnusedAutomation: "Unused automations after (days, 0 = off)", optScanInterval: "Automatic scan every (hours, 0 = off)", optLowBattery: "Low battery at (percent)",
     saveOptions: "Save", optionsSaved: "Saved. Housekeeper is reloading …", optionsBusy: "A plan, an undo or a purge is running. The settings can be saved afterwards.", optionsInvalid: "Please enter values within the allowed range.",
     cleanupSubtitle: "Disable first, remove after the quarantine; delete leftovers in the database.",
@@ -304,7 +296,7 @@ const TEXT = {
     openPlan: "Open", deletePlan: "Delete", usedBy: "Used by",
     reason_entity_working: "The entity still works and is not a candidate.", reason_used_certain: "Definitely in use – removing it would break references.", reason_used_probable: "Probably in use (template or dashboard).",
     reason_has_statistics: "Has long-term statistics in the recorder; they would be left without an entity.", reason_ignored_by_label: "Carries the label housekeeper_ignore or falls under an exception rule.", reason_not_found: "Not found in the latest scan.", reason_unsupported_action: "This action is not supported.",
-    longTermStats: "Long-term statistics", yes: "Yes", no: "No", statsNote: "This entity has long-term statistics in the recorder. When you remove it through Housekeeper you can delete them as well (choice “Recorder data”). Otherwise they stay behind and belong to no entity any more; you then find them under “Orphaned statistics”.",
+    longTermStats: "Long-term statistics", yes: "Yes", no: "No",
     energyDashboard: "Energy dashboard",
     orphanStats: "Orphaned statistics", unreferencedEntities: "Entities", noOrphanStats: "No orphaned statistics.", noRecorder: "The recorder is not available; there are no statistics to check.",
     kindSum: "Counter (sum)", kindMean: "Measurement (mean)", kindBoth: "Counter and measurement", inEnergy: "In the Energy dashboard", inEnergyLocked: "In the Energy dashboard, so it cannot be deleted", sortUnit: "Unit", allKinds: "All kinds",
@@ -324,7 +316,7 @@ const TEXT = {
     undo_undone: "enabled again", undo_conflict_changed: "not undone: changed in the meantime", undo_conflict_gone: "not undone: the entity no longer exists",
     verification: "Check after the run", check_disabled: "Entity is disabled", check_no_new_broken_references: "No new missing references",
     err_bad_token: "Confirmation invalid or expired.", err_wrong_user: "Another administrator confirmed this plan.", err_busy: "Something is already running, a plan or a deletion for example. Try again in a moment.", err_unsendable_reply: "The reply held data that cannot be sent. The Home Assistant log names the cause.", sourceUndoPerItem: "File too large to copy: undo restores this source item by item only (comments and formatting do not come back).", snapshotDropped: "The file copy was dropped to save space; undo restores single items only.", err_plan_not_open: "This plan was already confirmed or executed.", err_plan_too_old: "The plan is older than 24 hours. Please create it again.", err_nothing_to_do: "Nothing to execute: blocked entries never run, “to review” needs an explicit confirmation.", err_not_found: "Plan not found.",
-    quarantine: "Quarantine", 
+    quarantine: "Quarantine",
     quarantineSince: "since {date} · {days} days", quarantineWait: "{days} days to go", quarantineReady: "Removable at the earliest", quarantineFact: "since {date} ({days} days)",
     largeShareEntity: "Unusually many: {count} of {total} entities ({percent} %)", largeShareDevice: "Unusually many: {count} of {total} devices ({percent} %)", largeShareHint: "This plan removes more than half. Check the selection before you continue.",
     confirmWordRemove: "REMOVE", confirmedSummaryRemove: "{count} entities will be removed. Restoring works while the entity ID is free and the integration still exists.",
@@ -332,13 +324,13 @@ const TEXT = {
     abort_backup_failed: "The backup failed – nothing was changed.", abort_backup_small_failed: "The backup of Home Assistant only failed – nothing was changed.", repeatFull: "Repeat with a full backup", repeatFullHint: "A full backup as your backup settings say (with apps and folders) takes longer but does not count as an automatic backup. Or repeat the plan with the small backup.", backupFullPlanned: "Full backup as your backup settings say", abort_interrupted: "The run was cut off (Home Assistant restarted); this step did not run.", abort_interrupted_mid: "The run was cut off (Home Assistant restarted) while this step was running. Check whether it changed anything; it cannot be undone from here.", abort_database_corrupt: "The recorder database is damaged (“database disk image is malformed”) – nothing was changed. Check it with PRAGMA integrity_check (for example in SQLite Web), repair the affected indexes with REINDEX or restore a backup.", abort_backup_unverified: "The backup was reported but is not in the backup list as expected (missing, empty or without the database) – nothing was changed. Check Settings → System → Backups.", abort_backup_running: "Home Assistant is making a backup itself – nothing was changed. Try again afterwards.", abort_recorder_migrating: "The recorder is migrating the database – nothing was changed. Wait until it is done.", abort_recorder_backlog: "The recorder cannot keep up with writing (a long queue) – nothing was changed. Try again later.", abort_disk_low: "The disk of the recorder database has too little free space for the backup and the change (at least 512 MB and about half the database size) – nothing was changed. Free some space first.", abort_no_backup_agent: "No backup location is set up (Settings → System → Backups) – nothing was changed.",
     result_removed: "Removed", undo_restored: "restored (back in quarantine)", undo_conflict_taken: "not restored: it is back already, or its ID is taken", undo_conflict_unrestorable: "not restored: the integration no longer exists",
     check_removed: "Entity is removed", plan_status_backup: "Backup running", backupRunning: "Backup running … this can take a while.", daysLeftShort: "{days} days to go", removalCandidatesHint: "Entities in quarantine. Removal is possible only after {days} days.", removalReady: "Ready", waitingShort: "Waiting",
-    perPage: "Per page", cleanup: "Clean up", 
+    perPage: "Per page", cleanup: "Clean up",
     unreferenced: "Not referenced", unreferencedSubtitle: "Active entities used in no automation, script, scene, group, helper or dashboard.",
     unreferencedHint: "A hint only, not a recommendation to delete: entities can also be used by voice assistants, apps, the energy dashboard, auto-generated dashboards, or external systems. Diagnostic and configuration entities are hidden.",
     noUnreferenced: "Every active entity is used somewhere.", unrefShown: "Showing {shown} of {total} – filter by domain to see more.", allDomains: "All domains",
     noBatteries: "No battery entities found.", batteryLevel: "Level",
-    backTo: "Back to", facts: "Key facts", relations: "Relationships", showInGraph: "In dependency graph", noState: "No state available", notExpected: "Not expected",
-    available: "Available", causeLabel: "Cause", hintLabel: "Recommendation", certainty: "Certainty", finding: "Finding", noFinding: "No finding",
+    backTo: "Back to", facts: "Key facts", relations: "Connections", showInGraph: "In dependency graph", noState: "No state available", notExpected: "Not expected",
+    available: "Available", causeLabel: "Cause", certainty: "Certainty", finding: "Finding",
     belowThreshold: "Not a finding yet: an outage is reported only after {span}.", refCount: "Used by",
     automationOff: "Automation is turned off", refsResolved: "All references resolved", entities: "Entities",
     cs_loaded: "Loaded", cs_setup_error: "Setup error", cs_setup_retry: "Retrying setup", cs_not_loaded: "Not loaded",
@@ -783,26 +775,24 @@ Object.assign(TEXT.en, {
 
 // Texts for the property cards on entity and device pages; merged into TEXT.
 Object.assign(TEXT.de, {
-  propAssignment: "Zuordnung", propLabelsNone: "Keine Labels vergeben", propProperties: "Eigenschaften", propTechnical: "Technische Angaben", propTimes: "Zeiten", propDevice: "Gerät", propEntities: "Entitäten des Geräts",
-  propIntegration: "Integration", propDeviceOf: "Gerät", propArea: "Bereich", propAreaInherited: "{area} (vom Gerät)", propLabels: "Labels", propNone: "–",
+  propAssignment: "Zuordnung", propLabelsNone: "Keine Labels vergeben", propProperties: "Eigenschaften", propTechnical: "Technische Angaben", propDevice: "Gerät", propEntities: "Entitäten des Geräts",
+  propArea: "Bereich", propAreaInherited: "{area} (vom Gerät)", propLabels: "Labels", propNone: "–",
   propDomain: "Typ", propDeviceClass: "Geräteklasse", propStateClass: "Zustandsklasse", propUnit: "Einheit", propCategory: "Kategorie", propOriginalName: "Originalname", propAliases: "Aliase", propIcon: "Symbol",
   propDisabledBy: "Deaktiviert durch", propHiddenBy: "Ausgeblendet durch", propEntityId: "Entitäts-ID", propUniqueId: "Eindeutige ID", propPlatform: "Plattform",
-  propCreated: "Angelegt", propModified: "Geändert", propLastChanged: "Letzter Zustandswechsel", propLastUpdated: "Letzte Aktualisierung", propLastChangedShort: "Letzter Wechsel", propLastUpdatedShort: "Aktualisiert", propLastReported: "Letzte Meldung", statLastEntry: "Letzter Statistik-Eintrag", invOk: "Unauffällig", invCheck: "Prüfen", invProblem: "Problematisch", invMarked: "Markiert (erwartet)", dbOvTitle: "Datenbank", dbOvPerDay: "{size} pro Tag", dbOvObserving: "wird beobachtet", dbOvNoSize: "nicht messbar ({dialect})", dbOvDetails: "Details",
+  propCreated: "Angelegt", propModified: "Geändert", propLastChanged: "Letzter Zustandswechsel", propLastReported: "Letzte Meldung", statLastEntry: "Letzter Statistik-Eintrag", invOk: "Unauffällig", invCheck: "Prüfen", invProblem: "Problematisch", invMarked: "Markiert (erwartet)", dbOvTitle: "Datenbank", dbOvPerDay: "{size} pro Tag", dbOvObserving: "wird beobachtet", dbOvNoSize: "nicht messbar ({dialect})", dbOvDetails: "Details",
   propManufacturer: "Hersteller", propModel: "Modell", propSerial: "Seriennummer", propFirmware: "Firmware", propHardware: "Hardware", propEntryType: "Art", propUserName: "Eigener Name", propOriginalDeviceName: "Name laut Integration",
   propKind: "Art", propKindChild: "Untergerät", propParent: "Übergeordnetes Gerät", propCleanupBlock: "Bereinigen gesperrt", propVia: "Verbunden über", propChildren: "Daran hängen", propChildrenCount: "{count} Geräte", propConfigUrl: "Konfigurationsseite", propDeviceId: "Geräte-ID", propIdentifiers: "Kennungen", propConnections: "Verbindungen",
-  propNoEntities: "Dieses Gerät hat keine Entitäten.",
   by_user: "Benutzer", by_integration: "Integration", by_config_entry: "Integrationseintrag (deaktiviert)", by_device: "Gerät (deaktiviert)", by_hass: "Home Assistant",
   cat_config: "Konfiguration", cat_diagnostic: "Diagnose", type_service: "Dienst (kein physisches Gerät)",
 });
 Object.assign(TEXT.en, {
-  propAssignment: "Assignment", propLabelsNone: "No labels assigned", propProperties: "Properties", propTechnical: "Technical details", propTimes: "Times", propDevice: "Device", propEntities: "Entities of the device",
-  propIntegration: "Integration", propDeviceOf: "Device", propArea: "Area", propAreaInherited: "{area} (from the device)", propLabels: "Labels", propNone: "–",
+  propAssignment: "Assignment", propLabelsNone: "No labels assigned", propProperties: "Properties", propTechnical: "Technical details", propDevice: "Device", propEntities: "Entities of the device",
+  propArea: "Area", propAreaInherited: "{area} (from the device)", propLabels: "Labels", propNone: "–",
   propDomain: "Type", propDeviceClass: "Device class", propStateClass: "State class", propUnit: "Unit", propCategory: "Category", propOriginalName: "Original name", propAliases: "Aliases", propIcon: "Icon",
   propDisabledBy: "Disabled by", propHiddenBy: "Hidden by", propEntityId: "Entity ID", propUniqueId: "Unique ID", propPlatform: "Platform",
-  propCreated: "Created", propModified: "Modified", propLastChanged: "Last state change", propLastUpdated: "Last update", propLastChangedShort: "Last change", propLastUpdatedShort: "Updated", propLastReported: "Last report", statLastEntry: "Last statistics entry", invOk: "Unremarkable", invCheck: "Check", invProblem: "Problematic", invMarked: "Marked (expected)", dbOvTitle: "Database", dbOvPerDay: "{size} a day", dbOvObserving: "being observed", dbOvNoSize: "not measurable ({dialect})", dbOvDetails: "Details",
+  propCreated: "Created", propModified: "Modified", propLastChanged: "Last state change", propLastReported: "Last report", statLastEntry: "Last statistics entry", invOk: "Unremarkable", invCheck: "Check", invProblem: "Problematic", invMarked: "Marked (expected)", dbOvTitle: "Database", dbOvPerDay: "{size} a day", dbOvObserving: "being observed", dbOvNoSize: "not measurable ({dialect})", dbOvDetails: "Details",
   propManufacturer: "Manufacturer", propModel: "Model", propSerial: "Serial number", propFirmware: "Firmware", propHardware: "Hardware", propEntryType: "Kind", propUserName: "Custom name", propOriginalDeviceName: "Name from the integration",
   propKind: "Kind", propKindChild: "Child device", propParent: "Parent device", propCleanupBlock: "Cleanup blocked", propVia: "Connected via", propChildren: "Attached devices", propChildrenCount: "{count} devices", propConfigUrl: "Configuration page", propDeviceId: "Device ID", propIdentifiers: "Identifiers", propConnections: "Connections",
-  propNoEntities: "This device has no entities.",
   by_user: "User", by_integration: "Integration", by_config_entry: "Integration entry (disabled)", by_device: "Device (disabled)", by_hass: "Home Assistant",
   cat_config: "Configuration", cat_diagnostic: "Diagnostic", type_service: "Service (not a physical device)",
 });
@@ -1815,7 +1805,7 @@ class StylesMixin {
       .dot.ok,.bar .ok{background:var(--hk-green)}.dot.warn,.bar .warn{background:var(--hk-amber)}.dot.red,.bar .red{background:var(--hk-red)}.dot.mute,.bar .mute{background:var(--hk-gray)}.dot.violet,.bar .violet{background:var(--hk-violet)}
       .types{display:grid}.type{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:10px 16px;border:0;border-top:1px solid var(--hk-border);background:transparent;text-align:left;font-size:calc(13px*var(--hk-fs,1))}.type:hover{background:var(--hk-soft)}.type .tile{width:30px;height:30px}.type b{font-weight:600}
       .mobsort,.msince{display:none}
-      .rowwrap .row.politem{padding-left:12px}.row.politem{padding-left:44px;background:color-mix(in srgb,var(--hk-soft) 45%,transparent)}.row.politem .tile{width:28px;height:28px}.tablewrap.lt td:not(:first-child){white-space:nowrap}.tablewrap.lt tr.static{cursor:default}.searchpanel{margin-bottom:14px;overflow:visible}.link-label.flat{margin:0;border:0;padding:0 0 4px}.depcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}.depcol{min-width:0}.depcol+.depcol{border-left:1px solid var(--hk-border)}.dephead{display:flex;align-items:center;gap:8px;padding:12px 16px 6px;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1));font-weight:600;letter-spacing:.06em;text-transform:uppercase}.dephead span{margin-left:auto;font-weight:400}.deprow{display:flex;align-items:center;gap:12px;padding:9px 16px;border-top:1px solid var(--hk-border);cursor:pointer}.deprow.static{cursor:default}.deprow:hover:not(.static){background:color-mix(in srgb,var(--hk-blue) 6%,var(--hk-soft))}.deprow .tile{width:30px;height:30px;flex:none}.deptext{min-width:0;display:grid;gap:1px}.deptext strong{font-size:calc(13px*var(--hk-fs,1));font-weight:600;overflow-wrap:anywhere}.deptext span{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.deppath{color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1));overflow-wrap:anywhere}.depchip{margin-left:6px;padding:1px 6px;border-radius:6px;background:var(--hk-soft);color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1));font-weight:400}.deprow{position:relative}.deprow.ind1{padding-left:44px}.deprow.ind2{padding-left:72px}.deprow.ind3{padding-left:100px}.deprow.ind1:before,.deprow.ind2:before,.deprow.ind3:before{content:"";position:absolute;top:-9px;height:calc(50% + 9px);width:13px;border-left:2px solid var(--hk-border);border-bottom:2px solid var(--hk-border);border-bottom-left-radius:6px;box-sizing:border-box}.deprow.ind1:before{left:29px}.deprow.ind2:before{left:57px}.deprow.ind3:before{left:85px}.dephead.sub{margin-top:6px;border-top:1px solid var(--hk-border);padding-top:12px}.depcol .deprow.ind1,.depcol .deprow.ind2,.depcol .deprow.ind3{border-top-color:transparent}.depdot{margin-left:auto;width:8px;height:8px;border-radius:50%;background:var(--hk-green);flex:none;display:inline-block}.depdot.prob{background:transparent;border:1.5px dashed var(--hk-amber);box-sizing:border-box}.deplegend{display:flex;gap:16px;padding:8px 16px;border-top:1px solid var(--hk-border);color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.deplegend span{display:inline-flex;align-items:center;gap:6px}.deplegend .depdot{margin-left:0}.deplink{position:relative;min-height:30px;padding:4px 0 4px 48px;display:flex;align-items:center;gap:6px;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1))}.deplink:before{content:"";position:absolute;left:30px;top:0;bottom:0;border-left:2px solid var(--hk-border)}.deplink.label{font-weight:600;letter-spacing:.06em;text-transform:uppercase}.deptree{margin:0 0 0 30px;display:grid;gap:8px}.depbranch{position:relative;padding-left:22px}.depbranch:before{content:"";position:absolute;left:0;top:50%;width:22px;border-top:2px solid var(--hk-border)}.depbranch:after{content:"";position:absolute;left:0;top:-8px;bottom:-8px;border-left:2px solid var(--hk-border)}.depbranch:first-child:after{top:0}.depbranch:last-child:after{bottom:50%}.depplace{display:flex;align-items:center;gap:6px;margin-top:4px;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.depplace .linkbtn{font-size:inherit}.node .sent{display:block;color:var(--hk-text);font-size:calc(12px*var(--hk-fs,1))}.emptyrel{padding:6px 16px;color:var(--hk-muted)}.emptyrel.sm{font-size:calc(12px*var(--hk-fs,1))}.chips.bare{padding:0;border:0}.propicon{--mdc-icon-size:18px;vertical-align:-3px;margin-right:6px;color:var(--hk-muted)}.w460{max-width:460px}.dim7{display:block;opacity:.7}.refactext{width:100%;max-width:520px}.errpad{padding:6px 16px;display:block}.bar.mt4{margin-top:4px}.evtable{width:100%;border-collapse:collapse}.evtable td{padding:9px 16px;border-top:1px solid var(--hk-border)}.evtable code{white-space:nowrap}.evtable .evcopy{width:1%;text-align:right}.evtable th:first-child,.evtable td:first-child{width:1%;white-space:nowrap}.tablewrap.lt tr[data-plan-open],.tablewrap.lt tr[data-rem-row],.tablewrap.lt tr[data-note-edit]{cursor:pointer}.tablewrap.lt .jsum{display:block;white-space:normal;min-width:180px;max-width:300px}.selhead{padding:6px 16px;min-height:44px}.selhead .actmenu>summary.btn,.selhead .fbtns>.btn{min-height:32px;padding:4px 14px;border-radius:8px}.selclear{color:var(--hk-muted);font-weight:400}.selall{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--hk-muted);cursor:pointer}.tablewrap.lt th.selcol,.tablewrap.lt td.selcol,.tablewrap.lt td.selcol:first-child{box-sizing:border-box;width:44px;min-width:44px;max-width:44px;padding-left:12px;padding-right:0;text-align:center}.lt th.selcol ha-icon{--mdc-icon-size:18px;color:var(--hk-muted)}.tablewrap.lt tr.static:hover{background:transparent}.tablewrap.lt td .idline{display:flex;align-items:center;gap:2px;min-width:0}.idline>.id{min-width:0;flex:0 1 auto}.idcp{flex:none;display:inline-grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:6px;background:none;color:var(--hk-muted);cursor:pointer;opacity:.55;--mdc-icon-size:14px}tr:hover .idcp,.row:hover .idcp,.idline:hover .idcp,.idcp:focus-visible{opacity:1}.idcp:hover{background:var(--hk-soft);color:var(--hk-text)}.tablewrap.dense-list .idcp{display:none}@media(max-width:860px){.tablewrap.dense-list .idcp{display:inline-grid}}.id.idcopy{display:flex;align-items:center;gap:2px}.idcopy .iconbtn{margin-left:0}.objlink{cursor:pointer}.sharedlink{color:var(--hk-blue);white-space:nowrap}.objlink:hover,.objlink:focus-visible{text-decoration:underline;outline:none}.id{display:block;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1));font-family:var(--hk-mono,monospace);margin-top:2px}.tablewrap.lt td small{display:block;margin-top:2px;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1))}.tablewrap.lt td:first-child{min-width:220px}.tip{position:fixed;z-index:50;display:grid;width:max-content;gap:2px;max-width:min(520px,calc(100vw - 16px));padding:8px 10px;border:1px solid var(--hk-border);border-radius:8px;background:var(--hk-surface);box-shadow:0 6px 20px rgba(0,0,0,.18);font-size:calc(12px*var(--hk-fs,1));pointer-events:none;overflow-wrap:anywhere}.tip[hidden]{display:none}.tip strong{font-weight:700}.tip span{font-family:ui-monospace,SFMono-Regular,monospace;color:var(--hk-muted)}.tip em{font-style:normal;line-height:1.4}.infotip{display:inline-flex;align-items:center;justify-content:center;line-height:0;width:24px;height:24px;margin:-4px 0 -4px 6px;padding:0;border:0;border-radius:50%;background:none;color:var(--hk-muted);vertical-align:middle;cursor:help}.infotip.warn{color:color-mix(in srgb,var(--hk-amber) 75%,var(--hk-text))}.infotip:hover,.infotip:focus-visible{background:var(--hk-soft);color:inherit}.infotip ha-icon{--mdc-icon-size:18px;display:flex}.fflow{padding:6px 14px 12px}.fstep{margin:6px 0;padding:8px 10px;border:1px solid var(--hk-border);border-left:3px solid var(--hk-blue);border-radius:8px;background:var(--hk-surface)}.fstep.broken{border-left-color:var(--hk-red,#b3261e);background:color-mix(in srgb,var(--hk-red,#b3261e) 6%,var(--hk-surface))}.fstep>summary{cursor:pointer;list-style-position:inside}.fhead{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 8px;max-width:calc(100% - 20px);vertical-align:middle}.fhead ha-icon{--mdc-icon-size:18px;color:var(--hk-muted)}.ffacts{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.fpath{margin-left:auto;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1))}.fkids{margin:8px 0 2px 14px;padding-left:10px;border-left:1px dashed var(--hk-border)}.fgroup>small{display:block;margin:6px 0 2px;color:var(--hk-muted);text-transform:uppercase;letter-spacing:.05em;font-size:calc(10px*var(--hk-fs,1))}.fbranch{margin:6px 0}.chip.flowref{cursor:pointer;padding:2px 8px;font-size:calc(12px*var(--hk-fs,1))}.chip.flowref.missing{border-color:var(--hk-red,#b3261e);color:var(--hk-red,#b3261e);cursor:default}.listtools{display:flex;gap:8px;justify-content:flex-end;align-items:stretch;padding:10px 14px}.listtools .btn,.listtools .dirbtn{height:40px;min-height:40px;box-sizing:border-box;border:1px solid var(--hk-border);border-radius:8px;box-shadow:none}.listtools .btn:hover{border-color:var(--hk-blue)}.listtools .colwrap{display:flex}.colwrap{position:relative;display:inline-flex}.colpop{position:absolute;right:0;top:calc(100% + 4px);z-index:20;display:grid;justify-items:stretch;gap:2px;min-width:180px;max-width:calc(100vw - 32px);width:max-content;box-sizing:border-box;padding:6px;text-align:left;border:1px solid var(--hk-border);border-radius:8px;background:var(--hk-surface);box-shadow:0 6px 20px rgba(0,0,0,.18)}.colpop label{display:flex;gap:16px;align-items:center;justify-content:space-between;text-align:left;min-height:36px;padding:0 10px;border-radius:6px;white-space:nowrap;font-size:calc(13px*var(--hk-fs,1));cursor:pointer}.colpop label:hover,.colpop label:focus-within{background:var(--hk-soft)}.colpop label input{flex:0 0 auto;width:16px;min-width:0;max-width:none;margin:0}.dirbtn.on{border-color:var(--hk-blue);color:var(--hk-blue)}.namecell{display:block;min-width:0;max-width:280px}.namecell .cut{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:860px){.namecell{max-width:none}.namecell .cut{white-space:normal;overflow:visible;overflow-wrap:anywhere}}.tablewrap.dense-list td{padding-top:4px;padding-bottom:4px}.tablewrap.dense-list .namecell .id,.dense-list .statsucc,.dense-list .agestamp{display:none}.tablewrap.lt .muted{color:var(--hk-muted)}.polform{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.polform input{flex:1 1 140px;min-width:0;padding:8px 10px;border:1px solid var(--hk-border);border-radius:8px;background:var(--hk-surface);color:inherit;font:inherit}.policyswitch{appearance:none;-webkit-appearance:none;position:relative;width:38px;height:22px;margin:0;border:1px solid var(--hk-border);border-radius:11px;background:var(--hk-soft);flex:none;cursor:pointer;transition:background-color .15s ease,border-color .15s ease}.policyswitch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--hk-muted);transition:transform .15s ease,background-color .15s ease}.policyswitch:checked{border-color:var(--hk-blue);background:var(--hk-blue)}.policyswitch:checked::after{background:#fff;transform:translateX(16px)}.policyswitch:focus-visible{outline:2px solid var(--hk-blue);outline-offset:2px}.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+      .rowwrap .row.politem{padding-left:12px}.row.politem{padding-left:44px;background:color-mix(in srgb,var(--hk-soft) 45%,transparent)}.row.politem .tile{width:28px;height:28px}.tablewrap.lt td:not(:first-child){white-space:nowrap}.tablewrap.lt tr.static{cursor:default}.searchpanel{margin-bottom:14px;overflow:visible}.link-label.flat{margin:0;border:0;padding:0 0 4px}.depcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}.depcol{min-width:0}.depcol+.depcol{border-left:1px solid var(--hk-border)}.dephead{display:flex;align-items:center;gap:8px;padding:12px 16px 6px;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1));font-weight:600;letter-spacing:.06em;text-transform:uppercase}.dephead span{margin-left:auto;font-weight:400}.deprow{display:flex;align-items:center;gap:12px;padding:9px 16px;border-top:1px solid var(--hk-border);cursor:pointer}.deprow.static{cursor:default}.deprow:hover:not(.static){background:color-mix(in srgb,var(--hk-blue) 6%,var(--hk-soft))}.deprow .tile{width:30px;height:30px;flex:none}.deptext{min-width:0;display:grid;gap:1px}.deptext strong{font-size:calc(13px*var(--hk-fs,1));font-weight:600;overflow-wrap:anywhere}.deptext span{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.deppath{color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1));overflow-wrap:anywhere}.depchip{margin-left:6px;padding:1px 6px;border-radius:6px;background:var(--hk-soft);color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1));font-weight:400}.deprow{position:relative}.deprow.ind1{padding-left:44px}.deprow.ind2{padding-left:72px}.deprow.ind3{padding-left:100px}.deprow.ind1:before,.deprow.ind2:before,.deprow.ind3:before{content:"";position:absolute;top:-9px;height:calc(50% + 9px);width:13px;border-left:2px solid var(--hk-border);border-bottom:2px solid var(--hk-border);border-bottom-left-radius:6px;box-sizing:border-box}.deprow.ind1:before{left:29px}.deprow.ind2:before{left:57px}.deprow.ind3:before{left:85px}.dephead.sub{margin-top:6px;border-top:1px solid var(--hk-border);padding-top:12px}.depcol .deprow.ind1,.depcol .deprow.ind2,.depcol .deprow.ind3{border-top-color:transparent}.depdot{margin-left:auto;width:8px;height:8px;border-radius:50%;background:var(--hk-green);flex:none;display:inline-block}.depdot.prob{background:transparent;border:1.5px dashed var(--hk-amber);box-sizing:border-box}.deplink{position:relative;min-height:30px;padding:4px 0 4px 48px;display:flex;align-items:center;gap:6px;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1))}.deplink:before{content:"";position:absolute;left:30px;top:0;bottom:0;border-left:2px solid var(--hk-border)}.deplink.label{font-weight:600;letter-spacing:.06em;text-transform:uppercase}.deptree{margin:0 0 0 30px;display:grid;gap:8px}.depbranch{position:relative;padding-left:22px}.depbranch:before{content:"";position:absolute;left:0;top:50%;width:22px;border-top:2px solid var(--hk-border)}.depbranch:after{content:"";position:absolute;left:0;top:-8px;bottom:-8px;border-left:2px solid var(--hk-border)}.depbranch:first-child:after{top:0}.depbranch:last-child:after{bottom:50%}.depplace{display:flex;align-items:center;gap:6px;margin-top:4px;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.depplace .linkbtn{font-size:inherit}.node .sent{display:block;color:var(--hk-text);font-size:calc(12px*var(--hk-fs,1))}.emptyrel{padding:6px 16px;color:var(--hk-muted)}.emptyrel.sm{font-size:calc(12px*var(--hk-fs,1))}.chips.bare{padding:0;border:0}.propicon{--mdc-icon-size:18px;vertical-align:-3px;margin-right:6px;color:var(--hk-muted)}.w460{max-width:460px}.dim7{display:block;opacity:.7}.refactext{width:100%;max-width:520px}.errpad{padding:6px 16px;display:block}.bar.mt4{margin-top:4px}.evtable{width:100%;border-collapse:collapse}.evtable td{padding:9px 16px;border-top:1px solid var(--hk-border)}.evtable code{white-space:nowrap}.evtable .evcopy{width:1%;text-align:right}.evtable th:first-child,.evtable td:first-child{width:1%;white-space:nowrap}.tablewrap.lt tr[data-plan-open],.tablewrap.lt tr[data-rem-row],.tablewrap.lt tr[data-note-edit]{cursor:pointer}.tablewrap.lt .jsum{display:block;white-space:normal;min-width:180px;max-width:300px}.selhead{padding:6px 16px;min-height:44px}.selhead .actmenu>summary.btn,.selhead .fbtns>.btn{min-height:32px;padding:4px 14px;border-radius:8px}.selclear{color:var(--hk-muted);font-weight:400}.selall{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--hk-muted);cursor:pointer}.tablewrap.lt th.selcol,.tablewrap.lt td.selcol,.tablewrap.lt td.selcol:first-child{box-sizing:border-box;width:44px;min-width:44px;max-width:44px;padding-left:12px;padding-right:0;text-align:center}.lt th.selcol ha-icon{--mdc-icon-size:18px;color:var(--hk-muted)}.tablewrap.lt tr.static:hover{background:transparent}.tablewrap.lt td .idline{display:flex;align-items:center;gap:2px;min-width:0}.idline>.id{min-width:0;flex:0 1 auto}.idcp{flex:none;display:inline-grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:6px;background:none;color:var(--hk-muted);cursor:pointer;opacity:.55;--mdc-icon-size:14px}tr:hover .idcp,.row:hover .idcp,.idline:hover .idcp,.idcp:focus-visible{opacity:1}.idcp:hover{background:var(--hk-soft);color:var(--hk-text)}.tablewrap.dense-list .idcp{display:none}@media(max-width:860px){.tablewrap.dense-list .idcp{display:inline-grid}}.id.idcopy{display:flex;align-items:center;gap:2px}.idcopy .iconbtn{margin-left:0}.objlink{cursor:pointer}.sharedlink{color:var(--hk-blue);white-space:nowrap}.objlink:hover,.objlink:focus-visible{text-decoration:underline;outline:none}.id{display:block;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1));font-family:var(--hk-mono,monospace);margin-top:2px}.tablewrap.lt td small{display:block;margin-top:2px;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1))}.tablewrap.lt td:first-child{min-width:220px}.tip{position:fixed;z-index:50;display:grid;width:max-content;gap:2px;max-width:min(520px,calc(100vw - 16px));padding:8px 10px;border:1px solid var(--hk-border);border-radius:8px;background:var(--hk-surface);box-shadow:0 6px 20px rgba(0,0,0,.18);font-size:calc(12px*var(--hk-fs,1));pointer-events:none;overflow-wrap:anywhere}.tip[hidden]{display:none}.tip strong{font-weight:700}.tip span{font-family:ui-monospace,SFMono-Regular,monospace;color:var(--hk-muted)}.tip em{font-style:normal;line-height:1.4}.infotip{display:inline-flex;align-items:center;justify-content:center;line-height:0;width:24px;height:24px;margin:-4px 0 -4px 6px;padding:0;border:0;border-radius:50%;background:none;color:var(--hk-muted);vertical-align:middle;cursor:help}.infotip.warn{color:color-mix(in srgb,var(--hk-amber) 75%,var(--hk-text))}.infotip:hover,.infotip:focus-visible{background:var(--hk-soft);color:inherit}.infotip ha-icon{--mdc-icon-size:18px;display:flex}.fflow{padding:6px 14px 12px}.fstep{margin:6px 0;padding:8px 10px;border:1px solid var(--hk-border);border-left:3px solid var(--hk-blue);border-radius:8px;background:var(--hk-surface)}.fstep.broken{border-left-color:var(--hk-red,#b3261e);background:color-mix(in srgb,var(--hk-red,#b3261e) 6%,var(--hk-surface))}.fstep>summary{cursor:pointer;list-style-position:inside}.fhead{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 8px;max-width:calc(100% - 20px);vertical-align:middle}.fhead ha-icon{--mdc-icon-size:18px;color:var(--hk-muted)}.ffacts{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.fpath{margin-left:auto;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1))}.fkids{margin:8px 0 2px 14px;padding-left:10px;border-left:1px dashed var(--hk-border)}.fgroup>small{display:block;margin:6px 0 2px;color:var(--hk-muted);text-transform:uppercase;letter-spacing:.05em;font-size:calc(10px*var(--hk-fs,1))}.fbranch{margin:6px 0}.chip.flowref{cursor:pointer;padding:2px 8px;font-size:calc(12px*var(--hk-fs,1))}.chip.flowref.missing{border-color:var(--hk-red,#b3261e);color:var(--hk-red,#b3261e);cursor:default}.listtools{display:flex;gap:8px;justify-content:flex-end;align-items:stretch;padding:10px 14px}.listtools .btn,.listtools .dirbtn{height:40px;min-height:40px;box-sizing:border-box;border:1px solid var(--hk-border);border-radius:8px;box-shadow:none}.listtools .btn:hover{border-color:var(--hk-blue)}.listtools .colwrap{display:flex}.colwrap{position:relative;display:inline-flex}.colpop{position:absolute;right:0;top:calc(100% + 4px);z-index:20;display:grid;justify-items:stretch;gap:2px;min-width:180px;max-width:calc(100vw - 32px);width:max-content;box-sizing:border-box;padding:6px;text-align:left;border:1px solid var(--hk-border);border-radius:8px;background:var(--hk-surface);box-shadow:0 6px 20px rgba(0,0,0,.18)}.colpop label{display:flex;gap:16px;align-items:center;justify-content:space-between;text-align:left;min-height:36px;padding:0 10px;border-radius:6px;white-space:nowrap;font-size:calc(13px*var(--hk-fs,1));cursor:pointer}.colpop label:hover,.colpop label:focus-within{background:var(--hk-soft)}.colpop label input{flex:0 0 auto;width:16px;min-width:0;max-width:none;margin:0}.dirbtn.on{border-color:var(--hk-blue);color:var(--hk-blue)}.namecell{display:block;min-width:0;max-width:280px}.namecell .cut{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:860px){.namecell{max-width:none}.namecell .cut{white-space:normal;overflow:visible;overflow-wrap:anywhere}}.tablewrap.dense-list td{padding-top:4px;padding-bottom:4px}.tablewrap.dense-list .namecell .id,.dense-list .statsucc,.dense-list .agestamp{display:none}.tablewrap.lt .muted{color:var(--hk-muted)}.polform{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.polform input{flex:1 1 140px;min-width:0;padding:8px 10px;border:1px solid var(--hk-border);border-radius:8px;background:var(--hk-surface);color:inherit;font:inherit}.policyswitch{appearance:none;-webkit-appearance:none;position:relative;width:38px;height:22px;margin:0;border:1px solid var(--hk-border);border-radius:11px;background:var(--hk-soft);flex:none;cursor:pointer;transition:background-color .15s ease,border-color .15s ease}.policyswitch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--hk-muted);transition:transform .15s ease,background-color .15s ease}.policyswitch:checked{border-color:var(--hk-blue);background:var(--hk-blue)}.policyswitch:checked::after{background:#fff;transform:translateX(16px)}.policyswitch:focus-visible{outline:2px solid var(--hk-blue);outline-offset:2px}.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
       .exppop{min-width:280px;max-width:calc(100vw - 32px)}.viareason{margin:8px 0 0;padding:8px 12px;border-left:3px solid var(--hk-amber);border-radius:0 8px 8px 0;background:var(--hk-soft);white-space:pre-wrap}.viareason small{display:block;margin-top:4px;color:var(--hk-muted)}.popleft .colpop{right:auto;left:0}.expitem{display:grid;gap:2px;justify-items:start;width:100%;padding:8px 10px;border:0;border-radius:6px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}.expitem small{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.expitem:hover,.expitem:focus-visible{background:var(--hk-soft)}.listbar-actions .expbtn{height:40px;min-height:40px;gap:6px;white-space:nowrap}.expbtn.on{border-color:var(--hk-blue)}
       .markform{display:grid;gap:12px}.markform .mrow{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}.markform .mfield{display:grid;gap:4px;min-width:150px;flex:0 1 190px;font-size:calc(12px*var(--hk-fs,1));font-weight:600;color:var(--hk-muted)}.markform .mfield.grow{flex:1 1 260px}.markform .mfield select,.markform .mfield input:not([type=radio]):not([type=checkbox]){width:100%;min-height:40px;font-weight:400;color:var(--hk-text)}.markform .mfield:focus-within>span{color:var(--hk-blue-text)}.markform .mbtns{display:flex;justify-content:flex-end;gap:8px;padding-top:12px;border-top:1px solid var(--hk-border)}.markform .factnote{display:block}
       @media(max-width:600px){.markform .mfield,.markform .mfield.grow{flex:1 1 100%}.markform .mbtns .btn{flex:1}}
@@ -1986,8 +1976,8 @@ class StylesMixin {
       @media(max-width:640px){.navtiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.navtiles .taskcard{grid-template-rows:auto auto;padding:10px}.navtiles .taskcard>ha-icon,.navtiles .taskcard>small{display:none}.navtiles.compact{grid-template-columns:repeat(2,minmax(0,1fr))}.navtiles.compact .taskcard{grid-template-columns:1fr}.navtiles.compact .taskcard>strong,.navtiles.compact .taskcard>.setpill,.navtiles.compact .taskcard>.navfacts{grid-column:1}.toolbar.nosel [data-fsel-clear],.toolbar.nosel [data-sel-clear],.toolbar.nosel [data-sel-only],.toolbar.nosel .fbtns{display:none}}
       .setgrid3{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:860px){.setgrid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
       .hkmodal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(10,14,20,.55)}.hkdialog{width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;border:1px solid var(--hk-border);border-radius:16px;background:var(--hk-surface);box-shadow:0 14px 40px rgba(0,0,0,.35)}.hkdialog .dhead{padding:16px 18px 4px}.hkdialog .dhead h2{margin:0}.hkdialog .dbody{display:grid;gap:12px;padding:10px 18px 14px}.hkdialog .dbody label{display:block;margin-bottom:4px;font-weight:600;font-size:calc(12.5px*var(--hk-fs,1))}.hkdialog .dbody input[type=text],.hkdialog .dbody input[type=datetime-local],.hkdialog .dbody textarea{width:100%;box-sizing:border-box}.hkdialog .dfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid var(--hk-border);background:var(--hk-soft)}.hkdialog .dbtns,.logsuggest .dbtns{display:flex;gap:8px;margin-left:auto}.hkdialog .dquestion{font-weight:600}.hkdialog .danger-t{color:var(--hk-red)}.notechips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.notechips .chip{cursor:pointer}.notetwo{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.notetwo{grid-template-columns:1fr}}
-      .kngrp{padding:9px 16px 4px;border-top:1px solid var(--hk-border);background:var(--hk-soft);color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1));font-weight:700;letter-spacing:.05em;text-transform:uppercase}.kngrp:first-child{border-top:0}.knline{display:grid;grid-template-columns:20px min(170px,28%) minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:9px 16px;border-top:1px solid var(--hk-border)}.kngrp+.knline{border-top:0}.knline .kk{color:var(--hk-muted)}.knline .kval{min-width:0;overflow-wrap:anywhere}.knline .kval small{display:block;margin-top:2px;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.knline .ksrc{padding:1px 6px;border:1px solid var(--hk-border);border-radius:6px;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1));white-space:nowrap}.kdot{font-weight:700;text-align:center}.k-ok{color:var(--hk-green)}.k-warn{color:var(--hk-amber)}.k-red{color:var(--hk-red)}.k-mute{color:var(--hk-muted)}@media(max-width:640px){.knline{grid-template-columns:20px minmax(0,1fr)}.knline .kval{grid-column:2}.knline .ksrc{display:none}}
-      .nextstep{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:12px 16px;background:color-mix(in srgb,var(--hk-blue) 9%,transparent)}.nextstep small{display:block;margin-top:2px;color:var(--hk-muted)}.nextstep .dbtns{display:flex;gap:8px;margin-left:auto}.actgrp{margin:6px 0 -4px;color:var(--hk-muted);font-size:calc(11.5px*var(--hk-fs,1));font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+      
+      .actgrp{margin:6px 0 -4px;color:var(--hk-muted);font-size:calc(11.5px*var(--hk-fs,1));font-weight:700;letter-spacing:.05em;text-transform:uppercase}
       .actpanel .actsec{padding:9px 16px 4px;border-top:1px solid var(--hk-border);background:var(--hk-soft);color:var(--hk-muted);font-size:calc(11.5px*var(--hk-fs,1));font-weight:700;letter-spacing:.05em;text-transform:uppercase}.actpanel .actsec:first-child{border-top:0}.actrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 16px;border-top:1px solid var(--hk-border)}.actsec+.actrow{border-top:0}.actrow .acttext small{display:block;margin-top:2px;color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1))}.actctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.actctl form{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;margin:0}.actctl .deform{display:flex;padding:0;border:0}.actblock{padding:10px 16px;border-top:1px solid var(--hk-border)}.actsec+.actblock{border-top:0}@media(max-width:640px){.actrow{grid-template-columns:1fr}.actctl,.actctl form{justify-content:flex-start}}
       .actpanel .actsec small{display:block;margin-top:2px;text-transform:none;letter-spacing:0;font-weight:400;font-size:calc(12.5px*var(--hk-fs,1))}.actrow .acttext .acthint{display:block;color:var(--hk-text)}.acttext .acthint.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.acttext .acthint.clamp.open{display:block;overflow:visible}.fcwayhint{color:var(--hk-text)}.fixway .fixwayhint{color:var(--hk-text)}.acttext small.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.actrow .acttext small.clamp.open{display:block;overflow:visible}.actrow .morebtn{margin-top:2px;font-size:calc(12.5px*var(--hk-fs,1));color:var(--hk-blue-text)}.unitfield{display:flex;align-items:center;flex:1;min-width:7rem;border:1px solid var(--hk-border);border-radius:8px;background:var(--hk-surface);overflow:hidden}.unitfield input{flex:1;min-width:0;width:4rem;border:0;outline:0;background:transparent;color:inherit;font:inherit;padding:0 4px 0 10px;min-height:38px}.unitfield span{padding:0 10px;color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1))}.unitfield:focus-within{border-color:var(--hk-blue)}
       .propgrid{align-items:start}.propcol{display:grid;gap:16px;align-content:start;min-width:0}.propgrid .pad{padding:0}.propgrid .kv{grid-template-columns:11rem minmax(0,1fr);gap:0;font-size:calc(14px*var(--hk-fs,1))}.propgrid .kv dt{padding:10px 0 10px 18px}.propgrid .kv dd{padding:10px 18px 10px 14px}.propgrid .kv dt:not(:first-of-type),.propgrid .kv dt:not(:first-of-type)+dd{border-top:1px solid var(--hk-border)}.propgrid .kv dd .rel{color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1));white-space:nowrap}.propgrid .kv .chip{padding:1px 10px;font-size:calc(13px*var(--hk-fs,1))}
@@ -2248,16 +2238,21 @@ class StylesMixin {
       .fxdt{margin:-16px -16px 0;padding:16px;border-bottom:1px solid var(--hk-edge);background:var(--hk-band)}.fxdt:has(.pill.ok){background:var(--hk-greenf)}.fxdt:has(.pill.warn){background:var(--hk-amberf)}.fxdt:has(.pill.red){background:var(--hk-redf)}
       .fxpage>.bkcard,.fxpage>.btsuggest.btsuggest{margin:0 0 16px}.fxlist>.foldhd:last-child{border-bottom:0;border-radius:0 0 13px 13px}.trlead{background:var(--hk-band)}.trcard{--trp:20px;padding-top:18px}.trcard>.trhead:first-child{margin:-18px calc(-1*var(--trp)) 0;padding:18px var(--trp);border-bottom:1px solid color-mix(in srgb,var(--hk-blue) 30%,var(--hk-border));border-radius:13px 13px 0 0;background:var(--hk-lead)}.trcard>.trhead:first-child+.trask{padding-top:0;border-top:0}@container (max-width:620px){.trcard{--trp:16px}}.trhero{border-color:color-mix(in srgb,var(--hk-blue) 38%,var(--hk-border));background:color-mix(in srgb,var(--hk-blue) 8%,var(--hk-surface))}
       .panel>.fold:only-child>.foldhead{background:var(--hk-band)}.panel>.fold.open:only-child>.foldhead{border-bottom:1px solid var(--hk-edge)}.foldbody:has(>.invbody){margin:0;border-left:0}.gfself{background:color-mix(in srgb,var(--hk-blue) 8%,var(--hk-surface))}
+      .dhd{margin-bottom:14px}.dhd .detailhead{margin:0;border:0;box-shadow:none;background:none}.dpath{display:flex;flex-wrap:wrap;gap:4px 22px;padding:10px 20px;border-top:1px solid var(--hk-border);font-size:calc(13px*var(--hk-fs,1))}.dpath span{display:inline-flex;gap:6px;align-items:baseline}.dpath small{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.dpath .link,.wlfacts .link{min-height:0;padding:0}
+      .dv .fxdt{border-radius:13px 13px 0 0}.dv .fxdt .tile{width:38px;height:38px}.dv.only .fxdt{background:var(--hk-greenf);margin-bottom:-16px;border-bottom:0;border-radius:13px}.dv:not(.only) .fxdt{background:var(--hk-amberf)}.dv:not(.only) .fxdt:has(.tile.red){background:var(--hk-redf)}.dv.only .fxdt:has(.tile.mute){background:var(--hk-band)}.dv .fxdt p{font-size:calc(13px*var(--hk-fs,1))}.dv .dact{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.dv .dact small{color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1))}
+      .dchain{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--hk-border);border-radius:10px}.dchain li{position:relative;display:grid;gap:2px;align-content:start;padding:10px 14px 10px 22px}.dchain li:first-child{padding-left:14px}.dchain li+li{border-left:1px solid var(--hk-border)}.dchain li+li::before{content:"";position:absolute;left:-6px;top:50%;width:10px;height:10px;margin-top:-5px;border:solid var(--hk-border);border-width:1px 1px 0 0;background:var(--hk-surface);transform:rotate(45deg)}.dchain small{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.dchain .link{justify-self:start;min-height:0;padding:0;text-align:left}.dchain b{font-weight:600;font-size:calc(13px*var(--hk-fs,1))}.dchain em{display:flex;gap:5px;align-items:center;font-style:normal;font-size:calc(12.5px*var(--hk-fs,1));--mdc-icon-size:16px}.dchain em.red{color:var(--hk-red)}.dchain em.mute{color:var(--hk-muted)}
+      .duse .row-text small{font-size:calc(12px*var(--hk-fs,1))}.duse .row-text strong{font-size:calc(14px*var(--hk-fs,1))}.dtwo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}.dactrow{cursor:pointer}.dactrow .row-text strong{font-size:calc(14px*var(--hk-fs,1))}.dactrow .row-text small{white-space:normal;font-size:calc(12px*var(--hk-fs,1))}.dactrow>ha-icon{color:var(--hk-muted)}.dchips{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;border-bottom:1px solid var(--hk-border)}.dchips .chip[aria-pressed=true]{border-color:var(--hk-blue);color:var(--hk-blue-text);font-weight:600}.dev .row-text strong{white-space:normal;font-size:calc(14px*var(--hk-fs,1))}.dev .row-text small,.dwhen small{font-size:calc(12px*var(--hk-fs,1))}.dwhen{display:grid;justify-items:end;font-size:calc(13px*var(--hk-fs,1))}.dwhen small{color:var(--hk-muted)}.dmono{font-family:var(--hk-mono);font-size:calc(12.5px*var(--hk-fs,1))}.dfoot{padding:12px 16px;border-top:1px solid var(--hk-border)}.dfoot .link{min-height:0;padding:0}.dside .wlfacts{margin:0;padding:4px 16px 8px}.dside .wlfacts dt:first-of-type,.dside .wlfacts dd:first-of-type{border-top:0}.dside dd small{display:block;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}
+      @media(max-width:700px){.dtwo{grid-template-columns:minmax(0,1fr)}.dflow .ffix{flex:1 1 100%;margin:0;min-height:44px}.dchips .chip{min-height:40px}.dchain{grid-template-columns:minmax(0,1fr)}.dchain li,.dchain li:first-child{grid-template-columns:minmax(0,1fr) auto;padding:9px 14px}.dchain li small{grid-column:1/-1}.dchain li+li{border-left:0;border-top:1px solid var(--hk-border)}.dchain li+li::before{left:20px;top:-6px;margin:0;transform:rotate(135deg)}.dv .dact .btn{flex:1 1 auto;min-height:44px}.dpath{padding:10px 16px;gap:6px 18px}}button.dactrow,button.dev{width:100%;border:0;border-bottom:1px solid var(--hk-border);background:none;color:inherit;font:inherit;text-align:left}button.dactrow:last-child,button.dev:last-child,button.dactrow[aria-expanded=true]{border-bottom:0}.actblock+.dactrow{border-top:1px solid var(--hk-border)}button.dactrow:disabled{opacity:.6;cursor:default}.dactrow:hover:not(:disabled),button.dev:hover{background:color-mix(in srgb,var(--hk-blue) 6%,var(--hk-soft))}.dev,.dactrow{grid-template-columns:auto minmax(0,1fr) auto}.dwhen .pill{margin-top:4px}.dnote{padding:0}.dside dd code{font-family:var(--hk-mono);font-size:calc(12.5px*var(--hk-fs,1))}.dside .btn.quiet{min-height:0;padding:2px 8px}.dv .checks{gap:6px}.fnum{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:var(--hk-soft);font-style:normal;font-weight:600;font-size:calc(12px*var(--hk-fs,1))}.dflow .ffix{margin-left:auto}.dflow>.dephead{border-top:1px solid var(--hk-border)}.rmpage .outcome{align-items:center}
     </style>`;
   }
 }
 
 // Texts of the shared table of objects (objectTable); merged into TEXT.
 Object.assign(TEXT.de, {
-  objColState: "Zustand", objAllStatus: "Alle Status", objColEntities: "Entitäten", objColDevices: "Geräte", relColAvail: "Verfügbarkeit", relColObject: "Objekt", relColType: "Typ", relColRelation: "Beziehung", relColKind: "Art", relColStatus: "Zustand", relAllGroups: "Alle Arten", relAvailOk: "Ab 99,5 %", relAvailWarn: "95 bis 99,5 %", cleanupAllClasses: "Alle Gründe", cleanupColReason: "Grund", cleanupColHeld: "In Quarantäne genommen", cleanupColAction: "Aktion", cleanupAllReadiness: "Alle Status", cleanupColRecorder: "Recorder-Daten", recurringColSince: "Vergessen am", recurringColDomains: "Integrationen", recurringPill: "Kehrt zurück", purgeColWhen: "Zeit", purgeColWhat: "Gelöscht", purgeColDetails: "Einzelheiten", bkcColName: "Backup", bkcColDb: "Datenbank", bkcColState: "Schutz / Alter", bkcAllStates: "Alle Backups", bkcFilterProtected: "Geschützt", bkcFilterSelected: "Ausgewählt", bpColFile: "Datei", bpColKind: "Art", bpColDomain: "Domain", bpColUsers: "Verwendet von", bpBack: "Zur Liste", bpTabInputs: "Eingaben", bpDetSize: "Dateigröße", bpDetModified: "Geändert", bpDetMin: "Mindestens Home Assistant", bpNoInputs: "Dieses Blueprint hat keine Eingaben.", bpUsersNone: "Keine Automation und kein Skript benutzt dieses Blueprint.", bpInDefaultIs: "Standard", bpInNoDefault: "Kein Standardwert, muss gesetzt werden", bpInDefault: "Standard", bpInSet: "gesetzt", bpInMissing: "Entität fehlt", bpValueHidden: "Wert ausgeblendet", bpDetPath: "Pfad", bpDetAuthor: "Autor", bpDetSource: "Quelle", bpHint_missing: "Die Datei gibt es nicht mehr. Diese Automationen oder Skripte laufen nicht, solange sie nicht neu zugewiesen werden.", bpHint_broken: "Die Datei lässt sich nicht laden. Die Nutzer unten laufen nicht, bis sie repariert ist.", bpHint_unused: "Keine Automation und kein Skript benutzt dieses Blueprint.", bpAllKinds: "Alle Arten", bpAllDomains: "Alle Domains", lifeColDevice: "Gerät", lifeColKind: "Art", lifeColWhen: "Wann", lifeColNote: "Notiz", lifeAllKinds: "Alle Arten", journalColDate: "Erstellt", journalColActions: "Prüfung", journalColFollow: "Nachkontrolle", journalColAct: "Aktionen", journalAllStatus: "Alle Status", journalAllFollow: "Alle Nachkontrollen", exColEntity: "Entität", exColUsed: "Verwendung", exColTarget: "Ersatz", exColHow: "Art", exAllPairs: "Alle Paare", exAllUsed: "Verwendung: alle", exAllTargets: "Ersatz: alle", bkcAllSel: "Auswahl: alle", bkcColSel: "Auswahl", bkcAllDb: "Datenbank: alle", lifeAllUndo: "Stand: alle", relStNotLoaded: "Nicht geladen", exFilterSuggest: "Mit Vorschlag", exFilterNone: "Ohne Verwendung", exFilterChosen: "Gewählt", counterColName: "Entität", counterAllKinds: "Alle Arten", relAvailRed: "Unter 95 %",
+  objAllStatus: "Alle Status", objColEntities: "Entitäten", objColDevices: "Geräte", relColAvail: "Verfügbarkeit", relColObject: "Objekt", relColType: "Typ", relColRelation: "Beziehung", relColKind: "Art", relColStatus: "Zustand", relAllGroups: "Alle Arten", relAvailOk: "Ab 99,5 %", relAvailWarn: "95 bis 99,5 %", cleanupAllClasses: "Alle Gründe", cleanupColReason: "Grund", cleanupColHeld: "In Quarantäne genommen", cleanupColAction: "Aktion", cleanupAllReadiness: "Alle Status", cleanupColRecorder: "Recorder-Daten", recurringColSince: "Vergessen am", recurringColDomains: "Integrationen", recurringPill: "Kehrt zurück", purgeColWhen: "Zeit", purgeColWhat: "Gelöscht", purgeColDetails: "Einzelheiten", bkcColName: "Backup", bkcColDb: "Datenbank", bkcColState: "Schutz / Alter", bkcAllStates: "Alle Backups", bkcFilterProtected: "Geschützt", bkcFilterSelected: "Ausgewählt", bpColFile: "Datei", bpColKind: "Art", bpColDomain: "Domain", bpColUsers: "Verwendet von", bpBack: "Zur Liste", bpTabInputs: "Eingaben", bpDetSize: "Dateigröße", bpDetModified: "Geändert", bpDetMin: "Mindestens Home Assistant", bpNoInputs: "Dieses Blueprint hat keine Eingaben.", bpUsersNone: "Keine Automation und kein Skript benutzt dieses Blueprint.", bpInDefaultIs: "Standard", bpInNoDefault: "Kein Standardwert, muss gesetzt werden", bpInDefault: "Standard", bpInSet: "gesetzt", bpInMissing: "Entität fehlt", bpValueHidden: "Wert ausgeblendet", bpDetPath: "Pfad", bpDetAuthor: "Autor", bpDetSource: "Quelle", bpHint_missing: "Die Datei gibt es nicht mehr. Diese Automationen oder Skripte laufen nicht, solange sie nicht neu zugewiesen werden.", bpHint_broken: "Die Datei lässt sich nicht laden. Die Nutzer unten laufen nicht, bis sie repariert ist.", bpHint_unused: "Keine Automation und kein Skript benutzt dieses Blueprint.", bpAllKinds: "Alle Arten", bpAllDomains: "Alle Domains", lifeColDevice: "Gerät", lifeColKind: "Art", lifeColWhen: "Wann", lifeColNote: "Notiz", lifeAllKinds: "Alle Arten", journalColDate: "Erstellt", journalColActions: "Prüfung", journalColFollow: "Nachkontrolle", journalColAct: "Aktionen", journalAllStatus: "Alle Status", journalAllFollow: "Alle Nachkontrollen", exColEntity: "Entität", exColUsed: "Verwendung", exColTarget: "Ersatz", exColHow: "Art", exAllPairs: "Alle Paare", exAllUsed: "Verwendung: alle", exAllTargets: "Ersatz: alle", bkcAllSel: "Auswahl: alle", bkcColSel: "Auswahl", bkcAllDb: "Datenbank: alle", lifeAllUndo: "Stand: alle", relStNotLoaded: "Nicht geladen", exFilterSuggest: "Mit Vorschlag", exFilterNone: "Ohne Verwendung", exFilterChosen: "Gewählt", counterColName: "Entität", counterAllKinds: "Alle Arten", relAvailRed: "Unter 95 %",
 });
 Object.assign(TEXT.en, {
-  objColState: "State", objAllStatus: "All states", objColEntities: "Entities", objColDevices: "Devices", relColAvail: "Availability", relColObject: "Object", relColType: "Type", relColRelation: "Relation", relColKind: "Kind", relColStatus: "State", relAllGroups: "All kinds", relAvailOk: "99.5 % and above", relAvailWarn: "95 to 99.5 %", cleanupAllClasses: "All reasons", cleanupColReason: "Reason", cleanupColHeld: "Quarantined", cleanupColAction: "Action", cleanupAllReadiness: "All states", cleanupColRecorder: "Recorder data", recurringColSince: "Forgotten on", recurringColDomains: "Integrations", recurringPill: "Keeps coming back", purgeColWhen: "Time", purgeColWhat: "Deleted", purgeColDetails: "Details", bkcColName: "Backup", bkcColDb: "Database", bkcColState: "Protection / age", bkcAllStates: "All backups", bkcFilterProtected: "Protected", bkcFilterSelected: "Selected", bpColFile: "File", bpColKind: "Kind", bpColDomain: "Domain", bpColUsers: "Used by", bpBack: "Back to list", bpTabInputs: "Inputs", bpDetSize: "File size", bpDetModified: "Changed", bpDetMin: "Home Assistant at least", bpNoInputs: "This blueprint has no inputs.", bpUsersNone: "No automation or script uses this blueprint.", bpInDefaultIs: "Default", bpInNoDefault: "No default, must be set", bpInDefault: "default", bpInSet: "set", bpInMissing: "entity missing", bpValueHidden: "value hidden", bpDetPath: "Path", bpDetAuthor: "Author", bpDetSource: "Source", bpHint_missing: "The file is gone. These automations or scripts do not run until they are pointed at another blueprint.", bpHint_broken: "The file fails to load. The users below do not run until it is repaired.", bpHint_unused: "No automation or script uses this blueprint.", bpAllKinds: "All kinds", bpAllDomains: "All domains", lifeColDevice: "Device", lifeColKind: "Kind", lifeColWhen: "When", lifeColNote: "Note", lifeAllKinds: "All kinds", journalColDate: "Created", journalColActions: "Check", journalColFollow: "Follow-up", journalColAct: "Actions", journalAllStatus: "All states", journalAllFollow: "All follow-ups", exColEntity: "Entity", exColUsed: "Use", exColTarget: "Replacement", exColHow: "How", exAllPairs: "All pairs", exAllUsed: "Use: all", exAllTargets: "Replacement: all", bkcAllSel: "Selection: all", bkcColSel: "Selection", bkcAllDb: "Database: all", lifeAllUndo: "Status: all", relStNotLoaded: "Not loaded", exFilterSuggest: "With a proposal", exFilterNone: "Unused", exFilterChosen: "Chosen", counterColName: "Entity", counterAllKinds: "All kinds", relAvailRed: "Below 95 %",
+  objAllStatus: "All states", objColEntities: "Entities", objColDevices: "Devices", relColAvail: "Availability", relColObject: "Object", relColType: "Type", relColRelation: "Relation", relColKind: "Kind", relColStatus: "State", relAllGroups: "All kinds", relAvailOk: "99.5 % and above", relAvailWarn: "95 to 99.5 %", cleanupAllClasses: "All reasons", cleanupColReason: "Reason", cleanupColHeld: "Quarantined", cleanupColAction: "Action", cleanupAllReadiness: "All states", cleanupColRecorder: "Recorder data", recurringColSince: "Forgotten on", recurringColDomains: "Integrations", recurringPill: "Keeps coming back", purgeColWhen: "Time", purgeColWhat: "Deleted", purgeColDetails: "Details", bkcColName: "Backup", bkcColDb: "Database", bkcColState: "Protection / age", bkcAllStates: "All backups", bkcFilterProtected: "Protected", bkcFilterSelected: "Selected", bpColFile: "File", bpColKind: "Kind", bpColDomain: "Domain", bpColUsers: "Used by", bpBack: "Back to list", bpTabInputs: "Inputs", bpDetSize: "File size", bpDetModified: "Changed", bpDetMin: "Home Assistant at least", bpNoInputs: "This blueprint has no inputs.", bpUsersNone: "No automation or script uses this blueprint.", bpInDefaultIs: "Default", bpInNoDefault: "No default, must be set", bpInDefault: "default", bpInSet: "set", bpInMissing: "entity missing", bpValueHidden: "value hidden", bpDetPath: "Path", bpDetAuthor: "Author", bpDetSource: "Source", bpHint_missing: "The file is gone. These automations or scripts do not run until they are pointed at another blueprint.", bpHint_broken: "The file fails to load. The users below do not run until it is repaired.", bpHint_unused: "No automation or script uses this blueprint.", bpAllKinds: "All kinds", bpAllDomains: "All domains", lifeColDevice: "Device", lifeColKind: "Kind", lifeColWhen: "When", lifeColNote: "Note", lifeAllKinds: "All kinds", journalColDate: "Created", journalColActions: "Check", journalColFollow: "Follow-up", journalColAct: "Actions", journalAllStatus: "All states", journalAllFollow: "All follow-ups", exColEntity: "Entity", exColUsed: "Use", exColTarget: "Replacement", exColHow: "How", exAllPairs: "All pairs", exAllUsed: "Use: all", exAllTargets: "Replacement: all", bkcAllSel: "Selection: all", bkcColSel: "Selection", bkcAllDb: "Database: all", lifeAllUndo: "Status: all", relStNotLoaded: "Not loaded", exFilterSuggest: "With a proposal", exFilterNone: "Unused", exFilterChosen: "Chosen", counterColName: "Entity", counterAllKinds: "All kinds", relAvailRed: "Below 95 %",
 });
 
 // Texts for the policies view; merged into TEXT.
@@ -2992,7 +2987,7 @@ Object.assign(TEXT.de, {
   flowTab: "Ablauf", flowMode: "Modus", flowMax: "Maximal gleichzeitig", flowNone: "Nichts eingerichtet.", flowNoConditions: "Keine Bedingungen: Die Aktionen laufen bei jedem Auslöser.",
   flowIf: "Wenn", flowThen: "Dann", flowElse: "Sonst", flowBranch: "Zweig {n}", flowBranches: "{n} Zweige", flowWhile: "Solange", flowUntil: "Bis", flowForEach: "Für jedes Element", flowFrom: "von", flowTo: "auf", flowFor: "für", flowTemplate: "Vorlage",
   flowContinueOnError: "weiter bei Fehler", flowDisabled: "ausgeschaltet", flowCut: "{n} weitere Schritte sind nicht dargestellt.",
-  flowNote: "Der Pfad rechts jedes Schritts ist die Fundstelle, wie sie auch in den Befunden steht. Rot markiert sind Schritte mit fehlenden Objekten oder einem Befund.",
+  flowNote: "Rot markiert sind Schritte mit fehlenden Objekten oder einem Befund.",
   flow_state: "Zustand", flow_numeric_state: "Zahlenwert", flow_time: "Zeit", flow_time_pattern: "Zeitmuster", flow_sun: "Sonne", flow_event: "Ereignis", flow_template: "Vorlage", flow_webhook: "Webhook", flow_mqtt: "MQTT", flow_homeassistant: "Home Assistant", flow_zone: "Zone", flow_device: "Gerät", flow_trigger: "Auslöser",
   flow_action: "Aktion", flow_choose: "Auswahl", flow_if: "Wenn-Dann", flow_repeat: "Wiederholung", flow_parallel: "Parallel", flow_sequence: "Folge", flow_wait_template: "Warten auf Vorlage", flow_wait_for_trigger: "Warten auf Auslöser", flow_delay: "Verzögerung", flow_variables: "Variablen", flow_stop: "Stopp", flow_scene: "Szene", flow_and: "Alle", flow_or: "Eine davon", flow_not: "Keine", flow_condition: "Bedingung", flow_unknown: "Schritt",
 });
@@ -3000,7 +2995,7 @@ Object.assign(TEXT.en, {
   flowTab: "Flow", flowMode: "Mode", flowMax: "Maximum at once", flowNone: "Nothing set up.", flowNoConditions: "No conditions: the actions run on every trigger.",
   flowIf: "If", flowThen: "Then", flowElse: "Else", flowBranch: "Branch {n}", flowBranches: "{n} branches", flowWhile: "While", flowUntil: "Until", flowForEach: "For each item", flowFrom: "from", flowTo: "to", flowFor: "for", flowTemplate: "template",
   flowContinueOnError: "continue on error", flowDisabled: "disabled", flowCut: "{n} more steps are not shown.",
-  flowNote: "The path on the right of each step is the location as it appears in the findings. Steps with missing objects or a finding are marked red.",
+  flowNote: "Steps with missing objects or a finding are marked red.",
   flow_state: "State", flow_numeric_state: "Number", flow_time: "Time", flow_time_pattern: "Time pattern", flow_sun: "Sun", flow_event: "Event", flow_template: "Template", flow_webhook: "Webhook", flow_mqtt: "MQTT", flow_homeassistant: "Home Assistant", flow_zone: "Zone", flow_device: "Device", flow_trigger: "Trigger",
   flow_action: "Action", flow_choose: "Choose", flow_if: "If-then", flow_repeat: "Repeat", flow_parallel: "Parallel", flow_sequence: "Sequence", flow_wait_template: "Wait for template", flow_wait_for_trigger: "Wait for trigger", flow_delay: "Delay", flow_variables: "Variables", flow_stop: "Stop", flow_scene: "Scene", flow_and: "All of", flow_or: "Any of", flow_not: "None of", flow_condition: "Condition", flow_unknown: "Step",
 });
@@ -5453,7 +5448,7 @@ class ChangesMixin {
 
 // Texts for the device history and the list of removed devices; merged into TEXT.
 Object.assign(TEXT.de, {
-  lifeTab: "Verlauf", lifeHint: "Was sich aus der Geräte-Registry, dem Journal und der Zuverlässigkeit über dieses Gerät sagen lässt.", lifeNow: "Jetzt", lifeNone: "Noch keine Schritte bekannt.",
+  lifeTab: "Verlauf",
   life_discovered: "Entdeckt", life_quarantine: "In Quarantäne", life_disabled: "Durch einen Plan deaktiviert", life_removed: "Durch einen Plan entfernt", life_replaced: "Ersetzung: {from} → {to}", lifeForgotten: "Durch einen Plan vergessen",
   lifeRemovedTab: "Entfernt und gelöscht", lifeRemovedTitle: "Entfernt und gelöscht", lifeRemovedHint: "Alles, was ein Plan von Housekeeper entfernt, vergessen oder gelöscht hat, nach dem Journal. Pläne, die länger als ein Jahr zurückliegen oder über die 300 jüngsten hinausgehen, fallen aus dem Journal und damit aus dieser Liste. Rückgängig machen geht im Plan.", lifeColPlan: "Plan", lifeOpenPlan: "Plan öffnen", lifeRemovedNone: "Housekeeper hat noch nichts entfernt oder gelöscht.",
   goneColObject: "Objekt", goneColUndo: "Stand", goneIrreversible: "Nicht rückgängig", goneUndoInPlan: "Rückgängig im Plan",
@@ -5461,7 +5456,7 @@ Object.assign(TEXT.de, {
   goneGroup_device: "Geräte", goneGroup_entity: "Entitäten", goneGroup_automation: "Automationen", goneGroup_statistics: "Statistiken", goneGroup_backup: "Backups",
 });
 Object.assign(TEXT.en, {
-  lifeTab: "History", lifeHint: "What the device registry, the journal and the reliability say about this device.", lifeNow: "Now", lifeNone: "No steps known yet.",
+  lifeTab: "History",
   life_discovered: "Discovered", life_quarantine: "In quarantine", life_disabled: "Disabled by a plan", life_removed: "Removed by a plan", life_replaced: "Replacement: {from} → {to}", lifeForgotten: "Forgotten by a plan",
   lifeRemovedTab: "Removed and deleted", lifeRemovedTitle: "Removed and deleted", lifeRemovedHint: "Everything a Housekeeper plan removed, forgot or deleted, from the journal. Plans older than a year or beyond the 300 newest leave the journal and so this list. Undo is in the plan.", lifeColPlan: "Plan", lifeOpenPlan: "Open plan", lifeRemovedNone: "Housekeeper has not removed or deleted anything yet.",
   goneColObject: "Object", goneColUndo: "Status", goneIrreversible: "Cannot be undone", goneUndoInPlan: "Undo in the plan",
@@ -9265,6 +9260,7 @@ class DiagnosisMixin {
       if (item.device_id) {
         rows.push(!device ? this.check(t("device"), "red", item.device_id, t("missing"))
           : device.status === "disabled" ? this.check(t("device"), "mute", device.name, t("disabled"), this.objectKey(device))
+          : integ?.broken && [null, undefined, "unavailable"].includes(item.state) ? this.check(t("device"), "mute", device.name, t("opWaits"), this.objectKey(device)) // not "active" while nothing speaks to it
           : this.check(t("device"), "ok", device.name, t("active"), this.objectKey(device)));
       }
       if (item.disabled_by) rows.push(this.check(t("entity"), "mute", t("entity_disabled"), t("disabled")));
@@ -9393,17 +9389,6 @@ class DiagnosisMixin {
     return { rows, cause, hint, tone };
   }
 
-  diagnosisCard(item) {
-    const d = this.diagnose(item);
-    if (!d) return "";
-    const icon = { ok: "mdi:check-circle", warn: "mdi:alert-circle", red: "mdi:close-circle", mute: "mdi:minus-circle", violet: "mdi:help-circle" };
-    const rows = d.rows.map(r => `<div class="check ${r.tone}"><ha-icon icon="${icon[r.tone] || icon.ok}"></ha-icon><b>${this.esc(r.label)}</b>${r.link && this.findObject(r.link) ? `<button type="button" class="linkbtn val" data-object="${this.esc(r.link)}">${this.esc(r.value)}</button>` : `<span class="val">${this.esc(r.value)}${r.extra ? ` · ${r.extra}` : ""}</span>`}<i class="pill ${r.tone}">${this.esc(r.badge)}</i></div>`).join("");
-    return `<section class="panel"><div class="panelhead"><div><h2>${this.t("diagnosis")}</h2></div></div>
-      <div class="diagcard">${this.ratingBlock(item, this.objectKey(item))}<div class="checks">${rows}</div>
-      ${d.cause ? `<div class="cause ${d.tone}"><ha-icon icon="mdi:text-search"></ha-icon><div><strong>${this.t("causeLabel")}</strong><p>${this.esc(d.cause)}</p></div></div>` : ""}
-      ${d.hint ? `<div class="hintbox"><ha-icon icon="mdi:lightbulb-on-outline"></ha-icon><div><strong>${this.t("hintLabel")}</strong><p>${this.esc(d.hint)}</p></div></div>` : ""}</div></section>`;
-  }
-
   // Read-only what-if: which automations would lose a reference if this object (and what it owns) were removed.
   impact(item, key) {
     if (["automation", "script", "scene", "dashboard"].includes(item.object_type)) return null;
@@ -9430,24 +9415,6 @@ class DiagnosisMixin {
     return { hits, certain, probable: hits.length - certain, tone, related: scope.size - 1, scope };
   }
 
-  impactCard(item, key) {
-    const m = this.impact(item, key);
-    if (!m) return "";
-    const title = m.certain ? "impactCertain" : m.hits.length ? "impactProbable" : "impactNone";
-    const text = m.certain ? this.tCount("impactCertainText", m.certain) : m.hits.length ? this.tCount("impactProbableText", m.probable) : this.t("impactNoneText");
-    const icon = { ok: "mdi:check-circle", warn: "mdi:alert-circle", red: "mdi:alert-octagon" }[m.tone];
-    const hitRows = m.hits.map(h => {
-      const obj = this.findObject(h.key);
-      const note = `${this.t(h.certain ? "certain" : "probable")}${h.places.length ? ` · ${h.places.slice(0, 2).join(", ")}` : ""}`;
-      return `<button class="row rel" data-object="${this.esc(h.key)}">${this.tile(h.key.split(":")[0], h.certain ? "red" : "warn")}<span class="row-text"><strong>${this.esc(obj?.name || h.key.split(":").slice(1).join(":"))}</strong><small>${this.esc(note)}</small></span>${obj ? this.pill(obj.status) : ""}</button>`;
-    });
-    const hitPage = this.paginate(`impact-${key}`, hitRows), rows = hitPage.rows.join("") + hitPage.footer;
-    return `<section class="panel"><div class="panelhead"><div><h2>${this.t("impactTitle")}</h2><p>${this.t("impactSubtitle")}</p></div></div>
-      <div class="diagcard"><div class="cause ${m.tone}"><ha-icon icon="${icon}"></ha-icon><div><strong>${this.t(title)}</strong><p>${this.esc(text)}</p></div></div></div>${rows}
-      ${item.object_type === "entity" && item.has_statistics ? `<p class="factnote">${this.t("statsNote")}</p>` : ""}
-      <p class="factnote">${m.related ? this.t("impactScope", { count: m.related }) : this.t("impactScopeOne")} ${this.t("impactLimits")}</p></section>`;
-  }
-
   // The newest long-term row of an entity, asked once per entity when its details open.
   ensureStatLast(id) {
     const asked = (this._statLastAsked ||= new Set());
@@ -9461,22 +9428,6 @@ class DiagnosisMixin {
       } catch (_) { return; }
       if (this.selected?.object_id === id) this.render();
     }, 0);
-  }
-
-  factsCard(item, key) {
-    const finding = this.data.findings.find(f => this.findingKey(f) === key);
-    const info = this.data.meta.outage_info_minutes || 0;
-    const facts = [];
-    if (item.status_since) facts.push([this.t("since"), `${this.formatDate(item.status_since)}<small>${this.esc(this.relTime(item.status_since))} · ${this.t("firstSeenNote")}</small>`]);
-    if (["entity", "automation", "script", "scene", "dashboard"].includes(item.object_type)) {
-      facts.push([this.t("finding"), finding ? `${this.pill(finding.classification)}<small>${this.t("certainty")}: ${Math.round(finding.confidence * 100)} %</small>` : this.t("noFinding")]);
-    }
-    const quarantined = ["entity", "device"].includes(item.object_type) ? this.quarantineOf(item.object_id) : null;
-    if (quarantined) facts.push([this.t("quarantine"), `${this.t("quarantineFact", { date: this.formatDate(quarantined.since), days: this.daysSince(quarantined.since) })}<span class="factaction">${this.releaseControl(quarantined)}</span>`]);
-    const outage = finding && this.outageRule(finding) ? this.outageLineOf(finding) : "";
-    if (outage) facts.push([this.t("chip_outage"), this.esc(outage)]);
-    const note = item.status === "unavailable" && !finding && info > 0 ? `<p class="factnote">${this.t("belowThreshold", { span: `${info} ${this.t("unitMin")}` })}</p>` : "";
-    return `<section class="panel"><div class="panelhead"><h2>${this.t("facts")}</h2></div><div class="facts">${facts.map(([k, v]) => `<div class="fact"><span>${k}</span><b>${v}</b></div>`).join("")}</div>${note}</section>`;
   }
 
   // One row per object and kind of relation: a blueprint automation names the same entity at many
@@ -9509,29 +9460,30 @@ class DiagnosisMixin {
     const gone = new Set((this.data.findings || []).filter(f => f.classification === "broken_reference").map(f => f.affected_object));
     const nameOf = x => this.findObject(x.other)?.name || x.other.split(":").slice(1).join(":");
     const typeOf = x => this.findObject(x.other)?.object_type || x.other.split(":")[0];
-    const note = x => (x.places.length > 1 ? `${x.label} · ${this.t("relPlaces", { n: x.places.length })}` : `${x.label}${x.places[0] ? ` · ${x.places[0]}` : ""}`);
     const goneLabel = x => (gone.has(x.other.split(":").slice(1).join(":")) ? this.t("missing") : this.t("notInInventory"));
     // Two columns, origin and usage, of quiet rows: the object, its type and what it does to this one, and a dot for how sure the link is.
     const row = x => {
       const obj = this.findObject(x.other), isGone = !obj && gone.has(x.other.split(":").slice(1).join(":"));
       const shown = obj && this.tone(obj.status) !== "ok" ? this.pill(obj.status) : !obj ? `<span class="pill ${isGone ? "red" : ""}">${this.esc(goneLabel(x))}</span>` : "";
       const where = x.places.length > 1 ? `<span class="depchip">${this.esc(this.t("relPlaces", { n: x.places.length }))}</span>` : "";
-      const place = x.places.length === 1 && x.places[0] ? `<small class="deppath">${this.esc(x.places[0])}</small>` : "";
+      const spot = x.places.length === 1 && x.places[0] ? `<small class="deppath" title="${this.esc(x.places[0])}">${this.esc(this.spotName(x.places[0]))}</small>` : "";
       const attrs = obj ? `data-object="${this.esc(x.other)}" tabindex="0" role="button" aria-label="${this.esc(nameOf(x))}"` : 'class="static"';
       const tip = x.places.length > 1 ? ` title="${this.esc(x.places.filter(Boolean).join("\n"))}"` : "";
-      return `<div class="deprow${x.indent ? ` ind${x.indent}` : ""}" ${attrs}${tip}>${this.tile(typeOf(x), obj ? (this.tone(obj.status) === "ok" ? "" : this.tone(obj.status)) : isGone ? "red" : "")}<div class="deptext"><strong>${this.esc(nameOf(x))}${where}</strong><span>${this.esc(this.t(typeOf(x)))} · ${this.esc(x.label)}</span>${place}</div>${shown}<span class="depdot ${x.edge.confidence === "certain" ? "" : "prob"}" title="${this.esc(this.t(x.edge.confidence))}" aria-label="${this.esc(this.t(x.edge.confidence))}"></span></div>`;
+      const sure = x.edge.confidence === "certain" ? "" : `<span class="pill warn">${this.t("probable")}</span>`, at = place.via === x.other ? ` · ${placeText()}` : "";
+      return `<div class="deprow${x.indent ? ` ind${x.indent}` : ""}" ${attrs}${tip}>${this.tile(typeOf(x), obj ? (this.tone(obj.status) === "ok" ? "" : this.tone(obj.status)) : isGone ? "red" : "")}<div class="deptext"><strong>${this.esc(nameOf(x))}${where}</strong><span>${this.esc(this.t(typeOf(x)))} · ${this.esc(x.label)}${this.esc(at)}</span>${spot}</div>${shown}${sure}</div>`;
     };
-    const placeBlock = () => {
-      if (!place.path.length) return "";
+    // The place stands in the row of the device it is taken from; only an object with a place of its own gets a line for it.
+    const placeText = () => place.path.map(k => this.findObject(k)?.name || k.split(":").slice(1).join(":")).join(" › ");
+    const placeBlock = list => {
+      if (!place.path.length || list.some(x => x.other === place.via)) return "";
       const names = place.path.map(k => this.findObject(k)?.name || k.split(":").slice(1).join(":")), last = place.path[place.path.length - 1];
       const via = place.via ? `${this.t("CONTAINS")} ${this.findObject(place.via)?.name || place.via.split(":").slice(1).join(":")}` : this.t(`relIn_CONTAINS`);
       const obj = this.findObject(last);
-      return `<div class="dephead sub"><ha-icon icon="mdi:map-marker-outline" class="u-ic14"></ha-icon>${this.t("relGroupPlace")}</div><div class="deprow" ${obj ? `data-object="${this.esc(last)}" tabindex="0" role="button" aria-label="${this.esc(names.join(" › "))}"` : 'class="static"'}>${this.tile(last.split(":")[0], "")}<div class="deptext"><strong>${this.esc(names.join(" › "))}</strong><span>${this.esc(place.path.map(k => this.t(k.split(":")[0])).join(" › "))} · ${this.esc(via)}</span></div><span class="depdot"></span></div>`;
+      return `<div class="dephead sub"><ha-icon icon="mdi:map-marker-outline" class="u-ic14"></ha-icon>${this.t("relGroupPlace")}</div><div class="deprow" ${obj ? `data-object="${this.esc(last)}" tabindex="0" role="button" aria-label="${this.esc(names.join(" › "))}"` : 'class="static"'}>${this.tile(last.split(":")[0], "")}<div class="deptext"><strong>${this.esc(names.join(" › "))}</strong><span>${this.esc(place.path.map(k => this.t(k.split(":")[0])).join(" › "))} · ${this.esc(via)}</span></div></div>`;
     };
-    const column = ([id, title, list]) => `<div class="depcol"><div class="dephead"><ha-icon icon="mdi:arrow-right-bold-outline" class="u-ic14"></ha-icon>${title}<span>${list.length}</span></div>${(list.some(x => x.indent !== undefined) ? list : [...list].sort((p, q) => nameOf(p).localeCompare(nameOf(q)))).map(row).join("")}${id === "origin" ? placeBlock() : ""}</div>`;
-    const legend = `<div class="deplegend"><span><i class="depdot"></i>${this.t("certain")}</span><span><i class="depdot prob"></i>${this.t("probable")}</span></div>`;
-    const blocks = groups.length ? `<div class="depcols">${groups.map(column).join("")}</div>${legend}` : "";
-    return `<section class="panel"><div class="panelhead"><h2>${this.t("relations")} (${incoming.length + outgoing.length})</h2><button class="btn" data-graph-open="${this.esc(key)}"><ha-icon icon="mdi:source-fork"></ha-icon>${this.t("showInGraph")}</button></div>${blocks || `<p class="factnote">${this.t("noRelations")}</p>`}</section>`;
+    const column = ([id, title, list]) => `<div class="depcol"><div class="dephead"><ha-icon icon="mdi:arrow-right-bold-outline" class="u-ic14"></ha-icon>${title}<span>${list.length}</span></div>${(list.some(x => x.indent !== undefined) ? list : [...list].sort((p, q) => nameOf(p).localeCompare(nameOf(q)))).map(row).join("")}${id === "origin" ? placeBlock(list) : ""}</div>`;
+    const blocks = groups.length ? `<div class="depcols">${groups.map(column).join("")}</div>` : "";
+    return `<section class="panel"><div class="panelhead"><h2>${this.t("relations")} (${this.formatNumber(incoming.length + outgoing.length)})</h2><button class="btn" data-graph-open="${this.esc(key)}"><ha-icon icon="mdi:source-fork"></ha-icon>${this.t("opDiagram")}</button></div>${blocks || `<p class="factnote">${this.t("noRelations")}</p>`}</section>`;
   }
 
   entrySourceLabel(source) {
@@ -9564,46 +9516,53 @@ class DiagnosisMixin {
     return `<section class="panel"><div class="panelhead"><h2>${this.t("integrationCard")}</h2></div><div class="pad"><dl class="kv">${rows.map(([k, v]) => `<dt>${this.esc(k)}</dt><dd>${v}</dd>`).join("")}</dl></div></section>`;
   }
 
-  // The always-visible summary under the title: status, cause, since when, integration, device, area, risk.
+  // The path under the title, on every tab: integration, device, area and what belongs to the object.
   detailSummary(item, key) {
     if (item.object_type === "integration") return this.intSummary(item);
     const device = item.device_id ? this.findObject(`device:${item.device_id}`) : null;
     const areaId = item.area_id || device?.area_id, area = areaId ? this.findObject(`area:${areaId}`) : null;
-    const integration = item.object_type === "entity" ? item.platform : item.object_type === "config_entry" ? (item.integration_name || item.domain) : null;
-    const impact = this.impact(item, key);
+    const owner = item.object_type === "entity" ? this.findObject(`config_entry:${item.config_entry_id}`) : null;
+    const integration = item.object_type === "entity" ? owner?.name || item.platform : item.object_type === "config_entry" ? (item.integration_name || item.domain) : null;
     // An entity names its config entry (the integration page needs one), else the integration itself.
     const entryKey = item.object_type !== "entity" ? null : item.config_entry_id && this.findObject(`config_entry:${item.config_entry_id}`) ? `config_entry:${item.config_entry_id}` : `integration:${item.platform}`;
     const linkTo = (k, text) => k && this.findObject(k) ? `<button class="link" data-object="${this.esc(k)}">${this.esc(text)}</button>` : this.esc(text);
-    const risk = impact ? { tone: impact.tone, text: impact.hits.length ? this.tCount("riskHits", impact.hits.length, { c: impact.certain }) : this.t("riskNone") } : null;
     return [
-      item.reason && item.reason !== "enabled" ? [this.t("sumCause"), this.esc(this.t(item.reason))] : null,
-      item.status_since ? [this.t("since"), this.esc(this.formatDate(item.status_since))] : null,
       integration ? [this.t("sumIntegration"), item.object_type === "config_entry" && this.findObject(`integration:${item.domain}`) ? `<button class="link" data-object="${this.esc(`integration:${item.domain}`)}" title="${this.esc(this.t("intToIntegration"))}">${this.esc(integration)}</button>` : linkTo(entryKey, integration)] : null,
+      ...(item.object_type === "device" ? (item.config_entry_ids || []).map(id => this.findObject(`config_entry:${id}`)).filter(Boolean).slice(0, 3).map(e => [this.t("sumIntegration"), linkTo(this.objectKey(e), e.name)]) : []),
       device ? [this.t("sumDevice"), linkTo(this.objectKey(device), device.name)] : null,
       area ? [this.t("sumArea"), linkTo(this.objectKey(area), area.name)] : null,
       // An automation, script or scene and its entity are one row in the inventory; each page links the other.
       TWIN_TYPES.includes(item.object_type) && this.findObject(`entity:${item.object_id}`) ? [this.t("sumEntity"), linkTo(`entity:${item.object_id}`, item.object_id)] : null,
       item.object_type === "entity" ? TWIN_TYPES.map(type => this.findObject(`${type}:${item.object_id}`)).filter(Boolean).map(twin => [this.t("sumBelongsTo"), linkTo(this.objectKey(twin), this.t(twin.object_type))])[0] || null : null,
-      risk ? [this.t(this.data.findings.some(f => this.findingKey(f) === key && !f.ignored && this.outageRule(f)) ? "sumRiskOutage" : "sumRisk"), `<span class="pill ${risk.tone}">${this.esc(risk.text)}</span>`] : null,
+      item.object_type === "device" && (item.manufacturer || item.model) ? [this.t("knownModel"), this.esc([item.manufacturer, item.model].filter(Boolean).join(" "))] : null,
     ].filter(Boolean);
   }
 
-  // Tabs offered for one object; "attributes" only when it has some, so an empty tab never shows.
+  // Tabs offered for one object, what is needed most first; an empty tab never shows.
   detailTabs(item, key) {
     if (item.object_type === "integration") return this.intTabs(item);
     // An app has only the mark as an action; its rights and its load come from the two system reports, its relations are the integrations that seem to use it.
     if (item.object_type === "app") return [["overview", "tabOverview"], ...(this.hasActionsTab(item, key) ? [["actions", "tabActions", 0]] : []), ...(this.edgesTo(key).length ? [["relations", "tabRelations", this.edgesTo(key).length]] : []), ["access", "accAppTab", null, this.appAccessTone(item)], ["storage", "accAppLoad"], ["technical", "tabTechnical"]];
-    const tabs = [["overview", "tabOverview"], ["relations", "tabRelations", this.edgesTo(key).length + this.edgesFrom(key).length], ["technical", "tabTechnical"]];
-    if (this.hasActionsTab(item, key)) tabs.splice(1, 0, ["actions", "tabActions", this.fixItems(item, key).items.length]);
-    if (item.attributes && Object.keys(item.attributes).length) tabs.push(["attributes", "tabAttributes"]);
-    if (["automation", "script"].includes(item.object_type) && (item.actions?.length || item.triggers?.length)) tabs.push(["flow", "flowTab"]);
-    if (NOTE_TYPES.includes(item.object_type)) tabs.push(["history", "tabHistory", this.historyCount(item)]);
-    if (this.runsRow(item)) tabs.push(["runs", "runsTab"]);
-    if (this.reliabilityRow(item)) tabs.push(["reliability", "relTab"]);
-    if (this.diagRow(item)) tabs.splice(tabs.findIndex(([id]) => id === "technical"), 0, ["diagnosis", "diagTab"]);
-    if (item.object_type === "config_entry") tabs.push(["access", "accTab", null, this.accessTone(item)]);
-    // Without the technical details the relations, the diagnosis and the raw data are left out; an open one falls back to the overview.
-    return this.showTech() ? tabs : tabs.filter(([id]) => !["relations", "diagnosis", "technical"].includes(id));
+    const flow = ["automation", "script"].includes(item.object_type) && (item.actions?.length || item.triggers?.length), tech = this.showTech();
+    const open = this.data.findings.filter(f => !f.ignored && this.findingKey(f) === key).length;
+    // The runs are part of the diagnosis; without the technical details only they are left of it. So are the relations and the raw data left out; an open one falls back to the overview.
+    return [
+      ["overview", "tabOverview"],
+      this.hasActionsTab(item, key) ? ["actions", "tabActions", open] : null,
+      flow ? ["flow", "flowTab"] : null,
+      tech ? ["relations", "tabRelations", this.edgesTo(key).length + this.edgesFrom(key).length] : null,
+      tech && this.diagRow(item) ? ["diagnosis", "diagTab"] : this.runsRow(item) ? ["diagnosis", "runsTab"] : null,
+      this.reliabilityRow(item) ? ["reliability", "relTab"] : null,
+      item.object_type === "config_entry" ? ["access", "accTab", null, this.accessTone(item)] : null,
+      NOTE_TYPES.includes(item.object_type) ? ["history", "tabHistory", this.historyCount(item)] : null,
+      tech ? ["technical", "tabTechnical"] : null,
+    ].filter(Boolean);
+  }
+
+  // The tab that is open: what older links call "attributes" and "runs" lives in another one now.
+  openDetailTab(tabs) {
+    const want = { attributes: "technical", runs: "diagnosis" }[this.detailTab] || this.detailTab;
+    return tabs.some(([id]) => id === want) ? want : "overview";
   }
 
   detail() {
@@ -9625,7 +9584,7 @@ class DiagnosisMixin {
     this.ensureCorrelations();
     if (this.detailTab === "removal") { const page = this.removalPage(item); if (page) return page; }
     const tabs = this.detailTabs(item, key);
-    const tab = tabs.some(([id]) => id === this.detailTab) ? this.detailTab : "overview";
+    const tab = this.openDetailTab(tabs);
     const path = this.haPath(item), tone = this.tone(item.status) === "ok" ? "" : this.tone(item.status);
     const back = this.trail.length ? this.trail[this.trail.length - 1].name : this.t(this.view);
     const ap = this.apPageParts(item.object_type === "config_entry" ? item.object_id : item.object_type === "integration" && item.entries?.length === 1 ? item.entries[0].object_id : "", item.state);
@@ -9634,12 +9593,11 @@ class DiagnosisMixin {
     const exportable = ["entity", "device", "area", "automation", "script", "scene", "dashboard"].includes(item.object_type);
     const reloadIds = item.object_type === "integration" && item.status === "problem" ? item.entries.filter(e => e.status === "problem").map(e => e.object_id) : [];
     const menu = [reloadIds.length ? ["mdi:reload", "actReload", `data-act-reload="${this.esc(reloadIds.join(","))}"`] : null, item.object_type === "integration" && !item.entries.length ? null : ["mdi:source-fork", "showInGraph", `data-graph-open="${this.esc(item.object_type === "integration" ? this.objectKey(item.entries[0]) : key)}"`], exportable ? ["mdi:export-variant", "xpButton", `data-xp-from="${this.esc(key)}"`] : null, null, ...ap.menu];
-    const summary = this.detailSummary(item, key).map(([label, value]) => `<span><small>${label}</small><b>${value}</b></span>`).join("");
+    const summary = this.detailSummary(item, key).map(([label, value]) => `<span><small>${label}</small>${value}</span>`).join("");
     const tablist = tabs.map(([id, label, count, tone]) => `<button class="tab" role="tab" id="hk-tab-${id}" aria-selected="${id === tab}" aria-controls="hk-tabpanel" tabindex="${id === tab ? 0 : -1}" data-detail-tab="${id}">${this.t(label)}${count ? ` <em>${this.formatNumber(count)}</em>` : ""}${tone ? `<i class="tabdot ${tone}" aria-hidden="true"></i>` : ""}</button>`).join("");
     return `<div class="crumbs"><button class="btn" data-action="back"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("backToName", { name: this.esc(back) })}</button><span class="trail">${this.t(this.view)} › ${this.t(item.object_type)}</span></div>
-      <div class="panel detailhead">${this.tile(item.object_type, tone)}<div><div class="headpills">${this.pill(item.status)}<span class="pill mute">${this.t(item.object_type)}</span></div><h1>${this.esc(item.name)}</h1><span class="id idcopy"><span>${this.esc(item.object_id)}</span><button type="button" class="iconbtn" data-copy-id="${this.esc(item.object_id)}" title="${this.esc(this.t("copyId"))}" aria-label="${this.esc(this.t("copyId"))}"><ha-icon icon="mdi:content-copy"></ha-icon></button></span></div>
-      <div class="actions">${ap.pill}${primary}${path ? `<button class="btn" data-ha-path="${this.esc(path)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${this.t("openInHA")}</button>` : ""}${this.rowMenuHtml(menu)}</div></div>
-      <div class="panel sumline">${summary}</div>
+      <div class="panel dhd"><div class="detailhead">${this.tile(item.object_type, tone)}<div><div class="headpills">${this.pill(item.status)}<span class="pill mute">${this.t(item.object_type)}</span></div><h1>${this.esc(item.name)}</h1><span class="id idcopy"><span>${this.esc(item.object_id)}</span><button type="button" class="iconbtn" data-copy-id="${this.esc(item.object_id)}" title="${this.esc(this.t("copyId"))}" aria-label="${this.esc(this.t("copyId"))}"><ha-icon icon="mdi:content-copy"></ha-icon></button></span></div>
+      <div class="actions">${ap.pill}${primary}${path ? `<button class="btn" data-ha-path="${this.esc(path)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${this.t("openInHA")}</button>` : ""}${this.rowMenuHtml(menu)}</div></div>${summary ? `<div class="dpath">${summary}</div>` : ""}</div>
       ${this.statusBand(item, key)}
       <div class="tabs" role="tablist" aria-label="${this.esc(this.t("tabsLabel"))}">${tablist}</div>
       <div role="tabpanel" id="hk-tabpanel" aria-labelledby="hk-tab-${tab}" tabindex="0">${tab === "overview" ? this.accessAlert(item) : ""}${this.detailPanel(tab, item, key)}</div>`;
@@ -9652,33 +9610,194 @@ class DiagnosisMixin {
     if (tab === "relations") return `<div class="stack">${this.relationsCard(key)}</div>`;
     if (tab === "flow") return this.flowCard(item, key);
     if (tab === "history") return this.historyTab(item);
-    if (tab === "diagnosis") return this.diagTab(item);
-    if (tab === "runs") return this.runsDetailCard(this.runsRow(item));
+    if (tab === "diagnosis") {
+      const runs = this.runsRow(item);
+      return `<div class="stack">${runs ? this.runsDetailCard(runs) : ""}${this.showTech() && this.diagRow(item) ? this.diagTab(item) : ""}</div>`;
+    }
     if (tab === "reliability") return this.reliabilityDetailCard(this.reliabilityRow(item));
     if (tab === "access") return item.object_type === "app" ? this.appAccessCard(item) : this.accessDetailCard(item);
     if (tab === "storage") return this.appLoadCard(item);
     if (tab === "overview" && item.object_type === "app") return this.appOverview(item);
-    if (tab === "attributes") {
-      return `<section class="panel"><div class="panelhead"><h2>${this.t("state")}</h2></div><div class="pad"><div class="code">${this.esc(JSON.stringify(item.attributes, null, 2))}</div></div></section>`;
-    }
     if (tab === "technical") {
       const skip = new Set(["attributes", "references", "name", "object_id", "object_type", "status", "reason", "state", "status_since", "status_since_source", "triggers", "conditions", "actions"]);
       if (item.object_type === "config_entry") ["domain", "integration_name", "custom", "integration_dir", "integration_version", "documentation", "source", "error", "unique_id", "entity_count", "device_count", "created_at", "modified_at", "disabled_by"].forEach(k => skip.add(k));
       const fields = Object.entries(item).filter(([k, v]) => !skip.has(k) && v !== null && v !== undefined && (typeof v !== "object" || Array.isArray(v)));
       const automation = ["automation", "script"].includes(item.object_type) && !this.detailLoading
-        ? `<section class="panel"><div class="panelhead"><h2>${this.t("automationStructure")}</h2></div><div class="pad">${(item.object_type === "script" ? ["actions"] : ["triggers", "conditions", "actions"]).map(part => `<h4>${this.t(part)} (${item[part]?.length || 0})</h4><div class="code">${this.esc(JSON.stringify(item[part] || [], null, 2))}</div>`).join("")}</div></section>` : "";
+        ? `<section class="panel">${this.fold("tech_structure", { title: this.t("automationStructure") }, `<div class="pad">${(item.object_type === "script" ? ["actions"] : ["triggers", "conditions", "actions"]).map(part => `<h4>${this.t(part)} (${item[part]?.length || 0})</h4><div class="code">${this.esc(JSON.stringify(item[part] || [], null, 2))}</div>`).join("")}</div>`, false)}</section>` : "";
       const cards = this.propertyCards(item);
       const labelOnly = ["automation", "script", "scene", "area"].includes(item.object_type);
-      return `<div class="stack">${cards ? `<div class="propgrid">${cards}</div>` : ""}${cards && !labelOnly ? "" : `<section class="panel"><div class="panelhead"><h2>${this.t("registry")}</h2></div><div class="pad"><dl class="kv"><dt>${this.t("type")}</dt><dd>${this.t(item.object_type)}</dd>${fields.map(([k, v]) => `<dt>${this.esc(k)}</dt><dd>${this.esc(Array.isArray(v) ? v.join(", ") : v)}</dd>`).join("")}</dl></div></section>`}${automation}${this.detailLoading ? `<p class="sub">${this.t("loading")}</p>` : ""}</div>`;
+      return `<div class="stack">${cards ? `<div class="propgrid">${cards}</div>` : ""}${cards && !labelOnly ? "" : `<section class="panel"><div class="panelhead"><h2>${this.t("registry")}</h2></div><div class="pad"><dl class="kv"><dt>${this.t("type")}</dt><dd>${this.t(item.object_type)}</dd>${fields.map(([k, v]) => `<dt>${this.esc(k)}</dt><dd>${this.esc(Array.isArray(v) ? v.join(", ") : v)}</dd>`).join("")}</dl></div></section>`}${this.attributesCard(item)}${automation}${this.detailLoading ? `<p class="sub">${this.t("loading")}</p>` : ""}</div>`;
     }
-    if (ACTION_TYPES.includes(item.object_type)) return `<div class="detailgrid"><div class="stack">${this.nextStepBand(item, key)}${this.diagnosisCard(item)}${this.cardSourcesCard(item)}${this.polObjectCard(item)}${this.impactCard(item, key)}</div><div class="stack">${KNOWN_TYPES.includes(item.object_type) ? this.knownCard(item, key) : this.factsCard(item, key)}${this.entityRecorderCard(item)}</div></div>`;
-    return `<div class="detailgrid"><div class="stack">${this.diagnosisCard(item)}${this.cardSourcesCard(item)}${this.polObjectCard(item)}${this.actionsCard(item, key)}${this.detailEditCard(item)}${this.impactCard(item, key)}</div><div class="stack">${this.factsCard(item, key)}${this.entityRecorderCard(item)}${this.entityTrimCard(item)}${this.staleCard(item)}</div></div>`;
+    return this.overviewPanel(item, key);
   }
 }
 
 // The entity a helper reads is down: the row in the diagnosis of the helper's own entity.
 Object.assign(TEXT.de, { helperSource: "Quelle des Helfers" });
 Object.assign(TEXT.en, { helperSource: "Source of the helper" });
+
+// ObjectPageMixin: the overview of an object. One statement says how it stands (with its cause, the next step and the
+// buttons), below it what uses it or what it holds, beside it the details. Mixed into the panel in 99-register.js.
+Object.assign(TEXT.de, {
+  opFine: "Alles in Ordnung", opGone: "{id} gibt es nicht mehr", opNoIntegration: "Kein Zustand, weil die Integration nicht läuft", opWaits: "Wartet auf die Integration", opMeans: "Was heißt das?", opDo: "Was tun?",
+  opAffected: "Betroffen", opVia: "über {names}", opInArea: "In diesem Bereich", opAreaDirect: "Ohne die Geräte und Entitäten darin", opShowEntry: "Integration ansehen", opCard: "Karte {n}", opAttrs: "Attribute", opCopyJson: "Als JSON kopieren", opDiagram: "Als Diagramm", opRemoveHa: "In Home Assistant löschen", opOffFirst: "Zuerst deaktivieren und abwarten", opOffFirstX: "So siehst du, ob doch etwas fehlt.", opAreaStay: "Sie haben danach keinen Bereich mehr.", opHistAll: "Alle", opHistNoticed: "Bemerkt", opHistPlans: "Pläne",
+});
+Object.assign(TEXT.en, {
+  opFine: "Everything is fine", opGone: "{id} no longer exists", opNoIntegration: "No state, because the integration is not running", opWaits: "Waiting for the integration", opMeans: "What does it mean?", opDo: "What to do?",
+  opAffected: "Affected", opVia: "through {names}", opInArea: "In this area", opAreaDirect: "Without the devices and entities in it", opShowEntry: "Show integration", opCard: "Card {n}", opAttrs: "Attributes", opCopyJson: "Copy as JSON", opDiagram: "As a diagram", opRemoveHa: "Delete it in Home Assistant", opOffFirst: "Disable it first and wait", opOffFirstX: "This shows whether something is missing after all.", opAreaStay: "They have no area afterwards.", opHistAll: "All", opHistNoticed: "Noticed", opHistPlans: "Plans",
+});
+
+const OP_ICON = { ok: "mdi:check", warn: "mdi:alert-circle", red: "mdi:alert-outline", mute: "mdi:minus-circle", violet: "mdi:help-circle" };
+
+class ObjectPageMixin {
+  // "actions[0].target" as "Action 1", a place in a dashboard as "Card 2"; anything else as it is written.
+  spotName(location) {
+    const text = String(location || "");
+    if (/^(triggers?|conditions?|actions?|sequence)[[/]\d/.test(text)) return this.sourceSpot(text).split(" · ")[0];
+    const card = [...text.matchAll(/cards[[/](\d+)/g)][0];
+    return /^views[[/]/.test(text) && card ? this.t("opCard", { n: Number(card[1]) + 1 }) : text;
+  }
+
+  // The places of one relation in words: up to two by name, else how many.
+  spotNames(places) {
+    const names = [...new Set(places.filter(p => p && p !== "runtime_extraction").map(p => this.spotName(p)))];
+    return names.length > 2 ? this.t("relPlaces", { n: this.formatNumber(names.length) }) : names.join(", ");
+  }
+
+  opQ(label, text) { return text ? `<div class="fxq"><h3>${this.t(label)}</h3><p>${text}</p></div>` : ""; }
+
+  // The statement on top. Without a problem one green line; else the reason as the title, the way to it and what to do.
+  stateCard(item, key) {
+    const d = this.diagnose(item), rating = this.ratingBlock(item, key), step = ACTION_TYPES.includes(item.object_type) ? this.nextStepBand(item, key) : "";
+    if (!d && !rating) return "";
+    const f = rating?.finding, tone = f && (!d || ["ok", "mute"].includes(d.tone)) ? "warn" : d.tone;
+    const head = (title, sub) => `<div class="fxdt"><span class="tile ${tone}"><ha-icon icon="${OP_ICON[tone] || OP_ICON.ok}"></ha-icon></span><div><h2>${this.esc(title)}</h2>${sub ? `<p>${sub}</p>` : ""}</div></div>`;
+    if (!f && ["ok", "mute"].includes(tone)) return `<section class="panel dv only"><div class="fxdb">${head(tone === "ok" && !this.polObjectCard(item) ? this.t("opFine") : this.statusLabel(item.status), `<span>${this.esc(d.cause)}</span>`)}</div></section>`;
+    const entry = item.object_type === "entity" && item.config_entry_id ? this.findObject(`config_entry:${item.config_entry_id}`) : null;
+    const entryDown = entry && !entry.disabled_by && (entry.state || "not_loaded") !== "loaded" && ["unavailable", null, undefined].includes(item.state) && !item.disabled_by;
+    const gone = f?.classification === "broken_reference" && String(f.affected_object || "").includes(".") && this.missingEntities(key).length === 1 ? f.affected_object : "";
+    const down = item.object_type === "config_entry" && !item.disabled_by && item.source !== "ignore" ? (item.reauth ? this.t("entryReauth") : (item.state || "loaded") !== "loaded" ? this.t(`cs_${item.state}`) : "") : "";
+    // The chain already says how integration, device and entity stand; the rows below name what else is off.
+    const rows = d?.rows || [], chain = entryDown ? rows.slice(0, item.device_id ? 2 : 1) : [], state = this.t("runtimeState");
+    const error = entryDown ? entry.error : item.object_type === "config_entry" ? item.error : "";
+    const off = rows.filter(r => !chain.includes(r) && !["ok", "mute"].includes(r.tone) && r.value !== error && !(entryDown && r.label === state) && !(down && r.label === this.t("status")) && !(gone && !r.extra && String(r.value).startsWith(gone)));
+    // An object that is active but not well is named by what is off, not by its status.
+    const lead = !f && this.tone(item.status) === "ok" && !entryDown && !down ? off.find(r => !r.link) : null;
+    if (lead) off.splice(off.indexOf(lead), 1);
+    const title = entryDown ? this.t("opNoIntegration") : down || (gone ? this.t("opGone", { id: gone }) : f ? this.findingTitle(f) : lead ? lead.value : this.statusLabel(item.status));
+    const since = !f && !lead && item.status_since ? `<span>${this.esc(this.relTime(item.status_since))} (${this.esc(this.formatDate(item.status_since))})</span>` : "";
+    const link = r => (r.link && this.findObject(r.link) ? `<button type="button" class="link" data-object="${this.esc(r.link)}">${this.esc(r.value)}</button>` : `<b>${this.esc(r.value)}</b>`);
+    const chainHtml = chain.length ? `<ol class="dchain">${[...chain.map(r => [r.label, link(r), r.tone, r.badge]), [this.t("entity"), `<b>${this.esc(item.name)}</b>`, "mute", this.t("noState")]].map(([a, b, t, s]) => `<li><small>${this.esc(a)}</small>${b}<em class="${t}"><ha-icon icon="${{ ok: "mdi:check-circle", red: "mdi:close-circle", warn: "mdi:alert-circle" }[t] || "mdi:minus-circle"}"></ha-icon>${this.esc(s)}</em></li>`).join("")}</ol>` : "";
+    const checks = off.length ? `<div class="checks">${off.map(r => this.checkRow(r)).join("")}</div>` : "";
+    // Loading the integration anew is offered where its own page offers it.
+    const reload = entryDown ? this.fixItems(entry, this.objectKey(entry)).items.find(it => it.attr.startsWith("data-act-reload")) : null;
+    const entryButtons = entryDown && !step ? `<div class="dact"><button type="button" class="btn primary" data-object="${this.esc(this.objectKey(entry))}">${this.t("opShowEntry")}</button>${reload ? `<button type="button" class="btn" ${reload.attr}><ha-icon icon="${reload.icon}"></ha-icon>${reload.label}</button>` : ""}</div>` : "";
+    const fix = !step && f?.key && ACTION_TYPES.includes(item.object_type) ? `<div class="dact"><button type="button" class="btn${entryButtons ? "" : " primary"}" data-fix-open="${this.esc(f.key)}">${this.t("actEdit")}</button></div>` : "";
+    return `<section class="panel dv"><div class="fxdb">${head(title, `${rating?.sub || ""}${since}`)}${chainHtml}${checks}
+      ${this.opQ("entryError", error && !d.cause.includes(error) ? this.esc(error) : "")}${this.opQ("opMeans", [d?.cause ? this.esc(d.cause) : "", ...(rating?.why || [])].filter(Boolean).join("</p><p>"))}${this.opQ("opDo", step ? "" : this.esc(d?.hint || ""))}${step}${entryButtons}${fix}</div></section>`;
+  }
+
+  checkRow(r) {
+    const icon = { ok: "mdi:check-circle", warn: "mdi:alert-circle", red: "mdi:close-circle", mute: "mdi:minus-circle", violet: "mdi:help-circle" };
+    return `<div class="check ${r.tone}"><ha-icon icon="${icon[r.tone] || icon.ok}"></ha-icon><b>${this.esc(r.label)}</b>${r.link && this.findObject(r.link) ? `<button type="button" class="linkbtn val" data-object="${this.esc(r.link)}">${this.esc(r.value)}</button>` : `<span class="val">${this.esc(r.value)}${r.extra ? ` · ${r.extra}` : ""}</span>`}${r.badge ? `<i class="pill ${r.tone}">${this.esc(r.badge)}</i>` : ""}</div>`;
+  }
+
+  // One line of a list: a known object opens; `pill` is ready HTML.
+  opRow(key, note, pill = "", tone = "") {
+    const obj = this.findObject(key), name = obj?.name || key.split(":").slice(1).join(":");
+    return `<div class="row${obj ? "" : " static"}" ${obj ? `data-object="${this.esc(key)}" tabindex="0" role="button" aria-label="${this.esc(name)}"` : ""}>${this.tile(obj?.object_type || key.split(":")[0], tone)}<span class="row-text"><strong>${this.esc(name)}</strong><small>${this.esc(note)}</small></span>${pill}</div>`;
+  }
+
+  opList(id, title, rows, foot = "") {
+    if (!rows.length) return "";
+    const pg = this.paginate(id, rows);
+    return `<section class="panel duse"><div class="panelhead"><h2>${this.t(title)} (${this.formatNumber(rows.length)})</h2></div>${pg.rows.join("")}${pg.footer}${foot ? `<div class="dfoot">${foot}</div>` : ""}</section>`;
+  }
+
+  // Off first, then by name; what is fine carries no pill.
+  opSorted(objects) {
+    const bad = o => (this.tone(o.status) === "red" ? 0 : this.tone(o.status) === "warn" ? 1 : 2);
+    return [...objects].sort((a, b) => bad(a) - bad(b) || String(a.name || a.object_id).localeCompare(String(b.name || b.object_id)));
+  }
+
+  opObject(o, note) {
+    const tone = this.tone(o.status), off = ["red", "warn"].includes(tone);
+    return this.opRow(this.objectKey(o), note, off ? this.pill(o.status) : "", off ? tone : "");
+  }
+
+  usedNote(key) {
+    const n = new Set(this.edgesTo(key).filter(e => USAGE_RELATIONS.includes(e.relation)).map(e => e.source)).size;
+    return n ? this.tCount("usagePlaces", n) : this.t("knownUsedNone");
+  }
+
+  // What uses the object or something it owns, as rows: directly with the kind of use, else through which of its parts.
+  userRows(item, key) {
+    const m = this.impact(item, key);
+    return (m?.hits || []).map(h => {
+      const edges = this.edgesFrom(h.key).filter(e => m.scope.has(e.target) && USAGE_RELATIONS.includes(e.relation)), own = edges.filter(e => e.target === key);
+      const via = [...new Set(edges.filter(e => e.target !== key).map(e => this.findObject(e.target)?.name || e.target.split(":").slice(1).join(":")))];
+      const spots = this.spotNames(own.map(e => e.location));
+      const how = own.length ? `${[...new Set(own.map(e => this.t(`relIn_${e.relation}`)))].join(", ")}${spots ? ` (${spots})` : ""}` : this.t("opVia", { names: via.length > 2 ? `${via.slice(0, 2).join(", ")} +${via.length - 2}` : via.join(", ") });
+      return this.opRow(h.key, `${this.t(h.key.split(":")[0])} · ${how}`, h.certain ? "" : `<span class="pill warn">${this.t("probable")}</span>`);
+    });
+  }
+
+  removalLink(item) { return this.removalOf(item) ? `<button type="button" class="link" data-removal>${this.t("rmTitle")}</button>` : ""; }
+
+  // What an automation, script, scene or dashboard refers to: the missing first, then what is off.
+  refsCard(item, key) {
+    if (!["automation", "script", "scene", "dashboard"].includes(item.object_type)) return "";
+    const refs = new Map(), add = (target, place) => (refs.get(target) || refs.set(target, []).get(target)).push(place);
+    this.edgesFrom(key).filter(e => USAGE_RELATIONS.includes(e.relation)).forEach(e => add(e.target, e.location));
+    const lost = this.data.findings.filter(f => this.findingKey(f) === key && f.rule_id.includes(".missing_") && f.affected_object), kinds = new Map();
+    for (const f of lost) {
+      const known = [...refs.keys()].find(k => k.split(":").slice(1).join(":") === f.affected_object), target = known || `${f.rule_id.split(".missing_")[1]}:${f.affected_object}`;
+      if (!known) add(target, f.evidence?.[0]?.location);
+      kinds.set(target, this.t(f.rule_id.split(".")[1]));
+    }
+    const note = (target, places) => [kinds.get(target) || this.t(target.split(":")[0]), this.spotNames(places)].filter(Boolean).join(" · ");
+    const missing = [...refs].filter(([k]) => kinds.has(k)).map(([k, p]) => this.opRow(k, note(k, p), `<span class="pill red">${this.t("missing")}</span>`, "red"));
+    const known = this.opSorted([...refs.keys()].filter(k => !kinds.has(k)).map(k => this.findObject(k)).filter(Boolean)).map(o => this.opObject(o, note(this.objectKey(o), refs.get(this.objectKey(o)) || [])));
+    const other = [...refs].filter(([k]) => !kinds.has(k) && !this.findObject(k)).map(([k, p]) => this.opRow(k, note(k, p)));
+    return this.opList(`oprefs-${key}`, "knownRefs", [...missing, ...known, ...other]);
+  }
+
+  // The lists below the statement: what a device, an integration or an area holds, and what uses the object.
+  contentCards(item, key) {
+    const type = item.object_type, all = this.data.objects, id = item.object_id;
+    const part = o => (o.object_type === "device" ? [this.t("device"), [o.manufacturer, o.model].filter(Boolean).join(" ")].filter(Boolean).join(" · ") : `${o.object_id} · ${this.usedNote(this.objectKey(o))}`);
+    const rows = list => this.opSorted(list).map(o => this.opObject(o, part(o)));
+    const users = this.userRows(item, key), foot = this.removalLink(item);
+    if (type === "area") {
+      const devices = all.filter(o => o.object_type === "device" && o.area_id === id), inside = new Set(devices.map(d => d.object_id));
+      const entities = all.filter(o => o.object_type === "entity" && o.area_id === id && !inside.has(o.device_id));
+      return this.opList(`oparea-${id}`, "opInArea", [...rows(devices), ...rows(entities)], users.length ? "" : foot) + this.opList(`opuse-${key}`, "intUsedTitle", users, foot);
+    }
+    if (type === "config_entry") {
+      const parts = [...rows(all.filter(o => o.object_type === "device" && (o.config_entry_ids || []).includes(id))), ...rows(all.filter(o => o.object_type === "entity" && o.config_entry_id === id))];
+      if (item.status === "problem") return this.opList(`opall-${id}`, "opAffected", [...parts, ...users], foot);
+      return this.opList(`opall-${id}`, "intMembersTitle", parts, users.length ? "" : foot) + this.opList(`opuse-${key}`, "intUsedTitle", users, foot);
+    }
+    const parts = type === "device" ? this.opList(`opall-${id}`, "propEntities", rows(all.filter(o => o.object_type === "entity" && o.device_id === id))) : "";
+    const refs = this.refsCard(item, key);
+    if (users.length || refs || !this.impact(item, key)) return parts + refs + this.opList(`opuse-${key}`, "intUsedTitle", users, foot);
+    return `${parts}<section class="panel"><div class="panelhead"><h2>${this.t("intUsedTitle")}</h2></div><p class="factnote">${this.t("impactNoneText")} ${this.t("impactLimits")}</p>${foot ? `<div class="dfoot">${foot}</div>` : ""}</section>`;
+  }
+
+  // The attributes as a table; the JSON goes to the clipboard.
+  attributesCard(item) {
+    const list = Object.entries(item.attributes || {});
+    if (!list.length) return "";
+    const show = v => (v !== null && typeof v === "object" ? JSON.stringify(v) : String(v));
+    return `<section class="panel dside"><div class="panelhead"><h2>${this.t("opAttrs")} (${this.formatNumber(list.length)})</h2><button type="button" class="btn" data-copy-id="${this.esc(JSON.stringify(item.attributes, null, 2))}"><ha-icon icon="mdi:content-copy"></ha-icon>${this.t("opCopyJson")}</button></div><dl class="wlfacts">${list.map(([k, v]) => `<dt>${this.esc(k)}</dt><dd><code>${this.esc(show(v))}</code></dd>`).join("")}</dl></section>`;
+  }
+
+  overviewPanel(item, key) {
+    // Without a tab "Actions" the findings of the object are decided here.
+    const decide = ACTION_TYPES.includes(item.object_type) ? "" : this.actionsCard(item, key);
+    return `<div class="detailgrid"><div class="stack">${this.stateCard(item, key)}${decide}${this.cardSourcesCard(item)}${this.polObjectCard(item)}${this.contentCards(item, key)}</div><div class="stack">${this.knownCard(item, key)}${this.recorderOpen(item) ? this.entityRecorderCard(item) : ""}</div></div>`;
+  }
+}
 
 // PropertiesMixin: property cards for entity and device pages (assignment, properties, technical data, times).
 class PropertiesMixin {
@@ -9692,8 +9811,6 @@ class PropertiesMixin {
 
   // The registry gives 1970 for objects created before it recorded the time; that is "unknown", not a date.
   realTime(value) { return value && Date.parse(value) >= Date.UTC(2000, 0, 1) ? value : ""; }
-
-  propTime(value) { return this.realTime(value) ? `${this.esc(this.formatDate(value))} <span class="rel">· ${this.esc(this.relTime(value))}</span>` : ""; }
 
   propCard(title, icon, rows) {
     const shown = rows.filter(r => r && r[1] !== "" && r[1] !== null && r[1] !== undefined);
@@ -9722,16 +9839,7 @@ class PropertiesMixin {
   propBy(value) { return value ? this.t(`by_${value}`) : ""; }
 
   entityCards(item) {
-    const t = k => this.t(k), device = item.device_id ? this.findObject(`device:${item.device_id}`) : null;
-    const entry = item.config_entry_id ? this.findObject(`config_entry:${item.config_entry_id}`) : null;
-    const integration = entry ? this.propLink(`config_entry:${entry.object_id}`, entry.integration_name || entry.name, entry.integration_name ? `(${entry.domain})` : "") : this.esc(item.platform || "");
-    const deviceSub = device ? [device.manufacturer, device.model].filter(Boolean).join(" ") : "";
-    const assignment = this.propCard(t("propAssignment"), "mdi:link-variant", [
-      [t("propIntegration"), integration],
-      [t("propDeviceOf"), device ? this.propLink(`device:${device.object_id}`, device.name, deviceSub) : ""],
-      [t("propArea"), this.propArea(item.area_id, device?.area_id)],
-      ...this.labelRows(item),
-    ]);
+    const t = k => this.t(k);
     const properties = this.propCard(t("propProperties"), "mdi:tune-variant", [
       [t("propDomain"), this.esc(item.object_id.split(".")[0])],
       [t("propDeviceClass"), this.esc(item.device_class || "")],
@@ -9745,14 +9853,10 @@ class PropertiesMixin {
       [t("propHiddenBy"), this.esc(this.propBy(item.hidden_by))],
     ]);
     const technical = this.propCard(t("propTechnical"), "mdi:identifier", [
-      [t("propEntityId"), this.propCode(item.object_id)], [t("propUniqueId"), this.propCode(item.unique_id)], [t("propPlatform"), this.propCode(item.platform)],
+      [t("propEntityId"), this.propCode(item.object_id)], [t("propUniqueId"), this.propCode(item.unique_id)], [t("propPlatform"), this.propCode(item.platform)], ...this.labelRows(item),
     ]);
-    const times = this.propCard(t("propTimes"), "mdi:clock-outline", [
-      [t("propCreated"), this.propTime(item.created_at)], [t("propModified"), this.propTime(item.modified_at)],
-      [t("propLastChangedShort"), this.propTime(item.last_changed), t("propLastChanged")], [t("propLastUpdatedShort"), this.propTime(item.last_updated), t("propLastUpdated")],
-    ]);
-    // Two columns, each card as high as its content: assignment and ids on the left, properties and times on the right.
-    return `<div class="propcol">${assignment}${technical}</div><div class="propcol">${properties}${times}</div>`;
+    // Device, area and integration stand in the head of the page, the times in its history.
+    return `<div class="propcol">${technical}</div><div class="propcol">${properties}</div>`;
   }
 
   deviceCards(item) {
@@ -9763,7 +9867,6 @@ class PropertiesMixin {
     const isChild = item.device_kind === "child";
     // The same two structural reasons that block a cleanup plan (see cleanup.py), so the page explains the block before a plan is made.
     const blocks = [isChild ? "reason_child_device" : "", children.length ? "reason_has_children" : ""].filter(Boolean).map(k => this.esc(this.t(k))).join("<br>");
-    const entries = (item.config_entry_ids || []).map(id => this.findObject(`config_entry:${id}`)).filter(Boolean);
     const info = this.propCard(t("propDevice"), "mdi:devices", [
       [t("propManufacturer"), this.esc(item.manufacturer || "")],
       [t("propModel"), this.esc([item.model, item.model_id && item.model_id !== item.model ? `(${item.model_id})` : ""].filter(Boolean).join(" "))],
@@ -9775,8 +9878,6 @@ class PropertiesMixin {
       [t("propOriginalDeviceName"), this.esc(item.original_name || "")],
     ]);
     const assignment = this.propCard(t("propAssignment"), "mdi:link-variant", [
-      [t("propIntegration"), entries.map(e => this.propLink(`config_entry:${e.object_id}`, e.integration_name || e.name, e.integration_name ? `(${e.domain})` : "")).join("<br>")],
-      [t("propArea"), this.propArea(item.area_id, null)],
       [t("propKind"), isChild ? t("propKindChild") : ""],
       [t("propParent"), parent ? this.propLink(`device:${parent.object_id}`, parent.name) : ""],
       [t("propVia"), via ? this.propLink(`device:${via.object_id}`, via.name) : ""],
@@ -9785,18 +9886,12 @@ class PropertiesMixin {
       ...this.labelRows(item),
       [t("propConfigUrl"), /^https?:\/\//i.test(item.configuration_url || "") ? `<a href="${this.esc(item.configuration_url)}" target="_blank" rel="noopener noreferrer">${this.esc(item.configuration_url)}</a>` : this.esc(item.configuration_url || "")],
     ]);
-    const members = this.data.objects.filter(o => o.object_type === "entity" && o.device_id === item.object_id).sort((a, b) => a.name.localeCompare(b.name));
-    const memberRows = this.objectTable(`members-${item.object_id}`, members.map(m => ({ key: `entity:${m.object_id}`, type: "entity", name: m.name, sub: m.object_id, tone: this.tone(m.status), state: m.status, stateLabel: this.statusLabel(m.status), pill: this.pill(m.status), value: m.state === null || m.state === undefined ? "" : `${m.state}${m.unit ? ` ${m.unit}` : ""}` })), {
-      extras: [{ key: "value", label: "objColState", get: r => r.value, cell: r => r.value ? this.esc(r.value) : `<span class="muted">—</span>` }], empty: t("propNoEntities"), menu: true, stripe: true, sort: "status",
-    });
-    const entities = `<section class="panel wide"><div class="panelhead"><h2><ha-icon icon="mdi:shape-outline" class="propicon"></ha-icon>${t("propEntities")} (${members.length})</h2></div>${memberRows}</section>`;
     const technical = this.propCard(t("propTechnical"), "mdi:identifier", [
       [t("propDeviceId"), this.propCode(item.object_id)],
       [t("propIdentifiers"), (item.identifiers || []).map(v => this.propCode(v)).join("<br>")],
       [t("propConnections"), (item.connections || []).map(v => this.propCode(v)).join("<br>")],
     ]);
-    const times = this.propCard(t("propTimes"), "mdi:clock-outline", [[t("propCreated"), this.propTime(item.created_at)], [t("propModified"), this.propTime(item.modified_at)]]);
-    return info + assignment + this.mqttCard(item) + entities + technical + times;
+    return info + assignment + this.mqttCard(item) + technical;
   }
 
   propertyCards(item) {
@@ -14376,10 +14471,17 @@ class FlowMixin {
     ctx.count += 1;
     const type = this.flowType(step, kind);
     const refs = this.flowRefs(step);
-    const broken = ctx.places.some(place => place.startsWith(this.flowNormal(path))) || refs.some(([t, id]) => !this.findObject(`${t}:${id}`));
+    const here = ctx.places.filter(p => p.at === this.flowNormal(path) || p.at.startsWith(`${this.flowNormal(path)}/`)), only = this.data?.meta?.state_only_entities || [];
+    const gone = refs.filter(([t, id]) => !this.findObject(`${t}:${id}`) && !(t === "entity" && only.includes(id))), broken = here.length > 0 || gone.length > 0;
     const facts = this.flowFacts(step, type).map(f => this.esc(f)).join(" · ");
-    const head = `<span class="fhead"><ha-icon icon="${FLOW_ICONS[type] || "mdi:circle-small"}"></ha-icon><b>${this.esc(this.flowLabel(type))}</b>${facts ? `<span class="ffacts">${facts}</span>` : ""}${refs.map(r => this.flowRefButton(r)).join("")}<code class="fpath">${this.esc(path)}</code></span>`;
     const kids = depth >= FLOW_DEPTH ? "" : this.flowChildren(step, type, path, depth, ctx);
+    // The way to mend it stands at the innermost step that names what is gone.
+    const lost = gone.find(([t, id]) => t === "entity" && ctx.missing.includes(id)), own = here.find(p => !ctx.used.has(p.key));
+    let fix = "";
+    if (lost) fix = `data-act-replace="${this.esc(lost[1])}"`; else if (own && (gone.length || !kids)) fix = `data-fix-open="${this.esc(own.key)}"`;
+    if (broken) here.forEach(p => ctx.used.add(p.key));
+    const button = fix ? `<button type="button" class="btn primary ffix" ${fix}>${this.t(lost ? "actReplaceThis" : "actEdit")}</button>` : "";
+    const head = `<span class="fhead" title="${this.esc(path)}"><i class="fnum">${Number(path.split("/").pop()) + 1}</i><ha-icon icon="${FLOW_ICONS[type] || "mdi:circle-small"}"></ha-icon><b>${this.esc(this.flowLabel(type))}</b>${facts ? `<span class="ffacts">${facts}</span>` : ""}${refs.map(r => this.flowRefButton(r)).join("")}${button}</span>`;
     const cls = `fstep${broken ? " broken" : ""}`;
     return kids ? `<details class="${cls}" open><summary>${head}</summary><div class="fkids">${kids}</div></details>` : `<div class="${cls}">${head}</div>`;
   }
@@ -14405,17 +14507,17 @@ class FlowMixin {
 
   flowCard(item, key) {
     const script = item.object_type === "script";
-    const places = (this.data?.findings || []).filter(f => this.findingKey(f) === key && !f.ignored).map(f => this.flowNormal(f.evidence?.[0]?.location || "")).filter(Boolean);
-    const ctx = { count: 0, cut: 0, places };
+    const places = (this.data?.findings || []).filter(f => this.findingKey(f) === key && !f.ignored).map(f => ({ at: this.flowNormal(f.evidence?.[0]?.location || ""), key: f.key })).filter(p => p.at);
+    const ctx = { count: 0, cut: 0, places, used: new Set(), missing: this.missingEntities(key) };
     const root = script ? ["sequence"] : ["trigger", "condition", "action"];
     const blocks = script ? [["actions", item.actions, "sequence", "action"]] : [["triggers", item.triggers, "trigger", "trigger"], ["conditions", item.conditions, "condition", "condition"], ["actions", item.actions, "action", "action"]];
     const sections = blocks.map(([label, list, path, kind]) => {
       const body = this.flowList(list, root.length === 1 ? "sequence" : path, kind, 0, ctx);
-      return `<section class="panel"><div class="panelhead"><h2>${this.t(label)} <em class="date">${this.formatNumber((list || []).length)}</em></h2></div><div class="fflow">${body || `<p class="factnote">${this.t(label === "conditions" ? "flowNoConditions" : "flowNone")}</p>`}</div></section>`;
+      return `<div class="dephead">${this.t(label)}<span>${this.formatNumber((list || []).length)}</span></div><div class="fflow">${body || `<p class="factnote">${this.t(label === "conditions" ? "flowNoConditions" : "flowNone")}</p>`}</div>`;
     }).join("");
-    const facts = [item.mode ? [this.t("flowMode"), item.mode] : null, item.max ? [this.t("flowMax"), item.max] : null].filter(Boolean).map(([k, v]) => `<span><small>${k}</small><b>${this.esc(String(v))}</b></span>`).join("");
+    const facts = [item.mode ? [this.t("flowMode"), item.mode] : null, item.max ? [this.t("flowMax"), item.max] : null].filter(Boolean).map(([k, v]) => `${k}: ${this.esc(String(v))}`).join(" · ");
     const cut = ctx.cut ? `<p class="factnote">${this.t("flowCut", { n: ctx.cut })}</p>` : "";
-    return `<div class="stack">${facts ? `<div class="panel sumline">${facts}</div>` : ""}${sections}${cut}<p class="factnote">${this.t("flowNote")}</p></div>`;
+    return `<section class="panel dflow"><div class="panelhead"><div><h2>${this.t("flowTab")}</h2>${facts ? `<p>${facts}</p>` : ""}</div></div>${sections}${cut}<p class="factnote">${this.t("flowNote")}</p></section>`;
   }
 }
 
@@ -14597,16 +14699,6 @@ class LifecycleMixin {
 
   lifeStepText(step) {
     return this.t(`life_${step.kind}`, { from: this.esc(step.from ?? ""), to: this.esc(step.to ?? "") });
-  }
-
-  lifeCard(item) {
-    const life = this.life?.get(item.object_id);
-    const head = `<div class="panelhead"><div><h2>${this.t("lifeTitle")}</h2><p>${this.t("lifeHint")}</p></div></div>`;
-    if (!life) return `<section class="panel">${head}${this.skeleton("loading")}</section>`;
-    const state = [this.statusLabel(item.status), life.unstable ? this.t(life.unstable === "flapping" ? "relFlapping" : "relUnstable") : ""].filter(Boolean).join(" · ");
-    const rows = life.steps.map(s => `<div class="row rel"><span class="tile ${s.kind === "removed" ? "red" : s.kind === "quarantine" || s.kind === "disabled" ? "warn" : "mute"}"><ha-icon icon="${{ discovered: "mdi:magnify", quarantine: "mdi:timer-sand", disabled: "mdi:power-plug-off-outline", removed: "mdi:delete-outline", replaced: "mdi:swap-horizontal" }[s.kind] || "mdi:circle-small"}"></ha-icon></span><span class="row-text"><strong>${this.lifeStepText(s)}</strong><small>${this.esc(this.formatDate(s.at))}</small></span></div>`).join("");
-    const now = `<div class="row rel"><span class="tile ${life.unstable ? "warn" : "ok"}"><ha-icon icon="mdi:flag-outline"></ha-icon></span><span class="row-text"><strong>${this.t("lifeNow")}</strong><small>${this.esc(state)}</small></span></div>`;
-    return `<section class="panel">${head}${rows || `<p class="factnote">${this.t("lifeNone")}</p>`}${now}</section>`;
   }
 
   removedCard() {
@@ -15027,7 +15119,7 @@ class MarksMixin {
     if (!MARK_TYPES.includes(item.object_type)) return [];
     const f = this.markForm, key = this.objectKey(item), mark = item.mark;
     if (f && (f.at || f.key) === key) return [this.actRow(this.t("markTitle"), this.t(this.markState(key) === "unknown" ? "markHintUnknown" : "markHint"), ""), `<div class="actblock">${this.markFormHtml(f, key)}</div>`];
-    if (!mark) return [...this.oftenRows(item), this.actRow(this.t("markTitle"), `${this.t("markNone")} ${this.t("markHint")}`, `<button class="btn" data-mark-open="${this.esc(key)}"><ha-icon icon="mdi:bookmark-plus-outline"></ha-icon>${this.t("markSet")}</button>`)];
+    if (!mark) return [...this.oftenRows(item), this.actLink(FSEL_ICONS.mark, this.t("markSet"), this.t("markHint"), `data-mark-open="${this.esc(key)}"`)];
     return [this.actRow(`${this.esc(this.t("markTitle"))}: ${this.esc(this.markName(mark))}`, `${this.esc(this.markLine(mark))}${item.mark_due ? ` · ${this.t("markDue")}` : ""}`, `<button class="btn" data-mark-open="${this.esc(key)}">${this.t("markChange")}</button>${this.rowMenuHtml([["mdi:bookmark-remove-outline", "markClear", `data-mark-clear="${this.esc(key)}"`]])}`)];
   }
 
@@ -15696,20 +15788,14 @@ Object.assign(TEXT.en, {
 });
 
 Object.assign(TEXT.de, {
-  ratingTitle: "Bewertung", ratingFollowers: "erklärt {n} Folgebefunde", ratingFollowers1: "erklärt 1 Folgebefund", ratingUses: "{n} Stellen benutzen es", ratingUses1: "1 Stelle benutzt es", ratingNoReason: "Nichts nutzt dieses Objekt", 
+  ratingFollowers: "erklärt {n} Folgebefunde", ratingFollowers1: "erklärt 1 Folgebefund", ratingUses: "{n} Stellen benutzen es", ratingUses1: "1 Stelle benutzt es",
   ratingCertMeaning: "Wie gut die Diagnose belegt ist, nicht wie schlimm der Befund ist.", certLevel_proven: "Belegt", certLevel_reported: "Gemeldet", certLevel_derived: "Abgeleitet", certLevel_guessed: "Vermutet", certNote_runtime_reference: "Verweis aus der Laufzeit-Extraktion {delta} %", certNote_pattern: "Wiederkehrendes Muster um {hour} Uhr {delta} %", certNote_duration: "Besteht seit {days} Tagen {delta} %", certNote_cause: "Nie gewisser als die Ursache ({cap} %)", certDisclaimer: "Eine Abschätzung, keine Messung.",
-  
-  
-  
   certWhy_problem: "Befund aus dem Zustand des Objekts", certWhy_unavailable: "der Zustand ist nicht verfügbar", certWhy_broken_reference: "die fehlende Referenz ist belegt", certWhy_possible_duplicate: "Vermutung aus dem Namen und der Registry, nicht belegt", certWhy_unused: "Vermutung: nichts verweist darauf", certWhy_stale: "Vermutung aus dem Alter des Zustands", certWhy_unknown: "der Zustand ist unbekannt",
 });
 
 Object.assign(TEXT.en, {
-  ratingTitle: "Rating", ratingFollowers: "explains {n} follow-up findings", ratingFollowers1: "explains 1 follow-up finding", ratingUses: "{n} places use it", ratingUses1: "1 place uses it", ratingNoReason: "Nothing uses this object", 
+  ratingFollowers: "explains {n} follow-up findings", ratingFollowers1: "explains 1 follow-up finding", ratingUses: "{n} places use it", ratingUses1: "1 place uses it",
   ratingCertMeaning: "How well the diagnosis is supported, not how bad the finding is.", certLevel_proven: "Proven", certLevel_reported: "Reported", certLevel_derived: "Derived", certLevel_guessed: "Guessed", certNote_runtime_reference: "Reference from the runtime extraction {delta} %", certNote_pattern: "Recurring pattern at {hour}:00 {delta} %", certNote_duration: "Has lasted {days} days {delta} %", certNote_cause: "Never more certain than its cause ({cap} %)", certDisclaimer: "An estimate, not a measurement.",
-  
-  
-  
   certWhy_problem: "finding from the state of the object", certWhy_unavailable: "the state is unavailable", certWhy_broken_reference: "the missing reference is proven", certWhy_possible_duplicate: "a guess from the name and the registry, not proven", certWhy_unused: "a guess: nothing refers to it", certWhy_stale: "a guess from the age of the state", certWhy_unknown: "the state is unknown",
 });
 Object.assign(TEXT.de, { impactFact_rejected: "läuft gar nicht" });
@@ -15761,18 +15847,17 @@ class CausesMixin {
     return [["info", 0], ["low", m.outage_low_hours ?? 1], ["medium", m.outage_medium_hours ?? 24], ["high", m.outage_high_hours ?? 168]];
   }
 
-  // The block "Rating" of the detail page: how urgent the finding is and why, how sure the diagnosis is, and whether
-  // Housekeeper still waits. Only when the object has an open finding.
+  // How the detail page rates the most urgent open finding, as ready HTML: `sub` stands under the title (how urgent, since
+  // when, how sure), `why` are the sentences of the text (who needs it, what hangs on it, how long Housekeeper still waits). Null without one.
   ratingBlock(item, key) {
     const finding = this.data.findings.filter(f => this.findingKey(f) === key && !f.ignored).sort((a, b) => this.impactScore(b) - this.impactScore(a))[0];
-    if (!finding) return "";
+    if (!finding) return null;
     const cause = this.causeList().find(c => c.object_type === item.object_type && c.object_id === item.object_id);
     const level = this.levelOf(cause && !cause.virtual ? cause : finding) || "whenever";
     const outage = this.outageRule(finding) || Boolean(cause);
     const since = Date.parse(finding.first_detected_at);
     const hours = outage && since ? Math.max(0, (Date.now() - since) / 3600000) : null;
     const reasons = [];
-    if (hours !== null) reasons.push(this.t("outageFor", { span: this.spanText(hours) }));
     (finding.impact_facts || []).filter(x => x.fact !== "outage_age").forEach(x => reasons.push(this.factText(x)));
     if (cause) {
       if (this.causeTotal(cause)) reasons.push(this.tCount("ratingFollowers", this.causeTotal(cause)));
@@ -15780,28 +15865,13 @@ class CausesMixin {
     }
     // Only what is off, a scene or a helper uses it: the server names no reason then, but "nothing uses it" would be wrong.
     const users = new Set(this.edgesTo(key).filter(e => USAGE_RELATIONS.includes(e.relation)).map(e => e.source)).size;
-    if (!reasons.length) reasons.push(users ? this.tCount("ratingUses", users) : this.t("ratingNoReason"));
-    // The band "Next step" above holds the main button; here the way to the page "Fix" is the second one, and left out when the band leads there too.
-    const band = ACTION_TYPES.includes(item.object_type) ? this.nextStepBand(item, key) : "", fixCls = band ? "btn" : "btn primary";
-    const fixable = finding.key && !band.includes(`data-fix-open="${this.esc(finding.key)}"`);
+    if (!reasons.length && users) reasons.push(this.tCount("ratingUses", users));
     const why = this.t(`certWhy_${finding.classification}`), kind = why === `certWhy_${finding.classification}` ? "" : why;
-    const wait = this.waitLine(finding, hours), next = wait ? `<i class="ratingicon"><ha-icon icon="mdi:timer-sand"></ha-icon></i><span>${this.esc(wait)}</span>` : "";
-    const fixButton = labelKey => (fixable ? `<div class="mbtns"><button type="button" class="${fixCls}" data-fix-open="${this.esc(finding.key)}"><ha-icon icon="mdi:wrench-outline"></ha-icon>${this.t(labelKey)}</button></div>` : "");
-    // An outage reads as one answer: how long, what it leaves behind, why it matters. How sure Housekeeper is sits behind "More".
-    if (hours !== null) {
-      const sentence = cause?.kind === "device_down" ? this.causeDeviceLine(cause) : reasons.slice(1).join(" · "); // escaped once, where the line is written
-      const sure = Math.round((finding.confidence || 0) * 100);
-      return `<div class="rating"><h3 class="ratinghead">${this.t("ratingWhat")}</h3>
-        <p class="ratinglead"><b>${this.esc(this.t("outageHeadline", { span: this.spanText(hours) }))}</b> ${this.esc(sentence)}</p>
-        <div class="rrow"><b>${this.t("ratingUrgency")}</b><div>${this.impactChip(level)}<div class="factnote">${this.esc(this.reachLine(finding))}</div></div></div>${next ? `<div class="rnext">${next}</div>` : ""}
-        <details class="ratingmore"${sure < 80 ? " open" : ""}><summary>${this.t("ratingMore")}</summary>
-          <div class="rrow"><b>${this.t("sortCertainty")}</b><div>${sure} %${kind ? ` <span class="factnote">${this.esc(kind)}</span>` : ""}<div class="factnote">${this.t("ratingCertMeaning")}</div></div></div>
-          </details>${fixButton("fixRowOutage")}</div>`;
-    }
-    return `<div class="rating"><h3 class="ratinghead">${this.t("ratingTitle")}</h3>
-      <div class="rrow"><b>${this.t("sortImpact")}</b><div>${this.impactChip(level)}<div class="factnote">${this.esc(this.reachLine(finding))}</div><div class="factnote">${reasons.map(x => this.esc(x)).join(" · ")}</div></div></div>
-      <div class="rrow"><b>${this.t("sortCertainty")}</b><div>${Math.round((finding.confidence || 0) * 100)} %${kind ? ` <span class="factnote">${this.esc(kind)}</span>` : ""}<div class="factnote">${this.t("ratingCertMeaning")}</div>${finding.confidence_level ? `<div class="factnote">${this.esc(this.certaintyText(finding))}</div>` : ""}</div></div>
-      ${next ? `<div class="rnext">${next}</div>` : ""}${fixButton(this.fixLabelKey(finding))}</div>`;
+    const tip = [kind, this.certaintyText(finding), this.t("ratingCertMeaning")].filter(Boolean).join(" "), age = since ? Math.max(0, (Date.now() - since) / 3600000) : null;
+    const sub = [this.impactChip(level), ...[this.t(finding.classification), age === null ? "" : this.t("outageFor", { span: this.spanText(age) })].filter(Boolean).map(x => `<span>${this.esc(x)}</span>`), finding.confidence === null || finding.confidence === undefined ? "" : `<span title="${this.esc(tip)}">${this.t("certainty")}: ${Math.round(finding.confidence * 100)} %</span>`].filter(Boolean).join("");
+    const sentence = hours !== null && cause?.kind === "device_down" ? this.causeDeviceLine(cause) : reasons.join(" · "); // escaped once, where the line is written
+    const lines = [this.reachLine(finding), sentence, this.waitLine(finding, hours)].filter(Boolean).map(x => this.esc(x));
+    return { finding, sub, why: lines };
   }
 
   // The short line of a row: the counts and, for an integration, how long it has been down; reason and log are for the detail page.
@@ -16357,18 +16427,18 @@ class CausesMixin {
 Object.assign(TEXT.de, {
   causesTitle: "Ausfälle",
   cause_device_partial: "Das Gerät ist aktiv, aber nicht alle Entitäten liefern Werte. Ohne Wert: {n} von {m}.",
-  cause_device_novalue: "Alle {n} Entitäten des Geräts haben seit {span} keinen Wert mehr. Meist ist das Gerät im Standby oder ausgeschaltet.", hint_device_novalue: "Ist das gewollt, hält eine Objekt-Notiz „Soll offline sein“ am Gerät es fest; dann meldet Housekeeper weder das Gerät noch seine Entitäten.", devAllNoValue: "alle {n} ohne Wert", noValue: "Ohne Wert", sumRiskOutage: "Beim Entfernen (nicht der Ausfall)", cause_device_unavailable: "Alle {n} Entitäten des Geräts sind seit {span} nicht verfügbar. Das Gerät ist registriert, liefert aber keine Werte.", hint_device_unavailable: "Prüfen, ob das Gerät erreichbar ist (Strom, Netzwerk, Cloud-Verbindung), und die Integration neu laden.", devAllDown: "alle {n} nicht verfügbar", causeNone: "keine Entität betroffen", outageIntegrations: "{n} Integrationen", outageIntegrations1: "1 Integration", outageDevices: "{n} Geräte", outageDevices1: "1 Gerät", outageSources: "{n} Quellen", outageSources1: "1 Quelle", cause_source_down: "{name} fehlt, davon hängt anderes ab",
+  cause_device_novalue: "Alle {n} Entitäten des Geräts haben seit {span} keinen Wert mehr. Meist ist das Gerät im Standby oder ausgeschaltet.", hint_device_novalue: "Ist das gewollt, hält eine Objekt-Notiz „Soll offline sein“ am Gerät es fest; dann meldet Housekeeper weder das Gerät noch seine Entitäten.", devAllNoValue: "alle {n} ohne Wert", noValue: "Ohne Wert", cause_device_unavailable: "Alle {n} Entitäten des Geräts sind seit {span} nicht verfügbar. Das Gerät ist registriert, liefert aber keine Werte.", hint_device_unavailable: "Prüfen, ob das Gerät erreichbar ist (Strom, Netzwerk, Cloud-Verbindung), und die Integration neu laden.", devAllDown: "alle {n} nicht verfügbar", causeNone: "keine Entität betroffen", outageIntegrations: "{n} Integrationen", outageIntegrations1: "1 Integration", outageDevices: "{n} Geräte", outageDevices1: "1 Gerät", outageSources: "{n} Quellen", outageSources1: "1 Quelle", cause_source_down: "{name} fehlt, davon hängt anderes ab",
   logTitle: "Im HA-Log", logLine: "Im HA-Log: {what}, zuletzt {when}", logLevel_warning: "{n}× Warnung", logLevel_error: "{n}× Fehler", logLevel_critical: "{n}× kritischer Fehler",
-  cause_integration_down: "Integration {name} ist nicht geladen", cause_device_down: "Gerät {name} ist ganz ausgefallen", cause_device_down_for: "Gerät {name} ist seit {span} aus", ratingWhat: "Was ist los?", outageHeadline: "Seit {span} aus.", ratingUrgency: "Stufe", ratingMore: "Mehr zur Einstufung", fixRowOutage: "Was tun?", causeDeviceEntities: "{n} Entitäten dadurch nicht verfügbar", causeDeviceEntities1: "1 Entität dadurch nicht verfügbar", causeUnused: "von nichts genutzt",
+  cause_integration_down: "Integration {name} ist nicht geladen", cause_device_down: "Gerät {name} ist ganz ausgefallen", cause_device_down_for: "Gerät {name} ist seit {span} aus", ratingWhat: "Was ist los?", ratingUrgency: "Stufe", fixRowOutage: "Was tun?", causeDeviceEntities: "{n} Entitäten dadurch nicht verfügbar", causeDeviceEntities1: "1 Entität dadurch nicht verfügbar", causeUnused: "von nichts genutzt",
   causeFollowers: "{n} Folgen", causeFollowers1: "1 Folge", causeExplains: "erklärt {n} weitere Befunde", causeExplains1: "erklärt 1 weiteren Befund", causeFollowOf: "Folge von {name}", withFollowers: "Nur Ursachen mit Folgen", viewGrouped: "Gruppiert", viewFlat: "Einzeln", viewLocked: "Mit einem Filter ist die Liste immer einzeln.", cause_app_down: "App {name} ist gestoppt", cause_entity_missing: "Entität {name} existiert nicht", cause_device_missing: "Gerät {name} existiert nicht", cause_area_missing: "Bereich {name} existiert nicht", causeUsers: "{n} Automationen, Skripte oder Dashboards verweisen darauf", causeBelow: "{n} Integrationen hängen vermutlich daran", outageApps: "{n} Apps", outageApps1: "1 App", outageTargets: "{n} fehlende Ziele", outageTargets1: "1 fehlendes Ziel", cause_service_missing: "Aktion {name} existiert nicht", cause_blueprint_missing: "Blueprint {name} existiert nicht", cause_floor_missing: "Etage {name} existiert nicht", cause_label_missing: "Label {name} existiert nicht", cause_tag_missing: "Tag {name} existiert nicht", causeCallers: "{n} Stellen rufen sie auf", outageServices: "{n} fehlende Aktionen", outageServices1: "1 fehlende Aktion", causeState: "Zustand: {state}", causeUses_automation: "{n} Automationen betroffen", causeUses_script: "{n} Skripte betroffen", causeUses_dashboard: "{n} Dashboards betroffen",
   findingsOfFollow: "davon {n} Folgen von Ausfällen", ogViewCountOf: "{m} Objekte mit {n} von {total} Befunden", ogViewCountOf1: "1 Objekt mit {n} von {total} Befunden", actOutages: "Ausfälle", ovFoundAt: "erkannt {age}", actOutagesOpen: "Weitere Ausfälle", actMissingTargets: "Fehlende Ziele",
 });
 Object.assign(TEXT.en, {
   causesTitle: "Outages",
   cause_device_partial: "The device is active, but not all entities deliver values. Without a value: {n} of {m}.",
-  cause_device_novalue: "All {n} entities of the device have had no value for {span}. Usually the device is in standby or switched off.", hint_device_novalue: "If that is intended, an object note “Should be offline” on the device records it; then Housekeeper reports neither the device nor its entities.", devAllNoValue: "all {n} without a value", noValue: "No value", sumRiskOutage: "When removed (not the outage)", cause_device_unavailable: "All {n} entities of the device have been unavailable for {span}. The device is registered but delivers no values.", hint_device_unavailable: "Check that the device is reachable (power, network, cloud connection) and reload the integration.", devAllDown: "all {n} unavailable", causeNone: "no entity affected", outageIntegrations: "{n} integrations", outageIntegrations1: "1 integration", outageDevices: "{n} devices", outageDevices1: "1 device", outageSources: "{n} sources", outageSources1: "1 source", cause_source_down: "{name} is missing, other things depend on it",
+  cause_device_novalue: "All {n} entities of the device have had no value for {span}. Usually the device is in standby or switched off.", hint_device_novalue: "If that is intended, an object note “Should be offline” on the device records it; then Housekeeper reports neither the device nor its entities.", devAllNoValue: "all {n} without a value", noValue: "No value", cause_device_unavailable: "All {n} entities of the device have been unavailable for {span}. The device is registered but delivers no values.", hint_device_unavailable: "Check that the device is reachable (power, network, cloud connection) and reload the integration.", devAllDown: "all {n} unavailable", causeNone: "no entity affected", outageIntegrations: "{n} integrations", outageIntegrations1: "1 integration", outageDevices: "{n} devices", outageDevices1: "1 device", outageSources: "{n} sources", outageSources1: "1 source", cause_source_down: "{name} is missing, other things depend on it",
   logTitle: "In the HA log", logLine: "In the HA log: {what}, most recently {when}", logLevel_warning: "{n}× warning", logLevel_error: "{n}× error", logLevel_critical: "{n}× critical error",
-  cause_integration_down: "Integration {name} is not loaded", cause_device_down: "Device {name} is down completely", cause_device_down_for: "Device {name} has been down for {span}", ratingWhat: "What is going on?", outageHeadline: "Down for {span}.", ratingUrgency: "Level", ratingMore: "More about the rating", fixRowOutage: "What to do?", causeDeviceEntities: "{n} entities unavailable because of it", causeDeviceEntities1: "1 entity unavailable because of it", causeUnused: "used by nothing",
+  cause_integration_down: "Integration {name} is not loaded", cause_device_down: "Device {name} is down completely", cause_device_down_for: "Device {name} has been down for {span}", ratingWhat: "What is going on?", ratingUrgency: "Level", fixRowOutage: "What to do?", causeDeviceEntities: "{n} entities unavailable because of it", causeDeviceEntities1: "1 entity unavailable because of it", causeUnused: "used by nothing",
   causeFollowers: "{n} follow-ups", causeFollowers1: "1 follow-up", causeExplains: "explains {n} more findings", causeExplains1: "explains 1 more finding", causeFollowOf: "Follow-up of {name}", withFollowers: "Only causes with follow-ups", viewGrouped: "Grouped", viewFlat: "One by one", viewLocked: "With a filter the list is always one by one.", cause_app_down: "App {name} is stopped", cause_entity_missing: "Entity {name} does not exist", cause_device_missing: "Device {name} does not exist", cause_area_missing: "Area {name} does not exist", causeUsers: "{n} automations, scripts or dashboards point to it", causeBelow: "{n} integrations probably depend on it", outageApps: "{n} apps", outageApps1: "1 app", outageTargets: "{n} missing targets", outageTargets1: "1 missing target", cause_service_missing: "Action {name} does not exist", cause_blueprint_missing: "Blueprint {name} does not exist", cause_floor_missing: "Floor {name} does not exist", cause_label_missing: "Label {name} does not exist", cause_tag_missing: "Tag {name} does not exist", causeCallers: "{n} places call it", outageServices: "{n} missing actions", outageServices1: "1 missing action", causeState: "State: {state}", causeUses_automation: "{n} automations affected", causeUses_script: "{n} scripts affected", causeUses_dashboard: "{n} dashboards affected",
   findingsOfFollow: "{n} of them follow-ups of outages", ogViewCountOf: "{m} objects with {n} of {total} findings", ogViewCountOf1: "1 object with {n} of {total} findings", actOutages: "Outages", ovFoundAt: "found {age}", actOutagesOpen: "Further outages", actMissingTargets: "Missing targets",
 });
@@ -19118,7 +19188,7 @@ class DetailActionsMixin {
     return { attr: `data-fix-open="${this.esc(f.key)}"`, label: this.t(`fixWay_${way}`), hint: `fixWayHint_${way}`, finding: f.key };
   }
 
-  // On the overview of an entity: the one step that answers its open finding, with a way to the other actions.
+  // In the statement of the overview: the one step that answers the open finding, with a way to the other actions.
   nextStepBand(item, key) {
     const first = this.fixItems(item, key).items.find(it => it.finding && !this.heldStep(this.findingByKey(it.finding), it)) || this.byHandStep(key);
     if (!first) return "";
@@ -19126,8 +19196,12 @@ class DetailActionsMixin {
     const finding = this.data.findings.find(f => f.key === first.finding);
     let rec = null;
     try { rec = finding ? this.fcRecCard(finding, key) : null; } catch (err) { this.noteError("render", err); }
-    if (rec?.head && rec.act !== "fix") return `<section class="panel"><div class="nextstep"><span><strong>${this.t("nextStep")}:</strong> ${this.esc(rec.head.replace(/[.。]$/, ""))}<small>${this.esc(rec.body || "")}</small></span><span class="dbtns"><button class="btn quiet" data-detail-tab="actions">${this.t("moreActions")}</button><button class="btn primary" data-fix-open="${this.esc(finding.key)}">${this.t(this.fixLabelKey(finding))}</button></span></div></section>`;
-    return `<section class="panel"><div class="nextstep"><span><strong>${this.t("nextStep")}:</strong> ${first.label}<small>${this.t(first.hint)}</small></span><span class="dbtns"><button class="btn quiet" data-detail-tab="actions">${this.t("moreActions")}</button><button class="btn primary" ${first.attr}>${first.label}</button></span></div></section>`;
+    const band = (text, small, attr, label, icon) => {
+      const open = finding && !attr.startsWith("data-fix-open");
+      return `<div class="fxq"><h3>${this.t("nextStep")}</h3><p>${text}</p>${small ? `<p class="fxexact">${small}</p>` : ""}</div><div class="dact"><button type="button" class="btn primary" ${attr}>${icon ? `<ha-icon icon="${icon}"></ha-icon>` : ""}${label}</button>${open ? `<button type="button" class="btn" data-fix-open="${this.esc(finding.key)}">${this.t("actEdit")}</button>` : ""}<button type="button" class="btn quiet" data-detail-tab="actions">${this.t("moreActions")}</button></div>`;
+    };
+    if (rec?.head && rec.act !== "fix") return band(this.esc(rec.head.replace(/[.。]$/, "")), this.esc(rec.body || ""), `data-fix-open="${this.esc(finding.key)}"`, this.t(this.fixLabelKey(finding)));
+    return band(first.label, this.t(first.hint), first.attr, first.label, first.icon);
   }
 
   // Whether the tab "Actions" has anything to show for this object: findings to decide, buttons, a label or an edit form.
@@ -19153,48 +19227,35 @@ class DetailActionsMixin {
     if (group.length <= own) return [];
     const id = `og:${key}`, at = `data-form-at="${this.esc(key)}"`, n = group.length;
     (this._findGroups ||= {})[id] = group.map(f => f.key);
-    const rows = [this.actRowNamed(this.t("fselEdit", { n: this.formatNumber(n) }), this.t(n === 1 ? "actDecideSub1" : "actDecideSub", { n: this.formatNumber(n) }), `data-group-state="status" data-group-id="${this.esc(id)}" ${at}`)];
-    if (this.excTargetOf(item)) rows.push(this.actRowNamed(this.t("excCreate"), this.t("actRuleSub1"), `data-exc-for="${this.esc(key)}" ${at}`));
+    const rows = [this.actLink(FSEL_ICONS.status, this.t("fselEdit", { n: this.formatNumber(n) }), this.t(n === 1 ? "actDecideSub1" : "actDecideSub", { n: this.formatNumber(n) }), `data-group-state="status" data-group-id="${this.esc(id)}" ${at}`)];
+    if (this.excTargetOf(item)) rows.push(this.actLink(FSEL_ICONS.exc, this.t("excCreate"), this.t("actRuleSub1"), `data-exc-for="${this.esc(key)}" ${at}`));
     return rows;
   }
 
-  // The tab "Actions" of an object: everything that changes something as rows in one card, grouped by purpose.
+  // The tab "Actions" of an object: what answers a finding on top, below it one line for each thing that can be done, in
+  // cards by purpose. A line opens its assistant, or the form right below it.
   actionsTab(item, key) {
     const findings = this.findingRows(key, item);
     const { items, broken } = this.fixItems(item, key);
-    // What answers an open finding is recommended; the tools that are always there (exchange, repair, meter) are "more actions".
-    const recommended = [], tools = [];
-    if (findings) recommended.push(`<div class="actblock">${findings}</div>`);
     // A step that answers a finding stands in that finding's row (findingRows); only one without a row of its own is listed here.
-    // Only one button is filled: the first step here, unless the rows of the findings above carry theirs.
-    for (const it of items.filter(it => typeof it.finding !== "string")) {
-      const lead = Boolean(it.finding) && !findings && !recommended.length;
-      (it.finding ? recommended : tools).push(this.actRowNamed(it.label, this.t(it.hint), it.attr, lead ? " primary" : "", it.icon, lead));
-    }
+    const recommended = findings ? [`<div class="actblock">${findings}</div>`] : [], tools = [];
+    for (const it of items.filter(it => typeof it.finding !== "string")) (it.finding ? recommended : tools).push(this.actLink(it.icon, it.label, this.t(it.hint), it.attr));
     if (broken) recommended.push(`<div class="actblock"><small class="factnote">${this.t("actEditInHa")}</small></div>`);
-    const labelControls = broken ? null : this.labelParts(item, true);
-    const name = [...this.detailEditRows(item), labelControls ? this.actRow(this.t("actLabelTitle"), this.t("actLabelHint"), labelControls) : ""];
-    const notes = this.markRows(item), hide = this.hideRows(item, key);
-    const record = [...this.entityTrimRows(item), this.staleRow(item)];
-    const group = (title, rows, sub = "") => { const html = rows.filter(Boolean).join(""); return html ? `<div class="actsec">${this.t(title)}${sub ? `<small>${sub}</small>` : ""}</div>${html}` : ""; };
-    // What always exists (tools, name, record) is folded away while something answers a finding; it opens when nothing else is there.
-    const lead = [recommended, notes, hide].some(rows => rows.filter(Boolean).length);
-    const fold = (id, title, rows, sub = "") => {
-      const html = rows.filter(Boolean).join("");
-      if (!html) return "";
-      const open = this.foldOpen(id, !lead);
-      return `<button type="button" class="actsec actfold" data-fold="${id}" aria-expanded="${open}"><ha-icon icon="mdi:chevron-${open ? "down" : "right"}"></ha-icon>${this.t(title)}</button>${open ? `${sub ? `<div class="pad"><small class="factnote">${sub}</small></div>` : ""}${html}` : ""}`;
-    };
-    const preview = this.t("actPreviewOnly");
-    // A tab with nothing but the mark (a healthy integration or app) says what it is for.
-    const onlyMark = notes.length && ![recommended, tools, name, record, hide].some(rows => rows.filter(Boolean).length);
+    const labels = broken ? null : this.labelParts(item, true);
+    const name = [...this.detailEditRows(item), labels ? this.actForm(key, "label", ACTION_LOOK.label.icon, this.t("actLabelTitle"), this.t("actLabelHint"), `<div class="actctl">${labels}</div>`) : ""];
+    const notes = this.markRows(item), hide = this.hideRows(item, key), record = [...this.entityTrimRows(item), this.staleRow(item)];
+    const has = rows => rows.some(Boolean);
+    const card = (title, rows) => (has(rows) ? `<section class="panel actpanel"><div class="panelhead"><h2>${this.t(title)}</h2></div>${rows.filter(Boolean).join("")}</section>` : "");
     // The logbook is always possible, but alone it does not make a tab.
-    const other = [recommended, hide, tools, name, record, notes].some(rows => rows.filter(Boolean).length);
-    const logbook = other ? [this.actRowNamed(this.t("findingNote"), "", `data-object-note="${this.esc(key)}"`)] : [];
+    if (![recommended, hide, tools, name, record, notes].some(has)) return `<p class="factnote">${this.t("actNone")}</p>`;
+    const onlyMark = has(notes) && ![recommended, tools, name, record, hide].some(has); // a healthy integration or app: say what the note is for
+    const logbook = this.actLink("mdi:notebook-outline", this.t("findingNote"), this.t("findingNoteSub"), `data-object-note="${this.esc(key)}"`);
     // A form opened from here (deciding, an exception rule) stands at the top of the tab, only on the object it was opened for.
     const forms = this._formAt === key ? `${this.excForm?.here && this.exc ? this.excFormHtml(this.excForm) : ""}${this.bulkForm()}` : "";
-    const body = (forms ? `<div class="actblock">${forms}</div>` : "") + [group("actGroupRecommended", recommended, items.some(it => it.finding) ? preview : ""), group("actGroupHide", hide), group("actGroupNotes", [...notes, ...logbook]), fold("act_tools", "moreActions", tools, preview), fold("act_name", "actGroupName", name), fold("act_record", "actGroupRecord", record)].join("") + (onlyMark ? `<div class="pad"><p class="factnote">${this.t("actOnlyNotes")}</p></div>` : "");
-    return body ? `<section class="panel actpanel">${body}</section>` : `<p class="factnote">${this.t("actNone")}</p>`;
+    const left = card("actGroupNotes", [...notes, logbook, onlyMark ? `<p class="factnote">${this.t("actOnlyNotes")}</p>` : ""]) + card("actGroupName", name);
+    const right = card("moreActions", tools) + card("actGroupRecord", record);
+    const preview = [tools, name, record].some(has) || items.some(it => it.finding) ? `<p class="factnote dnote">${this.t("actPreviewOnly")}</p>` : "";
+    return `<div class="stack">${forms ? `<section class="panel actpanel"><div class="actblock">${forms}</div></section>` : ""}${card("actGroupRecommended", recommended)}${card("actGroupHide", hide)}<div class="${right ? "dtwo" : "stack"}"><div class="stack">${left}</div>${right ? `<div class="stack">${right}</div>` : ""}</div>${preview}</div>`;
   }
 
   // The label list and its button; null when the object cannot take a label or no label exists.
@@ -19223,15 +19284,18 @@ class DetailActionsMixin {
     return `<section class="panel"><div class="panelhead"><h2>${this.t("actionsTitle")}</h2></div>${rows}${fix}</section>`;
   }
 
-  // One row of the tab "Actions": the name with its explanation, and the control.
-  // Long explanations are cut at two lines; "More" opens the rest.
-  // The same row for an action: the name is the button, the explanation stands beside it (no second title).
-  actRowNamed(name, hint, attr, cls = "", icon = "", badge = false) {
-    const long = hint && String(hint).length > 150;
-    const text = `${hint ? `<span class="acthint${long ? " clamp" : ""}">${badge ? `<span class="pill ok">${this.t("fixRecommended")}</span> ` : ""}${hint}</span>` : ""}${long ? `<button type="button" class="linkbtn morebtn" data-act-more aria-expanded="false">${this.t("actMore")}</button>` : ""}`;
-    return `<div class="actrow"><span class="acttext${icon ? " withicon" : ""}">${icon ? `<span class="fcii fcii-${badge ? "blue" : "mute"}"><ha-icon icon="${this.esc(icon)}"></ha-icon></span><span class="acttxt">${text}</span>` : text}</span><span class="actctl"><button type="button" class="btn${cls}" ${attr}>${name}</button></span></div>`;
+  // One line of the tab "Actions": the whole line is the button.
+  actLink(icon, name, hint, attr, open = null) {
+    return `<button type="button" class="row dactrow" ${attr}${open === null ? "" : ` aria-expanded="${open}"`}><span class="tile mute"><ha-icon icon="${this.esc(icon)}"></ha-icon></span><span class="row-text"><strong>${name}</strong>${hint ? `<small>${hint}</small>` : ""}</span><ha-icon icon="mdi:chevron-${open ? "down" : "right"}"></ha-icon></button>`;
   }
 
+  // A line that opens a form below itself; `force` keeps it open, for an error or a form in work.
+  actForm(key, id, icon, name, hint, body, force = false) {
+    const at = `${key}|${id}`, open = force || this.actOpen === at;
+    return this.actLink(icon, name, hint, `data-act-form="${this.esc(at)}"`, open) + (open ? `<div class="actblock">${body}</div>` : "");
+  }
+
+  // A line with controls of its own: the name with its explanation on the left. Long explanations are cut at two lines; "More" opens the rest.
   actRow(title, hint, control) {
     const long = hint && String(hint).length > 150;
     return `<div class="actrow"><span class="acttext"><strong>${title}</strong>${hint ? `<small${long ? ' class="clamp"' : ""}>${hint}</small>` : ""}${long ? `<button type="button" class="linkbtn morebtn" data-act-more aria-expanded="false">${this.t("actMore")}</button>` : ""}</span>${control ? `<span class="actctl">${control}</span>` : ""}</div>`;
@@ -19310,6 +19374,7 @@ class DetailActionsMixin {
 
   bindDetailActions(root) {
     this.bindHelperIo(root);
+    root.querySelectorAll("[data-act-form]").forEach(el => el.onclick = () => { this.actOpen = this.actOpen === el.dataset.actForm ? "" : el.dataset.actForm; this.render(); });
     root.querySelectorAll("[data-act-more]").forEach(el => el.onclick = () => {
       const open = el.previousElementSibling?.classList.toggle("open");
       el.setAttribute("aria-expanded", String(Boolean(open)));
@@ -21036,8 +21101,9 @@ class EntityTrimMixin {
     if (item.object_type !== "entity" || !this.data.meta.recorder_available) return [];
     const body = this.entityTrimBody(item);
     const state = this.entityRec?.[item.object_id];
-    const count = body === null ? `<button class="btn" data-erec="${this.esc(item.object_id)}" ${state?.loading ? "disabled" : ""}>${this.t(state?.loading ? "erecRunning" : "erecCount")}</button>${state?.message ? `<small class="factnote">${this.esc(state.message)}</small>` : ""}` : "";
-    return [this.actRow(this.t("etTitle"), this.t(body === null ? "etCount" : "etHint"), count), body === null ? "" : `<div class="actblock">${body}</div>`];
+    // Counted first: the click counts, and the form is there once the numbers are.
+    if (body === null) return [this.actLink("mdi:chart-line", this.t("etTitle"), state?.message ? this.esc(state.message) : this.t(state?.loading ? "erecRunning" : "etCount"), `data-erec="${this.esc(item.object_id)}"${state?.loading ? " disabled" : ""}`)];
+    return [this.actForm(this.objectKey(item), "trim", "mdi:chart-line", this.t("etTitle"), this.t("etHint"), body)];
   }
 
   // The line a trim row shows in a plan: what is trimmed and how much.
@@ -21363,7 +21429,7 @@ class StaleMixin {
   staleRow(item) {
     const p = this.staleParts(item);
     if (!p) return "";
-    return this.actRow(this.t("staleTitle"), `${this.t("staleHint")} ${p.state}`, `<form class="polform" data-stale-form="${p.id}">${p.controls}</form>`);
+    return this.actForm(this.objectKey(item), "stale", "mdi:clock-outline", this.t("staleTitle"), p.state, `<form class="polform" data-stale-form="${p.id}"><p class="factnote">${this.t("staleHint")}</p>${p.controls}</form>`);
   }
 
   async setStaleLimit(entityId, hours) {
@@ -21404,6 +21470,15 @@ Object.assign(TEXT.en, {
 });
 
 class EntityRecorderMixin {
+  // Whether something of the recorder was asked for; until then two lines of the key facts say it all.
+  recorderOpen(item) { return item.object_type === "entity" && Boolean(this.data.meta.recorder_available && (this.entityRec?.[item.object_id] || this.spaceAttrs?.[item.object_id])); }
+
+  recorderFacts(item) {
+    if (item.object_type !== "entity" || !this.data.meta.recorder_available) return "";
+    const id = this.esc(item.object_id), ask = `<button type="button" class="link" data-erec="${id}">${this.t("erecCount")}</button> · <button type="button" class="link" data-space-attrs="${id}">${this.t("spaceAttrsOpen")}</button>`;
+    return this.knownLine("mute", this.t("spaceFact"), `${this.spaceEntityValue(item.object_id)}<small>${ask}</small>`);
+  }
+
   entityRecorderCard(item) {
     if (item.object_type !== "entity" || !this.data.meta.recorder_available) return "";
     const id = item.object_id, state = this.entityRec?.[id];
@@ -21668,7 +21743,7 @@ class EntitySpaceMixin {
   }
 
   // On the page of an entity, inside "In the recorder": its space from the last measurement and the breakdown on request.
-  spaceEntityPart(id) {
+  spaceEntityValue(id) {
     this.ensureSpace();
     const s = this.space, r = s?.result, row = r?.entities?.find(e => e.entity_id === id);
     let value;
@@ -21676,7 +21751,11 @@ class EntitySpaceMixin {
     else if (s?.running) value = this.t("spaceFactRunning", { pct: this.spacePct(s.progress?.share) });
     else if (r) value = this.t("spaceNotTop", { n: this.formatNumber(r.entities.length) });
     else value = `<button type="button" class="btn quiet" data-space-goto="db">${this.t("spaceGoto")}</button>`;
-    const st = this.spaceAttrs?.[id];
+    return value;
+  }
+
+  spaceEntityPart(id) {
+    const value = this.spaceEntityValue(id), st = this.spaceAttrs?.[id], row = this.space?.result?.entities?.find(e => e.entity_id === id);
     const open = st ? `<div class="pad">${this.spaceAttrsBlock(id, row, true)}</div>` : `<div class="pad"><button class="btn" data-space-attrs="${this.esc(id)}"><ha-icon icon="mdi:format-list-bulleted-square"></ha-icon>${this.t("spaceAttrsOpen")}</button></div>`;
     return `<div class="facts"><div class="fact"><span>${this.t("spaceFact")}</span><b>${value}</b></div></div>${open}`;
   }
@@ -23385,239 +23464,159 @@ class ExportMixin {
   }
 }
 
-// "Known about this entity": everything Housekeeper knows about one entity in one card, grouped, with the source of each line.
-// It replaces the facts card for entities; the recorder values come on request (the same load as the recorder view). Mixed into the panel in 99-register.js.
+// The card "Key facts" of an object: what the head, the statement and the lists of its page do not say already.
+// The recorder values come on request (the same load as the recorder view). Mixed into the panel in 99-register.js.
 Object.assign(TEXT.de, {
-  knownTitleDevice: "Bekannt über dieses Gerät", knownTitleEntry: "Bekannt über diese Integration", knownTitleAutomation: "Bekannt über diese Automation", knownTitleScript: "Bekannt über dieses Skript",
-  knownHintDevice: "Was Housekeeper aus Scan, Verlauf und Logbuch weiß. Zeilen ohne Wissen fehlen.", knownHintEntry: "Was Housekeeper aus Scan, Zuverlässigkeit und Recorder weiß. Zeilen ohne Wissen fehlen.", knownHintAuto: "Was Housekeeper aus Scan, Läufen und Beziehungen weiß. Zeilen ohne Wissen fehlen.",
-  knownGroupDevice: "Gerät", knownGroupOrigin: "Herkunft", knownGroupScope: "Umfang", knownGroupBuild: "Aufbau",
-  knownEntitiesState: "Zustand", knownEntitiesBad: "{bad} von {n} Entitäten nicht verfügbar", knownEntitiesAll: "Alle {n} Entitäten laufen", knownNoEntities: "Keine Entitäten",
-  knownModel: "Modell", knownVia: "Angeschlossen über", knownEntities: "Entitäten", knownEntitiesHidden: "{n} versteckt oder deaktiviert", knownUsedViaEntities: "über die Entitäten des Geräts",
+  knownModel: "Modell", knownVia: "Angeschlossen über", knownEntities: "Entitäten", knownEntitiesHidden: "{n} versteckt oder deaktiviert",
   knownAgain: "Wieder aufgetaucht", knownAgainText: "Wurde am {date} vergessen und ist wieder da", knownLife: "Lebenslauf", knownLifeText: "{n} Schritte, mehr im Reiter „Verlauf“", knownCreated: "Angelegt", knownModified: "Geändert",
-  knownLoaded: "Zustand", knownAvail: "Verfügbarkeit", knownAvailText: "{pct} % in {days} Tagen", knownShared: "{n} gemeinsame Ausfälle, längster {longest}", knownKind: "Art", knownCustom: "Benutzerdefiniert", knownCore: "Kern", knownVersion: "Version {v}",
-  knownScope: "Geräte, Entitäten", knownScopeText: "{d} Geräte · {e} Entitäten", knownScopeBad: "{n} nicht verfügbar", knownRecShare: "Anteil am Recorder", knownRecText: "mindestens {n} Einträge pro Tag", knownRecShareOf: "etwa {share} % aller Einträge",
-  knownFindings: "Befunde", knownFindingsNone: "Keine offenen", knownFindingsOpen: "{n} offen",
+  knownAvail: "Verfügbarkeit", knownAvailText: "{pct} % in {days} Tagen", knownShared: "{n} gemeinsame Ausfälle, längster {longest}", knownKind: "Art", knownCustom: "Benutzerdefiniert", knownCore: "Kern", knownVersion: "Version {v}",
+  knownScope: "Geräte, Entitäten", knownScopeBad: "{n} nicht verfügbar", knownRecShare: "Anteil am Recorder", knownRecText: "mindestens {n} Einträge pro Tag", knownRecShareOf: "etwa {share} % aller Einträge",
   knownMode: "Zustand", knownModeText: "{state} · Modus „{mode}“", knownOn: "An", knownOff: "Aus", knownRuns: "Läufe", knownRunsText: "{runs} Läufe, {errors} mit Fehler", knownRunsCond: "Bedingung hielt in {n} Fällen an", knownDuration: "Dauer", knownDurationText: "im Mittel {mean}, höchstens {max}",
   knownStructure: "Struktur", knownStructureText: "{t} Auslöser, {c} Bedingungen, {a} Aktionen", knownStructureScript: "{a} Aktionen", knownBlueprint: "Herkunft", knownBlueprintText: "Blueprint „{name}“",
-  knownRefs: "Verweist auf", knownRefsText: "{n} Objekte", knownRefsMissing: "davon {n} nicht vorhanden", knownCalledBy: "Aufgerufen von", knownLastTriggered: "Zuletzt ausgelöst",
-  knownTitle: "Bekannt über diese Entität", knownHint: "Was Housekeeper aus Scan, Recorder, Freigaben und Logbuch weiß. Zeilen ohne Wissen fehlen.",
+  knownRefs: "Verweist auf", knownCalledBy: "Aufgerufen von", knownLastTriggered: "Zuletzt ausgelöst",
   knownLoad: "Recorder-Werte laden", knownLoading: "Wird geladen …",
-  knownTimes: "Zeiten", knownState: "Zustand", knownRecorder: "Recorder", knownUse: "Nutzung", knownCare: "Regeln und Pflege", knownHistory: "Verlauf",
-  knownSrcScan: "Scan", knownSrcRecorder: "Recorder", knownSrcRelations: "Beziehungen", knownSrcRules: "Regeln", knownSrcReliability: "Zuverlässigkeit", knownSrcLog: "Logbuch", knownSrcCorr: "Korrelation", knownSrcExposure: "Freigaben", knownSrcDecisions: "Entscheidungen", knownSrcJournal: "Journal", knownSrcRuns: "Läufe",
   knownRunning: "Zustand", knownDevice: "Gerät", knownAttrs: "Eigenschaften", knownUnit: "Einheit", knownClass: "Geräteklasse", knownStateClass: "Zustandsklasse",
   knownWriteRate: "Schreibrate", knownRate: "{n} Einträge pro Tag", knownRank: "Platz {n} der lautesten", knownShare: "etwa {share} % aller Einträge", knownExcluded: "Wird nicht aufgezeichnet (Recorder-Filter)", knownQuiet: "Nicht unter den {n} lautesten Entitäten",
   knownUsedIn: "Verwendet in", knownUsedNone: "Nirgends verwendet", knownAssist: "Für Assistenten", knownAssistYes: "Freigegeben für {list}", knownAssistNo: "Nicht freigegeben",
-  knownArea: "Bereich", knownIgnored: "Entscheidung", knownIgnoredYes: "Der Befund ist ausgeblendet", knownLog: "Logbuch", knownLogLine: "{n} Einträge, zuletzt „{title}“ am {date}", knownLogOne: "„{title}“ am {date}", knownCorr: "Zeitlicher Zusammenhang",
+  knownIgnoredYes: "Der Befund ist ausgeblendet", knownLog: "Logbuch", knownLogLine: "{n} Einträge, zuletzt „{title}“ am {date}", knownLogOne: "„{title}“ am {date}", knownCorr: "Zeitlicher Zusammenhang",
 });
 Object.assign(TEXT.en, {
-  knownTitleDevice: "Known about this device", knownTitleEntry: "Known about this integration", knownTitleAutomation: "Known about this automation", knownTitleScript: "Known about this script",
-  knownHintDevice: "What Housekeeper knows from the scan, the history and the logbook. Lines without knowledge are left out.", knownHintEntry: "What Housekeeper knows from the scan, the reliability and the recorder. Lines without knowledge are left out.", knownHintAuto: "What Housekeeper knows from the scan, the runs and the relations. Lines without knowledge are left out.",
-  knownGroupDevice: "Device", knownGroupOrigin: "Origin", knownGroupScope: "Scope", knownGroupBuild: "Structure",
-  knownEntitiesState: "State", knownEntitiesBad: "{bad} of {n} entities unavailable", knownEntitiesAll: "All {n} entities are running", knownNoEntities: "No entities",
-  knownModel: "Model", knownVia: "Connected via", knownEntities: "Entities", knownEntitiesHidden: "{n} hidden or disabled", knownUsedViaEntities: "through the entities of the device",
+  knownModel: "Model", knownVia: "Connected via", knownEntities: "Entities", knownEntitiesHidden: "{n} hidden or disabled",
   knownAgain: "Came back", knownAgainText: "Was forgotten on {date} and is back", knownLife: "Life", knownLifeText: "{n} steps, more in the tab “History”", knownCreated: "Created", knownModified: "Modified",
-  knownLoaded: "State", knownAvail: "Availability", knownAvailText: "{pct} % in {days} days", knownShared: "{n} shared outages, longest {longest}", knownKind: "Kind", knownCustom: "Custom", knownCore: "Core", knownVersion: "Version {v}",
-  knownScope: "Devices, entities", knownScopeText: "{d} devices · {e} entities", knownScopeBad: "{n} unavailable", knownRecShare: "Share of the recorder", knownRecText: "at least {n} records a day", knownRecShareOf: "about {share} % of all records",
-  knownFindings: "Findings", knownFindingsNone: "None open", knownFindingsOpen: "{n} open",
+  knownAvail: "Availability", knownAvailText: "{pct} % in {days} days", knownShared: "{n} shared outages, longest {longest}", knownKind: "Kind", knownCustom: "Custom", knownCore: "Core", knownVersion: "Version {v}",
+  knownScope: "Devices, entities", knownScopeBad: "{n} unavailable", knownRecShare: "Share of the recorder", knownRecText: "at least {n} records a day", knownRecShareOf: "about {share} % of all records",
   knownMode: "State", knownModeText: "{state} · mode “{mode}”", knownOn: "On", knownOff: "Off", knownRuns: "Runs", knownRunsText: "{runs} runs, {errors} with an error", knownRunsCond: "The condition stopped it {n} times", knownDuration: "Duration", knownDurationText: "{mean} on average, {max} at most",
   knownStructure: "Structure", knownStructureText: "{t} triggers, {c} conditions, {a} actions", knownStructureScript: "{a} actions", knownBlueprint: "Origin", knownBlueprintText: "Blueprint “{name}”",
-  knownRefs: "Refers to", knownRefsText: "{n} objects", knownRefsMissing: "{n} of them missing", knownCalledBy: "Called by", knownLastTriggered: "Last triggered",
-  knownTitle: "Known about this entity", knownHint: "What Housekeeper knows from the scan, the recorder, the exposure and the logbook. Lines without knowledge are left out.",
+  knownRefs: "Refers to", knownCalledBy: "Called by", knownLastTriggered: "Last triggered",
   knownLoad: "Load recorder values", knownLoading: "Loading …",
-  knownTimes: "Times", knownState: "State", knownRecorder: "Recorder", knownUse: "Use", knownCare: "Rules and care", knownHistory: "History",
-  knownSrcScan: "Scan", knownSrcRecorder: "Recorder", knownSrcRelations: "Relations", knownSrcRules: "Rules", knownSrcReliability: "Reliability", knownSrcLog: "Logbook", knownSrcCorr: "Correlation", knownSrcExposure: "Exposure", knownSrcDecisions: "Decisions", knownSrcJournal: "Journal", knownSrcRuns: "Runs",
   knownRunning: "State", knownDevice: "Device", knownAttrs: "Properties", knownUnit: "Unit", knownClass: "Device class", knownStateClass: "State class",
   knownWriteRate: "Write rate", knownRate: "{n} records a day", knownRank: "Rank {n} of the loudest", knownShare: "about {share} % of all records", knownExcluded: "Not recorded (recorder filter)", knownQuiet: "Not among the {n} loudest entities",
   knownUsedIn: "Used in", knownUsedNone: "Used nowhere", knownAssist: "For assistants", knownAssistYes: "Exposed to {list}", knownAssistNo: "Not exposed",
-  knownArea: "Area", knownIgnored: "Decision", knownIgnoredYes: "The finding is hidden", knownLog: "Logbook", knownLogLine: "{n} entries, latest “{title}” on {date}", knownLogOne: "“{title}” on {date}", knownCorr: "Connection in time",
+  knownIgnoredYes: "The finding is hidden", knownLog: "Logbook", knownLogLine: "{n} entries, latest “{title}” on {date}", knownLogOne: "“{title}” on {date}", knownCorr: "Connection in time",
 });
 
 class KnownMixin {
-  // One line: tone dot, label, value (HTML), source tag. `tone` is ok, warn, red or mute.
-  knownLine(tone, label, value, source) {
-    const dot = { ok: "✓", warn: "!", red: "✕", mute: "·" }[tone] || "·";
-    return `<div class="knline"><span class="kdot k-${tone}">${dot}</span><span class="kk">${label}</span><span class="kval">${value}</span><span class="ksrc">${this.t(source)}</span></div>`;
-  }
-
-  knownGroup(title, lines) {
-    const rows = lines.filter(Boolean);
-    return rows.length ? `<div class="kngrp">${this.t(title)}</div>${rows.join("")}` : "";
-  }
-
-  // What hangs on the entity, by type: "3 automations, 1 script".
-  knownUsage(key) {
-    const counts = {};
-    for (const e of this.edgesTo(key)) if (USAGE_RELATIONS.includes(e.relation)) { const type = e.source.split(":")[0]; counts[type] = (counts[type] || 0) + 1; }
-    return Object.entries(counts).map(([type, n]) => (TEXT.en[`fixAllKind_${type}`] ? this.tCount(`fixAllKind_${type}`, n) : `${this.t(type)}: ${this.formatNumber(n)}`)).join(", ");
-  }
+  // One line of the details: label and value (ready HTML); `tone` red marks the value.
+  knownLine(tone, label, value) { return `<dt>${label}</dt><dd${tone === "red" ? ' class="bad"' : ""}>${value}</dd>`; }
 
   knownLoadRecorder(id, type = "entity") {
     if (!this.storms && !this.stormsLoading) this.loadStorms();
     if (type === "entity" && !this.entityRec?.[id]?.data && !this.entityRec?.[id]?.loading) this.loadEntityRecorder(id);
   }
 
-  // The groups of one entity as [titleKey, lines]; the card around them is knownCard.
+  knownQuarantine(id) {
+    const q = this.quarantineOf(id);
+    return q ? this.knownLine("warn", this.t("quarantine"), `${this.t("quarantineFact", { date: this.formatDate(q.since), days: this.daysSince(q.since) })}<span class="factaction">${this.releaseControl(q)}</span>`) : "";
+  }
+
+  knownWhen(label, value) { return value ? this.knownLine("mute", this.t(label), `${this.esc(this.formatDate(value))}<small>${this.esc(this.relTime(value))}</small>`) : ""; }
+
+  // What the head, the statement and the lists of the page do not say already.
   knownEntity(item, key) {
     const id = item.object_id, t = (k, v) => this.t(k, v);
-    const when = value => `${this.esc(this.formatDate(value))}<small>${this.esc(this.relTime(value))}</small>`;
     const finding = this.data.findings.find(f => this.findingKey(f) === key);
     this.ensureExposure();
-    // Times: the state, the stability and the device are in the diagnosis; the recorder numbers are in "In the recorder".
-    const device = item.device_id ? this.findObject(`device:${item.device_id}`) : null;
-    const state = [];
-    if (item.status_since) state.push(this.knownLine("mute", t("since"), when(item.status_since), "knownSrcScan"));
-    if (item.last_changed) state.push(this.knownLine("mute", t("propLastChanged"), when(item.last_changed), "knownSrcScan"), this.knownLine("mute", t("propLastReported"), when(item.last_reported || item.last_updated), "knownSrcScan"));
-    // Use
-    const used = this.knownUsage(key);
-    const use = [this.knownLine("mute", t("knownUsedIn"), used || t("knownUsedNone"), "knownSrcRelations")];
+    const out = [];
+    if (item.state !== null && item.state !== undefined) out.push(this.knownLine("mute", t("knownRunning"), this.esc(item.unit ? `${item.state} ${item.unit}` : item.state)));
+    out.push(this.knownWhen("propLastChanged", item.last_changed), this.knownWhen("propLastReported", item.last_changed ? item.last_reported || item.last_updated : ""), this.knownWhen("since", item.status_since));
     const expo = this.exposure;
     if (expo && !this.exposureError) {
       const hit = (expo.exposed_entities || []).find(e => e.entity_id === id);
-      if (hit) use.push(this.knownLine("mute", t("knownAssist"), t("knownAssistYes", { list: this.esc(hit.assistants.map(a => this.expoAssistantName(a)).join(", ")) }), "knownSrcExposure"));
-      else if ((expo.exposed_total || 0) <= (expo.exposed_entities || []).length) use.push(this.knownLine("mute", t("knownAssist"), t("knownAssistNo"), "knownSrcExposure"));
+      if (hit) out.push(this.knownLine("mute", t("knownAssist"), t("knownAssistYes", { list: this.esc(hit.assistants.map(a => this.expoAssistantName(a)).join(", ")) })));
+      else if ((expo.exposed_total || 0) <= (expo.exposed_entities || []).length) out.push(this.knownLine("mute", t("knownAssist"), t("knownAssistNo")));
     }
-    const areaId = item.area_id || device?.area_id, area = areaId ? this.findObject(`area:${areaId}`) : null;
-    if (area) use.push(this.knownLine("mute", t("knownArea"), this.esc(area.name), "knownSrcScan"));
-    // Rules and care
-    const care = [this.knownLine(finding ? "warn" : "ok", t("finding"), finding ? `${this.pill(finding.classification)}<small>${t("certainty")}: ${Math.round(finding.confidence * 100)} %</small>` : t("noFinding"), "knownSrcRules")];
-    if (item.mark) care.push(this.knownMarkLine(item));
-    if (finding?.ignored) care.push(this.knownLine("mute", t("knownIgnored"), this.esc(finding.mark ? this.markLine(finding.mark) : this.decisionLabel(finding)), "knownSrcDecisions"));
-    const quarantined = this.quarantineOf(id);
-    if (quarantined) care.push(this.knownLine("warn", t("quarantine"), `${t("quarantineFact", { date: this.formatDate(quarantined.since), days: this.daysSince(quarantined.since) })}<span class="factaction">${this.releaseControl(quarantined)}</span>`, "knownSrcDecisions"));
-    // History
-    const hist = [this.knownHistoryLink(item, key)];
+    out.push(this.knownQuarantine(id));
     const corr = finding ? this.corrLine(finding.key) : "";
-    if (corr) hist.push(this.knownLine("mute", t("knownCorr"), this.esc(corr), "knownSrcCorr"));
-    return [["knownTimes", state], ["knownUse", use], ["knownCare", care], ["knownHistory", hist]];
+    if (corr) out.push(this.knownLine("mute", t("knownCorr"), this.esc(corr)));
+    if (!this.recorderOpen(item)) out.push(this.recorderFacts(item));
+    return out;
   }
 
-  // The usage by type of several objects at once, each source counted once: "3 automations, 1 script".
-  knownUsageOf(keys) {
-    const sources = new Map();
-    for (const key of keys) for (const e of this.edgesTo(key)) if (USAGE_RELATIONS.includes(e.relation)) sources.set(e.source, e.source.split(":")[0]);
-    const counts = {};
-    for (const type of sources.values()) counts[type] = (counts[type] || 0) + 1;
-    return Object.entries(counts).map(([type, n]) => (TEXT.en[`fixAllKind_${type}`] ? this.tCount(`fixAllKind_${type}`, n) : `${this.t(type)}: ${this.formatNumber(n)}`)).join(", ");
-  }
-
-  knownMarkLine(item) {
-    return this.knownLine(item.mark_due ? "warn" : "mute", this.t("markTitle"), `${this.esc(this.markName(item.mark))}<small>${this.esc(this.markLine(item.mark))}${item.mark_due ? ` · ${this.t("markDue")}` : ""}</small>`, "knownSrcDecisions");
-  }
-
-  // `runRow` adds the findings of the counted runs (overlap, failing, ...), which are not scan findings.
-  knownFindingsLine(key, runRow = null) {
-    const scan = this.data.findings.filter(f => !f.ignored && this.findingKey(f) === key);
-    const names = [...scan.map(f => this.findingTitle(f)), ...(runRow?.findings || []).map(f => this.t((RUN_FINDINGS[f.kind] || ["rfLabelFailing"])[0]))];
-    return this.knownLine(names.length ? "warn" : "ok", this.t("knownFindings"), names.length ? `${this.t("knownFindingsOpen", { n: names.length })}<small>${names.slice(0, 3).map(n => this.esc(n)).join(" · ")}</small>` : this.t("knownFindingsNone"), "knownSrcRules");
-  }
-
-  knownDevice(item, key) {
-    const id = item.object_id, t = (k, v) => this.t(k, v);
-    const counts = this.deviceEntityCounts(id), ents = counts.all;
-    const bad = counts.orphaned, hidden = ents.filter(o => o.disabled_by || o.hidden_by).length;
-    const life = this.life?.get(id);
-    const silentText = counts.silent === 1 ? "ogNoValue1" : "ogNoValue";
-    const state = [this.knownLine(!ents.length ? "mute" : counts.silent || bad ? "warn" : "ok", t("knownEntitiesState"), !ents.length ? t("knownNoEntities") : counts.silent ? t(silentText, { n: this.formatNumber(counts.silent), m: this.formatNumber(counts.live) }) : bad ? t("knownEntitiesBad", { bad, n: ents.length }) : t("knownEntitiesAll", { n: counts.live || ents.length }), "knownSrcScan")];
-    if (life?.unstable) state.push(this.knownLine(life.unstable === "flapping" ? "red" : "warn", t("stability"), `<span class="pill ${life.unstable === "flapping" ? "red" : "warn"}">${t(life.unstable === "flapping" ? "relFlapping" : "relUnstable")}</span>`, "knownSrcReliability"));
-    const entries = (item.config_entry_ids || []).map(e => this.findObject(`config_entry:${e}`)).filter(Boolean);
-    if (entries.length) state.push(this.knownLine("mute", t("integration"), entries.map(e => `${this.esc(e.name)}${e.state ? ` (${t(`cs_${e.state}`)})` : ""}`).join(", "), "knownSrcScan"));
-    const dev = [];
-    const model = [[item.manufacturer, item.model].filter(Boolean).join(" "), item.sw_version ? `${t("propFirmware")} ${item.sw_version}` : "", item.hw_version ? `${t("propHardware")} ${item.hw_version}` : ""].filter(Boolean).join(" · ");
-    if (model) dev.push(this.knownLine("mute", t("knownModel"), this.esc(model), "knownSrcScan"));
-    const area = item.area_id ? this.findObject(`area:${item.area_id}`) : null;
-    if (area) dev.push(this.knownLine("mute", t("knownArea"), this.esc(area.name), "knownSrcScan"));
+  knownDevice(item) {
+    const id = item.object_id, t = (k, v) => this.t(k, v), out = [], life = this.life?.get(id);
+    if (life?.unstable) out.push(this.knownLine("warn", t("stability"), `<span class="pill ${life.unstable === "flapping" ? "red" : "warn"}">${t(life.unstable === "flapping" ? "relFlapping" : "relUnstable")}</span>`));
+    const hidden = this.deviceEntityCounts(id).all.filter(o => o.disabled_by || o.hidden_by).length;
+    if (hidden) out.push(this.knownLine("mute", t("knownEntities"), t("knownEntitiesHidden", { n: hidden })));
+    if (item.sw_version) out.push(this.knownLine("mute", t("propFirmware"), this.esc(item.sw_version)));
+    if (item.hw_version) out.push(this.knownLine("mute", t("propHardware"), this.esc(item.hw_version)));
     const via = item.via_device_id ? this.findObject(`device:${item.via_device_id}`) : null;
-    if (via) dev.push(this.knownLine("mute", t("knownVia"), this.esc(via.name), "knownSrcScan"));
-    const use = [];
-    if (ents.length) {
-      const kinds = {}; ents.forEach(o => { kinds[o.object_id.split(".")[0]] = (kinds[o.object_id.split(".")[0]] || 0) + 1; });
-      use.push(this.knownLine("mute", t("knownEntities"), `${this.formatNumber(ents.length)} (${Object.entries(kinds).sort((x, y) => y[1] - x[1]).slice(0, 4).map(([d, n]) => `${n} ${this.esc(d)}`).join(", ")})${hidden ? `<small>${t("knownEntitiesHidden", { n: hidden })}</small>` : ""}`, "knownSrcRelations"));
-      const used = this.knownUsageOf(ents.map(o => this.objectKey(o)));
-      use.push(this.knownLine("mute", t("knownUsedIn"), used ? `${used}<small>${t("knownUsedViaEntities")}</small>` : t("knownUsedNone"), "knownSrcRelations"));
-    }
-    const care = [this.knownFindingsLine(key)];
-    if (item.mark) care.push(this.knownMarkLine(item));
-    const quarantined = this.quarantineOf(id);
-    if (quarantined) care.push(this.knownLine("warn", t("quarantine"), `${t("quarantineFact", { date: this.formatDate(quarantined.since), days: this.daysSince(quarantined.since) })}<span class="factaction">${this.releaseControl(quarantined)}</span>`, "knownSrcDecisions"));
+    if (via) out.push(this.knownLine("mute", t("knownVia"), this.propLink(this.objectKey(via), via.name)));
+    out.push(this.knownWhen("since", item.status_since), this.knownQuarantine(id));
     const again = (this.data.recurring_devices || []).find(r => r.device_id === id);
-    if (again) care.push(this.knownLine("warn", t("knownAgain"), t("knownAgainText", { date: this.esc(this.formatDate(again.forgotten_at)) }), "knownSrcJournal"));
-    const hist = [this.knownHistoryLink(item, key)];
-    return [["knownState", state], ["knownGroupDevice", dev], ["knownUse", use], ["knownCare", care], ["knownHistory", hist]];
+    if (again) out.push(this.knownLine("warn", t("knownAgain"), t("knownAgainText", { date: this.esc(this.formatDate(again.forgotten_at)) })));
+    return out;
   }
 
-  knownEntry(item, key) {
+  knownEntry(item) {
     const id = item.object_id, t = (k, v) => this.t(k, v);
     const ents = (this.data.objects || []).filter(o => o.object_type === "entity" && o.config_entry_id === id);
-    const bad = ents.filter(o => ["unavailable", "orphaned"].includes(o.status)).length;
-    const st = item.disabled_by ? "disabled" : item.state || "not_loaded";
-    const reauth = item.reauth && st === "loaded";
-    const tone = reauth ? "red" : st === "loaded" ? "ok" : st === "disabled" ? "mute" : ["setup_error", "migration_error", "failed_unload"].includes(st) ? "red" : "warn";
-    const state = [this.knownLine(tone, t("knownLoaded"), `${st === "disabled" ? t("disabled") : reauth ? t("entryReauth") : t(`cs_${st}`)}${item.error ? `<small>${this.esc(item.error)}</small>` : ""}`, "knownSrcScan")];
+    const bad = ents.filter(o => ["unavailable", "orphaned"].includes(o.status)).length, state = [];
     const row = this.reliability?.available ? this.reliabilityRow(item) : null;
     if (row && row.availability !== null && row.availability !== undefined) {
       const rtone = row.availability >= 99.5 ? "ok" : row.availability >= 95 ? "warn" : "red";
-      state.push(this.knownLine(rtone, t("relFactAvail", { days: this.reliability.window_days }), `${this.formatNumber(row.availability)} %${row.shared_outages ? `<small>${t("knownShared", { n: row.shared_outages, longest: this.relDuration(row.longest_outage) })}</small>` : ""}`, "knownSrcReliability"));
+      state.push(this.knownLine(rtone, t("relFactAvail", { days: this.reliability.window_days }), `${this.formatNumber(row.availability)} %${row.shared_outages ? `<small>${t("knownShared", { n: row.shared_outages, longest: this.relDuration(row.longest_outage) })}</small>` : ""}`));
     }
     const origin = [];
     const kind = [item.custom ? t("knownCustom") : t("knownCore"), item.integration_version ? t("knownVersion", { v: this.esc(item.integration_version) }) : ""].filter(Boolean).join(" · ");
-    origin.push(this.knownLine("mute", t("knownKind"), kind, "knownSrcScan"));
-    if (this.realTime(item.created_at)) origin.push(this.knownLine("mute", t("knownCreated"), `${this.esc(this.formatDate(item.created_at))}${this.realTime(item.modified_at) ? `<small>${t("knownModified")}: ${this.esc(this.formatDate(item.modified_at))}</small>` : ""}`, "knownSrcScan"));
-    const scope = [this.knownLine("mute", t("knownScope"), `${t("knownScopeText", { d: this.formatNumber(item.device_count ?? 0), e: this.formatNumber(item.entity_count ?? ents.length) })}${bad ? `<small>${t("knownScopeBad", { n: bad })}</small>` : ""}`, "knownSrcRelations")];
-    const used = this.knownUsageOf(ents.map(o => this.objectKey(o)));
-    scope.push(this.knownLine("mute", t("knownUsedIn"), used || t("knownUsedNone"), "knownSrcRelations"));
+    origin.push(this.knownLine("mute", t("knownKind"), kind));
+    if (this.realTime(item.created_at)) origin.push(this.knownLine("mute", t("knownCreated"), `${this.esc(this.formatDate(item.created_at))}${this.realTime(item.modified_at) ? `<small>${t("knownModified")}: ${this.esc(this.formatDate(item.modified_at))}</small>` : ""}`));
+    const scope = [this.knownLine("mute", t("knownScope"), `${this.rmCount("rmDev", item.device_count ?? 0)} · ${this.rmCount("rmEnt", item.entity_count ?? ents.length)}${bad ? `<small>${t("knownScopeBad", { n: bad })}</small>` : ""}`)];
     const rec = [];
     const storms = this.data.meta.recorder_available && this.storms?.available && !this.storms.busy ? this.storms : null;
     if (storms) {
       const mine = (storms.entities || []).filter(e => e.entry_id === id);
       if (mine.length) {
         const perDay = mine.reduce((sum, e) => sum + e.per_day, 0), share = storms.per_day ? Math.round((1000 * perDay) / storms.per_day) / 10 : null;
-        rec.push(this.knownLine(share >= 10 ? "warn" : "mute", t("knownRecShare"), `${t("knownRecText", { n: this.formatNumber(perDay) })}${share !== null ? `<small>${t("knownRecShareOf", { share: this.formatNumber(share) })}</small>` : ""}`, "knownSrcRecorder"));
+        rec.push(this.knownLine(share >= 10 ? "warn" : "mute", t("knownRecShare"), `${t("knownRecText", { n: this.formatNumber(perDay) })}${share !== null ? `<small>${t("knownRecShareOf", { share: this.formatNumber(share) })}</small>` : ""}`));
       }
     }
-    const hist = [this.knownHistoryLink(item, key)];
-    return [["knownState", state], ["knownGroupOrigin", origin], ["knownGroupScope", scope], ["knownRecorder", rec], ["knownCare", [this.knownFindingsLine(key, row)]], ["knownHistory", hist]];
+    return [...state, ...scope, ...origin, ...rec, this.knownWhen("since", item.status_since)];
   }
 
   knownAutomation(item, key) {
     const t = (k, v) => this.t(k, v);
     const script = item.object_type === "script";
-    const state = [this.knownLine(item.status === "disabled" ? "mute" : "ok", t("knownMode"), t("knownModeText", { state: t(item.state === "on" || (script && item.status !== "disabled") ? "knownOn" : "knownOff"), mode: this.esc(item.mode || "single") }), "knownSrcScan")];
+    const state = [this.knownLine("mute", t("knownMode"), t("knownModeText", { state: t(item.state === "on" || (script && item.status !== "disabled") ? "knownOn" : "knownOff"), mode: this.esc(item.mode || "single") }))];
+    state.push(item.last_triggered ? this.knownWhen("knownLastTriggered", item.last_triggered) : script ? "" : this.knownLine("mute", t("knownLastTriggered"), t("never")));
     const row = this.runs ? this.runsRow(item) : null;
     if (row) {
-      state.push(this.knownLine(row.errors ? "warn" : "ok", t("knownRuns"), `${t("knownRunsText", { runs: `${this.formatNumber(row.runs)}${row.lower_bound ? "+" : ""}`, errors: this.formatNumber(row.errors) })}${row.conditions ? `<small>${t("knownRunsCond", { n: this.formatNumber(row.conditions) })}</small>` : ""}<small>${this.runsTrend(row)}</small>`, "knownSrcRuns"));
-      state.push(this.knownLine("mute", t("knownDuration"), t("knownDurationText", { mean: this.runsDuration(row.mean_ms), max: this.runsDuration(row.max_ms) }), "knownSrcRuns"));
+      state.push(this.knownLine(row.errors ? "warn" : "ok", t("knownRuns"), `${t("knownRunsText", { runs: `${this.formatNumber(row.runs)}${row.lower_bound ? "+" : ""}`, errors: this.formatNumber(row.errors) })}${row.conditions ? `<small>${t("knownRunsCond", { n: this.formatNumber(row.conditions) })}</small>` : ""}<small>${this.runsTrend(row)}</small>`));
+      state.push(this.knownLine("mute", t("knownDuration"), t("knownDurationText", { mean: this.runsDuration(row.mean_ms), max: this.runsDuration(row.max_ms) })));
     }
     const build = [];
-    if (item.action_count || item.trigger_count || item.condition_count) build.push(this.knownLine("mute", t("knownStructure"), script ? t("knownStructureScript", { a: item.action_count || 0 }) : t("knownStructureText", { t: item.trigger_count || 0, c: item.condition_count || 0, a: item.action_count || 0 }), "knownSrcScan"));
-    if (item.blueprint) build.push(this.knownLine("mute", t("knownBlueprint"), t("knownBlueprintText", { name: this.esc(String(item.blueprint)) }), "knownSrcScan"));
+    if (item.action_count || item.trigger_count || item.condition_count) build.push(this.knownLine("mute", t("knownStructure"), script ? t("knownStructureScript", { a: item.action_count || 0 }) : t("knownStructureText", { t: item.trigger_count || 0, c: item.condition_count || 0, a: item.action_count || 0 })));
+    if (item.blueprint) build.push(this.knownLine("mute", t("knownBlueprint"), t("knownBlueprintText", { name: this.esc(String(item.blueprint)) })));
     const use = [];
-    const out = this.edgesFrom(key).filter(e => USAGE_RELATIONS.includes(e.relation) || e.relation === "REFERENCES");
-    const targets = [...new Set(out.map(e => e.target))];
-    const missing = [...new Set(this.data.findings.filter(f => this.findingKey(f) === key && f.rule_id.includes(".missing_")).map(f => f.affected_object))];
-    if (targets.length) use.push(this.knownLine(missing.length ? "warn" : "mute", t("knownRefs"), `${t("knownRefsText", { n: this.formatNumber(targets.length) })}${missing.length ? `<small>${t("knownRefsMissing", { n: missing.length })}: ${this.esc(missing.slice(0, 3).join(", "))}</small>` : ""}`, "knownSrcRelations"));
     const by = {};
     for (const e of this.edgesTo(key)) { const type = e.source.split(":")[0]; if (["script", "scene", "automation"].includes(type)) by[type] = (by[type] || 0) + 1; }
     const called = Object.entries(by).map(([type, n]) => `${this.formatNumber(n)} ${t(type)}`).join(", ");
-    if (called) use.push(this.knownLine("mute", t("knownCalledBy"), called, "knownSrcRelations"));
-    const hist = [];
-    if (item.last_triggered) hist.push(this.knownLine("mute", t("knownLastTriggered"), `${this.esc(this.formatDate(item.last_triggered))}<small>${this.esc(this.relTime(item.last_triggered))}</small>`, "knownSrcScan"));
-    hist.push(this.knownHistoryLink(item, key));
-    return [["knownState", state], ["knownGroupBuild", build], ["knownUse", use], ["knownCare", [this.knownFindingsLine(key)]], ["knownHistory", hist]];
+    if (called) use.push(this.knownLine("mute", t("knownCalledBy"), called));
+    return [...state, ...build, ...use, this.knownWhen("since", item.status_since)];
   }
 
-  // The card for one object: its groups, and the button for the recorder values where they matter.
+  // Every other object: since when it is known, and for an area how much is in it.
+  knownOther(item, key) {
+    const t = (k, v) => this.t(k, v), out = [];
+    if (item.object_type === "area") {
+      const devices = new Set(this.data.objects.filter(o => o.object_type === "device" && o.area_id === item.object_id).map(o => o.object_id));
+      const entities = this.data.objects.filter(o => o.object_type === "entity" && (o.area_id === item.object_id || (!o.area_id && devices.has(o.device_id)))).length;
+      out.push(this.knownLine("mute", t("knownScope"), `${this.rmCount("rmDev", devices.size)} · ${this.rmCount("rmEnt", entities)}`));
+      if (!this.impact(item, key)?.hits.length) out.push(this.knownLine("mute", t("knownUsedIn"), `${t("knownUsedNone")}<small>${t("opAreaDirect")}</small>`));
+    }
+    out.push(this.knownWhen("since", item.status_since), this.knownQuarantine(item.object_id));
+    return out;
+  }
+
+  // The details beside the statement, and the button for the recorder values where they matter.
   knownCard(item, key) {
     const type = item.object_type, t = (k, v) => this.t(k, v);
-    if (type === "entity") this.ensureExposure();
-    const groups = { entity: () => this.knownEntity(item, key), device: () => this.knownDevice(item, key), config_entry: () => this.knownEntry(item, key), automation: () => this.knownAutomation(item, key), script: () => this.knownAutomation(item, key) }[type]();
-    const title = { entity: "knownTitle", device: "knownTitleDevice", config_entry: "knownTitleEntry", automation: "knownTitleAutomation", script: "knownTitleScript" }[type];
-    const hint = { entity: "knownHint", device: "knownHintDevice", config_entry: "knownHintEntry", automation: "knownHintAuto", script: "knownHintAuto" }[type];
-    const recorder = this.data.meta.recorder_available;
-    const needLoad = recorder && type === "config_entry" && !this.storms?.available && !this.stormsError;
-    const head = needLoad ? `<button class="btn" data-known-load="${this.esc(item.object_id)}" data-known-type="${type}" ${this.stormsLoading ? 'disabled aria-busy="true"' : ""}>${t(this.stormsLoading ? "knownLoading" : "knownLoad")}</button>` : "";
+    const lines = { entity: () => this.knownEntity(item, key), device: () => this.knownDevice(item), config_entry: () => this.knownEntry(item), automation: () => this.knownAutomation(item, key), script: () => this.knownAutomation(item, key) }[type]?.() || this.knownOther(item, key);
+    const needLoad = this.data.meta.recorder_available && type === "config_entry" && !this.storms?.available && !this.stormsError;
+    if (needLoad) lines.push(this.knownLine("mute", t("knownRecShare"), `<button type="button" class="link" data-known-load="${this.esc(item.object_id)}" data-known-type="${type}" ${this.stormsLoading ? 'disabled aria-busy="true"' : ""}>${t(this.stormsLoading ? "knownLoading" : "knownLoad")}</button>`));
     const finding = type === "entity" ? this.data.findings.find(f => this.findingKey(f) === key) : null;
     const note = type === "entity" && item.status === "unavailable" && !finding && (this.data.meta.outage_info_minutes || 0) > 0 ? `<p class="factnote">${t("belowThreshold", { span: `${this.data.meta.outage_info_minutes} ${t("unitMin")}` })}</p>` : "";
-    return `<section class="panel"><div class="panelhead"><div><h2>${t(title)}</h2><p>${t(hint)}</p></div>${head}</div><div class="known">${groups.map(([name, lines]) => this.knownGroup(name, lines)).join("")}</div>${note}</section>`;
+    const rows = lines.filter(Boolean).join("");
+    return rows || note ? `<section class="panel dside"><div class="panelhead"><h2>${t("facts")}</h2></div>${rows ? `<dl class="wlfacts">${rows}</dl>` : ""}${note}</section>` : "";
   }
 
   bindKnown(root) {
@@ -23633,8 +23632,8 @@ Object.assign(TEXT.de, {
   noteFormTitle: "Titel", noteTitlePh: "z. B. Zigbee-Stick getauscht", noteWhen: "Wann", noteTarget: "Betrifft (optional)", noteTargetPh: "Entität, Gerät, Integration, Bereich",
   noteText: "Notiz (optional)", noteTextPh: "Was genau hast du geändert?", noteSave: "Speichern", noteCancel: "Abbrechen",
   noteNeedTitle: "Gib dem Eintrag einen Titel.", noteBadTime: "Die Zeit ist ungültig oder liegt zu weit in der Zukunft.", noteFailed: "Der Eintrag konnte nicht gespeichert werden: {reason}",
-  noteConcerns: "Betrifft: {name}", noteHint: "Nur für dich. Housekeeper ändert nichts in Home Assistant.", noteConcernsNow: "Betrifft", noteChange: "ändern",
-  noteDetailTitle: "Logbuch", noteDetailEmpty: "Noch kein Eintrag.", noteDetailHint: "Halte fest, was du hieran geändert hast, damit es nachvollziehbar bleibt.", noteDetailNone: "Halte fest, was du hieran geändert hast, damit es später als möglicher Zusammenhang auftaucht.", noteAddHere: "Eintrag",
+  noteHint: "Nur für dich. Housekeeper ändert nichts in Home Assistant.", noteConcernsNow: "Betrifft", noteChange: "ändern",
+  noteDetailTitle: "Logbuch", noteDetailNone: "Halte fest, was du hieran geändert hast, damit es später als möglicher Zusammenhang auftaucht.", noteAddHere: "Eintrag",
   noteDialogNew: "Neuer Eintrag", noteDialogEdit: "Eintrag bearbeiten", noteChips: "Schnell eintragen", findingNoteSub: "Nur ein Eintrag, ändert nichts", findingNote: "Logbuch-Eintrag hinzufügen",
   noteChipStick: "Stick getauscht", noteChipFirmware: "Firmware aktualisiert", noteChipPaired: "Neu angelernt", noteChipMoved: "Umgezogen",
   noteSeeAll: "Im Logbuch ansehen", logbook: "Logbuch", tabScans: "Scan-Vergleich", logbookHint: "Alle Einträge, neueste zuerst", logbookEmpty: "Das Logbuch ist leer. Trage ein, was du außerhalb von Housekeeper änderst, zum Beispiel einen getauschten Stick.",
@@ -23649,8 +23648,8 @@ Object.assign(TEXT.en, {
   noteFormTitle: "Title", noteTitlePh: "e.g. Zigbee stick replaced", noteWhen: "When", noteTarget: "Concerns (optional)", noteTargetPh: "Entity, device, integration, area",
   noteText: "Note (optional)", noteTextPh: "What exactly did you change?", noteSave: "Save", noteCancel: "Cancel",
   noteNeedTitle: "Give the entry a title.", noteBadTime: "The time is invalid or too far in the future.", noteFailed: "The entry could not be saved: {reason}",
-  noteConcerns: "Concerns: {name}", noteHint: "Only for you. Housekeeper changes nothing in Home Assistant.", noteConcernsNow: "Concerns", noteChange: "change",
-  noteDetailTitle: "Logbook", noteDetailEmpty: "No entry yet.", noteDetailHint: "Note what you changed here, so it stays traceable.", noteDetailNone: "Note what you changed here, so it shows up later as a possible connection.", noteAddHere: "Entry",
+  noteHint: "Only for you. Housekeeper changes nothing in Home Assistant.", noteConcernsNow: "Concerns", noteChange: "change",
+  noteDetailTitle: "Logbook", noteDetailNone: "Note what you changed here, so it shows up later as a possible connection.", noteAddHere: "Entry",
   noteDialogNew: "New entry", noteDialogEdit: "Edit entry", noteChips: "Quick entry", findingNoteSub: "Just an entry, changes nothing", findingNote: "Add a logbook entry",
   noteChipStick: "Stick replaced", noteChipFirmware: "Firmware updated", noteChipPaired: "Paired again", noteChipMoved: "Moved",
   noteSeeAll: "See in the logbook", logbook: "Logbook", tabScans: "Scan comparison", logbookHint: "All entries, newest first", logbookEmpty: "The logbook is empty. Note what you change outside Housekeeper, for example a replaced stick.",
@@ -23696,14 +23695,6 @@ class NotesMixin {
     return target ? this.findObject(target)?.name || target.split(":").slice(1).join(":") : "";
   }
 
-  // One entry of the logbook; the whole row opens its editor.
-  noteRow(n) {
-    const name = this.noteTargetName(n.target);
-    const sub = [this.esc(this.formatDate(n.at)), name ? this.esc(this.t("noteConcerns", { name })) : "", n.note ? this.esc(n.note) : ""].filter(Boolean).join(" · ");
-    const pill = n.source === "housekeeper" ? `<span class="pill ok">${this.t("noteSrcHk")}</span>` : n.source === "agent" ? `<span class="pill ok">${this.t("noteSrcAgent")}</span>` : "";
-    return `<button class="row rel" data-note-edit="${this.esc(n.id)}" title="${this.esc(this.t("noteEdit"))}"><span class="tile"><ha-icon icon="mdi:notebook-outline"></ha-icon></span><span class="row-text"><strong>${this.esc(n.title)}</strong><small>${sub}</small></span>${pill}</button>`;
-  }
-
   // Shared form for the full logbook page and the logbook card in object details.
   noteEditor(inline = false) {
     const d = this.noteDraft;
@@ -23719,17 +23710,6 @@ class NotesMixin {
         <div><label for="hk-note-text">${this.t("noteText")}</label><textarea id="hk-note-text" rows="3" maxlength="500" data-note-text placeholder="${this.esc(this.t("noteTextPh"))}">${this.esc(d.note)}</textarea></div>
         <small class="notehint2">${this.t("noteHint")}</small>
       </div>${foot}</form>`;
-  }
-
-  // The logbook of one object, in its tab "History": every entry, newest first, and the button to add one.
-  noteCard(item) {
-    if (!NOTE_TYPES.includes(item.object_type)) return "";
-    const key = this.objectKey(item), mine = this.notesList().filter(n => n.target === key);
-    const editing = this.noteDraft?.detailKey === key;
-    const add = `<button class="btn primary" data-note-add-for="${this.esc(key)}"><ha-icon icon="mdi:plus"></ha-icon>${this.t("noteAddHere")}</button>`;
-    const pg = this.paginate(`notes-${key}`, mine.map(n => this.noteRow(n)));
-    const body = mine.length ? pg.rows.join("") + pg.footer : `<div class="emptymsg"><ha-icon icon="mdi:notebook-outline"></ha-icon>${this.t("noteDetailEmpty")}</div>`;
-    return `<section class="panel"><div class="panelhead"><div><h2>${this.t("noteDetailTitle")}${mine.length ? ` <span class="pill mute">${this.formatNumber(mine.length)}</span>` : ""}</h2><p>${this.t("noteDetailHint")}</p></div>${editing ? "" : add}</div>${editing ? this.noteEditor(true) : body}</section>`;
   }
 
   // The logbook under Changes: all entries in one place, filtered by who wrote them and by object.
@@ -24737,11 +24717,11 @@ Object.assign(TEXT.en, {
 // Renaming one entity and giving an entity or device an area, from its detail page. Both end in a plan
 // like the bulk forms of the policy list. Mixed into the panel in 99-register.js.
 Object.assign(TEXT.de, {
-  deTitle: "Umbenennen und Bereich", deNewId: "Neue ID", deBadId: "Erlaubt sind a–z, 0–9 und _.", deRename: "Umbenennen: Vorschau", deAssign: "Bereich zuweisen", deRenameShort: "Vorbereiten", deAssignShort: "Zuweisen",
+  deTitle: "Umbenennen und Bereich", deRenameTitle: "Entitäts-ID ändern", deNewId: "Neue ID", deBadId: "Erlaubt sind a–z, 0–9 und _.", deRename: "Umbenennen: Vorschau", deAssign: "Bereich zuweisen", deRenameShort: "Vorbereiten", deAssignShort: "Zuweisen",
   deArea: "Bereich", deNoArea: "Kein Bereich", deAreaNow: "Heute: {area}", deRenameNote: "Verweise in Automationen, Skripten und Szenen schreibt Housekeeper mit um.",
 });
 Object.assign(TEXT.en, {
-  deTitle: "Rename and area", deNewId: "New ID", deBadId: "Only a–z, 0–9 and _ are allowed.", deRename: "Rename: preview", deAssign: "Assign area", deRenameShort: "Prepare", deAssignShort: "Assign",
+  deTitle: "Rename and area", deRenameTitle: "Change the entity ID", deNewId: "New ID", deBadId: "Only a–z, 0–9 and _ are allowed.", deRename: "Rename: preview", deAssign: "Assign area", deRenameShort: "Prepare", deAssignShort: "Assign",
   deArea: "Area", deNoArea: "No area", deAreaNow: "Now: {area}", deRenameNote: "Housekeeper rewrites references in automations, scripts and scenes as well.",
 });
 
@@ -24774,15 +24754,14 @@ class DetailEditMixin {
     return `<section class="panel">${this.fold("detail_edit", { title: this.t("deTitle") }, body, false, e.error ? true : undefined)}</section>`;
   }
 
-  // The same forms as rows of the tab "Actions": the name and the explanation on the left, the controls on the right.
+  // The same forms as lines of the tab "Actions".
   detailEditRows(item) {
     if (!["entity", "device"].includes(item.object_type)) return [];
-    const { e, now, suggest, renameControls, areaControls, hasAreas } = this.detailEditParts(item, true);
-    const rows = [];
-    if (renameControls) rows.push(this.actRow(this.t("deNewId"), this.t("deRenameNote"), `<form class="deform" data-de-rename>${renameControls}</form>`));
-    const areaHint = [this.t("deAreaNow", { area: this.esc(now || this.t("deNoArea")) }), suggest && hasAreas ? this.t("areaNote") : ""].filter(Boolean).join(" · ");
-    rows.push(hasAreas ? this.actRow(this.t("deArea"), areaHint, `<form class="deform" data-de-area>${areaControls}</form>`) : this.actRow(this.t("deArea"), this.t("areaNone"), ""));
-    if (e.error) rows.push(`<div class="actblock">${this.notice("err", this.t(e.error))}</div>`);
+    const { e, suggest, renameControls, areaControls, hasAreas } = this.detailEditParts(item, true);
+    const rows = [], key = this.objectKey(item), error = e.error ? this.notice("err", this.t(e.error)) : "";
+    if (renameControls) rows.push(this.actForm(key, "rename", "mdi:pencil-outline", this.t("deRenameTitle"), this.t("deRenameNote"), `<form class="deform" data-de-rename><label for="de-id"><strong>${this.t("deNewId")}</strong></label>${renameControls}</form>${error}`, Boolean(error)));
+    // The backend only fills an empty area, so a set one is no line here.
+    if (suggest && hasAreas) rows.push(this.actForm(key, "area", "mdi:texture-box", this.t("deAssign"), this.t("areaNote"), `<form class="deform" data-de-area>${areaControls}</form>`));
     return rows;
   }
 
@@ -27239,17 +27218,17 @@ class StartsMixin {
   }
 }
 
-// HistoryTabMixin: the tab "History" of an object: its logbook, the plans of the journal that touched it and, for a
-// device, its life. Mixed into the panel in 99-register.js.
+// HistoryTabMixin: the tab "History" of an object: its logbook, the plans of the journal that touched it, what Housekeeper
+// noticed and the life of a device, as one list. Mixed into the panel in 99-register.js.
 Object.assign(TEXT.de, {
-  tabHistory: "Verlauf", histPlans: "Pläne zu diesem Objekt", histPlansHint: "Bestätigte und geplante Änderungen aus dem Journal, die dieses Objekt betrafen.", histPlansNone: "Bisher kein Plan zu diesem Objekt.", histPlansLoading: "Journal wird geladen …",
-  lifeTitle: "Lebenslauf", histNoticed: "Von Housekeeper bemerkt", histNoticedHint: "Was Housekeeper aus Scan, Registry und Zuverlässigkeit zu diesem Objekt weiß, neueste zuerst.", histNoticedNone: "Noch nichts bemerkt.",
-  histSeen: "Beobachtet seit", histFinding: "Befund erkannt: {kind}", histQuarantine: "In Quarantäne seit {days} Tagen", histOpenNow: "Zurzeit", histUnstable: "Instabil im Zeitfenster der Zuverlässigkeit", histFlapping: "Flatternd im Zeitfenster der Zuverlässigkeit", histOpen: "Verlauf ansehen ({n})",
+  tabHistory: "Verlauf", histPlan: "Plan", histPlansLoading: "Journal wird geladen …",
+  histNoticedNone: "Noch nichts bemerkt.",
+  histSeen: "Beobachtet seit", histFinding: "Befund erkannt: {kind}", histQuarantine: "In Quarantäne seit {days} Tagen", histOpenNow: "Zurzeit", histUnstable: "Instabil im Zeitfenster der Zuverlässigkeit", histFlapping: "Flatternd im Zeitfenster der Zuverlässigkeit",
 });
 Object.assign(TEXT.en, {
-  tabHistory: "History", histPlans: "Plans for this object", histPlansHint: "Confirmed and planned changes from the journal that concerned this object.", histPlansNone: "No plan for this object so far.", histPlansLoading: "Loading the journal …",
-  lifeTitle: "Life", histNoticed: "Noticed by Housekeeper", histNoticedHint: "What Housekeeper knows about this object from the scan, the registry and the reliability, newest first.", histNoticedNone: "Nothing noticed yet.",
-  histSeen: "Observed since", histFinding: "Finding detected: {kind}", histQuarantine: "In quarantine for {days} days", histOpenNow: "Right now", histUnstable: "Unstable in the reliability window", histFlapping: "Flapping in the reliability window", histOpen: "Show history ({n})",
+  tabHistory: "History", histPlan: "Plan", histPlansLoading: "Loading the journal …",
+  histNoticedNone: "Nothing noticed yet.",
+  histSeen: "Observed since", histFinding: "Finding detected: {kind}", histQuarantine: "In quarantine for {days} days", histOpenNow: "Right now", histUnstable: "Unstable in the reliability window", histFlapping: "Flapping in the reliability window",
 });
 
 class HistoryTabMixin {
@@ -27261,64 +27240,70 @@ class HistoryTabMixin {
     return this.notesList().filter(n => n.target === key).length + this.plansOf(item).length;
   }
 
-  plansCard(item) {
-    const plans = this.plansOf(item);
-    const head = `<div class="panelhead"><div><h2>${this.t("histPlans")}</h2><p>${this.t("histPlansHint")}</p></div></div>`;
-    if (this.journal === null || this.journal === undefined) return `<section class="panel">${head}${this.skeleton("histPlansLoading")}</section>`;
-    // A small table like the Journal: date, state, result and follow-up; a click on a row opens the plan.
-    const fuState = plan => this.followupState(plan);
-    const rows = plans.length ? this.sysList("histplans", plans, {
-      sort: "date", dir: "desc", tie: plan => plan.plan_id, empty: "histPlansNone",
-      sorts: [{ key: "date", label: "journalColDate", dir: "desc", get: plan => plan.created_at || "" }],
-      rowAttrs: plan => `data-plan-open="${this.esc(plan.plan_id)}" tabindex="0" role="button" aria-label="${this.esc(this.formatDate(plan.created_at))}"`,
-      columns: [
-        { key: "date", label: "journalColDate", dir: "desc", cell: plan => `<span class="statcell"><span class="tile mute"><ha-icon icon="mdi:clipboard-text-clock-outline"></ha-icon></span><strong>${this.esc(this.formatDate(plan.created_at))}</strong></span>` },
-        { key: "status", label: "sortStatus", sortable: false, cell: plan => `<span class="pill ${plan.status === "verified" ? "ok" : plan.status === "dry_run" ? "mute" : "warn"}">${this.t(`plan_status_${plan.status || "dry_run"}`)}</span>` },
-        { key: "total", label: "journalColActions", sortable: false, cell: plan => `<span class="jsum">${this.esc(this.t("planSummary", { total: plan.summary?.total ?? 0, ok: plan.summary?.ok ?? 0, review: plan.summary?.review ?? 0, blocked: plan.summary?.blocked ?? 0 }))}</span>` },
-        { key: "follow", label: "journalColFollow", sortable: false, cell: plan => (fuState(plan) ? `<span class="pill ${this.followupTone(fuState(plan))}">${this.t(`fu_${fuState(plan)}`)}</span>` : "–") },
-      ],
-    }) : "";
-    return `<section class="panel">${head}${rows || `<div class="emptymsg"><ha-icon icon="mdi:clipboard-text-outline"></ha-icon>${this.t("histPlansNone")}</div>`}</section>`;
-  }
-
   // What the scan, the registry and the reliability say about the object over time: dated lines newest first, the undated ones on top.
   noticedLines(item, key) {
     const t = (k, v) => this.t(k, v), device = item.object_type === "device", dated = [], open = [];
-    const add = (at, text, src) => { if (at) dated.push({ at, text, src }); };
-    if (!device) add(item.status_since, t("histSeen"), "knownSrcScan");
+    const add = (at, text, icon) => { if (at) dated.push({ at, text, icon }); };
+    if (!device) add(item.status_since, t("histSeen"), "mdi:eye-outline");
     const finding = this.data.findings.find(f => this.findingKey(f) === key);
-    if (finding?.first_detected_at) add(finding.first_detected_at, t("histFinding", { kind: t(finding.classification) }), "knownSrcRules");
+    if (finding?.first_detected_at) add(finding.first_detected_at, t("histFinding", { kind: t(finding.classification) }));
     const quarantined = device ? null : this.quarantineOf(item.object_id);
-    if (quarantined) add(quarantined.since, t("histQuarantine", { days: this.daysSince(quarantined.since) }), "knownSrcDecisions");
-    if (this.realTime(item.created_at)) add(item.created_at, t("propCreated"), "knownSrcScan");
-    if (this.realTime(item.modified_at)) add(item.modified_at, t("propModified"), "knownSrcScan");
+    if (quarantined) add(quarantined.since, t("histQuarantine", { days: this.daysSince(quarantined.since) }));
+    if (this.realTime(item.created_at)) add(item.created_at, t("propCreated"), "mdi:plus");
+    if (this.realTime(item.modified_at)) add(item.modified_at, t("propModified"), "mdi:pencil-outline");
     if (item.object_type === "entity") {
-      add(item.last_changed, t("propLastChanged"), "knownSrcScan");
-      add(item.last_reported || item.last_updated, t("propLastReported"), "knownSrcScan");
+      add(item.last_changed, t("propLastChanged"), "mdi:swap-horizontal");
+      add(item.last_reported || item.last_updated, t("propLastReported"), "mdi:message-text-clock-outline");
       const stable = this.stabilityOf(item);
-      if (stable?.info) open.push({ text: t(stable.info.level === "flapping" ? "histFlapping" : "histUnstable"), src: "knownSrcReliability", tone: stable.info.level === "flapping" ? "red" : "warn" });
+      if (stable?.info) open.push({ text: t(stable.info.level === "flapping" ? "histFlapping" : "histUnstable"), tone: stable.info.level === "flapping" ? "red" : "warn" });
     }
     const again = device ? (this.data.recurring_devices || []).find(r => r.device_id === item.object_id) : null;
-    if (again) add(again.forgotten_at, t("knownAgainText", { date: this.formatDate(again.forgotten_at) }), "knownSrcJournal");
+    if (again) add(again.forgotten_at, t("knownAgainText", { date: this.formatDate(again.forgotten_at) }));
     dated.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
     return [...open, ...dated];
   }
 
-  noticedCard(item, key) {
-    const lines = this.noticedLines(item, key);
-    const head = `<div class="panelhead"><div><h2>${this.t("histNoticed")}</h2><p>${this.t("histNoticedHint")}</p></div></div>`;
-    const rows = lines.map(l => `<div class="row rel"><span class="tile ${l.tone || "mute"}"><ha-icon icon="${l.at ? "mdi:clock-outline" : "mdi:alert-outline"}"></ha-icon></span><span class="row-text"><strong>${this.esc(l.text)}</strong><small>${l.at ? `${this.esc(this.formatDate(l.at))} · ${this.esc(this.relTime(l.at))}` : this.esc(this.t("histOpenNow"))}</small></span><span class="pill mute">${this.t(l.src)}</span></div>`).join("");
-    return `<section class="panel">${head}${rows || `<div class="emptymsg"><ha-icon icon="mdi:eye-outline"></ha-icon>${this.t("histNoticedNone")}</div>`}</section>`;
-  }
-
-  // The line in "Known about …" that sends to the tab.
-  knownHistoryLink(item, key) {
-    return this.knownLine("mute", this.t("knownHistory"), `<button type="button" class="link" data-goto-tab="history">${this.t("histOpen", { n: this.formatNumber(this.historyCount(item)) })}</button>`, "knownSrcLog");
+  // Everything known over time in one list, newest first: own entries, plans, and what Housekeeper noticed. An entry and a
+  // plan open with a click; the chips show one kind.
+  historyEntries(item, key) {
+    const t = (k, v) => this.t(k, v), out = [];
+    for (const n of this.notesList().filter(n => n.target === key)) {
+      const by = n.source === "housekeeper" ? t("noteSrcHk") : n.source === "agent" ? t("noteSrcAgent") : "";
+      out.push({ kind: "note", at: n.at, icon: "mdi:notebook-outline", tone: "blue", text: n.title, sub: [t("noteDetailTitle"), by, n.note].filter(Boolean).join(" · "), attr: `data-note-edit="${this.esc(n.id)}"` });
+    }
+    for (const p of this.plansOf(item)) {
+      const follow = this.followupState(p), sum = t("planSummary", { total: p.summary?.total ?? 0, ok: p.summary?.ok ?? 0, review: p.summary?.review ?? 0, blocked: p.summary?.blocked ?? 0 });
+      out.push({ kind: "plan", at: p.created_at, icon: "mdi:clipboard-text-clock-outline", text: t("histPlan"), sub: [sum, follow ? t(`fu_${follow}`) : ""].filter(Boolean).join(" · "), attr: `data-plan-open="${this.esc(p.plan_id)}"`,
+        pill: `<span class="pill ${p.status === "verified" ? "ok" : p.status === "dry_run" ? "mute" : "warn"}">${t(`plan_status_${p.status || "dry_run"}`)}</span>` });
+    }
+    const life = item.object_type === "device" ? this.life?.get(item.object_id) : null;
+    for (const s of life?.steps || []) out.push({ kind: "seen", at: s.at, icon: { discovered: "mdi:magnify", quarantine: "mdi:timer-sand", disabled: "mdi:power-plug-off-outline", removed: "mdi:delete-outline", replaced: "mdi:swap-horizontal" }[s.kind] || "mdi:circle-small", tone: s.kind === "removed" ? "red" : ["quarantine", "disabled"].includes(s.kind) ? "warn" : "", html: this.lifeStepText(s) });
+    if (life?.unstable) out.push({ kind: "seen", icon: "mdi:alert-outline", tone: "warn", text: t(life.unstable === "flapping" ? "histFlapping" : "histUnstable") });
+    for (const l of this.noticedLines(item, key)) out.push({ kind: "seen", at: l.at, icon: l.icon || "mdi:alert-outline", tone: l.tone, text: l.text });
+    // What has no date is how it is now and stands on top.
+    return out.sort((a, b) => (a.at ? Date.parse(a.at) : Infinity) === (b.at ? Date.parse(b.at) : Infinity) ? 0 : (b.at ? Date.parse(b.at) : Infinity) - (a.at ? Date.parse(a.at) : Infinity));
   }
 
   historyTab(item, key = this.objectKey(item)) {
-    const right = `${this.noticedCard(item, key)}${item.object_type === "device" ? this.lifeCard(item) : ""}${this.plansCard(item)}`;
-    return `<div class="detailgrid"><div class="stack">${this.noteCard(item)}</div><div class="stack">${right}</div></div>`;
+    const all = this.historyEntries(item, key), kinds = [["note", "noteDetailTitle"], ["plan", "opHistPlans"], ["seen", "opHistNoticed"]].map(([id, label]) => [id, label, all.filter(e => e.kind === id).length]).filter(([, , n]) => n);
+    const want = this.histKind?.key === key ? this.histKind.kind : "", open = kinds.some(([id]) => id === want) ? want : "";
+    const chip = (id, label, n) => `<button type="button" class="chip" data-hist-kind="${this.esc(`${id}|${key}`)}" aria-pressed="${open === id}">${this.t(label)} ${this.formatNumber(n)}</button>`;
+    const chips = kinds.length > 1 ? `<div class="dchips">${chip("", "opHistAll", all.length)}${kinds.map(k => chip(...k)).join("")}</div>` : "";
+    const row = e => {
+      const tag = e.attr ? "button" : "div";
+      return `<${tag} class="row dev"${e.attr ? ` type="button" ${e.attr}` : ""}><span class="tile ${e.tone || "mute"}"><ha-icon icon="${e.icon}"></ha-icon></span><span class="row-text"><strong>${e.html || this.esc(e.text)}</strong>${e.sub ? `<small>${this.esc(e.sub)}</small>` : ""}</span><span class="dwhen">${e.at ? `${this.esc(this.relTime(e.at))}<small>${this.esc(this.formatDate(e.at))}</small>` : this.esc(this.t("histOpenNow"))}${e.pill || ""}</span></${tag}>`;
+    };
+    const pg = this.paginate(`hist-${key}-${open}`, all.filter(e => !open || e.kind === open).map(row));
+    const waits = this.journal === null || this.journal === undefined || (item.object_type === "device" && !this.life?.get(item.object_id));
+    const editing = this.noteDraft?.detailKey === key;
+    const add = `<button type="button" class="btn primary" data-note-add-for="${this.esc(key)}"><ha-icon icon="mdi:plus"></ha-icon>${this.t("noteAddHere")}</button>`;
+    // The editor stands alone: a click on another entry would throw away what is being written.
+    if (editing) return `<section class="panel"><div class="panelhead"><h2>${this.t("tabHistory")}</h2></div>${this.noteEditor(true)}</section>`;
+    return `<section class="panel"><div class="panelhead"><h2>${this.t("tabHistory")}</h2>${add}</div>${chips}${pg.rows.join("")}${pg.footer}${waits ? `<p class="factnote" role="status">${this.t("histPlansLoading")}</p>` : all.length ? "" : `<div class="emptymsg"><ha-icon icon="mdi:eye-outline"></ha-icon>${this.t("histNoticedNone")}</div>`}</section>`;
+  }
+
+  bindHistoryTab(root) {
+    root.querySelectorAll("[data-hist-kind]").forEach(el => el.onclick = () => { const [kind, ...key] = el.dataset.histKind.split("|"); this.histKind = { kind, key: key.join("|") }; this.render(); });
   }
 }
 
@@ -29548,7 +29533,7 @@ class PhoneSwapMixin {
   }
 }
 
-// "What happens when you remove it?": a page below an integration, a card or an app. It says what is known to break, what
+// "What happens when you remove it?": a page below an object, an integration, a card or an app. It says what is known to break, what
 // goes, what stays and what cannot be seen, then the steps. It only explains: Housekeeper removes nothing here.
 // Built from the usage (79-usage.js), so "nothing found" is grey and never a promise.
 Object.assign(TEXT.de, {
@@ -29611,7 +29596,31 @@ class RemovalMixin {
   removalOf(item) {
     if (item.object_type === "integration") return item.custom ? this.removalOfIntegration(item) : null;
     if (item.object_type === "repository") return this.removalOfCard(item.repo);
-    return item.object_type === "app" ? this.removalOfApp(item) : null;
+    if (item.object_type === "app") return this.removalOfApp(item);
+    return ["entity", "device", "config_entry", "area"].includes(item.object_type) ? this.removalOfObject(item) : null;
+  }
+
+  // An entity, a device, an entry of an integration or an area: what uses it or what it owns, what goes with it and what stays.
+  removalOfObject(item) {
+    const key = this.objectKey(item), type = item.object_type, m = this.impact(item, key), n = m.hits.length, all = this.data.objects;
+    const entities = all.filter(o => o.object_type === "entity" && (type === "device" ? o.device_id === item.object_id : type === "config_entry" ? o.config_entry_id === item.object_id : false));
+    const devices = type === "config_entry" ? all.filter(o => o.object_type === "device" && (o.config_entry_ids || []).includes(item.object_id)) : [], shared = devices.filter(d => d.config_entry_ids.length > 1).length;
+    const stats = type === "entity" ? Number(Boolean(item.has_statistics)) : entities.filter(o => o.has_statistics).length;
+    const row = (id, count, note = "") => (count ? [[this.rmCount(id, count), note]] : []);
+    const stay = [...row("rmDev", shared, this.t("rmShared")), ...(stats ? [[this.t("rmKeepStats", { what: this.rmCount("rmEnt", stats) }), this.t("rmStatsX")]] : [])];
+    if (type === "area") {
+      const inside = all.filter(o => o.object_type === "device" && o.area_id === item.object_id), ids = new Set(inside.map(d => d.object_id));
+      stay.push(...row("rmDev", inside.length, this.t("opAreaStay")), ...row("rmEnt", all.filter(o => o.object_type === "entity" && (o.area_id === item.object_id || (!o.area_id && ids.has(o.device_id)))).length, this.t("opAreaStay")));
+    }
+    const replace = type === "entity" && n ? `<button type="button" class="link" data-act-replace="${this.esc(item.object_id)}">${this.t("actReplaceThis")}</button>` : "";
+    const off = type === "area" || item.disabled_by ? [] : [[this.t("opOffFirst"), this.t("opOffFirstX")]];
+    const why = h => [this.t(h.certain ? "certain" : "probable"), this.spotNames(h.places)].filter(Boolean).join(" · ");
+    return {
+      ...(n ? { tone: m.certain ? "red" : "warn", head: this.rmCount("rmVPlaces", n), text: this.t("rmVPlacesX") } : { tone: "mute", head: this.t("rmVNone"), text: this.t("rmVNoneX") }),
+      hits: m.hits.map(h => [this.findObject(h.key), why(h)]).filter(([o]) => o),
+      gone: [[item.name || item.object_id, this.t(type)], ...row("rmDev", devices.length - shared), ...row("rmEnt", entities.length)], stay, unsure: "impactLimits",
+      steps: [...(n ? [[this.t("rmS_places"), replace ? this.t("rmS_placesX") : "", replace]] : []), ...off, [this.t("opRemoveHa"), "", this.rmHaButton(item)]],
+    };
   }
 
   removalOfIntegration(item) {
@@ -29667,7 +29676,7 @@ class RemovalMixin {
     const card = (title, body) => `<section class="panel"><div class="panelhead"><h2>${this.t(title)}</h2></div>${body}</section>`;
     const hits = r.hits.slice(0, r.all ? RM_SHOWN : undefined).map(([o, why]) => this.usageRow(o, `${this.t(o.object_type)} · ${why}`)).join("");
     const all = r.all && r.hits.length > RM_SHOWN ? `<div class="pad"><button type="button" class="link" data-detail-tab-go="${r.all}">${this.t("usageAll", { n: this.formatNumber(r.hits.length) })}</button></div>` : "";
-    const icon = { red: "mdi:alert-outline", ok: "mdi:check-circle-outline", mute: "mdi:help-circle-outline" }[r.tone];
+    const icon = { red: "mdi:alert-outline", warn: "mdi:alert-outline", ok: "mdi:check-circle-outline", mute: "mdi:help-circle-outline" }[r.tone];
     const steps = r.steps.map(([text, note, button]) => `<li><strong>${this.esc(text)}</strong>${button ? ` · ${button}` : ""}${note ? `<small>${this.esc(note)}</small>` : ""}</li>`).join("");
     return `<div class="crumbs"><button class="btn" data-goto-tab="overview"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("backToName", { name: this.esc(item.name) })}</button><span class="trail">${this.t(this.view)} › ${this.esc(item.name)}</span></div>
       <div class="rmpage"><h1>${this.t("rmTitle")}</h1>
@@ -38777,6 +38786,7 @@ class HAHousekeeperPanel extends HTMLElement {
         this.shadowRoot.querySelector(`[data-detail-tab="${next}"]`)?.focus();
       };
     });
+    this.bindHistoryTab(root);
     root.querySelectorAll("[data-goto-tab]").forEach(el => el.onclick = () => { this.detailTab = el.dataset.gotoTab; this.render(); });
     root.querySelectorAll("[data-removal]").forEach(el => el.onclick = () => { this.detailTab = "removal"; this.render(); this.scrollIntoView?.({ block: "start" }); });
     root.querySelectorAll("[data-graph-open]").forEach(el => el.onclick = () => this.openGraph(this.findObject(el.dataset.graphOpen)));
@@ -39338,7 +39348,7 @@ class HAHousekeeperPanel extends HTMLElement {
 }
 
 // Mix the grouped methods into the panel element and register it.
-for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, FindingsListMixin, FindingsSideMixin, ChangesMixin, SettingsMixin, CleanupMixin, CleanupNewMixin, JournalNewMixin, ExceptionsNewMixin, InventoryMixin, InventoryNewMixin, GraphMixin, GraphNewMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, MaintenanceNewMixin, ReliabilityMixin, ReliabilityNewMixin, RunsMixin, RunsNewMixin, StormsMixin, RecorderNewMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, PoliciesNewMixin, SearchMixin, SearchPagesMixin, LayoutMixin, WorklistMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, BatteriesNewMixin, ExposureNewMixin, DataflowNewMixin, SecretsNewMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, RepairNewMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, ComponentsNewMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PersonsNewMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, MonitorNewMixin, AutoPauseNewMixin, RemindersNewMixin, CheckLogNewMixin, StorageNewMixin, ChangesNewMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin, TourMixin, TourAlikeMixin, TourCardsMixin, TourPagesMixin]) {
+for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, FindingsListMixin, FindingsSideMixin, ChangesMixin, SettingsMixin, CleanupMixin, CleanupNewMixin, JournalNewMixin, ExceptionsNewMixin, InventoryMixin, InventoryNewMixin, GraphMixin, GraphNewMixin, UnusedMixin, DiagnosisMixin, ObjectPageMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, MaintenanceNewMixin, ReliabilityMixin, ReliabilityNewMixin, RunsMixin, RunsNewMixin, StormsMixin, RecorderNewMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, PoliciesNewMixin, SearchMixin, SearchPagesMixin, LayoutMixin, WorklistMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, BatteriesNewMixin, ExposureNewMixin, DataflowNewMixin, SecretsNewMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, RepairNewMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, ComponentsNewMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PersonsNewMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, MonitorNewMixin, AutoPauseNewMixin, RemindersNewMixin, CheckLogNewMixin, StorageNewMixin, ChangesNewMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin, TourMixin, TourAlikeMixin, TourCardsMixin, TourPagesMixin]) {
   for (const name of Object.getOwnPropertyNames(mixin.prototype)) {
     if (name !== "constructor") Object.defineProperty(HAHousekeeperPanel.prototype, name, Object.getOwnPropertyDescriptor(mixin.prototype, name));
   }

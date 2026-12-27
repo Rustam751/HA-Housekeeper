@@ -162,7 +162,7 @@ class MarksMixin {
     if (!MARK_TYPES.includes(item.object_type)) return [];
     const f = this.markForm, key = this.objectKey(item), mark = item.mark;
     if (f && (f.at || f.key) === key) return [this.actRow(this.t("markTitle"), this.t(this.markState(key) === "unknown" ? "markHintUnknown" : "markHint"), ""), `<div class="actblock">${this.markFormHtml(f, key)}</div>`];
-    if (!mark) return [...this.oftenRows(item), this.actRow(this.t("markTitle"), `${this.t("markNone")} ${this.t("markHint")}`, `<button class="btn" data-mark-open="${this.esc(key)}"><ha-icon icon="mdi:bookmark-plus-outline"></ha-icon>${this.t("markSet")}</button>`)];
+    if (!mark) return [...this.oftenRows(item), this.actLink(FSEL_ICONS.mark, this.t("markSet"), this.t("markHint"), `data-mark-open="${this.esc(key)}"`)];
     return [this.actRow(`${this.esc(this.t("markTitle"))}: ${this.esc(this.markName(mark))}`, `${this.esc(this.markLine(mark))}${item.mark_due ? ` · ${this.t("markDue")}` : ""}`, `<button class="btn" data-mark-open="${this.esc(key)}">${this.t("markChange")}</button>${this.rowMenuHtml([["mdi:bookmark-remove-outline", "markClear", `data-mark-clear="${this.esc(key)}"`]])}`)];
   }
 

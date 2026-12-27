@@ -1,4 +1,4 @@
-// "What happens when you remove it?": a page below an integration, a card or an app. It says what is known to break, what
+// "What happens when you remove it?": a page below an object, an integration, a card or an app. It says what is known to break, what
 // goes, what stays and what cannot be seen, then the steps. It only explains: Housekeeper removes nothing here.
 // Built from the usage (79-usage.js), so "nothing found" is grey and never a promise.
 Object.assign(TEXT.de, {
@@ -61,7 +61,31 @@ class RemovalMixin {
   removalOf(item) {
     if (item.object_type === "integration") return item.custom ? this.removalOfIntegration(item) : null;
     if (item.object_type === "repository") return this.removalOfCard(item.repo);
-    return item.object_type === "app" ? this.removalOfApp(item) : null;
+    if (item.object_type === "app") return this.removalOfApp(item);
+    return ["entity", "device", "config_entry", "area"].includes(item.object_type) ? this.removalOfObject(item) : null;
+  }
+
+  // An entity, a device, an entry of an integration or an area: what uses it or what it owns, what goes with it and what stays.
+  removalOfObject(item) {
+    const key = this.objectKey(item), type = item.object_type, m = this.impact(item, key), n = m.hits.length, all = this.data.objects;
+    const entities = all.filter(o => o.object_type === "entity" && (type === "device" ? o.device_id === item.object_id : type === "config_entry" ? o.config_entry_id === item.object_id : false));
+    const devices = type === "config_entry" ? all.filter(o => o.object_type === "device" && (o.config_entry_ids || []).includes(item.object_id)) : [], shared = devices.filter(d => d.config_entry_ids.length > 1).length;
+    const stats = type === "entity" ? Number(Boolean(item.has_statistics)) : entities.filter(o => o.has_statistics).length;
+    const row = (id, count, note = "") => (count ? [[this.rmCount(id, count), note]] : []);
+    const stay = [...row("rmDev", shared, this.t("rmShared")), ...(stats ? [[this.t("rmKeepStats", { what: this.rmCount("rmEnt", stats) }), this.t("rmStatsX")]] : [])];
+    if (type === "area") {
+      const inside = all.filter(o => o.object_type === "device" && o.area_id === item.object_id), ids = new Set(inside.map(d => d.object_id));
+      stay.push(...row("rmDev", inside.length, this.t("opAreaStay")), ...row("rmEnt", all.filter(o => o.object_type === "entity" && (o.area_id === item.object_id || (!o.area_id && ids.has(o.device_id)))).length, this.t("opAreaStay")));
+    }
+    const replace = type === "entity" && n ? `<button type="button" class="link" data-act-replace="${this.esc(item.object_id)}">${this.t("actReplaceThis")}</button>` : "";
+    const off = type === "area" || item.disabled_by ? [] : [[this.t("opOffFirst"), this.t("opOffFirstX")]];
+    const why = h => [this.t(h.certain ? "certain" : "probable"), this.spotNames(h.places)].filter(Boolean).join(" · ");
+    return {
+      ...(n ? { tone: m.certain ? "red" : "warn", head: this.rmCount("rmVPlaces", n), text: this.t("rmVPlacesX") } : { tone: "mute", head: this.t("rmVNone"), text: this.t("rmVNoneX") }),
+      hits: m.hits.map(h => [this.findObject(h.key), why(h)]).filter(([o]) => o),
+      gone: [[item.name || item.object_id, this.t(type)], ...row("rmDev", devices.length - shared), ...row("rmEnt", entities.length)], stay, unsure: "impactLimits",
+      steps: [...(n ? [[this.t("rmS_places"), replace ? this.t("rmS_placesX") : "", replace]] : []), ...off, [this.t("opRemoveHa"), "", this.rmHaButton(item)]],
+    };
   }
 
   removalOfIntegration(item) {
@@ -117,7 +141,7 @@ class RemovalMixin {
     const card = (title, body) => `<section class="panel"><div class="panelhead"><h2>${this.t(title)}</h2></div>${body}</section>`;
     const hits = r.hits.slice(0, r.all ? RM_SHOWN : undefined).map(([o, why]) => this.usageRow(o, `${this.t(o.object_type)} · ${why}`)).join("");
     const all = r.all && r.hits.length > RM_SHOWN ? `<div class="pad"><button type="button" class="link" data-detail-tab-go="${r.all}">${this.t("usageAll", { n: this.formatNumber(r.hits.length) })}</button></div>` : "";
-    const icon = { red: "mdi:alert-outline", ok: "mdi:check-circle-outline", mute: "mdi:help-circle-outline" }[r.tone];
+    const icon = { red: "mdi:alert-outline", warn: "mdi:alert-outline", ok: "mdi:check-circle-outline", mute: "mdi:help-circle-outline" }[r.tone];
     const steps = r.steps.map(([text, note, button]) => `<li><strong>${this.esc(text)}</strong>${button ? ` · ${button}` : ""}${note ? `<small>${this.esc(note)}</small>` : ""}</li>`).join("");
     return `<div class="crumbs"><button class="btn" data-goto-tab="overview"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("backToName", { name: this.esc(item.name) })}</button><span class="trail">${this.t(this.view)} › ${this.esc(item.name)}</span></div>
       <div class="rmpage"><h1>${this.t("rmTitle")}</h1>

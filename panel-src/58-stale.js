@@ -112,7 +112,7 @@ class StaleMixin {
   staleRow(item) {
     const p = this.staleParts(item);
     if (!p) return "";
-    return this.actRow(this.t("staleTitle"), `${this.t("staleHint")} ${p.state}`, `<form class="polform" data-stale-form="${p.id}">${p.controls}</form>`);
+    return this.actForm(this.objectKey(item), "stale", "mdi:clock-outline", this.t("staleTitle"), p.state, `<form class="polform" data-stale-form="${p.id}"><p class="factnote">${this.t("staleHint")}</p>${p.controls}</form>`);
   }
 
   async setStaleLimit(entityId, hours) {

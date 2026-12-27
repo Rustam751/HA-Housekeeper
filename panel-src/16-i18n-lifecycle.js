@@ -1,6 +1,6 @@
 // Texts for the device history and the list of removed devices; merged into TEXT.
 Object.assign(TEXT.de, {
-  lifeTab: "Verlauf", lifeHint: "Was sich aus der Geräte-Registry, dem Journal und der Zuverlässigkeit über dieses Gerät sagen lässt.", lifeNow: "Jetzt", lifeNone: "Noch keine Schritte bekannt.",
+  lifeTab: "Verlauf",
   life_discovered: "Entdeckt", life_quarantine: "In Quarantäne", life_disabled: "Durch einen Plan deaktiviert", life_removed: "Durch einen Plan entfernt", life_replaced: "Ersetzung: {from} → {to}", lifeForgotten: "Durch einen Plan vergessen",
   lifeRemovedTab: "Entfernt und gelöscht", lifeRemovedTitle: "Entfernt und gelöscht", lifeRemovedHint: "Alles, was ein Plan von Housekeeper entfernt, vergessen oder gelöscht hat, nach dem Journal. Pläne, die länger als ein Jahr zurückliegen oder über die 300 jüngsten hinausgehen, fallen aus dem Journal und damit aus dieser Liste. Rückgängig machen geht im Plan.", lifeColPlan: "Plan", lifeOpenPlan: "Plan öffnen", lifeRemovedNone: "Housekeeper hat noch nichts entfernt oder gelöscht.",
   goneColObject: "Objekt", goneColUndo: "Stand", goneIrreversible: "Nicht rückgängig", goneUndoInPlan: "Rückgängig im Plan",
@@ -8,7 +8,7 @@ Object.assign(TEXT.de, {
   goneGroup_device: "Geräte", goneGroup_entity: "Entitäten", goneGroup_automation: "Automationen", goneGroup_statistics: "Statistiken", goneGroup_backup: "Backups",
 });
 Object.assign(TEXT.en, {
-  lifeTab: "History", lifeHint: "What the device registry, the journal and the reliability say about this device.", lifeNow: "Now", lifeNone: "No steps known yet.",
+  lifeTab: "History",
   life_discovered: "Discovered", life_quarantine: "In quarantine", life_disabled: "Disabled by a plan", life_removed: "Removed by a plan", life_replaced: "Replacement: {from} → {to}", lifeForgotten: "Forgotten by a plan",
   lifeRemovedTab: "Removed and deleted", lifeRemovedTitle: "Removed and deleted", lifeRemovedHint: "Everything a Housekeeper plan removed, forgot or deleted, from the journal. Plans older than a year or beyond the 300 newest leave the journal and so this list. Undo is in the plan.", lifeColPlan: "Plan", lifeOpenPlan: "Open plan", lifeRemovedNone: "Housekeeper has not removed or deleted anything yet.",
   goneColObject: "Object", goneColUndo: "Status", goneIrreversible: "Cannot be undone", goneUndoInPlan: "Undo in the plan",

@@ -31,20 +31,14 @@ Object.assign(TEXT.en, {
 });
 
 Object.assign(TEXT.de, {
-  ratingTitle: "Bewertung", ratingFollowers: "erklärt {n} Folgebefunde", ratingFollowers1: "erklärt 1 Folgebefund", ratingUses: "{n} Stellen benutzen es", ratingUses1: "1 Stelle benutzt es", ratingNoReason: "Nichts nutzt dieses Objekt", 
+  ratingFollowers: "erklärt {n} Folgebefunde", ratingFollowers1: "erklärt 1 Folgebefund", ratingUses: "{n} Stellen benutzen es", ratingUses1: "1 Stelle benutzt es",
   ratingCertMeaning: "Wie gut die Diagnose belegt ist, nicht wie schlimm der Befund ist.", certLevel_proven: "Belegt", certLevel_reported: "Gemeldet", certLevel_derived: "Abgeleitet", certLevel_guessed: "Vermutet", certNote_runtime_reference: "Verweis aus der Laufzeit-Extraktion {delta} %", certNote_pattern: "Wiederkehrendes Muster um {hour} Uhr {delta} %", certNote_duration: "Besteht seit {days} Tagen {delta} %", certNote_cause: "Nie gewisser als die Ursache ({cap} %)", certDisclaimer: "Eine Abschätzung, keine Messung.",
-  
-  
-  
   certWhy_problem: "Befund aus dem Zustand des Objekts", certWhy_unavailable: "der Zustand ist nicht verfügbar", certWhy_broken_reference: "die fehlende Referenz ist belegt", certWhy_possible_duplicate: "Vermutung aus dem Namen und der Registry, nicht belegt", certWhy_unused: "Vermutung: nichts verweist darauf", certWhy_stale: "Vermutung aus dem Alter des Zustands", certWhy_unknown: "der Zustand ist unbekannt",
 });
 
 Object.assign(TEXT.en, {
-  ratingTitle: "Rating", ratingFollowers: "explains {n} follow-up findings", ratingFollowers1: "explains 1 follow-up finding", ratingUses: "{n} places use it", ratingUses1: "1 place uses it", ratingNoReason: "Nothing uses this object", 
+  ratingFollowers: "explains {n} follow-up findings", ratingFollowers1: "explains 1 follow-up finding", ratingUses: "{n} places use it", ratingUses1: "1 place uses it",
   ratingCertMeaning: "How well the diagnosis is supported, not how bad the finding is.", certLevel_proven: "Proven", certLevel_reported: "Reported", certLevel_derived: "Derived", certLevel_guessed: "Guessed", certNote_runtime_reference: "Reference from the runtime extraction {delta} %", certNote_pattern: "Recurring pattern at {hour}:00 {delta} %", certNote_duration: "Has lasted {days} days {delta} %", certNote_cause: "Never more certain than its cause ({cap} %)", certDisclaimer: "An estimate, not a measurement.",
-  
-  
-  
   certWhy_problem: "finding from the state of the object", certWhy_unavailable: "the state is unavailable", certWhy_broken_reference: "the missing reference is proven", certWhy_possible_duplicate: "a guess from the name and the registry, not proven", certWhy_unused: "a guess: nothing refers to it", certWhy_stale: "a guess from the age of the state", certWhy_unknown: "the state is unknown",
 });
 Object.assign(TEXT.de, { impactFact_rejected: "läuft gar nicht" });

@@ -629,10 +629,10 @@ test("impact of a device includes its entities, probable-only is a warning", () 
   assert.equal(m.probable, 1);
 });
 
-test("impact card is skipped for automations and shows the verdict", () => {
+test("the overview of an entity says that nothing uses it, an automation has no such card", () => {
   const { el } = panel();
-  assert.equal(el.impactCard(DATA.objects[2], "automation:automation.c"), "");
-  assert.ok(el.impactCard(DATA.objects[1], "entity:sensor.b").includes("No known usage"));
+  assert.ok(!el.contentCards(DATA.objects[2], "automation:automation.c").includes(el.t("impactNoneText")));
+  assert.ok(el.contentCards(DATA.objects[1], "entity:sensor.b").includes(el.t("impactNoneText")));
 });
 
 test("scripts and scenes get paths, diagnosis, finding keys and impact sources", () => {
@@ -2211,14 +2211,14 @@ test("the detail page keeps a summary on top and builds only the open tab", () =
   el.selected = entity; el.view = "detail"; el.details = new Map([[el.objectKey(entity), { attributes: { effect_marker: "zebra-77" } }]]);
   el.render();
   let html = shadow.innerHTML;
-  const summary = html.slice(html.indexOf('class="panel sumline"'), html.indexOf('class="tabs"'));
-  for (const text of ["Integration", "hue", "Device", "Küchenlampe", "Area", "Küche (Raum)", "Risk when removed"]) assert.ok(summary.includes(text), text);
+  const summary = html.slice(html.indexOf('class="dpath"'), html.indexOf('class="tabs"'));
+  for (const text of ["Integration", "Hue Bridge", "Device", "Küchenlampe", "Area", "Küche (Raum)"]) assert.ok(summary.includes(text), text);
   assert.ok(html.includes('role="tablist"') && html.includes('role="tabpanel"'));
   const tabs = [...html.matchAll(/data-detail-tab="(\w+)"/g)].map(m => m[1]);
-  assert.equal(JSON.stringify(tabs), JSON.stringify(["overview", "actions", "relations", "technical", "attributes", "history"]));
+  assert.equal(JSON.stringify(tabs), JSON.stringify(["overview", "actions", "relations", "history", "technical"]));
   assert.ok(/id="hk-tab-overview" aria-selected="true" aria-controls="hk-tabpanel" tabindex="0"/.test(html));
   assert.ok(/id="hk-tab-relations" aria-selected="false" aria-controls="hk-tabpanel" tabindex="-1"/.test(html), "roving tabindex");
-  assert.ok(html.includes('class="panelhead"') && html.includes(el.t("knownTitle")), "overview: diagnosis and what is known");
+  assert.ok(html.includes('class="panelhead"') && html.includes(`<h2>${el.t("facts")}</h2>`), "overview: how it stands and the key facts");
   assert.ok(html.includes(`<span class="pill mute">${el.t("entity")}</span>`) && html.includes("data-xp-from"), "the header names the type and keeps the export of this one object");
   assert.ok(!html.includes("zebra-77") && !html.includes("u-1"), "other tabs are not built");
 
@@ -2227,8 +2227,8 @@ test("the detail page keeps a summary on top and builds only the open tab", () =
   html = detailTabsHtml(el, shadow, "relations");
   assert.ok(html.includes(el.t("relations") === "relations" ? "Relations" : el.t("relations")) || html.includes("hk-tabpanel"));
   assert.ok(!html.includes("zebra-77"));
-  el.details = new Map(); // no attributes: no attributes tab, and a stale choice falls back to the overview
-  el.detailTab = "attributes"; el.render();
+  el.details = new Map(); // the attributes are part of the technical data; an unknown choice falls back to the overview
+  el.detailTab = "nothing"; el.render();
   html = shadow.innerHTML;
   assert.ok(!html.includes('data-detail-tab="attributes"'));
   assert.ok(/id="hk-tab-overview" aria-selected="true"/.test(html));
@@ -2797,7 +2797,7 @@ test("reliability rows open the integration, and its detail page shows the numbe
   for (const text of ["Outage periods (3)", "9 of 14 entities", ">Shared<", 'class="problem short"', 'class="problem"', "Showing the last 1 of 3.", "Carries the house functions", 'data-monitor-last="m1"', "Light &lt;b&gt;function&lt;/b&gt;"]) assert.ok(html.includes(text), text);
   const facts = el.knownCard(entry, "config_entry:e1");
   assert.ok(facts.includes("Availability (7 days)") && facts.includes("93.4 %"));
-  assert.ok(el.knownCard({ ...entry, status: "problem", reauth: true }, "config_entry:e1").includes("New login open"), "a loaded entry that wants a login says so");
+  assert.ok(el.stateCard({ ...entry, status: "problem", reauth: true }, "config_entry:e1").includes(el.t("entryReauth")), "a loaded entry that wants a login says so");
   el.selected = { ...entry, object_id: "e3" }; el.detailTab = "reliability"; el.render();
   assert.ok(!shadow.innerHTML.includes('data-detail-tab="reliability"'), "no tab without numbers");
 });
@@ -4043,14 +4043,15 @@ test("the detail page rates a finding: level with what hangs on it, certainty, a
   const out = { key: "o", rule_id: "entity.state_unavailable", object_id: "light.a", classification: "unavailable", confidence: 0.75, ignored: false, impact: "low", impact_facts: [], urgency: "whenever", reach: "none", watching: true, watch_until: ago(-18), first_detected_at: ago(6) };
   const dup = { key: "d", rule_id: "entity.possible_duplicate", object_id: "sensor.x_2", classification: "possible_duplicate", confidence: 0.7, ignored: false, impact: "info", impact_facts: [], urgency: "whenever", reach: "none", guess: true, first_detected_at: ago(100) };
   el.data = { ...DATA, objects: [], edges: [], causes: [], findings: [out, dup] };
-  const a = el.ratingBlock({ object_type: "entity", object_id: "light.a" }, el.findingKey(out));
+  const rate = (id, key) => { const r = el.ratingBlock({ object_type: "entity", object_id: id }, key); return r && r.sub + r.why; };
+  const a = rate("light.a", el.findingKey(out));
   assert.ok(a.includes("for 6 h") && a.includes("75 %") && a.includes("Being watched") && a.includes("Housekeeper waits until") && !a.includes("rbar"));
-  const b = el.ratingBlock({ object_type: "entity", object_id: "sensor.x_2" }, el.findingKey(dup));
+  const b = rate("sensor.x_2", el.findingKey(dup));
   assert.ok(b.includes("Can wait") && b.includes("Housekeeper finds no use for it.") && b.includes("a guess") && b.includes("70 %"));
   Object.assign(el.data.findings[0], { urgency: "now", reach: "active", watching: false });
-  const c = el.ratingBlock({ object_type: "entity", object_id: "light.a" }, el.findingKey(out));
+  const c = rate("light.a", el.findingKey(out));
   assert.ok(c.includes("Look now") && c.includes("An automation or script that is on uses it.") && !c.includes("waits until"));
-  assert.equal(el.ratingBlock({ object_type: "entity", object_id: "light.zz" }, "entity:light.zz"), "");
+  assert.equal(rate("light.zz", "entity:light.zz"), null);
 });
 
 test("the watch after an update shows a band while it runs and a card with what failed since", () => {
@@ -4103,8 +4104,8 @@ test("a device has a history tab with its steps and no note; removed devices sho
   const device = { object_type: "device", object_id: "d1", name: "Hub", status: "active" };
   assert.ok(el.detailTabs(device, "device:d1").some(([id]) => id === "history"));
   el.life = new Map([["d1", { steps: [{ kind: "discovered", at: "2026-01-01T00:00:00+00:00" }, { kind: "replaced", at: "2026-02-01T00:00:00+00:00", from: "light.old", to: "light.new" }], unstable: "flapping" }]]);
-  const html = el.lifeCard(device);
-  assert.ok(html.includes("Discovered") && html.includes("light.old → light.new") && html.includes("flapping") && !html.includes("<textarea") && !html.includes("data-life-save"));
+  const html = el.historyTab(device);
+  assert.ok(html.includes("Discovered") && html.includes("light.old → light.new") && html.includes(el.t("histFlapping")) && !html.includes("<textarea") && !html.includes("data-life-save"));
   el.journal = [{ plan_id: "p1", created_at: "2026-03-01T00:00:00+00:00", status: "verified", summary: { total: 1, ok: 1, review: 0, blocked: 0 } }];
   el.removed = [{ object_id: "d9", name: "Old hub", kind: "remove_device", group: "device", at: "2026-03-01T00:00:00+00:00", plan_id: "p1" }, { object_id: "d8", name: "Old plug", kind: "forget_device", group: "device", at: "2026-03-02T00:00:00+00:00" }];
   el.data = { ...DATA, notes: [{ id: "n1", title: "Device “Old plug” forgotten", at: "2026-03-02T00:00:00+00:00", target: "device:d8", note: "broken <b>", source: "housekeeper", ref: "forget_device:d8" }] };
@@ -4709,18 +4710,19 @@ test("the History tab holds the logbook, the plans of the journal that named the
   const ent = { object_type: "entity", object_id: "sensor.h", name: "H", status: "active" }, dev = { object_type: "device", object_id: "d9", name: "D", status: "active" };
   el.data = { ...DATA, objects: [...DATA.objects, ent, dev], notes: [{ id: "n1", title: "Stick replaced", at: "2026-10-08T18:05:00+00:00", target: "entity:sensor.h" }] };
   el._rev = (el._rev || 0) + 1;
-  assert.ok(el.plansCard(ent).includes("Loading the journal"), "no journal yet");
+  assert.ok(el.historyTab(ent).includes("Loading the journal"), "no journal yet");
   el.journal = [{ plan_id: "p1", created_at: "2026-10-01T10:00:00+00:00", status: "verified", summary: { total: 1, ok: 1, review: 0, blocked: 0 }, objects: ["sensor.h"] }, { plan_id: "p2", created_at: "2026-10-02T10:00:00+00:00", status: "verified", objects: ["sensor.other"] }];
   assert.equal(el.historyCount(ent), 2, "one entry and one plan");
   const html = el.historyTab(ent);
   assert.ok(html.includes("Stick replaced") && html.includes('data-plan-open="p1"') && !html.includes('data-plan-open="p2"') && html.includes("data-note-add-for"));
-  assert.ok(/<tr data-plan-open="p1" tabindex="0" role="button"/.test(html), "the plans are a table like the Journal; a row opens its plan");
+  assert.ok(html.indexOf("Stick replaced") < html.indexOf('data-plan-open="p1"') && html.includes("data-hist-kind"), "one list, newest first, with a chip per kind");
   assert.ok(el.detailTabs(ent, "entity:sensor.h").some(([id, , n]) => id === "history" && n === 2));
   const seen = { ...ent, status_since: "2026-10-01T10:00:00+00:00", last_changed: "2026-10-10T10:00:00+00:00", created_at: "2025-08-05T12:16:00+00:00" };
   const lines = el.noticedLines(seen, "entity:sensor.h");
   assert.equal(JSON.stringify(lines.map(l => l.text)), JSON.stringify(["Last state change", "Observed since", "Created"]), "dated lines, newest first");
-  assert.ok(el.noticedCard(seen, "entity:sensor.h").includes("Noticed by Housekeeper") && el.historyTab(seen).includes("Noticed by Housekeeper"));
-  assert.ok(el.knownHistoryLink(seen, "entity:sensor.h").includes('data-goto-tab="history"'));
+  assert.ok(el.historyTab(seen).includes("Last state change") && el.historyTab(seen).includes("Stick replaced"));
+  el.histKind = { key: "entity:sensor.h", kind: "plan" };
+  assert.ok(!el.historyTab(seen).includes("Stick replaced") && el.historyTab(seen).includes('data-plan-open="p1"'), "a chip shows one kind");
   assert.ok(el.detailTabs({ object_type: "dashboard", object_id: "x", name: "x" }, "dashboard:x").every(([id]) => id !== "history"), "kinds without a logbook have no tab");
 });
 
@@ -5170,7 +5172,7 @@ test("the relations of an object are two columns by direction: rows open known o
   assert.ok(rel.includes("2 places"), "the same relation at two places is one row");
   assert.ok(rel.indexOf("owns Rel device") < rel.indexOf("provides this object") && rel.includes("deprow ind1"), "the origin is a chain from the integration down to the device");
   assert.equal((rel.match(/provides this object/g) || []).length, 1, "the integration does not provide the entity a second time");
-  assert.ok(rel.includes("Where is it?") && rel.includes("F › A") && !rel.includes("contains this object"), "floor and area are a location, not part of the origin chain");
+  assert.ok(rel.includes("F › A") && !rel.includes("contains this object"), "floor and area stand in the row of the device, not in the origin chain");
   assert.equal(JSON.stringify(el.locationPath("entity:sensor.rel").path), '["floor:F","area:A"]');
   assert.ok(rel.includes("Where does it come from?") && rel.includes("Where is it used?"), "the two blocks are named by direction");
   assert.ok(rel.includes("provides this object") && rel.includes("controls this object") && rel.includes("is controlled by this object"), "each row says who does what to this object");
@@ -5485,18 +5487,18 @@ test("the logbook has its own tab, entries use page editors, an action can sugge
   await el.noteDeleteConfirmed("n1");
   assert.equal(sent[1].action, "delete"); assert.equal(el.data.notes.length, 0); assert.equal(el.noteDraft, null);
   // in the tab "History" of the object: the hint while empty, the entries when there are some
-  assert.ok(el.noteCard({ object_type: "entity", object_id: "light.a" }).includes("data-note-add-for") && !el.noteCard({ object_type: "entity", object_id: "light.a" }).includes("data-note-edit"));
+  assert.ok(el.historyTab({ object_type: "entity", object_id: "light.a" }).includes("data-note-add-for") && !el.historyTab({ object_type: "entity", object_id: "light.a" }).includes("data-note-edit"));
   el.data = { ...el.data, notes: [entry] };
-  const card = el.noteCard({ object_type: "entity", object_id: "light.a" });
+  const card = el.historyTab({ object_type: "entity", object_id: "light.a" });
   assert.ok(card.includes("Zigbee stick replaced") && card.includes("data-note-edit"));
   el.selected = el.findObject("entity:light.a");
   el.noteOpen(null, "entity:light.a");
-  const editingCard = el.noteCard(el.selected);
+  const editingCard = el.historyTab(el.selected);
   assert.ok(editingCard.startsWith('<section class="panel">') && editingCard.includes('class="note-editor inline"') && editingCard.includes("data-note-form") && !editingCard.includes("data-note-add-for") && !editingCard.includes("data-note-modal"), "the object editor stays inside its logbook card");
   assert.ok(!editingCard.includes('data-note-edit="n1"'), "the editor replaces the rows within the card");
   el.noteDraft = null;
   el.selected = null;
-  assert.equal(el.noteCard({ object_type: "dashboard", object_id: "d" }), "");
+  assert.ok(!el.detailTabs({ object_type: "dashboard", object_id: "d", name: "d" }, "dashboard:d").some(([id]) => id === "history"));
   // a finished replace offers an entry; accepting saves it as suggested by Housekeeper with the plan as reference
   const plan = { plan_id: "p1", status: "verified", actions: [{ kind: "replace_references", object_id: "sensor.old", target: "sensor.new", result: { state: "done" } }] };
   el.plan = plan; el.data = { ...el.data, notes: [] };
@@ -5565,7 +5567,7 @@ test("a newer scan comparison wins when an older request finishes last", async (
   assert.equal(el.compareLoading, false);
 });
 
-test("the entity page sums up what is known in groups with the source of each line; recorder values come on request", () => {
+test("the key facts of an entity repeat nothing the page says elsewhere; recorder values come on request", () => {
   const { el } = panel("en");
   const light = { object_type: "entity", object_id: "sensor.power", name: "Power", status: "active", state: "412", unit: "W", device_class: "power", state_class: "measurement", has_statistics: true, last_changed: "2026-10-10T10:00:00+00:00", last_reported: "2026-10-10T10:01:00+00:00" };
   el.data = { ...DATA, meta: { ...DATA.meta, recorder_available: true }, objects: [...DATA.objects, light], edges: [{ source: "automation:a1", target: "entity:sensor.power", relation: "TRIGGERED_BY", confidence: "certain" }], notes: [{ id: "n1", title: "Stick replaced", at: "2026-10-08T18:05:00+00:00", target: "entity:sensor.power", note: "", source: "me", ref: "" }] };
@@ -5573,9 +5575,9 @@ test("the entity page sums up what is known in groups with the source of each li
   el.exposure = { exposed_entities: [{ entity_id: "sensor.power", assistants: ["cloud.alexa"] }], exposed_total: 1 };
   el.ensureExposure = () => {};
   let html = el.knownCard(light, "entity:sensor.power");
-  for (const text of ["Known about this entity", "Times", "Last state change", "Used in", "Show history (1)"]) assert.ok(html.includes(text), text);
-  for (const text of ["412 W", "Long-term statistics", "Unit: W", "Load recorder values", "Write rate"]) assert.ok(!html.includes(text), `${text} is in the diagnosis or in "In the recorder"`);
-  assert.ok(html.includes('class="ksrc">Scan') && html.includes('class="ksrc">Logbook'), "each line names its source");
+  for (const text of ["Key facts", "Last state change", "412 W", "data-erec=", "data-space-attrs="]) assert.ok(html.includes(text), text);
+  for (const text of ["Used in", "Unit: W", "Load recorder values", "Write rate"]) assert.ok(!html.includes(text), `${text} stands in a list of the page or in "In the recorder"`);
+  assert.ok(el.contentCards(light, "entity:sensor.power").includes(el.t("intUsedTitle")));
   const rows = { states: { rows: 10, first: 1760000000, last: 1760100000 }, short: { rows: 0 }, long: { rows: 5, first: 1750000000, last: 1760000000 } };
   assert.ok(!el.entityRecorderRows(rows, "sensor.power").includes("Write rate"), "no rate before the recorder load numbers are there");
   el.storms = { available: true, per_day: 1000, entities: [{ entity_id: "sensor.other", per_day: 500 }, { entity_id: "sensor.power", per_day: 120 }] };
@@ -5599,13 +5601,13 @@ test("an entity has an Actions tab that holds what changes something; the overvi
   const overview = el.detailPanel("overview", ghost, key);
   assert.ok(overview.includes("Next step") && !overview.includes("data-de-rename") && !overview.includes("data-stale-form"), "no forms on the overview");
   const folded = el.detailPanel("actions", ghost, key);
-  assert.ok(folded.includes("On the finding") && folded.includes("Name and classify") && !folded.includes("data-de-rename"), "what always exists is folded while a finding has its answer");
-  el.folds = { act_name: true };
+  assert.ok(folded.includes("On the finding") && folded.includes("Name and classify") && !folded.includes("data-de-rename"), "a form opens after the click on its line");
+  el.actOpen = `${key}|rename`;
   const actions = el.detailPanel("actions", ghost, key);
   assert.ok(actions.includes("On the finding") && actions.includes("Name and classify") && actions.includes("data-de-rename"));
-  assert.ok(actions.includes('class="actrow"') && (actions.match(/<section class="panel/g) || []).length === 1, "the forms are rows of one card");
+  assert.ok(actions.includes("dactrow") && actions.indexOf("On the finding") < actions.indexOf("Name and classify"), "one line for each action, the finding first");
   assert.ok(/<div class="fbtns"><button class="btn primary" data-fix-open="k1"/.test(actions) && !actions.includes('data-act-replace="'), "the finding row leads to the page Fix; its steps are ways there");
-  assert.ok(actions.includes("data-de-id") && !actions.includes('class="deform" data-de-rename><label'), "the controls sit on the right, the label is the row title");
+  assert.ok(actions.includes("data-de-id"));
   // a healthy entity has no next step
   assert.equal(el.nextStepBand({ ...ghost, status: "active" }, "entity:sensor.fine"), "");
 });
@@ -5626,16 +5628,17 @@ test("devices, automations and integrations share the layout: the overview reads
   assert.ok(!el.detailPanel("actions", device, "device:d1").includes("Here you say what is normal"), "not when there is more");
   const overview = el.detailPanel("overview", device, "device:d1");
   assert.ok(!overview.includes("data-de-area") && !overview.includes("data-act-exchange"), "no forms on the overview");
-  el.folds = { act_tools: true, act_name: true };
+  el.actOpen = "device:d1|area";
   const actions = el.detailPanel("actions", device, "device:d1");
   assert.ok(actions.includes("data-act-exchange") && actions.includes("data-de-area") && actions.includes("Name and classify"));
   const at = text => actions.indexOf(`>${text}<`);
   assert.ok(!actions.includes(">Recommended<"), "the exchange is no answer to a finding, so nothing is recommended");
-  assert.ok(at("Note and logbook") > 0 && at("Note and logbook") < at("More actions") && at("More actions") < at("Name and classify"), "fixed order: notes, more actions, name");
+  assert.ok(at("Note and logbook") > 0 && at("Note and logbook") < at("Name and classify") && at("Name and classify") < at("More actions"), "fixed order: notes and name on the left, more actions on the right");
+  el.actOpen = "automation:a1|label";
   assert.ok(el.detailPanel("actions", auto, "automation:a1").includes("data-act-label-plan"));
 });
 
-test("devices, integrations, automations and scripts sum up what is known in groups with the source of each line", () => {
+test("the key facts of devices, integrations, automations and scripts, and what they hold or refer to in lists", () => {
   const { el } = panel("en");
   const device = { object_type: "device", object_id: "d1", name: "Plug", status: "active", manufacturer: "Shelly", model: "Plug S", sw_version: "1.14.0", area_id: "living", config_entry_ids: ["c1"], created_at: "2026-03-14T10:00:00+00:00" };
   const entry = { object_type: "config_entry", object_id: "c1", name: "Shelly", status: "active", state: "loaded", integration_version: "2026.10.1", device_count: 7, entity_count: 2 };
@@ -5643,25 +5646,29 @@ test("devices, integrations, automations and scripts sum up what is known in gro
   const e1 = { object_type: "entity", object_id: "sensor.a", name: "A", status: "active", device_id: "d1", config_entry_id: "c1" };
   const e2 = { object_type: "entity", object_id: "sensor.b", name: "B", status: "unavailable", device_id: "d1", config_entry_id: "c1" };
   el.data = { ...DATA, findings: [...DATA.findings, { rule_id: "automation.missing_entity", object_id: "automation.evening", classification: "orphaned", confidence: 0.98, affected_object: "sensor.gone", evidence: [{ location: "triggers[0]" }] }], meta: { ...DATA.meta, recorder_available: true }, objects: [...DATA.objects, device, entry, auto, e1, e2, { object_type: "area", object_id: "living", name: "Living", status: "active" }],
-    edges: [{ source: "automation:automation.evening", target: "entity:sensor.a", relation: "TRIGGERS_ON", confidence: "certain" }, { source: "automation:automation.evening", target: "entity:sensor.gone", relation: "TRIGGERS_ON", confidence: "certain" }, { source: "script:script.night", target: "automation:automation.evening", relation: "CALLS", confidence: "certain" }], notes: [] };
+    edges: [{ source: "device:d1", target: "entity:sensor.a", relation: "PROVIDES", confidence: "certain" }, { source: "automation:automation.evening", target: "entity:sensor.a", relation: "TRIGGERS_ON", confidence: "certain" }, { source: "automation:automation.evening", target: "entity:sensor.gone", relation: "TRIGGERS_ON", confidence: "certain" }, { source: "script:script.night", target: "automation:automation.evening", relation: "CALLS", confidence: "certain" }], notes: [] };
   el._rev = (el._rev || 0) + 1;
   const dev = el.knownCard(device, "device:d1");
-  for (const text of ["Known about this device", "1 of 2 entities without a value", "Shelly Plug S", "Firmware 1.14.0", "Living", "1 automation"]) assert.ok(dev.includes(text), text);
+  assert.ok(dev.includes("1.14.0"));
+  const held = el.contentCards(device, "device:d1");
+  assert.ok(held.indexOf('data-object="entity:sensor.b"') >= 0 && held.indexOf('data-object="entity:sensor.b"') < held.indexOf('data-object="entity:sensor.a"') && held.includes('data-object="automation:automation.evening"'), "what is off stands first, then what uses the device");
+  assert.ok(el.detailSummary(device, "device:d1").some(([, v]) => v.includes("Shelly Plug S")));
   el.storms = { available: true, per_day: 1000, entities: [{ entity_id: "sensor.a", entry_id: "c1", per_day: 150 }] };
   el.reliability = { available: true, window_days: 7, entries: [{ entry_id: "c1", availability: 98.7, shared_outages: 3, longest_outage: 2460 }] };
   const ent = el.knownCard(entry, "config_entry:c1");
-  for (const text of ["Known about this integration", "Loaded", "Availability (7 days)", "98.7 %", "Version 2026.10.1", "7 devices · 2 entities", "at least 150 records a day", "15 % of all records"]) assert.ok(ent.includes(text), text);
+  for (const text of ["Availability (7 days)", "98.7 %", "Version 2026.10.1", "7 devices · 2 entities", "at least 150 records a day", "15 % of all records"]) assert.ok(ent.includes(text), text);
   el.runs = { items: [{ entity_id: "automation.evening", runs: 212, errors: 9, conditions: 61, mean_ms: 1200, max_ms: 8400, per_day: [1, 2], findings: [] }] };
   const aut = el.knownCard(auto, "automation:automation.evening");
-  for (const text of ["Known about this automation", "212 runs, 9 with an error", "2 triggers, 1 conditions, 3 actions", "2 objects", "1 of them missing", "sensor.gone", "Called by", "Last triggered"]) assert.ok(aut.includes(text), text);
-  assert.ok(aut.includes('class="ksrc">Runs'), "the runs are named as the source");
-  // the facts card keeps scenes and other objects
-  assert.ok(el.factsCard({ object_type: "scene", object_id: "scene.x", name: "S", status: "active" }, "scene:scene.x").includes(el.t("facts")));
+  for (const text of ["212 runs, 9 with an error", "2 triggers, 1 conditions, 3 actions", "Called by", "Last triggered"]) assert.ok(aut.includes(text), text);
+  const refs = el.contentCards(auto, "automation:automation.evening");
+  assert.ok(refs.includes("(2)") && refs.indexOf("sensor.gone") < refs.indexOf('data-object="entity:sensor.a"') && refs.includes('pill red">Missing'), "the missing object stands first");
+  // scenes and other objects have the card too
+  assert.ok(el.knownCard({ object_type: "scene", object_id: "scene.x", name: "S", status: "active", status_since: "2026-10-01T10:00:00+00:00" }, "scene:scene.x").includes(el.t("facts")));
   // an outage names its length and when it becomes more serious
   const down = { rule_id: "config_entry.not_loaded", object_id: "e1", classification: "problem", confidence: 1, first_detected_at: new Date(Date.now() - 6 * 3.6e6).toISOString(), ignored: false };
   el.data = { ...el.data, findings: [down], meta: { ...el.data.meta, min_unavailable_days: 7 } };
-  const outage = el.factsCard({ object_type: "config_entry", object_id: "e1", name: "MQTT", status: "active" }, "config_entry:e1");
-  assert.ok(outage.includes(el.t("chip_outage")) && outage.includes("6 "), "the length stands in the facts");
+  const outage = el.stateCard({ object_type: "config_entry", object_id: "e1", name: "MQTT", status: "active" }, "config_entry:e1");
+  assert.ok(outage.includes("for 6 h"), "the length stands under the statement");
 });
 
 test("the export started from a detail page returns to that page", () => {
@@ -5724,7 +5731,7 @@ test("a new object note proposes a review in 365 days and says what its kind doe
   assert.ok(el.markFormHtml({ ...el.markForm, kind: "spare" }, "entity:sensor.new").includes(">blocked<"), "an object note says that cleanup stays away");
 });
 
-test("the mark is a row of the Actions tab and a line of what is known, no longer a card under the dependencies", () => {
+test("the mark is a row of the Actions tab and stands in the band above the page, no longer a card under the dependencies", () => {
   const { el } = panel("en");
   const item = { object_type: "entity", object_id: "sensor.m", name: "M", status: "unavailable", state: "unavailable", mark: { kind: "seasonal", reason: "winter", until: "2026-12-12T00:00:00+00:00" } };
   el.data = { ...DATA, objects: [...DATA.objects, item], findings: [] };
@@ -5732,7 +5739,7 @@ test("the mark is a row of the Actions tab and a line of what is known, no longe
   const key = "entity:sensor.m";
   const actions = el.detailPanel("actions", item, key);
   assert.ok(actions.includes("Object note: Seasonal") && actions.includes('data-mark-open="entity:sensor.m"') && actions.includes('data-mark-clear="entity:sensor.m"'));
-  assert.ok(el.knownCard(item, key).includes("Seasonal") && el.knownCard(item, key).includes("Object note"));
+  assert.ok(el.statusBand(item, key).includes("Seasonal"));
   assert.ok(!el.detailPanel("relations", item, key).includes("data-mark-open"), "the dependencies show only relations");
   el.markForm = { key, kind: "seasonal", reason: "", days: 0, target: "", error: "" };
   assert.ok(el.detailPanel("actions", item, key).includes("data-mark-form"), "the form opens below the row");
@@ -10924,7 +10931,7 @@ test("the reasons of an outage rating are escaped once, so an apostrophe stays o
   el.data = { ...DATA, objects: [], edges: [], causes: [], findings: [out] };
   const t = el.t.bind(el);
   el.t = (k, p) => (k === "impactFact_critical" ? "critical: the area's label" : t(k, p));
-  const html = el.ratingBlock({ object_type: "entity", object_id: "light.a" }, el.findingKey(out));
+  const html = el.ratingBlock({ object_type: "entity", object_id: "light.a" }, el.findingKey(out)).why.join(" ");
   assert.ok(html.includes("the area&#39;s label") && !html.includes("&amp;#39;"), "escaped exactly once");
 });
 

@@ -96,8 +96,9 @@ class EntityTrimMixin {
     if (item.object_type !== "entity" || !this.data.meta.recorder_available) return [];
     const body = this.entityTrimBody(item);
     const state = this.entityRec?.[item.object_id];
-    const count = body === null ? `<button class="btn" data-erec="${this.esc(item.object_id)}" ${state?.loading ? "disabled" : ""}>${this.t(state?.loading ? "erecRunning" : "erecCount")}</button>${state?.message ? `<small class="factnote">${this.esc(state.message)}</small>` : ""}` : "";
-    return [this.actRow(this.t("etTitle"), this.t(body === null ? "etCount" : "etHint"), count), body === null ? "" : `<div class="actblock">${body}</div>`];
+    // Counted first: the click counts, and the form is there once the numbers are.
+    if (body === null) return [this.actLink("mdi:chart-line", this.t("etTitle"), state?.message ? this.esc(state.message) : this.t(state?.loading ? "erecRunning" : "etCount"), `data-erec="${this.esc(item.object_id)}"${state?.loading ? " disabled" : ""}`)];
+    return [this.actForm(this.objectKey(item), "trim", "mdi:chart-line", this.t("etTitle"), this.t("etHint"), body)];
   }
 
   // The line a trim row shows in a plan: what is trimmed and how much.

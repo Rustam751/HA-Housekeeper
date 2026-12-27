@@ -79,10 +79,17 @@ class FlowMixin {
     ctx.count += 1;
     const type = this.flowType(step, kind);
     const refs = this.flowRefs(step);
-    const broken = ctx.places.some(place => place.startsWith(this.flowNormal(path))) || refs.some(([t, id]) => !this.findObject(`${t}:${id}`));
+    const here = ctx.places.filter(p => p.at === this.flowNormal(path) || p.at.startsWith(`${this.flowNormal(path)}/`)), only = this.data?.meta?.state_only_entities || [];
+    const gone = refs.filter(([t, id]) => !this.findObject(`${t}:${id}`) && !(t === "entity" && only.includes(id))), broken = here.length > 0 || gone.length > 0;
     const facts = this.flowFacts(step, type).map(f => this.esc(f)).join(" · ");
-    const head = `<span class="fhead"><ha-icon icon="${FLOW_ICONS[type] || "mdi:circle-small"}"></ha-icon><b>${this.esc(this.flowLabel(type))}</b>${facts ? `<span class="ffacts">${facts}</span>` : ""}${refs.map(r => this.flowRefButton(r)).join("")}<code class="fpath">${this.esc(path)}</code></span>`;
     const kids = depth >= FLOW_DEPTH ? "" : this.flowChildren(step, type, path, depth, ctx);
+    // The way to mend it stands at the innermost step that names what is gone.
+    const lost = gone.find(([t, id]) => t === "entity" && ctx.missing.includes(id)), own = here.find(p => !ctx.used.has(p.key));
+    let fix = "";
+    if (lost) fix = `data-act-replace="${this.esc(lost[1])}"`; else if (own && (gone.length || !kids)) fix = `data-fix-open="${this.esc(own.key)}"`;
+    if (broken) here.forEach(p => ctx.used.add(p.key));
+    const button = fix ? `<button type="button" class="btn primary ffix" ${fix}>${this.t(lost ? "actReplaceThis" : "actEdit")}</button>` : "";
+    const head = `<span class="fhead" title="${this.esc(path)}"><i class="fnum">${Number(path.split("/").pop()) + 1}</i><ha-icon icon="${FLOW_ICONS[type] || "mdi:circle-small"}"></ha-icon><b>${this.esc(this.flowLabel(type))}</b>${facts ? `<span class="ffacts">${facts}</span>` : ""}${refs.map(r => this.flowRefButton(r)).join("")}${button}</span>`;
     const cls = `fstep${broken ? " broken" : ""}`;
     return kids ? `<details class="${cls}" open><summary>${head}</summary><div class="fkids">${kids}</div></details>` : `<div class="${cls}">${head}</div>`;
   }
@@ -108,17 +115,17 @@ class FlowMixin {
 
   flowCard(item, key) {
     const script = item.object_type === "script";
-    const places = (this.data?.findings || []).filter(f => this.findingKey(f) === key && !f.ignored).map(f => this.flowNormal(f.evidence?.[0]?.location || "")).filter(Boolean);
-    const ctx = { count: 0, cut: 0, places };
+    const places = (this.data?.findings || []).filter(f => this.findingKey(f) === key && !f.ignored).map(f => ({ at: this.flowNormal(f.evidence?.[0]?.location || ""), key: f.key })).filter(p => p.at);
+    const ctx = { count: 0, cut: 0, places, used: new Set(), missing: this.missingEntities(key) };
     const root = script ? ["sequence"] : ["trigger", "condition", "action"];
     const blocks = script ? [["actions", item.actions, "sequence", "action"]] : [["triggers", item.triggers, "trigger", "trigger"], ["conditions", item.conditions, "condition", "condition"], ["actions", item.actions, "action", "action"]];
     const sections = blocks.map(([label, list, path, kind]) => {
       const body = this.flowList(list, root.length === 1 ? "sequence" : path, kind, 0, ctx);
-      return `<section class="panel"><div class="panelhead"><h2>${this.t(label)} <em class="date">${this.formatNumber((list || []).length)}</em></h2></div><div class="fflow">${body || `<p class="factnote">${this.t(label === "conditions" ? "flowNoConditions" : "flowNone")}</p>`}</div></section>`;
+      return `<div class="dephead">${this.t(label)}<span>${this.formatNumber((list || []).length)}</span></div><div class="fflow">${body || `<p class="factnote">${this.t(label === "conditions" ? "flowNoConditions" : "flowNone")}</p>`}</div>`;
     }).join("");
-    const facts = [item.mode ? [this.t("flowMode"), item.mode] : null, item.max ? [this.t("flowMax"), item.max] : null].filter(Boolean).map(([k, v]) => `<span><small>${k}</small><b>${this.esc(String(v))}</b></span>`).join("");
+    const facts = [item.mode ? [this.t("flowMode"), item.mode] : null, item.max ? [this.t("flowMax"), item.max] : null].filter(Boolean).map(([k, v]) => `${k}: ${this.esc(String(v))}`).join(" · ");
     const cut = ctx.cut ? `<p class="factnote">${this.t("flowCut", { n: ctx.cut })}</p>` : "";
-    return `<div class="stack">${facts ? `<div class="panel sumline">${facts}</div>` : ""}${sections}${cut}<p class="factnote">${this.t("flowNote")}</p></div>`;
+    return `<section class="panel dflow"><div class="panelhead"><div><h2>${this.t("flowTab")}</h2>${facts ? `<p>${facts}</p>` : ""}</div></div>${sections}${cut}<p class="factnote">${this.t("flowNote")}</p></section>`;
   }
 }
 

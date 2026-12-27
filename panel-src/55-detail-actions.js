@@ -78,7 +78,7 @@ class DetailActionsMixin {
     return { attr: `data-fix-open="${this.esc(f.key)}"`, label: this.t(`fixWay_${way}`), hint: `fixWayHint_${way}`, finding: f.key };
   }
 
-  // On the overview of an entity: the one step that answers its open finding, with a way to the other actions.
+  // In the statement of the overview: the one step that answers the open finding, with a way to the other actions.
   nextStepBand(item, key) {
     const first = this.fixItems(item, key).items.find(it => it.finding && !this.heldStep(this.findingByKey(it.finding), it)) || this.byHandStep(key);
     if (!first) return "";
@@ -86,8 +86,12 @@ class DetailActionsMixin {
     const finding = this.data.findings.find(f => f.key === first.finding);
     let rec = null;
     try { rec = finding ? this.fcRecCard(finding, key) : null; } catch (err) { this.noteError("render", err); }
-    if (rec?.head && rec.act !== "fix") return `<section class="panel"><div class="nextstep"><span><strong>${this.t("nextStep")}:</strong> ${this.esc(rec.head.replace(/[.。]$/, ""))}<small>${this.esc(rec.body || "")}</small></span><span class="dbtns"><button class="btn quiet" data-detail-tab="actions">${this.t("moreActions")}</button><button class="btn primary" data-fix-open="${this.esc(finding.key)}">${this.t(this.fixLabelKey(finding))}</button></span></div></section>`;
-    return `<section class="panel"><div class="nextstep"><span><strong>${this.t("nextStep")}:</strong> ${first.label}<small>${this.t(first.hint)}</small></span><span class="dbtns"><button class="btn quiet" data-detail-tab="actions">${this.t("moreActions")}</button><button class="btn primary" ${first.attr}>${first.label}</button></span></div></section>`;
+    const band = (text, small, attr, label, icon) => {
+      const open = finding && !attr.startsWith("data-fix-open");
+      return `<div class="fxq"><h3>${this.t("nextStep")}</h3><p>${text}</p>${small ? `<p class="fxexact">${small}</p>` : ""}</div><div class="dact"><button type="button" class="btn primary" ${attr}>${icon ? `<ha-icon icon="${icon}"></ha-icon>` : ""}${label}</button>${open ? `<button type="button" class="btn" data-fix-open="${this.esc(finding.key)}">${this.t("actEdit")}</button>` : ""}<button type="button" class="btn quiet" data-detail-tab="actions">${this.t("moreActions")}</button></div>`;
+    };
+    if (rec?.head && rec.act !== "fix") return band(this.esc(rec.head.replace(/[.。]$/, "")), this.esc(rec.body || ""), `data-fix-open="${this.esc(finding.key)}"`, this.t(this.fixLabelKey(finding)));
+    return band(first.label, this.t(first.hint), first.attr, first.label, first.icon);
   }
 
   // Whether the tab "Actions" has anything to show for this object: findings to decide, buttons, a label or an edit form.
@@ -113,48 +117,35 @@ class DetailActionsMixin {
     if (group.length <= own) return [];
     const id = `og:${key}`, at = `data-form-at="${this.esc(key)}"`, n = group.length;
     (this._findGroups ||= {})[id] = group.map(f => f.key);
-    const rows = [this.actRowNamed(this.t("fselEdit", { n: this.formatNumber(n) }), this.t(n === 1 ? "actDecideSub1" : "actDecideSub", { n: this.formatNumber(n) }), `data-group-state="status" data-group-id="${this.esc(id)}" ${at}`)];
-    if (this.excTargetOf(item)) rows.push(this.actRowNamed(this.t("excCreate"), this.t("actRuleSub1"), `data-exc-for="${this.esc(key)}" ${at}`));
+    const rows = [this.actLink(FSEL_ICONS.status, this.t("fselEdit", { n: this.formatNumber(n) }), this.t(n === 1 ? "actDecideSub1" : "actDecideSub", { n: this.formatNumber(n) }), `data-group-state="status" data-group-id="${this.esc(id)}" ${at}`)];
+    if (this.excTargetOf(item)) rows.push(this.actLink(FSEL_ICONS.exc, this.t("excCreate"), this.t("actRuleSub1"), `data-exc-for="${this.esc(key)}" ${at}`));
     return rows;
   }
 
-  // The tab "Actions" of an object: everything that changes something as rows in one card, grouped by purpose.
+  // The tab "Actions" of an object: what answers a finding on top, below it one line for each thing that can be done, in
+  // cards by purpose. A line opens its assistant, or the form right below it.
   actionsTab(item, key) {
     const findings = this.findingRows(key, item);
     const { items, broken } = this.fixItems(item, key);
-    // What answers an open finding is recommended; the tools that are always there (exchange, repair, meter) are "more actions".
-    const recommended = [], tools = [];
-    if (findings) recommended.push(`<div class="actblock">${findings}</div>`);
     // A step that answers a finding stands in that finding's row (findingRows); only one without a row of its own is listed here.
-    // Only one button is filled: the first step here, unless the rows of the findings above carry theirs.
-    for (const it of items.filter(it => typeof it.finding !== "string")) {
-      const lead = Boolean(it.finding) && !findings && !recommended.length;
-      (it.finding ? recommended : tools).push(this.actRowNamed(it.label, this.t(it.hint), it.attr, lead ? " primary" : "", it.icon, lead));
-    }
+    const recommended = findings ? [`<div class="actblock">${findings}</div>`] : [], tools = [];
+    for (const it of items.filter(it => typeof it.finding !== "string")) (it.finding ? recommended : tools).push(this.actLink(it.icon, it.label, this.t(it.hint), it.attr));
     if (broken) recommended.push(`<div class="actblock"><small class="factnote">${this.t("actEditInHa")}</small></div>`);
-    const labelControls = broken ? null : this.labelParts(item, true);
-    const name = [...this.detailEditRows(item), labelControls ? this.actRow(this.t("actLabelTitle"), this.t("actLabelHint"), labelControls) : ""];
-    const notes = this.markRows(item), hide = this.hideRows(item, key);
-    const record = [...this.entityTrimRows(item), this.staleRow(item)];
-    const group = (title, rows, sub = "") => { const html = rows.filter(Boolean).join(""); return html ? `<div class="actsec">${this.t(title)}${sub ? `<small>${sub}</small>` : ""}</div>${html}` : ""; };
-    // What always exists (tools, name, record) is folded away while something answers a finding; it opens when nothing else is there.
-    const lead = [recommended, notes, hide].some(rows => rows.filter(Boolean).length);
-    const fold = (id, title, rows, sub = "") => {
-      const html = rows.filter(Boolean).join("");
-      if (!html) return "";
-      const open = this.foldOpen(id, !lead);
-      return `<button type="button" class="actsec actfold" data-fold="${id}" aria-expanded="${open}"><ha-icon icon="mdi:chevron-${open ? "down" : "right"}"></ha-icon>${this.t(title)}</button>${open ? `${sub ? `<div class="pad"><small class="factnote">${sub}</small></div>` : ""}${html}` : ""}`;
-    };
-    const preview = this.t("actPreviewOnly");
-    // A tab with nothing but the mark (a healthy integration or app) says what it is for.
-    const onlyMark = notes.length && ![recommended, tools, name, record, hide].some(rows => rows.filter(Boolean).length);
+    const labels = broken ? null : this.labelParts(item, true);
+    const name = [...this.detailEditRows(item), labels ? this.actForm(key, "label", ACTION_LOOK.label.icon, this.t("actLabelTitle"), this.t("actLabelHint"), `<div class="actctl">${labels}</div>`) : ""];
+    const notes = this.markRows(item), hide = this.hideRows(item, key), record = [...this.entityTrimRows(item), this.staleRow(item)];
+    const has = rows => rows.some(Boolean);
+    const card = (title, rows) => (has(rows) ? `<section class="panel actpanel"><div class="panelhead"><h2>${this.t(title)}</h2></div>${rows.filter(Boolean).join("")}</section>` : "");
     // The logbook is always possible, but alone it does not make a tab.
-    const other = [recommended, hide, tools, name, record, notes].some(rows => rows.filter(Boolean).length);
-    const logbook = other ? [this.actRowNamed(this.t("findingNote"), "", `data-object-note="${this.esc(key)}"`)] : [];
+    if (![recommended, hide, tools, name, record, notes].some(has)) return `<p class="factnote">${this.t("actNone")}</p>`;
+    const onlyMark = has(notes) && ![recommended, tools, name, record, hide].some(has); // a healthy integration or app: say what the note is for
+    const logbook = this.actLink("mdi:notebook-outline", this.t("findingNote"), this.t("findingNoteSub"), `data-object-note="${this.esc(key)}"`);
     // A form opened from here (deciding, an exception rule) stands at the top of the tab, only on the object it was opened for.
     const forms = this._formAt === key ? `${this.excForm?.here && this.exc ? this.excFormHtml(this.excForm) : ""}${this.bulkForm()}` : "";
-    const body = (forms ? `<div class="actblock">${forms}</div>` : "") + [group("actGroupRecommended", recommended, items.some(it => it.finding) ? preview : ""), group("actGroupHide", hide), group("actGroupNotes", [...notes, ...logbook]), fold("act_tools", "moreActions", tools, preview), fold("act_name", "actGroupName", name), fold("act_record", "actGroupRecord", record)].join("") + (onlyMark ? `<div class="pad"><p class="factnote">${this.t("actOnlyNotes")}</p></div>` : "");
-    return body ? `<section class="panel actpanel">${body}</section>` : `<p class="factnote">${this.t("actNone")}</p>`;
+    const left = card("actGroupNotes", [...notes, logbook, onlyMark ? `<p class="factnote">${this.t("actOnlyNotes")}</p>` : ""]) + card("actGroupName", name);
+    const right = card("moreActions", tools) + card("actGroupRecord", record);
+    const preview = [tools, name, record].some(has) || items.some(it => it.finding) ? `<p class="factnote dnote">${this.t("actPreviewOnly")}</p>` : "";
+    return `<div class="stack">${forms ? `<section class="panel actpanel"><div class="actblock">${forms}</div></section>` : ""}${card("actGroupRecommended", recommended)}${card("actGroupHide", hide)}<div class="${right ? "dtwo" : "stack"}"><div class="stack">${left}</div>${right ? `<div class="stack">${right}</div>` : ""}</div>${preview}</div>`;
   }
 
   // The label list and its button; null when the object cannot take a label or no label exists.
@@ -183,15 +174,18 @@ class DetailActionsMixin {
     return `<section class="panel"><div class="panelhead"><h2>${this.t("actionsTitle")}</h2></div>${rows}${fix}</section>`;
   }
 
-  // One row of the tab "Actions": the name with its explanation, and the control.
-  // Long explanations are cut at two lines; "More" opens the rest.
-  // The same row for an action: the name is the button, the explanation stands beside it (no second title).
-  actRowNamed(name, hint, attr, cls = "", icon = "", badge = false) {
-    const long = hint && String(hint).length > 150;
-    const text = `${hint ? `<span class="acthint${long ? " clamp" : ""}">${badge ? `<span class="pill ok">${this.t("fixRecommended")}</span> ` : ""}${hint}</span>` : ""}${long ? `<button type="button" class="linkbtn morebtn" data-act-more aria-expanded="false">${this.t("actMore")}</button>` : ""}`;
-    return `<div class="actrow"><span class="acttext${icon ? " withicon" : ""}">${icon ? `<span class="fcii fcii-${badge ? "blue" : "mute"}"><ha-icon icon="${this.esc(icon)}"></ha-icon></span><span class="acttxt">${text}</span>` : text}</span><span class="actctl"><button type="button" class="btn${cls}" ${attr}>${name}</button></span></div>`;
+  // One line of the tab "Actions": the whole line is the button.
+  actLink(icon, name, hint, attr, open = null) {
+    return `<button type="button" class="row dactrow" ${attr}${open === null ? "" : ` aria-expanded="${open}"`}><span class="tile mute"><ha-icon icon="${this.esc(icon)}"></ha-icon></span><span class="row-text"><strong>${name}</strong>${hint ? `<small>${hint}</small>` : ""}</span><ha-icon icon="mdi:chevron-${open ? "down" : "right"}"></ha-icon></button>`;
   }
 
+  // A line that opens a form below itself; `force` keeps it open, for an error or a form in work.
+  actForm(key, id, icon, name, hint, body, force = false) {
+    const at = `${key}|${id}`, open = force || this.actOpen === at;
+    return this.actLink(icon, name, hint, `data-act-form="${this.esc(at)}"`, open) + (open ? `<div class="actblock">${body}</div>` : "");
+  }
+
+  // A line with controls of its own: the name with its explanation on the left. Long explanations are cut at two lines; "More" opens the rest.
   actRow(title, hint, control) {
     const long = hint && String(hint).length > 150;
     return `<div class="actrow"><span class="acttext"><strong>${title}</strong>${hint ? `<small${long ? ' class="clamp"' : ""}>${hint}</small>` : ""}${long ? `<button type="button" class="linkbtn morebtn" data-act-more aria-expanded="false">${this.t("actMore")}</button>` : ""}</span>${control ? `<span class="actctl">${control}</span>` : ""}</div>`;
@@ -270,6 +264,7 @@ class DetailActionsMixin {
 
   bindDetailActions(root) {
     this.bindHelperIo(root);
+    root.querySelectorAll("[data-act-form]").forEach(el => el.onclick = () => { this.actOpen = this.actOpen === el.dataset.actForm ? "" : el.dataset.actForm; this.render(); });
     root.querySelectorAll("[data-act-more]").forEach(el => el.onclick = () => {
       const open = el.previousElementSibling?.classList.toggle("open");
       el.setAttribute("aria-expanded", String(Boolean(open)));

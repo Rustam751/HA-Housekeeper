@@ -15,6 +15,15 @@ Object.assign(TEXT.en, {
 });
 
 class EntityRecorderMixin {
+  // Whether something of the recorder was asked for; until then two lines of the key facts say it all.
+  recorderOpen(item) { return item.object_type === "entity" && Boolean(this.data.meta.recorder_available && (this.entityRec?.[item.object_id] || this.spaceAttrs?.[item.object_id])); }
+
+  recorderFacts(item) {
+    if (item.object_type !== "entity" || !this.data.meta.recorder_available) return "";
+    const id = this.esc(item.object_id), ask = `<button type="button" class="link" data-erec="${id}">${this.t("erecCount")}</button> · <button type="button" class="link" data-space-attrs="${id}">${this.t("spaceAttrsOpen")}</button>`;
+    return this.knownLine("mute", this.t("spaceFact"), `${this.spaceEntityValue(item.object_id)}<small>${ask}</small>`);
+  }
+
   entityRecorderCard(item) {
     if (item.object_type !== "entity" || !this.data.meta.recorder_available) return "";
     const id = item.object_id, state = this.entityRec?.[id];

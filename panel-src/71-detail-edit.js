@@ -1,11 +1,11 @@
 // Renaming one entity and giving an entity or device an area, from its detail page. Both end in a plan
 // like the bulk forms of the policy list. Mixed into the panel in 99-register.js.
 Object.assign(TEXT.de, {
-  deTitle: "Umbenennen und Bereich", deNewId: "Neue ID", deBadId: "Erlaubt sind a–z, 0–9 und _.", deRename: "Umbenennen: Vorschau", deAssign: "Bereich zuweisen", deRenameShort: "Vorbereiten", deAssignShort: "Zuweisen",
+  deTitle: "Umbenennen und Bereich", deRenameTitle: "Entitäts-ID ändern", deNewId: "Neue ID", deBadId: "Erlaubt sind a–z, 0–9 und _.", deRename: "Umbenennen: Vorschau", deAssign: "Bereich zuweisen", deRenameShort: "Vorbereiten", deAssignShort: "Zuweisen",
   deArea: "Bereich", deNoArea: "Kein Bereich", deAreaNow: "Heute: {area}", deRenameNote: "Verweise in Automationen, Skripten und Szenen schreibt Housekeeper mit um.",
 });
 Object.assign(TEXT.en, {
-  deTitle: "Rename and area", deNewId: "New ID", deBadId: "Only a–z, 0–9 and _ are allowed.", deRename: "Rename: preview", deAssign: "Assign area", deRenameShort: "Prepare", deAssignShort: "Assign",
+  deTitle: "Rename and area", deRenameTitle: "Change the entity ID", deNewId: "New ID", deBadId: "Only a–z, 0–9 and _ are allowed.", deRename: "Rename: preview", deAssign: "Assign area", deRenameShort: "Prepare", deAssignShort: "Assign",
   deArea: "Area", deNoArea: "No area", deAreaNow: "Now: {area}", deRenameNote: "Housekeeper rewrites references in automations, scripts and scenes as well.",
 });
 
@@ -38,15 +38,14 @@ class DetailEditMixin {
     return `<section class="panel">${this.fold("detail_edit", { title: this.t("deTitle") }, body, false, e.error ? true : undefined)}</section>`;
   }
 
-  // The same forms as rows of the tab "Actions": the name and the explanation on the left, the controls on the right.
+  // The same forms as lines of the tab "Actions".
   detailEditRows(item) {
     if (!["entity", "device"].includes(item.object_type)) return [];
-    const { e, now, suggest, renameControls, areaControls, hasAreas } = this.detailEditParts(item, true);
-    const rows = [];
-    if (renameControls) rows.push(this.actRow(this.t("deNewId"), this.t("deRenameNote"), `<form class="deform" data-de-rename>${renameControls}</form>`));
-    const areaHint = [this.t("deAreaNow", { area: this.esc(now || this.t("deNoArea")) }), suggest && hasAreas ? this.t("areaNote") : ""].filter(Boolean).join(" · ");
-    rows.push(hasAreas ? this.actRow(this.t("deArea"), areaHint, `<form class="deform" data-de-area>${areaControls}</form>`) : this.actRow(this.t("deArea"), this.t("areaNone"), ""));
-    if (e.error) rows.push(`<div class="actblock">${this.notice("err", this.t(e.error))}</div>`);
+    const { e, suggest, renameControls, areaControls, hasAreas } = this.detailEditParts(item, true);
+    const rows = [], key = this.objectKey(item), error = e.error ? this.notice("err", this.t(e.error)) : "";
+    if (renameControls) rows.push(this.actForm(key, "rename", "mdi:pencil-outline", this.t("deRenameTitle"), this.t("deRenameNote"), `<form class="deform" data-de-rename><label for="de-id"><strong>${this.t("deNewId")}</strong></label>${renameControls}</form>${error}`, Boolean(error)));
+    // The backend only fills an empty area, so a set one is no line here.
+    if (suggest && hasAreas) rows.push(this.actForm(key, "area", "mdi:texture-box", this.t("deAssign"), this.t("areaNote"), `<form class="deform" data-de-area>${areaControls}</form>`));
     return rows;
   }
 

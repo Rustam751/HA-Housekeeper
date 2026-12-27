@@ -1,0 +1,162 @@
+// ObjectPageMixin: the overview of an object. One statement says how it stands (with its cause, the next step and the
+// buttons), below it what uses it or what it holds, beside it the details. Mixed into the panel in 99-register.js.
+Object.assign(TEXT.de, {
+  opFine: "Alles in Ordnung", opGone: "{id} gibt es nicht mehr", opNoIntegration: "Kein Zustand, weil die Integration nicht läuft", opWaits: "Wartet auf die Integration", opMeans: "Was heißt das?", opDo: "Was tun?",
+  opAffected: "Betroffen", opVia: "über {names}", opInArea: "In diesem Bereich", opAreaDirect: "Ohne die Geräte und Entitäten darin", opShowEntry: "Integration ansehen", opCard: "Karte {n}", opAttrs: "Attribute", opCopyJson: "Als JSON kopieren", opDiagram: "Als Diagramm", opRemoveHa: "In Home Assistant löschen", opOffFirst: "Zuerst deaktivieren und abwarten", opOffFirstX: "So siehst du, ob doch etwas fehlt.", opAreaStay: "Sie haben danach keinen Bereich mehr.", opHistAll: "Alle", opHistNoticed: "Bemerkt", opHistPlans: "Pläne",
+});
+Object.assign(TEXT.en, {
+  opFine: "Everything is fine", opGone: "{id} no longer exists", opNoIntegration: "No state, because the integration is not running", opWaits: "Waiting for the integration", opMeans: "What does it mean?", opDo: "What to do?",
+  opAffected: "Affected", opVia: "through {names}", opInArea: "In this area", opAreaDirect: "Without the devices and entities in it", opShowEntry: "Show integration", opCard: "Card {n}", opAttrs: "Attributes", opCopyJson: "Copy as JSON", opDiagram: "As a diagram", opRemoveHa: "Delete it in Home Assistant", opOffFirst: "Disable it first and wait", opOffFirstX: "This shows whether something is missing after all.", opAreaStay: "They have no area afterwards.", opHistAll: "All", opHistNoticed: "Noticed", opHistPlans: "Plans",
+});
+
+const OP_ICON = { ok: "mdi:check", warn: "mdi:alert-circle", red: "mdi:alert-outline", mute: "mdi:minus-circle", violet: "mdi:help-circle" };
+
+class ObjectPageMixin {
+  // "actions[0].target" as "Action 1", a place in a dashboard as "Card 2"; anything else as it is written.
+  spotName(location) {
+    const text = String(location || "");
+    if (/^(triggers?|conditions?|actions?|sequence)[[/]\d/.test(text)) return this.sourceSpot(text).split(" · ")[0];
+    const card = [...text.matchAll(/cards[[/](\d+)/g)][0];
+    return /^views[[/]/.test(text) && card ? this.t("opCard", { n: Number(card[1]) + 1 }) : text;
+  }
+
+  // The places of one relation in words: up to two by name, else how many.
+  spotNames(places) {
+    const names = [...new Set(places.filter(p => p && p !== "runtime_extraction").map(p => this.spotName(p)))];
+    return names.length > 2 ? this.t("relPlaces", { n: this.formatNumber(names.length) }) : names.join(", ");
+  }
+
+  opQ(label, text) { return text ? `<div class="fxq"><h3>${this.t(label)}</h3><p>${text}</p></div>` : ""; }
+
+  // The statement on top. Without a problem one green line; else the reason as the title, the way to it and what to do.
+  stateCard(item, key) {
+    const d = this.diagnose(item), rating = this.ratingBlock(item, key), step = ACTION_TYPES.includes(item.object_type) ? this.nextStepBand(item, key) : "";
+    if (!d && !rating) return "";
+    const f = rating?.finding, tone = f && (!d || ["ok", "mute"].includes(d.tone)) ? "warn" : d.tone;
+    const head = (title, sub) => `<div class="fxdt"><span class="tile ${tone}"><ha-icon icon="${OP_ICON[tone] || OP_ICON.ok}"></ha-icon></span><div><h2>${this.esc(title)}</h2>${sub ? `<p>${sub}</p>` : ""}</div></div>`;
+    if (!f && ["ok", "mute"].includes(tone)) return `<section class="panel dv only"><div class="fxdb">${head(tone === "ok" && !this.polObjectCard(item) ? this.t("opFine") : this.statusLabel(item.status), `<span>${this.esc(d.cause)}</span>`)}</div></section>`;
+    const entry = item.object_type === "entity" && item.config_entry_id ? this.findObject(`config_entry:${item.config_entry_id}`) : null;
+    const entryDown = entry && !entry.disabled_by && (entry.state || "not_loaded") !== "loaded" && ["unavailable", null, undefined].includes(item.state) && !item.disabled_by;
+    const gone = f?.classification === "broken_reference" && String(f.affected_object || "").includes(".") && this.missingEntities(key).length === 1 ? f.affected_object : "";
+    const down = item.object_type === "config_entry" && !item.disabled_by && item.source !== "ignore" ? (item.reauth ? this.t("entryReauth") : (item.state || "loaded") !== "loaded" ? this.t(`cs_${item.state}`) : "") : "";
+    // The chain already says how integration, device and entity stand; the rows below name what else is off.
+    const rows = d?.rows || [], chain = entryDown ? rows.slice(0, item.device_id ? 2 : 1) : [], state = this.t("runtimeState");
+    const error = entryDown ? entry.error : item.object_type === "config_entry" ? item.error : "";
+    const off = rows.filter(r => !chain.includes(r) && !["ok", "mute"].includes(r.tone) && r.value !== error && !(entryDown && r.label === state) && !(down && r.label === this.t("status")) && !(gone && !r.extra && String(r.value).startsWith(gone)));
+    // An object that is active but not well is named by what is off, not by its status.
+    const lead = !f && this.tone(item.status) === "ok" && !entryDown && !down ? off.find(r => !r.link) : null;
+    if (lead) off.splice(off.indexOf(lead), 1);
+    const title = entryDown ? this.t("opNoIntegration") : down || (gone ? this.t("opGone", { id: gone }) : f ? this.findingTitle(f) : lead ? lead.value : this.statusLabel(item.status));
+    const since = !f && !lead && item.status_since ? `<span>${this.esc(this.relTime(item.status_since))} (${this.esc(this.formatDate(item.status_since))})</span>` : "";
+    const link = r => (r.link && this.findObject(r.link) ? `<button type="button" class="link" data-object="${this.esc(r.link)}">${this.esc(r.value)}</button>` : `<b>${this.esc(r.value)}</b>`);
+    const chainHtml = chain.length ? `<ol class="dchain">${[...chain.map(r => [r.label, link(r), r.tone, r.badge]), [this.t("entity"), `<b>${this.esc(item.name)}</b>`, "mute", this.t("noState")]].map(([a, b, t, s]) => `<li><small>${this.esc(a)}</small>${b}<em class="${t}"><ha-icon icon="${{ ok: "mdi:check-circle", red: "mdi:close-circle", warn: "mdi:alert-circle" }[t] || "mdi:minus-circle"}"></ha-icon>${this.esc(s)}</em></li>`).join("")}</ol>` : "";
+    const checks = off.length ? `<div class="checks">${off.map(r => this.checkRow(r)).join("")}</div>` : "";
+    // Loading the integration anew is offered where its own page offers it.
+    const reload = entryDown ? this.fixItems(entry, this.objectKey(entry)).items.find(it => it.attr.startsWith("data-act-reload")) : null;
+    const entryButtons = entryDown && !step ? `<div class="dact"><button type="button" class="btn primary" data-object="${this.esc(this.objectKey(entry))}">${this.t("opShowEntry")}</button>${reload ? `<button type="button" class="btn" ${reload.attr}><ha-icon icon="${reload.icon}"></ha-icon>${reload.label}</button>` : ""}</div>` : "";
+    const fix = !step && f?.key && ACTION_TYPES.includes(item.object_type) ? `<div class="dact"><button type="button" class="btn${entryButtons ? "" : " primary"}" data-fix-open="${this.esc(f.key)}">${this.t("actEdit")}</button></div>` : "";
+    return `<section class="panel dv"><div class="fxdb">${head(title, `${rating?.sub || ""}${since}`)}${chainHtml}${checks}
+      ${this.opQ("entryError", error && !d.cause.includes(error) ? this.esc(error) : "")}${this.opQ("opMeans", [d?.cause ? this.esc(d.cause) : "", ...(rating?.why || [])].filter(Boolean).join("</p><p>"))}${this.opQ("opDo", step ? "" : this.esc(d?.hint || ""))}${step}${entryButtons}${fix}</div></section>`;
+  }
+
+  checkRow(r) {
+    const icon = { ok: "mdi:check-circle", warn: "mdi:alert-circle", red: "mdi:close-circle", mute: "mdi:minus-circle", violet: "mdi:help-circle" };
+    return `<div class="check ${r.tone}"><ha-icon icon="${icon[r.tone] || icon.ok}"></ha-icon><b>${this.esc(r.label)}</b>${r.link && this.findObject(r.link) ? `<button type="button" class="linkbtn val" data-object="${this.esc(r.link)}">${this.esc(r.value)}</button>` : `<span class="val">${this.esc(r.value)}${r.extra ? ` · ${r.extra}` : ""}</span>`}${r.badge ? `<i class="pill ${r.tone}">${this.esc(r.badge)}</i>` : ""}</div>`;
+  }
+
+  // One line of a list: a known object opens; `pill` is ready HTML.
+  opRow(key, note, pill = "", tone = "") {
+    const obj = this.findObject(key), name = obj?.name || key.split(":").slice(1).join(":");
+    return `<div class="row${obj ? "" : " static"}" ${obj ? `data-object="${this.esc(key)}" tabindex="0" role="button" aria-label="${this.esc(name)}"` : ""}>${this.tile(obj?.object_type || key.split(":")[0], tone)}<span class="row-text"><strong>${this.esc(name)}</strong><small>${this.esc(note)}</small></span>${pill}</div>`;
+  }
+
+  opList(id, title, rows, foot = "") {
+    if (!rows.length) return "";
+    const pg = this.paginate(id, rows);
+    return `<section class="panel duse"><div class="panelhead"><h2>${this.t(title)} (${this.formatNumber(rows.length)})</h2></div>${pg.rows.join("")}${pg.footer}${foot ? `<div class="dfoot">${foot}</div>` : ""}</section>`;
+  }
+
+  // Off first, then by name; what is fine carries no pill.
+  opSorted(objects) {
+    const bad = o => (this.tone(o.status) === "red" ? 0 : this.tone(o.status) === "warn" ? 1 : 2);
+    return [...objects].sort((a, b) => bad(a) - bad(b) || String(a.name || a.object_id).localeCompare(String(b.name || b.object_id)));
+  }
+
+  opObject(o, note) {
+    const tone = this.tone(o.status), off = ["red", "warn"].includes(tone);
+    return this.opRow(this.objectKey(o), note, off ? this.pill(o.status) : "", off ? tone : "");
+  }
+
+  usedNote(key) {
+    const n = new Set(this.edgesTo(key).filter(e => USAGE_RELATIONS.includes(e.relation)).map(e => e.source)).size;
+    return n ? this.tCount("usagePlaces", n) : this.t("knownUsedNone");
+  }
+
+  // What uses the object or something it owns, as rows: directly with the kind of use, else through which of its parts.
+  userRows(item, key) {
+    const m = this.impact(item, key);
+    return (m?.hits || []).map(h => {
+      const edges = this.edgesFrom(h.key).filter(e => m.scope.has(e.target) && USAGE_RELATIONS.includes(e.relation)), own = edges.filter(e => e.target === key);
+      const via = [...new Set(edges.filter(e => e.target !== key).map(e => this.findObject(e.target)?.name || e.target.split(":").slice(1).join(":")))];
+      const spots = this.spotNames(own.map(e => e.location));
+      const how = own.length ? `${[...new Set(own.map(e => this.t(`relIn_${e.relation}`)))].join(", ")}${spots ? ` (${spots})` : ""}` : this.t("opVia", { names: via.length > 2 ? `${via.slice(0, 2).join(", ")} +${via.length - 2}` : via.join(", ") });
+      return this.opRow(h.key, `${this.t(h.key.split(":")[0])} · ${how}`, h.certain ? "" : `<span class="pill warn">${this.t("probable")}</span>`);
+    });
+  }
+
+  removalLink(item) { return this.removalOf(item) ? `<button type="button" class="link" data-removal>${this.t("rmTitle")}</button>` : ""; }
+
+  // What an automation, script, scene or dashboard refers to: the missing first, then what is off.
+  refsCard(item, key) {
+    if (!["automation", "script", "scene", "dashboard"].includes(item.object_type)) return "";
+    const refs = new Map(), add = (target, place) => (refs.get(target) || refs.set(target, []).get(target)).push(place);
+    this.edgesFrom(key).filter(e => USAGE_RELATIONS.includes(e.relation)).forEach(e => add(e.target, e.location));
+    const lost = this.data.findings.filter(f => this.findingKey(f) === key && f.rule_id.includes(".missing_") && f.affected_object), kinds = new Map();
+    for (const f of lost) {
+      const known = [...refs.keys()].find(k => k.split(":").slice(1).join(":") === f.affected_object), target = known || `${f.rule_id.split(".missing_")[1]}:${f.affected_object}`;
+      if (!known) add(target, f.evidence?.[0]?.location);
+      kinds.set(target, this.t(f.rule_id.split(".")[1]));
+    }
+    const note = (target, places) => [kinds.get(target) || this.t(target.split(":")[0]), this.spotNames(places)].filter(Boolean).join(" · ");
+    const missing = [...refs].filter(([k]) => kinds.has(k)).map(([k, p]) => this.opRow(k, note(k, p), `<span class="pill red">${this.t("missing")}</span>`, "red"));
+    const known = this.opSorted([...refs.keys()].filter(k => !kinds.has(k)).map(k => this.findObject(k)).filter(Boolean)).map(o => this.opObject(o, note(this.objectKey(o), refs.get(this.objectKey(o)) || [])));
+    const other = [...refs].filter(([k]) => !kinds.has(k) && !this.findObject(k)).map(([k, p]) => this.opRow(k, note(k, p)));
+    return this.opList(`oprefs-${key}`, "knownRefs", [...missing, ...known, ...other]);
+  }
+
+  // The lists below the statement: what a device, an integration or an area holds, and what uses the object.
+  contentCards(item, key) {
+    const type = item.object_type, all = this.data.objects, id = item.object_id;
+    const part = o => (o.object_type === "device" ? [this.t("device"), [o.manufacturer, o.model].filter(Boolean).join(" ")].filter(Boolean).join(" · ") : `${o.object_id} · ${this.usedNote(this.objectKey(o))}`);
+    const rows = list => this.opSorted(list).map(o => this.opObject(o, part(o)));
+    const users = this.userRows(item, key), foot = this.removalLink(item);
+    if (type === "area") {
+      const devices = all.filter(o => o.object_type === "device" && o.area_id === id), inside = new Set(devices.map(d => d.object_id));
+      const entities = all.filter(o => o.object_type === "entity" && o.area_id === id && !inside.has(o.device_id));
+      return this.opList(`oparea-${id}`, "opInArea", [...rows(devices), ...rows(entities)], users.length ? "" : foot) + this.opList(`opuse-${key}`, "intUsedTitle", users, foot);
+    }
+    if (type === "config_entry") {
+      const parts = [...rows(all.filter(o => o.object_type === "device" && (o.config_entry_ids || []).includes(id))), ...rows(all.filter(o => o.object_type === "entity" && o.config_entry_id === id))];
+      if (item.status === "problem") return this.opList(`opall-${id}`, "opAffected", [...parts, ...users], foot);
+      return this.opList(`opall-${id}`, "intMembersTitle", parts, users.length ? "" : foot) + this.opList(`opuse-${key}`, "intUsedTitle", users, foot);
+    }
+    const parts = type === "device" ? this.opList(`opall-${id}`, "propEntities", rows(all.filter(o => o.object_type === "entity" && o.device_id === id))) : "";
+    const refs = this.refsCard(item, key);
+    if (users.length || refs || !this.impact(item, key)) return parts + refs + this.opList(`opuse-${key}`, "intUsedTitle", users, foot);
+    return `${parts}<section class="panel"><div class="panelhead"><h2>${this.t("intUsedTitle")}</h2></div><p class="factnote">${this.t("impactNoneText")} ${this.t("impactLimits")}</p>${foot ? `<div class="dfoot">${foot}</div>` : ""}</section>`;
+  }
+
+  // The attributes as a table; the JSON goes to the clipboard.
+  attributesCard(item) {
+    const list = Object.entries(item.attributes || {});
+    if (!list.length) return "";
+    const show = v => (v !== null && typeof v === "object" ? JSON.stringify(v) : String(v));
+    return `<section class="panel dside"><div class="panelhead"><h2>${this.t("opAttrs")} (${this.formatNumber(list.length)})</h2><button type="button" class="btn" data-copy-id="${this.esc(JSON.stringify(item.attributes, null, 2))}"><ha-icon icon="mdi:content-copy"></ha-icon>${this.t("opCopyJson")}</button></div><dl class="wlfacts">${list.map(([k, v]) => `<dt>${this.esc(k)}</dt><dd><code>${this.esc(show(v))}</code></dd>`).join("")}</dl></section>`;
+  }
+
+  overviewPanel(item, key) {
+    // Without a tab "Actions" the findings of the object are decided here.
+    const decide = ACTION_TYPES.includes(item.object_type) ? "" : this.actionsCard(item, key);
+    return `<div class="detailgrid"><div class="stack">${this.stateCard(item, key)}${decide}${this.cardSourcesCard(item)}${this.polObjectCard(item)}${this.contentCards(item, key)}</div><div class="stack">${this.knownCard(item, key)}${this.recorderOpen(item) ? this.entityRecorderCard(item) : ""}</div></div>`;
+  }
+}

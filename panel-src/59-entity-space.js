@@ -200,7 +200,7 @@ class EntitySpaceMixin {
   }
 
   // On the page of an entity, inside "In the recorder": its space from the last measurement and the breakdown on request.
-  spaceEntityPart(id) {
+  spaceEntityValue(id) {
     this.ensureSpace();
     const s = this.space, r = s?.result, row = r?.entities?.find(e => e.entity_id === id);
     let value;
@@ -208,7 +208,11 @@ class EntitySpaceMixin {
     else if (s?.running) value = this.t("spaceFactRunning", { pct: this.spacePct(s.progress?.share) });
     else if (r) value = this.t("spaceNotTop", { n: this.formatNumber(r.entities.length) });
     else value = `<button type="button" class="btn quiet" data-space-goto="db">${this.t("spaceGoto")}</button>`;
-    const st = this.spaceAttrs?.[id];
+    return value;
+  }
+
+  spaceEntityPart(id) {
+    const value = this.spaceEntityValue(id), st = this.spaceAttrs?.[id], row = this.space?.result?.entities?.find(e => e.entity_id === id);
     const open = st ? `<div class="pad">${this.spaceAttrsBlock(id, row, true)}</div>` : `<div class="pad"><button class="btn" data-space-attrs="${this.esc(id)}"><ha-icon icon="mdi:format-list-bulleted-square"></ha-icon>${this.t("spaceAttrsOpen")}</button></div>`;
     return `<div class="facts"><div class="fact"><span>${this.t("spaceFact")}</span><b>${value}</b></div></div>${open}`;
   }

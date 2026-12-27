@@ -11,8 +11,6 @@ class PropertiesMixin {
   // The registry gives 1970 for objects created before it recorded the time; that is "unknown", not a date.
   realTime(value) { return value && Date.parse(value) >= Date.UTC(2000, 0, 1) ? value : ""; }
 
-  propTime(value) { return this.realTime(value) ? `${this.esc(this.formatDate(value))} <span class="rel">· ${this.esc(this.relTime(value))}</span>` : ""; }
-
   propCard(title, icon, rows) {
     const shown = rows.filter(r => r && r[1] !== "" && r[1] !== null && r[1] !== undefined);
     if (!shown.length) return "";
@@ -40,16 +38,7 @@ class PropertiesMixin {
   propBy(value) { return value ? this.t(`by_${value}`) : ""; }
 
   entityCards(item) {
-    const t = k => this.t(k), device = item.device_id ? this.findObject(`device:${item.device_id}`) : null;
-    const entry = item.config_entry_id ? this.findObject(`config_entry:${item.config_entry_id}`) : null;
-    const integration = entry ? this.propLink(`config_entry:${entry.object_id}`, entry.integration_name || entry.name, entry.integration_name ? `(${entry.domain})` : "") : this.esc(item.platform || "");
-    const deviceSub = device ? [device.manufacturer, device.model].filter(Boolean).join(" ") : "";
-    const assignment = this.propCard(t("propAssignment"), "mdi:link-variant", [
-      [t("propIntegration"), integration],
-      [t("propDeviceOf"), device ? this.propLink(`device:${device.object_id}`, device.name, deviceSub) : ""],
-      [t("propArea"), this.propArea(item.area_id, device?.area_id)],
-      ...this.labelRows(item),
-    ]);
+    const t = k => this.t(k);
     const properties = this.propCard(t("propProperties"), "mdi:tune-variant", [
       [t("propDomain"), this.esc(item.object_id.split(".")[0])],
       [t("propDeviceClass"), this.esc(item.device_class || "")],
@@ -63,14 +52,10 @@ class PropertiesMixin {
       [t("propHiddenBy"), this.esc(this.propBy(item.hidden_by))],
     ]);
     const technical = this.propCard(t("propTechnical"), "mdi:identifier", [
-      [t("propEntityId"), this.propCode(item.object_id)], [t("propUniqueId"), this.propCode(item.unique_id)], [t("propPlatform"), this.propCode(item.platform)],
+      [t("propEntityId"), this.propCode(item.object_id)], [t("propUniqueId"), this.propCode(item.unique_id)], [t("propPlatform"), this.propCode(item.platform)], ...this.labelRows(item),
     ]);
-    const times = this.propCard(t("propTimes"), "mdi:clock-outline", [
-      [t("propCreated"), this.propTime(item.created_at)], [t("propModified"), this.propTime(item.modified_at)],
-      [t("propLastChangedShort"), this.propTime(item.last_changed), t("propLastChanged")], [t("propLastUpdatedShort"), this.propTime(item.last_updated), t("propLastUpdated")],
-    ]);
-    // Two columns, each card as high as its content: assignment and ids on the left, properties and times on the right.
-    return `<div class="propcol">${assignment}${technical}</div><div class="propcol">${properties}${times}</div>`;
+    // Device, area and integration stand in the head of the page, the times in its history.
+    return `<div class="propcol">${technical}</div><div class="propcol">${properties}</div>`;
   }
 
   deviceCards(item) {
@@ -81,7 +66,6 @@ class PropertiesMixin {
     const isChild = item.device_kind === "child";
     // The same two structural reasons that block a cleanup plan (see cleanup.py), so the page explains the block before a plan is made.
     const blocks = [isChild ? "reason_child_device" : "", children.length ? "reason_has_children" : ""].filter(Boolean).map(k => this.esc(this.t(k))).join("<br>");
-    const entries = (item.config_entry_ids || []).map(id => this.findObject(`config_entry:${id}`)).filter(Boolean);
     const info = this.propCard(t("propDevice"), "mdi:devices", [
       [t("propManufacturer"), this.esc(item.manufacturer || "")],
       [t("propModel"), this.esc([item.model, item.model_id && item.model_id !== item.model ? `(${item.model_id})` : ""].filter(Boolean).join(" "))],
@@ -93,8 +77,6 @@ class PropertiesMixin {
       [t("propOriginalDeviceName"), this.esc(item.original_name || "")],
     ]);
     const assignment = this.propCard(t("propAssignment"), "mdi:link-variant", [
-      [t("propIntegration"), entries.map(e => this.propLink(`config_entry:${e.object_id}`, e.integration_name || e.name, e.integration_name ? `(${e.domain})` : "")).join("<br>")],
-      [t("propArea"), this.propArea(item.area_id, null)],
       [t("propKind"), isChild ? t("propKindChild") : ""],
       [t("propParent"), parent ? this.propLink(`device:${parent.object_id}`, parent.name) : ""],
       [t("propVia"), via ? this.propLink(`device:${via.object_id}`, via.name) : ""],
@@ -103,18 +85,12 @@ class PropertiesMixin {
       ...this.labelRows(item),
       [t("propConfigUrl"), /^https?:\/\//i.test(item.configuration_url || "") ? `<a href="${this.esc(item.configuration_url)}" target="_blank" rel="noopener noreferrer">${this.esc(item.configuration_url)}</a>` : this.esc(item.configuration_url || "")],
     ]);
-    const members = this.data.objects.filter(o => o.object_type === "entity" && o.device_id === item.object_id).sort((a, b) => a.name.localeCompare(b.name));
-    const memberRows = this.objectTable(`members-${item.object_id}`, members.map(m => ({ key: `entity:${m.object_id}`, type: "entity", name: m.name, sub: m.object_id, tone: this.tone(m.status), state: m.status, stateLabel: this.statusLabel(m.status), pill: this.pill(m.status), value: m.state === null || m.state === undefined ? "" : `${m.state}${m.unit ? ` ${m.unit}` : ""}` })), {
-      extras: [{ key: "value", label: "objColState", get: r => r.value, cell: r => r.value ? this.esc(r.value) : `<span class="muted">—</span>` }], empty: t("propNoEntities"), menu: true, stripe: true, sort: "status",
-    });
-    const entities = `<section class="panel wide"><div class="panelhead"><h2><ha-icon icon="mdi:shape-outline" class="propicon"></ha-icon>${t("propEntities")} (${members.length})</h2></div>${memberRows}</section>`;
     const technical = this.propCard(t("propTechnical"), "mdi:identifier", [
       [t("propDeviceId"), this.propCode(item.object_id)],
       [t("propIdentifiers"), (item.identifiers || []).map(v => this.propCode(v)).join("<br>")],
       [t("propConnections"), (item.connections || []).map(v => this.propCode(v)).join("<br>")],
     ]);
-    const times = this.propCard(t("propTimes"), "mdi:clock-outline", [[t("propCreated"), this.propTime(item.created_at)], [t("propModified"), this.propTime(item.modified_at)]]);
-    return info + assignment + this.mqttCard(item) + entities + technical + times;
+    return info + assignment + this.mqttCard(item) + technical;
   }
 
   propertyCards(item) {
