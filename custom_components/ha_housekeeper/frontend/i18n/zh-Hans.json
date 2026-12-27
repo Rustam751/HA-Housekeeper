@@ -9574,7 +9574,7 @@
 "gfwNoUse": "Housekeeper 没有找到使用它的地方。",
 "gfwFar": "间接受影响",
 "gfwFarSub": "它们使用来自这里的内容",
-"cpnSubFine": "所有集成都在运行",
+"cpnSubFine": "没有集成报告问题",
 "cpnSubBad": "{n} 个集成未运行",
 "cpnSubBad1": "1 个集成未运行",
 "cpnSubUpdates": "{n} 个更新",
@@ -9635,5 +9635,8 @@
 "cpnSpaceApps": "应用的数据",
 "cpnSpaceFolders": "磁盘上的文件夹",
 "cpnKinds": "按类型",
-"cpnKindsSub": "点击后只显示此类型"
+"cpnKindsSub": "点击后只显示此类型",
+"gfwUnknown": "来源未知。",
+"cpnWhatIdle": "没有启用的条目，它们已被忽略或停用。",
+"cpnRepoEnd": "已安装。不会再有更新。"
 }

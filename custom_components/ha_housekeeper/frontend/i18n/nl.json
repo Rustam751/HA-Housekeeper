@@ -9574,7 +9574,7 @@
 "gfwNoUse": "Housekeeper vindt geen plek die het gebruikt.",
 "gfwFar": "Merken het indirect",
 "gfwFarSub": "Ze gebruiken iets dat hiervandaan komt",
-"cpnSubFine": "Alle integraties werken",
+"cpnSubFine": "Geen integratie meldt een probleem",
 "cpnSubBad": "{n} integraties werken niet",
 "cpnSubBad1": "1 integratie werkt niet",
 "cpnSubUpdates": "{n} updates",
@@ -9635,5 +9635,8 @@
 "cpnSpaceApps": "Gegevens van de apps",
 "cpnSpaceFolders": "Mappen op de schijf",
 "cpnKinds": "Per soort",
-"cpnKindsSub": "Een klik toont alleen deze soort"
+"cpnKindsSub": "Een klik toont alleen deze soort",
+"gfwUnknown": "Geen herkomst bekend.",
+"cpnWhatIdle": "Geen item is actief, ze zijn genegeerd of uitgeschakeld.",
+"cpnRepoEnd": "Geïnstalleerd. Er komen geen updates meer."
 }

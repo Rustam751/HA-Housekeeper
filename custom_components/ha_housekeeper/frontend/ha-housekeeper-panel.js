@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"533b319bb1"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"b480930ec8"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"6a34e35c05"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"2d86551733"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"77aa3bac60"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"cfffc4c9bb"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"cb13d95c51"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"9818781f77"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"c7c236d7d5"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"c17f0c5821"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"78fc703817"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"dc8a9a5b1e"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"0eda588581"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"4bc932265f"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"995b6861aa"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"5a71602ede"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"5eb28f120e"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"b7a814096b"}];
 
 const TEXT = {
   de: {
@@ -7787,7 +7787,7 @@ class InventoryNewMixin {
   invPoint(item) {
     const key = this.objectKey(item), type = item.object_type, device = item.device_id ? this.findObject(`device:${item.device_id}`) : null, usage = e => USAGE_RELATIONS.includes(e.relation);
     const users = this.neighbours(this.edgesTo(key).filter(usage), "source"), needs = this.neighbours(this.edgesFrom(key).filter(usage), "target");
-    const gives = this.neighbours(this.edgesFrom(key).filter(e => !usage(e) && e.relation !== "CONTAINS"), "target"), inside = this.neighbours(this.edgesFrom(key).filter(e => e.relation === "CONTAINS"), "target");
+    const gives = this.neighbours(this.edgesFrom(key).filter(e => ["PROVIDES", "OWNS"].includes(e.relation)), "target"), hangs = this.neighbours(this.edgesFrom(key).filter(e => e.relation === "CONNECTED"), "target"), inside = this.neighbours(this.edgesFrom(key).filter(e => e.relation === "CONTAINS"), "target");
     const area = this.findObject(`area:${this.areaIdOf(item)}`)?.name || "", entry = this.findObject(`config_entry:${item.config_entry_id || item.config_entry_ids?.[0]}`), integ = item.integration_name || entry?.integration_name || this.objectIntegrations(key)[0] || "";
     const broken = (this.data.findings || []).filter(f => this.brokenEntityFinding(f) && this.findingKey(f) === key), tone = this.tone(item.status), calm = tone === "ok" && !broken.length;
     const from = device && device.name ? device.name : type === "device" ? integ : "", since = item.status_since ? this.formatDate(item.status_since) : "";
@@ -7805,6 +7805,7 @@ class InventoryNewMixin {
         [this.t("reason"), !calm && this.invReason(item) ? this.esc(this.t(item.reason)) : ""], [this.t("label"), this.esc((item.labels || []).map(id => this.findObject(`label:${id}`)?.name || id).join(", "))]],
       extra: this.objectLines("ivnUsers", users.map(([k, r]) => [k, [this.t(k.split(":")[0]), this.t(`relIn_${r}`)].join(" · ")]), key)
         + this.objectLines("ivnUses", needs.map(([k]) => [k, this.findObject(k) ? this.t(k.split(":")[0]) : ""]), key)
+        + this.objectLines("gfw_app", hangs.map(([k]) => [k, ""]), key)
         + this.objectLines("ivnGives", gives.map(([k]) => { const n = k.startsWith("entity:") ? this.userCount(k) : 0; return [k, n ? `${this.t("entity")} · ${this.tCount("ivnUsed", n)}` : this.t(k.split(":")[0])]; }), key)
         + this.objectLines("ivnInside", inside.map(([k]) => [k, ""]), key),
     };
@@ -7962,6 +7963,7 @@ class InventoryMixin {
     const st = this.invState();
     const filteredRows = this.filtered();
     const rows = this.selOnlyOn("inventory", this.invSel?.size || 0) ? filteredRows.filter(r => this.invSel.has(r.object_id)) : filteredRows;
+    if (!this.isClassic() && !this._wlFor) this.wlTurn("inventory", rows.map(item => this.objectKey(item))); // the address asked for an entry
     const pg = this.paginate("inventory", rows);
     this._invPage = pg.rows.filter(item => this.invSelectable(item)).map(item => item.object_id);
     const { types, statuses, labels } = this.memo("facets", [], () => ({
@@ -8257,21 +8259,37 @@ class GraphNewMixin {
       return `<div class="gfgroup" data-gf-group="${id}" role="group" aria-label="${this.esc(label)}"><h3>${label} <span class="pill mute">${this.formatNumber(list.length)}</span></h3>${(all ? list : list.slice(0, GF_SHOWN)).map(n => this.graphNode(n, id)).join("")}${all ? "" : `<button type="button" class="link" data-gf-more="${id}">${this.t("fxMoreN", { n: this.formatNumber(list.length - GF_SHOWN) })}</button>`}</div>`;
     };
     const left = GF_LEFT.map(part).join(""), right = GF_RIGHT.map(part).join(""), none = text => `<p class="factnote">${this.t(text)}</p>`, arrow = '<ha-icon class="gfarrow" icon="mdi:arrow-right" aria-hidden="true"></ha-icon>';
-    const m = this.impact(item, key), sure = m?.certain || 0, maybe = m?.probable || 0, says = !m ? "" : sure && maybe ? this.t("gfwBoth", { n: this.formatNumber(sure), m: this.formatNumber(maybe) }) : sure ? this.tCount("gfwSure", sure) : maybe ? this.tCount("gfwMaybe", maybe) : this.t("gfwNobody");
+    const m = ["entity", "device", "config_entry", "integration"].includes(item.object_type) ? this.impact(item, key) : null, sure = m?.certain || 0, maybe = m?.probable || 0, says = !m ? "" : sure && maybe ? this.t("gfwBoth", { n: this.formatNumber(sure), m: this.formatNumber(maybe) }) : sure ? this.tCount("gfwSure", sure) : maybe ? this.tCount("gfwMaybe", maybe) : this.t("gfwNobody");
     const tone = this.tone(item.status), self = `<div class="gfself">${this.tile(item.object_type, tone === "ok" ? "" : tone)}<b>${this.esc(item.name || item.object_id)}</b><small class="mono">${this.esc(item.object_id)}</small>${says ? `<p>${this.esc(says)}</p>` : ""}</div>`;
     const near = new Set(GF_RIGHT.flatMap(id => [...(groups.get(id)?.keys() || [])])), far = (m?.hits || []).filter(h => !near.has(h.key)), shown = far.length <= GF_SHOWN || open?.all || open?.far ? far : far.slice(0, GF_SHOWN);
     const lines = shown.map(h => { const o = this.findObject(h.key); return this.wlLine(o?.name || h.key.slice(h.key.indexOf(":") + 1), this.t(h.key.split(":")[0]), `<span class="pill ${h.certain ? "red" : "warn"}">${this.t(h.certain ? "certain" : "probable")}</span>`, o ? `data-graph="${this.esc(h.key)}"` : ""); }).join("");
     const more = shown.length < far.length ? `<p class="factnote"><button type="button" class="link" data-gf-more="far">${this.t("fxMoreN", { n: this.formatNumber(far.length - shown.length) })}</button></p>` : "";
-    return `<section class="panel gfflow"><div class="panelhead"><div><h2>${this.t(logic ? "gfwTitleLogic" : "gfwTitle")}</h2><p>${this.t("gfwHint")}</p></div></div><div class="gfcols"><div class="gfcol">${left || none(logic ? "gfwNoCause" : "gfwNoOrigin")}</div>${arrow}${self}${arrow}<div class="gfcol">${right || none(item.object_type === "dashboard" ? "gfwOnlyShows" : logic ? "gfwNoAction" : "gfwNoUse")}</div></div></section>${lines ? this.wlCard(this.t("gfwFar"), this.t("gfwFarSub"), lines + more) : ""}`;
+    return `<section class="panel gfflow"><div class="panelhead"><div><h2>${this.t(logic ? "gfwTitleLogic" : "gfwTitle")}</h2><p>${this.t("gfwHint")}</p></div></div><div class="gfcols"><div class="gfcol">${left || none(logic ? "gfwNoCause" : this.isHelper(item) ? "gfwNoOrigin" : "gfwUnknown")}</div>${arrow}${self}${arrow}<div class="gfcol">${right || none(item.object_type === "dashboard" ? "gfwOnlyShows" : logic ? "gfwNoAction" : "gfwNoUse")}</div></div></section>${lines ? `<div data-gf-card="far">${this.wlCard(this.t("gfwFar"), this.t("gfwFarSub"), lines + more)}</div>` : ""}`;
+  }
+
+  // After a step the focus goes to what came up: the clicked box is gone with the old page.
+  graphFocus(selector = ".wlpage .pathcard h2", at = 0) {
+    const el = this.isClassic() ? null : this.shadowRoot?.querySelectorAll?.(selector)?.[at];
+    if (!el?.focus) return;
+    if (!el.matches("button")) el.setAttribute("tabindex", "-1");
+    el.focus();
+  }
+
+  // After a scan the objects are new ones: the way keeps those that still exist.
+  graphRenew() {
+    const now = o => (o ? this.findObject(this.objectKey(o)) || null : null);
+    this.graphTrail = this.graphTrail.map(now).filter(Boolean);
+    if (this.graphSelected) this.graphSelected = now(this.graphSelected) || this.graphTrail.pop() || null;
+    if (this.graphOrigin?.selected) Object.assign(this.graphOrigin, { selected: now(this.graphOrigin.selected), trail: (this.graphOrigin.trail || []).map(now).filter(Boolean) });
   }
 
   bindGraphNew(root) {
-    root.querySelectorAll("[data-gf-more]").forEach(el => el.onclick = () => { const key = this.objectKey(this.graphSelected); this._gfOpen = { ...(this._gfOpen?.key === key ? this._gfOpen : { key }), [el.dataset.gfMore]: true }; this.render(); });
+    root.querySelectorAll("[data-gf-more]").forEach(el => el.onclick = () => { const key = this.objectKey(this.graphSelected); this._gfOpen = { ...(this._gfOpen?.key === key ? this._gfOpen : { key }), [el.dataset.gfMore]: true }; this.render(); this.graphFocus(el.dataset.gfMore === "far" ? '[data-gf-card="far"] .wlline' : `[data-gf-group="${el.dataset.gfMore}"] .gfnode`, GF_SHOWN); });
     root.querySelectorAll("[data-gf-at]").forEach(el => el.onclick = () => {
       if (el.dataset.gfAt === "home") { this.graphTrail = []; this.graphBack(); return; }
       const at = Number(el.dataset.gfAt), obj = this.graphTrail[at];
       if (!obj) return;
-      this.graphTrail.length = at; this.graphSelected = obj; this.graphLimit = GRAPH_NODE_STEP; this.render();
+      this.graphTrail.length = at; this.graphSelected = obj; this.graphLimit = GRAPH_NODE_STEP; this.render(); this.graphFocus();
     });
   }
 }
@@ -8282,7 +8300,7 @@ Object.assign(TEXT.de, {
   gfw_trigger: "Auslöser", gfw_condition: "Bedingungen", gfw_startedBy: "Wird gestartet von", gfw_shows: "Zeigt", gfw_device: "Gerät", gfw_integration: "Integration", gfw_area: "Bereich", gfw_app: "Hängt an",
   gfw_controls: "Steuert", gfw_triggers: "Löst aus", gfw_conditionFor: "Ist Bedingung für", gfw_targetedBy: "Wird gesteuert von", gfw_shownOn: "Wird gezeigt auf", gfw_gives: "Liefert", gfw_inside: "Darin", gfw_hangs: "Hängt daran", gfwRest: "Weitere Verbindungen",
   gfwSure: "Fällt es aus, merken das {n} Stellen.", gfwSure1: "Fällt es aus, merkt das 1 Stelle.", gfwMaybe: "Fällt es aus, merken das wahrscheinlich {n} Stellen.", gfwMaybe1: "Fällt es aus, merkt das wahrscheinlich 1 Stelle.", gfwBoth: "Fällt es aus, merken das {n} Stellen sicher und {m} wahrscheinlich.", gfwNobody: "Fällt es aus, merkt es keine bekannte Stelle.",
-  gfwNoCause: "Kein Auslöser bekannt.", gfwNoOrigin: "Direkt in Home Assistant angelegt.", gfwOnlyShows: "Ein Dashboard zeigt nur an.", gfwNoAction: "Kein gesteuertes Objekt bekannt.", gfwNoUse: "Housekeeper findet keine Stelle, die es nutzt.", gfwFar: "Merken es über Umwege", gfwFarSub: "Sie nutzen etwas, das von hier kommt",
+  gfwNoCause: "Kein Auslöser bekannt.", gfwNoOrigin: "Direkt in Home Assistant angelegt.", gfwUnknown: "Keine Herkunft bekannt.", gfwOnlyShows: "Ein Dashboard zeigt nur an.", gfwNoAction: "Kein gesteuertes Objekt bekannt.", gfwNoUse: "Housekeeper findet keine Stelle, die es nutzt.", gfwFar: "Merken es über Umwege", gfwFarSub: "Sie nutzen etwas, das von hier kommt",
 });
 Object.assign(TEXT.en, {
   gfwSub: "What is connected to what?", gfwStart: "Start", gfwWay: "Way", gfwHint: "A click on a box goes on to it", gfwTitle: "Where it comes from and who uses it", gfwTitleLogic: "What goes in and what happens",
@@ -8290,7 +8308,7 @@ Object.assign(TEXT.en, {
   gfw_trigger: "Triggers", gfw_condition: "Conditions", gfw_startedBy: "Started by", gfw_shows: "Shows", gfw_device: "Device", gfw_integration: "Integration", gfw_area: "Area", gfw_app: "Depends on",
   gfw_controls: "Controls", gfw_triggers: "Triggers", gfw_conditionFor: "Is a condition for", gfw_targetedBy: "Controlled by", gfw_shownOn: "Shown on", gfw_gives: "Provides", gfw_inside: "Inside", gfw_hangs: "Depends on it", gfwRest: "More connections",
   gfwSure: "If it fails, {n} places notice.", gfwSure1: "If it fails, 1 place notices.", gfwMaybe: "If it fails, {n} places probably notice.", gfwMaybe1: "If it fails, 1 place probably notices.", gfwBoth: "If it fails, {n} places notice for certain and {m} probably.", gfwNobody: "If it fails, no known place notices.",
-  gfwNoCause: "No trigger known.", gfwNoOrigin: "Created directly in Home Assistant.", gfwOnlyShows: "A dashboard only shows things.", gfwNoAction: "No controlled object known.", gfwNoUse: "Housekeeper finds no place that uses it.", gfwFar: "Notice it indirectly", gfwFarSub: "They use something that comes from here",
+  gfwNoCause: "No trigger known.", gfwNoOrigin: "Created directly in Home Assistant.", gfwUnknown: "No origin known.", gfwOnlyShows: "A dashboard only shows things.", gfwNoAction: "No controlled object known.", gfwNoUse: "Housekeeper finds no place that uses it.", gfwFar: "Notice it indirectly", gfwFarSub: "They use something that comes from here",
 });
 
 // GraphMixin: methods of the panel element, mixed into the class in 99-register.js.
@@ -13995,7 +14013,7 @@ class WorklistMixin {
      levels: a sentence for each level; without them the rows are grouped by `group` (groupTone: { group: tone } for its number). goodName: what the third level is called here.
      title, hint, listHint, axis, sorts, filters, filterFns, exporter, picking, bulk, pending (its data is not there yet), menuRows, windows, top, side, below, foot, alert (also over an entry that stands alone): optional HTML and options of the list. */
   worklist(p) {
-    const key = `${p.id}|${p.tab}`;
+    const key = `${p.id}|${p.tab}`, asked = !this._wlFor;
     // Another page or tab starts closed; what the address asked for (no page yet) stays open.
     // While the page loads its tab may still change: nothing is closed then.
     if (this._wlFor !== key && !p.state && !p.pending) { if (this._wlFor) { this.wlOpen = ""; this.wlLevel = ""; this.wlPick = false; } this._wlFor = key; }
@@ -14018,6 +14036,7 @@ class WorklistMixin {
     const foldable = Boolean(p.levels) && ranked && !narrowed && todo, unfolded = !foldable || this.foldOpen("wl_good", mode !== "single");
     let nav = unfolded ? shown : shown.filter(item => item.level !== "good");
     if (this.wlOpen && !nav.some(item => item.id === this.wlOpen) && shown.some(item => item.id === this.wlOpen)) nav = shown;
+    if (asked) this.wlTurn(id, (unfolded ? shown : shown.filter(item => item.level !== "good")).map(item => item.id));
     const pg = this.paginate(id, unfolded ? shown : shown.filter(item => item.level !== "good"));
     const current = this.wlCurrent(nav, pg.rows[0]);
     this._wlNav = nav; this._wlId = id; this._wlRows = pg.rows;
@@ -14027,6 +14046,9 @@ class WorklistMixin {
     const cols = mode === "single" || bare ? "single" : wide && detail && side ? "wide" : "split";
     return frame(`${p.top || ""}${p.levels ? this.wlLevels(p) : p.cells ? this.wlCells(p.cells, st) : ""}<div class="fxcols"><div class="fxmain">${list}${p.below || ""}</div>${detail}${side && (!detail || cols === "wide") ? `<div class="fxside">${side}</div>` : ""}</div>`, ` ${cols}`);
   }
+
+  // The list turns to the page the open entry stands on.
+  wlTurn(list, ids) { const at = this.wlOpen ? ids.indexOf(this.wlOpen) : -1; if (at >= 0) this.pages[list] = Math.floor(at / this.pageSize) + 1; }
 
   wlHeadOf(p) { this._wlHead = { sub: p.state || (p.body && !p.side) ? "" : p.sub || "", at: p.at || null, loading: Boolean(p.loading), refresh: p.refresh || "", hint: p.refreshHint || "", exportId: p.state ? "" : p.exportId || "", scan: Boolean(p.scan), extra: p.headExtra || "" }; }
 
@@ -28041,7 +28063,7 @@ class ComponentsNewMixin {
   componentsViewNew({ apps, core, custom, repos, hacsSt, open, html }) {
     const st = this.sysState(open === "hacs" ? "hacs" : "storage"), pending = list => list.filter(r => r.pending_update).length;
     const bad = [...core, ...custom].filter(g => g.status === "problem").length, updates = apps.filter(a => a.update_available).length + (hacsSt?.data ? pending(repos) : custom.filter(g => g.hacs?.pending_update).length);
-    const sub = [bad ? this.tCount("cpnSubBad", bad) : this.t("cpnSubFine"), updates ? this.tCount("cpnSubUpdates", updates) : ""].filter(Boolean).join(" · ");
+    const sub = [bad ? this.tCount("cpnSubBad", bad) : core.length + custom.length ? this.t("cpnSubFine") : "", updates ? this.tCount("cpnSubUpdates", updates) : ""].filter(Boolean).join(" · ");
     const page = { id: "components", tab: open, tabs: [], top: html, sub, at: st.at, loading: st.loading, refresh: `data-sys-refresh="${open === "hacs" ? "hacs" : "storage"}"`, items: [] };
     if (open === "hacs" && !hacsSt.data) return this.worklist({ ...page, state: hacsSt.error ? this.notice("err", hacsSt.error) : this.skeleton("hacsLoading") });
     const items = this.compPoints(open, { apps, ints: open === "custom" ? custom : core, repos }), use = open === "core" ? null : this.usageParts(items, x => x.use);
@@ -28107,7 +28129,7 @@ class ComponentsNewMixin {
     return {
       id: key, object: key, source: g, step, use, hacs, name: g.name, icon: g.custom ? "mdi:puzzle-plus-outline" : "mdi:puzzle-outline", search: `${g.name} ${g.domain} ${g.entries.map(e => e.name || "").join(" ")}`,
       ents: g.entities, devices: g.devices, version: g.version || "", avail: g.avail, bytes: g.bytes, line: this.esc(line.filter(Boolean).join(" · ")),
-      ...(step === "bad" ? (days === null ? {} : { value: n(days), unit: this.t(days === 1 ? "cpnDay" : "cpnDays") }) : step === "update" ? { value: hacs.available_version || "", unit: this.t("cpnNew") } : { value: n(g.entities), unit: this.t(g.entities === 1 ? "entity" : "entities") }),
+      ...(step === "bad" ? (days === null ? {} : !days ? { value: this.t("ovToday"), unit: "" } : { value: n(days), unit: this.t(days === 1 ? "cpnDay" : "cpnDays") }) : step === "update" ? { value: hacs.available_version || "", unit: this.t("cpnNew") } : { value: n(g.entities), unit: this.t(g.entities === 1 ? "entity" : "entities") }),
       menu: () => this.compMenu(key, repo), detail: () => this.compIntDetail(g, { key, repo, use, hacs, broken, why, look, off, step }),
     };
   }
@@ -28116,7 +28138,7 @@ class ComponentsNewMixin {
     const esc = v => this.esc(v), name = g.name, path = this.haPath(this.findObject(key) || { object_type: "integration", domain: g.domain }), users = use?.sources || this.usageSources(g.domain);
     const ids = new Set(broken.map(e => e.object_id)), parts = broken.length ? this.data.objects.filter(o => (o.object_type === "entity" && ids.has(o.config_entry_id)) || (o.object_type === "device" && (o.config_entry_ids || []).some(id => ids.has(id)))).map(o => this.objectKey(o)) : [];
     const hurt = broken.length ? this.fcUsers(this.objectKey(broken[0]), parts.concat(broken.map(e => this.objectKey(e)))).map(u => this.findObject(u.source)?.name || u.source) : [];
-    const what = why ? broken.map(e => esc(`${g.entries.length > 1 ? `${e.name || e.object_id}: ` : ""}${this.problemWhy(e).text}`)) : look ? esc(this.t(`cpnWhat_${look}`, { name, reason: repo?.removed?.reason || "–" })) : step === "update" ? esc(this.t("cpnWhatUpdate", { name })) : off ? this.t("cpnWhatOff") : esc(this.tCount("cpnWhatRuns", g.entities));
+    const what = why ? broken.map(e => esc(`${g.entries.length > 1 ? `${e.name || e.object_id}: ` : ""}${this.problemWhy(e).text}`)) : look ? esc(this.t(`cpnWhat_${look}`, { name, reason: repo?.removed?.reason || "–" })) : step === "update" ? esc(this.t("cpnWhatUpdate", { name })) : off ? this.t(g.entries.some(e => e.status === "ignored") ? "cpnWhatIdle" : "cpnWhatOff") : esc(this.tCount("cpnWhatRuns", g.entities));
     const means = why ? [why.app ? this.t("whyAppNote") : this.t(broken.some(e => e.device_count) ? "cpnMeansDevices" : "cpnMeansValues"), hurt.length ? esc(this.t("cpnHurt", { names: this.compNames(hurt) })) : ""] : look ? this.t(look === "idle" ? "usageX_idle" : look === "archived" ? "archRiskInt" : "hacsTodoHint1") : "";
     const action = why ? (why.app ? this.compGo("whyOpenApp", `data-object="${esc(this.objectKey(why.app))}"`, "") : broken[0].reauth && path ? this.compGo("cpnLogin", `data-ha-path="${esc(path)}"`) : this.compGo("whyOpenEntry", `data-object="${esc(this.objectKey(broken[0]))}"`, ""))
       : look === "idle" ? this.compGo("cpnSetUp", 'data-ha-path="/config/integrations/dashboard"') : repo && (look || step === "update") ? this.compGo(look ? "hacsOpenInHacs" : "cpnSeeUpdate", this.compHacsPath(repo)) : "";
@@ -28175,7 +28197,7 @@ class ComponentsNewMixin {
       line: this.esc([kind, said, look ? "" : this.compNoted(r)].filter(Boolean).join(" · ")), ...(r.pending_update ? { value: r.available_version || "", unit: this.t("cpnNew") } : { value: r.installed_version || "", unit: r.installed_version ? this.t("cpnInstalled") : "" }),
       menu: () => this.compMenu(key, r),
       detail: () => ({
-        figure: "", what: [look ? this.esc(this.t(`cpnWhat_${look}`, { name, reason: r.removed?.reason || "–" })) : r.pending_update ? "" : this.t("cpnRepoFine"), r.pending_update ? this.esc(this.t("cpnWhatUpdate", { name })) : ""],
+        figure: "", what: [look ? this.esc(this.t(`cpnWhat_${look}`, { name, reason: r.removed?.reason || "–" })) : r.pending_update ? "" : this.t(r.removed || r.archived ? "cpnRepoEnd" : "cpnRepoFine"), r.pending_update ? this.esc(this.t("cpnWhatUpdate", { name })) : ""],
         means: !look ? "" : this.t(look === "idle" ? "usageX_idle" : look === "none" ? "cpnCardNone" : look === "archived" ? (r.category === "plugin" ? "archRiskCard" : "archRiskInt") : "hacsTodoHint1"),
         action: this.compGo(r.pending_update && !look ? "cpnSeeUpdate" : "hacsOpenInHacs", this.compHacsPath(r), look || r.pending_update ? "cpnGoHint" : "", Boolean(look || r.pending_update)), extra: `${this.compSteps(r)}${this.compUsers(use?.sources || [], use, key)}`,
         facts: [[this.t("hacsColKind"), this.esc(kind)], [this.t("compColVersion"), this.esc(this.compFrom(r) || r.installed_version || "")], [this.t("hacsColState"), this.t(this.hacsState(r).key) + (r.known ? `, ${this.t("archKnown")}` : "")], [this.t("cpnSource"), `<span class="mono">${this.esc(r.full_name)}</span>`]],
@@ -28203,26 +28225,26 @@ class ComponentsNewMixin {
 }
 
 Object.assign(TEXT.de, {
-  cpnSubFine: "Alle Integrationen laufen", cpnSubBad: "{n} Integrationen laufen nicht", cpnSubBad1: "1 Integration läuft nicht", cpnSubUpdates: "{n} Updates", cpnSubUpdates1: "1 Update",
+  cpnSubFine: "Keine Integration meldet ein Problem", cpnSubBad: "{n} Integrationen laufen nicht", cpnSubBad1: "1 Integration läuft nicht", cpnSubUpdates: "{n} Updates", cpnSubUpdates1: "1 Update",
   cpn_bad: "Läuft nicht", cpn_look: "Ansehen", cpn_update: "Update da", cpn_ok: "Läuft", cpn_off: "Ausgeschaltet",
   cpnTitle_apps: "Deine Apps", cpnHint_apps: "Mit CPU, Arbeitsspeicher und Daten", cpnTitle_core: "Core-Integrationen", cpnHint_core: "Von Home Assistant mitgeliefert", cpnTitle_custom: "Custom-Integrationen", cpnHint_custom: "Selbst installiert, mit eigener Version", cpnTitle_hacs: "Aus HACS installiert", cpnHint_hacs: "Integrationen, Karten und Themes",
   cpnOf: "{n} von {m} Einträgen", cpnDays: "Tage", cpnDay: "Tag", cpnNew: "neu", cpnInstalled: "installiert", cpnDevices: "{n} Geräte", cpnDevices1: "1 Gerät", cpnEntities: "{n} Entitäten", cpnEntities1: "1 Entität", cpnSource: "Quelle", cpnHangs: "Hängt daran",
   cpnLook_removed: "Aus HACS entfernt, bekommt keine Updates mehr", cpnLook_archived: "Wird nicht mehr gepflegt, aber noch benutzt", cpnLook_idle: "Installiert, aber nicht eingerichtet", cpnLook_none: "Auf keinem Dashboard gefunden",
   cpnWhat_removed: "HACS hat {name} aus seiner Liste genommen. Grund: {reason}", cpnWhat_archived: "{name} ist archiviert. Es kommen keine Updates mehr, und du benutzt es noch.", cpnWhat_idle: "{name} ist installiert, läuft aber nicht.", cpnWhat_none: "Kein Dashboard nutzt {name}.",
-  cpnWhatUpdate: "Für {name} gibt es eine neuere Version.", cpnWhatOff: "Alle Einträge sind ausgeschaltet.", cpnWhatRuns: "Läuft und liefert {n} Entitäten.", cpnWhatRuns1: "Läuft und liefert 1 Entität.", cpnRepoFine: "Installiert und auf dem neuesten Stand.",
+  cpnWhatUpdate: "Für {name} gibt es eine neuere Version.", cpnWhatOff: "Alle Einträge sind ausgeschaltet.", cpnWhatIdle: "Kein Eintrag ist aktiv, sie sind ignoriert oder ausgeschaltet.", cpnWhatRuns: "Läuft und liefert {n} Entitäten.", cpnWhatRuns1: "Läuft und liefert 1 Entität.", cpnRepoFine: "Installiert und auf dem neuesten Stand.", cpnRepoEnd: "Installiert. Es kommen keine Updates mehr.",
   cpnMeansDevices: "Ihre Geräte reagieren bis dahin womöglich nicht.", cpnMeansValues: "Ihre Werte fehlen bis dahin womöglich.", cpnHurt: "Daran hängen: {names}.", cpnCardNone: "Housekeeper erkennt nicht jede Verwendung. Prüf es kurz, bevor du etwas entfernst.",
   hacsTodoHint1: "Es läuft weiter, bekommt aber keine Updates mehr.", cpnAppRuns: "Die App läuft.", cpnAppStopped: "Die App ist gestoppt.", cpnAppOnDemand: "Das ist in Ordnung, wenn du sie nur bei Bedarf startest.", cpnAppNeeded: "Eine Integration, die vermutlich an ihr hängt, läuft gerade nicht.",
   cpnLogin: "Neu anmelden", cpnSetUp: "Einrichten", cpnSeeUpdate: "Update ansehen", cpnGoHint: "Öffnet Home Assistant. Housekeeper ändert hier nichts.",
   cpnMost: "Liefert am meisten", cpnMostSub: "Entitäten je Integration", cpnSpace: "Am meisten Platz", cpnSpaceApps: "Daten der Apps", cpnSpaceFolders: "Ordner auf der Platte", cpnKinds: "Nach Art", cpnKindsSub: "Ein Klick zeigt nur diese Art",
 });
 Object.assign(TEXT.en, {
-  cpnSubFine: "All integrations run", cpnSubBad: "{n} integrations do not run", cpnSubBad1: "1 integration does not run", cpnSubUpdates: "{n} updates", cpnSubUpdates1: "1 update",
+  cpnSubFine: "No integration reports a problem", cpnSubBad: "{n} integrations do not run", cpnSubBad1: "1 integration does not run", cpnSubUpdates: "{n} updates", cpnSubUpdates1: "1 update",
   cpn_bad: "Does not run", cpn_look: "Have a look", cpn_update: "Update available", cpn_ok: "Runs", cpn_off: "Switched off",
   cpnTitle_apps: "Your apps", cpnHint_apps: "With CPU, memory and data", cpnTitle_core: "Core integrations", cpnHint_core: "Part of Home Assistant", cpnTitle_custom: "Custom integrations", cpnHint_custom: "Installed by you, with a version of their own", cpnTitle_hacs: "Installed from HACS", cpnHint_hacs: "Integrations, cards and themes",
   cpnOf: "{n} of {m} entries", cpnDays: "days", cpnDay: "day", cpnNew: "new", cpnInstalled: "installed", cpnDevices: "{n} devices", cpnDevices1: "1 device", cpnEntities: "{n} entities", cpnEntities1: "1 entity", cpnSource: "Source", cpnHangs: "Depends on it",
   cpnLook_removed: "Removed from HACS, gets no more updates", cpnLook_archived: "No longer maintained, but still in use", cpnLook_idle: "Installed, but not set up", cpnLook_none: "Found on no dashboard",
   cpnWhat_removed: "HACS took {name} out of its list. Reason: {reason}", cpnWhat_archived: "{name} is archived. There are no more updates, and you still use it.", cpnWhat_idle: "{name} is installed but does not run.", cpnWhat_none: "No dashboard uses {name}.",
-  cpnWhatUpdate: "There is a newer version of {name}.", cpnWhatOff: "All entries are switched off.", cpnWhatRuns: "Runs and provides {n} entities.", cpnWhatRuns1: "Runs and provides 1 entity.", cpnRepoFine: "Installed and up to date.",
+  cpnWhatUpdate: "There is a newer version of {name}.", cpnWhatOff: "All entries are switched off.", cpnWhatIdle: "No entry is active, they are ignored or switched off.", cpnWhatRuns: "Runs and provides {n} entities.", cpnWhatRuns1: "Runs and provides 1 entity.", cpnRepoFine: "Installed and up to date.", cpnRepoEnd: "Installed. There are no more updates.",
   cpnMeansDevices: "Its devices may not respond until then.", cpnMeansValues: "Its values may be missing until then.", cpnHurt: "These depend on it: {names}.", cpnCardNone: "Housekeeper does not recognise every use. Have a quick look before you remove anything.",
   hacsTodoHint1: "It keeps running but gets no more updates.", cpnAppRuns: "The app is running.", cpnAppStopped: "The app is stopped.", cpnAppOnDemand: "That is fine if you only start it when you need it.", cpnAppNeeded: "An integration that probably depends on it does not run at the moment.",
   cpnLogin: "Sign in again", cpnSetUp: "Set up", cpnSeeUpdate: "Look at the update", cpnGoHint: "Opens Home Assistant. Housekeeper changes nothing here.",
@@ -37535,7 +37557,7 @@ class HAHousekeeperPanel extends HTMLElement {
   // The browser's back button steps back inside the panel. One history entry is kept in front of
   // the panel's own back steps while there is somewhere to go back to.
   canGoBack() {
-    return Boolean(this.view === "graph" ? this.graphTrail?.length || this.graphOrigin || (this.graphSelected && !this.isClassic()) : this.selected || this.bpOpen || this.fxAlone() || this.wlAlone() || this.viewTrail?.length);
+    return Boolean(this.selected ? true : this.view === "graph" ? this.graphTrail?.length || this.graphOrigin || (this.graphSelected && !this.isClassic()) : this.bpOpen || this.fxAlone() || this.wlAlone() || this.viewTrail?.length);
   }
 
   onPopState() {
@@ -37543,8 +37565,8 @@ class HAHousekeeperPanel extends HTMLElement {
     if (this._dialogPop) { this._dialogPop = false; return; }
     this._guard = false;
     if (this._gone || window.location.pathname !== this._basePath || !this.canGoBack()) return;
-    if (this.view === "graph") this.graphBack();
-    else if (this.selected) this.goBack();
+    if (this.selected) this.goBack(); // the page of an object lies over the one it was opened from
+    else if (this.view === "graph") this.graphBack();
     else if (this.bpOpen) { this.bpOpen = ""; this.render(); }
     else if (this.fxAlone()) this.fxClose();
     else if (this.wlAlone()) this.wlClose();
@@ -37651,6 +37673,7 @@ class HAHousekeeperPanel extends HTMLElement {
         this.selected = this.findObject(openKey) || null;
         this.trail = this.selected ? trailKeys.map(key => this.findObject(key)).filter(Boolean) : [];
       }
+      this.graphRenew();
       this.applyUrl();
       if (openKey && this.selected) this.openObject(this.selected);
     } catch (err) {
@@ -37759,7 +37782,7 @@ class HAHousekeeperPanel extends HTMLElement {
   openGraph(obj) {
     if (!obj) return;
     if (this.selected) this._tabOf.set(this.objectKey(this.selected), this.detailTab);
-    this.graphOrigin = { view: this.view, selected: this.selected, trail: this.trail, tab: this.detailTab, scroll: this.rememberScroll() };
+    this.graphOrigin = { view: this.view, selected: this.selected, trail: this.trail, tab: this.detailTab, scroll: this.rememberScroll(), beside: [this._wlFor, this.wlOpen, this.wlLevel, this.wlPick] };
     this.graphTrail = [];
     this.graphSelected = obj; this.graphQuery = ""; this.graphLimit = GRAPH_NODE_STEP;
     this.view = "graph"; this.selected = null; this.trail = [];
@@ -37768,7 +37791,7 @@ class HAHousekeeperPanel extends HTMLElement {
 
   // Going to another node of the graph keeps the one left behind for "back".
   noteGraphStep(obj) {
-    const met = this.isClassic() ? -1 : this.graphTrail.indexOf(obj);
+    const key = this.objectKey(obj), met = this.isClassic() ? -1 : this.graphTrail.findIndex(o => this.objectKey(o) === key);
     if (met >= 0) { this.graphTrail.length = met; return; } // the way of the new form names each station once
     if (this.graphSelected && this.graphSelected !== obj) this.graphTrail.push(this.graphSelected);
   }
@@ -37794,6 +37817,7 @@ class HAHousekeeperPanel extends HTMLElement {
     if (!from) { if (!this.isClassic()) { this.graphSelected = null; this.render(); } return; } // to the start
     this.view = from.view; this.selected = from.selected; this.trail = from.trail;
     this.detailTab = from.tab || "overview";
+    if (from.beside) [this._wlFor, this.wlOpen, this.wlLevel, this.wlPick] = from.beside; // the entry that was open beside its list
     this.render();
     this.restoreScroll(from.scroll);
   }
@@ -38858,7 +38882,7 @@ class HAHousekeeperPanel extends HTMLElement {
     root.querySelectorAll("[data-graph-group]").forEach(el => el.onclick = () => { this.graphOpen.add(el.dataset.graphGroup); this.render(); });
     root.querySelector("[data-graph-regroup]")?.addEventListener("click", () => { this.graphOpen = new Set(); this.render(); });
     this.bindGraphNew(root);
-    root.querySelectorAll("[data-graph]").forEach(el => el.onclick = () => { const obj = this.findObject(el.dataset.graph); if (obj) { this.noteGraphStep(obj); this.graphSelected = obj; this.graphQuery = ""; this.graphLimit = GRAPH_NODE_STEP; this.render(); } });
+    root.querySelectorAll("[data-graph]").forEach(el => el.onclick = () => { const obj = this.findObject(el.dataset.graph); if (obj) { this.noteGraphStep(obj); this.graphSelected = obj; this.graphQuery = ""; this.graphLimit = GRAPH_NODE_STEP; this.render(); this.graphFocus(); } });
     root.querySelectorAll("[data-more-info]").forEach(el => el.onclick = () => this.moreInfo(el.dataset.moreInfo));
     root.querySelectorAll("[data-ha-path]").forEach(el => el.onclick = ev => { const inner = ev?.target?.closest?.("button, a, summary, .menupop"); if (inner && inner !== el && el.contains(inner)) return; this.navigateHA(el.dataset.haPath); });
     root.querySelectorAll("[data-pref]").forEach(el => el.onclick = () => { const [key, value] = el.dataset.pref.split("|"); if ("findtechOn" in el.dataset && key === "details") this.prefs = { ...this.prefs, findings_tech: true }; this.setPref(key, value); });

@@ -10254,7 +10254,7 @@
 "gfwNoUse": "Housekeeper nenašiel žiadne miesto, ktoré to používa.",
 "gfwFar": "Všimnú si to nepriamo",
 "gfwFarSub": "Používajú niečo, čo pochádza odtiaľto",
-"cpnSubFine": "Všetky integrácie fungujú",
+"cpnSubFine": "Žiadna integrácia nehlási problém",
 "cpnSubBad": "Nefunkčné integrácie: {n}",
 "cpnSubBad1": "1 integrácia nefunguje",
 "cpnSubUpdates": "Aktualizácie: {n}",
@@ -10315,5 +10315,8 @@
 "cpnSpaceApps": "Údaje aplikácií",
 "cpnSpaceFolders": "Priečinky na disku",
 "cpnKinds": "Podľa druhu",
-"cpnKindsSub": "Kliknutie zobrazí len tento druh"
+"cpnKindsSub": "Kliknutie zobrazí len tento druh",
+"gfwUnknown": "Pôvod nie je známy.",
+"cpnWhatIdle": "Žiadny záznam nie je aktívny, sú ignorované alebo vypnuté.",
+"cpnRepoEnd": "Nainštalované. Aktualizácie už nebudú."
 }

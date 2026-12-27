@@ -50,7 +50,7 @@ class InventoryNewMixin {
   invPoint(item) {
     const key = this.objectKey(item), type = item.object_type, device = item.device_id ? this.findObject(`device:${item.device_id}`) : null, usage = e => USAGE_RELATIONS.includes(e.relation);
     const users = this.neighbours(this.edgesTo(key).filter(usage), "source"), needs = this.neighbours(this.edgesFrom(key).filter(usage), "target");
-    const gives = this.neighbours(this.edgesFrom(key).filter(e => !usage(e) && e.relation !== "CONTAINS"), "target"), inside = this.neighbours(this.edgesFrom(key).filter(e => e.relation === "CONTAINS"), "target");
+    const gives = this.neighbours(this.edgesFrom(key).filter(e => ["PROVIDES", "OWNS"].includes(e.relation)), "target"), hangs = this.neighbours(this.edgesFrom(key).filter(e => e.relation === "CONNECTED"), "target"), inside = this.neighbours(this.edgesFrom(key).filter(e => e.relation === "CONTAINS"), "target");
     const area = this.findObject(`area:${this.areaIdOf(item)}`)?.name || "", entry = this.findObject(`config_entry:${item.config_entry_id || item.config_entry_ids?.[0]}`), integ = item.integration_name || entry?.integration_name || this.objectIntegrations(key)[0] || "";
     const broken = (this.data.findings || []).filter(f => this.brokenEntityFinding(f) && this.findingKey(f) === key), tone = this.tone(item.status), calm = tone === "ok" && !broken.length;
     const from = device && device.name ? device.name : type === "device" ? integ : "", since = item.status_since ? this.formatDate(item.status_since) : "";
@@ -68,6 +68,7 @@ class InventoryNewMixin {
         [this.t("reason"), !calm && this.invReason(item) ? this.esc(this.t(item.reason)) : ""], [this.t("label"), this.esc((item.labels || []).map(id => this.findObject(`label:${id}`)?.name || id).join(", "))]],
       extra: this.objectLines("ivnUsers", users.map(([k, r]) => [k, [this.t(k.split(":")[0]), this.t(`relIn_${r}`)].join(" · ")]), key)
         + this.objectLines("ivnUses", needs.map(([k]) => [k, this.findObject(k) ? this.t(k.split(":")[0]) : ""]), key)
+        + this.objectLines("gfw_app", hangs.map(([k]) => [k, ""]), key)
         + this.objectLines("ivnGives", gives.map(([k]) => { const n = k.startsWith("entity:") ? this.userCount(k) : 0; return [k, n ? `${this.t("entity")} · ${this.tCount("ivnUsed", n)}` : this.t(k.split(":")[0])]; }), key)
         + this.objectLines("ivnInside", inside.map(([k]) => [k, ""]), key),
     };

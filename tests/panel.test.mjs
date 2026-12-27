@@ -14386,3 +14386,29 @@ test("the way through the dependencies leads back to where it began", () => {
   const way = el.graph().split('class="gfway"')[1].split("</nav>")[0]; assert.equal((way.match(/data-gf-at="\d"/g) || []).length, 4, "five stations with the one that is open"); assert.equal(el.graphTrail.length, 6);
   click("data-graph", { graph: "device:d1" }); assert.equal(el.graphTrail.length, 1, "a station that is met again shortens the way");
 });
+
+test("findings of the final review of inventory, components and dependencies", async () => {
+  const wrong = [], ok = (name, yes) => { if (!yes) wrong.push(name); }, obj = (object_type, object_id, x = {}) => ({ object_type, object_id, name: object_id, status: "active", ...x }), e = (source, relation, target) => ({ source, relation, target, confidence: "certain" });
+  let { el, click, at } = graphPanelOf(invHome(), { window: { location: { pathname: "/hk", search: "" } } });
+  el.view = "inventory"; el.inventory(); el.wlOpen = "entity:light.lamp"; el.inventory(); el.openGraph(el.findObject("entity:light.lamp")); el.graph(); el.graphBack(); el.inventory();
+  ok("1 the entry stays open", el.wlOpen === "entity:light.lamp");
+  el.view = "graph"; el.graphOrigin = null; el.graphSelected = el.findObject("device:d1"); el.selected = el.graphSelected; el._basePath = "/hk"; let back = 0; el.goBack = () => { back++; }; el.onPopState();
+  ok("2 back closes the page of the object first", back === 1 && el.graphSelected);
+  el.selected = null; el.graphTrail = [el.findObject("entity:light.lamp"), el.findObject("entity:sensor.gone")]; el.graphSelected = el.findObject("device:d1");
+  const next = invHome(); next.objects = next.objects.filter(o => !["d1", "sensor.gone"].includes(o.object_id)); el._hass = { callWS: async () => next }; el.applyUrl = () => {}; await el.load();
+  ok("4 what is gone leaves the way", el.graphSelected === el.findObject("entity:light.lamp") && !el.graphTrail.length);
+  el.graphTrail = [{ ...el.graphSelected }]; el.graphSelected = el.findObject("area:hall"); click("data-graph", { graph: "entity:light.lamp" }); ok("4 a station counts once", !el.graphTrail.length);
+  const objects = [obj("app", "mosq"), obj("config_entry", "m", { domain: "mqtt" }), obj("entity", "sensor.o", { status: "orphaned", platform: "hue" }), obj("area", "k")], edges = [e("config_entry:m", "CONNECTED", "app:mosq")];
+  ({ el, at } = graphPanelOf({ ...DATA, objects, edges, findings: [] }));
+  ok("3 nothing is said about an app", !at("app:mosq").includes(el.t("gfwNobody")) && !at("area:k").includes(el.t("gfwNobody")) && at("entity:sensor.o").includes(el.t("gfwNobody")));
+  ok("7 no origin known", !at("entity:sensor.o").includes(el.t("gfwNoOrigin")));
+  ok("6 an integration does not provide its app", !el.invPoint(objects[1]).extra.includes(el.t("ivnGives")) && el.invPoint(objects[1]).extra.includes("app:mosq"));
+  const many = graphPanelOf({ ...DATA, objects: Array.from({ length: 70 }, (_, i) => obj("entity", `sensor.s${String(i).padStart(2, "0")}`)), edges: [], findings: [] }).el; many.view = "inventory"; many.pages = {}; many.wlOpen = "entity:sensor.s65";
+  ok("10 the table stands on the page of the entry", many.inventory().includes('aria-current="true"'));
+  const { el: c, st, show } = compPanel(); c._sys.hacs = st({ repositories: [{ id: "9", name: "Left", full_name: "a/left", category: "theme", installed_version: "1", available_version: "1", removed: { reason: "x", ignored: true } }] });
+  ok("5 removed is not up to date", !show("hacs", "repository:9").includes(c.t("cpnRepoFine")));
+  c.data = { ...DATA, objects: [obj("config_entry", "i", { domain: "i", status: "ignored" }), obj("config_entry", "p", { domain: "p", status: "problem", state: "setup_retry", status_since: new Date().toISOString() })], edges: [], findings: [], meta: { ...DATA.meta, custom_installed: [] } };
+  ok("9 ignored is not switched off", !show("core", "integration:i").includes(c.t("cpnWhatOff"))); ok("12 not 0 days", !/<b>0<\/b>/.test(show("core").split('data-wl-row="integration:p"')[1].split("data-wl-row=")[0]) && show("core").includes(c.t("ovToday")));
+  c.data = { ...c.data, objects: [] }; c.componentsView(); ok("8 no integration, no praise", !c._wlHead.sub.includes(c.t("cpnSubFine")));
+  assert.deepEqual(wrong, []);
+});

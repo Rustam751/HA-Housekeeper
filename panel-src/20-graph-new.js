@@ -107,21 +107,37 @@ class GraphNewMixin {
       return `<div class="gfgroup" data-gf-group="${id}" role="group" aria-label="${this.esc(label)}"><h3>${label} <span class="pill mute">${this.formatNumber(list.length)}</span></h3>${(all ? list : list.slice(0, GF_SHOWN)).map(n => this.graphNode(n, id)).join("")}${all ? "" : `<button type="button" class="link" data-gf-more="${id}">${this.t("fxMoreN", { n: this.formatNumber(list.length - GF_SHOWN) })}</button>`}</div>`;
     };
     const left = GF_LEFT.map(part).join(""), right = GF_RIGHT.map(part).join(""), none = text => `<p class="factnote">${this.t(text)}</p>`, arrow = '<ha-icon class="gfarrow" icon="mdi:arrow-right" aria-hidden="true"></ha-icon>';
-    const m = this.impact(item, key), sure = m?.certain || 0, maybe = m?.probable || 0, says = !m ? "" : sure && maybe ? this.t("gfwBoth", { n: this.formatNumber(sure), m: this.formatNumber(maybe) }) : sure ? this.tCount("gfwSure", sure) : maybe ? this.tCount("gfwMaybe", maybe) : this.t("gfwNobody");
+    const m = ["entity", "device", "config_entry", "integration"].includes(item.object_type) ? this.impact(item, key) : null, sure = m?.certain || 0, maybe = m?.probable || 0, says = !m ? "" : sure && maybe ? this.t("gfwBoth", { n: this.formatNumber(sure), m: this.formatNumber(maybe) }) : sure ? this.tCount("gfwSure", sure) : maybe ? this.tCount("gfwMaybe", maybe) : this.t("gfwNobody");
     const tone = this.tone(item.status), self = `<div class="gfself">${this.tile(item.object_type, tone === "ok" ? "" : tone)}<b>${this.esc(item.name || item.object_id)}</b><small class="mono">${this.esc(item.object_id)}</small>${says ? `<p>${this.esc(says)}</p>` : ""}</div>`;
     const near = new Set(GF_RIGHT.flatMap(id => [...(groups.get(id)?.keys() || [])])), far = (m?.hits || []).filter(h => !near.has(h.key)), shown = far.length <= GF_SHOWN || open?.all || open?.far ? far : far.slice(0, GF_SHOWN);
     const lines = shown.map(h => { const o = this.findObject(h.key); return this.wlLine(o?.name || h.key.slice(h.key.indexOf(":") + 1), this.t(h.key.split(":")[0]), `<span class="pill ${h.certain ? "red" : "warn"}">${this.t(h.certain ? "certain" : "probable")}</span>`, o ? `data-graph="${this.esc(h.key)}"` : ""); }).join("");
     const more = shown.length < far.length ? `<p class="factnote"><button type="button" class="link" data-gf-more="far">${this.t("fxMoreN", { n: this.formatNumber(far.length - shown.length) })}</button></p>` : "";
-    return `<section class="panel gfflow"><div class="panelhead"><div><h2>${this.t(logic ? "gfwTitleLogic" : "gfwTitle")}</h2><p>${this.t("gfwHint")}</p></div></div><div class="gfcols"><div class="gfcol">${left || none(logic ? "gfwNoCause" : "gfwNoOrigin")}</div>${arrow}${self}${arrow}<div class="gfcol">${right || none(item.object_type === "dashboard" ? "gfwOnlyShows" : logic ? "gfwNoAction" : "gfwNoUse")}</div></div></section>${lines ? this.wlCard(this.t("gfwFar"), this.t("gfwFarSub"), lines + more) : ""}`;
+    return `<section class="panel gfflow"><div class="panelhead"><div><h2>${this.t(logic ? "gfwTitleLogic" : "gfwTitle")}</h2><p>${this.t("gfwHint")}</p></div></div><div class="gfcols"><div class="gfcol">${left || none(logic ? "gfwNoCause" : this.isHelper(item) ? "gfwNoOrigin" : "gfwUnknown")}</div>${arrow}${self}${arrow}<div class="gfcol">${right || none(item.object_type === "dashboard" ? "gfwOnlyShows" : logic ? "gfwNoAction" : "gfwNoUse")}</div></div></section>${lines ? `<div data-gf-card="far">${this.wlCard(this.t("gfwFar"), this.t("gfwFarSub"), lines + more)}</div>` : ""}`;
+  }
+
+  // After a step the focus goes to what came up: the clicked box is gone with the old page.
+  graphFocus(selector = ".wlpage .pathcard h2", at = 0) {
+    const el = this.isClassic() ? null : this.shadowRoot?.querySelectorAll?.(selector)?.[at];
+    if (!el?.focus) return;
+    if (!el.matches("button")) el.setAttribute("tabindex", "-1");
+    el.focus();
+  }
+
+  // After a scan the objects are new ones: the way keeps those that still exist.
+  graphRenew() {
+    const now = o => (o ? this.findObject(this.objectKey(o)) || null : null);
+    this.graphTrail = this.graphTrail.map(now).filter(Boolean);
+    if (this.graphSelected) this.graphSelected = now(this.graphSelected) || this.graphTrail.pop() || null;
+    if (this.graphOrigin?.selected) Object.assign(this.graphOrigin, { selected: now(this.graphOrigin.selected), trail: (this.graphOrigin.trail || []).map(now).filter(Boolean) });
   }
 
   bindGraphNew(root) {
-    root.querySelectorAll("[data-gf-more]").forEach(el => el.onclick = () => { const key = this.objectKey(this.graphSelected); this._gfOpen = { ...(this._gfOpen?.key === key ? this._gfOpen : { key }), [el.dataset.gfMore]: true }; this.render(); });
+    root.querySelectorAll("[data-gf-more]").forEach(el => el.onclick = () => { const key = this.objectKey(this.graphSelected); this._gfOpen = { ...(this._gfOpen?.key === key ? this._gfOpen : { key }), [el.dataset.gfMore]: true }; this.render(); this.graphFocus(el.dataset.gfMore === "far" ? '[data-gf-card="far"] .wlline' : `[data-gf-group="${el.dataset.gfMore}"] .gfnode`, GF_SHOWN); });
     root.querySelectorAll("[data-gf-at]").forEach(el => el.onclick = () => {
       if (el.dataset.gfAt === "home") { this.graphTrail = []; this.graphBack(); return; }
       const at = Number(el.dataset.gfAt), obj = this.graphTrail[at];
       if (!obj) return;
-      this.graphTrail.length = at; this.graphSelected = obj; this.graphLimit = GRAPH_NODE_STEP; this.render();
+      this.graphTrail.length = at; this.graphSelected = obj; this.graphLimit = GRAPH_NODE_STEP; this.render(); this.graphFocus();
     });
   }
 }
@@ -132,7 +148,7 @@ Object.assign(TEXT.de, {
   gfw_trigger: "Auslöser", gfw_condition: "Bedingungen", gfw_startedBy: "Wird gestartet von", gfw_shows: "Zeigt", gfw_device: "Gerät", gfw_integration: "Integration", gfw_area: "Bereich", gfw_app: "Hängt an",
   gfw_controls: "Steuert", gfw_triggers: "Löst aus", gfw_conditionFor: "Ist Bedingung für", gfw_targetedBy: "Wird gesteuert von", gfw_shownOn: "Wird gezeigt auf", gfw_gives: "Liefert", gfw_inside: "Darin", gfw_hangs: "Hängt daran", gfwRest: "Weitere Verbindungen",
   gfwSure: "Fällt es aus, merken das {n} Stellen.", gfwSure1: "Fällt es aus, merkt das 1 Stelle.", gfwMaybe: "Fällt es aus, merken das wahrscheinlich {n} Stellen.", gfwMaybe1: "Fällt es aus, merkt das wahrscheinlich 1 Stelle.", gfwBoth: "Fällt es aus, merken das {n} Stellen sicher und {m} wahrscheinlich.", gfwNobody: "Fällt es aus, merkt es keine bekannte Stelle.",
-  gfwNoCause: "Kein Auslöser bekannt.", gfwNoOrigin: "Direkt in Home Assistant angelegt.", gfwOnlyShows: "Ein Dashboard zeigt nur an.", gfwNoAction: "Kein gesteuertes Objekt bekannt.", gfwNoUse: "Housekeeper findet keine Stelle, die es nutzt.", gfwFar: "Merken es über Umwege", gfwFarSub: "Sie nutzen etwas, das von hier kommt",
+  gfwNoCause: "Kein Auslöser bekannt.", gfwNoOrigin: "Direkt in Home Assistant angelegt.", gfwUnknown: "Keine Herkunft bekannt.", gfwOnlyShows: "Ein Dashboard zeigt nur an.", gfwNoAction: "Kein gesteuertes Objekt bekannt.", gfwNoUse: "Housekeeper findet keine Stelle, die es nutzt.", gfwFar: "Merken es über Umwege", gfwFarSub: "Sie nutzen etwas, das von hier kommt",
 });
 Object.assign(TEXT.en, {
   gfwSub: "What is connected to what?", gfwStart: "Start", gfwWay: "Way", gfwHint: "A click on a box goes on to it", gfwTitle: "Where it comes from and who uses it", gfwTitleLogic: "What goes in and what happens",
@@ -140,5 +156,5 @@ Object.assign(TEXT.en, {
   gfw_trigger: "Triggers", gfw_condition: "Conditions", gfw_startedBy: "Started by", gfw_shows: "Shows", gfw_device: "Device", gfw_integration: "Integration", gfw_area: "Area", gfw_app: "Depends on",
   gfw_controls: "Controls", gfw_triggers: "Triggers", gfw_conditionFor: "Is a condition for", gfw_targetedBy: "Controlled by", gfw_shownOn: "Shown on", gfw_gives: "Provides", gfw_inside: "Inside", gfw_hangs: "Depends on it", gfwRest: "More connections",
   gfwSure: "If it fails, {n} places notice.", gfwSure1: "If it fails, 1 place notices.", gfwMaybe: "If it fails, {n} places probably notice.", gfwMaybe1: "If it fails, 1 place probably notices.", gfwBoth: "If it fails, {n} places notice for certain and {m} probably.", gfwNobody: "If it fails, no known place notices.",
-  gfwNoCause: "No trigger known.", gfwNoOrigin: "Created directly in Home Assistant.", gfwOnlyShows: "A dashboard only shows things.", gfwNoAction: "No controlled object known.", gfwNoUse: "Housekeeper finds no place that uses it.", gfwFar: "Notice it indirectly", gfwFarSub: "They use something that comes from here",
+  gfwNoCause: "No trigger known.", gfwNoOrigin: "Created directly in Home Assistant.", gfwUnknown: "No origin known.", gfwOnlyShows: "A dashboard only shows things.", gfwNoAction: "No controlled object known.", gfwNoUse: "Housekeeper finds no place that uses it.", gfwFar: "Notice it indirectly", gfwFarSub: "They use something that comes from here",
 });

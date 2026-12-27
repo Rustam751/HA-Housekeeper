@@ -9574,7 +9574,7 @@
 "gfwNoUse": "Housekeeper no encuentra ningún sitio que lo use.",
 "gfwFar": "Lo notan de forma indirecta",
 "gfwFarSub": "Usan algo que viene de aquí",
-"cpnSubFine": "Todas las integraciones funcionan",
+"cpnSubFine": "Ninguna integración informa de un problema",
 "cpnSubBad": "{n} integraciones no funcionan",
 "cpnSubBad1": "1 integración no funciona",
 "cpnSubUpdates": "{n} actualizaciones",
@@ -9635,5 +9635,8 @@
 "cpnSpaceApps": "Datos de las aplicaciones",
 "cpnSpaceFolders": "Carpetas en el disco",
 "cpnKinds": "Por tipo",
-"cpnKindsSub": "Un clic muestra solo este tipo"
+"cpnKindsSub": "Un clic muestra solo este tipo",
+"gfwUnknown": "No se conoce el origen.",
+"cpnWhatIdle": "Ninguna entrada está activa: están ignoradas o desactivadas.",
+"cpnRepoEnd": "Instalado. Ya no hay actualizaciones."
 }

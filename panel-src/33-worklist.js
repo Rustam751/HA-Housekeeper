@@ -32,7 +32,7 @@ class WorklistMixin {
      levels: a sentence for each level; without them the rows are grouped by `group` (groupTone: { group: tone } for its number). goodName: what the third level is called here.
      title, hint, listHint, axis, sorts, filters, filterFns, exporter, picking, bulk, pending (its data is not there yet), menuRows, windows, top, side, below, foot, alert (also over an entry that stands alone): optional HTML and options of the list. */
   worklist(p) {
-    const key = `${p.id}|${p.tab}`;
+    const key = `${p.id}|${p.tab}`, asked = !this._wlFor;
     // Another page or tab starts closed; what the address asked for (no page yet) stays open.
     // While the page loads its tab may still change: nothing is closed then.
     if (this._wlFor !== key && !p.state && !p.pending) { if (this._wlFor) { this.wlOpen = ""; this.wlLevel = ""; this.wlPick = false; } this._wlFor = key; }
@@ -55,6 +55,7 @@ class WorklistMixin {
     const foldable = Boolean(p.levels) && ranked && !narrowed && todo, unfolded = !foldable || this.foldOpen("wl_good", mode !== "single");
     let nav = unfolded ? shown : shown.filter(item => item.level !== "good");
     if (this.wlOpen && !nav.some(item => item.id === this.wlOpen) && shown.some(item => item.id === this.wlOpen)) nav = shown;
+    if (asked) this.wlTurn(id, (unfolded ? shown : shown.filter(item => item.level !== "good")).map(item => item.id));
     const pg = this.paginate(id, unfolded ? shown : shown.filter(item => item.level !== "good"));
     const current = this.wlCurrent(nav, pg.rows[0]);
     this._wlNav = nav; this._wlId = id; this._wlRows = pg.rows;
@@ -64,6 +65,9 @@ class WorklistMixin {
     const cols = mode === "single" || bare ? "single" : wide && detail && side ? "wide" : "split";
     return frame(`${p.top || ""}${p.levels ? this.wlLevels(p) : p.cells ? this.wlCells(p.cells, st) : ""}<div class="fxcols"><div class="fxmain">${list}${p.below || ""}</div>${detail}${side && (!detail || cols === "wide") ? `<div class="fxside">${side}</div>` : ""}</div>`, ` ${cols}`);
   }
+
+  // The list turns to the page the open entry stands on.
+  wlTurn(list, ids) { const at = this.wlOpen ? ids.indexOf(this.wlOpen) : -1; if (at >= 0) this.pages[list] = Math.floor(at / this.pageSize) + 1; }
 
   wlHeadOf(p) { this._wlHead = { sub: p.state || (p.body && !p.side) ? "" : p.sub || "", at: p.at || null, loading: Boolean(p.loading), refresh: p.refresh || "", hint: p.refreshHint || "", exportId: p.state ? "" : p.exportId || "", scan: Boolean(p.scan), extra: p.headExtra || "" }; }
 

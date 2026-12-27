@@ -152,7 +152,7 @@ class HAHousekeeperPanel extends HTMLElement {
   // The browser's back button steps back inside the panel. One history entry is kept in front of
   // the panel's own back steps while there is somewhere to go back to.
   canGoBack() {
-    return Boolean(this.view === "graph" ? this.graphTrail?.length || this.graphOrigin || (this.graphSelected && !this.isClassic()) : this.selected || this.bpOpen || this.fxAlone() || this.wlAlone() || this.viewTrail?.length);
+    return Boolean(this.selected ? true : this.view === "graph" ? this.graphTrail?.length || this.graphOrigin || (this.graphSelected && !this.isClassic()) : this.bpOpen || this.fxAlone() || this.wlAlone() || this.viewTrail?.length);
   }
 
   onPopState() {
@@ -160,8 +160,8 @@ class HAHousekeeperPanel extends HTMLElement {
     if (this._dialogPop) { this._dialogPop = false; return; }
     this._guard = false;
     if (this._gone || window.location.pathname !== this._basePath || !this.canGoBack()) return;
-    if (this.view === "graph") this.graphBack();
-    else if (this.selected) this.goBack();
+    if (this.selected) this.goBack(); // the page of an object lies over the one it was opened from
+    else if (this.view === "graph") this.graphBack();
     else if (this.bpOpen) { this.bpOpen = ""; this.render(); }
     else if (this.fxAlone()) this.fxClose();
     else if (this.wlAlone()) this.wlClose();
@@ -268,6 +268,7 @@ class HAHousekeeperPanel extends HTMLElement {
         this.selected = this.findObject(openKey) || null;
         this.trail = this.selected ? trailKeys.map(key => this.findObject(key)).filter(Boolean) : [];
       }
+      this.graphRenew();
       this.applyUrl();
       if (openKey && this.selected) this.openObject(this.selected);
     } catch (err) {
@@ -376,7 +377,7 @@ class HAHousekeeperPanel extends HTMLElement {
   openGraph(obj) {
     if (!obj) return;
     if (this.selected) this._tabOf.set(this.objectKey(this.selected), this.detailTab);
-    this.graphOrigin = { view: this.view, selected: this.selected, trail: this.trail, tab: this.detailTab, scroll: this.rememberScroll() };
+    this.graphOrigin = { view: this.view, selected: this.selected, trail: this.trail, tab: this.detailTab, scroll: this.rememberScroll(), beside: [this._wlFor, this.wlOpen, this.wlLevel, this.wlPick] };
     this.graphTrail = [];
     this.graphSelected = obj; this.graphQuery = ""; this.graphLimit = GRAPH_NODE_STEP;
     this.view = "graph"; this.selected = null; this.trail = [];
@@ -385,7 +386,7 @@ class HAHousekeeperPanel extends HTMLElement {
 
   // Going to another node of the graph keeps the one left behind for "back".
   noteGraphStep(obj) {
-    const met = this.isClassic() ? -1 : this.graphTrail.indexOf(obj);
+    const key = this.objectKey(obj), met = this.isClassic() ? -1 : this.graphTrail.findIndex(o => this.objectKey(o) === key);
     if (met >= 0) { this.graphTrail.length = met; return; } // the way of the new form names each station once
     if (this.graphSelected && this.graphSelected !== obj) this.graphTrail.push(this.graphSelected);
   }
@@ -411,6 +412,7 @@ class HAHousekeeperPanel extends HTMLElement {
     if (!from) { if (!this.isClassic()) { this.graphSelected = null; this.render(); } return; } // to the start
     this.view = from.view; this.selected = from.selected; this.trail = from.trail;
     this.detailTab = from.tab || "overview";
+    if (from.beside) [this._wlFor, this.wlOpen, this.wlLevel, this.wlPick] = from.beside; // the entry that was open beside its list
     this.render();
     this.restoreScroll(from.scroll);
   }
@@ -1475,7 +1477,7 @@ class HAHousekeeperPanel extends HTMLElement {
     root.querySelectorAll("[data-graph-group]").forEach(el => el.onclick = () => { this.graphOpen.add(el.dataset.graphGroup); this.render(); });
     root.querySelector("[data-graph-regroup]")?.addEventListener("click", () => { this.graphOpen = new Set(); this.render(); });
     this.bindGraphNew(root);
-    root.querySelectorAll("[data-graph]").forEach(el => el.onclick = () => { const obj = this.findObject(el.dataset.graph); if (obj) { this.noteGraphStep(obj); this.graphSelected = obj; this.graphQuery = ""; this.graphLimit = GRAPH_NODE_STEP; this.render(); } });
+    root.querySelectorAll("[data-graph]").forEach(el => el.onclick = () => { const obj = this.findObject(el.dataset.graph); if (obj) { this.noteGraphStep(obj); this.graphSelected = obj; this.graphQuery = ""; this.graphLimit = GRAPH_NODE_STEP; this.render(); this.graphFocus(); } });
     root.querySelectorAll("[data-more-info]").forEach(el => el.onclick = () => this.moreInfo(el.dataset.moreInfo));
     root.querySelectorAll("[data-ha-path]").forEach(el => el.onclick = ev => { const inner = ev?.target?.closest?.("button, a, summary, .menupop"); if (inner && inner !== el && el.contains(inner)) return; this.navigateHA(el.dataset.haPath); });
     root.querySelectorAll("[data-pref]").forEach(el => el.onclick = () => { const [key, value] = el.dataset.pref.split("|"); if ("findtechOn" in el.dataset && key === "details") this.prefs = { ...this.prefs, findings_tech: true }; this.setPref(key, value); });

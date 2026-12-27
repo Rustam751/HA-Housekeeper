@@ -7,7 +7,7 @@ class ComponentsNewMixin {
   componentsViewNew({ apps, core, custom, repos, hacsSt, open, html }) {
     const st = this.sysState(open === "hacs" ? "hacs" : "storage"), pending = list => list.filter(r => r.pending_update).length;
     const bad = [...core, ...custom].filter(g => g.status === "problem").length, updates = apps.filter(a => a.update_available).length + (hacsSt?.data ? pending(repos) : custom.filter(g => g.hacs?.pending_update).length);
-    const sub = [bad ? this.tCount("cpnSubBad", bad) : this.t("cpnSubFine"), updates ? this.tCount("cpnSubUpdates", updates) : ""].filter(Boolean).join(" · ");
+    const sub = [bad ? this.tCount("cpnSubBad", bad) : core.length + custom.length ? this.t("cpnSubFine") : "", updates ? this.tCount("cpnSubUpdates", updates) : ""].filter(Boolean).join(" · ");
     const page = { id: "components", tab: open, tabs: [], top: html, sub, at: st.at, loading: st.loading, refresh: `data-sys-refresh="${open === "hacs" ? "hacs" : "storage"}"`, items: [] };
     if (open === "hacs" && !hacsSt.data) return this.worklist({ ...page, state: hacsSt.error ? this.notice("err", hacsSt.error) : this.skeleton("hacsLoading") });
     const items = this.compPoints(open, { apps, ints: open === "custom" ? custom : core, repos }), use = open === "core" ? null : this.usageParts(items, x => x.use);
@@ -73,7 +73,7 @@ class ComponentsNewMixin {
     return {
       id: key, object: key, source: g, step, use, hacs, name: g.name, icon: g.custom ? "mdi:puzzle-plus-outline" : "mdi:puzzle-outline", search: `${g.name} ${g.domain} ${g.entries.map(e => e.name || "").join(" ")}`,
       ents: g.entities, devices: g.devices, version: g.version || "", avail: g.avail, bytes: g.bytes, line: this.esc(line.filter(Boolean).join(" · ")),
-      ...(step === "bad" ? (days === null ? {} : { value: n(days), unit: this.t(days === 1 ? "cpnDay" : "cpnDays") }) : step === "update" ? { value: hacs.available_version || "", unit: this.t("cpnNew") } : { value: n(g.entities), unit: this.t(g.entities === 1 ? "entity" : "entities") }),
+      ...(step === "bad" ? (days === null ? {} : !days ? { value: this.t("ovToday"), unit: "" } : { value: n(days), unit: this.t(days === 1 ? "cpnDay" : "cpnDays") }) : step === "update" ? { value: hacs.available_version || "", unit: this.t("cpnNew") } : { value: n(g.entities), unit: this.t(g.entities === 1 ? "entity" : "entities") }),
       menu: () => this.compMenu(key, repo), detail: () => this.compIntDetail(g, { key, repo, use, hacs, broken, why, look, off, step }),
     };
   }
@@ -82,7 +82,7 @@ class ComponentsNewMixin {
     const esc = v => this.esc(v), name = g.name, path = this.haPath(this.findObject(key) || { object_type: "integration", domain: g.domain }), users = use?.sources || this.usageSources(g.domain);
     const ids = new Set(broken.map(e => e.object_id)), parts = broken.length ? this.data.objects.filter(o => (o.object_type === "entity" && ids.has(o.config_entry_id)) || (o.object_type === "device" && (o.config_entry_ids || []).some(id => ids.has(id)))).map(o => this.objectKey(o)) : [];
     const hurt = broken.length ? this.fcUsers(this.objectKey(broken[0]), parts.concat(broken.map(e => this.objectKey(e)))).map(u => this.findObject(u.source)?.name || u.source) : [];
-    const what = why ? broken.map(e => esc(`${g.entries.length > 1 ? `${e.name || e.object_id}: ` : ""}${this.problemWhy(e).text}`)) : look ? esc(this.t(`cpnWhat_${look}`, { name, reason: repo?.removed?.reason || "–" })) : step === "update" ? esc(this.t("cpnWhatUpdate", { name })) : off ? this.t("cpnWhatOff") : esc(this.tCount("cpnWhatRuns", g.entities));
+    const what = why ? broken.map(e => esc(`${g.entries.length > 1 ? `${e.name || e.object_id}: ` : ""}${this.problemWhy(e).text}`)) : look ? esc(this.t(`cpnWhat_${look}`, { name, reason: repo?.removed?.reason || "–" })) : step === "update" ? esc(this.t("cpnWhatUpdate", { name })) : off ? this.t(g.entries.some(e => e.status === "ignored") ? "cpnWhatIdle" : "cpnWhatOff") : esc(this.tCount("cpnWhatRuns", g.entities));
     const means = why ? [why.app ? this.t("whyAppNote") : this.t(broken.some(e => e.device_count) ? "cpnMeansDevices" : "cpnMeansValues"), hurt.length ? esc(this.t("cpnHurt", { names: this.compNames(hurt) })) : ""] : look ? this.t(look === "idle" ? "usageX_idle" : look === "archived" ? "archRiskInt" : "hacsTodoHint1") : "";
     const action = why ? (why.app ? this.compGo("whyOpenApp", `data-object="${esc(this.objectKey(why.app))}"`, "") : broken[0].reauth && path ? this.compGo("cpnLogin", `data-ha-path="${esc(path)}"`) : this.compGo("whyOpenEntry", `data-object="${esc(this.objectKey(broken[0]))}"`, ""))
       : look === "idle" ? this.compGo("cpnSetUp", 'data-ha-path="/config/integrations/dashboard"') : repo && (look || step === "update") ? this.compGo(look ? "hacsOpenInHacs" : "cpnSeeUpdate", this.compHacsPath(repo)) : "";
@@ -141,7 +141,7 @@ class ComponentsNewMixin {
       line: this.esc([kind, said, look ? "" : this.compNoted(r)].filter(Boolean).join(" · ")), ...(r.pending_update ? { value: r.available_version || "", unit: this.t("cpnNew") } : { value: r.installed_version || "", unit: r.installed_version ? this.t("cpnInstalled") : "" }),
       menu: () => this.compMenu(key, r),
       detail: () => ({
-        figure: "", what: [look ? this.esc(this.t(`cpnWhat_${look}`, { name, reason: r.removed?.reason || "–" })) : r.pending_update ? "" : this.t("cpnRepoFine"), r.pending_update ? this.esc(this.t("cpnWhatUpdate", { name })) : ""],
+        figure: "", what: [look ? this.esc(this.t(`cpnWhat_${look}`, { name, reason: r.removed?.reason || "–" })) : r.pending_update ? "" : this.t(r.removed || r.archived ? "cpnRepoEnd" : "cpnRepoFine"), r.pending_update ? this.esc(this.t("cpnWhatUpdate", { name })) : ""],
         means: !look ? "" : this.t(look === "idle" ? "usageX_idle" : look === "none" ? "cpnCardNone" : look === "archived" ? (r.category === "plugin" ? "archRiskCard" : "archRiskInt") : "hacsTodoHint1"),
         action: this.compGo(r.pending_update && !look ? "cpnSeeUpdate" : "hacsOpenInHacs", this.compHacsPath(r), look || r.pending_update ? "cpnGoHint" : "", Boolean(look || r.pending_update)), extra: `${this.compSteps(r)}${this.compUsers(use?.sources || [], use, key)}`,
         facts: [[this.t("hacsColKind"), this.esc(kind)], [this.t("compColVersion"), this.esc(this.compFrom(r) || r.installed_version || "")], [this.t("hacsColState"), this.t(this.hacsState(r).key) + (r.known ? `, ${this.t("archKnown")}` : "")], [this.t("cpnSource"), `<span class="mono">${this.esc(r.full_name)}</span>`]],
@@ -169,26 +169,26 @@ class ComponentsNewMixin {
 }
 
 Object.assign(TEXT.de, {
-  cpnSubFine: "Alle Integrationen laufen", cpnSubBad: "{n} Integrationen laufen nicht", cpnSubBad1: "1 Integration läuft nicht", cpnSubUpdates: "{n} Updates", cpnSubUpdates1: "1 Update",
+  cpnSubFine: "Keine Integration meldet ein Problem", cpnSubBad: "{n} Integrationen laufen nicht", cpnSubBad1: "1 Integration läuft nicht", cpnSubUpdates: "{n} Updates", cpnSubUpdates1: "1 Update",
   cpn_bad: "Läuft nicht", cpn_look: "Ansehen", cpn_update: "Update da", cpn_ok: "Läuft", cpn_off: "Ausgeschaltet",
   cpnTitle_apps: "Deine Apps", cpnHint_apps: "Mit CPU, Arbeitsspeicher und Daten", cpnTitle_core: "Core-Integrationen", cpnHint_core: "Von Home Assistant mitgeliefert", cpnTitle_custom: "Custom-Integrationen", cpnHint_custom: "Selbst installiert, mit eigener Version", cpnTitle_hacs: "Aus HACS installiert", cpnHint_hacs: "Integrationen, Karten und Themes",
   cpnOf: "{n} von {m} Einträgen", cpnDays: "Tage", cpnDay: "Tag", cpnNew: "neu", cpnInstalled: "installiert", cpnDevices: "{n} Geräte", cpnDevices1: "1 Gerät", cpnEntities: "{n} Entitäten", cpnEntities1: "1 Entität", cpnSource: "Quelle", cpnHangs: "Hängt daran",
   cpnLook_removed: "Aus HACS entfernt, bekommt keine Updates mehr", cpnLook_archived: "Wird nicht mehr gepflegt, aber noch benutzt", cpnLook_idle: "Installiert, aber nicht eingerichtet", cpnLook_none: "Auf keinem Dashboard gefunden",
   cpnWhat_removed: "HACS hat {name} aus seiner Liste genommen. Grund: {reason}", cpnWhat_archived: "{name} ist archiviert. Es kommen keine Updates mehr, und du benutzt es noch.", cpnWhat_idle: "{name} ist installiert, läuft aber nicht.", cpnWhat_none: "Kein Dashboard nutzt {name}.",
-  cpnWhatUpdate: "Für {name} gibt es eine neuere Version.", cpnWhatOff: "Alle Einträge sind ausgeschaltet.", cpnWhatRuns: "Läuft und liefert {n} Entitäten.", cpnWhatRuns1: "Läuft und liefert 1 Entität.", cpnRepoFine: "Installiert und auf dem neuesten Stand.",
+  cpnWhatUpdate: "Für {name} gibt es eine neuere Version.", cpnWhatOff: "Alle Einträge sind ausgeschaltet.", cpnWhatIdle: "Kein Eintrag ist aktiv, sie sind ignoriert oder ausgeschaltet.", cpnWhatRuns: "Läuft und liefert {n} Entitäten.", cpnWhatRuns1: "Läuft und liefert 1 Entität.", cpnRepoFine: "Installiert und auf dem neuesten Stand.", cpnRepoEnd: "Installiert. Es kommen keine Updates mehr.",
   cpnMeansDevices: "Ihre Geräte reagieren bis dahin womöglich nicht.", cpnMeansValues: "Ihre Werte fehlen bis dahin womöglich.", cpnHurt: "Daran hängen: {names}.", cpnCardNone: "Housekeeper erkennt nicht jede Verwendung. Prüf es kurz, bevor du etwas entfernst.",
   hacsTodoHint1: "Es läuft weiter, bekommt aber keine Updates mehr.", cpnAppRuns: "Die App läuft.", cpnAppStopped: "Die App ist gestoppt.", cpnAppOnDemand: "Das ist in Ordnung, wenn du sie nur bei Bedarf startest.", cpnAppNeeded: "Eine Integration, die vermutlich an ihr hängt, läuft gerade nicht.",
   cpnLogin: "Neu anmelden", cpnSetUp: "Einrichten", cpnSeeUpdate: "Update ansehen", cpnGoHint: "Öffnet Home Assistant. Housekeeper ändert hier nichts.",
   cpnMost: "Liefert am meisten", cpnMostSub: "Entitäten je Integration", cpnSpace: "Am meisten Platz", cpnSpaceApps: "Daten der Apps", cpnSpaceFolders: "Ordner auf der Platte", cpnKinds: "Nach Art", cpnKindsSub: "Ein Klick zeigt nur diese Art",
 });
 Object.assign(TEXT.en, {
-  cpnSubFine: "All integrations run", cpnSubBad: "{n} integrations do not run", cpnSubBad1: "1 integration does not run", cpnSubUpdates: "{n} updates", cpnSubUpdates1: "1 update",
+  cpnSubFine: "No integration reports a problem", cpnSubBad: "{n} integrations do not run", cpnSubBad1: "1 integration does not run", cpnSubUpdates: "{n} updates", cpnSubUpdates1: "1 update",
   cpn_bad: "Does not run", cpn_look: "Have a look", cpn_update: "Update available", cpn_ok: "Runs", cpn_off: "Switched off",
   cpnTitle_apps: "Your apps", cpnHint_apps: "With CPU, memory and data", cpnTitle_core: "Core integrations", cpnHint_core: "Part of Home Assistant", cpnTitle_custom: "Custom integrations", cpnHint_custom: "Installed by you, with a version of their own", cpnTitle_hacs: "Installed from HACS", cpnHint_hacs: "Integrations, cards and themes",
   cpnOf: "{n} of {m} entries", cpnDays: "days", cpnDay: "day", cpnNew: "new", cpnInstalled: "installed", cpnDevices: "{n} devices", cpnDevices1: "1 device", cpnEntities: "{n} entities", cpnEntities1: "1 entity", cpnSource: "Source", cpnHangs: "Depends on it",
   cpnLook_removed: "Removed from HACS, gets no more updates", cpnLook_archived: "No longer maintained, but still in use", cpnLook_idle: "Installed, but not set up", cpnLook_none: "Found on no dashboard",
   cpnWhat_removed: "HACS took {name} out of its list. Reason: {reason}", cpnWhat_archived: "{name} is archived. There are no more updates, and you still use it.", cpnWhat_idle: "{name} is installed but does not run.", cpnWhat_none: "No dashboard uses {name}.",
-  cpnWhatUpdate: "There is a newer version of {name}.", cpnWhatOff: "All entries are switched off.", cpnWhatRuns: "Runs and provides {n} entities.", cpnWhatRuns1: "Runs and provides 1 entity.", cpnRepoFine: "Installed and up to date.",
+  cpnWhatUpdate: "There is a newer version of {name}.", cpnWhatOff: "All entries are switched off.", cpnWhatIdle: "No entry is active, they are ignored or switched off.", cpnWhatRuns: "Runs and provides {n} entities.", cpnWhatRuns1: "Runs and provides 1 entity.", cpnRepoFine: "Installed and up to date.", cpnRepoEnd: "Installed. There are no more updates.",
   cpnMeansDevices: "Its devices may not respond until then.", cpnMeansValues: "Its values may be missing until then.", cpnHurt: "These depend on it: {names}.", cpnCardNone: "Housekeeper does not recognise every use. Have a quick look before you remove anything.",
   hacsTodoHint1: "It keeps running but gets no more updates.", cpnAppRuns: "The app is running.", cpnAppStopped: "The app is stopped.", cpnAppOnDemand: "That is fine if you only start it when you need it.", cpnAppNeeded: "An integration that probably depends on it does not run at the moment.",
   cpnLogin: "Sign in again", cpnSetUp: "Set up", cpnSeeUpdate: "Look at the update", cpnGoHint: "Opens Home Assistant. Housekeeper changes nothing here.",

@@ -9604,7 +9604,7 @@
 "gfwNoUse": "c93363b0",
 "gfwFar": "410b09e3",
 "gfwFarSub": "b86512d7",
-"cpnSubFine": "1034fdc8",
+"cpnSubFine": "812d8361",
 "cpnSubBad": "abd94745",
 "cpnSubBad1": "8c1e4527",
 "cpnSubUpdates": "1978982c",
@@ -9665,7 +9665,10 @@
 "cpnSpaceApps": "6710e8cc",
 "cpnSpaceFolders": "4cf6910d",
 "cpnKinds": "a6686d8c",
-"cpnKindsSub": "37d6a75d"
+"cpnKindsSub": "37d6a75d",
+"gfwUnknown": "088f9103",
+"cpnWhatIdle": "d02fb9e3",
+"cpnRepoEnd": "2e27051f"
 },
 "setup": {
 "title": "644c2647",

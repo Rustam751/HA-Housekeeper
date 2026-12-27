@@ -136,6 +136,7 @@ class InventoryMixin {
     const st = this.invState();
     const filteredRows = this.filtered();
     const rows = this.selOnlyOn("inventory", this.invSel?.size || 0) ? filteredRows.filter(r => this.invSel.has(r.object_id)) : filteredRows;
+    if (!this.isClassic() && !this._wlFor) this.wlTurn("inventory", rows.map(item => this.objectKey(item))); // the address asked for an entry
     const pg = this.paginate("inventory", rows);
     this._invPage = pg.rows.filter(item => this.invSelectable(item)).map(item => item.object_id);
     const { types, statuses, labels } = this.memo("facets", [], () => ({
