@@ -13874,3 +13874,18 @@ test("an answer for several cards is counted as such, and a limit is taken back 
   assert.equal(env.asked("set_stale_limit").length, 0);
   assert.deepEqual(toasts, [el.t("tourLimitWait")]);
 });
+
+test("a jump opens the new list at its part and leaves nothing from before", () => {
+  const { el } = panel("en"), id = "wl_cleanup_way", filters = () => JSON.stringify(el.lv[id].f);
+  el.prefs.pages = "new"; el.render = () => {};
+  const st = el.lvState(id, "rank", "asc"); st.q = "old"; st.f = { integ: ["mqtt"] }; el.wlOpen = "entity:x"; el.wlPick = true;
+  el.jumpInto("cleanup", { step: "remove" });
+  assert.equal(`${el.lv[id].q}|${filters()}|${el.wlOpen}|${el.wlPick}|${el.viewTab.cleanup}`, '|{"step":["remove"]}||false|way');
+  el.jumpInto("cleanup", { tab: "stats" });
+  assert.equal(`${filters()}|${el.viewTab.cleanup}`, '{"step":["remove"]}|stats', "another tab leaves the list alone");
+  el.jumpInto("exceptions", { kind: "rule" });
+  assert.equal(JSON.stringify(el.lvState("wl_exceptions_list", "rank", "asc").f), '{"kind":["rule"]}', "a list not drawn yet takes the filter when it is");
+  el.prefs.pages = "classic"; st.q = "kept"; el.viewTab = {};
+  el.jumpInto("cleanup", { step: "wait" });
+  assert.equal(`${st.q}|${filters()}|${el.viewTab.cleanup}`, 'kept|{"step":["remove"]}|undefined', "the classic page knows nothing of it");
+});

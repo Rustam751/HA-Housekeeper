@@ -4,11 +4,22 @@
 const WL_LEVELS = ["now", "soon", "good"], WL_TONE = { now: "red", soon: "warn", good: "ok" };
 const WL_CELL = { red: "now", warn: "soon", ok: "fine", mute: "whenever" };
 // The pages whose forms stand in the place of the list: what is open there.
-const WL_FORMS = { persons: ["phoneSwap", "personLeaves"], monitor: ["monitorForm", "monitorSelected"], reminders: ["remDraft"], changes: ["noteDraft"] };
+const WL_FORMS = { persons: ["phoneSwap", "personLeaves"], monitor: ["monitorForm", "monitorSelected"], reminders: ["remDraft"], changes: ["noteDraft"], repair: ["repairTask"], exceptions: ["excForm", "vacOpen"] };
+// The tab with the list on the pages that others lead to by its parts.
+const WL_HOME = { cleanup: "way", journal: "plans", repair: "list", exceptions: "list" };
 
 class WorklistMixin {
   // A page in the new form is on screen: not the classic one, not the page of an object, not an assistant over the full width.
   wlOn() { return REBUILT_VIEWS.includes(this.view) && this.view !== "findingsNav" && !this.selected && !this.isClassic() && !this.fcWizOn() && !this.bpOpen && !(WL_FORMS[this.view] || []).some(key => this[key]); }
+  // Leads to one part of such a list. What was looked for there before is taken away: it would hide what the jump speaks of.
+  jumpInto(view, { tab = "", step = "", kind = "" } = {}) {
+    if (this.isClassic()) return;
+    const home = WL_HOME[view], open = tab || home, id = `wl_${view}_${open}`, f = { ...(step && { step: [step] }), ...(kind && { kind: [kind] }) };
+    (this.viewTab ||= {})[view] = open;
+    this.wlOpen = this._wlFor = this.wlLevel = ""; this.wlPick = false; this.pages = {};
+    if (open !== home) return;
+    if (this.lv[id]) { Object.assign(this.lv[id], { q: "", f }); this.persistLv(id); } else (this._lfPending ||= {})[id] = f;
+  }
   wlAlone() { return Boolean(this.wlOpen) && Boolean(this.data) && this.wlOn() && this.fxMode() === "single"; }
 
   /* The page of one tab.
@@ -178,9 +189,9 @@ class WorklistMixin {
     root.querySelectorAll("[data-wl-filter]").forEach(el => el.onclick = () => { const [name, value] = el.dataset.wlFilter.split("|"), st = this.lv[this._wlId]; if (!st) return; if (el.closest?.(".fxside")) this.clCheck = ""; const on = this.lfList(st.f[name]).includes(value); if (on) delete st.f[name]; else st.f[name] = [value]; this.persistLv(this._wlId); this.wlOpen = ""; this.wlLevel = ""; this.pages = {}; this.render(); });
     root.querySelector("[data-wl-pick]")?.addEventListener("click", () => {
       // Switched off, the choice goes with it: it would keep the boxes on screen.
-      const on = this.wlPick || this._wlPicking, chosen = { recorder: this.excludeSel, policies: this.polSel, batteries: this.batSel, autopause: this.apSel, reminders: this.remSel }[this.view];
+      const on = this.wlPick || this._wlPicking, chosen = { recorder: this.excludeSel, policies: this.polSel, batteries: this.batSel, autopause: this.apSel, reminders: this.remSel, cleanup: this.cleanupSel, journal: this.mergeSel }[this.view];
       this.wlPick = !on;
-      if (on) { chosen?.clear(); this.batBulk = null; }
+      if (on) { chosen?.clear(); this.batBulk = null; if (this.view === "exceptions") { for (const set of [this.excSel, this.decSel, this.markSel]) set?.clear(); this.markBulk = null; } }
       this.render();
     });
   }
