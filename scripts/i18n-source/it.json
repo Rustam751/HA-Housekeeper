@@ -8950,7 +8950,15 @@
 "store_hints": "8607029b",
 "storeText_hints": "cfbe48b7",
 "store_backup_auto": "713a8d79",
-"storeText_backup_auto": "b9075fee"
+"storeText_backup_auto": "b9075fee",
+"tourLeft": "79a52ba9",
+"tourLeftNone": "8e8740d1",
+"tourLeftNone1": "34388aec",
+"tourCardsLabel": "a52fcbbc",
+"tourFold": "8c1d1f76",
+"tourDoneHead": "66559035",
+"tourMore": "e4e44409",
+"tourSkippedTag": "389595a4"
 },
 "setup": {
 "title": "644c2647",

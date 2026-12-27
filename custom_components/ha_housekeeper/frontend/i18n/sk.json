@@ -9585,5 +9585,13 @@
 "store_hints": "Upozornenia na opravy",
 "storeText_hints": "Ktoré upozornenia zobrazuje Housekeeper v opravách Home Assistanta.",
 "store_backup_auto": "Automatické čistenie záloh",
-"storeText_backup_auto": "Či Housekeeper sám maže vlastné zálohy a podľa akého pravidla."
+"storeText_backup_auto": "Či Housekeeper sám maže vlastné zálohy a podľa akého pravidla.",
+"tourLeft": "zostáva {n} z {m} kariet",
+"tourLeftNone": "Všetky karty sú zodpovedané ({m})",
+"tourLeftNone1": "Karta je zodpovedaná",
+"tourCardsLabel": "Karty",
+"tourFold": "Karty (zostáva {n})",
+"tourDoneHead": "Zodpovedané",
+"tourMore": "Zobraziť ďalšie ({n})",
+"tourSkippedTag": "preskočená"
 }

@@ -767,6 +767,7 @@ class FirstCleanupMixin {
 
   // The figure at the right of a card: how many are left in its stage, and the skipped ones with the way to them.
   fcCardPos(n, left) {
+    if (this.tourOn()) return ""; // the list beside the card says it, with the skipped ones in it
     const skipped = this.fcSkippedCards(n);
     const wait = skipped ? ` · ${this.t("fcPosSkipped", { n: this.formatNumber(skipped) })} · <button type="button" class="linkbtn" data-fc-again>${this.t("fcPosAgain")}</button>` : "";
     // The head row names the stage or step already, so the figure needs neither word.
@@ -1323,6 +1324,8 @@ class FirstCleanupMixin {
 
   wizardView() {
     this.ensureFirstCleanup();
+    // The form of the settings › View: the new one lays the cards out beside their list, the head row is the same.
+    const fresh = !this.isClassic();
     if (this.fc) this.fcEnsureShape();
     const fc = this.fc;
     // Every page of the tour has one head row: the title, the stages, a figure, the way out and the menu.
@@ -1353,7 +1356,8 @@ class FirstCleanupMixin {
       const end = this.fcShort() ? this.fcShortEnd() : this.fcFinish();
       return `<div class="stack fcstack">${error}<div class="tourtop">${title}${this.fcTourSteps(n)}<span class="tourcount"></span>${back()}${toast}</div>${this.fcReleasedPanel(n)}${this.fcEditPanel()}${end.replace("<!--tourbar-->", () => bar)}</div>`;
     }
-    const count = this.stageCount(n), look = this.fcWiz.look;
+    const count = this.stageCount(n), look = this.fcWiz.look, tour = fresh && !look && !this.fcWiz.history ? { list: this.tourCards(n) } : null;
+    if (tour) tour.at = this.tourAt(n, tour.list);
     const head = `<section class="panel fchead"><div class="pad"><div class="fcheadrow"><div><small class="fceyebrow">${this.fcShort() ? this.t("fcShortStep", { n: this.fcSteps().indexOf(n) + 1 }) : this.t("fcStageOf", { n })}</small><h2>${this.t(`fcStage${n}`)}</h2></div><span class="pill ${count ? "warn" : "ok"}">${count ? this.fcStagePill(n) : this.t(this.fcWord("fcStageClear", "fcStepClear"))}</span></div><p>${this.t(`fcStage${n}Hint`)}</p></div></section>`;
     let body;
     if (this.fcWiz.history) body = this.fcHistoryPanel();
@@ -1389,10 +1393,11 @@ class FirstCleanupMixin {
     const menuBack = this.fcBefore(n) ? `<button type="button" class="menuitem" data-fc-goto="${this.fcBefore(n)}"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("fcBack")}</button>` : "";
     const menu = `<details class="rowmenu fcmenu"><summary aria-label="${this.esc(this.t("rowMenu"))}"><ha-icon icon="mdi:dots-vertical"></ha-icon></summary><div class="menupop">${menuPrev}${menuBack}${menuList}${menuStage}<button type="button" class="menuitem" data-fc-history="1"><ha-icon icon="mdi:history"></ha-icon>${this.t("fcHistory")}</button>${activity}<button type="button" class="menuitem" data-fc-reset><ha-icon icon="mdi:restart"></ha-icon>${this.t("fcReset")}</button></div></details>`;
     // Pause and the menu stand in the head row; the foot holds only the way on.
-    const top = `<div class="tourtop">${title}${this.fcTourSteps(n)}${counter}<button type="button" class="btn quiet" data-fc-exit title="${this.esc(this.t("fcExit"))}">${this.t("fcPause")}</button>${menu}${toast}</div>${this.fcReleasedPanel(n)}`;
+    const top = `<div class="tourtop">${title}${this.fcTourSteps(n)}${tour ? '<span class="tourcount"></span>' : counter}<button type="button" class="btn quiet" data-fc-exit title="${this.esc(this.t("fcExit"))}">${this.t("fcPause")}</button>${menu}${toast}</div>${this.fcReleasedPanel(n)}`;
     if (this.fcWiz.history) return `<div class="stack fcstack">${error}${top}${body.replace("<!--tourbar-->", () => bar)}</div>`;
     const cardsLeft = this.fcLeftCards(n), said = framed || done0 ? "" : cardsLeft ? this.tCount(this.fcWord("fcLeftNow", "fcStepLeftNow"), cardsLeft) : "";
     const foot = !inFoot && (lookOff || next) ? `<div class="panel fcfoot"><span class="fcprogress">${said}</span>${lookOff}${next}</div>` : "";
+    if (tour) return this.tourFrame({ n, error, top, body, foot, ...tour });
     // The progress is the top edge of the card; without a card of that kind it stands under the head row.
     const placed = body.includes("<!--tourbar-->") ? body.replace("<!--tourbar-->", () => bar) : `${bar}${body}`;
     return `<div class="stack${look ? "" : " fcstack"}">${error}${top}${framed || done0 ? "" : head}${this.fcEditPanel()}${placed}${foot}</div>`;
@@ -1416,6 +1421,7 @@ class FirstCleanupMixin {
 
   bindFirstCleanup(root) {
     // The next card shows from its top, also when the one before was long and answered at its foot.
+    if (this._fcScroll && this.tourOn()) { this._fcScroll = false; this.tourShow(); }
     if (this._fcScroll) { this._fcScroll = false; root.querySelector?.(".fccard")?.scrollIntoView?.({ block: "start" }); }
     root.querySelector("[data-fc-retry]")?.addEventListener("click", () => { this.fcLoadError = ""; this._fcFor = null; this.ensureFirstCleanup(); this.render(); });
     root.querySelectorAll("[data-fc-begin]").forEach(el => el.onclick = () => this.onlyOnce("fcBegin", () => this.fcBeginRun(false)));
@@ -1445,6 +1451,7 @@ class FirstCleanupMixin {
     root.querySelectorAll("[data-fc-self]").forEach(el => el.addEventListener("toggle", () => { this.fcSelfOpen = el.open ? el.dataset.fcSelf : this.fcSelfOpen === el.dataset.fcSelf ? "" : this.fcSelfOpen; }));
     root.querySelectorAll("[data-fc-looknow]").forEach(el => el.onclick = () => this.fcLookNow(el.dataset.fcLooknow));
     this.bindFcInfo(root);
+    this.bindTour(root);
     this.bindFcRound(root);
     this.bindFcPlan(root);
     root.querySelectorAll("[data-fc-object]").forEach(el => el.onclick = () => { const obj = this.findObject(el.dataset.fcObject); if (obj) this.openObject(obj); });

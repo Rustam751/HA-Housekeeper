@@ -8905,5 +8905,13 @@
 "store_hints": "Conseils de réparation",
 "storeText_hints": "Les conseils que Housekeeper affiche dans les réparations de Home Assistant.",
 "store_backup_auto": "Nettoyage automatique des sauvegardes",
-"storeText_backup_auto": "Si Housekeeper supprime lui-même ses propres sauvegardes, et selon quelle règle."
+"storeText_backup_auto": "Si Housekeeper supprime lui-même ses propres sauvegardes, et selon quelle règle.",
+"tourLeft": "encore {n} cartes sur {m}",
+"tourLeftNone": "Les {m} cartes ont une réponse",
+"tourLeftNone1": "La carte a une réponse",
+"tourCardsLabel": "Cartes",
+"tourFold": "Cartes (encore {n})",
+"tourDoneHead": "Répondu",
+"tourMore": "Afficher {n} de plus",
+"tourSkippedTag": "passée"
 }

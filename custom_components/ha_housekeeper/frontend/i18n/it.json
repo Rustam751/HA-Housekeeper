@@ -8905,5 +8905,13 @@
 "store_hints": "Avvisi di riparazione",
 "storeText_hints": "Quali avvisi mostra Housekeeper nelle riparazioni di Home Assistant.",
 "store_backup_auto": "Pulizia automatica dei backup",
-"storeText_backup_auto": "Se Housekeeper elimina da solo i propri backup e secondo quale regola."
+"storeText_backup_auto": "Se Housekeeper elimina da solo i propri backup e secondo quale regola.",
+"tourLeft": "ancora {n} schede su {m}",
+"tourLeftNone": "Tutte le {m} schede hanno una risposta",
+"tourLeftNone1": "La scheda ha una risposta",
+"tourCardsLabel": "Schede",
+"tourFold": "Schede (ancora {n})",
+"tourDoneHead": "Con risposta",
+"tourMore": "Mostra altre {n}",
+"tourSkippedTag": "saltata"
 }

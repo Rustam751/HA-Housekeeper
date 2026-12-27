@@ -13021,3 +13021,40 @@ test("the answers of a card are the same list the classic card draws", () => {
   const round = el.fcRoundAnswers(row);
   assert.deepEqual(picks(el.fcRoundOne(row, [row])), [round.first, ...round.sort].map(e => e.id).sort());
 });
+
+test("the tour lists what is left and what was answered", () => {
+  const key = i => `k${String(i).padStart(3, "0")}`, cards = n => Array.from({ length: n }, (_, i) => key(i + 1));
+  const objects = cards(300).map(k => ({ object_type: "entity", object_id: `sensor.${k}`, name: `Sensor ${k}`, status: "unavailable" }));
+  const answer = (id, k, action, extra = {}) => ({ id, stage: 1, key: k, keys: [k], n: 1, action, name: `Sensor ${k}`, at: TOUR_AT, ...extra });
+  const log = [...cards(4).map((k, i) => answer(`e${i + 1}`, k, "later")), answer("e5", key(5), "pick", { object: `entity:sensor.${key(5)}`, label: "Reload", plan: { kind: "reload", object_id: "x" } }), answer("e6", key(6), "skip")];
+  const findings = cards(12).map((k, i) => tourFinding(k, { ignored: i < 4 }));
+  const { el } = tourPanel({ 1: cards(12) }, { findings, objects, log });
+  const list = el.tourCards(1);
+  assert.deepEqual([...list.open].map(c => c.key), [...cards(12).slice(6), key(6)], "the skipped one is the last");
+  assert.deepEqual([...list.open].map(c => c.skipped), [false, false, false, false, false, false, true]);
+  assert.deepEqual([...list.done].map(c => c.entry.id), ["e5", "e4", "e3", "e2", "e1"], "the newest answer is on top");
+  assert.equal(list.done[0].answer, "Marked");
+  assert.ok(list.done.every(c => !c.final));
+  assert.match(el.wizardView(), /7 of 12 cards left/);
+  assert.equal(el.wizardView().match(/data-tour-open="/g).length, 12);
+
+  // A tapped card stays open when a scan brings another order; once its finding is gone the next one opens.
+  el.tourOpen(`1:${key(9)}`);
+  assert.equal(el.tourAt(1).key, key(9));
+  el.data = { ...el.data, findings: [tourFinding("new", { impact: "critical" }), ...[...findings].reverse()] };
+  el.fc.stages[1] = ["new", ...cards(12)];
+  assert.equal(el.tourAt(1).key, key(9));
+  assert.match(el.wizardView(), new RegExp(`data-tour-open="1:${key(9)}"[^>]*aria-current="true"`));
+  el.data = { ...el.data, findings: el.data.findings.filter(f => f.key !== key(9)) };
+  assert.equal(el.tourAt(1).id, el.tourCards(1).open[0].id);
+
+  // Many cards: forty open rows and twenty answered ones, the rest on a click.
+  const many = tourPanel({ 1: cards(300) }, { findings: cards(300).map((k, i) => tourFinding(k, { ignored: i < 50 })), objects, log: cards(50).map((k, i) => answer(`m${i}`, k, "later")) }).el;
+  assert.equal(many.wizardView().match(/data-tour-open="/g).length, 60);
+  assert.equal(many.wizardView().match(/data-tour-more="/g).length, 2);
+
+  // The classic form draws the tour as before, from the same record.
+  el.prefs = { ...el.prefs, pages: "classic" };
+  assert.ok(!el.wizardView().includes("data-tour-open"));
+  assert.match(el.wizardView(), /fccard2/);
+});

@@ -8905,5 +8905,13 @@
 "store_hints": "修复提示",
 "storeText_hints": "Housekeeper 在 Home Assistant 的修复页面中显示哪些提示。",
 "store_backup_auto": "自动清理备份",
-"storeText_backup_auto": "Housekeeper 是否自动删除自己的备份，以及依据什么规则。"
+"storeText_backup_auto": "Housekeeper 是否自动删除自己的备份，以及依据什么规则。",
+"tourLeft": "还剩 {n} / {m} 张卡片",
+"tourLeftNone": "全部 {m} 张卡片都已回答",
+"tourLeftNone1": "这张卡片已回答",
+"tourCardsLabel": "卡片",
+"tourFold": "卡片（还剩 {n}）",
+"tourDoneHead": "已回答",
+"tourMore": "再显示 {n} 张",
+"tourSkippedTag": "已跳过"
 }

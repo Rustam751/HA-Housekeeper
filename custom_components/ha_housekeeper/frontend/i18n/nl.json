@@ -8905,5 +8905,13 @@
 "store_hints": "Reparatiemeldingen",
 "storeText_hints": "Welke meldingen Housekeeper bij de reparaties van Home Assistant toont.",
 "store_backup_auto": "Automatisch back-ups opruimen",
-"storeText_backup_auto": "Of Housekeeper zijn eigen back-ups vanzelf verwijdert en volgens welke regel."
+"storeText_backup_auto": "Of Housekeeper zijn eigen back-ups vanzelf verwijdert en volgens welke regel.",
+"tourLeft": "nog {n} van {m} kaarten",
+"tourLeftNone": "Alle {m} kaarten beantwoord",
+"tourLeftNone1": "De kaart is beantwoord",
+"tourCardsLabel": "Kaarten",
+"tourFold": "Kaarten (nog {n})",
+"tourDoneHead": "Beantwoord",
+"tourMore": "Nog {n} tonen",
+"tourSkippedTag": "overgeslagen"
 }

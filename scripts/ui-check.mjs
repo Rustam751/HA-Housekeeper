@@ -89,6 +89,9 @@ for (const [name, view] of [["maintenance", "maintenance"], ["reliability", "rel
 }
 for (const tab of ["apps", "inbound"]) VIEWS[`dataflow_${tab}`] = `view=dataflow&vtab=${tab}&wopen=1`;
 VIEWS.persons_tokens = "view=persons&vtab=tokens&wopen=1";
+// The cleanup tour: the start, a card of each stage, an answered one, the end, and the classic form.
+for (const n of [0, 1, 2, 3, 4, 5, 6]) VIEWS[`tour_${n}`] = `tour=${n}`;
+Object.assign(VIEWS, { tour_done: "tour=1&tdone=1", tour_classic: "tour=1&fpage=classic" });
 const SCHEMES = ["light", "dark"];
 
 function chromePath() {
@@ -343,6 +346,10 @@ const PAGE = `<!doctype html><html lang="${language}"><head><meta charset="utf-8
           { slug: "core_mosquitto", name: "Mosquitto broker", state: "started", version: "6.5.1", checked: true, risk: "medium", access: [{ kind: "supervisor_api", detail: "default", level: "medium" }, { kind: "auth_api", detail: null, level: "medium" }] },
           { slug: "core_zwave_js", name: "Z-Wave JS", state: "stopped", version: "0.9.0", checked: true, risk: "low", access: [{ kind: "devices", detail: "/dev/ttyUSB0", level: "low" }] }] };
       if (t.endsWith("/preflight")) return { state: { ha_version: "2026.10.0", backup: { available: true, configured: true, newest: "x", age_hours: 70 }, repairs: [], failed_entries: [], broken: [], pending_updates: [] }, checks: [{ check: "backup", level: "ok" }, { check: "repairs", level: "ok", count: 0 }, { check: "failed_entries", level: "ok", count: 0 }, { check: "broken", level: "ok", count: 0 }], record: null, after: null };
+      if (t.endsWith("/cleanup_round")) {
+        const rows = data.findings.filter(f => !f.ignored).filter((f, i) => i % 5 + 1 === 4).map((f, i) => { const [type, id] = el.findingKey(f).split(/:(.*)/); return { finding_key: f.key, object_type: type, object_id: id, name: el.findObject(el.findingKey(f))?.name || id, kind: i === 20 ? "merge" : i % 7 === 6 ? "disable_entity" : "remove_entity", group: i < 18 ? "safe" : i < 22 ? "look" : "blocked", verdict: "ok", reasons: i < 18 ? [] : ["used_possible"], duplicate_of: i === 20 ? "sensor.beispiel_1" : undefined }; });
+        return { rows, total: rows.length, limited: false };
+      }
       if (t.endsWith("/first_cleanup") || t.endsWith("/first_cleanup_set") || t.endsWith("/first_cleanup_later")) {
         const fcs = window.__fc ||= { started_at: null, start_count: 0, stage: 1, done: [], finished_at: null };
         const open = data.findings.filter(f => !f.ignored);
@@ -377,6 +384,14 @@ const PAGE = `<!doctype html><html lang="${language}"><head><meta charset="utf-8
     }
     el.data = { ...el.data, objects: [...el.data.objects] }; el.batteryTrend = null; el._btRequested = false;
     el.render(); await wait(200);
+  }
+  if (q.get("tour")) {
+    const step = Number(q.get("tour")), view = { 0: "firstcleanup", 4: "round", 6: "firstcleanup" }[step] || "findingsNav";
+    const mine = data.findings.filter(f => !f.ignored).filter((f, i) => i % 5 + 1 === step), at = new Date(Date.now() - 3600000).toISOString();
+    const acts = ["later", "keep", "mark", "skip"], log = mine.slice(0, 4).map((f, i) => ({ id: "l" + i, at, stage: step, action: acts[i], key: f.key, keys: [f.key], n: 1, name: el.findObject(el.findingKey(f))?.name || f.object_id }));
+    window.__fc = { started_at: step ? at : null, start_count: 60, stage: step || 1, done: step === 6 ? [1, 2, 3, 4, 5] : [], finished_at: step === 6 ? at : null, log };
+    el.fc = null; el.view = view; if (step === 4) el.openRound(); el.fcWiz = { step, on: true }; el.render(); await wait(400); el.render();
+    if (q.get("tdone")) { el.tourOpen("done:l1"); await wait(100); }
   }
   if (q.get("fopen")) el.findOpen = el.fxEntries()[Number(q.get("fopen")) - 1]?.id || "";
   if (q.get("vtab")) el.viewTab = { ...(el.viewTab || {}), [q.get("view")]: q.get("vtab") };

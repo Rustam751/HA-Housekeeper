@@ -8938,5 +8938,13 @@
   "store_hints": "Υποδείξεις επισκευής",
   "storeText_hints": "Ποιες υποδείξεις εμφανίζει το Housekeeper στις επισκευές του Home Assistant.",
   "store_backup_auto": "Αυτόματος καθαρισμός αντιγράφων",
-  "storeText_backup_auto": "Αν το Housekeeper διαγράφει μόνο του τα δικά του αντίγραφα ασφαλείας και με ποιον κανόνα."
+  "storeText_backup_auto": "Αν το Housekeeper διαγράφει μόνο του τα δικά του αντίγραφα ασφαλείας και με ποιον κανόνα.",
+  "tourLeft": "απομένουν {n} από {m} κάρτες",
+  "tourLeftNone": "Και οι {m} κάρτες απαντήθηκαν",
+  "tourLeftNone1": "Η κάρτα απαντήθηκε",
+  "tourCardsLabel": "Κάρτες",
+  "tourFold": "Κάρτες (απομένουν {n})",
+  "tourDoneHead": "Απαντημένες",
+  "tourMore": "Εμφάνιση {n} ακόμη",
+  "tourSkippedTag": "παραλείφθηκε"
 }

@@ -1,0 +1,132 @@
+// TourMixin: the cleanup tour in its new form, over the whole width. At the left the cards of the stage, those still to be
+// answered and those that are; beside them the open card. Stages, answers, history and undo are those of the classic form
+// (85-first-cleanup.js), which stays under Settings › View, so both show the same record.
+Object.assign(TEXT.de, {
+  tourLeft: "noch {n} von {m} Karten", tourLeftNone: "Alle {m} Karten beantwortet", tourLeftNone1: "Die Karte ist beantwortet", tourCardsLabel: "Karten", tourFold: "Karten (noch {n})", tourDoneHead: "Beantwortet", tourMore: "{n} weitere anzeigen", tourSkippedTag: "übersprungen",
+});
+Object.assign(TEXT.en, {
+  tourLeft: "{n} of {m} cards left", tourLeftNone: "All {m} cards answered", tourLeftNone1: "The card is answered", tourCardsLabel: "Cards", tourFold: "Cards ({n} left)", tourDoneHead: "Answered", tourMore: "Show {n} more", tourSkippedTag: "skipped",
+});
+const TOUR_OPEN_ROWS = 40, TOUR_DONE_ROWS = 20;
+
+class TourMixin {
+  tourOn() { return !this.isClassic() && this.fcWizOn() && !this.selected && !this.fcWiz?.look; }
+
+  // The skipped cards of a stage of findings, built and ordered like those of ``fcUnits``.
+  tourSkippedUnits(n) {
+    const skipped = this.fcSkipKeys(n);
+    if (!skipped.size) return [];
+    const away = new Set(this.fcLogGet().filter(e => e.stage === n && ["pick", "ran"].includes(e.action)).flatMap(e => e.keys || [e.key]));
+    const list = this.stageOpen(n).filter(f => skipped.has(f.key) && !away.has(f.key)).sort((a, b) => this.impactScore(b) - this.impactScore(a) || a.key.localeCompare(b.key)), units = new Map();
+    for (const f of list) { const id = n === 3 ? this.ownerKey(f) : f.key; (units.get(id) || units.set(id, []).get(id)).push(f); }
+    return [...units.values()];
+  }
+
+  tourUnitCard(n, unit, skipped) {
+    const many = unit.length > 1, key = many ? this.ownerKey(unit[0]) : this.findingKey(unit[0]), obj = this.findObject(key);
+    const sub = many ? this.t("fcLogN", { n: this.formatNumber(unit.length) }) : this.fcPlainParts(unit[0], key, obj).what;
+    return { id: `${n}:${n === 3 ? this.ownerKey(unit[0]) : unit[0].key}`, keys: unit.map(f => f.key), key: unit[0].key, unit, icon: this.fcIcon(obj?.object_type), name: obj?.name || unit[0].object_id, sub, skipped, fresh: this.fcIsNew(unit) };
+  }
+
+  tourOftenCard(x, skipped) {
+    const r = this.oftenRowOf(x);
+    return { id: `2:${r.key}`, keys: [r.key], key: r.key, often: x, icon: r.key.startsWith("group:") ? "mdi:devices" : this.fcIcon(r.type), name: r.title, sub: r.pattern, skipped };
+  }
+
+  // Stage 4: what nothing uses is one card until it is gone through one by one; ``null`` while the round loads.
+  tourRoundCards() {
+    const queue = this.fcRoundQueue();
+    if (!queue) return null;
+    const skipKeys = this.fcSkipKeys(4), waiting = this.fcRoundOpen().filter(r => r.group !== "blocked" && !this.round.picked.has(r.finding_key) && skipKeys.has(r.finding_key));
+    const one = (r, skipped) => ({ id: `4:${r.finding_key}`, keys: [r.finding_key], key: r.finding_key, row: r, icon: this.fcIcon(r.object_type), name: r.name, sub: r.kind === "merge" ? this.t("roundDuplicateOf", { name: r.duplicate_of || "?" }) : this.t(`fcRoundHint_${r.kind}`), skipped, fresh: this.fcIsNew([this.findingByKey(r.finding_key)]) });
+    const cards = (rows, skipped) => {
+      const safe = this.fcRoundSafe(rows), together = safe.length >= 2 && !this.round.single ? safe : [];
+      const all = together.length ? [{ id: `4:safe${skipped ? ":skipped" : ""}`, keys: together.map(r => r.finding_key), key: together[0].finding_key, safe: together, icon: "mdi:playlist-remove", name: this.t("fcRoundCollectName", { n: this.formatNumber(together.length) }), sub: this.fcRoundKind(together), skipped, fresh: this.fcIsNew(together.map(r => this.findingByKey(r.finding_key))) }] : [];
+      return [...all, ...rows.filter(r => !together.includes(r)).map(r => one(r, skipped))];
+    };
+    return [...cards(queue, false), ...cards(waiting, true)];
+  }
+
+  // The cards of a stage as the list at the left shows them: open ones in the order of the tour with the skipped at the
+  // end, and the answers, the newest first. An entry that answered no card (follow-ups, "do not delete") is in the history only.
+  tourCards(n) {
+    let open, loading = false;
+    if (n === 4) { open = this.tourRoundCards(); if (!open) { open = []; loading = true; } }
+    else if (n === 5) { const rest = this.stageOpen(5); open = rest.length ? [{ id: "5:rest", keys: ["rest:5"], key: "rest:5", icon: "mdi:clock-outline", name: this.tCount("fcRestHead", rest.length), sub: "", skipped: false }] : []; }
+    else {
+      const waiting = n === 2 ? this.fcSkipped(2) : null, often = n === 2 ? this.oftenSuggestions?.() || [] : [];
+      open = [...often.filter(x => !waiting.has(x.key)).map(x => this.tourOftenCard(x, false)), ...this.fcUnits(n).map(u => this.tourUnitCard(n, u, false)), ...often.filter(x => waiting.has(x.key)).map(x => this.tourOftenCard(x, true)), ...this.tourSkippedUnits(n).map(u => this.tourUnitCard(n, u, true))];
+    }
+    const done = this.fcLogGet().filter(e => e.stage === n && e.action !== "skip" && e.n !== 0).reverse().map(entry => this.tourDoneRow(entry));
+    return { open, done, loading };
+  }
+
+  tourDoneRow(entry) {
+    const f = this.findingByKey(entry.key || entry.keys?.[0]), obj = this.findObject(entry.object || (f ? this.findingKey(f) : entry.key));
+    return { id: `done:${entry.id}`, entry, icon: this.fcIcon(obj?.object_type), name: entry.name || obj?.name || f?.object_id || this.t("fcLogN", { n: this.formatNumber(entry.n ?? 1) }), answer: this.fcEntryLabel(entry), final: FC_FINAL_ACTIONS.includes(entry.action) };
+  }
+
+  // The card that is open: the one that was, as long as it is in the list, else the first that is not skipped. It is
+  // remembered by its finding, so a scan that brings another order leaves it open.
+  tourAt(n, list = this.tourCards(n)) {
+    const said = this.tourDone ? list.done.find(c => c.id === this.tourDone) : null;
+    if (said) return said;
+    this.tourDone = "";
+    const at = list.open.find(c => c.keys.includes(this.fcFocus)) || list.open.find(c => !c.skipped) || null;
+    if (at) this.fcFocus = at.key;
+    return at;
+  }
+
+  tourOpen(id) {
+    const n = this.fcWiz?.step, list = this.tourCards(n), card = [...list.open, ...list.done].find(c => c.id === id);
+    if (!card) return;
+    this.tourDone = card.entry ? id : "";
+    if (!card.entry) { this.fcFocus = card.key; if (n === 4) this.fcNewAt = { id, stage: 4, key: card.key }; }
+    this.decide = null; this.markForm = null; this.fcMarkCtx = null; this.tourListOn = false;
+    this.render();
+    this.tourShow(true);
+  }
+
+  // Brings the open card into view where its top is not, and the focus to its heading.
+  tourShow(focus = false) {
+    const card = this.shadowRoot?.querySelector?.(".fccard"), top = card?.getBoundingClientRect?.().top;
+    if (!card) return;
+    if (top < 60 || top > (globalThis.innerHeight || 800) * 0.6) card.scrollIntoView?.({ block: "start" });
+    const head = focus && card.querySelector("h3");
+    if (head) { head.setAttribute("tabindex", "-1"); head.focus({ preventScroll: true }); }
+  }
+
+  tourRow(c, at) {
+    const tag = c.fresh ? `<span class="pill warn">${this.t("fcNewPill")}</span>` : c.skipped ? `<span class="pill mute">${this.t("tourSkippedTag")}</span>` : "";
+    const mark = c.entry ? `<span class="fcii fcii-green"><ha-icon icon="mdi:check"></ha-icon></span>` : `<span class="fcii fcii-mute"><ha-icon icon="${c.icon}"></ha-icon></span>`;
+    const sub = c.entry ? c.answer : c.sub;
+    return `<li><button type="button" class="trrow${c.entry ? " done" : ""}" data-tour-open="${this.esc(c.id)}"${at?.id === c.id ? ' aria-current="true"' : ""}>${mark}<span><b>${this.esc(c.name)}</b>${sub ? `<small>${this.esc(sub)}</small>` : ""}</span>${tag}</button></li>`;
+  }
+
+  // Rows up to a number, the rest on a click; the open card is always among them.
+  tourRows(which, cards, limit, at) {
+    const all = this.tourAll === which || cards.length <= limit, shown = all ? cards : cards.slice(0, limit), beyond = !all && at && cards.indexOf(at) >= limit ? at : null;
+    const more = all ? "" : `<button type="button" class="link trmore" data-tour-more="${which}">${this.t("tourMore", { n: this.formatNumber(cards.length - limit) })}</button>`;
+    return `<ul class="trrows">${[...shown, ...(beyond ? [beyond] : [])].map(c => this.tourRow(c, at)).join("")}</ul>${more}`;
+  }
+
+  tourList(n, list, at) {
+    const left = list.open.length, total = left + list.done.length, pct = list.loading ? 0 : total ? Math.round((100 * list.done.length) / total) : 100, num = v => this.formatNumber(v);
+    const said = list.loading ? this.t("loading") : left ? this.t("tourLeft", { n: num(left), m: num(total) }) : total ? this.tCount("tourLeftNone", total, { m: num(total) }) : this.t("fcNothing");
+    const bar = `<div class="tourbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-valuetext="${this.esc(said)}" aria-label="${this.esc(this.t("fcProgress"))}"><i style="width:${pct}%"></i></div>`;
+    const open = left ? this.tourRows("open", list.open, TOUR_OPEN_ROWS, at) : "", done = list.done.length ? `<h3>${this.t("tourDoneHead")}</h3>${this.tourRows("done", list.done, TOUR_DONE_ROWS, at)}` : "";
+    const where = `${this.t(this.fcWord("fcStageOf", "fcShortStep"), { n: this.fcNumber(n) })}`;
+    return `<aside class="panel trlist${this.tourListOn ? " on" : ""}" aria-label="${this.esc(this.t("tourCardsLabel"))}"><button type="button" class="trfold" data-tour-list aria-expanded="${Boolean(this.tourListOn)}"><b>${this.t(`fcStage${n}`)}</b><span>${list.loading ? said : this.t("tourFold", { n: num(left) })}</span><ha-icon icon="mdi:chevron-${this.tourListOn ? "up" : "down"}"></ha-icon></button><div class="trlead"><small class="fceyebrow">${where}</small><h2>${this.t(`fcStage${n}`)}</h2><p>${this.t(`fcStage${n}Hint`)}</p><p class="trleft">${said}</p></div>${bar}<div class="trall">${open}${done}</div></aside>`;
+  }
+
+  // The page of a stage: the head row, the list and the open card; ``body`` is the card, ``foot`` the way on where it has none.
+  tourFrame({ n, error, top, body, foot, list, at }) {
+    return `<div class="stack fcstack tourpage">${error}${top}${this.fcEditPanel()}<div class="trwrap"><div class="trcols">${this.tourList(n, list, at)}<div class="trbody">${body.replace("<!--tourbar-->", "")}${foot}</div></div></div></div>`;
+  }
+
+  bindTour(root) {
+    root.querySelectorAll("[data-tour-open]").forEach(el => el.onclick = () => this.tourOpen(el.dataset.tourOpen));
+    root.querySelectorAll("[data-tour-more]").forEach(el => el.onclick = () => { this.tourAll = el.dataset.tourMore; this.render(); });
+    root.querySelectorAll("[data-tour-list]").forEach(el => el.onclick = () => { this.tourListOn = !this.tourListOn; this.render(); });
+  }
+}

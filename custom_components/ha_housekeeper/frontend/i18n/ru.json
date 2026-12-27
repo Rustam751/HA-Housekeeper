@@ -10320,5 +10320,13 @@
 "store_hints": "Подсказки по исправлению",
 "storeText_hints": "Какие подсказки Housekeeper показывает в разделе исправлений Home Assistant.",
 "store_backup_auto": "Автоочистка резервных копий",
-"storeText_backup_auto": "Удаляет ли Housekeeper свои резервные копии сам и по какому правилу."
+"storeText_backup_auto": "Удаляет ли Housekeeper свои резервные копии сам и по какому правилу.",
+"tourLeft": "осталось {n} из {m} карточек",
+"tourLeftNone": "На все карточки есть ответ ({m})",
+"tourLeftNone1": "На карточку есть ответ",
+"tourCardsLabel": "Карточки",
+"tourFold": "Карточки (осталось {n})",
+"tourDoneHead": "С ответом",
+"tourMore": "Показать ещё {n}",
+"tourSkippedTag": "пропущена"
 }

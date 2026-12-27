@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"dabd8dac70"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"f3c643ff45"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"9e3c66220f"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"bcf4251d7b"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"74d42c8e0e"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"5f3d7622b0"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"49c71bd7ad"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"b709595d81"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"7417aa6c19"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"7b875f7c71"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"c615705a04"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"113a677ee0"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"e939e113f8"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"9d0011481f"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"251cb5daeb"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"f952e00b01"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"d3a3b8341c"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"aa8b186615"}];
 
 const TEXT = {
   de: {
@@ -2136,6 +2136,12 @@ class StylesMixin {
       @container (min-width:1400px){.ovpage:not(.simple){display:grid;grid-template-columns:minmax(0,3.6fr) repeat(6,minmax(0,1fr));gap:16px}.ovpage:not(.simple)>*{grid-column:1/-1;margin:0}.ovpage:not(.simple) :is(.ovmid,.ovside,.ovcharts){display:contents}.ovpage .ovtodo{grid-column:1;grid-row:span 2}.ovpage:not(.simple) .ovside>.panel{grid-column:span 3}.ovpage:not(.simple) .ovcharts>.panel{grid-column:span 2}.ovpage.calm:not(.simple){grid-template-columns:repeat(30,minmax(0,1fr))}.ovpage.calm:not(.simple) :is(.ovside,.ovcharts)>.panel{grid-column:span 6}.ovpage:not(.simple) .ovareas{order:1}.ovpage:not(.simple) .ovagrid{grid-template-columns:repeat(3,minmax(0,1fr))}.ovpage:not(.simple) .ovarea{border-left:0}.ovpage:not(.simple) .ovarea:not(:nth-child(3n+1)){border-left:1px solid var(--hk-border)}}
       @container (max-width:820px){.ovmid,.ovagrid{grid-template-columns:minmax(0,1fr)}.ovarea:nth-child(even){border-left:0}}
       @container (max-width:640px){.ovverdict{grid-template-columns:auto minmax(0,1fr);gap:12px 14px;padding:16px;align-items:start}.ovring{--r:37px}.ovring b{font-size:calc(22px*var(--hk-fs,1))}.ovring small{font-size:calc(10px*var(--hk-fs,1))}.ovring>i{width:25px;height:25px}.ovsay h1{font-size:calc(21px*var(--hk-fs,1))}.ovsay p{font-size:calc(14px*var(--hk-fs,1))}.ovact{grid-column:1/-1;display:grid;grid-auto-flow:column;grid-auto-columns:1fr}.ovact .btn{justify-content:center}.ovahead{gap:10px;padding:10px 12px}.ovinv{grid-template-columns:minmax(0,1fr);gap:8px}.ovinv>span:first-child{display:none}}
+      .main:has(.tourpage){max-width:2400px}.stack.fcstack.tourpage{max-width:none}.trwrap{container-type:inline-size}.trcols{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}.trbody{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}.trcols .panel{margin:0}
+      .trlist{overflow:hidden}.trlead{display:none}.trlead h2{margin:2px 0 4px;font-size:calc(17px*var(--hk-fs,1))}.trlead p{margin:0;color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1))}.trlead .trleft{margin-top:10px;color:var(--hk-text);font-weight:600}.trall{display:none;padding-bottom:8px}.trlist.on .trall{display:block}.trlist .tourbar{border-radius:0}.trall h3{margin:14px 16px 4px;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1));font-weight:600}
+      .trfold{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:8px 14px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.trfold span{flex:1;min-width:0;color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1))}.trfold ha-icon{--mdc-icon-size:18px;color:var(--hk-muted)}
+      .trrows{list-style:none;margin:0;padding:6px 8px 0}.trrow{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:44px;padding:7px 8px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.trrow b,.trrow small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trrow b{font-size:calc(14px*var(--hk-fs,1));font-weight:500}.trrow small{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.trrow:hover{background:var(--hk-soft)}.trrow[aria-current]{background:color-mix(in srgb,var(--hk-blue) 11%,var(--hk-surface))}.trrow[aria-current] b{font-weight:650}.trrow.done b{color:var(--hk-muted)}.trrow .pill{font-size:calc(11px*var(--hk-fs,1))}.trmore{margin:4px 0 0 42px}
+      .trfold:focus-visible,.trrow:focus-visible{outline:2px solid var(--hk-blue);outline-offset:-2px}
+      @container (min-width:1120px){.trcols{grid-template-columns:minmax(280px,340px) minmax(0,1fr)}.trfold{display:none}.trlead{display:block;padding:14px 16px 12px}.trall{display:block}}
       .main:has(.fxpage){max-width:2400px}.fxpage .panel{margin:0}.fxpage>*{margin-bottom:16px}.fxpage>.panel{margin-bottom:16px}.fxsub .link{display:inline;padding:0;min-height:0;font-size:inherit}
       .fxcols{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}.fxpage.split .fxcols{grid-template-columns:minmax(0,1.75fr) minmax(320px,1fr)}.fxpage.wide .fxcols{grid-template-columns:minmax(0,1.5fr) minmax(380px,1fr) minmax(300px,.7fr)}.fxmain,.fxside{display:grid;gap:16px;min-width:0;align-content:start}
       .fxlv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.fxlv button{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1px 14px;align-items:center;padding:14px 18px;border:0;border-left:1px solid var(--hk-border);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;box-shadow:inset 0 3px 0 var(--c)}.fxlv button:first-child{border-left:0}.fxlv .now{--c:var(--hk-red)}.fxlv .soon{--c:var(--hk-amber)}.fxlv .whenever{--c:var(--hk-gray,var(--hk-muted))}.fxlv .zero{--c:var(--hk-border)}
@@ -31739,6 +31745,7 @@ class FirstCleanupMixin {
 
   // The figure at the right of a card: how many are left in its stage, and the skipped ones with the way to them.
   fcCardPos(n, left) {
+    if (this.tourOn()) return ""; // the list beside the card says it, with the skipped ones in it
     const skipped = this.fcSkippedCards(n);
     const wait = skipped ? ` · ${this.t("fcPosSkipped", { n: this.formatNumber(skipped) })} · <button type="button" class="linkbtn" data-fc-again>${this.t("fcPosAgain")}</button>` : "";
     // The head row names the stage or step already, so the figure needs neither word.
@@ -32295,6 +32302,8 @@ class FirstCleanupMixin {
 
   wizardView() {
     this.ensureFirstCleanup();
+    // The form of the settings › View: the new one lays the cards out beside their list, the head row is the same.
+    const fresh = !this.isClassic();
     if (this.fc) this.fcEnsureShape();
     const fc = this.fc;
     // Every page of the tour has one head row: the title, the stages, a figure, the way out and the menu.
@@ -32325,7 +32334,8 @@ class FirstCleanupMixin {
       const end = this.fcShort() ? this.fcShortEnd() : this.fcFinish();
       return `<div class="stack fcstack">${error}<div class="tourtop">${title}${this.fcTourSteps(n)}<span class="tourcount"></span>${back()}${toast}</div>${this.fcReleasedPanel(n)}${this.fcEditPanel()}${end.replace("<!--tourbar-->", () => bar)}</div>`;
     }
-    const count = this.stageCount(n), look = this.fcWiz.look;
+    const count = this.stageCount(n), look = this.fcWiz.look, tour = fresh && !look && !this.fcWiz.history ? { list: this.tourCards(n) } : null;
+    if (tour) tour.at = this.tourAt(n, tour.list);
     const head = `<section class="panel fchead"><div class="pad"><div class="fcheadrow"><div><small class="fceyebrow">${this.fcShort() ? this.t("fcShortStep", { n: this.fcSteps().indexOf(n) + 1 }) : this.t("fcStageOf", { n })}</small><h2>${this.t(`fcStage${n}`)}</h2></div><span class="pill ${count ? "warn" : "ok"}">${count ? this.fcStagePill(n) : this.t(this.fcWord("fcStageClear", "fcStepClear"))}</span></div><p>${this.t(`fcStage${n}Hint`)}</p></div></section>`;
     let body;
     if (this.fcWiz.history) body = this.fcHistoryPanel();
@@ -32361,10 +32371,11 @@ class FirstCleanupMixin {
     const menuBack = this.fcBefore(n) ? `<button type="button" class="menuitem" data-fc-goto="${this.fcBefore(n)}"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("fcBack")}</button>` : "";
     const menu = `<details class="rowmenu fcmenu"><summary aria-label="${this.esc(this.t("rowMenu"))}"><ha-icon icon="mdi:dots-vertical"></ha-icon></summary><div class="menupop">${menuPrev}${menuBack}${menuList}${menuStage}<button type="button" class="menuitem" data-fc-history="1"><ha-icon icon="mdi:history"></ha-icon>${this.t("fcHistory")}</button>${activity}<button type="button" class="menuitem" data-fc-reset><ha-icon icon="mdi:restart"></ha-icon>${this.t("fcReset")}</button></div></details>`;
     // Pause and the menu stand in the head row; the foot holds only the way on.
-    const top = `<div class="tourtop">${title}${this.fcTourSteps(n)}${counter}<button type="button" class="btn quiet" data-fc-exit title="${this.esc(this.t("fcExit"))}">${this.t("fcPause")}</button>${menu}${toast}</div>${this.fcReleasedPanel(n)}`;
+    const top = `<div class="tourtop">${title}${this.fcTourSteps(n)}${tour ? '<span class="tourcount"></span>' : counter}<button type="button" class="btn quiet" data-fc-exit title="${this.esc(this.t("fcExit"))}">${this.t("fcPause")}</button>${menu}${toast}</div>${this.fcReleasedPanel(n)}`;
     if (this.fcWiz.history) return `<div class="stack fcstack">${error}${top}${body.replace("<!--tourbar-->", () => bar)}</div>`;
     const cardsLeft = this.fcLeftCards(n), said = framed || done0 ? "" : cardsLeft ? this.tCount(this.fcWord("fcLeftNow", "fcStepLeftNow"), cardsLeft) : "";
     const foot = !inFoot && (lookOff || next) ? `<div class="panel fcfoot"><span class="fcprogress">${said}</span>${lookOff}${next}</div>` : "";
+    if (tour) return this.tourFrame({ n, error, top, body, foot, ...tour });
     // The progress is the top edge of the card; without a card of that kind it stands under the head row.
     const placed = body.includes("<!--tourbar-->") ? body.replace("<!--tourbar-->", () => bar) : `${bar}${body}`;
     return `<div class="stack${look ? "" : " fcstack"}">${error}${top}${framed || done0 ? "" : head}${this.fcEditPanel()}${placed}${foot}</div>`;
@@ -32388,6 +32399,7 @@ class FirstCleanupMixin {
 
   bindFirstCleanup(root) {
     // The next card shows from its top, also when the one before was long and answered at its foot.
+    if (this._fcScroll && this.tourOn()) { this._fcScroll = false; this.tourShow(); }
     if (this._fcScroll) { this._fcScroll = false; root.querySelector?.(".fccard")?.scrollIntoView?.({ block: "start" }); }
     root.querySelector("[data-fc-retry]")?.addEventListener("click", () => { this.fcLoadError = ""; this._fcFor = null; this.ensureFirstCleanup(); this.render(); });
     root.querySelectorAll("[data-fc-begin]").forEach(el => el.onclick = () => this.onlyOnce("fcBegin", () => this.fcBeginRun(false)));
@@ -32417,6 +32429,7 @@ class FirstCleanupMixin {
     root.querySelectorAll("[data-fc-self]").forEach(el => el.addEventListener("toggle", () => { this.fcSelfOpen = el.open ? el.dataset.fcSelf : this.fcSelfOpen === el.dataset.fcSelf ? "" : this.fcSelfOpen; }));
     root.querySelectorAll("[data-fc-looknow]").forEach(el => el.onclick = () => this.fcLookNow(el.dataset.fcLooknow));
     this.bindFcInfo(root);
+    this.bindTour(root);
     this.bindFcRound(root);
     this.bindFcPlan(root);
     root.querySelectorAll("[data-fc-object]").forEach(el => el.onclick = () => { const obj = this.findObject(el.dataset.fcObject); if (obj) this.openObject(obj); });
@@ -32686,6 +32699,139 @@ Object.assign(TEXT.en, {
   act_mark: "Object note", act_mark_expected_offline: "Noted: should be offline", act_mark_seasonal: "Noted: seasonal", act_mark_spare: "Noted: spare", act_mark_keep: "Noted: do not delete", act_mark_replaced: "Noted: replaced", act_mark_clear: "Object note removed", act_mark_auto_cleared: "Object note ended by itself", act_mark_undo: "Object note undone",
   act_plan: "Plan run", act_plan_undo: "Plan undone", act_plan_followup_done: "Regression marked as done", act_note: "Logbook", act_note_save: "Logbook entry", act_note_delete: "Logbook entry deleted", act_auto: "By itself", act_auto_lifted: "Back by itself because it got worse:",
 });
+
+// TourMixin: the cleanup tour in its new form, over the whole width. At the left the cards of the stage, those still to be
+// answered and those that are; beside them the open card. Stages, answers, history and undo are those of the classic form
+// (85-first-cleanup.js), which stays under Settings › View, so both show the same record.
+Object.assign(TEXT.de, {
+  tourLeft: "noch {n} von {m} Karten", tourLeftNone: "Alle {m} Karten beantwortet", tourLeftNone1: "Die Karte ist beantwortet", tourCardsLabel: "Karten", tourFold: "Karten (noch {n})", tourDoneHead: "Beantwortet", tourMore: "{n} weitere anzeigen", tourSkippedTag: "übersprungen",
+});
+Object.assign(TEXT.en, {
+  tourLeft: "{n} of {m} cards left", tourLeftNone: "All {m} cards answered", tourLeftNone1: "The card is answered", tourCardsLabel: "Cards", tourFold: "Cards ({n} left)", tourDoneHead: "Answered", tourMore: "Show {n} more", tourSkippedTag: "skipped",
+});
+const TOUR_OPEN_ROWS = 40, TOUR_DONE_ROWS = 20;
+
+class TourMixin {
+  tourOn() { return !this.isClassic() && this.fcWizOn() && !this.selected && !this.fcWiz?.look; }
+
+  // The skipped cards of a stage of findings, built and ordered like those of ``fcUnits``.
+  tourSkippedUnits(n) {
+    const skipped = this.fcSkipKeys(n);
+    if (!skipped.size) return [];
+    const away = new Set(this.fcLogGet().filter(e => e.stage === n && ["pick", "ran"].includes(e.action)).flatMap(e => e.keys || [e.key]));
+    const list = this.stageOpen(n).filter(f => skipped.has(f.key) && !away.has(f.key)).sort((a, b) => this.impactScore(b) - this.impactScore(a) || a.key.localeCompare(b.key)), units = new Map();
+    for (const f of list) { const id = n === 3 ? this.ownerKey(f) : f.key; (units.get(id) || units.set(id, []).get(id)).push(f); }
+    return [...units.values()];
+  }
+
+  tourUnitCard(n, unit, skipped) {
+    const many = unit.length > 1, key = many ? this.ownerKey(unit[0]) : this.findingKey(unit[0]), obj = this.findObject(key);
+    const sub = many ? this.t("fcLogN", { n: this.formatNumber(unit.length) }) : this.fcPlainParts(unit[0], key, obj).what;
+    return { id: `${n}:${n === 3 ? this.ownerKey(unit[0]) : unit[0].key}`, keys: unit.map(f => f.key), key: unit[0].key, unit, icon: this.fcIcon(obj?.object_type), name: obj?.name || unit[0].object_id, sub, skipped, fresh: this.fcIsNew(unit) };
+  }
+
+  tourOftenCard(x, skipped) {
+    const r = this.oftenRowOf(x);
+    return { id: `2:${r.key}`, keys: [r.key], key: r.key, often: x, icon: r.key.startsWith("group:") ? "mdi:devices" : this.fcIcon(r.type), name: r.title, sub: r.pattern, skipped };
+  }
+
+  // Stage 4: what nothing uses is one card until it is gone through one by one; ``null`` while the round loads.
+  tourRoundCards() {
+    const queue = this.fcRoundQueue();
+    if (!queue) return null;
+    const skipKeys = this.fcSkipKeys(4), waiting = this.fcRoundOpen().filter(r => r.group !== "blocked" && !this.round.picked.has(r.finding_key) && skipKeys.has(r.finding_key));
+    const one = (r, skipped) => ({ id: `4:${r.finding_key}`, keys: [r.finding_key], key: r.finding_key, row: r, icon: this.fcIcon(r.object_type), name: r.name, sub: r.kind === "merge" ? this.t("roundDuplicateOf", { name: r.duplicate_of || "?" }) : this.t(`fcRoundHint_${r.kind}`), skipped, fresh: this.fcIsNew([this.findingByKey(r.finding_key)]) });
+    const cards = (rows, skipped) => {
+      const safe = this.fcRoundSafe(rows), together = safe.length >= 2 && !this.round.single ? safe : [];
+      const all = together.length ? [{ id: `4:safe${skipped ? ":skipped" : ""}`, keys: together.map(r => r.finding_key), key: together[0].finding_key, safe: together, icon: "mdi:playlist-remove", name: this.t("fcRoundCollectName", { n: this.formatNumber(together.length) }), sub: this.fcRoundKind(together), skipped, fresh: this.fcIsNew(together.map(r => this.findingByKey(r.finding_key))) }] : [];
+      return [...all, ...rows.filter(r => !together.includes(r)).map(r => one(r, skipped))];
+    };
+    return [...cards(queue, false), ...cards(waiting, true)];
+  }
+
+  // The cards of a stage as the list at the left shows them: open ones in the order of the tour with the skipped at the
+  // end, and the answers, the newest first. An entry that answered no card (follow-ups, "do not delete") is in the history only.
+  tourCards(n) {
+    let open, loading = false;
+    if (n === 4) { open = this.tourRoundCards(); if (!open) { open = []; loading = true; } }
+    else if (n === 5) { const rest = this.stageOpen(5); open = rest.length ? [{ id: "5:rest", keys: ["rest:5"], key: "rest:5", icon: "mdi:clock-outline", name: this.tCount("fcRestHead", rest.length), sub: "", skipped: false }] : []; }
+    else {
+      const waiting = n === 2 ? this.fcSkipped(2) : null, often = n === 2 ? this.oftenSuggestions?.() || [] : [];
+      open = [...often.filter(x => !waiting.has(x.key)).map(x => this.tourOftenCard(x, false)), ...this.fcUnits(n).map(u => this.tourUnitCard(n, u, false)), ...often.filter(x => waiting.has(x.key)).map(x => this.tourOftenCard(x, true)), ...this.tourSkippedUnits(n).map(u => this.tourUnitCard(n, u, true))];
+    }
+    const done = this.fcLogGet().filter(e => e.stage === n && e.action !== "skip" && e.n !== 0).reverse().map(entry => this.tourDoneRow(entry));
+    return { open, done, loading };
+  }
+
+  tourDoneRow(entry) {
+    const f = this.findingByKey(entry.key || entry.keys?.[0]), obj = this.findObject(entry.object || (f ? this.findingKey(f) : entry.key));
+    return { id: `done:${entry.id}`, entry, icon: this.fcIcon(obj?.object_type), name: entry.name || obj?.name || f?.object_id || this.t("fcLogN", { n: this.formatNumber(entry.n ?? 1) }), answer: this.fcEntryLabel(entry), final: FC_FINAL_ACTIONS.includes(entry.action) };
+  }
+
+  // The card that is open: the one that was, as long as it is in the list, else the first that is not skipped. It is
+  // remembered by its finding, so a scan that brings another order leaves it open.
+  tourAt(n, list = this.tourCards(n)) {
+    const said = this.tourDone ? list.done.find(c => c.id === this.tourDone) : null;
+    if (said) return said;
+    this.tourDone = "";
+    const at = list.open.find(c => c.keys.includes(this.fcFocus)) || list.open.find(c => !c.skipped) || null;
+    if (at) this.fcFocus = at.key;
+    return at;
+  }
+
+  tourOpen(id) {
+    const n = this.fcWiz?.step, list = this.tourCards(n), card = [...list.open, ...list.done].find(c => c.id === id);
+    if (!card) return;
+    this.tourDone = card.entry ? id : "";
+    if (!card.entry) { this.fcFocus = card.key; if (n === 4) this.fcNewAt = { id, stage: 4, key: card.key }; }
+    this.decide = null; this.markForm = null; this.fcMarkCtx = null; this.tourListOn = false;
+    this.render();
+    this.tourShow(true);
+  }
+
+  // Brings the open card into view where its top is not, and the focus to its heading.
+  tourShow(focus = false) {
+    const card = this.shadowRoot?.querySelector?.(".fccard"), top = card?.getBoundingClientRect?.().top;
+    if (!card) return;
+    if (top < 60 || top > (globalThis.innerHeight || 800) * 0.6) card.scrollIntoView?.({ block: "start" });
+    const head = focus && card.querySelector("h3");
+    if (head) { head.setAttribute("tabindex", "-1"); head.focus({ preventScroll: true }); }
+  }
+
+  tourRow(c, at) {
+    const tag = c.fresh ? `<span class="pill warn">${this.t("fcNewPill")}</span>` : c.skipped ? `<span class="pill mute">${this.t("tourSkippedTag")}</span>` : "";
+    const mark = c.entry ? `<span class="fcii fcii-green"><ha-icon icon="mdi:check"></ha-icon></span>` : `<span class="fcii fcii-mute"><ha-icon icon="${c.icon}"></ha-icon></span>`;
+    const sub = c.entry ? c.answer : c.sub;
+    return `<li><button type="button" class="trrow${c.entry ? " done" : ""}" data-tour-open="${this.esc(c.id)}"${at?.id === c.id ? ' aria-current="true"' : ""}>${mark}<span><b>${this.esc(c.name)}</b>${sub ? `<small>${this.esc(sub)}</small>` : ""}</span>${tag}</button></li>`;
+  }
+
+  // Rows up to a number, the rest on a click; the open card is always among them.
+  tourRows(which, cards, limit, at) {
+    const all = this.tourAll === which || cards.length <= limit, shown = all ? cards : cards.slice(0, limit), beyond = !all && at && cards.indexOf(at) >= limit ? at : null;
+    const more = all ? "" : `<button type="button" class="link trmore" data-tour-more="${which}">${this.t("tourMore", { n: this.formatNumber(cards.length - limit) })}</button>`;
+    return `<ul class="trrows">${[...shown, ...(beyond ? [beyond] : [])].map(c => this.tourRow(c, at)).join("")}</ul>${more}`;
+  }
+
+  tourList(n, list, at) {
+    const left = list.open.length, total = left + list.done.length, pct = list.loading ? 0 : total ? Math.round((100 * list.done.length) / total) : 100, num = v => this.formatNumber(v);
+    const said = list.loading ? this.t("loading") : left ? this.t("tourLeft", { n: num(left), m: num(total) }) : total ? this.tCount("tourLeftNone", total, { m: num(total) }) : this.t("fcNothing");
+    const bar = `<div class="tourbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-valuetext="${this.esc(said)}" aria-label="${this.esc(this.t("fcProgress"))}"><i style="width:${pct}%"></i></div>`;
+    const open = left ? this.tourRows("open", list.open, TOUR_OPEN_ROWS, at) : "", done = list.done.length ? `<h3>${this.t("tourDoneHead")}</h3>${this.tourRows("done", list.done, TOUR_DONE_ROWS, at)}` : "";
+    const where = `${this.t(this.fcWord("fcStageOf", "fcShortStep"), { n: this.fcNumber(n) })}`;
+    return `<aside class="panel trlist${this.tourListOn ? " on" : ""}" aria-label="${this.esc(this.t("tourCardsLabel"))}"><button type="button" class="trfold" data-tour-list aria-expanded="${Boolean(this.tourListOn)}"><b>${this.t(`fcStage${n}`)}</b><span>${list.loading ? said : this.t("tourFold", { n: num(left) })}</span><ha-icon icon="mdi:chevron-${this.tourListOn ? "up" : "down"}"></ha-icon></button><div class="trlead"><small class="fceyebrow">${where}</small><h2>${this.t(`fcStage${n}`)}</h2><p>${this.t(`fcStage${n}Hint`)}</p><p class="trleft">${said}</p></div>${bar}<div class="trall">${open}${done}</div></aside>`;
+  }
+
+  // The page of a stage: the head row, the list and the open card; ``body`` is the card, ``foot`` the way on where it has none.
+  tourFrame({ n, error, top, body, foot, list, at }) {
+    return `<div class="stack fcstack tourpage">${error}${top}${this.fcEditPanel()}<div class="trwrap"><div class="trcols">${this.tourList(n, list, at)}<div class="trbody">${body.replace("<!--tourbar-->", "")}${foot}</div></div></div></div>`;
+  }
+
+  bindTour(root) {
+    root.querySelectorAll("[data-tour-open]").forEach(el => el.onclick = () => this.tourOpen(el.dataset.tourOpen));
+    root.querySelectorAll("[data-tour-more]").forEach(el => el.onclick = () => { this.tourAll = el.dataset.tourMore; this.render(); });
+    root.querySelectorAll("[data-tour-list]").forEach(el => el.onclick = () => { this.tourListOn = !this.tourListOn; this.render(); });
+  }
+}
 
 // FcInfoMixin: the block "Why is this here?" of a card of the cleanup. Four rows with fixed labels and a fixed height, so
 // the answers of every card stand in the same place; a row with nothing to say reads "No information". A row with a
@@ -36316,7 +36462,7 @@ class HAHousekeeperPanel extends HTMLElement {
 }
 
 // Mix the grouped methods into the panel element and register it.
-for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, FindingsListMixin, FindingsSideMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, MaintenanceNewMixin, ReliabilityMixin, ReliabilityNewMixin, RunsMixin, RunsNewMixin, StormsMixin, RecorderNewMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, PoliciesNewMixin, SearchMixin, SearchPagesMixin, LayoutMixin, WorklistMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, BatteriesNewMixin, ExposureNewMixin, DataflowNewMixin, SecretsNewMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PersonsNewMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin]) {
+for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, FindingsListMixin, FindingsSideMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, MaintenanceNewMixin, ReliabilityMixin, ReliabilityNewMixin, RunsMixin, RunsNewMixin, StormsMixin, RecorderNewMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, PoliciesNewMixin, SearchMixin, SearchPagesMixin, LayoutMixin, WorklistMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, BatteriesNewMixin, ExposureNewMixin, DataflowNewMixin, SecretsNewMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PersonsNewMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin, TourMixin]) {
   for (const name of Object.getOwnPropertyNames(mixin.prototype)) {
     if (name !== "constructor") Object.defineProperty(HAHousekeeperPanel.prototype, name, Object.getOwnPropertyDescriptor(mixin.prototype, name));
   }

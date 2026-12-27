@@ -8905,5 +8905,13 @@
 "store_hints": "Avisos de reparación",
 "storeText_hints": "Qué avisos muestra Housekeeper en las reparaciones de Home Assistant.",
 "store_backup_auto": "Limpieza automática de copias",
-"storeText_backup_auto": "Si Housekeeper borra por sí solo sus propias copias de seguridad y según qué regla."
+"storeText_backup_auto": "Si Housekeeper borra por sí solo sus propias copias de seguridad y según qué regla.",
+"tourLeft": "quedan {n} de {m} tarjetas",
+"tourLeftNone": "Las {m} tarjetas tienen respuesta",
+"tourLeftNone1": "La tarjeta tiene respuesta",
+"tourCardsLabel": "Tarjetas",
+"tourFold": "Tarjetas (quedan {n})",
+"tourDoneHead": "Respondidas",
+"tourMore": "Mostrar {n} más",
+"tourSkippedTag": "saltada"
 }
