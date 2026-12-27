@@ -667,6 +667,19 @@ class MonitorStore:
         ]
         return max(ends).isoformat() if ends else None
 
+    def problem_since(self, item_id: str, now: datetime | None = None) -> str | None:
+        """When the fault that is there now began; one that could not be checked in between is the same fault."""
+        # A state logged at this very moment is a stretch too, so look a moment later.
+        later = (now or datetime.now(UTC)) + timedelta(microseconds=1)
+        since, follows = None, later
+        for begin, end, state in reversed(_segments(self.history.get(item_id, []), later)):
+            if end != follows or state not in ("problem", "unverified"):
+                break
+            if state == "problem":
+                since = begin
+            follows = begin
+        return since.isoformat() if since else None
+
     def history_of(self, item_id: str) -> list[dict[str, Any]]:
         """The entries of one function, newest first."""
         return list(reversed(self.history.get(item_id, ())))
@@ -1064,6 +1077,7 @@ class MonitorStore:
             changed = self._prune(item["id"], now) or changed
         for result in results:
             result["last_problem_at"] = self.last_problem_at(result["id"], now)
+            result["problem_since"] = self.problem_since(result["id"], now)
         self.results = results
         if changed:
             self._save()

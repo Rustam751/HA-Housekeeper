@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"f9fafce620"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"e1d00df804"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"97a5044915"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"39e67a3192"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"dfa82a5104"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"bb65165aa6"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"b3e6ee34b5"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"71a17179da"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"c26c4b1052"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"bca0454eea"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"33625c39f4"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"91238b8f34"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"25d8d0f85a"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"671e1e7e19"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"0018314e9e"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"b407deba31"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"1e6176942a"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"0f265589ba"}];
 
 const TEXT = {
   de: {
@@ -423,7 +423,7 @@ const PAGE_SIZES = [20, 50, 100, 250];
 const DEFAULT_PREFS = { size: "normal", mode: "auto", scheme: "standard", density: "normal", motion: "auto", pageSize: 20, startView: "overview", graphMode: "list", language: "auto", view: "full", details: true, viewAsked: true, moreUses: 0, pages: "new" };
 
 // The pages that come in two forms: the new one and, by one setting for all of them, the classic one. In the order of the menu.
-const REBUILT_VIEWS = ["findingsNav", "maintenance", "reliability", "runs", "recorder", "policies", "batteries", "exposure", "dataflow", "secrets", "persons"];
+const REBUILT_VIEWS = ["findingsNav", "maintenance", "reliability", "runs", "recorder", "policies", "batteries", "exposure", "dataflow", "secrets", "persons", "monitor"];
 const USER_DATA_KEY = "ha_housekeeper";
 const OPTION_LIMITS = { outage_info_minutes: [5, 1440], outage_low_hours: [1, 720], outage_medium_hours: [2, 2160], outage_high_hours: [3, 8760], unused_automation_days: [0, 3650], scan_interval_hours: [0, 720], low_battery_percent: [1, 100], stale_hours: [0, 8760], mqtt_silent_days: [0, 365], history_days: [1, 365], orphan_stat_days: [0, 90], watch_hours: [0, 168] };
 // Text scale only; spacing and icons stay put. Normal is a bit larger than the original 1.0.
@@ -2195,6 +2195,7 @@ class StylesMixin {
       .wlgrow{position:relative;display:flex;gap:3px;height:120px;margin-top:10px;border-bottom:1px solid var(--hk-border)}.wlgrow>span{display:flex;flex:1 1 0;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0}.wlgrow i{width:min(70%,22px);border-radius:3px 3px 0 0;background:var(--hk-gray,var(--hk-muted))}.wlgrow i.hot{background:var(--hk-amber)}.wlgrow i.red{background:var(--hk-red)}.wlgrowx{display:flex;gap:3px;margin-top:4px;color:var(--hk-muted);font-size:calc(11.5px*var(--hk-fs,1));text-align:center}.wlgrowx span{flex:1 1 0;min-width:0}.wlpage>.btsuggest{margin:0}.wlform{margin-top:12px}.wlform>*{flex-wrap:wrap}.wlgrow em{font-style:normal;font-size:calc(11.5px*var(--hk-fs,1));white-space:nowrap}.wlbase{position:absolute;right:0;left:0;border-top:2px dashed var(--hk-text)}.wlbasekey{display:inline-block;width:18px;margin-right:6px;border-top:2px dashed var(--hk-text);vertical-align:middle}.wlends{display:flex;justify-content:space-between;margin:4px 0 0;color:var(--hk-muted);font-size:calc(11.5px*var(--hk-fs,1))}
       .wldet .poldetail{margin:0;padding:0;border:0}.wldet .perchain .row{padding-inline:0}.wlcard .perchain .row-text{flex-basis:90px}.wlcard .ovfig+.wlbar{margin-top:8px}.wlpage .fxdh>span{white-space:nowrap}.wldet .poldetail .polwhy{color:inherit}.wlaside{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.wlaside small{color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1))}
       .wlgridbox{overflow-x:auto;padding:0 16px 14px}.wlgrid{width:100%;border-collapse:collapse;font-size:calc(13px*var(--hk-fs,1));font-variant-numeric:tabular-nums}.wlgridbox:focus-visible{outline:2px solid var(--hk-blue);outline-offset:-2px}.wlgrid :is(th,td){padding:8px 0 8px 12px;border-top:1px solid var(--hk-border);border-bottom:0;text-align:right;vertical-align:top;font-weight:400}.wlgrid :is(th,td):first-child{padding-left:0;text-align:left}.wlgrid thead :is(th,td){border-top:0;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.wlgrid .sum :is(th,td){font-weight:600}.wlgrid small{display:block;font-size:calc(12px*var(--hk-fs,1))}.wlgrid .bad{color:var(--hk-red);font-weight:600}
+      .wlline{display:flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box;width:100%;padding:9px 16px;border:0;border-top:1px solid var(--hk-border);background:none;color:inherit;font:inherit;font-size:calc(13px*var(--hk-fs,1));text-align:left}.wlline>span:first-child{min-width:0;overflow-wrap:anywhere}.wlline b{font-weight:600}.wlline small{display:block;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.wlline>:last-child:not(:first-child){flex:none}button.wlline{cursor:pointer}button.wlline:hover{background:var(--hk-soft)}button.wlline:focus-visible{outline:2px solid var(--hk-blue);outline-offset:-2px}.wldet .wlline{padding-inline:0}.mfdays :is(.monitor-days,.monitor-axis,.monitor-legend){padding-inline:0}.mfdays .monitor-days{gap:2px}.mfdays .monitor-days i{min-width:2px}
       .wlitems{list-style:none;margin:4px 0 0;padding:0}.wlitems li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 8px;padding:7px 0;border-top:1px solid var(--hk-border)}.wlitems li>:first-child{justify-self:start;max-width:100%;padding:0;text-align:left;overflow-wrap:anywhere}.wlitems small{grid-column:1;color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1));overflow-wrap:anywhere}.wlitems .rowmenu{grid-column:2;grid-row:1/3}
       .fxdb .bhattest{padding:0}.fxdb .bhguide{padding:0}
       @container (max-width:560px){.wllist .wlrow,.wllist.viz .wlrow{grid-template-columns:38px minmax(0,1fr) auto 34px}.wllist .fxgo{grid-column:2;grid-row:1}.wllist .wlval{grid-column:3;grid-row:1;padding-top:4px}.wllist .wlval:has(.pill){grid-column:2/4;grid-row:2;text-align:left}.wllist .wlviz{grid-column:2/5;grid-row:2;padding-right:8px}.wllist .wlrow>:last-child:not(.wlval):not(.wlviz){grid-column:4;grid-row:1}}
@@ -13148,6 +13149,11 @@ class WorklistMixin {
     return filter ? `<button type="button" class="wlby" data-wl-filter="${this.esc(filter)}" aria-pressed="${on}">${inner}</button>` : `<div class="wlby">${inner}</div>`;
   }
   wlBar(share, tone = "") { return `<span class="wlbar" aria-hidden="true"><i class="${tone}" style="width:${Math.max(1, Math.min(100, share || 0)).toFixed(1)}%"></i></span>`; }
+  // One line of a card or of the details: a name, a sentence below it and something at its end (ready HTML). With `attr` it is a button.
+  wlLine(name, sub, right = "", attr = "") {
+    const inner = `<span><b>${this.esc(name)}</b>${sub ? `<small>${this.esc(sub)}</small>` : ""}</span>${right}`;
+    return attr ? `<button type="button" class="wlline" ${attr}>${inner}</button>` : `<div class="wlline">${inner}</div>`;
+  }
   wlCard(title, sub, body) { return `<section class="panel ovchart wlcard"><div class="panelhead"><div><h2>${this.esc(title)}</h2>${sub ? `<p>${this.esc(sub)}</p>` : ""}</div></div>${body}</section>`; }
 }
 
@@ -28279,6 +28285,96 @@ Object.assign(TEXT.en, {
   persTkDo: "It can only be deleted in the profile of the account, under Security.", persTkDoMine: "There you can delete the token.", persTkCreated: "Created", persOpenProfile: "Open your profile",
 });
 
+// MonitorNewMixin: the home functions in the shared frame (33-worklist.js): what does not work now, and what it relies on.
+// The former page, the form and the whole history of one function are in 81-monitor.js.
+class MonitorNewMixin {
+  monitorViewNew() {
+    const all = this.monitorFunctions(), page = { id: "monitor", tab: "list", tabs: [], at: this.data?.meta?.scanned_at, scan: true };
+    // A link names a state (the overview, an old address): it opens that level, once.
+    if (this.monitorFilter) {
+      this.wlLevel = { problem: "now", unverified: "soon" }[this.monitorFilter] || "good"; this.wlOpen = this.monitorFilter = ""; this._wlFor = "monitor|list";
+      Object.assign(this.lvState("wl_monitor_list", "rank", "asc"), { q: "", f: {} });
+    }
+    const add = `<button type="button" class="btn" data-monitor-add><ha-icon icon="mdi:plus"></ha-icon>${this.t("monitorAdd")}</button>`;
+    if (!all.length) return this.worklist({ ...page, headExtra: add, items: [], state: `<div class="emptymsg"><ha-icon icon="mdi:home-heart"></ha-icon>${this.t("monitorEmpty")}</div>` });
+    const rank = { now: 0, soon: 1, good: 2 }, items = all.map(x => this.monitorPoint(x)).sort((a, b) => rank[a.level] - rank[b.level] || a.off - b.off || a.name.localeCompare(b.name, this.lang));
+    const n = level => items.filter(item => item.level === level).length, bad = n("now"), open = n("soon");
+    return this.worklist({
+      ...page, items, headExtra: add, title: this.t("mfTitle"), hint: this.t("mfHint"),
+      sub: bad ? this.tCount("monitorOverviewProblem", bad) : open ? this.tCount("monitorOverviewUnknown", open) : this.t("fxAllFine"),
+      levels: { now: this.t("mfNow"), soon: this.t("mfSoon"), good: this.t("mfGood") },
+      sorts: [{ key: "problem", label: "monitorColLastProblem", dir: "desc", get: item => item.last }],
+      side: this.monitorSharedCard(all),
+    });
+  }
+
+  monitorName(key) { return key ? this.findObject(key)?.name || (key.startsWith("config_entry:") && this.apPausedItem(key.slice(13))?.title) || key : ""; }
+
+  monitorPoint(x) {
+    const off = x.enabled === false || x.state === "disabled", unresolved = !off && x.incident_open && x.state === "unverified", level = off ? "good" : x.state === "problem" || x.incident_open ? "now" : x.state === "unverified" ? "soon" : "good";
+    const key = unresolved ? x.last_problem_key : x.reason_key, reason = unresolved ? this.monitorReason(x.last_problem_reason) : this.apMonitorReason(key, x.reason), cause = [this.monitorName(key), reason].filter(Boolean).join(": ");
+    const since = level === "now" && x.problem_since ? this.monitorDuration((Date.now() - Date.parse(x.problem_since)) / 1000) : "", last = x.last_problem_at ? Date.parse(x.last_problem_at) : 0;
+    return {
+      id: x.id, level, off, last, icon: "mdi:home-heart", name: x.name, search: [x.name, x.description, cause].join(" "),
+      ...(off ? { tone: "mute", pill: this.t("mfOff") } : level === "now" && !since ? { pill: this.t("monitorProblem") } : level === "soon" ? { pill: this.t("monitorUnverified") } : {}),
+      value: since || (level === "good" ? this.t("monitorOk") : ""), unit: since ? this.t("mfFor") : this.tCount("monitorHistObjects", x.members.length),
+      line: this.esc(off ? this.t("mfOffLine") : level !== "good" ? cause : last ? `${this.t("monitorLastProblemLine")} ${this.agoText(x.last_problem_at)}` : this.t("mfNever")),
+      menu: () => this.rowMenuHtml([["mdi:history", "mfHistory", `data-monitor-open="${this.esc(x.id)}"`], ["mdi:pencil-outline", "monitorEdit", `data-monitor-edit="${this.esc(x.id)}"`]]),
+      detail: () => this.monitorPointDetail(x, { level, off, unresolved, key, reason, since }),
+    };
+  }
+
+  monitorPointDetail(x, { level, off, unresolved, key, reason, since }) {
+    const a = this.monitorLoaded(x)?.availability, vars = { name: this.esc(x.name), object: `<b>${this.esc(this.monitorName(key))}</b>`, reason: this.esc(reason) };
+    const what = off ? "mfWhatOff" : unresolved ? "mfWhatUnresolved" : level === "now" ? "mfWhatProblem" : level === "soon" ? "mfWhatUnknown" : "mfWhatOk";
+    const button = off ? [`data-monitor-edit="${this.esc(x.id)}"`, "monitorEdit"] : level !== "good" && this.findObject(key) ? [`data-object="${this.esc(key)}"`, "decOpenObject"] : null;
+    const members = x.members.map(m => {
+      const object = this.findObject(m.object_key), [tone, word] = { problem: ["red", "monitorProblem"], unverified: ["warn", "monitorUnverified"], disabled: ["mute", "monitorDisabled"] }[m.state] || ["ok", "monitorOk"];
+      const sub = [m.state && m.state !== "ok" ? this.apMonitorReason(m.object_key, m.reason) : "", m.required ? "" : this.t("monitorAdditional"), ...(m.rules || []).map(rule => this.monitorRuleText(rule, object))].filter(Boolean).join(" · ");
+      return this.wlLine(this.monitorName(m.object_key), sub, `<span class="pill ${tone}">${this.t(word)}</span>`, object ? `data-object="${this.esc(m.object_key)}"` : "");
+    }).join("");
+    const seen = a?.observed_seconds, share = seen ? this.sysPercent(Math.floor((a.ok_seconds / seen) * 1000) / 10) : "";
+    return {
+      figure: since ? `${since} ${this.t("mfFor")}` : "", what: [x.description ? this.esc(x.description) : "", this.t(key || !["mfWhatProblem", "mfWhatUnknown", "mfWhatUnresolved"].includes(what) ? what : "mfWhatBare", vars)],
+      means: off ? "" : level === "now" ? this.t("mfMeansProblem", vars) : level === "soon" ? this.t("mfMeansUnknown") : "",
+      action: button ? `<button type="button" class="btn primary" ${button[0]}>${this.t(button[1])}</button>` : "",
+      chart: `<div class="fxq mfdays"><h3>${this.t("monitorAvail")}</h3>${seen ? this.monitorDays(a) : `<p>${this.t(a || this.monitorHistory[x.id].entries ? "monitorAvailNone" : "monitorHistoryLoading")}</p>`}</div>`,
+      facts: [
+        [this.t("monitorAvailOkDays", { days: a?.window_days }), share],
+        [this.t("monitorAvailProblem"), a?.problem_seconds ? this.esc(`${this.monitorDuration(a.problem_seconds)}, ${this.t(a.incidents === 1 ? "monitorAvailIncidents" : "monitorAvailIncidentsN", { n: a.incidents })}`) : ""],
+        [this.t("monitorAvailLongest"), a?.problem_seconds && a.incidents > 1 ? this.esc(this.monitorDuration(a.longest_seconds)) : ""],
+        [this.t("monitorAvailUnknown"), a?.unknown_seconds ? this.esc(this.monitorDuration(a.unknown_seconds)) : ""],
+        [this.t("mfNotify"), this.t(x.notify ? "setOn" : "setOff")],
+      ],
+      extra: members ? `<div class="fxq"><h3>${this.t("mfRelies")}</h3>${members}</div>` : "",
+    };
+  }
+
+  // The objects that more than one function relies on, the most used first. A function that is off counts for nothing.
+  monitorSharedCard(all) {
+    const uses = new Map();
+    for (const x of all) if (x.enabled !== false) for (const m of x.members) uses.set(m.object_key, [...(uses.get(m.object_key) || []), x.name]);
+    const shared = [...uses].filter(([, names]) => names.length > 1).sort((a, b) => b[1].length - a[1].length || this.monitorName(a[0]).localeCompare(this.monitorName(b[0]), this.lang)).slice(0, 8);
+    if (!shared.length) return "";
+    return this.wlCard(this.t("mfShared"), this.t("mfSharedSub"), shared.map(([key, names]) => this.wlLine(this.monitorName(key), names.join(", "), `<span class="pill mute">${this.t("mfSharedN", { n: this.formatNumber(names.length) })}</span>`, this.findObject(key) ? `data-object="${this.esc(key)}"` : "")).join(""));
+  }
+}
+
+Object.assign(TEXT.de, {
+  mfTitle: "Was im Haus funktionieren muss", mfHint: "Fällt ein Teil davon aus, steht die Funktion oben", mfNow: "Funktioniert gerade nicht vollständig", mfSoon: "Stand nicht feststellbar", mfGood: "Kein Defekt bekannt oder ausgeschaltet",
+  mfOff: "Überwachung aus", mfOffLine: "Wird nicht geprüft, bis du sie wieder einschaltest", mfFor: "beeinträchtigt", mfNever: "Bisher keine Störung bekannt", mfHistory: "Ganzer Verlauf", mfNotify: "Mitteilung bei Problemen", mfRelies: "Worauf sie sich verlässt",
+  mfWhatProblem: "{object}: {reason}. „{name}“ arbeitet deshalb nicht vollständig.", mfWhatUnresolved: "Zuletzt belegt war {object}: {reason}. Ob das noch so ist, ließ sich beim letzten Scan nicht feststellen.", mfWhatUnknown: "{object}: {reason}. Housekeeper kann deshalb nicht sagen, ob „{name}“ funktioniert.", mfWhatBare: "{reason}", mfWhatOff: "Die Überwachung ist ausgeschaltet. Unter „Bearbeiten“ schaltest du sie wieder ein.", mfWhatOk: "Bei keinem Objekt, auf das es ankommt, ist ein Defekt bekannt.",
+  mfMeansProblem: "Bis das behoben ist, kannst du dich auf „{name}“ nicht verlassen.", mfMeansUnknown: "Ein Ausfall ist damit nicht belegt. Nach dem nächsten vollständigen Scan steht der Stand wieder fest.",
+  mfShared: "Daran hängt viel", mfSharedSub: "Fällt das aus, sind mehrere Funktionen betroffen", mfSharedN: "{n} Funktionen",
+});
+Object.assign(TEXT.en, {
+  mfTitle: "What has to work in your home", mfHint: "If a part of it fails, the function is at the top", mfNow: "Does not work fully right now", mfSoon: "State cannot be told", mfGood: "No known fault or switched off",
+  mfOff: "Not monitored", mfOffLine: "Not checked until you switch it on again", mfFor: "impaired", mfNever: "No fault known so far", mfHistory: "Whole history", mfNotify: "Notification for problems", mfRelies: "What it relies on",
+  mfWhatProblem: "{object}: {reason}. That is why “{name}” does not work fully.", mfWhatUnresolved: "Last confirmed was {object}: {reason}. The last scan could not tell whether this is still so.", mfWhatUnknown: "{object}: {reason}. That is why Housekeeper cannot tell whether “{name}” works.", mfWhatBare: "{reason}", mfWhatOff: "Monitoring is switched off. “Edit” switches it on again.", mfWhatOk: "No object that matters here has a known fault.",
+  mfMeansProblem: "Until this is fixed you cannot rely on “{name}”.", mfMeansUnknown: "This does not prove a failure. The next complete scan settles the state again.",
+  mfShared: "Much depends on this", mfSharedSub: "If it fails, several functions are affected", mfSharedN: "{n} functions",
+});
+
 // User-selected direct dependencies of important home functions.
 const MONITOR_MEMBER_TYPES = ["entity", "device", "automation", "config_entry", "scene", "script", "app"];
 class MonitorMixin {
@@ -28375,6 +28471,7 @@ class MonitorMixin {
   monitorView() {
     if (this.monitorForm) return this.monitorEditor();
     if (this.monitorSelected) return this.monitorDetail();
+    if (!this.isClassic()) return this.monitorViewNew();
     const rank = { problem: 0, unverified: 1, ok: 2, disabled: 3 };
     // The deep links and the overview set `monitorFilter`; from there on the filter of the list is the one source.
     const st = this.lvState("monitor", "state", "asc");
@@ -28420,6 +28517,12 @@ class MonitorMixin {
     return `<div class="stack">${tiles}<section class="panel"><div class="panelhead"><div><h2>${this.t("monitorListTitle")}</h2></div><button class="btn primary" data-monitor-add><ha-icon icon="mdi:plus"></ha-icon>${this.t("monitorAdd")}</button></div>${list}</section></div>`;
   }
 
+  // One function: its page in the classic form, the open point in the new one.
+  monitorShow(id) {
+    if (this.isClassic()) { this.monitorSelected = id; return; }
+    this.monitorSelected = null; this.monitorFilter = ""; this.wlOpen = id; this._wlFor = this.wlLevel = "";
+  }
+
   monitorDetail() {
     const item = this.monitorFunctions().find(f => f.id === this.monitorSelected);
     if (!item) { this.monitorSelected = null; return this.monitorView(); }
@@ -28463,10 +28566,14 @@ class MonitorMixin {
   }
 
   // The dated state changes and edits of one function; asked for again whenever the function was evaluated anew.
-  monitorHistoryHtml(item) {
-    const sig = `${item.state}|${item.scanned_at}|${item.enabled}`;
-    const cache = (this.monitorHistory ||= {})[item.id];
+  monitorLoaded(item) {
+    const sig = `${item.state}|${item.scanned_at}|${item.enabled}`, cache = (this.monitorHistory ||= {})[item.id];
     if (!cache || cache.sig !== sig) this.loadMonitorHistory(item.id, sig);
+    return cache;
+  }
+
+  monitorHistoryHtml(item) {
+    const cache = this.monitorLoaded(item);
     const days = cache?.retention_days;
     const head = `<div class="panelhead"><div><h2>${this.t("monitorHistory")}</h2><p>${this.t("monitorHistoryHint", { days: days ?? "…" })}</p></div></div>`;
     if (!cache?.entries) return `<section class="panel">${head}${this.skeleton("monitorHistoryLoading")}</section>`;
@@ -28543,6 +28650,11 @@ class MonitorMixin {
       a.unstable_seconds ? tile(this.monitorDuration(a.unstable_seconds), this.t("monitorAvailUnstable")) : "",
       item?.last_problem_at ? tile(this.agoText(item.last_problem_at), this.t("monitorLastProblemLine")) : "",
     ].filter(Boolean).join("");
+    const since = `<div class="avail-since">${this.esc(this.t("monitorAvailSince", { date: this.formatDate(a.since) }))} <ha-icon class="avail-info" icon="mdi:information-outline" title="${this.esc(this.t("monitorAvailInfo"))}"></ha-icon></div>`;
+    return `<div class="avail-tiles">${tiles}</div>${this.monitorDays(a)}${since}`;
+  }
+
+  monitorDays(a) {
     const labels = { ok: "monitorOk", problem: "monitorProblem", unverified: "monitorUnverified", flapping: "monitorHist_flapping" };
     // A day with less than 1 % of impaired time reads amber, not red; unknown and unstable days are amber too.
     const dayClass = day => (day.state === "problem" && (day.problem_seconds || 0) < 864 ? "problem short" : day.state || "none");
@@ -28551,8 +28663,7 @@ class MonitorMixin {
     const swatch = (cls, key) => `<span><i class="${cls}"></i>${this.esc(this.t(key))}</span>`;
     const legend = `<div class="monitor-legend">${swatch("ok", "monitorAvailOk")}${swatch("problem short", "monitorAvailShort")}${swatch("problem", "monitorAvailLong")}${swatch("none", "monitorAvailUnobserved")}</div>`;
     const axis = `<div class="monitor-axis"><span>${this.t("monitorAvailFrom", { days: a.window_days })}</span><span>${this.t("monitorAvailToday")}</span></div>`;
-    const since = `<div class="avail-since">${this.esc(this.t("monitorAvailSince", { date: this.formatDate(a.since) }))} <ha-icon class="avail-info" icon="mdi:information-outline" title="${this.esc(this.t("monitorAvailInfo"))}"></ha-icon></div>`;
-    return `<div class="avail-tiles">${tiles}</div><div class="monitor-days" role="img" aria-label="${this.esc(this.t("monitorAvail"))}">${days}</div>${axis}${legend}${since}`;
+    return `<div class="monitor-days" role="img" aria-label="${this.esc(this.t("monitorAvail"))}">${days}</div>${axis}${legend}`;
   }
 
   async loadMonitorHistory(id, sig) {
@@ -28561,7 +28672,7 @@ class MonitorMixin {
       const response = await this._hass.callWS({ type: "ha_housekeeper/monitor_history", function_id: id });
       Object.assign(cache, { entries: response.entries, retention_days: response.retention_days, availability: response.availability });
     } catch (_) { Object.assign(cache, { entries: cache.entries || [] }); }
-    if (this.view === "monitor" && this.monitorSelected === id && !this.monitorForm && !this.selected) this.render();
+    if (this.view === "monitor" && (this.monitorSelected === id || this.wlOn()) && !this.monitorForm && !this.selected) this.render();
   }
 
   monitorEditor() {
@@ -28620,10 +28731,10 @@ class MonitorMixin {
     this._monitorDescriptionObserver = null;
     root.querySelector("[data-monitor-add]")?.addEventListener("click", () => { this.monitorForm = { name: "", description: "", enabled: true, notify: true, members: [] }; this.monitorQuery = ""; this.monitorType = ""; this.monitorPreview = null; this.monitorError = ""; this.render(); });
     root.querySelectorAll("[data-monitor-filter]").forEach(el => el.onclick = () => { this.monitorFilter = el.dataset.monitorFilter; this.render(); });
-    root.querySelectorAll("[data-monitor-last]").forEach(el => el.onclick = () => { this.noteJump?.("monitor"); this.view = "monitor"; this.selected = null; this.trail = []; this.pages = {}; this.monitorForm = null; this.monitorSelected = el.dataset.monitorLast; this.render(); });
+    root.querySelectorAll("[data-monitor-last]").forEach(el => el.onclick = () => { this.noteJump?.("monitor"); this.view = "monitor"; this.selected = null; this.trail = []; this.pages = {}; this.monitorForm = null; this.monitorShow(el.dataset.monitorLast); this.render(); });
     root.querySelectorAll("[data-monitor-open]").forEach(el => el.onclick = () => { this.monitorSelected = el.dataset.monitorOpen; this.pages = {}; this.render(); });
     root.querySelector("[data-monitor-back]")?.addEventListener("click", () => { this.monitorSelected = null; this.render(); });
-    root.querySelector("[data-monitor-edit]")?.addEventListener("click", () => { const item = this.monitorFunctions().find(f => f.id === this.monitorSelected); this.monitorForm = { id: item.id, name: item.name, description: item.description, enabled: item.enabled !== false, notify: item.notify, members: item.members.map(m => ({ object_key: m.object_key, required: m.required, rules: m.rules || [] })) }; this.monitorQuery = ""; this.monitorType = ""; this.monitorPreview = null; this.monitorError = ""; this.render(); this.queueMonitorPreview(); });
+    root.querySelectorAll("[data-monitor-edit]").forEach(el => el.onclick = () => { const item = this.monitorFunctions().find(f => f.id === (el.dataset.monitorEdit || this.monitorSelected)); this.monitorForm = { id: item.id, name: item.name, description: item.description, enabled: item.enabled !== false, notify: item.notify, members: item.members.map(m => ({ object_key: m.object_key, required: m.required, rules: m.rules || [] })) }; this.monitorQuery = ""; this.monitorType = ""; this.monitorPreview = null; this.monitorError = ""; this.render(); this.queueMonitorPreview(); });
     root.querySelectorAll("[data-monitor-cancel]").forEach(el => el.onclick = () => { globalThis.clearTimeout?.(this._monitorPreviewTimer); this._monitorPreviewToken = (this._monitorPreviewToken || 0) + 1; this.monitorForm = null; this.monitorError = ""; this.render(); });
     root.querySelector("[data-monitor-name]")?.addEventListener("input", ev => { this.monitorForm.name = ev.target.value; const save = root.querySelector("[data-monitor-save]"); if (save) save.dataset.need = !this.monitorForm.name.trim() ? "monitorNeedName" : !this.monitorForm.members.length ? "monitorNeedMembers" : ""; });
     const description = root.querySelector("[data-monitor-description]");
@@ -28691,7 +28802,7 @@ class MonitorMixin {
     this._monitorPreviewToken = (this._monitorPreviewToken || 0) + 1;
     try {
       const response = await this._hass.callWS({ type: "ha_housekeeper/monitor_save", ...(form.id ? { function_id: form.id } : {}), name: form.name, description: form.description, enabled: form.enabled !== false, notify: form.notify, members: form.members });
-      this.data.monitor = response.functions; this.monitorSelected = response.function_id; this.monitorForm = null; this.monitorError = ""; this.render();
+      this.data.monitor = response.functions; this.monitorShow(response.function_id); this.monitorForm = null; this.monitorError = ""; this.render();
     } catch (err) { this.monitorError = this.t("monitorSaveFailed", { reason: this.errText(err) }); this.render(); }
   }
 
@@ -36102,7 +36213,7 @@ class HAHousekeeperPanel extends HTMLElement {
     if (params.get("filter")) { if (this.view === "monitor") this.monitorFilter = params.get("filter"); else if (this.view === "policies") this.setListFilter("polviol", "age", params.get("filter")); else this.findingFilter = params.get("filter"); }
     if (this.view === "findingsNav" && params.get("finding")) this.findOpen = params.get("finding");
     if (this.wlOn() && params.get("item")) { this.wlOpen = params.get("item"); this._wlFor = ""; }
-    if (this.view === "monitor" && this.monitorFunctions().some(item => item.id === params.get("function"))) this.monitorSelected = params.get("function");
+    if (this.view === "monitor" && this.monitorFunctions().some(item => item.id === params.get("function"))) this.monitorShow(params.get("function"));
     this._pendingTab = params.get("tab");
     if (view && params.get("tab") && !params.get("object")) (this.viewTab ||= {})[this.view] = params.get("tab");
     if (this.view === "settings" && params.get("tab")) this.settingsTab = params.get("tab"); // the settings keep their tab apart
@@ -37051,7 +37162,7 @@ class HAHousekeeperPanel extends HTMLElement {
 }
 
 // Mix the grouped methods into the panel element and register it.
-for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, FindingsListMixin, FindingsSideMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, MaintenanceNewMixin, ReliabilityMixin, ReliabilityNewMixin, RunsMixin, RunsNewMixin, StormsMixin, RecorderNewMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, PoliciesNewMixin, SearchMixin, SearchPagesMixin, LayoutMixin, WorklistMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, BatteriesNewMixin, ExposureNewMixin, DataflowNewMixin, SecretsNewMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PersonsNewMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin, TourMixin, TourCardsMixin, TourPagesMixin]) {
+for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, FindingsListMixin, FindingsSideMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, MaintenanceNewMixin, ReliabilityMixin, ReliabilityNewMixin, RunsMixin, RunsNewMixin, StormsMixin, RecorderNewMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, PoliciesNewMixin, SearchMixin, SearchPagesMixin, LayoutMixin, WorklistMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, BatteriesNewMixin, ExposureNewMixin, DataflowNewMixin, SecretsNewMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PersonsNewMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, MonitorNewMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin, TourMixin, TourCardsMixin, TourPagesMixin]) {
   for (const name of Object.getOwnPropertyNames(mixin.prototype)) {
     if (name !== "constructor") Object.defineProperty(HAHousekeeperPanel.prototype, name, Object.getOwnPropertyDescriptor(mixin.prototype, name));
   }

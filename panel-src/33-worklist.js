@@ -191,6 +191,11 @@ class WorklistMixin {
     return filter ? `<button type="button" class="wlby" data-wl-filter="${this.esc(filter)}" aria-pressed="${on}">${inner}</button>` : `<div class="wlby">${inner}</div>`;
   }
   wlBar(share, tone = "") { return `<span class="wlbar" aria-hidden="true"><i class="${tone}" style="width:${Math.max(1, Math.min(100, share || 0)).toFixed(1)}%"></i></span>`; }
+  // One line of a card or of the details: a name, a sentence below it and something at its end (ready HTML). With `attr` it is a button.
+  wlLine(name, sub, right = "", attr = "") {
+    const inner = `<span><b>${this.esc(name)}</b>${sub ? `<small>${this.esc(sub)}</small>` : ""}</span>${right}`;
+    return attr ? `<button type="button" class="wlline" ${attr}>${inner}</button>` : `<div class="wlline">${inner}</div>`;
+  }
   wlCard(title, sub, body) { return `<section class="panel ovchart wlcard"><div class="panelhead"><div><h2>${this.esc(title)}</h2>${sub ? `<p>${this.esc(sub)}</p>` : ""}</div></div>${body}</section>`; }
 }
 

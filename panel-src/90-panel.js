@@ -843,7 +843,7 @@ class HAHousekeeperPanel extends HTMLElement {
     if (params.get("filter")) { if (this.view === "monitor") this.monitorFilter = params.get("filter"); else if (this.view === "policies") this.setListFilter("polviol", "age", params.get("filter")); else this.findingFilter = params.get("filter"); }
     if (this.view === "findingsNav" && params.get("finding")) this.findOpen = params.get("finding");
     if (this.wlOn() && params.get("item")) { this.wlOpen = params.get("item"); this._wlFor = ""; }
-    if (this.view === "monitor" && this.monitorFunctions().some(item => item.id === params.get("function"))) this.monitorSelected = params.get("function");
+    if (this.view === "monitor" && this.monitorFunctions().some(item => item.id === params.get("function"))) this.monitorShow(params.get("function"));
     this._pendingTab = params.get("tab");
     if (view && params.get("tab") && !params.get("object")) (this.viewTab ||= {})[this.view] = params.get("tab");
     if (this.view === "settings" && params.get("tab")) this.settingsTab = params.get("tab"); // the settings keep their tab apart

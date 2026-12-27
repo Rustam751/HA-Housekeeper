@@ -100,6 +100,34 @@ test("home functions show a confirmed fault, a scan gap, and escapes function na
   assert.match(el.monitorDetail(), /Letzter Scan/);
 });
 
+test("home functions show what is impaired first and what they rely on", () => {
+  const { el } = panel("en"), hours = h => new Date(Date.now() - h * 36e5).toISOString(), member = (object_key, state = "ok") => ({ object_key, state, reason: "active", required: true, rules: [] });
+  const fn = (id, state, x = {}) => ({ id, name: `F ${id}`, description: "", state, reason: "active", scanned_at: DATA.meta.scanned_at, members: [member("entity:sensor.b")], incident_open: false, ...x });
+  el.prefs.pages = "new"; el.view = "monitor"; el._fxMode = "split"; el.render = () => {}; el._hass.callWS = async () => ({}); el.ensureAutoPause = () => {};
+  el.autoPause = { paused: [{ entry_id: "e1" }], candidates: [], settings: {} };
+  el.data = { ...DATA, monitor: [
+    fn("ok", "ok"), fn("off", "disabled", { enabled: false, members: [member("entity:sensor.b"), member("entity:sensor.a")] }), fn("gap", "unverified", { reason: "source_unread", reason_key: "entity:sensor.b" }),
+    fn("open", "unverified", { incident_open: true, last_problem_reason: "unavailable", last_problem_key: "entity:sensor.b" }),
+    fn("bad", "problem", { incident_open: true, reason: "disabled", reason_key: "config_entry:e1", problem_since: hours(7), members: [member("config_entry:e1", "problem"), member("automation:automation.c")] }),
+  ] };
+  const rows = html => [...html.matchAll(/data-wl-row="(\w+)"/g)].map(m => m[1]).join(), levels = html => [...html.matchAll(/data-wl-level="(\w+)"[^>]*><b>(\d+)/g)].map(m => m[1] + m[2]).join();
+  let html = el.monitorView();
+  assert.equal(`${rows(html)} ${levels(html)}`, "bad,open,gap,ok,off now2,soon1,good2");
+  assert.match(html, /7 h 0 min/); assert.ok(!html.includes("undefined"));
+  assert.match(html, /config_entry:e1: paused/i, "a paused integration is no defect of its own");
+  assert.ok(html.includes("Much depends on this") && html.includes('data-object="entity:sensor.b"') && !/class="wlline" data-object="entity:sensor\.a"/.test(html), "only switched on functions count");
+  el.monitorFilter = "problem"; html = el.monitorView();
+  assert.equal(`${el.wlLevel} ${rows(html)}`, "now bad,open");
+  el.wlLevel = ""; el.wlOpen = "bad"; el._wlFor = "";
+  html = el.monitorView();
+  assert.ok(html.includes("fxdet") && html.includes('data-object="automation:automation.c"') && html.includes("data-monitor-open"));
+  el.data.monitor = [fn("ok", "ok")]; el.wlOpen = "";
+  assert.ok(!el.monitorView().includes("Much depends on this"));
+  el.data.monitor = []; html = el.monitorView();
+  assert.ok(html.includes(el.t("monitorEmpty")) && !levels(html));
+  assert.match(el.wlHeadActions(), /data-monitor-add/);
+});
+
 test("the home functions history shows a flapping run as one line and filters by kind", () => {
   const { el } = panel("de");
   const at = "2026-10-14T09:00:00+00:00";

@@ -385,6 +385,31 @@ def test_availability_counts_known_stretches_and_leaves_out_gaps_and_disabled_ti
     assert sum(day["problem_seconds"] for day in result["days"]) == 2 * 3600
 
 
+def test_a_running_problem_knows_when_it_began():
+    store = MonitorStore.__new__(MonitorStore)
+    now = datetime(2026, 10, 14, 12, tzinfo=UTC)
+
+    def entry(hours, kind, **more):
+        return {"at": (now - timedelta(hours=hours)).isoformat(), "kind": kind, **more}
+
+    began = (now - timedelta(hours=7)).isoformat()
+    store.history = {"w": [entry(9, "problem"), entry(8, "ok"), entry(7, "problem")]}
+    assert store.problem_since("w", now) == began
+    # A gap in the checks does not end it, nor does it start it again.
+    store.history["w"] += [entry(5, "unverified"), entry(3, "problem", reason="missing")]
+    assert store.problem_since("w", now) == began
+    store.history["w"].append(entry(1, "edited", changed=["entity:sensor.a"]))
+    assert store.problem_since("w", now) is None  # other members, another question
+    store.history["w"].append(entry(0, "problem"))
+    assert store.problem_since("w", now) == now.isoformat()
+    store.history["w"].append(entry(-1, "ok"))
+    assert store.problem_since("w", now + timedelta(hours=2)) is None
+    until = (now - timedelta(hours=1)).isoformat()
+    store.history["w"] = [entry(4, "flapping", until=until, count=5, state="problem")]
+    assert store.problem_since("w", now) == until
+    assert store.problem_since("none", now) is None
+
+
 def test_last_problem_is_the_end_of_the_latest_impaired_stretch():
     store = MonitorStore.__new__(MonitorStore)
     now = datetime(2026, 10, 14, 12, tzinfo=UTC)

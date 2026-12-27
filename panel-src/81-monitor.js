@@ -94,6 +94,7 @@ class MonitorMixin {
   monitorView() {
     if (this.monitorForm) return this.monitorEditor();
     if (this.monitorSelected) return this.monitorDetail();
+    if (!this.isClassic()) return this.monitorViewNew();
     const rank = { problem: 0, unverified: 1, ok: 2, disabled: 3 };
     // The deep links and the overview set `monitorFilter`; from there on the filter of the list is the one source.
     const st = this.lvState("monitor", "state", "asc");
@@ -139,6 +140,12 @@ class MonitorMixin {
     return `<div class="stack">${tiles}<section class="panel"><div class="panelhead"><div><h2>${this.t("monitorListTitle")}</h2></div><button class="btn primary" data-monitor-add><ha-icon icon="mdi:plus"></ha-icon>${this.t("monitorAdd")}</button></div>${list}</section></div>`;
   }
 
+  // One function: its page in the classic form, the open point in the new one.
+  monitorShow(id) {
+    if (this.isClassic()) { this.monitorSelected = id; return; }
+    this.monitorSelected = null; this.monitorFilter = ""; this.wlOpen = id; this._wlFor = this.wlLevel = "";
+  }
+
   monitorDetail() {
     const item = this.monitorFunctions().find(f => f.id === this.monitorSelected);
     if (!item) { this.monitorSelected = null; return this.monitorView(); }
@@ -182,10 +189,14 @@ class MonitorMixin {
   }
 
   // The dated state changes and edits of one function; asked for again whenever the function was evaluated anew.
-  monitorHistoryHtml(item) {
-    const sig = `${item.state}|${item.scanned_at}|${item.enabled}`;
-    const cache = (this.monitorHistory ||= {})[item.id];
+  monitorLoaded(item) {
+    const sig = `${item.state}|${item.scanned_at}|${item.enabled}`, cache = (this.monitorHistory ||= {})[item.id];
     if (!cache || cache.sig !== sig) this.loadMonitorHistory(item.id, sig);
+    return cache;
+  }
+
+  monitorHistoryHtml(item) {
+    const cache = this.monitorLoaded(item);
     const days = cache?.retention_days;
     const head = `<div class="panelhead"><div><h2>${this.t("monitorHistory")}</h2><p>${this.t("monitorHistoryHint", { days: days ?? "…" })}</p></div></div>`;
     if (!cache?.entries) return `<section class="panel">${head}${this.skeleton("monitorHistoryLoading")}</section>`;
@@ -262,6 +273,11 @@ class MonitorMixin {
       a.unstable_seconds ? tile(this.monitorDuration(a.unstable_seconds), this.t("monitorAvailUnstable")) : "",
       item?.last_problem_at ? tile(this.agoText(item.last_problem_at), this.t("monitorLastProblemLine")) : "",
     ].filter(Boolean).join("");
+    const since = `<div class="avail-since">${this.esc(this.t("monitorAvailSince", { date: this.formatDate(a.since) }))} <ha-icon class="avail-info" icon="mdi:information-outline" title="${this.esc(this.t("monitorAvailInfo"))}"></ha-icon></div>`;
+    return `<div class="avail-tiles">${tiles}</div>${this.monitorDays(a)}${since}`;
+  }
+
+  monitorDays(a) {
     const labels = { ok: "monitorOk", problem: "monitorProblem", unverified: "monitorUnverified", flapping: "monitorHist_flapping" };
     // A day with less than 1 % of impaired time reads amber, not red; unknown and unstable days are amber too.
     const dayClass = day => (day.state === "problem" && (day.problem_seconds || 0) < 864 ? "problem short" : day.state || "none");
@@ -270,8 +286,7 @@ class MonitorMixin {
     const swatch = (cls, key) => `<span><i class="${cls}"></i>${this.esc(this.t(key))}</span>`;
     const legend = `<div class="monitor-legend">${swatch("ok", "monitorAvailOk")}${swatch("problem short", "monitorAvailShort")}${swatch("problem", "monitorAvailLong")}${swatch("none", "monitorAvailUnobserved")}</div>`;
     const axis = `<div class="monitor-axis"><span>${this.t("monitorAvailFrom", { days: a.window_days })}</span><span>${this.t("monitorAvailToday")}</span></div>`;
-    const since = `<div class="avail-since">${this.esc(this.t("monitorAvailSince", { date: this.formatDate(a.since) }))} <ha-icon class="avail-info" icon="mdi:information-outline" title="${this.esc(this.t("monitorAvailInfo"))}"></ha-icon></div>`;
-    return `<div class="avail-tiles">${tiles}</div><div class="monitor-days" role="img" aria-label="${this.esc(this.t("monitorAvail"))}">${days}</div>${axis}${legend}${since}`;
+    return `<div class="monitor-days" role="img" aria-label="${this.esc(this.t("monitorAvail"))}">${days}</div>${axis}${legend}`;
   }
 
   async loadMonitorHistory(id, sig) {
@@ -280,7 +295,7 @@ class MonitorMixin {
       const response = await this._hass.callWS({ type: "ha_housekeeper/monitor_history", function_id: id });
       Object.assign(cache, { entries: response.entries, retention_days: response.retention_days, availability: response.availability });
     } catch (_) { Object.assign(cache, { entries: cache.entries || [] }); }
-    if (this.view === "monitor" && this.monitorSelected === id && !this.monitorForm && !this.selected) this.render();
+    if (this.view === "monitor" && (this.monitorSelected === id || this.wlOn()) && !this.monitorForm && !this.selected) this.render();
   }
 
   monitorEditor() {
@@ -339,10 +354,10 @@ class MonitorMixin {
     this._monitorDescriptionObserver = null;
     root.querySelector("[data-monitor-add]")?.addEventListener("click", () => { this.monitorForm = { name: "", description: "", enabled: true, notify: true, members: [] }; this.monitorQuery = ""; this.monitorType = ""; this.monitorPreview = null; this.monitorError = ""; this.render(); });
     root.querySelectorAll("[data-monitor-filter]").forEach(el => el.onclick = () => { this.monitorFilter = el.dataset.monitorFilter; this.render(); });
-    root.querySelectorAll("[data-monitor-last]").forEach(el => el.onclick = () => { this.noteJump?.("monitor"); this.view = "monitor"; this.selected = null; this.trail = []; this.pages = {}; this.monitorForm = null; this.monitorSelected = el.dataset.monitorLast; this.render(); });
+    root.querySelectorAll("[data-monitor-last]").forEach(el => el.onclick = () => { this.noteJump?.("monitor"); this.view = "monitor"; this.selected = null; this.trail = []; this.pages = {}; this.monitorForm = null; this.monitorShow(el.dataset.monitorLast); this.render(); });
     root.querySelectorAll("[data-monitor-open]").forEach(el => el.onclick = () => { this.monitorSelected = el.dataset.monitorOpen; this.pages = {}; this.render(); });
     root.querySelector("[data-monitor-back]")?.addEventListener("click", () => { this.monitorSelected = null; this.render(); });
-    root.querySelector("[data-monitor-edit]")?.addEventListener("click", () => { const item = this.monitorFunctions().find(f => f.id === this.monitorSelected); this.monitorForm = { id: item.id, name: item.name, description: item.description, enabled: item.enabled !== false, notify: item.notify, members: item.members.map(m => ({ object_key: m.object_key, required: m.required, rules: m.rules || [] })) }; this.monitorQuery = ""; this.monitorType = ""; this.monitorPreview = null; this.monitorError = ""; this.render(); this.queueMonitorPreview(); });
+    root.querySelectorAll("[data-monitor-edit]").forEach(el => el.onclick = () => { const item = this.monitorFunctions().find(f => f.id === (el.dataset.monitorEdit || this.monitorSelected)); this.monitorForm = { id: item.id, name: item.name, description: item.description, enabled: item.enabled !== false, notify: item.notify, members: item.members.map(m => ({ object_key: m.object_key, required: m.required, rules: m.rules || [] })) }; this.monitorQuery = ""; this.monitorType = ""; this.monitorPreview = null; this.monitorError = ""; this.render(); this.queueMonitorPreview(); });
     root.querySelectorAll("[data-monitor-cancel]").forEach(el => el.onclick = () => { globalThis.clearTimeout?.(this._monitorPreviewTimer); this._monitorPreviewToken = (this._monitorPreviewToken || 0) + 1; this.monitorForm = null; this.monitorError = ""; this.render(); });
     root.querySelector("[data-monitor-name]")?.addEventListener("input", ev => { this.monitorForm.name = ev.target.value; const save = root.querySelector("[data-monitor-save]"); if (save) save.dataset.need = !this.monitorForm.name.trim() ? "monitorNeedName" : !this.monitorForm.members.length ? "monitorNeedMembers" : ""; });
     const description = root.querySelector("[data-monitor-description]");
@@ -410,7 +425,7 @@ class MonitorMixin {
     this._monitorPreviewToken = (this._monitorPreviewToken || 0) + 1;
     try {
       const response = await this._hass.callWS({ type: "ha_housekeeper/monitor_save", ...(form.id ? { function_id: form.id } : {}), name: form.name, description: form.description, enabled: form.enabled !== false, notify: form.notify, members: form.members });
-      this.data.monitor = response.functions; this.monitorSelected = response.function_id; this.monitorForm = null; this.monitorError = ""; this.render();
+      this.data.monitor = response.functions; this.monitorShow(response.function_id); this.monitorForm = null; this.monitorError = ""; this.render();
     } catch (err) { this.monitorError = this.t("monitorSaveFailed", { reason: this.errText(err) }); this.render(); }
   }
 
