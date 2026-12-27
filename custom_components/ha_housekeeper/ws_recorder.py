@@ -298,6 +298,11 @@ async def websocket_entity_space(
         elif msg["start"]:
             await entity_space.start(hass, scanner.replies)
         result = entity_space.status(hass, scanner.replies)
+        if result["result"]:
+            from homeassistant.components.recorder import get_instance
+
+            recorded = getattr(get_instance(hass), "entity_filter", None)
+            result = entity_space.with_usage(result, await scanner.async_get_snapshot(), recorded)
     except Exception as err:
         connection.send_error(msg["id"], "entity_space_failed", f"{type(err).__name__}: {err}")
         return

@@ -21,6 +21,7 @@ import asyncio
 import json
 import logging
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -28,6 +29,7 @@ from homeassistant.core import HomeAssistant
 
 from .const import DOMAIN
 from .db_health import TABLES_SECONDS, TABLES_SECONDS_SERVER, database_files, table_sizes
+from .maintenance import exclusion_suggested, usage_counts
 from .meter import recorder_ready
 from .queries import ReplyStore, cached_query
 
@@ -64,7 +66,10 @@ class SpaceRun:
     cursor: int = 0
     stop: bool = False
     task: asyncio.Task[Any] | None = None
-    states: dict[int, list[int]] = field(default_factory=dict)  # metadata_id: [rows, chars]
+    states: dict[int, list[int]] = field(
+        default_factory=dict
+    )  # metadata_id: [rows, chars, rows 24 h]
+    states_read: bool = False  # all of them: only then the rows of the last 24 hours are complete
     attrs: dict[int, list[float]] = field(
         default_factory=dict
     )  # metadata_id: [rows, chars, shared]
@@ -120,17 +125,23 @@ def query_start(hass: HomeAssistant) -> dict[str, Any]:
     return {"states": span(states), "attrs": span(attrs), "names": names}
 
 
-def query_states(hass: HomeAssistant, low: int, high: int) -> list[tuple[int | None, int, int]]:
-    """Blocking: rows and the length of the state text per metadata id for ``low <= state_id < high``."""
+def query_states(
+    hass: HomeAssistant, low: int, high: int, since: float
+) -> list[tuple[int | None, int, int, int]]:
+    """Blocking: rows, the length of the state text and the rows written from ``since`` on, per
+    metadata id for ``low <= state_id < high``."""
     from homeassistant.components.recorder.db_schema import States
     from homeassistant.components.recorder.util import session_scope
-    from sqlalchemy import func, select
+    from sqlalchemy import case, func, select
 
+    recent = func.sum(case((States.last_updated_ts >= since, 1), else_=0))
     with session_scope(hass=hass, read_only=True) as session:
         return [
-            (mid, int(rows), int(chars or 0))
-            for mid, rows, chars in session.execute(
-                select(States.metadata_id, func.count(), func.sum(func.length(States.state)))
+            (mid, int(rows), int(chars or 0), int(day or 0))
+            for mid, rows, chars, day in session.execute(
+                select(
+                    States.metadata_id, func.count(), func.sum(func.length(States.state)), recent
+                )
                 .where(States.state_id >= low, States.state_id < high)
                 .group_by(States.metadata_id)
             ).all()
@@ -166,15 +177,16 @@ def query_attrs(
     return lengths, users
 
 
-def add_states(run: SpaceRun, rows: list[tuple[int | None, int, int]]) -> None:
-    for mid, count, chars in rows:
+def add_states(run: SpaceRun, rows: list[tuple[int | None, int, int, int]]) -> None:
+    for mid, count, chars, day in rows:
         if mid is None or mid not in run.names:
             run.loose_states[0] += count
             run.loose_states[1] += chars
             continue
-        found = run.states.setdefault(mid, [0, 0])
+        found = run.states.setdefault(mid, [0, 0, 0])
         found[0] += count
         found[1] += chars
+        found[2] += day
 
 
 def add_attrs(run: SpaceRun, lengths: dict[int, int], users: dict[int, list[int]]) -> None:
@@ -196,7 +208,7 @@ def add_attrs(run: SpaceRun, lengths: dict[int, int], users: dict[int, list[int]
 def build(run: SpaceRun, limit: int) -> dict[str, Any]:
     """The ranking from what is counted: lengths spread over the reported table sizes."""
     states_weight: dict[int, float] = {
-        mid: rows * STATES_ROW_BYTES + chars for mid, (rows, chars) in run.states.items()
+        mid: rows * STATES_ROW_BYTES + chars for mid, (rows, chars, _day) in run.states.items()
     }
     attrs_weight: dict[int, float] = {
         mid: rows * ATTRS_ROW_BYTES + chars for mid, (rows, chars, _) in run.attrs.items()
@@ -219,6 +231,7 @@ def build(run: SpaceRun, limit: int) -> dict[str, Any]:
             {
                 "entity_id": run.names[mid],
                 "rows": run.states.get(mid, [0])[0],
+                "rows_24h": run.states.get(mid, [0, 0, 0])[2] if run.states_read else None,
                 "states_bytes": states_bytes,
                 "variants": round(run.attrs.get(mid, [0.0])[0]),
                 "shared": round(run.attrs.get(mid, [0.0, 0.0, 0.0])[2]),
@@ -278,6 +291,7 @@ async def _measure(hass: HomeAssistant, run: SpaceRun, store: ReplyStore) -> Non
             if run.stop:
                 state = "stopped"
                 break
+            run.states_read = True
     except Exception:
         state = "failed"
         _LOGGER.warning("Measuring the space of the entities did not finish", exc_info=True)
@@ -296,7 +310,7 @@ async def _measure(hass: HomeAssistant, run: SpaceRun, store: ReplyStore) -> Non
 
 
 async def _read_states(hass: HomeAssistant, run: SpaceRun, low: int, high: int) -> float:
-    rows, took = await _step(hass, lambda: query_states(hass, low, high))
+    rows, took = await _step(hass, lambda: query_states(hass, low, high, run.started - 86400))
     add_states(run, rows)
     return took
 
@@ -368,6 +382,41 @@ def status(hass: HomeAssistant, store: ReplyStore) -> dict[str, Any]:
         }
         reply["interim"] = build(run, SHOWN_DURING_RUN)
     return reply
+
+
+def with_usage(
+    reply: dict[str, Any], snapshot: dict[str, Any], recorded: Callable[[str], bool] | None
+) -> dict[str, Any]:
+    """The finished result with what each entity is used for and whether it can be left out.
+
+    Worked out for every reply and never kept: the inventory and the exclusion change without a new
+    measurement. The rule is the one of the ranking in ``maintenance``.
+    """
+    result = reply.get("result")
+    if not result:
+        return reply
+    objects = {o["object_id"]: o for o in snapshot["objects"] if o["object_type"] == "entity"}
+    used = usage_counts(snapshot["edges"])
+    entities = []
+    for item in result["entities"]:
+        entity_id, day = item["entity_id"], item.get("rows_24h")
+        known = entity_id in objects
+        uses = used.get(entity_id, 0)
+        has_statistics = bool(known and objects[entity_id].get("has_statistics"))
+        entities.append(
+            {
+                **item,
+                "rows_24h": day,
+                "used": uses,
+                "has_statistics": has_statistics,
+                "known": known,
+                "excluded": recorded is not None and not recorded(entity_id),
+                "suggest_exclude": exclusion_suggested(
+                    known=known, uses=uses, has_statistics=has_statistics, rate=day or 0
+                ),
+            }
+        )
+    return {**reply, "result": {**result, "entities": entities}}
 
 
 def query_variants(hass: HomeAssistant, entity_id: str) -> dict[str, Any]:

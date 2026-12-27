@@ -135,7 +135,7 @@ def database_files(hass: HomeAssistant, server: bool = True) -> dict[str, Any]:
         "dialect": dialect,
         "db_bytes": None,
         "wal_bytes": None,
-        "corrupt": [],
+        "corrupt": None,
     }
     if dialect in SERVER_SIZE:
         result["db_bytes"] = server_size(hass, dialect) if server else None
@@ -166,8 +166,11 @@ def database_files(hass: HomeAssistant, server: bool = True) -> dict[str, Any]:
     return result
 
 
-def corrupt_copies(path: str) -> list[dict[str, Any]]:
-    """Blocking: the damaged files the recorder set aside (``<database>.corrupt.<date>``), largest first."""
+def corrupt_copies(path: str) -> list[dict[str, Any]] | None:
+    """Blocking: the damaged files the recorder set aside (``<database>.corrupt.<date>``), largest first.
+
+    None when the folder cannot be read: then nobody knows whether there are any.
+    """
     folder, name = os.path.split(path)
     found = []
     try:
@@ -176,7 +179,7 @@ def corrupt_copies(path: str) -> list[dict[str, Any]]:
                 if entry.name.startswith(name + ".corrupt") and entry.is_file():
                     found.append({"name": entry.name, "bytes": entry.stat().st_size})
     except OSError:
-        return []
+        return None
     return sorted(found, key=lambda f: f["bytes"], reverse=True)
 
 
@@ -543,7 +546,7 @@ def evaluate(
         findings.append(
             {"kind": "disk_low", "level": "problem", "free_bytes": free, "total_bytes": total}
         )
-    corrupt = raw.get("corrupt", [])
+    corrupt = raw.get("corrupt")
     if corrupt:
         findings.append(
             {
@@ -649,6 +652,12 @@ def evaluate(
                 ],
             }
         )
+    looked = {
+        "disk_low": free is not None and bool(total),
+        "wal_large": bool(db) and wal is not None,
+        "corrupt_files": corrupt is not None,
+        "growth": grown.get("base_bytes") is not None and grown["base_bytes"] >= 0,
+    }
     order = {"problem": 0, "hint": 1}
     findings.sort(key=lambda f: order[f["level"]])
     return {
@@ -657,6 +666,13 @@ def evaluate(
         "estimated": bool(raw.get("estimated")),
         "db_bytes": db,
         "wal_bytes": wal,
+        "checked": [
+            "duplicates",
+            "missing_hours",
+            "recorder_gap",
+            "statistics_issues",
+            *(kind for kind, done in looked.items() if done),
+        ],
         "growth": grown,
         "size_days": [{"day": day, "bytes": sizes[day]} for day in sorted(sizes)[-SIZE_LIST_DAYS:]],
         "restart_gaps": sum(1 for g in gaps if g["cause"] == "restart"),

@@ -32,6 +32,7 @@ async def test_the_entity_with_changing_large_attributes_comes_first_and_names_i
     assert result["state"] == "done" and result["read_share"] == 1.0
     top = result["entities"][0]
     assert top["entity_id"] == "weather.home" and top["rows"] == 5 and top["variants"] == 5
+    assert top["rows_24h"] == 5
 
     keys = await module.entity_attributes(hass, "weather.home")
     assert keys["total"] == 5 and keys["read"] == 5
@@ -52,3 +53,35 @@ def test_a_shared_attribute_row_is_split_and_an_unused_one_stays_loose() -> None
     module.add_attrs(run, {10: 100, 11: 40}, {10: [1, 2]})
     assert run.attrs[1] == [0.5, 50.0, 1.0] and run.attrs[2] == [0.5, 50.0, 1.0]
     assert run.loose_attrs == [1, 40]
+
+
+def test_the_space_of_an_entity_says_whether_it_can_be_left_out(hass: HomeAssistant) -> None:
+    ids = [f"sensor.n{i}" for i in range(60)]
+    rows = {ids[41]: 100, ids[42]: 99, ids[43]: 100, ids[44]: 100, ids[45]: 100, ids[46]: None}
+    kept = [{"entity_id": e, "bytes": 1, "rows_24h": rows.get(e, 5)} for e in ids]
+    del kept[46]["rows_24h"]  # measured before this version
+    store = ReplyStore(hass)
+    store.replies["entity_space"] = {"entities": kept, "computed_at": 1.0}
+    snapshot = {
+        "objects": [
+            {"object_type": "entity", "object_id": e, "has_statistics": e == ids[44]}
+            for e in ids
+            if e != ids[45]
+        ],
+        "edges": [
+            {
+                "source": "automation:automation.a",
+                "target": f"entity:{ids[43]}",
+                "relation": "TARGETS",
+            }
+        ],
+    }
+    shown = module.with_usage(
+        module.status(hass, store), snapshot, lambda entity_id: entity_id != ids[41]
+    )
+    found = {e["entity_id"]: e for e in shown["result"]["entities"]}
+    assert [e for e in ids if found[e]["suggest_exclude"]] == [ids[41]]
+    assert found[ids[41]]["excluded"] and not found[ids[42]]["excluded"]
+    assert found[ids[43]]["used"] == 1 and found[ids[44]]["has_statistics"]
+    assert not found[ids[45]]["known"] and found[ids[46]]["rows_24h"] is None
+    assert "used" not in store.replies["entity_space"]["entities"][0], "nothing of it is kept"

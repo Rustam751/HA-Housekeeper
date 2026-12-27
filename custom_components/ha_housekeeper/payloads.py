@@ -182,6 +182,7 @@ class DbHealthResult(Reply, total=False):
     estimated: bool  # MariaDB/MySQL: the server estimates the size
     db_bytes: int | None
     wal_bytes: int | None
+    checked: list[str]  # the kinds of findings that could be looked for
     growth: dict[str, Any]
     size_days: list[dict[str, Any]]  # the last stored days, oldest first: day, bytes
     restart_gaps: int
@@ -362,7 +363,8 @@ class EntitySpaceRanking(TypedDict, total=False):
 
     entities: list[
         dict[str, Any]
-    ]  # entity_id, rows, states_bytes, variants, shared, attrs_bytes, bytes
+    ]  # entity_id, rows, rows_24h (None: not counted), states_bytes, variants, shared, attrs_bytes,
+    # bytes; the finished result also used, has_statistics, known, excluded, suggest_exclude
     entities_total: int
     loose_states_bytes: int  # states without an entity
     loose_attrs_bytes: int  # attribute rows no state uses

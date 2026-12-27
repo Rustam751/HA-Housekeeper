@@ -477,6 +477,20 @@ def test_files_the_recorder_set_aside_as_damaged_are_a_hint_and_found_next_to_th
     assert kinds(run(raw(corrupt=found))) == ["corrupt_files"]
 
 
+def test_the_database_names_only_what_it_checked(tmp_path) -> None:
+    from custom_components.ha_housekeeper.db_health import corrupt_copies
+
+    always = {"duplicates", "missing_hours", "recorder_gap", "statistics_issues"}
+    sizes = {day(n): 10 * GB for n in range(60)}
+    full = run(raw(disk_free=50 * GB, disk_total=100 * GB, corrupt=[]), sizes=sizes)
+    assert set(full["checked"]) == always | {"disk_low", "wal_large", "corrupt_files", "growth"}
+    server = run(raw(dialect="mysql", wal_bytes=None), sizes=sizes)
+    assert set(server["checked"]) == always | {"growth"}
+    assert corrupt_copies(str(tmp_path / "gone" / "x.db")) is None
+    unread = run(raw(disk_free=50 * GB, disk_total=100 * GB, corrupt=None))
+    assert set(unread["checked"]) == always | {"disk_low", "wal_large"}
+
+
 def test_little_free_disk_space_is_a_problem_from_a_gigabyte_or_five_percent() -> None:
     assert kinds(run(raw(disk_free=2 * GB, disk_total=100 * GB))) == ["disk_low"]
     assert kinds(run(raw(disk_free=10 * GB, disk_total=100 * GB))) == []
