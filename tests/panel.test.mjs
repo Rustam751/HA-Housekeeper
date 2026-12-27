@@ -2830,6 +2830,33 @@ test("the Auto-Pause page shows without the recorder numbers and offers pause, t
   assert.ok(el.apReliabilityNote().includes('data-jump="autopause"'), "the reliability page leads to a running pause");
 });
 
+test("auto-pause names what will not come back by itself first", () => {
+  const { el, shadow } = panel("en"), since = new Date(Date.now() - 3 * 864e5).toISOString(), next = new Date(Date.now() + 5 * 36e5).toISOString();
+  const held = (id, x = {}) => ({ entry_id: id, title: `P ${id}`, domain: "d", since, next, reason: "auto", failures: 41, done: 1, exhausted: false, ...x }), service = (id, x = {}) => ({ entry_id: id, title: `S ${id}`, domain: "d", state: "loaded", window: 0, excluded: false, house_function: false, ...x });
+  el._hass.callWS = async () => ({}); el.data = DATA; el.view = "autopause"; el.prefs.pages = "new"; el._fxMode = "split"; el._apRequested = true; el._apKey = DATA.meta.scanned_at; el.render = () => {};
+  const data = el.autoPause = { ...AUTO_PAUSE, settings: { ...AUTO_PAUSE.settings, enabled: true }, paused: [held("run"), held("hand", { reason: "manual", failures: 0 }), held("spent", { exhausted: true, next: null, done: 3 })],
+    candidates: [service("fine"), service("back", { window: 2 }), service("down", { state: "setup_retry", window: 5 }), service("held", { entry_id: "run" }), service("never", { excluded: true, state: "setup_retry" }), service("bare", { title: "", name: "Bare name" })], pausable: [{ entry_id: "down", title: "S down", domain: "d", state: "setup_retry", warn: [] }] };
+  const rows = html => [...html.matchAll(/data-wl-row="(\w+)"/g)].map(m => m[1]).join(), levels = html => [...html.matchAll(/data-wl-level="(\w+)"[^>]*><b>(\d+)/g)].map(m => m[2]).join();
+  const html = el.autoPausePage();
+  assert.equal(`${rows(html)} ${levels(html)}`, "spent,hand,run,down,back,bare,fine,never 1,3,4");
+  assert.ok(html.includes("Bare name") && html.includes("paused by you") && !/\b0 failed/.test(html) && !html.includes("is off"));
+  assert.equal((html.match(/data-ap-sel="/g) || []).length, 3, "only what is paused can be picked");
+  assert.equal((html.match(/data-ap-send="/g) || []).length, 1, "and only what can be paused offers it");
+  const detail = id => { el.wlOpen = id; const page = el.autoPausePage(); return page.slice(page.indexOf("fxdet")); };
+  assert.match(detail("spent"), /data-ap-try="spent"[\s\S]*no longer tries/); assert.match(detail("down"), /data-ap-send="down"[\s\S]*5 of 20/); assert.match(detail("never"), /data-ap-allow="never"/);
+  el.autoPause = { ...data, settings: { ...data.settings, enabled: false } }; el.wlOpen = "down";
+  const off = el.autoPausePage();
+  assert.ok(off.includes("The automatic pause is off.") && !off.includes("it is paused"), "nothing is promised while the switch is off");
+  el.wlOpen = ""; el.apSel = new Set(["run", "gone"]);
+  assert.match(el.autoPausePage(), /fxselbar[\s\S]*data-ap-bulk="try"[\s\S]*data-ap-bulk="resume"[\s\S]*data-ap-bulk="never"/);
+  assert.equal([...el.apSel].join(), "run");
+  el.folds = { ...el.folds, ap_settings: true };
+  const input = { dataset: { apNum: "attempts" }, value: "77" };
+  shadow.querySelectorAll = s => (s === "[data-ap-num]" ? [input] : []);
+  el.bindAutoPause(shadow); input.oninput();
+  assert.match(el.autoPausePage(), /id="ap-attempts"[^>]*value="77"/, "what is typed survives a new drawing");
+});
+
 test("the menu Monitoring says the state of each view in words, and old links land on the new pages", () => {
   const { el, shadow } = panel("en");
   el.data = { ...DATA, meta: { ...DATA.meta, vacation: { active: true } }, reminders: [{ state: "due" }, { state: "due" }] };

@@ -147,6 +147,7 @@ class AutoPauseMixin {
 
   // The page of its own in the group Monitoring: the bar with the refresh, then the switch, what is paused and the rest.
   autoPausePage() {
+    if (!this.isClassic()) return this.autoPauseViewNew();
     return `<div class="stack">${this.pageBar({ left: "", loading: this.apLoading, attr: "data-ap-refresh" })}${this.autoPauseView()}</div>`;
   }
 
@@ -213,9 +214,7 @@ class AutoPauseMixin {
       return `<div class="row aprow apsvc"${bad ? ' data-rowtone="warn"' : ""}><span class="tile ${bad ? "warn" : c.excluded ? "mute" : "ok"}"><ha-icon icon="mdi:cloud-${bad ? "alert" : "check"}-outline"></ha-icon></span><span class="row-text"><strong>${this.apName(c.entry_id, this.apLabel(c))}</strong>${sub ? `<small>${this.esc(sub)}</small>` : ""}</span><span class="apslot">${bar}</span><span class="aptags">${tags}</span>${this.rowMenuHtml(entries)}</div>`;
     }).join("");
     const services = `<section class="panel apmore"><div class="panelhead"><div><h2>${this.t("apMore")} <span class="pill mute">${this.formatNumber(a.candidates.length)}</span></h2><p>${this.t("apWatchedHint")}</p></div></div>${a.candidates.length ? `<div class="chips apchips">${chips}</div>` : ""}${rows || `<p class="factnote">${this.t("apNoWatched")}</p>`}</section>`;
-    const num = (key, value, min, max, title, hint, unit, icon) => `<div class="row"><span class="tile mute"><ha-icon icon="${icon}"></ha-icon></span><label class="row-text" for="ap-${key}"><strong>${this.t(title)}</strong><small>${this.t(hint)}</small></label><span class="unitrow"><input id="ap-${key}" type="number" min="${min}" max="${max}" value="${value}" data-ap-num="${key}"><span>${this.t(unit)}</span></span></div>`;
-    const settingsBody = `${num("attempts", s.attempts, 3, 500, "apAttemptsTitle", "apAttemptsHint", "apAttempts", "mdi:counter")}${num("hours", s.hours, 1, 48, "apHoursTitle", "apHoursHint", "apHours", "mdi:timer-outline")}
-      <div class="row"><span class="tile mute"><ha-icon icon="mdi:home-lightning-bolt-outline"></ha-icon></span><span class="row-text"><strong>${this.t("apHouse")}</strong><small>${this.t("apHouseHint")}</small></span><input class="policyswitch" type="checkbox" role="switch" aria-label="${this.esc(this.t("apHouse"))}" data-ap-setting="house_functions" ${s.house_functions ? "checked" : ""}></div><p class="factnote">${this.t("apPlan", { days })}</p>`;
+    const settingsBody = this.apLimits(s, days, `<div class="row"><span class="tile mute"><ha-icon icon="mdi:home-lightning-bolt-outline"></ha-icon></span><span class="row-text"><strong>${this.t("apHouse")}</strong><small>${this.t("apHouseHint")}</small></span><input class="policyswitch" type="checkbox" role="switch" aria-label="${this.esc(this.t("apHouse"))}" data-ap-setting="house_functions" ${s.house_functions ? "checked" : ""}></div>`);
     const settingsFold = this.fold("ap_settings", { tone: "mute", title: this.t("apSettings"), sub: this.t("apSettingsSub", { a: s.attempts, h: s.hours }) }, settingsBody, false);
     const manualFold = this.fold("ap_manual", { tone: "mute", title: this.t("apManual"), sub: this.t("apManualHint") }, `<div class="apmanual">${this.pickerBox("autopause", this.t("apPick"))}</div>`, false);
     const logTable = `<div class="tablewrap"><table class="evtable"><thead><tr><th>${this.t("apLogWhen")}</th><th>${this.t("apLogWho")}</th><th>${this.t("apLogWhat")}</th></tr></thead><tbody>${a.log.map(l => `<tr><td>${this.esc(this.formatDate(l[0]))}</td><td>${this.esc(l[2] || this.t("apUnnamed"))}</td><td><span class="pill ${{ paused: "warn", back: "ok", exhausted: "red" }[l[1]] || "mute"}">${this.esc(this.t(`apLog_${l[1]}`))}</span></td></tr>`).join("")}</tbody></table></div>`;
@@ -224,10 +223,20 @@ class AutoPauseMixin {
     return `<div class="stack"><section class="panel apmore${pickerOpen}">${mainTop}${settingsFold}${manualFold}</section>${paused}${logFold ? `<section class="panel apmore">${logFold}</section>` : ""}${services}</div>`;
   }
 
+  // The two numbers that decide when a pause begins, and what follows it. What is typed stays until it is saved.
+  apLimits(s, days, more = "") {
+    const num = (key, value, min, max, title, hint, unit, icon) => `<div class="row"><span class="tile mute"><ha-icon icon="${icon}"></ha-icon></span><label class="row-text" for="ap-${key}"><strong>${this.t(title)}</strong><small>${this.t(hint)}</small></label><span class="unitrow"><input id="ap-${key}" type="number" min="${min}" max="${max}" value="${this.esc(this.apDraft?.[key] ?? value)}" data-ap-num="${key}"><span>${this.t(unit)}</span></span></div>`;
+    return `${num("attempts", s.attempts, 3, 500, "apAttemptsTitle", "apAttemptsHint", "apAttempts", "mdi:counter")}${num("hours", s.hours, 1, 48, "apHoursTitle", "apHoursHint", "apHours", "mdi:timer-outline")}
+      ${more}<p class="factnote">${this.t("apPlan", { days })}</p>`;
+  }
+
   bindAutoPause(root) {
+    root.querySelectorAll("[data-ap-pick]").forEach(el => el.onclick = () => { this.apPickOpen = !this.apPickOpen; if (this.fxMode() === "single") this.wlOpen = ""; this.render(); if (this.apPickOpen) this.shadowRoot?.querySelector?.('[data-picker="autopause"]')?.focus?.(); });
+    root.querySelectorAll("[data-ap-log]").forEach(el => el.onclick = () => { this.apLogAll = !this.apLogAll; this.render(); });
     root.querySelectorAll("[data-ap-filter]").forEach(el => el.onclick = () => { this.apFilter = el.dataset.apFilter; this.render(); });
     root.querySelectorAll("[data-ap-setting]").forEach(el => el.onchange = () => this.apCall({ action: "settings", values: { [el.dataset.apSetting]: el.checked } }));
-    root.querySelectorAll("[data-ap-num]").forEach(el => el.onchange = () => this.apCall({ action: "settings", values: { [el.dataset.apNum]: Number(el.value) } }));
+    root.querySelectorAll("[data-ap-num]").forEach(el => el.oninput = () => { (this.apDraft ||= {})[el.dataset.apNum] = el.value; });
+    root.querySelectorAll("[data-ap-num]").forEach(el => el.onchange = () => { delete this.apDraft?.[el.dataset.apNum]; return this.apCall({ action: "settings", values: { [el.dataset.apNum]: Number(el.value) } }); });
     root.querySelectorAll("[data-ap-never]").forEach(el => el.onclick = () => this.apCall({ action: "never", entry_id: el.dataset.apNever, on: true }));
     root.querySelectorAll("[data-ap-allow]").forEach(el => el.onclick = () => this.apCall({ action: "never", entry_id: el.dataset.apAllow, on: false }));
     root.querySelectorAll("[data-ap-try]").forEach(el => el.onclick = () => this.apCall({ action: "try", entry_id: el.dataset.apTry }));

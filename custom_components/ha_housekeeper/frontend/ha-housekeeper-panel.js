@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"bca0454eea"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"33625c39f4"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"91238b8f34"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"25d8d0f85a"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"671e1e7e19"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"0018314e9e"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"b407deba31"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"1e6176942a"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"0f265589ba"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"71963e9cbc"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"5ecfb1046e"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"77f91ba236"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"b32658285b"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"5e728b1484"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"f691a5a156"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"f133fdebfc"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"13756a691f"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"20d9a7a7ac"}];
 
 const TEXT = {
   de: {
@@ -423,7 +423,7 @@ const PAGE_SIZES = [20, 50, 100, 250];
 const DEFAULT_PREFS = { size: "normal", mode: "auto", scheme: "standard", density: "normal", motion: "auto", pageSize: 20, startView: "overview", graphMode: "list", language: "auto", view: "full", details: true, viewAsked: true, moreUses: 0, pages: "new" };
 
 // The pages that come in two forms: the new one and, by one setting for all of them, the classic one. In the order of the menu.
-const REBUILT_VIEWS = ["findingsNav", "maintenance", "reliability", "runs", "recorder", "policies", "batteries", "exposure", "dataflow", "secrets", "persons", "monitor"];
+const REBUILT_VIEWS = ["findingsNav", "maintenance", "reliability", "runs", "recorder", "policies", "batteries", "exposure", "dataflow", "secrets", "persons", "monitor", "autopause"];
 const USER_DATA_KEY = "ha_housekeeper";
 const OPTION_LIMITS = { outage_info_minutes: [5, 1440], outage_low_hours: [1, 720], outage_medium_hours: [2, 2160], outage_high_hours: [3, 8760], unused_automation_days: [0, 3650], scan_interval_hours: [0, 720], low_battery_percent: [1, 100], stale_hours: [0, 8760], mqtt_silent_days: [0, 365], history_days: [1, 365], orphan_stat_days: [0, 90], watch_hours: [0, 168] };
 // Text scale only; spacing and icons stay put. Normal is a bit larger than the original 1.0.
@@ -2196,6 +2196,7 @@ class StylesMixin {
       .wldet .poldetail{margin:0;padding:0;border:0}.wldet .perchain .row{padding-inline:0}.wlcard .perchain .row-text{flex-basis:90px}.wlcard .ovfig+.wlbar{margin-top:8px}.wlpage .fxdh>span{white-space:nowrap}.wldet .poldetail .polwhy{color:inherit}.wlaside{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.wlaside small{color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1))}
       .wlgridbox{overflow-x:auto;padding:0 16px 14px}.wlgrid{width:100%;border-collapse:collapse;font-size:calc(13px*var(--hk-fs,1));font-variant-numeric:tabular-nums}.wlgridbox:focus-visible{outline:2px solid var(--hk-blue);outline-offset:-2px}.wlgrid :is(th,td){padding:8px 0 8px 12px;border-top:1px solid var(--hk-border);border-bottom:0;text-align:right;vertical-align:top;font-weight:400}.wlgrid :is(th,td):first-child{padding-left:0;text-align:left}.wlgrid thead :is(th,td){border-top:0;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.wlgrid .sum :is(th,td){font-weight:600}.wlgrid small{display:block;font-size:calc(12px*var(--hk-fs,1))}.wlgrid .bad{color:var(--hk-red);font-weight:600}
       .wlline{display:flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box;width:100%;padding:9px 16px;border:0;border-top:1px solid var(--hk-border);background:none;color:inherit;font:inherit;font-size:calc(13px*var(--hk-fs,1));text-align:left}.wlline>span:first-child{min-width:0;overflow-wrap:anywhere}.wlline b{font-weight:600}.wlline small{display:block;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.wlline>:last-child:not(:first-child){flex:none}button.wlline{cursor:pointer}button.wlline:hover{background:var(--hk-soft)}button.wlline:focus-visible{outline:2px solid var(--hk-blue);outline-offset:-2px}.wldet .wlline{padding-inline:0}.mfdays :is(.monitor-days,.monitor-axis,.monitor-legend){padding-inline:0}.mfdays .monitor-days{gap:2px}.mfdays .monitor-days i{min-width:2px}
+      .aptries{display:flex;gap:3px;margin:4px 0 6px}.aptries i{flex:1;height:18px;border-radius:3px;background:var(--hk-soft);box-shadow:inset 0 0 0 1px var(--hk-border)}.aptries i.miss{background:var(--hk-amber);box-shadow:none}.aptries i.next{box-shadow:inset 0 0 0 2px var(--hk-blue)}.apset>.wlline:first-child{border-top:0}
       .wlitems{list-style:none;margin:4px 0 0;padding:0}.wlitems li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 8px;padding:7px 0;border-top:1px solid var(--hk-border)}.wlitems li>:first-child{justify-self:start;max-width:100%;padding:0;text-align:left;overflow-wrap:anywhere}.wlitems small{grid-column:1;color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1));overflow-wrap:anywhere}.wlitems .rowmenu{grid-column:2;grid-row:1/3}
       .fxdb .bhattest{padding:0}.fxdb .bhguide{padding:0}
       @container (max-width:560px){.wllist .wlrow,.wllist.viz .wlrow{grid-template-columns:38px minmax(0,1fr) auto 34px}.wllist .fxgo{grid-column:2;grid-row:1}.wllist .wlval{grid-column:3;grid-row:1;padding-top:4px}.wllist .wlval:has(.pill){grid-column:2/4;grid-row:2;text-align:left}.wllist .wlviz{grid-column:2/5;grid-row:2;padding-right:8px}.wllist .wlrow>:last-child:not(.wlval):not(.wlviz){grid-column:4;grid-row:1}}
@@ -9629,6 +9630,106 @@ Object.assign(TEXT.en, {
   mtDays: "Day by day", mtDaysOf: "On {n} of {m} days", mtDayYes: "backup made", mtDayNo: "no backup",
 });
 
+// AutoPauseNewMixin: the auto-pause in the shared frame (33-worklist.js): what does not come back by itself stands first.
+// The former page, its texts and every action (data-ap-…) are in 26-auto-pause.js.
+const AP_LOG_FIRST = 5;
+
+class AutoPauseNewMixin {
+  autoPauseViewNew() {
+    this.ensureAutoPause();
+    const a = this.autoPause, page = { id: "autopause", tab: "list", tabs: [], loading: this.apLoading, refresh: "data-ap-refresh" };
+    if (this.apError || !a) return this.worklist({ ...page, items: [], state: this.apError ? this.notice("err", this.apError) : this.skeleton("relLoading") });
+    const s = a.settings, sel = (this.apSel ||= new Set()), held = new Set(a.paused.map(p => p.entry_id));
+    for (const id of [...sel]) if (!held.has(id)) sel.delete(id);
+    const all = [...a.paused.map(p => this.apPausedPoint(p, a)), ...a.candidates.filter(c => !held.has(c.entry_id)).map(c => this.apServicePoint(c, a))].sort((x, y) => x.order - y.order || y.share - x.share || x.name.localeCompare(y.name, this.lang));
+    const items = this.selOnlyOn("autopause", sel.size) ? all.filter(item => sel.has(item.id)) : all, n = a.paused.length;
+    const kinds = [["failing", "apFFailing"], ["never", "apNever"], ["house", "apHousePill"]].filter(([k]) => all.some(item => item.kinds.includes(k)));
+    const picker = this.apPickOpen ? `<section class="panel apmore${this._picker?.name === "autopause" && this._picker.open ? " ovvis" : ""}"><div class="panelhead"><div><h2>${this.t("apManual")}</h2><p>${this.t("apManualHint")}</p></div><button type="button" class="iconbtn" data-ap-pick aria-label="${this.esc(this.t("close"))}" title="${this.esc(this.t("close"))}"><ha-icon icon="mdi:close"></ha-icon></button></div><div class="apmanual">${this.pickerBox("autopause", this.t("apPick"))}</div></section>` : "";
+    return this.worklist({
+      ...page, items, title: this.t("apnTitle"), hint: this.t("apnHint"), empty: this.t("apNoWatched"), top: picker,
+      headExtra: `<button type="button" class="btn" data-ap-pick aria-pressed="${Boolean(this.apPickOpen)}"><ha-icon icon="mdi:pause-circle-outline"></ha-icon>${this.t("apnByHand")}</button>`,
+      sub: [n ? this.t(n === 1 ? "relApPaused_1" : "relApPaused_n", { n: this.formatNumber(n) }) : this.t("apnNone"), s.enabled ? "" : this.t("apnAutoOff")].filter(Boolean).join(" "),
+      levels: { now: this.t("apnNow"), soon: this.t("apnSoon"), good: this.t("apnGood") },
+      filters: [{ name: "kind", label: "sysColState", all: this.t("apFAll"), options: kinds.map(([k, label]) => [k, this.t(label)]) }],
+      filterFns: { kind: (item, v) => item.kinds.includes(v) },
+      picking: sel.size > 0, bulk: n > 1 ? () => this.apSelBar() : undefined,
+      side: `${this.apSettingsCard(a)}${this.apLogCard(a)}`,
+    });
+  }
+
+  apSelBar() {
+    const n = this.apSel.size, item = (mode, icon, label) => `<button type="button" class="menuitem" data-ap-bulk="${mode}"><ha-icon icon="${icon}"></ha-icon><span>${this.t(label, { n: this.formatNumber(n) })}</span></button>`;
+    const menu = n ? `<details class="rowmenu actmenu"><summary class="btn primary">${this.t("actMenu")}<ha-icon icon="mdi:chevron-down"></ha-icon></summary><div class="menupop">${item("try", "mdi:refresh", "apTryNowN")}${item("resume", "mdi:play-circle-outline", "apEndN")}${item("never", "mdi:cancel", "apNeverN")}</div></details>` : "";
+    return `<div class="toolbar${n ? "" : " nosel"}">${this.selTools("autopause", n, "data-ap-selclear", { attr: "data-ap-selall", label: this.t("selAllOfList", { count: this.formatNumber(this.autoPause.paused.length) }) })}<span class="toolgap"></span>${menu}</div>`;
+  }
+
+  apButton(attr, label, hint) { return `<button type="button" class="btn primary" ${attr}>${this.t(label)}</button>${hint ? `<p>${this.t(hint)}</p>` : ""}`; }
+
+  apPausedPoint(p, a) {
+    const id = this.esc(p.entry_id), name = this.apLabel(p), now = Date.now(), total = a.schedule.offsets.length, since = this.apSpan(now - Date.parse(p.since)), manual = p.reason === "manual", done = Math.min(p.done, total);
+    const next = !p.exhausted && p.next ? this.t("apNext", { span: this.apSpan(Math.max(0, Date.parse(p.next) - now)) }) : "", cause = this.t(manual ? "apReasonManual" : "apReasonAuto", { n: this.formatNumber(p.failures || 0) });
+    return {
+      id: p.entry_id, level: p.exhausted ? "now" : "soon", order: p.exhausted ? 0 : 1, share: 0, kinds: [], icon: "mdi:pause-circle-outline", name, search: `${name} ${p.name || ""} ${p.domain}`, value: since, unit: this.t("apPaused"),
+      line: this.esc([p.exhausted ? this.t("apExhausted") : next ? `${this.t("apTry", { n: Math.min(done + 1, total), total })}, ${next}` : "", manual ? cause : ""].filter(Boolean).join(" · ")),
+      box: `<input type="checkbox" class="selbox" data-ap-sel="${id}" ${this.apSel?.has(p.entry_id) ? "checked" : ""} aria-label="${this.esc(name)}">`,
+      menu: () => this.rowMenuHtml([["mdi:refresh", "apTryNow", `data-ap-try="${id}"`], ["mdi:play-circle-outline", "apEnd", `data-ap-end="${id}"`], ["mdi:cancel", "apNever", `data-ap-never="${id}"`]]),
+      detail: () => ({
+        what: this.t(manual ? "apnWhatManual" : "apnWhatAuto"), means: this.t(p.exhausted ? "apnMeansSpent" : "apnMeansPaused"), action: this.apButton(`data-ap-try="${id}"`, "apTryNow", "apnTryHint"),
+        chart: `<div class="fxq"><h3>${this.t("apnTries")}</h3><div class="aptries" aria-hidden="true">${a.schedule.offsets.map((_, i) => `<i class="${i < done ? "miss" : i === done && next ? "next" : ""}"></i>`).join("")}</div><p>${this.esc([this.t("apnTried", { n: this.formatNumber(done), total: this.formatNumber(total) }), next].filter(Boolean).join(", "))}</p></div>`,
+        facts: [[this.t("apLogWho"), this.apName(p.entry_id, p.name || p.domain)], [this.t("apnSince"), this.esc(this.formatDate(p.since))], [this.t("apnCause"), this.esc(cause)]],
+      }),
+    };
+  }
+
+  apServicePoint(c, a) {
+    const id = this.esc(c.entry_id), name = this.apLabel(c), s = a.settings, bad = !c.excluded && c.state !== "loaded", tries = c.window || 0, share = s.attempts ? tries / s.attempts : 0, n = this.formatNumber(tries), limit = this.formatNumber(s.attempts), hours = s.hours;
+    const count = bad && s.attempts ? this.t("apWindow", { n, limit, hours }) : "", state = this.entryStateLabel(c.state);
+    return {
+      id: c.entry_id, level: bad ? "soon" : "good", order: bad ? 2 : c.excluded ? 4 : 3, share, icon: `mdi:cloud-${bad ? "alert" : "check"}-outline`, name, search: `${name} ${c.name || ""} ${c.domain}`,
+      kinds: [!c.excluded && (tries > 0 || bad) ? "failing" : "", c.excluded ? "never" : "", c.house_function ? "house" : ""].filter(Boolean),
+      ...(c.excluded ? { tone: "mute", pill: this.t("apNeverPill") } : bad ? { pill: state } : { value: this.t("apRunning") }),
+      line: this.esc([this.apSource(c), count, bad && !s.enabled ? this.t("apnAutoOff") : "", !bad && !c.excluded && tries ? this.tCount("apBack", tries, { hours }) : "", c.house_function ? this.t("apHousePill") : ""].filter(Boolean).join(" · ")),
+      menu: () => this.rowMenuHtml([!c.excluded && this.apCanPause(c.entry_id) ? ["mdi:pause-circle-outline", "apSend", `data-ap-send="${id}"`] : null, c.excluded ? ["mdi:undo", "apAllow", `data-ap-allow="${id}"`] : ["mdi:cancel", "apNever", `data-ap-never="${id}"`]].filter(Boolean)),
+      detail: () => ({
+        what: bad ? this.t("apnWhatBad", { state: this.esc(state) }) : this.t(c.excluded ? "apnWhatNever" : "apnWhatRuns"),
+        means: !bad ? "" : s.enabled && !(c.house_function && !s.house_functions) ? this.t("apnMeansBad", { limit, hours }) : this.t(s.enabled ? "apHouseHint" : "apnMeansOff"),
+        action: c.excluded ? this.apButton(`data-ap-allow="${id}"`, "apAllow") : bad && this.apCanPause(c.entry_id) ? this.apButton(`data-ap-send="${id}"`, "apDo", "apnPauseHint") : "",
+        chart: count ? `<div class="fxq"><h3>${this.t("apnUntil")}</h3>${this.wlBar(share * 100, "warn")}<p>${this.esc(count)}</p></div>` : "",
+        facts: [[this.t("apLogWho"), this.apName(c.entry_id, c.name || c.domain)], [this.t("apFFailing"), bad ? "" : tries ? this.esc(this.tCount("apBack", tries, { hours })) : ""], [this.t("apHousePill"), c.house_function ? this.t("apHouseFn") : ""]],
+      }),
+    };
+  }
+
+  // The switch and its limits. The numbers fold away: they are set once.
+  apSettingsCard(a) {
+    const s = a.settings, box = (key, label, on) => `<input class="policyswitch" type="checkbox" role="switch" aria-label="${this.esc(this.t(label))}" data-ap-setting="${key}" ${on ? "checked" : ""}>`;
+    const limits = this.fold("ap_settings", { tone: "mute", title: this.t("apnLimits"), sub: "" }, this.apLimits(s, Math.round(a.schedule.end_hours / 24)), false);
+    return `<section class="panel apmore apset">${this.wlLine(this.t("apSwitch"), this.t("apSettingsSub", { a: s.attempts, h: s.hours }), box("enabled", "apSwitch", s.enabled))}${this.wlLine(this.t("apnHouse"), this.t("apHouseHint"), box("house_functions", "apHouse", s.house_functions))}${limits}</section>`;
+  }
+
+  apLogCard(a) {
+    if (!a.log.length) return "";
+    const rows = this.apLogAll ? a.log : a.log.slice(0, AP_LOG_FIRST), tone = { paused: "warn", back: "ok", exhausted: "red" };
+    const more = a.log.length > AP_LOG_FIRST ? `<button type="button" class="fxall" data-ap-log aria-expanded="${Boolean(this.apLogAll)}">${this.t(this.apLogAll ? "historyLess" : "showAll")}<ha-icon icon="mdi:chevron-${this.apLogAll ? "up" : "down"}"></ha-icon></button>` : "";
+    return this.wlCard(this.t("apnLog"), "", `${rows.map(l => this.wlLine(l[2] || this.t("apUnnamed"), this.formatDate(l[0]), `<span class="pill ${tone[l[1]] || "mute"}">${this.esc(this.t(`apLog_${l[1]}`))}</span>`)).join("")}${more}`);
+  }
+}
+
+Object.assign(TEXT.de, {
+  apnTitle: "Dienste, die Daten von außen holen", apnHint: "Was dauernd scheitert, wird pausiert und später wieder versucht", apnNow: "Kommt von selbst nicht wieder", apnSoon: "Pausiert oder startet nicht", apnGood: "Läuft oder wird nie pausiert",
+  apnByHand: "Von Hand pausieren", apnNone: "Nichts ist pausiert.", apnAutoOff: "Die Automatik ist aus.", apnTries: "Versuche", apnTried: "{n} von {total} gescheitert", apnTryHint: "Klappt es, endet die Pause sofort.", apnPauseHint: "Housekeeper versucht es danach in Abständen wieder.",
+  apnWhatAuto: "Die Einrichtung ist immer wieder gescheitert. Deshalb hat Housekeeper die Integration pausiert.", apnWhatManual: "Du hast die Integration von Hand pausiert.", apnMeansSpent: "Housekeeper versucht es nicht mehr von selbst. Sieh nach, ob es ein Update gibt oder sich beim Anbieter etwas geändert hat.", apnMeansPaused: "Ihre Werte fehlen so lange. Housekeeper versucht es von selbst wieder.",
+  apnWhatBad: "Die Integration läuft nicht. Zustand: {state}.", apnWhatNever: "Diese Integration pausiert Housekeeper nie von selbst. Das hast du so festgelegt.", apnWhatRuns: "Die Integration läuft.", apnMeansBad: "Bei {limit} Fehlversuchen in {hours} Std. wird sie pausiert.", apnMeansOff: "Die Automatik ist aus. Du kannst sie von Hand pausieren.",
+  apnSince: "Pausiert seit", apnCause: "Auslöser", apnUntil: "Bis zur Pause", apnLimits: "Grenzwerte", apnHouse: "Auch bei Hausfunktionen", apnLog: "Zuletzt passiert",
+});
+Object.assign(TEXT.en, {
+  apnTitle: "Services that fetch data from outside", apnHint: "What keeps failing is paused and tried again later", apnNow: "Does not come back by itself", apnSoon: "Paused or does not start", apnGood: "Runs or is never paused",
+  apnByHand: "Pause by hand", apnNone: "Nothing is paused.", apnAutoOff: "The automatic pause is off.", apnTries: "Tries", apnTried: "{n} of {total} failed", apnTryHint: "If it works, the pause ends at once.", apnPauseHint: "Housekeeper tries it again at intervals.",
+  apnWhatAuto: "Setting it up failed again and again. That is why Housekeeper paused the integration.", apnWhatManual: "You paused the integration by hand.", apnMeansSpent: "Housekeeper no longer tries by itself. Check whether there is an update or something changed at the provider.", apnMeansPaused: "Its values are missing meanwhile. Housekeeper tries again by itself.",
+  apnWhatBad: "The integration does not run. State: {state}.", apnWhatNever: "Housekeeper never pauses this integration by itself. That is what you chose.", apnWhatRuns: "The integration runs.", apnMeansBad: "At {limit} failed attempts within {hours} h it is paused.", apnMeansOff: "The automatic pause is off. You can pause it by hand.",
+  apnSince: "Paused since", apnCause: "Cause", apnUntil: "Until the pause", apnLimits: "Limits", apnHouse: "Home functions too", apnLog: "What happened last",
+});
+
 // AutoPauseMixin: the tab "Auto-Pause" of Reliability and the button on an integration's page. An integration that keeps failing
 // to set up is paused (disabled) and tried again later; data is `ha_housekeeper/auto_pause`, changes go through `auto_pause_set`.
 // Mixed into the panel in 99-register.js.
@@ -9778,6 +9879,7 @@ class AutoPauseMixin {
 
   // The page of its own in the group Monitoring: the bar with the refresh, then the switch, what is paused and the rest.
   autoPausePage() {
+    if (!this.isClassic()) return this.autoPauseViewNew();
     return `<div class="stack">${this.pageBar({ left: "", loading: this.apLoading, attr: "data-ap-refresh" })}${this.autoPauseView()}</div>`;
   }
 
@@ -9844,9 +9946,7 @@ class AutoPauseMixin {
       return `<div class="row aprow apsvc"${bad ? ' data-rowtone="warn"' : ""}><span class="tile ${bad ? "warn" : c.excluded ? "mute" : "ok"}"><ha-icon icon="mdi:cloud-${bad ? "alert" : "check"}-outline"></ha-icon></span><span class="row-text"><strong>${this.apName(c.entry_id, this.apLabel(c))}</strong>${sub ? `<small>${this.esc(sub)}</small>` : ""}</span><span class="apslot">${bar}</span><span class="aptags">${tags}</span>${this.rowMenuHtml(entries)}</div>`;
     }).join("");
     const services = `<section class="panel apmore"><div class="panelhead"><div><h2>${this.t("apMore")} <span class="pill mute">${this.formatNumber(a.candidates.length)}</span></h2><p>${this.t("apWatchedHint")}</p></div></div>${a.candidates.length ? `<div class="chips apchips">${chips}</div>` : ""}${rows || `<p class="factnote">${this.t("apNoWatched")}</p>`}</section>`;
-    const num = (key, value, min, max, title, hint, unit, icon) => `<div class="row"><span class="tile mute"><ha-icon icon="${icon}"></ha-icon></span><label class="row-text" for="ap-${key}"><strong>${this.t(title)}</strong><small>${this.t(hint)}</small></label><span class="unitrow"><input id="ap-${key}" type="number" min="${min}" max="${max}" value="${value}" data-ap-num="${key}"><span>${this.t(unit)}</span></span></div>`;
-    const settingsBody = `${num("attempts", s.attempts, 3, 500, "apAttemptsTitle", "apAttemptsHint", "apAttempts", "mdi:counter")}${num("hours", s.hours, 1, 48, "apHoursTitle", "apHoursHint", "apHours", "mdi:timer-outline")}
-      <div class="row"><span class="tile mute"><ha-icon icon="mdi:home-lightning-bolt-outline"></ha-icon></span><span class="row-text"><strong>${this.t("apHouse")}</strong><small>${this.t("apHouseHint")}</small></span><input class="policyswitch" type="checkbox" role="switch" aria-label="${this.esc(this.t("apHouse"))}" data-ap-setting="house_functions" ${s.house_functions ? "checked" : ""}></div><p class="factnote">${this.t("apPlan", { days })}</p>`;
+    const settingsBody = this.apLimits(s, days, `<div class="row"><span class="tile mute"><ha-icon icon="mdi:home-lightning-bolt-outline"></ha-icon></span><span class="row-text"><strong>${this.t("apHouse")}</strong><small>${this.t("apHouseHint")}</small></span><input class="policyswitch" type="checkbox" role="switch" aria-label="${this.esc(this.t("apHouse"))}" data-ap-setting="house_functions" ${s.house_functions ? "checked" : ""}></div>`);
     const settingsFold = this.fold("ap_settings", { tone: "mute", title: this.t("apSettings"), sub: this.t("apSettingsSub", { a: s.attempts, h: s.hours }) }, settingsBody, false);
     const manualFold = this.fold("ap_manual", { tone: "mute", title: this.t("apManual"), sub: this.t("apManualHint") }, `<div class="apmanual">${this.pickerBox("autopause", this.t("apPick"))}</div>`, false);
     const logTable = `<div class="tablewrap"><table class="evtable"><thead><tr><th>${this.t("apLogWhen")}</th><th>${this.t("apLogWho")}</th><th>${this.t("apLogWhat")}</th></tr></thead><tbody>${a.log.map(l => `<tr><td>${this.esc(this.formatDate(l[0]))}</td><td>${this.esc(l[2] || this.t("apUnnamed"))}</td><td><span class="pill ${{ paused: "warn", back: "ok", exhausted: "red" }[l[1]] || "mute"}">${this.esc(this.t(`apLog_${l[1]}`))}</span></td></tr>`).join("")}</tbody></table></div>`;
@@ -9855,10 +9955,20 @@ class AutoPauseMixin {
     return `<div class="stack"><section class="panel apmore${pickerOpen}">${mainTop}${settingsFold}${manualFold}</section>${paused}${logFold ? `<section class="panel apmore">${logFold}</section>` : ""}${services}</div>`;
   }
 
+  // The two numbers that decide when a pause begins, and what follows it. What is typed stays until it is saved.
+  apLimits(s, days, more = "") {
+    const num = (key, value, min, max, title, hint, unit, icon) => `<div class="row"><span class="tile mute"><ha-icon icon="${icon}"></ha-icon></span><label class="row-text" for="ap-${key}"><strong>${this.t(title)}</strong><small>${this.t(hint)}</small></label><span class="unitrow"><input id="ap-${key}" type="number" min="${min}" max="${max}" value="${this.esc(this.apDraft?.[key] ?? value)}" data-ap-num="${key}"><span>${this.t(unit)}</span></span></div>`;
+    return `${num("attempts", s.attempts, 3, 500, "apAttemptsTitle", "apAttemptsHint", "apAttempts", "mdi:counter")}${num("hours", s.hours, 1, 48, "apHoursTitle", "apHoursHint", "apHours", "mdi:timer-outline")}
+      ${more}<p class="factnote">${this.t("apPlan", { days })}</p>`;
+  }
+
   bindAutoPause(root) {
+    root.querySelectorAll("[data-ap-pick]").forEach(el => el.onclick = () => { this.apPickOpen = !this.apPickOpen; if (this.fxMode() === "single") this.wlOpen = ""; this.render(); if (this.apPickOpen) this.shadowRoot?.querySelector?.('[data-picker="autopause"]')?.focus?.(); });
+    root.querySelectorAll("[data-ap-log]").forEach(el => el.onclick = () => { this.apLogAll = !this.apLogAll; this.render(); });
     root.querySelectorAll("[data-ap-filter]").forEach(el => el.onclick = () => { this.apFilter = el.dataset.apFilter; this.render(); });
     root.querySelectorAll("[data-ap-setting]").forEach(el => el.onchange = () => this.apCall({ action: "settings", values: { [el.dataset.apSetting]: el.checked } }));
-    root.querySelectorAll("[data-ap-num]").forEach(el => el.onchange = () => this.apCall({ action: "settings", values: { [el.dataset.apNum]: Number(el.value) } }));
+    root.querySelectorAll("[data-ap-num]").forEach(el => el.oninput = () => { (this.apDraft ||= {})[el.dataset.apNum] = el.value; });
+    root.querySelectorAll("[data-ap-num]").forEach(el => el.onchange = () => { delete this.apDraft?.[el.dataset.apNum]; return this.apCall({ action: "settings", values: { [el.dataset.apNum]: Number(el.value) } }); });
     root.querySelectorAll("[data-ap-never]").forEach(el => el.onclick = () => this.apCall({ action: "never", entry_id: el.dataset.apNever, on: true }));
     root.querySelectorAll("[data-ap-allow]").forEach(el => el.onclick = () => this.apCall({ action: "never", entry_id: el.dataset.apAllow, on: false }));
     root.querySelectorAll("[data-ap-try]").forEach(el => el.onclick = () => this.apCall({ action: "try", entry_id: el.dataset.apTry }));
@@ -37162,7 +37272,7 @@ class HAHousekeeperPanel extends HTMLElement {
 }
 
 // Mix the grouped methods into the panel element and register it.
-for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, FindingsListMixin, FindingsSideMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, MaintenanceNewMixin, ReliabilityMixin, ReliabilityNewMixin, RunsMixin, RunsNewMixin, StormsMixin, RecorderNewMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, PoliciesNewMixin, SearchMixin, SearchPagesMixin, LayoutMixin, WorklistMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, BatteriesNewMixin, ExposureNewMixin, DataflowNewMixin, SecretsNewMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PersonsNewMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, MonitorNewMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin, TourMixin, TourCardsMixin, TourPagesMixin]) {
+for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, FindingsListMixin, FindingsSideMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, MaintenanceNewMixin, ReliabilityMixin, ReliabilityNewMixin, RunsMixin, RunsNewMixin, StormsMixin, RecorderNewMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, PoliciesNewMixin, SearchMixin, SearchPagesMixin, LayoutMixin, WorklistMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, BatteriesNewMixin, ExposureNewMixin, DataflowNewMixin, SecretsNewMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PersonsNewMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, MonitorNewMixin, AutoPauseNewMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin, TourMixin, TourCardsMixin, TourPagesMixin]) {
   for (const name of Object.getOwnPropertyNames(mixin.prototype)) {
     if (name !== "constructor") Object.defineProperty(HAHousekeeperPanel.prototype, name, Object.getOwnPropertyDescriptor(mixin.prototype, name));
   }
