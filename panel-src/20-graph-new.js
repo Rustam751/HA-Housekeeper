@@ -93,7 +93,7 @@ class GraphNewMixin {
     const o = this.findObject(n.key), type = n.key.split(":")[0], name = o?.name || n.key.slice(n.key.indexOf(":") + 1), maybe = n.sure ? "" : this.t("probable");
     if (!o) return `<div class="gfnode gone" data-gone="${this.esc(n.key)}"><span class="tile red"><ha-icon icon="mdi:link-variant-off"></ha-icon></span><span><b>${this.esc(name)}</b><small>${this.t("ivnGone")}</small></span><span class="pill red">${this.t("ivnMissing")}</span></div>`;
     const tone = this.tone(o.status), users = id === "gives" && type === "entity" ? this.userCount(n.key) : 0;
-    const small = [this.t(this.isHelper(o) ? "helperKind" : type), id.startsWith("rest") ? n.says.join(", ") : "", n.places > 1 ? this.t("relPlaces", { n: this.formatNumber(n.places) }) : "", users ? this.tCount("ivnUsed", users) : "", maybe].filter(Boolean).join(" · ");
+    const small = [this.t(this.isHelper(o) ? "helperKind" : type), id.startsWith("rest") ? n.says.join(", ") : "", n.places > 1 ? this.t("relPlaces", { n: this.formatNumber(n.places) }) : "", users ? this.tCount("ivnUsed", users).replace(/[.。]$/, "") : "", maybe].filter(Boolean).join(" · ");
     return `<button type="button" class="gfnode${n.sure ? "" : " maybe"}" data-graph="${this.esc(n.key)}" aria-label="${this.esc([name, small, n.says.join(", ")].filter(Boolean).join(", "))}">${this.tile(type, tone === "ok" ? "" : tone)}<span><b>${this.esc(name)}</b><small>${this.esc(small)}</small></span>${tone === "ok" ? "" : this.pill(o.status)}</button>`;
   }
 
@@ -135,10 +135,10 @@ Object.assign(TEXT.de, {
   gfwNoCause: "Kein Auslöser bekannt.", gfwNoOrigin: "Direkt in Home Assistant angelegt.", gfwOnlyShows: "Ein Dashboard zeigt nur an.", gfwNoAction: "Kein gesteuertes Objekt bekannt.", gfwNoUse: "Housekeeper findet keine Stelle, die es nutzt.", gfwFar: "Merken es über Umwege", gfwFarSub: "Sie nutzen etwas, das von hier kommt",
 });
 Object.assign(TEXT.en, {
-  gfwSub: "What hangs together with what?", gfwStart: "Start", gfwWay: "Way", gfwHint: "A click on a box goes on to it", gfwTitle: "Where it comes from and who uses it", gfwTitleLogic: "What goes in and what happens",
-  gfwMost: "Most hangs on these", gfwMostSub: "So many places use it", gfwUses: "These use the most", gfwUsesSub: "So many objects it needs", gfwGone: "Points at nothing", gfwGoneSub: "{n} targets no longer exist", gfwGoneSub1: "1 target no longer exists", gfwWanted: "Wanted by {name}", gfwRepair: "Look at it in Repair", gfwDevice: "If this device fails", gfwDeviceSub: "So many places notice",
-  gfw_trigger: "Triggers", gfw_condition: "Conditions", gfw_startedBy: "Started by", gfw_shows: "Shows", gfw_device: "Device", gfw_integration: "Integration", gfw_area: "Area", gfw_app: "Hangs on",
-  gfw_controls: "Controls", gfw_triggers: "Triggers", gfw_conditionFor: "Is a condition for", gfw_targetedBy: "Controlled by", gfw_shownOn: "Shown on", gfw_gives: "Provides", gfw_inside: "Inside", gfw_hangs: "Hangs on it", gfwRest: "More connections",
+  gfwSub: "What is connected to what?", gfwStart: "Start", gfwWay: "Way", gfwHint: "A click on a box goes on to it", gfwTitle: "Where it comes from and who uses it", gfwTitleLogic: "What goes in and what happens",
+  gfwMost: "Most depends on these", gfwMostSub: "How many places use it", gfwUses: "These need the most", gfwUsesSub: "How many objects it needs", gfwGone: "Points at nothing", gfwGoneSub: "{n} targets no longer exist", gfwGoneSub1: "1 target no longer exists", gfwWanted: "Wanted by {name}", gfwRepair: "Look at it in Repair", gfwDevice: "If this device fails", gfwDeviceSub: "How many places notice",
+  gfw_trigger: "Triggers", gfw_condition: "Conditions", gfw_startedBy: "Started by", gfw_shows: "Shows", gfw_device: "Device", gfw_integration: "Integration", gfw_area: "Area", gfw_app: "Depends on",
+  gfw_controls: "Controls", gfw_triggers: "Triggers", gfw_conditionFor: "Is a condition for", gfw_targetedBy: "Controlled by", gfw_shownOn: "Shown on", gfw_gives: "Provides", gfw_inside: "Inside", gfw_hangs: "Depends on it", gfwRest: "More connections",
   gfwSure: "If it fails, {n} places notice.", gfwSure1: "If it fails, 1 place notices.", gfwMaybe: "If it fails, {n} places probably notice.", gfwMaybe1: "If it fails, 1 place probably notices.", gfwBoth: "If it fails, {n} places notice for certain and {m} probably.", gfwNobody: "If it fails, no known place notices.",
   gfwNoCause: "No trigger known.", gfwNoOrigin: "Created directly in Home Assistant.", gfwOnlyShows: "A dashboard only shows things.", gfwNoAction: "No controlled object known.", gfwNoUse: "Housekeeper finds no place that uses it.", gfwFar: "Notice it indirectly", gfwFarSub: "They use something that comes from here",
 });
