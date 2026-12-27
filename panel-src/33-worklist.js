@@ -2,15 +2,20 @@
 // A page only brings its points and the cards at its side; the look and the behaviour are those of the findings page
 // (15-findings-list.js), whose measuring of the columns this page shares.
 const WL_LEVELS = ["now", "soon", "good"], WL_TONE = { now: "red", soon: "warn", good: "ok" };
+const WL_CELL = { red: "now", warn: "soon", ok: "fine", mute: "whenever" };
+// The pages whose forms stand in the place of the list: what is open there.
+const WL_FORMS = { persons: ["phoneSwap", "personLeaves"], monitor: ["monitorForm", "monitorSelected"], reminders: ["remDraft"], changes: ["noteDraft"] };
 
 class WorklistMixin {
   // A page in the new form is on screen: not the classic one, not the page of an object, not an assistant over the full width.
-  wlOn() { return REBUILT_VIEWS.includes(this.view) && this.view !== "findingsNav" && !this.selected && !this.isClassic() && !this.fcWizOn() && !this.bpOpen && !(this.view === "persons" && (this.phoneSwap || this.personLeaves)); }
+  wlOn() { return REBUILT_VIEWS.includes(this.view) && this.view !== "findingsNav" && !this.selected && !this.isClassic() && !this.fcWizOn() && !this.bpOpen && !(WL_FORMS[this.view] || []).some(key => this[key]); }
   wlAlone() { return Boolean(this.wlOpen) && Boolean(this.data) && this.wlOn() && this.fxMode() === "single"; }
 
   /* The page of one tab.
      id, tab, tabs [{ id, label, count (to look at; 0 and unknown stay empty), tone }] (none: no tab bar); sub, at, loading, refresh (data attribute), exportId (a page exporter): the head.
-     body: ready HTML instead of a list (a tab that keeps its content). state: HTML while there is nothing to list (loading, an error).
+     scan: the button of the head scans again. headExtra: more buttons there, in front.
+     cells: [{ n, name, sub, tone, filter "name|value" }]: figures over the list that filter it, for a page without levels.
+     body: ready HTML instead of a list (a tab that keeps its content), with `side` beside its cards. state: HTML while there is nothing to list (loading, an error).
      items: [{ id, level now|soon|good, icon, name, line, viz, value, unit, what, means, action, menu, chart, facts [[label, value, bad]],
        extra, group, box, search, plus what the filters read }], already in the order of their weight. more: how many the server left out.
      levels: a sentence for each level; without them the rows are grouped by `group`. goodName: what the third level is called here.
@@ -20,11 +25,11 @@ class WorklistMixin {
     // Another page or tab starts closed; what the address asked for (no page yet) stays open.
     // While the page loads its tab may still change: nothing is closed then.
     if (this._wlFor !== key && !p.state && !p.pending) { if (this._wlFor) { this.wlOpen = ""; this.wlLevel = ""; this.wlPick = false; } this._wlFor = key; }
-    this._wlHead = { sub: p.state || p.body ? "" : p.sub || "", at: p.at || null, loading: Boolean(p.loading), refresh: p.refresh || "", hint: p.refreshHint || "", exportId: p.state ? "" : p.exportId || "" };
+    this._wlHead = { sub: p.state || (p.body && !p.side) ? "" : p.sub || "", at: p.at || null, loading: Boolean(p.loading), refresh: p.refresh || "", hint: p.refreshHint || "", exportId: p.state ? "" : p.exportId || "", scan: Boolean(p.scan), extra: p.headExtra || "" };
     this._wlNav = []; this._wlFull = false; this._wlGoodName = p.goodName || ""; this._wlPicking = Boolean(p.picking);
     const tabs = p.tabs.length ? `<div class="wltabs">${this.viewTabBar(p.id, p.tabs.map(t => ({ ...t, count: t.count || undefined })), p.tab)}${p.windows && !p.body ? `<div class="wlwin">${p.windows}</div>` : ""}</div>` : "";
     const frame = (inner, cls = "") => `<div class="fxpage wlpage${cls}">${tabs}${inner}</div>`;
-    if (p.body) return frame(p.body);
+    if (p.body) return p.side ? frame(`${p.top || ""}<div class="fxcols"><div class="fxmain">${p.body}</div><div class="fxside">${p.side}</div></div>`, this.fxMode() === "single" ? " single" : " split") : frame(p.body);
     if (p.state) return frame(`${p.top || ""}<div class="panel">${p.state}</div>`);
     const mode = this.fxMode(), id = `wl_${p.id}_${p.tab}`, st = this.lvState(id, "rank", "asc"), at = new Map(p.items.map((item, i) => [item, i]));
     const sorts = [{ key: "rank", label: p.levels ? "sortImpact" : p.groupLabel || "sortImpact", dir: "asc", get: item => at.get(item) }, { key: "name", label: "sortName", dir: "asc", get: item => item.name }, ...(p.sorts || [])];
@@ -45,7 +50,7 @@ class WorklistMixin {
     const list = this.wlList(p, { id, st, sorts, shown, pg, current, ranked, narrowed, foldable, unfolded });
     const side = p.side || "", detail = current ? this.wlDetail(p, current, nav) : "", wide = mode === "wide" && (detail || side), bare = !detail && !side;
     const cols = mode === "single" || bare ? "single" : wide && detail && side ? "wide" : "split";
-    return frame(`${p.top || ""}${p.levels ? this.wlLevels(p) : ""}<div class="fxcols"><div class="fxmain">${list}${p.below || ""}</div>${detail}${side && (!detail || cols === "wide") ? `<div class="fxside">${side}</div>` : ""}</div>`, ` ${cols}`);
+    return frame(`${p.top || ""}${p.levels ? this.wlLevels(p) : p.cells ? this.wlCells(p.cells, st) : ""}<div class="fxcols"><div class="fxmain">${list}${p.below || ""}</div>${detail}${side && (!detail || cols === "wide") ? `<div class="fxside">${side}</div>` : ""}</div>`, ` ${cols}`);
   }
 
   wlCount(p, level) { return p.items.filter(item => item.level === level).length + (level === "good" ? p.more || 0 : 0); }
@@ -54,6 +59,12 @@ class WorklistMixin {
   wlLevels(p) {
     const cells = WL_LEVELS.map(l => { const n = this.wlCount(p, l); return `<button type="button" class="${l === "good" ? "whenever" : l}${n ? "" : " zero"}" data-wl-level="${l}" aria-pressed="${this.wlLevel === l}"><b>${this.formatNumber(n)}</b><strong>${this.wlLevelName(l)}</strong><small>${this.esc(p.levels[l])}</small></button>`; });
     return `<div class="panel fxlv" role="group" aria-label="${this.esc(this.t("sortImpact"))}">${cells.join("")}</div>`;
+  }
+
+  // The figures of a page without levels. The next page has its own, so nothing is kept.
+  wlCells(cells, st) {
+    const cell = c => { const [name, value] = c.filter.split("|"); return `<button type="button" class="${WL_CELL[c.tone] || "whenever"}${c.n ? "" : " zero"}" data-wl-filter="${this.esc(c.filter)}" aria-pressed="${this.lfList(st.f[name]).includes(value)}"><b>${this.formatNumber(c.n)}</b><strong>${this.esc(c.name)}</strong><small>${this.esc(c.sub)}</small></button>`; };
+    return `<div class="panel fxlv wlcells" style="--n:${cells.length}" role="group" aria-label="${this.esc(this.t("wlFigures"))}">${cells.map(cell).join("")}</div>`;
   }
 
   // The open point; one that is gone makes room for the one now in its place. Three columns never leave the middle empty.
@@ -85,7 +96,7 @@ class WorklistMixin {
 
   wlGroupHead(p, key, shown, foldable) {
     const n = p.levels ? (this.lv[this._wlId]?.q || Object.keys(this.lv[this._wlId]?.f || {}).length ? shown.filter(item => item.level === key).length : this.wlCount(p, key)) : shown.filter(item => item.group === key).length;
-    const name = p.levels ? this.wlLevelName(key) : key, tone = p.levels ? WL_TONE[key] : "warn", inner = `${this.esc(name)} <span class="pill ${tone}">${this.formatNumber(n)}</span>`;
+    const name = p.levels ? this.wlLevelName(key) : key, tone = p.levels ? WL_TONE[key] : p.cells ? "mute" : "warn", inner = `${this.esc(name)} <span class="pill ${tone}">${this.formatNumber(n)}</span>`;
     if (key !== "good" || !foldable) return `<h3 class="foldhd todogrp${key === "now" ? " red" : ""}">${inner}</h3>`;
     const open = this.foldOpen("wl_good", this.fxMode() !== "single");
     return `<h3 class="foldhd todogrp wlfold"><button type="button" data-fold="wl_good" aria-expanded="${open}">${inner}<ha-icon icon="mdi:chevron-${open ? "up" : "down"}"></ha-icon></button></h3>`;
@@ -118,10 +129,11 @@ class WorklistMixin {
   // The head of the page: one line that says how it stands, and one button, which reads the data of this page again.
   wlHeadLine() { return this._wlHead?.sub ? `<span class="sub">${this.esc(this._wlHead.sub)}</span>` : ""; }
   wlHeadActions() {
-    const { at, loading, refresh, hint, exportId } = this._wlHead || {};
-    if (!refresh) return "";
+    const { at, loading, refresh, hint, exportId, scan, extra } = this._wlHead || {};
+    if (!refresh && !scan && !extra) return "";
     const stand = loading ? this.t("sysReading") : at ? this.t("sysAsOf", { time: this.formatDate(at) }) : "";
-    return `<div class="head-actions">${stand ? `<span class="scanago">${this.esc(stand)}</span>` : ""}${exportId ? this.exportMenu(exportId) : ""}<button type="button" class="btn" ${refresh} title="${this.esc(hint || this.t("sysRefreshHint"))}" ${loading ? 'disabled aria-busy="true"' : ""}><ha-icon icon="mdi:refresh" class="${loading ? "spin" : ""}"></ha-icon>${this.t("sysRefresh")}</button></div>`;
+    const again = scan ? this.headActions("", "").replace(/^<div[^>]*>|<\/div>$/g, "") : !refresh ? "" : `<button type="button" class="btn" ${refresh} title="${this.esc(hint || this.t("sysRefreshHint"))}" ${loading ? 'disabled aria-busy="true"' : ""}><ha-icon icon="mdi:refresh" class="${loading ? "spin" : ""}"></ha-icon>${this.t("sysRefresh")}</button>`;
+    return `<div class="head-actions">${stand ? `<span class="scanago">${this.esc(stand)}</span>` : ""}${extra || ""}${exportId ? this.exportMenu(exportId) : ""}${again}</div>`;
   }
 
   wlShow(id) {
@@ -165,7 +177,7 @@ class WorklistMixin {
     root.querySelectorAll("[data-wl-filter]").forEach(el => el.onclick = () => { const [name, value] = el.dataset.wlFilter.split("|"), st = this.lv[this._wlId]; if (!st) return; const on = this.lfList(st.f[name]).includes(value); if (on) delete st.f[name]; else st.f[name] = [value]; this.persistLv(this._wlId); this.wlOpen = ""; this.wlLevel = ""; this.pages = {}; this.render(); });
     root.querySelector("[data-wl-pick]")?.addEventListener("click", () => {
       // Switched off, the choice goes with it: it would keep the boxes on screen.
-      const on = this.wlPick || this._wlPicking, chosen = { recorder: this.excludeSel, policies: this.polSel, batteries: this.batSel }[this.view];
+      const on = this.wlPick || this._wlPicking, chosen = { recorder: this.excludeSel, policies: this.polSel, batteries: this.batSel, autopause: this.apSel, reminders: this.remSel }[this.view];
       this.wlPick = !on;
       if (on) { chosen?.clear(); this.batBulk = null; }
       this.render();
@@ -182,5 +194,5 @@ class WorklistMixin {
   wlCard(title, sub, body) { return `<section class="panel ovchart wlcard"><div class="panelhead"><div><h2>${this.esc(title)}</h2>${sub ? `<p>${this.esc(sub)}</p>` : ""}</div></div>${body}</section>`; }
 }
 
-Object.assign(TEXT.de, { wlGood: "In Ordnung", wlFacts: "Einzelheiten", wlPrev: "Vorheriger Eintrag", wlNext: "Nächster Eintrag", wlMore: "{n} weitere, hier nicht einzeln gezeigt", wlNothing: "Hier ist nichts.", quickCtrl: "Strg K" });
-Object.assign(TEXT.en, { wlGood: "In order", wlFacts: "Details", wlPrev: "Previous entry", wlNext: "Next entry", wlMore: "{n} more, not listed one by one here", wlNothing: "Nothing here.", quickCtrl: "Ctrl K" });
+Object.assign(TEXT.de, { wlGood: "In Ordnung", wlFacts: "Einzelheiten", wlPrev: "Vorheriger Eintrag", wlNext: "Nächster Eintrag", wlMore: "{n} weitere, hier nicht einzeln gezeigt", wlNothing: "Hier ist nichts.", wlFigures: "Zahlen zum Filtern", quickCtrl: "Strg K" });
+Object.assign(TEXT.en, { wlGood: "In order", wlFacts: "Details", wlPrev: "Previous entry", wlNext: "Next entry", wlMore: "{n} more, not listed one by one here", wlNothing: "Nothing here.", wlFigures: "Figures to filter by", quickCtrl: "Ctrl K" });

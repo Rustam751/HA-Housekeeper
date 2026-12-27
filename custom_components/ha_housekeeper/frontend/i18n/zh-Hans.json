@@ -8971,5 +8971,6 @@
 "tourWhenRest": "之后还有 {n} 个发现项陆续到期。",
 "tourWhenRest1": "之后还有 {n} 个发现项到期。",
 "tourOpenHead": "仍未处理",
-"tourToFirst": "到第一张卡片"
+"tourToFirst": "到第一张卡片",
+"wlFigures": "用于筛选的数字"
 }

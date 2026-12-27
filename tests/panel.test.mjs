@@ -12379,6 +12379,30 @@ test("a page can name its third level and an assistant hides the list", () => {
   }
 });
 
+test("a page can bring its own figures, a button for its head and a table beside its cards", () => {
+  const { el, spec, page } = workPage(), sums = [{ n: 2, name: "Bad", sub: "", tone: "red", filter: "kind|x" }, { n: 0, name: "Fine", sub: "", tone: "ok", filter: "kind|y" }];
+  const pressed = html => [...html.matchAll(/data-wl-filter="kind\|(\w)" aria-pressed="(\w+)"/g)].map(m => m[1] + m[2]).join();
+  const more = { levels: undefined, cells: sums, filterFns: { kind: (item, v) => (v === "x") === (item.level === "now") }, items: spec.items.map(i => ({ ...i, group: i.level })) };
+  assert.equal(pressed(page("split", more)), "xfalse,yfalse");
+  el.lv.wl_recorder_a.f = { kind: ["x"] };
+  const html = page("split", more);
+  assert.equal(pressed(html), "xtrue,yfalse");
+  assert.equal((html.match(/data-wl-row/g) || []).length, 2);
+  el.lv.wl_recorder_a.f = {};
+  page("split", { refresh: "", headExtra: '<button id="own"></button>' });
+  assert.match(el.wlHeadActions(), /head-actions.*id="own"/);
+  page("split", { refresh: "", scan: true });
+  assert.match(el.wlHeadActions(), /data-action="scan"/);
+  page("split", { refresh: "" });
+  assert.equal(el.wlHeadActions(), "", "neither stays for the next page");
+  assert.match(page("wide", { body: "<table></table>" }), /fxmain"><table><\/table><\/div><div class="fxside"><i>side/);
+  assert.equal(el._wlHead.sub, "Sub");
+  assert.ok(!page("wide", { body: "<table></table>", side: "" }).includes("fxcols"));
+  for (const [view, key] of [["monitor", "monitorForm"], ["monitor", "monitorSelected"], ["reminders", "remDraft"], ["changes", "noteDraft"]]) {
+    el.view = view; el[key] = {}; assert.ok(!el.wlOn(), key); el[key] = null;
+  }
+});
+
 test("the header shows an icon per area and the search as an icon", () => {
   const { el, shadow } = panel("en");
   let focused = "", draws = 0, prevented = 0;
