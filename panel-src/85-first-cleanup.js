@@ -216,6 +216,7 @@ class FirstCleanupMixin {
   fcWizSet(n) {
     if (this.decide?.edit) this.decide = null;
     this.fcWiz = { step: n, look: false, on: true, history: false };
+    this._tourFocus = !this.isClassic(); this._tourWant = "";
     this.selected = null; this.pages = {};
     this.clearFindingFilters(); this.findingStatus = "";
     this.view = n === 4 ? "round" : n === 0 || n === 6 ? "firstcleanup" : "findingsNav";
@@ -553,10 +554,11 @@ class FirstCleanupMixin {
     } catch (err) { this.failed(err); this.render(); return; }
     log.splice(i, 1); this.fcLogCall({ action: "log_remove", entry_id: id });
     if (entry.stage === 4 && this.round && ["keep", "later"].includes(entry.action)) { this.round = { rows: null, picked: this.round.picked, error: "", single: this.round.single, fc: this.round.fc }; this.loadRound(); }
-    if (entry.key) this.fcFocus = entry.key;
+    if (entry.key) this.fcFocus = this._tourWant = entry.key;
     if (this.fcToast?.id === id) this.fcToast = null;
+    this._tourFocus = !this.isClassic();
     this.render();
-    if (!["skip", "nothanks", "pick"].includes(entry.action)) { try { await this.refreshData(); } catch (_) { /* stays on screen */ } this.render(); }
+    if (!["skip", "nothanks", "pick"].includes(entry.action)) { try { await this.refreshData(); } catch (_) { /* stays on screen */ } this._tourFocus = !this.isClassic(); this.render(); }
   }
 
   // "No thanks" of stage 2 taken back: the suggestion is asked about again.
@@ -1466,6 +1468,7 @@ class FirstCleanupMixin {
     this.bindFcInfo(root);
     this.bindTour(root);
     this.bindTourPages(root);
+    this.tourFocusBack();
     this.bindFcRound(root);
     this.bindFcPlan(root);
     root.querySelectorAll("[data-fc-object]").forEach(el => el.onclick = () => { const obj = this.findObject(el.dataset.fcObject); if (obj) this.openObject(obj); });
@@ -1503,7 +1506,7 @@ class FirstCleanupMixin {
     root.querySelectorAll("[data-fc-take]").forEach(el => el.onclick = () => this.fcTake([el.dataset.fcTake]));
     root.querySelectorAll("[data-fc-oskip]").forEach(el => el.onclick = () => this.fcNoThanks(el.dataset.fcOskip));
     root.querySelectorAll("[data-fc-undo]").forEach(el => el.onclick = () => this.fcUndo(el.dataset.fcUndo));
-    root.querySelectorAll("[data-fc-history]").forEach(el => el.onclick = () => { this.fcWiz.history = el.dataset.fcHistory === "1"; this.render(); });
+    root.querySelectorAll("[data-fc-history]").forEach(el => el.onclick = () => { this.fcWiz.history = el.dataset.fcHistory === "1"; this._tourFocus = !this.isClassic(); this.render(); });
     root.querySelectorAll("[data-fc-openlist]").forEach(el => el.onclick = () => this.fcOpenList(Number(el.dataset.fcOpenlist)));
     root.querySelector("[data-fc-resume]")?.addEventListener("click", () => this.fcResume());
     root.querySelector("[data-fc-takeall]")?.addEventListener("click", () => this.fcTakeAll());

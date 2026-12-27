@@ -13066,7 +13066,7 @@ function tourOutages(extra = {}, callWS = null) {
   const env = tourPanel({ 1: keys }, { findings, objects, callWS: async msg => { calls.push(msg); return msg.type.endsWith("/first_cleanup") ? env.el.fc : callWS ? callWS(msg) : {}; }, ...extra }), { el } = env;
   el.reloadAfterDecision = () => {};
   const head = { focused: 0, setAttribute() {}, focus() { this.focused++; } }, card = { getBoundingClientRect: () => ({ top: 100 }), querySelector: () => head };
-  el.shadowRoot.querySelector = sel => (sel === ".fccard" ? card : sel === ".fccard h3" ? head : null);
+  el.shadowRoot.querySelector = sel => (sel.startsWith(".fccard,") ? card : sel === ".fccard h3" ? head : null);
   return { ...env, calls, head, asked: type => calls.filter(c => c.type === `ha_housekeeper/${type}`) };
 }
 
@@ -13341,4 +13341,36 @@ test("the end counts the answers and says what comes back when", () => {
   Object.assign(el.fc.state, { short: false, log: [] }); el.fc.stages = { ...el.fc.stages, 3: ["k"], 5: [] };
   html = el.wizardView();
   assert.doesNotMatch(html, /class="trstack"/); assert.match(html, /data-fc-goto="3"/);
+});
+
+test("a new page of the tour takes the focus when it was lost", async () => {
+  const findings = ["a", "b"].map(k => tourFinding(k)), { el } = tourPanel({ 1: ["a", "b"] }, { findings, log: [{ id: "l", at: TOUR_AT, stage: 1, action: "later", key: "b", keys: ["b"], n: 1 }] });
+  let focused = 0;
+  const heading = { setAttribute() {}, focus() { focused += 1; } }, card = { querySelector: () => heading, getBoundingClientRect: () => ({ top: 100 }) };
+  const root = { activeElement: null, querySelector: s => (/fccard|trhero/.test(s) ? card : null), querySelectorAll: () => [] };
+  Object.defineProperty(el, "shadowRoot", { value: root, configurable: true });
+  el.fcWizSet(1); el.bindFirstCleanup(root);
+  assert.equal(focused, 1);
+  el.bindFirstCleanup(root);
+  assert.equal(focused, 1, "once per page");
+  await el.fcUndo("l"); el.bindFirstCleanup(root);
+  assert.equal(focused, 2, "the button of undo is gone");
+  root.activeElement = {}; el.fcWizSet(1); el.bindFirstCleanup(root);
+  assert.equal(focused, 2, "a focus that is somewhere stays");
+});
+
+test("an answer taken back opens its card again, also when the server names it later", async () => {
+  const findings = ["a", "b", "c"].map(k => tourFinding(k));
+  findings[1].ignored = true;
+  const env = tourPanel({ 1: ["a", "c"] }, { findings, log: [{ id: "l", at: TOUR_AT, stage: 1, action: "later", key: "b", keys: ["b"], n: 1 }], callWS: async msg => {
+    if (msg.type.endsWith("/inventory")) return { ...env.el.data };
+    if (msg.action === "log_remove") return { ...env.el.fc, stages: { ...env.el.fc.stages, 1: ["a", "b", "c"] } };
+    return msg.type.endsWith("/ignore") ? {} : env.el.fc;
+  } }), { el } = env;
+  el.fcFocus = "c"; el.render = () => el.wizardView();
+  el.wizardView();
+  await el.fcUndo("l");
+  assert.equal(el.tourAt(1).key, "b");
+  el.tourOpen("1:a");
+  assert.equal(el.tourAt(1).key, "a", "and it does not come back over another card");
 });

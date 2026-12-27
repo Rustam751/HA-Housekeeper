@@ -86,6 +86,8 @@ class TourMixin {
     const said = this.tourDone ? list.done.find(c => c.id === this.tourDone) : null;
     if (said) return said;
     this.tourDone = "";
+    // An answer taken back: its card opens as soon as the stage names it again, which may be after the next answer of the server.
+    if (this._tourWant && list.open.some(c => c.keys.includes(this._tourWant))) { this.fcFocus = this._tourWant; this._tourWant = ""; }
     const at = list.open.find(c => c.keys.includes(this.fcFocus)) || list.open.find(c => !c.skipped && this._tourAfter?.includes(c.key)) || list.open.find(c => !c.skipped) || null;
     // The card after this one is the next to open, also when the person began in the middle of the list.
     if (at) { this.fcFocus = at.key; this._tourAfter = list.open.slice(list.open.indexOf(at) + 1).map(c => c.key); }
@@ -95,19 +97,27 @@ class TourMixin {
   tourOpen(id) {
     const n = this.fcWiz?.step, list = this.tourCards(n), card = [...list.open, ...list.done].find(c => c.id === id);
     if (!card) return;
-    this.tourDone = card.entry ? id : "";
+    this.tourDone = card.entry ? id : ""; this._tourWant = "";
     if (!card.entry) { this.fcFocus = card.key; if (n === 4) this.fcNewAt = { id, stage: 4, key: card.key }; }
     this.decide = null; this.markForm = null; this.fcMarkCtx = null; this.tourFold = null; this.tourListOn = false;
     this.render();
     this.tourShow(true);
   }
 
+  // The button that led to another page is gone with the page before: the heading of the new one takes the focus, so the
+  // keyboard goes on from there. A focus that is somewhere stays.
+  tourFocusBack() {
+    if (!this._tourFocus || !this.shadowRoot?.querySelector?.(".fccard,.trhero")) return;
+    this._tourFocus = false;
+    if (!this.shadowRoot.activeElement) this.tourShow(true);
+  }
+
   // Brings the open card into view where its top is not, and the focus to its heading.
   tourShow(focus = false) {
-    const card = this.shadowRoot?.querySelector?.(".fccard"), top = card?.getBoundingClientRect?.().top;
+    const card = this.shadowRoot?.querySelector?.(".fccard,.trhero"), top = card?.getBoundingClientRect?.().top;
     if (!card) return;
     if (top < 60 || top > (globalThis.innerHeight || 800) * 0.6) card.scrollIntoView?.({ block: "start" });
-    const head = focus && card.querySelector("h3");
+    const head = focus && card.querySelector("h3,h2");
     if (head) { head.setAttribute("tabindex", "-1"); head.focus({ preventScroll: true }); }
   }
 

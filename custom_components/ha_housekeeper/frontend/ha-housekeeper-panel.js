@@ -31221,6 +31221,7 @@ class FirstCleanupMixin {
   fcWizSet(n) {
     if (this.decide?.edit) this.decide = null;
     this.fcWiz = { step: n, look: false, on: true, history: false };
+    this._tourFocus = !this.isClassic(); this._tourWant = "";
     this.selected = null; this.pages = {};
     this.clearFindingFilters(); this.findingStatus = "";
     this.view = n === 4 ? "round" : n === 0 || n === 6 ? "firstcleanup" : "findingsNav";
@@ -31558,10 +31559,11 @@ class FirstCleanupMixin {
     } catch (err) { this.failed(err); this.render(); return; }
     log.splice(i, 1); this.fcLogCall({ action: "log_remove", entry_id: id });
     if (entry.stage === 4 && this.round && ["keep", "later"].includes(entry.action)) { this.round = { rows: null, picked: this.round.picked, error: "", single: this.round.single, fc: this.round.fc }; this.loadRound(); }
-    if (entry.key) this.fcFocus = entry.key;
+    if (entry.key) this.fcFocus = this._tourWant = entry.key;
     if (this.fcToast?.id === id) this.fcToast = null;
+    this._tourFocus = !this.isClassic();
     this.render();
-    if (!["skip", "nothanks", "pick"].includes(entry.action)) { try { await this.refreshData(); } catch (_) { /* stays on screen */ } this.render(); }
+    if (!["skip", "nothanks", "pick"].includes(entry.action)) { try { await this.refreshData(); } catch (_) { /* stays on screen */ } this._tourFocus = !this.isClassic(); this.render(); }
   }
 
   // "No thanks" of stage 2 taken back: the suggestion is asked about again.
@@ -32471,6 +32473,7 @@ class FirstCleanupMixin {
     this.bindFcInfo(root);
     this.bindTour(root);
     this.bindTourPages(root);
+    this.tourFocusBack();
     this.bindFcRound(root);
     this.bindFcPlan(root);
     root.querySelectorAll("[data-fc-object]").forEach(el => el.onclick = () => { const obj = this.findObject(el.dataset.fcObject); if (obj) this.openObject(obj); });
@@ -32508,7 +32511,7 @@ class FirstCleanupMixin {
     root.querySelectorAll("[data-fc-take]").forEach(el => el.onclick = () => this.fcTake([el.dataset.fcTake]));
     root.querySelectorAll("[data-fc-oskip]").forEach(el => el.onclick = () => this.fcNoThanks(el.dataset.fcOskip));
     root.querySelectorAll("[data-fc-undo]").forEach(el => el.onclick = () => this.fcUndo(el.dataset.fcUndo));
-    root.querySelectorAll("[data-fc-history]").forEach(el => el.onclick = () => { this.fcWiz.history = el.dataset.fcHistory === "1"; this.render(); });
+    root.querySelectorAll("[data-fc-history]").forEach(el => el.onclick = () => { this.fcWiz.history = el.dataset.fcHistory === "1"; this._tourFocus = !this.isClassic(); this.render(); });
     root.querySelectorAll("[data-fc-openlist]").forEach(el => el.onclick = () => this.fcOpenList(Number(el.dataset.fcOpenlist)));
     root.querySelector("[data-fc-resume]")?.addEventListener("click", () => this.fcResume());
     root.querySelector("[data-fc-takeall]")?.addEventListener("click", () => this.fcTakeAll());
@@ -32982,7 +32985,7 @@ class TourCardsMixin {
     if (kind === "other") { const el = this.shadowRoot?.querySelector?.(`[data-tour-answer="${id.replace(/["\\]/g, "\\$&")}"]`); el?.click?.(); return Boolean(el); }
     if (kind === "fold") { await this.tourFoldSet(e); return true; }
     if (kind === "plan" && this.planBusy) return false;
-    this._tourSaid = Date.now();
+    this._tourSaid = Date.now(); this._tourWant = "";
     if (e.run) await e.run();
     else if (kind === "plan") {
       const attr = name => (e.action.match(new RegExp(`${name}="([^"]*)"`))?.[1] || "").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
@@ -33022,7 +33025,7 @@ class TourCardsMixin {
   tourSkip() {
     const c = this._tourCard, list = this.tourCards(this.fcWiz.step), at = this.tourAt(this.fcWiz.step, list);
     if (!c || Date.now() - (this._tourSaid || 0) < TOUR_GUARD_MS) return;
-    this._tourSaid = Date.now();
+    this._tourSaid = Date.now(); this._tourWant = "";
     if (!at?.skipped) this.fcLogAdd({ stage: this.fcWiz.step, key: c.keys[0], keys: c.keys, action: "skip" });
     this.decide = null; this.markForm = null; this.fcMarkCtx = null; this.tourFold = null; this.fcFocus = "";
     this.render();
@@ -33302,6 +33305,8 @@ class TourMixin {
     const said = this.tourDone ? list.done.find(c => c.id === this.tourDone) : null;
     if (said) return said;
     this.tourDone = "";
+    // An answer taken back: its card opens as soon as the stage names it again, which may be after the next answer of the server.
+    if (this._tourWant && list.open.some(c => c.keys.includes(this._tourWant))) { this.fcFocus = this._tourWant; this._tourWant = ""; }
     const at = list.open.find(c => c.keys.includes(this.fcFocus)) || list.open.find(c => !c.skipped && this._tourAfter?.includes(c.key)) || list.open.find(c => !c.skipped) || null;
     // The card after this one is the next to open, also when the person began in the middle of the list.
     if (at) { this.fcFocus = at.key; this._tourAfter = list.open.slice(list.open.indexOf(at) + 1).map(c => c.key); }
@@ -33311,19 +33316,27 @@ class TourMixin {
   tourOpen(id) {
     const n = this.fcWiz?.step, list = this.tourCards(n), card = [...list.open, ...list.done].find(c => c.id === id);
     if (!card) return;
-    this.tourDone = card.entry ? id : "";
+    this.tourDone = card.entry ? id : ""; this._tourWant = "";
     if (!card.entry) { this.fcFocus = card.key; if (n === 4) this.fcNewAt = { id, stage: 4, key: card.key }; }
     this.decide = null; this.markForm = null; this.fcMarkCtx = null; this.tourFold = null; this.tourListOn = false;
     this.render();
     this.tourShow(true);
   }
 
+  // The button that led to another page is gone with the page before: the heading of the new one takes the focus, so the
+  // keyboard goes on from there. A focus that is somewhere stays.
+  tourFocusBack() {
+    if (!this._tourFocus || !this.shadowRoot?.querySelector?.(".fccard,.trhero")) return;
+    this._tourFocus = false;
+    if (!this.shadowRoot.activeElement) this.tourShow(true);
+  }
+
   // Brings the open card into view where its top is not, and the focus to its heading.
   tourShow(focus = false) {
-    const card = this.shadowRoot?.querySelector?.(".fccard"), top = card?.getBoundingClientRect?.().top;
+    const card = this.shadowRoot?.querySelector?.(".fccard,.trhero"), top = card?.getBoundingClientRect?.().top;
     if (!card) return;
     if (top < 60 || top > (globalThis.innerHeight || 800) * 0.6) card.scrollIntoView?.({ block: "start" });
-    const head = focus && card.querySelector("h3");
+    const head = focus && card.querySelector("h3,h2");
     if (head) { head.setAttribute("tabindex", "-1"); head.focus({ preventScroll: true }); }
   }
 

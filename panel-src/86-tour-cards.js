@@ -238,7 +238,7 @@ class TourCardsMixin {
     if (kind === "other") { const el = this.shadowRoot?.querySelector?.(`[data-tour-answer="${id.replace(/["\\]/g, "\\$&")}"]`); el?.click?.(); return Boolean(el); }
     if (kind === "fold") { await this.tourFoldSet(e); return true; }
     if (kind === "plan" && this.planBusy) return false;
-    this._tourSaid = Date.now();
+    this._tourSaid = Date.now(); this._tourWant = "";
     if (e.run) await e.run();
     else if (kind === "plan") {
       const attr = name => (e.action.match(new RegExp(`${name}="([^"]*)"`))?.[1] || "").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
@@ -278,7 +278,7 @@ class TourCardsMixin {
   tourSkip() {
     const c = this._tourCard, list = this.tourCards(this.fcWiz.step), at = this.tourAt(this.fcWiz.step, list);
     if (!c || Date.now() - (this._tourSaid || 0) < TOUR_GUARD_MS) return;
-    this._tourSaid = Date.now();
+    this._tourSaid = Date.now(); this._tourWant = "";
     if (!at?.skipped) this.fcLogAdd({ stage: this.fcWiz.step, key: c.keys[0], keys: c.keys, action: "skip" });
     this.decide = null; this.markForm = null; this.fcMarkCtx = null; this.tourFold = null; this.fcFocus = "";
     this.render();
