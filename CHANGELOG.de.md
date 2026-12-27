@@ -98,10 +98,11 @@
   - Er bleibt nicht mehr bei der Prüfung des Ergebnisses hängen.
   - Die Nachkontrolle beobachtet auch die Entitäten der Integration.
   - Rückgängig wird nicht mehr angeboten, weil sich ein Neuladen nicht zurücknehmen lässt.
-- **Oberfläche:** Tooltips mit Name und ID.
-  - Sie bleiben nicht mehr stehen, wenn du einen Eintrag öffnest oder die Seite wechselst.
+- **Oberfläche:** Tooltips und kleine Korrekturen.
+  - Tooltips mit Name und ID bleiben nicht mehr stehen, wenn du einen Eintrag öffnest oder die Seite wechselst.
   - Auf Touchscreens erscheinen sie nur noch bei langem Drücken oder beim Tippen auf (i).
   - Loslassen nach langem Drücken öffnet den Eintrag nicht mehr.
+  - Der Typ einer Batterie steht auch ohne Recorder da, und jede Datei von Housekeeper hat einen lesbaren Namen.
 - **Einstufung der Befunde:** Wichtiges wird nicht mehr zu niedrig eingestuft oder versteckt.
   - Fehlende Schlösser, Melder und noch genutzte Entitäten gelten nicht mehr als Überflüssiges.
   - Wassermelder werden nicht mehr ausgeblendet, weil sie kommen und gehen, und ausgeschaltete Automationen rufen nicht mehr „Jetzt ansehen“.

@@ -335,6 +335,19 @@ async def _done(value: object) -> object:
     return value
 
 
+async def test_the_types_are_known_without_a_recorder(hass: HomeAssistant) -> None:
+    snapshot = {
+        "meta": {"recorder_available": False},
+        "objects": [_battery("sensor.a", "%", has_statistics=False)],
+    }
+    found = await battery_forecast(hass, _series_scanner(a="AA"), snapshot)
+    assert (found["available"], found["types"], found["custom_types"]) == (
+        False,
+        {"sensor.a": "AA"},
+        [],
+    )
+
+
 async def test_the_series_of_one_battery_uses_what_the_forecast_read(
     hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -28,8 +28,16 @@ REASON_LIMIT = 200  # characters
 RANK = {"low": 0, "medium": 1, "high": 2}
 
 
-def _clock(value: Any) -> str:
+def _text(value: Any) -> str:
     return value if isinstance(value, str) else ""
+
+
+def _stamp(value: Any) -> str:
+    """A stored time; one that cannot be compared (damaged, or without a zone) counts as none."""
+    try:
+        return value if datetime.fromisoformat(value).tzinfo else ""
+    except (TypeError, ValueError):
+        return ""
 
 
 class AccessState:
@@ -86,11 +94,11 @@ class AccessState:
                 and isinstance(entry, dict)
                 and isinstance(entry.get("empty"), int)
             ):
-                self._secret_known[key] = {"at": _clock(entry.get("at")), "empty": entry["empty"]}
+                self._secret_known[key] = {"at": _stamp(entry.get("at")), "empty": entry["empty"]}
         seen = data.get("secret_seen")
         for key, at in (seen if isinstance(seen, dict) else {}).items():
-            if isinstance(key, str) and isinstance(at, str):
-                self._secret_seen[key] = at
+            if isinstance(key, str):
+                self._secret_seen[key] = _stamp(at)
         self._secret_tracking = data.get("secret_tracking") is True
         self._tracking = bool(self._seen)
 
@@ -107,16 +115,16 @@ class AccessState:
             if isinstance(key, str) and isinstance(level, str) and level in levels:
                 seen[key] = {
                     "level": level,
-                    "first": _clock(entry.get("first")),
-                    "raised": _clock(entry.get("raised")),
+                    "first": _stamp(entry.get("first")),
+                    "raised": _stamp(entry.get("raised")),
                 }
         for key, entry in (raw_known if isinstance(raw_known, dict) else {}).items():
             level = entry.get("level") if isinstance(entry, dict) else None
             if isinstance(key, str) and isinstance(level, str) and level in RANK:
                 known[key] = {
                     "level": level,
-                    "at": _clock(entry.get("at")),
-                    "reason": _clock(entry.get("reason"))[:REASON_LIMIT],
+                    "at": _stamp(entry.get("at")),
+                    "reason": _text(entry.get("reason"))[:REASON_LIMIT],
                 }
 
     def annotate(self, entries: list[dict[str, Any]], now: datetime) -> None:

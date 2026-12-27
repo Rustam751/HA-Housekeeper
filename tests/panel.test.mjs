@@ -12740,6 +12740,27 @@ test("a battery its device calls low is not explained with a level above the lim
   assert.ok(el.batteriesView().includes("counts as low"));
 });
 
+test("the type of a battery is shown without a recorder and never called missing when it could not be read", () => {
+  const { el } = batteryPage(), { types } = el.batteryTrend;
+  el.batteryTrend = { available: false, rows: [], groups: [], types, custom_types: [] };
+  const both = () => ["", "sensor.low"].map(id => { el.wlOpen = id; return el.batteriesView(); }).join("");
+  let html = both();
+  assert.ok(html.includes("2× AA") && html.includes(el.t("btnNeedTitle")) && html.includes('data-bt-type="sensor.low"'));
+  el.batteryTrend = null; el.batteryTrendError = "boom"; el._wlFor = "";
+  html = both();
+  assert.ok(html.includes('data-wl-row="sensor.low"') && !html.includes(el.t("btTypeNone")) && !html.includes(el.t("btnNeedTitle")) && !html.includes("data-bt-type="));
+});
+
+test("every file Housekeeper keeps has a name, a text and a group", () => {
+  const { el } = panel("en"), text = fs.readFileSync(new URL("../custom_components/ha_housekeeper/const.py", import.meta.url), "utf8");
+  const names = [...text.matchAll(/STORAGE_KEY: Final = \(?\s*f"\{DOMAIN\}\.(\w+)"(.*)/g)].filter(m => !m[2].includes("removed feature")).map(m => m[1]);
+  assert.ok(names.length > 40);
+  const lacking = names.filter(name => el.t(`store_${name}`) === `store_${name}` || el.t(`storeText_${name}`) === `storeText_${name}`);
+  assert.deepEqual(lacking, []);
+  const files = Object.fromEntries(names.map(name => [name, { bytes: 1, changed: null }]));
+  assert.ok(!el.storedFiles({ storage: files }).includes(el.t("storeGroup_other")));
+});
+
 test("choosing several on one page does not touch the choice of another one", () => {
   const { el, page } = workPage();
   el.view = "recorder"; el.batSel = new Set(["sensor.a"]);

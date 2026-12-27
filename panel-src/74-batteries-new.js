@@ -13,7 +13,7 @@ class BatteriesNewMixin {
     const page = { id: "batteries", tabs, tab, at: this.loadedAt("batteries"), loading: this.batteryTrendLoading, refresh: "data-bt-refresh" };
     if (tab === "kinds") return this.worklist({ ...page, items: [], body: `<div class="stack">${this.batteryKindCard() || `<p class="factnote">${this.t("btnNoKinds")}</p>`}${this.batteryCustomTypes()}</div>` });
     if (!ready) return this.worklist({ ...page, items: [], state: b?.busy ? `<p class="factnote">${this.t("relBusy")}</p>` : this.skeleton("btLoading") });
-    const items = this.selOnlyOn("batteries", sel.size) ? all.filter(item => sel.has(item.id)) : all, limit = this.data.meta.low_battery_percent ?? 20, known = !failed && b.available;
+    const items = this.selOnlyOn("batteries", sel.size) ? all.filter(item => sel.has(item.id)) : all, limit = this.data.meta.low_battery_percent ?? 20, known = !failed && b.available, typed = Boolean(b?.types); // without an answer nobody knows the types
     const areas = [...new Set(all.map(item => item.area).filter(Boolean))].sort((x, y) => x.localeCompare(y)), cells = [...new Set(all.map(item => item.cell))].sort((x, y) => this.batCellName(x).localeCompare(this.batCellName(y)));
     const message = this.btMessage && !b?.replaced?.length ? this.btMessage : this.bkMessage;
     return this.worklist({
@@ -25,13 +25,13 @@ class BatteriesNewMixin {
         { key: "slope", label: "btColSlope", dir: "asc", get: item => item.row.fc?.slope ?? null },
         { key: "area", label: "btColArea", dir: "asc", get: item => item.area || "~" },
       ],
-      filters: [{ name: "area", label: "btColArea", all: this.t("allAreas"), options: areas.map(a => [a, a]) }, { name: "cell", label: "btColType", all: this.t("btAllTypes"), options: cells.map(c => [c, this.batCellName(c)]) }],
+      filters: [{ name: "area", label: "btColArea", all: this.t("allAreas"), options: areas.map(a => [a, a]) }, typed && { name: "cell", label: "btColType", all: this.t("btAllTypes"), options: cells.map(c => [c, this.batCellName(c)]) }].filter(Boolean),
       filterFns: { area: (item, v) => item.area === v, cell: (item, v) => item.cell === v },
       exporter: { name: "batteries", header: [this.t("btColName"), "ID", this.t("btColArea"), this.t("btColType"), this.t("btColLevel"), this.t("btnDaysLeft")], rows: list => list.map(item => [item.name, item.id, item.area, item.row.type ? this.batteryTypeLabel(item.row.type) : "", item.value, item.row.days ?? ""]) },
-      picking: sel.size > 0, bulk: b?.available ? () => this.batSelBar() : undefined,
+      picking: sel.size > 0, bulk: typed ? () => this.batSelBar() : undefined,
       top: known && b.replaced?.length ? this.batterySuggestions() : "",
       note: message ? this.notice("err", message) : "",
-      side: `${this.batNeedCard(due)}${known ? this.batWhenCard(all) : `<div class="panel">${failed ? this.notice("err", failed) : `<p class="factnote">${this.t("btNoRecorder")}</p>`}</div>`}`,
+      side: `${typed ? this.batNeedCard(due) : ""}${known ? this.batWhenCard(all) : `<div class="panel">${failed ? this.notice("err", failed) : `<p class="factnote">${this.t("btNoRecorder")}</p>`}</div>`}`,
       foot: `${known && b.unknown ? `<p class="factnote">${this.t("btTableNote", { unknown: n(b.unknown) })}</p>` : ""}${this.voltNote()}`,
     });
   }
@@ -58,14 +58,14 @@ class BatteriesNewMixin {
     const percent = volt ? volt.percent ?? null : row.level ?? null;
     const value = unavailable ? "–" : percent !== null ? this.sysPercent(Math.round(percent)) : volt ? this.voltNum(row.level) : this.t(row.low ? "btnWeak" : "btLevelOk");
     const unit = unavailable ? this.t("batteryUnavailableShort") : row.low ? this.t(charge ? "btLeftChargeNow" : "btnChange") : row.days !== null ? this.tCount("btnLeft", row.days) : fc?.state === "far" ? this.t("btLeftFar", { n: BATTERY_FAR_DAYS }) : fc?.state === "stable" ? this.t("btSlopeStable") : "";
-    const type = row.type ? this.batteryTypeLabel(row.type) : this.t("btTypeNone"), can = this.batteryTrend?.available;
+    const can = Boolean(this.batteryTrend?.types), type = row.type ? this.batteryTypeLabel(row.type) : can ? this.t("btTypeNone") : "";
     return {
       id, level, order, name, area, cell, count, row, percent, value, unit, object: this.objectKey(item),
       icon: unavailable ? "mdi:battery-off-outline" : charge ? "mdi:battery-charging" : level === "good" ? "mdi:battery-outline" : "mdi:battery-alert-variant-outline",
       line: this.esc([area, type].filter(Boolean).join(" · ")), search: [name, item.name, id, area, row.type].join(" "),
       viz: unavailable || percent === null ? "&nbsp;" : () => this.wlBar(percent, { now: "red", soon: "warn" }[level] || ""),
       box: can ? `<input type="checkbox" class="selbox" data-bat-sel="${eid}" ${this.batSel?.has(id) ? "checked" : ""} aria-label="${this.esc(name)}">` : "",
-      menu: () => this.rowMenuHtml([can ? ["mdi:battery-heart-variant", "btnSetType", `data-bt-type="${eid}"`] : null, can && volt ? ["mdi:flash-outline", "bvChange", `data-bv-open="${eid}"`] : null, ["mdi:battery-off-outline", "bkSet", `data-bk-open="${eid}"`]].filter(Boolean)),
+      menu: () => this.rowMenuHtml([can ? ["mdi:battery-heart-variant", "btnSetType", `data-bt-type="${eid}"`] : null, can && volt && this.batteryTrend.available ? ["mdi:flash-outline", "bvChange", `data-bv-open="${eid}"`] : null, ["mdi:battery-off-outline", "bkSet", `data-bk-open="${eid}"`]].filter(Boolean)),
       detail: () => this.batDetail(row, { level, charge, type, area, can }),
     };
   }

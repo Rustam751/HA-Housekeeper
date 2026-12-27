@@ -71,10 +71,21 @@ async def battery_forecast(
     """Rows with a forecast for percent and voltage batteries, the groups that run low together and the types.
 
     ``available`` is False without a recorder, ``busy`` True while another recorder query holds the lock and no
-    earlier result is at hand; both come with no rows. Errors of the query are raised.
+    earlier result is at hand; both come with no rows, the first still with the types. Errors of the query are raised.
     """
     if not snapshot["meta"].get("recorder_available"):
-        return {"available": False, "rows": [], "groups": []}
+        ids = [
+            o["object_id"]
+            for o in snapshot["objects"]
+            if o["object_type"] == "entity" and o.get("device_class") == "battery"
+        ]
+        return {
+            "available": False,
+            "rows": [],
+            "groups": [],
+            "types": merged_types(snapshot["objects"], ids, scanner.batteries.types),
+            "custom_types": scanner.batteries.custom_types,
+        }
     limit = snapshot["meta"].get("low_battery_percent") or 20
     percent, volts = _sensors(snapshot)
     names = {key: o["name"] for key, o in percent.items()}

@@ -1,8 +1,8 @@
 // Texts for the list of Housekeeper's own files (Settings, Info); merged into TEXT.
 const STORE_GROUPS = [
-  ["history", ["observations", "history", "events", "runs", "replies", "load", "policy_watch", "sensor_watch", "starts", "entry_states", "stale", "mqtt_silent", "config_changes", "coverage", "scan_health", "signals"]],
+  ["history", ["observations", "history", "events", "runs", "replies", "load", "policy_watch", "sensor_watch", "starts", "entry_states", "stale", "mqtt_silent", "config_changes", "coverage", "scan_health", "signals", "first_seen", "visits", "watch"]],
   ["proof", ["journal", "activity", "attest"]],
-  ["yours", ["ignored", "access_state", "exceptions", "marks", "often", "notes", "reminders", "goals", "criteria", "batteries", "policies", "notify", "safety_notify", "mcp", "protection", "refactor"]],
+  ["yours", ["ignored", "access_state", "exceptions", "marks", "often", "notes", "reminders", "goals", "criteria", "batteries", "policies", "notify", "safety_notify", "mcp", "protection", "refactor", "exposure_known", "work", "first_cleanup", "monitor", "auto_pause", "hints", "backup_auto"]],
 ];
 
 Object.assign(TEXT.de, {
@@ -41,7 +41,7 @@ Object.assign(TEXT.de, {
   store_signals: "Signale", storeText_signals: "Welche Situationen schon als Ereignis gemeldet wurden, damit jede nur einmal gemeldet wird.",
   store_journal: "Journal", storeText_journal: "Pläne des Bereinigens mit Ergebnis und Rückgängig-Angaben. Nie ausgeführte Pläne kannst du löschen; ausgeführte bleiben als Nachweis. Alte Dateisnapshots werden verdichtet, wenn die Größenbegrenzung erreicht ist.",
   store_attest: "Backup-Bestätigungen", storeText_attest: "Zwei Angaben, die nur du kennst: Notfall-Set sicher verwahrt und eine Wiederherstellung ausprobiert.",
-  store_access_state: "Zugriffe: neu und gewollt", storeText_access_state: "Je Integration die Risikostufe, wann sie zuerst gesehen wurde und ob ihr Zugriff so gewollt ist. Nie ein Wert oder eine Einzelheit des Zugriffs.",
+  store_access_state: "Zugriffe: neu und gewollt", storeText_access_state: "Je Integration und App die Risikostufe, wann sie zuerst gesehen wurde und was davon so gewollt ist, auch bei leeren Zugangsdaten. Nie ein Wert oder eine Einzelheit des Zugriffs.",
   store_ignored: "Entscheidungen zu Befunden", storeText_ignored: "Fehlalarm, passt so oder später, mit Grund. Bleibt, bis du es änderst.",
   store_exceptions: "Ausnahmeregeln", storeText_exceptions: "Regeln für Bereiche und Labels, deren Objekte nicht gemeldet werden.",
   store_marks: "Objekt-Notizen", storeText_marks: "Hinweise an Objekten: absichtlich offline, saisonal, Reserve, behalten.",
@@ -57,6 +57,16 @@ Object.assign(TEXT.de, {
   store_mcp: "KI-Zugriff", storeText_mcp: "Deine zwei Schalter für den KI-Zugriff und das Protokoll der Aufrufe (ohne Inhalte der Antworten), höchstens 2.000 Einträge und 90 Tage.",
   store_protection: "Schutzmodus", storeText_protection: "Die Begrenzung dessen, was Housekeeper ändern darf.",
   store_refactor: "Verbesserungen", storeText_refactor: "Der Stand der kleinen Verbesserungen einzelner Automationen.",
+  store_first_seen: "Befunde: zuerst gesehen", storeText_first_seen: "Seit wann es jeden Befund gibt.",
+  store_visits: "Letzter Besuch", storeText_visits: "Je Konto, wann du zuletzt auf der Seite Befunde warst und wie es da stand. Daran siehst du, was neu ist.",
+  store_watch: "Beobachtung nach Updates", storeText_watch: "Was vor einem Update lief und danach nicht mehr.",
+  store_exposure_known: "Freigaben: so gewollt", storeText_exposure_known: "Welche Freigaben du als gewollt markiert hast, je Entität und Assistent.",
+  store_work: "In Arbeit", storeText_work: "Befunde, die du gerade behebst, mit deiner Notiz.",
+  store_first_cleanup: "Aufräumen: Stand", storeText_first_cleanup: "Wann du mit dem Aufräumen begonnen hast und wie weit du bist.",
+  store_monitor: "Hausfunktionen", storeText_monitor: "Die wichtigen Funktionen deines Hauses und welche Objekte dazugehören.",
+  store_auto_pause: "Auto-Pause", storeText_auto_pause: "Welche Integrationen Housekeeper pausieren darf und welche gerade pausiert sind.",
+  store_hints: "Reparaturhinweise", storeText_hints: "Welche Hinweise Housekeeper unter Reparaturen in Home Assistant zeigt.",
+  store_backup_auto: "Automatisches Backup-Aufräumen", storeText_backup_auto: "Ob Housekeeper seine eigenen Backups von selbst löscht und nach welcher Regel.",
 });
 Object.assign(TEXT.en, {
   storeGroup_history: "History and measurements",
@@ -94,7 +104,7 @@ Object.assign(TEXT.en, {
   store_signals: "Signals", storeText_signals: "Which situations were already announced as an event, so each is announced once.",
   store_journal: "Journal", storeText_journal: "Cleanup plans with their result and undo details. You can delete plans that were never run; executed ones stay as the audit trail. Old file snapshots are condensed when the size limit is reached.",
   store_attest: "Backup confirmations", storeText_attest: "Two facts only you know: the emergency kit is stored safely and a restore was tried.",
-  store_access_state: "Access: new and meant to be so", storeText_access_state: "Per integration the risk level, when it was first seen and whether its access is meant to be so. Never a value or a detail of the access.",
+  store_access_state: "Access: new and meant to be so", storeText_access_state: "Per integration and app the risk level, when it was first seen and what of it is meant to be so, also for empty credentials. Never a value or a detail of the access.",
   store_ignored: "Decisions about findings", storeText_ignored: "False alarm, fine as is or later, with the reason. Stays until you change it.",
   store_exceptions: "Exception rules", storeText_exceptions: "Rules for areas and labels whose objects are not reported.",
   store_marks: "Object notes", storeText_marks: "Notes on objects: offline on purpose, seasonal, spare, keep.",
@@ -110,4 +120,14 @@ Object.assign(TEXT.en, {
   store_mcp: "AI access", storeText_mcp: "Your two switches for AI access and the log of calls (without the content of the answers), at most 2,000 entries and 90 days.",
   store_protection: "Protection mode", storeText_protection: "The limit on what Housekeeper may change.",
   store_refactor: "Improvements", storeText_refactor: "The state of the small improvements of single automations.",
+  store_first_seen: "Findings: first seen", storeText_first_seen: "Since when each finding has been there.",
+  store_visits: "Last visit", storeText_visits: "For each account, when you were last on the findings page and how things stood then. It shows you what is new.",
+  store_watch: "Watch after updates", storeText_watch: "What worked before an update and no longer did after it.",
+  store_exposure_known: "Exposure: meant to be so", storeText_exposure_known: "Which exposures you marked as meant to be so, per entity and assistant.",
+  store_work: "In work", storeText_work: "Findings you are fixing right now, with your note.",
+  store_first_cleanup: "Clean up: progress", storeText_first_cleanup: "When you started to clean up and how far you are.",
+  store_monitor: "Home functions", storeText_monitor: "The important functions of your home and which objects belong to them.",
+  store_auto_pause: "Auto-pause", storeText_auto_pause: "Which integrations Housekeeper may pause and which are paused right now.",
+  store_hints: "Repair hints", storeText_hints: "Which hints Housekeeper shows under Repairs in Home Assistant.",
+  store_backup_auto: "Automatic backup clean-up", storeText_backup_auto: "Whether Housekeeper deletes its own backups by itself, and by which rule.",
 });

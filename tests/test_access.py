@@ -389,6 +389,30 @@ async def test_apps_are_not_new_on_the_first_look(hass: HomeAssistant, hass_stor
     assert _looked(state, _app("a"), _app("b"), _app("c"), days=16)["c"] == (None, False)
 
 
+async def test_a_damaged_time_is_no_time(hass: HomeAssistant, hass_storage) -> None:
+    bad = {"level": "high", "first": "2026-07-01T00:00:00", "raised": "yesterday"}
+    hass_storage[ACCESS_STATE_STORAGE_KEY] = {
+        "version": 1,
+        "key": ACCESS_STATE_STORAGE_KEY,
+        "data": {
+            "seen": {"entry": bad},
+            "app_seen": {"a": bad},
+            "app_tracking": True,
+            "secret_seen": {"entry": "2026-07-01T00:00:00"},
+            "secret_tracking": True,
+        },
+    }
+    state = AccessState(hass)
+    await state.async_load()
+    entry = {"entry_id": "entry", "risk": "high"}
+    state.annotate([entry], NOW)
+    assert entry["change"] is None
+    assert _looked(state, _app("a")) == {"a": (None, False)}
+    secret = {"entry_id": "entry", "fields": [{"set": True}]}
+    state.annotate_secrets([secret], NOW)
+    assert secret["secret_new"] is None
+
+
 async def test_an_app_without_an_answer_keeps_its_decision(hass: HomeAssistant) -> None:
     state = AccessState(hass)
     _looked(state, _app("a"))
