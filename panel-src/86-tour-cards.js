@@ -282,7 +282,7 @@ class TourCardsMixin {
     if (kind === "other") { const el = this.shadowRoot?.querySelector?.(`[data-tour-answer="${id.replace(/["\\]/g, "\\$&")}"]`); el?.click?.(); return Boolean(el); }
     if (kind === "fold") { await this.tourFoldSet(e); return true; }
     if (kind === "plan" && this.planBusy) return false;
-    if (card.picked?.length > 1 && this.tourForAll(e)) { await this.tourRunPicked(card, e.name, () => (e.run ? e.run() : this.onlyOnce("fcDecide", () => this.fcDecide(card.picked, e.kind, null, true)))); return true; }
+    if (card.picked?.length > 1 && this.tourForAll(e)) { await this.tourRunPicked(card, e.name, () => (e.run ? e.run(card) : this.onlyOnce("fcDecide", () => this.fcDecide(card.picked, e.kind, null, true)))); return true; }
     this._tourSaid = Date.now(); this._tourWant = "";
     this._tourBusy = card.id;
     try { await this.tourAnswerRun(card, e, kind); } finally { if (this._tourBusy === card.id) this._tourBusy = ""; }
@@ -292,7 +292,7 @@ class TourCardsMixin {
   }
 
   async tourAnswerRun(card, e, kind) {
-    if (e.run) await e.run();
+    if (e.run) await e.run(card);
     else if (kind === "plan") {
       const attr = name => (e.action.match(new RegExp(`${name}="([^"]*)"`))?.[1] || "").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
       this.fcQueueAdd(attr("data-key") || card.key, JSON.parse(attr("data-fc-plan")), attr("data-label") || String(e.name).replace(/<[^>]*>/g, ""));

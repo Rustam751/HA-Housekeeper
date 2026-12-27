@@ -2,12 +2,12 @@
 // same integration. The tick is off on every new card; each of the others can be left out.
 Object.assign(TEXT.de, {
   tourAlike: "Auch für {n} ähnliche übernehmen", tourAlikeOne: "Auch für „{name}“ übernehmen", tourAlikeSub: "Derselbe Befund, dieselbe Integration ({name})", tourAskAll: "Was soll mit allen {n} passieren?", tourAskBoth: "Was soll mit beiden passieren?",
-  staleDays: "Tage", tourLimitGo: "Limit auf {n} Tage ändern", tourLimitGo1: "Limit auf {n} Tag ändern", tourLimitHint: "Passt, wenn der Sensor bewusst selten meldet.", tourLimitOther: "Anderes Limit eingeben",
+  staleDays: "Tage", tourLimitGo: "Limit auf {n} Tage ändern", tourLimitGo1: "Limit auf {n} Tag ändern", tourLimitHint: "Passt, wenn der Sensor bewusst selten meldet.", tourLimitOther: "Anderes Limit eingeben", tourLimitWait: "Housekeeper scannt gerade. Versuch es gleich noch einmal.",
   tourAlikeOwn: "Nur für das geöffnete Objekt", tourAlikeSort: "Gilt für die Antworten unter „Einordnen“.", tourAlikeConfirm: "„{answer}“ gilt dann für {n} Karten. Du kannst die Antwort als Ganzes zurücknehmen.",
 });
 Object.assign(TEXT.en, {
   tourAlike: "Also for {n} alike", tourAlikeOne: "Also for “{name}”", tourAlikeSub: "The same finding, the same integration ({name})", tourAskAll: "What should happen with all {n}?", tourAskBoth: "What should happen with both?",
-  staleDays: "days", tourLimitGo: "Change the limit to {n} days", tourLimitGo1: "Change the limit to {n} day", tourLimitHint: "Fits when the sensor reports rarely on purpose.", tourLimitOther: "Enter another limit",
+  staleDays: "days", tourLimitGo: "Change the limit to {n} days", tourLimitGo1: "Change the limit to {n} day", tourLimitHint: "Fits when the sensor reports rarely on purpose.", tourLimitOther: "Enter another limit", tourLimitWait: "Housekeeper is scanning. Try again in a moment.",
   tourAlikeOwn: "For the open object only", tourAlikeSort: "Holds for the answers under “Sort it out”.", tourAlikeConfirm: "“{answer}” then holds for {n} cards. You can take the answer back as a whole.",
 });
 
@@ -44,7 +44,9 @@ class TourAlikeMixin {
     const s = this.tourAlikeState;
     if (!s?.on || this.tourHeld()) return this.render();
     if (on) s.picked.add(key); else s.picked.delete(key);
+    const list = () => this.shadowRoot?.querySelector?.(".tralikes"), top = list()?.scrollTop;
     this.render();
+    if (top) list().scrollTop = top; // a long list stays where it was
   }
 
   // The tick above the answers; ``sortOnly``: the recommended answer is none that holds for several.
@@ -70,11 +72,12 @@ class TourAlikeMixin {
     const own = { ...e, id: e.rec ? "limitown" : "limit", rec: false, all: true, name: this.esc(t(e.rec ? "tourLimitOther" : "fcStaleHead")), hint: e.rec ? "" : e.hint, body, action: "", effect: "" };
     if (!e.rec) { answers.sort.push(own); return; }
     answers.rec = null; // its reason is what the button says
-    answers.sort.unshift({ ...e, all: true, name: this.esc(this.tCount("tourLimitGo", days)), hint: t("tourLimitHint"), body: "", action: "", run: () => this.tourLimitRun(days) }, own);
+    answers.sort.unshift({ ...e, all: true, name: this.esc(this.tCount("tourLimitGo", days)), hint: t("tourLimitHint"), body: "", action: "", run: c => this.tourLimitRun(days, c) }, own);
   }
 
-  tourLimitRun(days) {
-    const c = this._tourCard, keys = c.picked?.length ? c.picked : c.keys.filter(k => this.findingByKey(k)?.rule_id === "entity.stale");
+  // ``c``: the card that was answered; another may be on screen by now.
+  tourLimitRun(days, c) {
+    const keys = c.picked?.length ? c.picked : c.keys.filter(k => this.findingByKey(k)?.rule_id === "entity.stale");
     return this.fcStaleSetMany(keys, days * 24, Boolean(c.picked?.length));
   }
 
@@ -82,7 +85,7 @@ class TourAlikeMixin {
   async tourLimitSet(days) {
     const c = this._tourCard;
     if (!c || this.tourHeld(c) || !(days >= 1 && days <= 365)) return;
-    await this.tourRunPicked(c, this.tCount("tourLimitGo", days), () => { this.tourFold = null; return this.tourLimitRun(days); });
+    await this.tourRunPicked(c, this.tCount("tourLimitGo", days), () => { this.tourFold = null; return this.tourLimitRun(days, c); });
   }
 
   // Whether an answer holds for all that are ticked, or for the open object only.

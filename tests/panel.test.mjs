@@ -13813,3 +13813,55 @@ test("the limit of silent sensors is set with one click and can be taken back", 
   // An entry of before knows no limits to go back to.
   assert.equal(el.fcFinal({ action: "limit" }), true);
 });
+
+test("an answer for several cards is counted as such, and a limit is taken back only where it still stands", async () => {
+  const setup = (own = {}) => {
+    const env = tourSilent({ own }), { el } = env, inner = el._hass.callWS, all = [...el.data.findings];
+    el._hass.callWS = async msg => { if (msg.type.endsWith("/set_stale_limit")) for (const id of msg.entity_ids) el.findObject(`entity:${id}`).stale_override = msg.hours; return inner(msg); };
+    el.refreshData = async () => { el.data = { ...el.data, findings: all.filter(f => f.evidence[0].idle_hours >= (el.findObject(`entity:${f.object_id}`).stale_override ?? 168)) }; el._rev++; };
+    return { ...env, limit: days => { el._tourSaid = 0; return el.tourLimitSet(days); }, own: k => el.findObject(`entity:sensor.${k}`).stale_override ?? null, last: () => el.fcLogGet().at(-1) };
+  };
+  let env = setup(), { el } = env;
+  el.wizardView(); env.tick(); await env.answer("snooze");
+  assert.deepEqual([el.fcWayCounts().done, el.fcWayCounts().open], [7, 2]);
+
+  // The card on screen changes while the question is open: the limit is set for what was confirmed.
+  env = setup(); ({ el } = env);
+  el.wizardView(); env.tick();
+  const said = el._tourCard, e = said.entries.find(x => x.id === "limit");
+  el.data = { ...el.data, findings: el.data.findings.filter(f => f.key !== "s1") }; el._rev++; el.wizardView();
+  await e.run(said);
+  assert.deepEqual([...env.asked("set_stale_limit")[0].entity_ids], ["s2", "s3", "s4", "s5", "s6", "s7"].map(k => `sensor.${k}`));
+
+  // s2 got another limit since: only the others go back.
+  env = setup({ s2: { idle_hours: 230 } }); ({ el } = env);
+  el.wizardView(); env.tick(); await env.limit(9);
+  const first = env.last();
+  assert.equal(first.hours, 216);
+  el.fcFocus = "s2"; el.wizardView(); await env.limit(20);
+  await el.fcUndoRun(first.id);
+  assert.deepEqual([env.own("s1"), env.own("s2")], [null, 480]);
+
+  // Too short for all: nothing is answered, but the limit is in the history and can go back.
+  env = setup(); ({ el } = env);
+  el.wizardView(); await env.limit(5);
+  assert.deepEqual([env.last().n, el.fcFinal(env.last()), el.tourCards(1).open.length, el.tourCards(1).done.length], [0, false, 9, 0]);
+  await el.fcUndoRun(env.last().id);
+  assert.equal(env.own("s1"), null);
+
+  // Saved, and only the reload fails: it can still be taken back.
+  env = setup(); ({ el } = env);
+  el.refreshData = async () => { throw new Error("gone"); }; el.failed = () => {};
+  const send = el._hass.callWS; el._hass.callWS = async msg => { const was = env.own("s1"), reply = await send(msg); if (msg.type.endsWith("/set_stale_limit")) el.findObject("entity:sensor.s1").stale_override = was; return reply; };
+  el.wizardView(); await env.limit(10);
+  assert.deepEqual({ ...env.last()?.limits }, { "sensor.s1": null });
+  await el.fcUndoRun(env.last().id);
+  assert.deepEqual(env.asked("set_stale_limit").map(c => c.hours), [240, null]);
+
+  // While Housekeeper scans, the click says so.
+  env = setup(); ({ el } = env);
+  const toasts = []; el.toast = text => toasts.push(text); el.busy = true;
+  el.wizardView(); await env.answer("limit");
+  assert.equal(env.asked("set_stale_limit").length, 0);
+  assert.deepEqual(toasts, [el.t("tourLimitWait")]);
+});

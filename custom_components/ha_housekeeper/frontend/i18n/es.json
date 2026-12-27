@@ -9151,5 +9151,6 @@
 "tourLimitHint": "Encaja si el sensor informa poco a propósito.",
 "tourLimitOther": "Introducir otro límite",
 "fcStaleLeft": "{n} sensores llevan en silencio más que el nuevo límite y siguen abiertos.",
-"fcStaleLeft1": "{n} sensor lleva en silencio más que el nuevo límite y sigue abierto."
+"fcStaleLeft1": "{n} sensor lleva en silencio más que el nuevo límite y sigue abierto.",
+"tourLimitWait": "Housekeeper está escaneando. Inténtalo de nuevo en un momento."
 }

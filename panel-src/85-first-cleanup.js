@@ -554,7 +554,7 @@ class FirstCleanupMixin {
       } else if (entry.action === "pick") (entry.keys || [entry.key]).forEach(k => this.round?.picked.delete(k));
       else if (entry.action === "later_all") await this.fcLift(entry.keys || []);
       else if (entry.action === "mark") await this.fcClearMarks(entry.targets);
-      else if (entry.action === "limit") await this.fcLimitsBack(entry.limits);
+      else if (entry.action === "limit") await this.fcLimitsBack(entry);
       else if (entry.action === "nothanks") this.fcUnskipOften(entry.key, entry.keys);
     } catch (err) { this.failed(err); this.render(); return; }
     log.splice(i, 1); this.fcLogCall({ action: "log_remove", entry_id: id });
@@ -641,7 +641,7 @@ class FirstCleanupMixin {
     const until = new Date(Date.now() + (this.fc.later_days || 90) * 864e5).toLocaleDateString(this.lang);
     const parts = [facts.keep ? t("fcSumKeep", { n: n(facts.keep) }) : "", facts.later ? t("fcSumLater", { n: n(facts.later) }) : "", facts.marks ? this.tCount("fcSumMark", facts.marks) : "", facts.declined ? t("fcSumDeclined", { n: n(facts.declined) }) : ""].filter(Boolean).join(" · ");
     const way = this.fcWayCounts(), bare = text => text.replace(/[.。]$/, "");
-    const laterCards = this.fcLogGet().filter(e => ["later", "later_all"].includes(e.action) && e.n !== 0).length;
+    const laterCards = this.fcLogGet().filter(e => ["later", "later_all"].includes(e.action) && e.n !== 0).reduce((c, e) => c + (e.cards || 1), 0);
     // Cards still open: the page does not say "finished", and its button leads to the first of them.
     // Closed by hand: the cards left open wait for the next pass, and the page says the pass is over.
     const closedAt = mode === "done" && way.open ? this.fc?.state?.closed_at : null;
@@ -1276,7 +1276,7 @@ class FirstCleanupMixin {
   fcWayCounts() {
     const steps = this.fcSteps();
     const open = steps.reduce((c, n) => c + (n === 2 ? (this.oftenSuggestions?.() || []).length : 0) + this.fcOpenCards(n).size, 0);
-    const done = this.fcLogGet().filter(e => !["skip", "pick"].includes(e.action) && e.n !== 0 && steps.includes(e.stage)).length;
+    const done = this.fcLogGet().filter(e => !["skip", "pick"].includes(e.action) && e.n !== 0 && steps.includes(e.stage)).reduce((c, e) => c + (e.cards || 1), 0);
     return { open, done, fresh: this.fcFreshCards().length, skipped: steps.reduce((c, n) => c + this.fcSkippedCards(n), 0) };
   }
 

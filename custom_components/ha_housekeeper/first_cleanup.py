@@ -129,6 +129,9 @@ def clean_entry(value: Any) -> dict[str, Any] | None:
     cards = value.get("cards")  # how many cards one answer stood for
     if type(cards) is int and 1 <= cards <= BULK_LIMIT:
         entry["cards"] = cards
+    hours_set = value.get("hours")  # the limit an answer set
+    if type(hours_set) is int and 0 <= hours_set <= 8760:
+        entry["hours"] = hours_set
     # What the limits of silent sensors were before the answer (None = the default), to take it back.
     if isinstance(limits := value.get("limits"), dict):
         entry["limits"] = {

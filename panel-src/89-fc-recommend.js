@@ -296,7 +296,7 @@ class FcRecommendMixin {
     const still = (this.data?.findings || []).some(x => x.rule_id === "entity.stale" && x.object_id === entityId && !x.ignored);
     if (!still && f && this.data && !this.error) {
       if (this.view === "fix") this.toast(this.t("fcStaleDone"));
-      else this.fcLimitSaid({ stage, key: f.key, keys: [f.key], n: 1, name, limits });
+      else this.fcLimitSaid({ stage, key: f.key, keys: [f.key], n: 1, name, hours, limits });
       // Saved on the page Fix: back to the list, as after sorting in.
       if (this.view === "fix" && !this.fixMany && !this.selected && this.fixKey === f.key) this.fixOneDone(); else this.render();
     }
@@ -311,31 +311,34 @@ class FcRecommendMixin {
     if (full?.limits) this.fcNotify(full); else this.toast(this.t("fcStaleDone"));
   }
 
-  // The limits of before again, one call for each value; a sensor that is gone needs none.
-  async fcLimitsBack(limits) {
+  // The limits of before again, one call for each value. A sensor that is gone or got another limit since keeps what it has.
+  async fcLimitsBack({ limits, hours: set }) {
     const groups = new Map();
-    for (const [id, hours] of Object.entries(limits || {})) if (this.findObject(`entity:${id}`)) groups.set(hours, [...(groups.get(hours) || []), id]);
+    for (const [id, hours] of Object.entries(limits || {})) if (this.findObject(`entity:${id}`) && (this.findObject(`entity:${id}`).stale_override ?? null) === (set ?? null)) groups.set(hours, [...(groups.get(hours) || []), id]);
     for (const [hours, ids] of groups) await this._hass.callWS({ type: "ha_housekeeper/set_stale_limit", entity_ids: ids, hours });
   }
 
   // The card for several findings: one limit for all of its silent sensors, one scan. Those silent for longer than the new
   // limit stay open. ``alike``: each finding is a card of its own.
   async fcStaleSetMany(keys, hours, alike = false) {
-    const list = keys.map(k => this.data?.findings?.find(x => x.key === k)).filter(Boolean), ids = [...new Set(list.map(x => x.object_id))];
+    const list = keys.map(k => this.data?.findings?.find(x => x.key === k)).filter(x => x && !x.ignored), ids = [...new Set(list.map(x => x.object_id))];
+    if (this.busy && this.tourOn()) this.toast(this.t("tourLimitWait"), true);
     if (this.busy || this._staleBusy || !ids.length || !(hours >= 1 && hours <= 8760)) return;
     const stage = this.fcWiz?.step, name = alike && list.length > 1 ? this.tourKindName(list[0]) : this.findObject(this.findingKey(list[0]))?.name || ids[0], limits = this.fcLimitsNow(ids);
     this._staleBusy = true;
     try {
       // The server takes 200 sensors in one call; more go in turns.
       for (let i = 0; i < ids.length; i += 200) await this._hass.callWS({ type: "ha_housekeeper/set_stale_limit", entity_ids: ids.slice(i, i + 200), hours });
-      await this.refreshData();
     } catch (err) { this.toast(this.t("staleFailed", { reason: this.errText(err) }), true); this._staleBusy = false; this.render(); return; }
+    for (const id of ids) { const o = this.findObject(`entity:${id}`); if (o) o.stale_override = hours; }
+    let loaded = true; // the limits are saved, also when the list cannot be read again
+    try { await this.refreshData(); } catch (err) { loaded = false; this.failed(err); }
     this._staleBusy = false;
-    const left = new Set((this.data?.findings || []).filter(x => x.rule_id === "entity.stale" && ids.includes(x.object_id) && !x.ignored).map(x => x.key)), done = keys.filter(k => !left.has(k));
-    if (this.data && !this.error) {
+    const left = new Set((this.data?.findings || []).filter(x => x.rule_id === "entity.stale" && ids.includes(x.object_id) && !x.ignored).map(x => x.key)), done = list.map(x => x.key).filter(k => !left.has(k));
+    if (this.data) {
       if (this.view === "fix") { if (!left.size) this.toast(this.t("fcStaleDone")); }
-      else if (done.length) this.fcLimitSaid({ stage, key: done[0], keys: done, n: done.length, name, limits, ...(alike ? { cards: done.length } : {}) });
-      if (left.size && this.view !== "fix") this.toast(this.tCount("fcStaleLeft", left.size), true);
+      else this.fcLimitSaid({ stage, key: done[0] || list[0].key, keys: done, n: done.length, name, hours, limits, ...(alike && done.length ? { cards: done.length } : {}) });
+      if (loaded && left.size && this.view !== "fix") this.toast(this.tCount("fcStaleLeft", left.size), true);
     }
     this.render();
   }

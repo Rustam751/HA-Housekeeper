@@ -9151,5 +9151,6 @@
 "tourLimitHint": "Convient si le capteur rapporte rarement exprès.",
 "tourLimitOther": "Saisir une autre limite",
 "fcStaleLeft": "{n} capteurs sont silencieux depuis plus longtemps que la nouvelle limite et restent ouverts.",
-"fcStaleLeft1": "{n} capteur est silencieux depuis plus longtemps que la nouvelle limite et reste ouvert."
+"fcStaleLeft1": "{n} capteur est silencieux depuis plus longtemps que la nouvelle limite et reste ouvert.",
+"tourLimitWait": "Housekeeper analyse en ce moment. Réessaie dans un instant."
 }

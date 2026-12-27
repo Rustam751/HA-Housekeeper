@@ -9151,5 +9151,6 @@
 "tourLimitHint": "Past als de sensor bewust zelden meldt.",
 "tourLimitOther": "Andere grens invoeren",
 "fcStaleLeft": "{n} sensoren zijn al langer stil dan de nieuwe grens en blijven open.",
-"fcStaleLeft1": "{n} sensor is al langer stil dan de nieuwe grens en blijft open."
+"fcStaleLeft1": "{n} sensor is al langer stil dan de nieuwe grens en blijft open.",
+"tourLimitWait": "Housekeeper is aan het scannen. Probeer het zo nog eens."
 }

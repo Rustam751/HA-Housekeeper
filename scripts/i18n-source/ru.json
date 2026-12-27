@@ -9196,7 +9196,8 @@
 "tourLimitHint": "65902c67",
 "tourLimitOther": "60089e0c",
 "fcStaleLeft": "3cd208ae",
-"fcStaleLeft1": "7a2e131e"
+"fcStaleLeft1": "7a2e131e",
+"tourLimitWait": "7f78d395"
 },
 "setup": {
 "title": "644c2647",

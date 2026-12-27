@@ -9151,5 +9151,6 @@
 "tourLimitHint": "Serve se o sensor comunica pouco de propósito.",
 "tourLimitOther": "Indicar outro limite",
 "fcStaleLeft": "{n} sensores estão em silêncio há mais tempo do que o novo limite e ficam abertos.",
-"fcStaleLeft1": "{n} sensor está em silêncio há mais tempo do que o novo limite e fica aberto."
+"fcStaleLeft1": "{n} sensor está em silêncio há mais tempo do que o novo limite e fica aberto.",
+"tourLimitWait": "O Housekeeper está a analisar. Tenta de novo daqui a pouco."
 }

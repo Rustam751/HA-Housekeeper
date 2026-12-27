@@ -9831,5 +9831,6 @@
 "tourLimitHint": "Hodí sa, ak senzor zámerne hlási zriedka.",
 "tourLimitOther": "Zadať iný limit",
 "fcStaleLeft": "Senzory, ktoré mlčia dlhšie než nový limit a zostávajú otvorené: {n}.",
-"fcStaleLeft1": "{n} senzor mlčí dlhšie než nový limit a zostáva otvorený."
+"fcStaleLeft1": "{n} senzor mlčí dlhšie než nový limit a zostáva otvorený.",
+"tourLimitWait": "Housekeeper práve skenuje. Skús to o chvíľu znova."
 }

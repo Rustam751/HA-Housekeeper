@@ -9151,5 +9151,6 @@
 "tourLimitHint": "Va bene se il sensore segnala di rado di proposito.",
 "tourLimitOther": "Inserisci un altro limite",
 "fcStaleLeft": "{n} sensori tacciono da più tempo del nuovo limite e restano aperti.",
-"fcStaleLeft1": "{n} sensore tace da più tempo del nuovo limite e resta aperto."
+"fcStaleLeft1": "{n} sensore tace da più tempo del nuovo limite e resta aperto.",
+"tourLimitWait": "Housekeeper sta eseguendo una scansione. Riprova tra poco."
 }

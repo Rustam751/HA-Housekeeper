@@ -135,8 +135,11 @@ async def test_the_history_of_the_tour_is_kept_for_the_house_and_cleared_with_it
         "a repeat and an unknown shape are dropped; what the person did themselves is kept"
     )
     limits = {"sensor.a": None, "sensor.b": 48, "sensor.c": -1, "sensor.d": True, "sensor.e": "x"}
-    store.log_add({"id": "c1", "stage": 1, "action": "limit", "cards": 7, "limits": limits})
+    store.log_add(
+        {"id": "c1", "stage": 1, "action": "limit", "cards": 7, "hours": 240, "limits": limits}
+    )
     assert store.state()["log"][-1]["cards"] == 7, "how many cards one answer stood for"
+    assert store.state()["log"][-1]["hours"] == 240, "the limit that was set"
     assert store.state()["log"][-1]["limits"] == {"sensor.a": None, "sensor.b": 48}
     store.log_remove("c1")
     for i, cards in enumerate((0, True, "7")):

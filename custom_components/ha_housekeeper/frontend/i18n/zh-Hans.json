@@ -9151,5 +9151,6 @@
 "tourLimitHint": "适合本来就很少上报的传感器。",
 "tourLimitOther": "输入其他限值",
 "fcStaleLeft": "{n} 个传感器的静默时间已超过新限值，仍保持未处理。",
-"fcStaleLeft1": "{n} 个传感器的静默时间已超过新限值，仍保持未处理。"
+"fcStaleLeft1": "{n} 个传感器的静默时间已超过新限值，仍保持未处理。",
+"tourLimitWait": "Housekeeper 正在扫描，请稍后再试。"
 }

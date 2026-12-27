@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"4c10a53700"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"cf4ddc9069"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"4269a9935d"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"be18aa0af2"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"863a1b0386"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"7f77cf19c9"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"eb2ef6575e"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"9383eb94a4"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"a1ae973fd7"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"23cabcd43c"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"b957892f69"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"10cee4be35"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"b0f89d66cf"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"2d0168123a"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"85800b9b04"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"99f60d6bdd"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"cea3ca850f"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"637bd7f29b"}];
 
 const TEXT = {
   de: {
@@ -32204,7 +32204,7 @@ class FirstCleanupMixin {
       } else if (entry.action === "pick") (entry.keys || [entry.key]).forEach(k => this.round?.picked.delete(k));
       else if (entry.action === "later_all") await this.fcLift(entry.keys || []);
       else if (entry.action === "mark") await this.fcClearMarks(entry.targets);
-      else if (entry.action === "limit") await this.fcLimitsBack(entry.limits);
+      else if (entry.action === "limit") await this.fcLimitsBack(entry);
       else if (entry.action === "nothanks") this.fcUnskipOften(entry.key, entry.keys);
     } catch (err) { this.failed(err); this.render(); return; }
     log.splice(i, 1); this.fcLogCall({ action: "log_remove", entry_id: id });
@@ -32291,7 +32291,7 @@ class FirstCleanupMixin {
     const until = new Date(Date.now() + (this.fc.later_days || 90) * 864e5).toLocaleDateString(this.lang);
     const parts = [facts.keep ? t("fcSumKeep", { n: n(facts.keep) }) : "", facts.later ? t("fcSumLater", { n: n(facts.later) }) : "", facts.marks ? this.tCount("fcSumMark", facts.marks) : "", facts.declined ? t("fcSumDeclined", { n: n(facts.declined) }) : ""].filter(Boolean).join(" · ");
     const way = this.fcWayCounts(), bare = text => text.replace(/[.。]$/, "");
-    const laterCards = this.fcLogGet().filter(e => ["later", "later_all"].includes(e.action) && e.n !== 0).length;
+    const laterCards = this.fcLogGet().filter(e => ["later", "later_all"].includes(e.action) && e.n !== 0).reduce((c, e) => c + (e.cards || 1), 0);
     // Cards still open: the page does not say "finished", and its button leads to the first of them.
     // Closed by hand: the cards left open wait for the next pass, and the page says the pass is over.
     const closedAt = mode === "done" && way.open ? this.fc?.state?.closed_at : null;
@@ -32926,7 +32926,7 @@ class FirstCleanupMixin {
   fcWayCounts() {
     const steps = this.fcSteps();
     const open = steps.reduce((c, n) => c + (n === 2 ? (this.oftenSuggestions?.() || []).length : 0) + this.fcOpenCards(n).size, 0);
-    const done = this.fcLogGet().filter(e => !["skip", "pick"].includes(e.action) && e.n !== 0 && steps.includes(e.stage)).length;
+    const done = this.fcLogGet().filter(e => !["skip", "pick"].includes(e.action) && e.n !== 0 && steps.includes(e.stage)).reduce((c, e) => c + (e.cards || 1), 0);
     return { open, done, fresh: this.fcFreshCards().length, skipped: steps.reduce((c, n) => c + this.fcSkippedCards(n), 0) };
   }
 
@@ -33405,12 +33405,12 @@ Object.assign(TEXT.en, {
 // same integration. The tick is off on every new card; each of the others can be left out.
 Object.assign(TEXT.de, {
   tourAlike: "Auch für {n} ähnliche übernehmen", tourAlikeOne: "Auch für „{name}“ übernehmen", tourAlikeSub: "Derselbe Befund, dieselbe Integration ({name})", tourAskAll: "Was soll mit allen {n} passieren?", tourAskBoth: "Was soll mit beiden passieren?",
-  staleDays: "Tage", tourLimitGo: "Limit auf {n} Tage ändern", tourLimitGo1: "Limit auf {n} Tag ändern", tourLimitHint: "Passt, wenn der Sensor bewusst selten meldet.", tourLimitOther: "Anderes Limit eingeben",
+  staleDays: "Tage", tourLimitGo: "Limit auf {n} Tage ändern", tourLimitGo1: "Limit auf {n} Tag ändern", tourLimitHint: "Passt, wenn der Sensor bewusst selten meldet.", tourLimitOther: "Anderes Limit eingeben", tourLimitWait: "Housekeeper scannt gerade. Versuch es gleich noch einmal.",
   tourAlikeOwn: "Nur für das geöffnete Objekt", tourAlikeSort: "Gilt für die Antworten unter „Einordnen“.", tourAlikeConfirm: "„{answer}“ gilt dann für {n} Karten. Du kannst die Antwort als Ganzes zurücknehmen.",
 });
 Object.assign(TEXT.en, {
   tourAlike: "Also for {n} alike", tourAlikeOne: "Also for “{name}”", tourAlikeSub: "The same finding, the same integration ({name})", tourAskAll: "What should happen with all {n}?", tourAskBoth: "What should happen with both?",
-  staleDays: "days", tourLimitGo: "Change the limit to {n} days", tourLimitGo1: "Change the limit to {n} day", tourLimitHint: "Fits when the sensor reports rarely on purpose.", tourLimitOther: "Enter another limit",
+  staleDays: "days", tourLimitGo: "Change the limit to {n} days", tourLimitGo1: "Change the limit to {n} day", tourLimitHint: "Fits when the sensor reports rarely on purpose.", tourLimitOther: "Enter another limit", tourLimitWait: "Housekeeper is scanning. Try again in a moment.",
   tourAlikeOwn: "For the open object only", tourAlikeSort: "Holds for the answers under “Sort it out”.", tourAlikeConfirm: "“{answer}” then holds for {n} cards. You can take the answer back as a whole.",
 });
 
@@ -33447,7 +33447,9 @@ class TourAlikeMixin {
     const s = this.tourAlikeState;
     if (!s?.on || this.tourHeld()) return this.render();
     if (on) s.picked.add(key); else s.picked.delete(key);
+    const list = () => this.shadowRoot?.querySelector?.(".tralikes"), top = list()?.scrollTop;
     this.render();
+    if (top) list().scrollTop = top; // a long list stays where it was
   }
 
   // The tick above the answers; ``sortOnly``: the recommended answer is none that holds for several.
@@ -33473,11 +33475,12 @@ class TourAlikeMixin {
     const own = { ...e, id: e.rec ? "limitown" : "limit", rec: false, all: true, name: this.esc(t(e.rec ? "tourLimitOther" : "fcStaleHead")), hint: e.rec ? "" : e.hint, body, action: "", effect: "" };
     if (!e.rec) { answers.sort.push(own); return; }
     answers.rec = null; // its reason is what the button says
-    answers.sort.unshift({ ...e, all: true, name: this.esc(this.tCount("tourLimitGo", days)), hint: t("tourLimitHint"), body: "", action: "", run: () => this.tourLimitRun(days) }, own);
+    answers.sort.unshift({ ...e, all: true, name: this.esc(this.tCount("tourLimitGo", days)), hint: t("tourLimitHint"), body: "", action: "", run: c => this.tourLimitRun(days, c) }, own);
   }
 
-  tourLimitRun(days) {
-    const c = this._tourCard, keys = c.picked?.length ? c.picked : c.keys.filter(k => this.findingByKey(k)?.rule_id === "entity.stale");
+  // ``c``: the card that was answered; another may be on screen by now.
+  tourLimitRun(days, c) {
+    const keys = c.picked?.length ? c.picked : c.keys.filter(k => this.findingByKey(k)?.rule_id === "entity.stale");
     return this.fcStaleSetMany(keys, days * 24, Boolean(c.picked?.length));
   }
 
@@ -33485,7 +33488,7 @@ class TourAlikeMixin {
   async tourLimitSet(days) {
     const c = this._tourCard;
     if (!c || this.tourHeld(c) || !(days >= 1 && days <= 365)) return;
-    await this.tourRunPicked(c, this.tCount("tourLimitGo", days), () => { this.tourFold = null; return this.tourLimitRun(days); });
+    await this.tourRunPicked(c, this.tCount("tourLimitGo", days), () => { this.tourFold = null; return this.tourLimitRun(days, c); });
   }
 
   // Whether an answer holds for all that are ticked, or for the open object only.
@@ -33793,7 +33796,7 @@ class TourCardsMixin {
     if (kind === "other") { const el = this.shadowRoot?.querySelector?.(`[data-tour-answer="${id.replace(/["\\]/g, "\\$&")}"]`); el?.click?.(); return Boolean(el); }
     if (kind === "fold") { await this.tourFoldSet(e); return true; }
     if (kind === "plan" && this.planBusy) return false;
-    if (card.picked?.length > 1 && this.tourForAll(e)) { await this.tourRunPicked(card, e.name, () => (e.run ? e.run() : this.onlyOnce("fcDecide", () => this.fcDecide(card.picked, e.kind, null, true)))); return true; }
+    if (card.picked?.length > 1 && this.tourForAll(e)) { await this.tourRunPicked(card, e.name, () => (e.run ? e.run(card) : this.onlyOnce("fcDecide", () => this.fcDecide(card.picked, e.kind, null, true)))); return true; }
     this._tourSaid = Date.now(); this._tourWant = "";
     this._tourBusy = card.id;
     try { await this.tourAnswerRun(card, e, kind); } finally { if (this._tourBusy === card.id) this._tourBusy = ""; }
@@ -33803,7 +33806,7 @@ class TourCardsMixin {
   }
 
   async tourAnswerRun(card, e, kind) {
-    if (e.run) await e.run();
+    if (e.run) await e.run(card);
     else if (kind === "plan") {
       const attr = name => (e.action.match(new RegExp(`${name}="([^"]*)"`))?.[1] || "").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
       this.fcQueueAdd(attr("data-key") || card.key, JSON.parse(attr("data-fc-plan")), attr("data-label") || String(e.name).replace(/<[^>]*>/g, ""));
@@ -35603,7 +35606,7 @@ class FcRecommendMixin {
     const still = (this.data?.findings || []).some(x => x.rule_id === "entity.stale" && x.object_id === entityId && !x.ignored);
     if (!still && f && this.data && !this.error) {
       if (this.view === "fix") this.toast(this.t("fcStaleDone"));
-      else this.fcLimitSaid({ stage, key: f.key, keys: [f.key], n: 1, name, limits });
+      else this.fcLimitSaid({ stage, key: f.key, keys: [f.key], n: 1, name, hours, limits });
       // Saved on the page Fix: back to the list, as after sorting in.
       if (this.view === "fix" && !this.fixMany && !this.selected && this.fixKey === f.key) this.fixOneDone(); else this.render();
     }
@@ -35618,31 +35621,34 @@ class FcRecommendMixin {
     if (full?.limits) this.fcNotify(full); else this.toast(this.t("fcStaleDone"));
   }
 
-  // The limits of before again, one call for each value; a sensor that is gone needs none.
-  async fcLimitsBack(limits) {
+  // The limits of before again, one call for each value. A sensor that is gone or got another limit since keeps what it has.
+  async fcLimitsBack({ limits, hours: set }) {
     const groups = new Map();
-    for (const [id, hours] of Object.entries(limits || {})) if (this.findObject(`entity:${id}`)) groups.set(hours, [...(groups.get(hours) || []), id]);
+    for (const [id, hours] of Object.entries(limits || {})) if (this.findObject(`entity:${id}`) && (this.findObject(`entity:${id}`).stale_override ?? null) === (set ?? null)) groups.set(hours, [...(groups.get(hours) || []), id]);
     for (const [hours, ids] of groups) await this._hass.callWS({ type: "ha_housekeeper/set_stale_limit", entity_ids: ids, hours });
   }
 
   // The card for several findings: one limit for all of its silent sensors, one scan. Those silent for longer than the new
   // limit stay open. ``alike``: each finding is a card of its own.
   async fcStaleSetMany(keys, hours, alike = false) {
-    const list = keys.map(k => this.data?.findings?.find(x => x.key === k)).filter(Boolean), ids = [...new Set(list.map(x => x.object_id))];
+    const list = keys.map(k => this.data?.findings?.find(x => x.key === k)).filter(x => x && !x.ignored), ids = [...new Set(list.map(x => x.object_id))];
+    if (this.busy && this.tourOn()) this.toast(this.t("tourLimitWait"), true);
     if (this.busy || this._staleBusy || !ids.length || !(hours >= 1 && hours <= 8760)) return;
     const stage = this.fcWiz?.step, name = alike && list.length > 1 ? this.tourKindName(list[0]) : this.findObject(this.findingKey(list[0]))?.name || ids[0], limits = this.fcLimitsNow(ids);
     this._staleBusy = true;
     try {
       // The server takes 200 sensors in one call; more go in turns.
       for (let i = 0; i < ids.length; i += 200) await this._hass.callWS({ type: "ha_housekeeper/set_stale_limit", entity_ids: ids.slice(i, i + 200), hours });
-      await this.refreshData();
     } catch (err) { this.toast(this.t("staleFailed", { reason: this.errText(err) }), true); this._staleBusy = false; this.render(); return; }
+    for (const id of ids) { const o = this.findObject(`entity:${id}`); if (o) o.stale_override = hours; }
+    let loaded = true; // the limits are saved, also when the list cannot be read again
+    try { await this.refreshData(); } catch (err) { loaded = false; this.failed(err); }
     this._staleBusy = false;
-    const left = new Set((this.data?.findings || []).filter(x => x.rule_id === "entity.stale" && ids.includes(x.object_id) && !x.ignored).map(x => x.key)), done = keys.filter(k => !left.has(k));
-    if (this.data && !this.error) {
+    const left = new Set((this.data?.findings || []).filter(x => x.rule_id === "entity.stale" && ids.includes(x.object_id) && !x.ignored).map(x => x.key)), done = list.map(x => x.key).filter(k => !left.has(k));
+    if (this.data) {
       if (this.view === "fix") { if (!left.size) this.toast(this.t("fcStaleDone")); }
-      else if (done.length) this.fcLimitSaid({ stage, key: done[0], keys: done, n: done.length, name, limits, ...(alike ? { cards: done.length } : {}) });
-      if (left.size && this.view !== "fix") this.toast(this.tCount("fcStaleLeft", left.size), true);
+      else this.fcLimitSaid({ stage, key: done[0] || list[0].key, keys: done, n: done.length, name, hours, limits, ...(alike && done.length ? { cards: done.length } : {}) });
+      if (loaded && left.size && this.view !== "fix") this.toast(this.tCount("fcStaleLeft", left.size), true);
     }
     this.render();
   }
