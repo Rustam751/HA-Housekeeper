@@ -9805,5 +9805,7 @@
 "chChosen": "vybrané",
 "stJump": "Naposledy naraz viac",
 "stJumpSub": "zatiaľ žiadny trend",
-"hlAgain": "Tento týždeň sa opakovane stalo problémom"
+"hlAgain": "Tento týždeň sa opakovane stalo problémom",
+"tourWrongShort": "Housekeeper sa mýli, zistenie zmizne",
+"tourNoteShort": "Odteraz už nehlásiť"
 }

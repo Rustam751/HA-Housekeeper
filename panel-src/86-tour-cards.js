@@ -1,13 +1,13 @@
-// TourCardsMixin: the open card of the new cleanup tour. In the middle what is known about the object, beside it the
+// TourCardsMixin: the open card of the new cleanup tour, one column: what is known about the object, right below it the
 // answers as buttons: one click answers the card and the next one shows. What a card offers and what an answer does come
 // from ``fcCardFacts``, ``fcAnswers`` and the ways behind them, the same as in the classic form.
 Object.assign(TEXT.de, {
-  tourObject: "Alles zu diesem Objekt", tourMoreWays: "Weitere Möglichkeiten", tourPlanTag: "wird vorgemerkt", tourPageTag: "öffnet eine eigene Seite", tourHaTag: "öffnet Home Assistant", tourSkip: "Überspringen", tourTakeBack: "Antwort zurücknehmen", tourFinal: "Das ist schon ausgeführt oder eingestellt und lässt sich hier nicht zurücknehmen.", tourAnsweredAt: "Beantwortet am {date}", tourUntil: "Kommt am {date} wieder.", tourToOpen: "Weiter mit den offenen Karten", tourKeys: "Zahlentasten 1 bis {n} antworten",
+  tourObject: "Alles zu diesem Objekt", tourMoreWays: "Weitere Möglichkeiten", tourPlanTag: "wird vorgemerkt", tourPageTag: "öffnet eine eigene Seite", tourHaTag: "öffnet Home Assistant", tourSkip: "Überspringen", tourTakeBack: "Antwort zurücknehmen", tourFinal: "Das ist schon ausgeführt oder eingestellt und lässt sich hier nicht zurücknehmen.", tourAnsweredAt: "Beantwortet am {date}", tourUntil: "Kommt am {date} wieder.", tourToOpen: "Weiter mit den offenen Karten", tourKeys: "Zahlentasten 1 bis {n} antworten", tourWrongShort: "Housekeeper liegt falsch, der Befund verschwindet", tourNoteShort: "Künftig nicht mehr melden",
   tourRestAsk: "In wie vielen Tagen soll Housekeeper wieder fragen?", tourRestWhen: "Am {date}. In Home Assistant ändert sich nichts.", tourRestOne: "Nur diese {n}", tourRestN: "{n} Befunde", tourRestN1: "{n} Befund",
   tourNormalYes: "Ja, das ist normal", tourNormalHint: "Setzt die Notiz „{note}“. Housekeeper meldet das Gerät dann nicht mehr.", tourOtherNote: "Andere Notiz", tourAllNormal: "Alle {n} sind normal", tourAllNormalTitle: "Sind alle {n} Geräte normal?", tourAllNormalText: "Diese {n} Geräte bekommen die Notiz „{note}“ und werden dann nicht mehr gemeldet: {names}.",
 });
 Object.assign(TEXT.en, {
-  tourObject: "Everything about this object", tourMoreWays: "More options", tourPlanTag: "added to the plan", tourPageTag: "opens a page of its own", tourHaTag: "opens Home Assistant", tourSkip: "Skip", tourTakeBack: "Take the answer back", tourFinal: "This has been carried out or set already and cannot be taken back here.", tourAnsweredAt: "Answered on {date}", tourUntil: "Comes back on {date}.", tourToOpen: "Go on with the open cards", tourKeys: "Number keys 1 to {n} answer",
+  tourObject: "Everything about this object", tourMoreWays: "More options", tourPlanTag: "added to the plan", tourPageTag: "opens a page of its own", tourHaTag: "opens Home Assistant", tourSkip: "Skip", tourTakeBack: "Take the answer back", tourFinal: "This has been carried out or set already and cannot be taken back here.", tourAnsweredAt: "Answered on {date}", tourUntil: "Comes back on {date}.", tourToOpen: "Go on with the open cards", tourKeys: "Number keys 1 to {n} answer", tourWrongShort: "Housekeeper is wrong, the finding goes away", tourNoteShort: "Not reported any more from now on",
   tourRestAsk: "In how many days should Housekeeper ask again?", tourRestWhen: "On {date}. Nothing changes in Home Assistant.", tourRestOne: "Only these {n}", tourRestN: "{n} findings", tourRestN1: "{n} finding",
   tourNormalYes: "Yes, that is normal", tourNormalHint: "Sets the note “{note}”. Housekeeper then no longer reports the device.", tourOtherNote: "Another note", tourAllNormal: "All {n} are normal", tourAllNormalTitle: "Are all {n} devices normal?", tourAllNormalText: "These {n} devices get the note “{note}” and are then no longer reported: {names}.",
 });
@@ -152,9 +152,9 @@ class TourCardsMixin {
     });
   }
 
-  // The card: what is known in the middle, "What should happen?" beside it. In the document the answers follow the two
-  // sentences, so a phone and a screen reader meet them first; the grid puts them at the right where there is room.
-  tourCard({ anim, card, icon, name, fresh, line, chips, what, may, chart = "", lists = [], body = "", object, groups, over = [], menu = [], rec, skip, lead = "", foot = "" }) {
+  // The card, from top to bottom: what is the matter (with the figures ``facts`` that decide it), "What should happen?",
+  // then what else is known.
+  tourCard({ anim, card, icon, name, fresh, line, chips, what, may, facts = [], chart = "", lists = [], body = "", object, groups, over = [], menu = [], rec, skip, lead = "", foot = "" }) {
     const t = (k, p) => this.t(k, p), esc = v => this.esc(v), id = card.keys.join();
     const all = groups.flatMap(g => g.rows), recEntry = all.find(e => e.rec && !e.off) || null;
     const numbered = [...(recEntry ? [recEntry] : []), ...groups.flatMap(g => g.rows.filter(e => e !== recEntry))];
@@ -164,12 +164,13 @@ class TourCardsMixin {
     if (this._tourOrder?.id === id && this._tourOrder.order !== order) this._tourSaid = Date.now();
     this._tourOrder = { id, order };
     const isNew = fresh ? `<span class="fixchip new"><ha-icon icon="mdi:new-box"></ha-icon>${t("fcNewPill")}</span>` : "";
-    const head = `<div class="trhead"><div class="trname"><span class="fcii fcii-blue"><ha-icon icon="${icon}"></ha-icon></span><div><h3 tabindex="-1">${esc(name)}</h3>${line ? `<span class="objline">${line}</span>` : ""}</div></div>${chips || isNew ? `<div class="fixchips">${chips}${isNew}</div>` : ""}<p class="trwhat">${esc(what)}</p>${may ? `<p class="trmay">${esc(may)}</p>` : ""}</div>`;
+    const figures = facts.length ? `<dl class="trfacts">${facts.map(x => `<div><dt>${esc(x.label)}</dt><dd>${esc(x.value)}${x.sub ? `<small>${esc(x.sub)}</small>` : ""}</dd></div>`).join("")}</dl>` : "";
+    const head = `<div class="trhead"><div class="trname"><span class="fcii fcii-blue"><ha-icon icon="${icon}"></ha-icon></span><div><h3 tabindex="-1">${esc(name)}</h3>${line ? `<span class="objline">${line}</span>` : ""}</div>${this.tourAbout(object)}</div>${chips || isNew ? `<div class="fixchips">${chips}${isNew}</div>` : ""}<p class="trwhat">${esc(what)}</p>${may ? `<p class="trmay">${esc(may)}</p>` : ""}${figures}</div>`;
     const btn = e => this.tourButton(e, numbered.indexOf(e) + 1, e === recEntry);
     // The recommended answer with its reason, else the reason why none is.
     const why = rec?.body && rec.body !== recEntry?.hint ? `<p class="trwhy">${recEntry ? "" : `<b>${esc(t("fcRecLabel"))}: ${esc(rec.head)}</b> `}${esc(rec.body)}</p>` : "";
     const first = recEntry ? `<div class="trrec"><small class="fceyebrow">${t("fcRecLabel")}</small>${btn(recEntry)}${why}</div>` : why;
-    const rest = groups.map(g => ({ ...g, rows: g.rows.filter(e => e !== recEntry) })).filter(g => g.rows.length).map(g => `<div class="trgrp"><div class="fixgrp"><span class="eb">${esc(g.name)}</span><small>${esc(g.sub)}</small></div>${g.rows.map(btn).join("")}</div>`).join("");
+    const rest = groups.map(g => ({ ...g, rows: g.rows.filter(e => e !== recEntry) })).filter(g => g.rows.length).map(g => `<div class="trgrp"><div class="fixgrp"><span class="eb">${esc(g.name)}</span><small>${esc(g.sub)}</small></div><div class="trlines">${g.rows.map(btn).join("")}</div></div>`).join("");
     const open = over.some(e => this.tourOpenId() === e.id) || this.tourMoreOn === id;
     const items = menu.map(m => `<button type="button" class="trans" ${m.attrs}><ha-icon icon="${m.icon}"></ha-icon><span><b>${esc(m.name)}</b><small>${esc(m.hint)}</small></span></button>`).join("");
     const more = over.length || menu.length ? `<details class="trmoreways" data-tour-ways="${esc(id)}"${open ? " open" : ""}><summary>${t("tourMoreWays")}</summary>${over.map(btn).join("")}${items}</details>` : "";
@@ -177,9 +178,12 @@ class TourCardsMixin {
     const keysHint = numbered.length > 1 ? `<small class="trkeys">${t("tourKeys", { n: Math.min(9, numbered.length) })}</small>` : "";
     const ask = `<section class="trask" aria-label="${esc(t("fcAsk"))}"><h4>${t("fcAsk")}</h4>${lead}${first}${rest}${more}<div class="trfoot">${skipBtn}${keysHint}</div>${foot}</section>`;
     const rows = lists.map(l => `<div class="trlistbox"><h4>${esc(l.head)}</h4>${l.note ? `<p>${esc(l.note)}</p>` : ""}${l.rows.length ? this.fcRowList(l.id, l.rows) : ""}</div>`).join("");
-    const about = object ? `<button type="button" class="btn quiet" data-object="${esc(object)}"><ha-icon icon="mdi:information-outline"></ha-icon>${t("tourObject")}</button>` : "";
-    return `<section class="panel fccard trcard${this.fcAnim(anim)}"><!--tourbar-->${head}${ask}<div class="trrest">${chart}${body}${rows}${about}</div></section>`;
+    const below = `${chart}${body}${rows}`;
+    return `<section class="panel fccard trcard${this.fcAnim(anim)}"><!--tourbar-->${head}${ask}${below ? `<div class="trrest">${below}</div>` : ""}</section>`;
   }
+
+  // The way to the page of the object, beside its name; a phone shows the icon only.
+  tourAbout(key) { return key ? `<button type="button" class="trabout" data-object="${this.esc(key)}"><ha-icon icon="mdi:information-outline"></ha-icon><span>${this.t("tourObject")}</span></button>` : ""; }
 
   // What an answer is on the card: a plan to mark, a form that folds open, another button of the panel (it leaves the
   // card or opens a page), or a decision that holds at once.
@@ -200,12 +204,23 @@ class TourCardsMixin {
     return this.tourFold && this.tourFold.card === c?.id ? this.tourFold.id : "";
   }
 
-  // What one click does, said under the name of the answer: when it comes back, what it changes, where it leads.
+  // What one click does, in a few words beside the name of the answer: when it comes back, what it changes, where it leads.
   tourHint(e) {
+    if (e.id === "mark") return e.hint ? this.t("tourNoteShort") : "";
     if (!e.kind) return e.short || this.fixShort(e.hint); // the first sentence; the whole text is the tooltip
-    const { keys, critical } = this._tourCard, many = keys.length > 1, n = this.formatNumber(keys.length);
+    if (e.kind === "ignore") return this.t("tourWrongShort");
+    const days = this.tourHintDays(e);
+    return days ? this.t("tourUntil", { date: this.tourDate(days) }).replace(/[.。]$/, "") : e.hint;
+  }
+
+  tourHintDays(e) { return e.kind === "snooze" ? this.fc?.later_days || 90 : this.keepDays(this._tourCard.critical); }
+
+  // The same in full, as the tooltip.
+  tourHintFull(e) {
+    if (!e.kind) return [e.hint, e.leaves].filter(Boolean).join(" ");
+    const many = this._tourCard.keys.length > 1, n = this.formatNumber(this._tourCard.keys.length);
     if (e.kind === "ignore") return this.t(many ? "fcIgnoreHintMany" : "fcIgnoreHint", { n });
-    const days = e.kind === "snooze" ? this.fc?.later_days || 90 : this.keepDays(critical);
+    const days = this.tourHintDays(e);
     if (!days) return e.hint;
     return this.t(e.kind === "snooze" ? (many ? "fcLaterHintAll" : "fcLaterHint") : many ? "fcKeepHintMany" : "fcKeepHint", { n, date: this.tourDate(days) });
   }
@@ -214,11 +229,11 @@ class TourCardsMixin {
 
   tourButton(e, num, rec) {
     const kind = this.tourKind(e), open = kind === "fold" && this.tourOpenId() === e.id, hint = this.tourHint(e);
-    const tag = kind === "plan" ? `<em>${this.t("tourPlanTag")}</em>` : kind === "off" ? `<em>${this.t("fcOffRow")}</em>` : kind === "other" && (e.effect === "tab" || e.leaves) ? `<em>${this.t(e.effect === "tab" ? "tourHaTag" : "tourPageTag")}</em>` : "";
+    const tag = kind === "plan" ? `<em>${this.t("tourPlanTag")}</em>` : kind === "off" ? `<em>${this.t("fcOffRow")}</em>` : kind === "other" && (e.effect === "tab" || e.leaves) ? `<em${rec ? "" : ' class="sr-only"'}>${this.t(e.effect === "tab" ? "tourHaTag" : "tourPageTag")}</em>` : "";
     const digit = num && num <= 9 ? `<kbd aria-hidden="true">${num}</kbd>` : "";
     const end = kind === "fold" ? `<ha-icon icon="mdi:chevron-${open ? "up" : "down"}"></ha-icon>` : kind === "other" ? `<ha-icon icon="mdi:arrow-right"></ha-icon>` : "";
     const inner = `<ha-icon icon="${e.icon}"></ha-icon><span><b>${e.name}</b>${hint ? `<small>${this.esc(hint)}</small>` : ""}${tag}</span>${digit}${end}`;
-    const full = [e.hint, e.leaves].filter(Boolean).join(" "), own = `class="trans${rec && !open ? " rec" : ""}"${!e.kind && full !== hint ? ` title="${this.esc(full)}"` : ""} data-tour-answer="${this.esc(e.id)}"`;
+    const full = this.tourHintFull(e), own = `class="trans${rec && !open ? " rec" : ""}"${full && full !== hint ? ` title="${this.esc(full)}"` : ""} data-tour-answer="${this.esc(e.id)}"`;
     if (kind === "other") {
       // The button of another part of the panel keeps what it does; only its look is the one of the card.
       const [, tag0, attrs] = e.action.match(/^<(button|a)\b([^>]*)>/);
@@ -311,8 +326,7 @@ class TourCardsMixin {
     const names = (entry.keys || []).length > 1 ? (entry.keys || []).map(k => this.findingByKey(k)).filter(Boolean).map(x => { const k = this.findingKey(x), o = this.findObject(k); return this.fcRow(k, this.fcIcon(o?.object_type), "mute", o?.name || x.object_id, this.fcShortSaid(x)); }) : [];
     const edit = decided && f?.ignored ? `<button type="button" class="btn" data-fc-edit="${esc(entry.id)}">${t("fcEdit")}</button>` : "";
     const back = final ? `<p class="factnote">${t("tourFinal")}</p>` : `<button type="button" class="btn" data-fc-undo="${esc(entry.id)}"><ha-icon icon="mdi:undo"></ha-icon>${t("tourTakeBack")}</button>`;
-    const about = obj ? `<button type="button" class="btn quiet" data-object="${esc(key)}"><ha-icon icon="mdi:information-outline"></ha-icon>${t("tourObject")}</button>` : "";
-    return `<section class="panel fccard trcard trsaid${this.fcAnim(`done:${entry.id}`)}"><!--tourbar--><div class="trhead"><div class="trname"><span class="fcii fcii-green"><ha-icon icon="${icon}"></ha-icon></span><div><h3 tabindex="-1">${esc(name)}</h3><span class="objline">${esc(at)}</span></div></div><p class="trwhat">✓ ${esc(answer)}</p>${[reason, until].filter(Boolean).map(x => `<p class="trmay">${esc(x)}</p>`).join("")}</div><section class="trask"><div class="mbtns">${final ? "" : back}${edit}</div>${final ? back : ""}<div class="trfoot"><button type="button" class="btn quiet" data-tour-go>${t("tourToOpen")}</button></div></section><div class="trrest">${names.length ? this.fcRowList(`said:${entry.id}`, names) : ""}${about}</div></section>`;
+    return `<section class="panel fccard trcard trsaid${this.fcAnim(`done:${entry.id}`)}"><!--tourbar--><div class="trhead"><div class="trname"><span class="fcii fcii-green"><ha-icon icon="${icon}"></ha-icon></span><div><h3 tabindex="-1">${esc(name)}</h3><span class="objline">${esc(at)}</span></div>${this.tourAbout(obj ? key : "")}</div><p class="trwhat">✓ ${esc(answer)}</p>${[reason, until].filter(Boolean).map(x => `<p class="trmay">${esc(x)}</p>`).join("")}</div><section class="trask"><div class="mbtns">${final ? "" : back}${edit}</div>${final ? back : ""}<div class="trfoot"><button type="button" class="btn quiet" data-tour-go>${t("tourToOpen")}</button></div></section>${names.length ? `<div class="trrest">${this.fcRowList(`said:${entry.id}`, names)}</div>` : ""}</section>`;
   }
 
   bindTourCards(root) {

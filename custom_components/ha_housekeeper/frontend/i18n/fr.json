@@ -9125,5 +9125,7 @@
 "chChosen": "choisi",
 "stJump": "Dernièrement plus d’un seul coup",
 "stJumpSub": "pas encore une tendance",
-"hlAgain": "Redevenu un problème à plusieurs reprises cette semaine"
+"hlAgain": "Redevenu un problème à plusieurs reprises cette semaine",
+"tourWrongShort": "Housekeeper se trompe, le constat disparaît",
+"tourNoteShort": "Ne plus signaler à l’avenir"
 }

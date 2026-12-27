@@ -9125,5 +9125,7 @@
 "chChosen": "已选择",
 "stJump": "最近一次性增加",
 "stJumpSub": "还不是趋势",
-"hlAgain": "本周反复出现问题"
+"hlAgain": "本周反复出现问题",
+"tourWrongShort": "Housekeeper 判断有误，此发现将消失",
+"tourNoteShort": "以后不再报告"
 }

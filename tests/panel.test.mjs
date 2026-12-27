@@ -13646,3 +13646,20 @@ test("an answer for many cards counts them, and is named after no single object"
   el.fc.state.log = [{ id: "s", at: TOUR_AT, stage: 1, action: "later", key: "a", keys, n: 3, name: "" }];
   assert.ok(!/Sensor/.test(el.tourCards(1).done[0].name));
 });
+
+test("the card of the tour keeps the answers right below the finding", () => {
+  const { el } = tourOutages(), html = el.wizardView(), at = s => html.indexOf(s), count = s => html.split(s).length - 1;
+  assert.ok(at('class="trhead"') < at('class="trask"') && at('class="trask"') > 0);
+  assert.ok(at('class="trrest"') < 0 || at('class="trrest"') > at('class="trask"'));
+  assert.ok(!html.includes('<div class="trrest"></div>'), "nothing is drawn for nothing");
+  // The recommended answer stands alone, the others are lines of one box for each group.
+  assert.equal(count('class="trlines"'), count('class="trgrp"'));
+  assert.ok(html.match(/<div class="trrec">[\s\S]*?class="trans rec"/) && !html.match(/class="trlines">[\s\S]*?class="trans rec"/));
+  assert.equal(count('class="trabout"'), 1);
+  assert.ok(at('class="trabout"') < at('class="trask"'));
+  // A line says it in short, the tooltip in full.
+  for (const kind of ["keep", "ignore"]) {
+    const line = html.match(new RegExp(`<button[^>]*title="([^"]+)"[^>]*data-tour-answer="${kind}"[^>]*>[\\s\\S]*?<small>([^<]+)</small>`));
+    assert.ok(line && line[1].length > line[2].length, kind);
+  }
+});

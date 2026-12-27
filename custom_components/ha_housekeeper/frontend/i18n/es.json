@@ -9125,5 +9125,7 @@
 "chChosen": "elegido",
 "stJump": "Últimamente más de golpe",
 "stJumpSub": "aún no es una tendencia",
-"hlAgain": "Esta semana ha vuelto a ser un problema una y otra vez"
+"hlAgain": "Esta semana ha vuelto a ser un problema una y otra vez",
+"tourWrongShort": "Housekeeper se equivoca, el hallazgo desaparece",
+"tourNoteShort": "No avisar más en el futuro"
 }
