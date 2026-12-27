@@ -123,7 +123,6 @@ class ComponentsMixin {
     const hasAvail = items.some(g => g.avail !== null);
     const max = Math.max(0, ...items.map(g => g.bytes || 0));
     const use = name === "custom" ? this.usageParts(items, g => this.usageOfDomain(g.domain, g.entries)) : null;
-    const origin = g => this.t(g.custom ? "originKindCustom" : "originKindCore");
     const columns = [
       { key: "name", label: "sysColIntegration", cell: g => this.compNameCell(g) },
       { key: "version", label: "compColVersion", cell: g => `${this.esc(g.version || "–")}${g.hacs?.pending_update ? ` <span class="pill warn" title="${this.esc(this.t("compUpdateHint", { v: g.hacs.available_version || "" }))}">${this.t("compUpdate")}</span>` : ""}${g.hacs ? `<small class="placeline">${this.t("compFilterViaHacs")}</small>` : ""}` },
@@ -154,9 +153,25 @@ class ComponentsMixin {
       filterFns: { ...(use ? { usage: use.fn } : {}), state: (g, v) => g.status === v, hacs: (g, v) => (v === "update" ? Boolean(g.hacs?.pending_update) : Boolean(g.hacs)) },
       text: g => `${g.name} ${g.domain}`, tie: g => g.domain, empty: "compNoIntegrations",
       rowAttrs: g => this.compRowAttrs(g), columns, after: g => this.compEntryRows(g, columns.length),
-      exportName: "integrations", header: [this.t("sysColIntegration"), "Domain", this.t("compColOrigin"), this.t("compColVersion"), this.t("sysColState"), this.t("compColEntries"), this.t("entities"), this.t("compColDevices"), this.t("intHacsAvailable"), this.t("compUpdate"), ...(use ? [this.t("usageCol")] : [])],
-      rows: g => [g.name, g.domain, origin(g), g.version || "", this.statusLabel(g.status), g.entries.length, g.entities, g.devices, g.hacs ? g.hacs.available_version || "" : "", g.hacs ? (g.hacs.pending_update ? "yes" : "no") : "", ...(use ? [use.text(g)] : [])],
+      ...this.compIntExport(use),
     });
+  }
+
+  // What the exports hold, the same in both forms of the page; ``use`` is what usageParts() made of the rows.
+  compIntExport(use) {
+    const origin = g => this.t(g.custom ? "originKindCustom" : "originKindCore");
+    return { exportName: "integrations", header: [this.t("sysColIntegration"), "Domain", this.t("compColOrigin"), this.t("compColVersion"), this.t("sysColState"), this.t("compColEntries"), this.t("entities"), this.t("compColDevices"), this.t("intHacsAvailable"), this.t("compUpdate"), ...(use ? [this.t("usageCol")] : [])],
+      rows: g => [g.name, g.domain, origin(g), g.version || "", this.statusLabel(g.status), g.entries.length, g.entities, g.devices, g.hacs ? g.hacs.available_version || "" : "", g.hacs ? (g.hacs.pending_update ? "yes" : "no") : "", ...(use ? [use.text(g)] : [])] };
+  }
+
+  compHacsExport(use) {
+    return { exportName: "hacs", header: [this.t("hacsColRepo"), "ID", this.t("hacsColKind"), this.t("hacsColInstalled"), this.t("hacsColLatest"), this.t("hacsColState"), this.t("usageCol")],
+      rows: r => [r.full_name, r.id, r.category || "", r.installed_version || "", r.available_version || "", this.t(this.hacsState(r).key), use.text(r)] };
+  }
+
+  compAppExport(links, use) {
+    return { exportName: "apps", header: [this.t("sysColApp"), "Slug", this.t("sysColState"), this.t("compColVersion"), this.t("compColLatest"), "CPU %", "RAM bytes", "Data bytes", this.t("usageCol")],
+      rows: a => [a.name, a.object_id, a.state || "", a.version || "", a.version_latest || "", use(a)?.cpu_percent ?? "", use(a)?.memory_usage ?? "", use(a)?.size_bytes ?? "", links.text(a)] };
   }
 
   // The state of one HACS repository: what HACS removed comes first, then archived, then an open update.
@@ -179,10 +194,12 @@ class ComponentsMixin {
     return `<div class="hacsadvice"><div class="panelhead"><h2>${this.t("hacsWhatTitle")}</h2><div class="actions"><button class="btn" data-ha-path="/config/repairs"><ha-icon icon="mdi:open-in-new"></ha-icon>${this.t("hacsOpenRepairs")}</button></div></div><ol class="factnote">${[1, 2, 3, 4].map(n => `<li>${this.t(`hacsStep${n}`)}</li>`).join("")}</ol></div>`;
   }
 
+  hacsPage(r) { return r.category === "integration" && r.domain && this.findObject(`integration:${r.domain}`) ? `integration:${r.domain}` : `repository:${r.id}`; }
+
   // Every row opens a page in the panel: that of the integration, or a small one of the repository.
   compHacsList(rows) {
     const st = row => this.hacsState(row);
-    const page = r => (r.category === "integration" && r.domain && this.findObject(`integration:${r.domain}`) ? `integration:${r.domain}` : `repository:${r.id}`);
+    const page = r => this.hacsPage(r);
     const use = this.usageParts(rows, r => this.usageOfRepo(r));
     const path = r => `data-ha-path="${this.esc(`/hacs/repository/${encodeURIComponent(r.id)}`)}"`;
     const columns = [
@@ -216,8 +233,7 @@ class ComponentsMixin {
       filterFns: { usage: use.fn, kind: (r, v) => r.category === v, state: (r, v) => (v === "removed" ? Boolean(r.removed) : v === "update" ? Boolean(r.pending_update) : v === "archused" ? this.archUsed(r) : r.archived) },
       text: r => `${r.name} ${r.full_name}`, tie: r => r.id, empty: "hacsNone",
       rowAttrs: r => `data-object="${this.esc(page(r))}" tabindex="0" role="button" aria-label="${this.esc(r.name)}"`,
-      columns, exportName: "hacs", header: [this.t("hacsColRepo"), "ID", this.t("hacsColKind"), this.t("hacsColInstalled"), this.t("hacsColLatest"), this.t("hacsColState"), this.t("usageCol")],
-      rows: r => [r.full_name, r.id, r.category || "", r.installed_version || "", r.available_version || "", this.t(st(r).key), use.text(r)],
+      columns, ...this.compHacsExport(use),
     });
   }
 
@@ -257,8 +273,7 @@ class ComponentsMixin {
       filterFns: { usage: links.fn, state: (a, v) => running(a) === (v === "on"), update: a => Boolean(a.update_available) },
       text: a => `${a.name} ${a.object_id}`, tie: a => a.object_id, empty: "compNoApps",
       rowAttrs: a => `data-object="${this.esc(this.objectKey(a))}" tabindex="0" role="button" aria-label="${this.esc(a.name)}"`, columns,
-      exportName: "apps", header: [this.t("sysColApp"), "Slug", this.t("sysColState"), this.t("compColVersion"), this.t("compColLatest"), "CPU %", "RAM bytes", "Data bytes", this.t("usageCol")],
-      rows: a => [a.name, a.object_id, a.state || "", a.version || "", a.version_latest || "", use(a)?.cpu_percent ?? "", use(a)?.memory_usage ?? "", use(a)?.size_bytes ?? "", links.text(a)],
+      ...this.compAppExport(links, use),
     });
   }
 
@@ -272,7 +287,8 @@ class ComponentsMixin {
     return `<div class="panel">${this.fold("open_flows", { tone: "mute", title: this.t("flowsTitle"), sub: `${sub} · ${this.t("flowsNote")}`, pill: this.formatNumber(flows.length) }, flows.map(row).join(""), false)}</div>`;
   }
 
-  componentsView() {
+  // The four tiles with their numbers, and what they were counted from.
+  compTiles() {
     const apps = (this.data?.objects || []).filter(o => o.object_type === "app");
     const ints = this.compIntegrations();
     const core = ints.filter(g => !g.custom), custom = ints.filter(g => g.custom);
@@ -304,10 +320,16 @@ class ComponentsMixin {
     const open = this.viewTabOf("components", tabs, "core");
     if (apps.length || custom.length || repos.length) this.sysEnsure("storage"); // CPU, RAM and data of the apps, folder sizes of custom integrations, the files of the cards
     this.sysEnsure("flows");
+    return { apps, core, custom, repos, hacsSt, open, html: this.navTiles("components", tabs, open, this.t("components"), true) };
+  }
+
+  componentsView() {
+    const { apps, core, custom, repos, hacsSt, open, html } = this.compTiles();
+    if (!this.isClassic()) return this.componentsViewNew({ apps, core, custom, repos, hacsSt, open, html });
     const hacsBody = !hacsSt?.data ? (hacsSt?.error ? `${this.notice("err", hacsSt.error)}` : this.skeleton("hacsLoading")) : `${this.hacsAdvice(repos)}${this.archHint(repos)}${this.compHacsList(repos)}`;
     const body = open === "apps" ? this.compAppsList(apps) : open === "hacs" ? hacsBody : this.compIntegrationsList(open === "custom" ? custom : core, open);
     const st = this.sysState(open === "hacs" ? "hacs" : "storage");
     const bar = this.pageBar({ at: st.at, loading: st.loading, attr: `data-sys-refresh="${open === "hacs" ? "hacs" : "storage"}"` });
-    return `<div class="stack">${bar}${this.openFlowsFold()}${this.navTiles("components", tabs, open, this.t("components"), true)}<div class="panel">${body}</div></div>`;
+    return `<div class="stack">${bar}${this.openFlowsFold()}${html}<div class="panel">${body}</div></div>`;
   }
 }

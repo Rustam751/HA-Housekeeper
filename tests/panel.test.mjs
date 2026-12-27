@@ -14267,3 +14267,65 @@ test("the choice of the inventory is untouched by an open entry", async () => {
   assert.equal([...el.invSel].join(), "light.lamp,sensor.gone"); await el.makeStatePlan("disable");
   assert.equal(plans.map(p => `${p.kind} ${p.object_id} ${p.target}`).join(), "set_entity_state light.lamp disable,set_entity_state sensor.gone disable");
 });
+
+const compHome = () => {
+  const o = (object_type, object_id, x = {}) => ({ object_type, object_id, name: x.name || object_id, status: "active", ...x }), since = new Date(Date.now() - 3 * 864e5 - 6e4).toISOString();
+  const entry = (id, domain, integration_name, x = {}) => o("config_entry", id, { domain, integration_name, name: `${integration_name} ${id}`, entity_count: 2, device_count: 1, state: "loaded", ...x });
+  return { ...DATA, meta: { ...DATA.meta, hacs_available: true, custom_installed: [{ domain: "bad_one", loaded: true }, { domain: "own", loaded: true }, { domain: "never", loaded: false }] }, objects: [
+    entry("h1", "hue", "Hue"), entry("h2", "hue", "Hue", { status: "problem", state: "setup_retry", status_since: since, error: "<script>x</script>" }), entry("s1", "sun", "Sun"), entry("w1", "waste", "Waste", { status: "disabled" }),
+    entry("m1", "mqtt", "MQTT", { status: "problem", state: "setup_retry", status_since: since }), entry("b1", "bad_one", "Bad one", { custom: true, integration_version: "1.0", status: "problem", reauth: true, status_since: since, hacs: { pending_update: true, installed_version: "1.0", available_version: "1.1" } }), entry("o1", "own", "Own", { custom: true, integration_version: "0.1" }),
+    o("app", "mosquitto", { name: "Mosquitto", state: "stopped", status: "stopped", version: "6" }), o("app", "zigbee", { name: "Zigbee", state: "started", version: "1", version_latest: "2", update_available: true }), o("app", "files", { name: "Files", state: "started", version: "3" }),
+    o("entity", "light.hue", { platform: "hue", config_entry_id: "h2" }), o("automation", "automation.eve", { name: "Evening" }), o("dashboard", "home", { name: "Home", health: { custom_types: ["old-card"] } })],
+  edges: [{ source: "automation:automation.eve", target: "entity:light.hue", relation: "TARGETS" }, { source: "config_entry:m1", target: "app:mosquitto", relation: "CONNECTED" }] };
+};
+const HACS_ROWS = [
+  { id: "1", name: "Bad one", full_name: "me/bad", category: "integration", domain: "bad_one", installed_version: "1.0", available_version: "1.1", pending_update: true }, { id: "2", name: "Gone card", full_name: "me/gone", category: "plugin", installed_version: "3", removed: { reason: "no <b>licence</b>", ignored: false } },
+  { id: "3", name: "Night", full_name: "me/night", category: "theme", installed_version: "2" }, { id: "4", name: "Unknown card", full_name: "me/what", category: "plugin", installed_version: "2" }, { id: "5", name: "Old card", full_name: "me/old", category: "plugin", archived: true, used_by: ["dashboard:home"], known_key: "k", installed_version: "5" },
+  { id: "6", name: "Known card", full_name: "me/known", category: "plugin", archived: true, used_by: ["dashboard:home"], known: true, known_key: "k2", installed_version: "5" }, { id: "7", name: "Lonely card", full_name: "me/lonely", category: "plugin", installed_version: "5" }];
+const compPanel = (extra = {}) => {
+  const env = panel("en", extra), { el } = env, st = (data, error = "") => ({ data, loading: false, error, requested: true, at: data ? "2026-12-01T10:00:00Z" : null });
+  el.data = compHome(); el.view = "components"; el.prefs.pages = "new"; el._fxMode = "split"; el.render = () => {}; el.scheduleRender = () => {};
+  el._sys = { storage: st({ apps: [{ slug: "files", cpu_percent: 1.5, memory_usage: 1048576, size_bytes: 2097152 }], custom_integrations: [{ domain: "own", bytes: 1048576 }], cards: [{ url: "/hacsfiles/lonely/x.js", elements: ["lonely-card"], used_by: [], status: "unused" }] }), hacs: st({ repositories: HACS_ROWS }), flows: st({ flows: [{ kind: "discovered", name: "<i>TV</i>", source: "ssdp" }] }) };
+  return { ...env, st, rows: html => [...html.matchAll(/data-wl-row="([^"]+)"/g)].map(m => m[1]).join(), show: (tab, open = "") => { (el.viewTab ||= {}).components = tab; el.componentsView(); el.wlOpen = open; return el.componentsView(); } };
+};
+
+test("apps and integrations keep their four tiles and list first what does not run", () => {
+  const { el, rows, show } = compPanel(), tiles = html => /<div class="taskgrid.*?<\/div>/s.exec(html)[0];
+  const row = (html, id) => html.split(`data-wl-row="${id}"`)[1].split("data-wl-row=")[0], detail = html => html.split("fxdet")[1];
+  for (const tab of ["apps", "core", "custom", "hacs"]) { const now = tiles(show(tab)); el.prefs.pages = "classic"; assert.equal(tiles(el.componentsView()), now, tab); el.prefs.pages = "new"; }
+  let html = show("core", "integration:hue");
+  assert.equal(rows(html), "integration:hue,integration:mqtt,integration:sun,integration:waste"); assert.match(row(html, "integration:hue"), /1 of 2 entries/); assert.match(row(html, "integration:hue"), /<b>3<\/b>/);
+  let box = detail(html); assert.ok(box.includes('data-object="config_entry:h1"') && box.includes('data-object="config_entry:h2"') && box.includes("Evening")); assert.ok(html.includes("&lt;script&gt;") && !html.includes("<script>"));
+  assert.ok(html.includes("&lt;i&gt;TV") && !html.includes("<i>TV"), "what Home Assistant waits for stands below");
+  box = detail(show("core", "integration:mqtt")); assert.match(box, /class="btn primary" data-object="app:mosquitto"/);
+  html = show("custom", "integration:bad_one"); box = detail(html);
+  assert.equal(rows(html), "integration:bad_one,integration:never,integration:own"); assert.ok(box.includes("1.0 → 1.1") && box.includes(el.t("cpnLogin")) && /data-ha-path="\/config\/integrations\/integration\/bad_one"/.test(box), "a fault comes before an update, which is still named");
+  box = detail(show("custom", "integration:own")); assert.ok(box.includes(el.t("originKindCustom")) && !box.includes("/hacs/"));
+  assert.equal(rows(show("apps")), "app:zigbee,app:files,app:mosquitto");
+  html = show("hacs", "repository:2"); assert.equal(rows(html), "repository:2,repository:7,repository:5,repository:1,repository:6,repository:3,repository:4"); assert.ok(html.includes("no &lt;b&gt;licence") && !html.includes("<b>licence") && detail(html).includes(el.t("hacsStep2")));
+  for (const [tab, id, classic] of [["apps", "apps", "compapps"], ["custom", "custom", "compint_custom"], ["hacs", "hacs", "hacsrepos"]]) { show(tab); const x = el._exporters[`wl_components_${id}`]; el.prefs.pages = "classic"; el.componentsView(); const y = el._exporters[classic]; assert.equal(JSON.stringify([x.header, x.rows().length]), JSON.stringify([y.header, y.rows().length])); el.prefs.pages = "new"; }
+});
+
+test("the lists of the components say nothing they do not know", () => {
+  const { el, st, rows, show } = compPanel(), row = (html, id) => html.split(`data-wl-row="${id}"`)[1].split("data-wl-row=")[0];
+  assert.match(row(show("apps"), "app:files"), /1\.5 %/);
+  el._sys.storage = { ...st(null), loading: true }; let html = show("apps", "app:files"); assert.ok(!/CPU|RAM| 0 /.test(row(html, "app:files"))); assert.match(el.wlHeadActions(), /aria-busy/);
+  assert.doesNotMatch(row(show("hacs", "repository:7"), "repository:7"), /no dashboard/i);
+  el._sys.storage = st(null, "broken"); html = show("apps"); assert.ok(html.includes("broken") && html.includes('data-wl-row="app:files"'));
+  const { el: b, st: s2, show: s } = compPanel();
+  for (const id of ["repository:3", "repository:4"]) { const x = s("hacs", id); assert.ok(!x.includes(b.t("usage_none")) && !x.includes(b.t("usage_na")) && !x.split("fxdet")[1].includes(b.t("cpnUnused")), id); }
+  assert.ok(s("hacs", "repository:7").split("fxdet")[1].includes(b.t("usageX_card").slice(0, 30)));
+  b._sys.hacs = { ...s2(null), loading: true }; html = s("hacs"); assert.ok(html.includes("skeleton") && html.includes("components|core")); assert.ok(s("core").includes("integration:hue"));
+  b._sys.hacs = s2(null, "no answer"); html = s("hacs"); assert.ok(html.includes("no answer")); assert.match(b.wlHeadActions(), /data-sys-refresh="hacs"/);
+  b.data.meta = { ...b.data.meta, hacs_available: false }; html = s("core"); assert.equal((html.match(/data-view-tab="components\|/g) || []).length, 3);
+  b.data = { ...b.data, objects: b.data.objects.filter(o => o.object_type !== "app") }; assert.ok(s("apps").includes(b.t("compNoApps"))); assert.equal(rows(s("apps")), "");
+});
+
+test("every way into the components lands at its part", () => {
+  const { el, rows, show } = compPanel();
+  const jump = () => { const b = { dataset: { jump: "components", jumpTab: "hacs", jumpLf: "hacsrepos|state|removed" } }; el.shadowRoot.querySelectorAll = q => (q === "[data-jump]" ? [b] : []); el.bind(); b.onclick({ target: { closest: () => null }, stopPropagation() {} }); return el.componentsView(); };
+  assert.equal(rows(jump()), "repository:2", "a list never shown before");
+  Object.assign(el.lv.wl_components_hacs, { q: "night", f: { kind: ["theme"] } }); el.wlOpen = "repository:3"; show("core"); assert.equal(rows(jump()), "repository:2", "a list left with a search"); assert.equal(el.wlOpen, "");
+  const { el: b } = compPanel({ window: { location: { search: "?view=components&tab=custom&item=integration%3Aown" } } }); b.applyUrl(); assert.equal(b.viewTab.components, "custom"); assert.match(b.componentsView(), /data-wl-row="integration:own"[^]*fxdet/);
+  b.prefs.pages = "classic"; b.setListFilter("hacsrepos", "state", "removed"); b.viewTab.components = "hacs"; const html = b.componentsView(); assert.ok(html.includes("me/gone") && !html.includes("me/night"), "the classic list as before");
+});

@@ -89,7 +89,7 @@ for (const [name, view] of [["maintenance", "maintenance"], ["reliability", "rel
 }
 for (const tab of ["apps", "inbound"]) VIEWS[`dataflow_${tab}`] = `view=dataflow&vtab=${tab}&wopen=1`;
 VIEWS.persons_tokens = "view=persons&vtab=tokens&wopen=1";
-// The pages with example data of their own (ui-check-demo.js, ui-check-care.js).
+// The pages with example data of their own (ui-check-demo.js, ui-check-care.js, ui-check-stock.js).
 for (const view of ["monitor", "autopause", "reminders", "checklog", "storage", "changes"]) {
   Object.assign(VIEWS, { [view]: `view=${view}&demo=1`, [`${view}_classic`]: `view=${view}&demo=1&fpage=classic` });
   if (view !== "storage") VIEWS[`${view}_open`] = `view=${view}&demo=1&wopen=1`;
@@ -98,7 +98,10 @@ for (const view of ["cleanup", "repair", "journal", "exceptions"]) {
   Object.assign(VIEWS, { [`${view}_new`]: `view=${view}&demo=care`, [`${view}_open`]: `view=${view}&demo=care&wopen=1`, [`${view}_classic`]: `view=${view}&demo=care&fpage=classic` });
 }
 Object.assign(VIEWS, { cleanup_picked: "view=cleanup&demo=care&wpick=5", journal_picked: "view=journal&demo=care&wpick=3", exceptions_picked: "view=exceptions&demo=care&wpick=3", exceptions_vacation: "view=exceptions&demo=care&vtab=vacation", cleanup_stats: "view=cleanup&demo=care&vtab=stats" });
-Object.assign(VIEWS, { inventory_new: "view=inventory", inventory_open: "view=inventory&wopen=3", inventory_auto: "view=inventory&wid=automation%3Aautomation.a1", inventory_picked: "view=inventory&wopen=2&isel=3", inventory_area: "view=inventory&iarea=1", inventory_classic: "view=inventory&fpage=classic" });
+Object.assign(VIEWS, { inventory_new: "view=inventory&demo=stock", inventory_open: "view=inventory&demo=stock&wid=entity%3Abinary_sensor.flur_bewegung", inventory_auto: "view=inventory&demo=stock&wid=automation%3Aautomation.garten", inventory_picked: "view=inventory&demo=stock&wopen=2&isel=3", inventory_area: "view=inventory&demo=stock&iarea=1", inventory_classic: "view=inventory&demo=stock&fpage=classic" });
+for (const [tab, id] of [["apps", "app:45df7312_zigbee2mqtt"], ["core", "integration:shelly"], ["custom", "integration:awtrix"], ["hacs", "repository:4"]]) {
+  Object.assign(VIEWS, { [`components_${tab}`]: `view=components&demo=stock&vtab=${tab}`, [`components_${tab}_open`]: `view=components&demo=stock&vtab=${tab}&wid=${encodeURIComponent(id)}`, [`components_${tab}_classic`]: `view=components&demo=stock&vtab=${tab}&fpage=classic` });
+}
 for (const tab of ["folder", "misc", "starts"]) VIEWS[`storage_${tab}`] = `view=storage&demo=1&vtab=${tab}`;
 // The cleanup tour: the start, a card of each stage, an answered one, the end, and the classic form.
 for (const n of [0, 1, 2, 3, 4, 5, 6]) VIEWS[`tour_${n}`] = `tour=${n}`;
@@ -159,7 +162,7 @@ const TREND = {
 };
 
 const PAGE = `<!doctype html><html lang="${language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ui-check</title><style>body{margin:0}</style></head><body>
-<script src="/panel.js"></script><script src="/axe.js"></script><script src="/demo.js"></script><script src="/care.js"></script>
+<script src="/panel.js"></script><script src="/axe.js"></script><script src="/demo.js"></script><script src="/care.js"></script><script src="/stock.js"></script>
 <script>
 (async () => {
   const q = new URLSearchParams(location.search), wait = ms => new Promise(r => setTimeout(r, ms));
@@ -178,7 +181,7 @@ const PAGE = `<!doctype html><html lang="${language}"><head><meta charset="utf-8
     backups: [70, 94, 118].map((h, i) => ({ date: ago(h), size: (900 - i * 10) * MB, agents: ["hassio.local"], protected: false, automatic: true, failed_agents: [] })),
     attest: { emergency_kit: null, restore_test: ago(24 * 37) } };
   const data = await (await fetch("/data.json")).json(), trend = await (await fetch("/trend.json")).json();
-  if (q.get("demo")) (q.get("demo") === "care" ? CAREDATA : DEMODATA)(data);
+  if (q.get("demo")) ({ care: CAREDATA, stock: STOCKDATA }[q.get("demo")] || DEMODATA)(data);
   // Two marks for the page of exceptions and marks: one current, one whose review date has passed.
   const devices = data.objects.filter(o => o.object_type === "device");
   if (devices[0]) devices[0].mark = { kind: "expected_offline", reason: "nachts aus", until: null, window: { mode: "time", from: "22:00", to: "07:00" }, at: ago(240) };
@@ -189,7 +192,7 @@ const PAGE = `<!doctype html><html lang="${language}"><head><meta charset="utf-8
   const GB = 1024 ** 3;
   el.hass = { language: "${language}", themes: { darkMode: q.get("scheme") === "dark" }, locale: { language: "${language}" }, dockedSidebar: q.get("sidebar") === "hidden" ? "always_hidden" : "docked",
     callWS: async msg => { const t = msg.type;
-      const own = q.get("demo") && (q.get("demo") === "care" ? CARE : DEMO)(t, msg);
+      const own = q.get("demo") && ({ care: CARE, stock: STOCK }[q.get("demo")] || DEMO)(t, msg);
       if (own) return own;
       if (t.endsWith("/inventory") || t.endsWith("/scan")) return data;
       if (t.endsWith("/status")) return { running: false };
@@ -427,7 +430,7 @@ const PAGE = `<!doctype html><html lang="${language}"><head><meta charset="utf-8
   if (q.get("vtab")) el.viewTab = { ...(el.viewTab || {}), [q.get("view")]: q.get("vtab") };
   if (q.get("isel")) el.invSel = new Set(el.data.objects.filter(o => o.object_type === "entity").slice(0, Number(q.get("isel"))).map(o => o.object_id));
   if (q.get("iarea")) el.invState().f.area = [el.areaCounts()[0][0]];
-  if (q.get("wid")) el.wlOpen = q.get("wid");
+  if (q.get("wid")) { el.wlOpen = q.get("wid"); el._wlFor = ""; }
   if (q.get("wopen")) { el.render(); await wait(300); el.render(); el.wlOpen = el._wlNav?.[Number(q.get("wopen")) - 1]?.id || ""; el.render(); }
   // The first rows of a rebuilt list are picked.
   if (q.get("wpick")) { el.render(); await wait(300); [...el.shadowRoot.querySelectorAll(".wllist .selbox")].slice(0, Number(q.get("wpick"))).forEach(box => { box.checked = true; box.dispatchEvent(new Event("change")); }); el.render(); }
@@ -508,6 +511,7 @@ function serve(data) {
   const routes = {
     "/": ["text/html", PAGE], "/frame": ["text/html", FRAME], "/panel.js": ["text/javascript", panel], "/data.json": ["application/json", JSON.stringify(data)],
     "/demo.js": ["text/javascript", fs.readFileSync(path.join(root, "scripts/ui-check-demo.js"), "utf8")],
+    "/stock.js": ["text/javascript", fs.readFileSync(path.join(root, "scripts/ui-check-stock.js"), "utf8")],
     "/care.js": ["text/javascript", fs.readFileSync(path.join(root, "scripts/ui-check-care.js"), "utf8")],
     "/trend.json": ["application/json", JSON.stringify(TREND)],
     "/axe.js": ["text/javascript", fs.existsSync(axePath) ? fs.readFileSync(axePath, "utf8") : "window.axe=undefined;"],
