@@ -29,6 +29,7 @@
   - Eine Antwort kann für alle ähnlichen Karten gelten: derselbe Befund, dieselbe Integration. Einzelne lassen sich abwählen.
   - Stille Sensoren zeigen letzte Meldung, Limit und längste Pause. Das passende Limit setzt du mit einem Klick, auch das lässt sich zurücknehmen.
   - Geräte, bei denen ein Ausfall normal ist, lassen sich gemeinsam bestätigen. Der Rest lässt sich nach Art weglegen.
+  - Nach „Neu anmelden“ sieht Housekeeper selbst nach, sobald du zurück bist, und hakt die Karte ab.
   - Der Start zeigt, was zuerst kommt, das Ende, was du entschieden hast und wann etwas wiederkommt.
 - **Wartung, Zuverlässigkeit, Automationen, Recorder, Regeln & Ziele:** nach dem Muster der Befunde neu aufgebaut.
   - Jede Seite zeigt zuerst, was zu tun ist. Ein Eintrag öffnet sich neben der Liste.

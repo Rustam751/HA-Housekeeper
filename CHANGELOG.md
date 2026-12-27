@@ -29,6 +29,7 @@
   - One answer can hold for all cards that are alike: the same finding, the same integration. Single ones can be left out.
   - Silent sensors show their last report, limit and longest pause. The fitting limit is one click, and that can be taken back too.
   - Devices whose outages are normal can be confirmed together. The rest can be put off by kind.
+  - After “Log in again” Housekeeper looks by itself as soon as you are back, and ticks the card off.
   - The start shows what comes first, the end what you decided and when something comes back.
 - **Maintenance, Reliability, Automations, Recorder, Rules & goals:** rebuilt like the findings.
   - Every page shows first what to do. An entry opens beside the list.
