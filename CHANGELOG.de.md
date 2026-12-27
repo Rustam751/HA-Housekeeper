@@ -24,8 +24,10 @@
   - Das Aufräumen Schritt für Schritt, Vorschläge für Objekt-Notizen und Vorfälle nach Updates stehen in einer Karte rechts oben.
   - Ist nichts offen, steht dort, was Housekeeper gerade beobachtet.
   - Breite Bildschirme werden ausgenutzt.
-- **Schritt für Schritt aufräumen:** neue Form über die ganze Breite.
-  - Links die Karten, in der Mitte was los ist, rechts die Antworten. Ein Klick oder eine Zahlentaste genügt, und jede Antwort lässt sich in der Liste zurücknehmen.
+- **Schritt für Schritt aufräumen:** neue Form.
+  - Links die Karten, nach Befund geordnet, daneben was los ist und direkt darunter die Antworten. Ein Klick oder eine Zahlentaste genügt, und Antworten lassen sich in der Liste zurücknehmen.
+  - Eine Antwort kann für alle ähnlichen Karten gelten: derselbe Befund, dieselbe Integration. Einzelne lassen sich abwählen.
+  - Stille Sensoren zeigen letzte Meldung, Limit und längste Pause. Das passende Limit setzt du mit einem Klick, auch das lässt sich zurücknehmen.
   - Geräte, bei denen ein Ausfall normal ist, lassen sich gemeinsam bestätigen. Der Rest lässt sich nach Art weglegen.
   - Der Start zeigt, was zuerst kommt, das Ende, was du entschieden hast und wann etwas wiederkommt.
 - **Wartung, Zuverlässigkeit, Automationen, Recorder, Regeln & Ziele:** nach dem Muster der Befunde neu aufgebaut.

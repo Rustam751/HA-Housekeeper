@@ -24,8 +24,10 @@
   - The step-by-step cleanup, suggestions for object notes and incidents after updates stand in one card at the top right.
   - With nothing open, it shows what Housekeeper is watching.
   - Wide screens are used in full.
-- **Step-by-step cleanup:** new form across the full width.
-  - The cards on the left, what is the matter in the middle, the answers on the right. One click or a number key is enough, and every answer can be taken back in the list.
+- **Step-by-step cleanup:** new form.
+  - The cards on the left, sorted by finding, beside them what is the matter and right below it the answers. One click or a number key is enough, and answers can be taken back in the list.
+  - One answer can hold for all cards that are alike: the same finding, the same integration. Single ones can be left out.
+  - Silent sensors show their last report, limit and longest pause. The fitting limit is one click, and that can be taken back too.
   - Devices whose outages are normal can be confirmed together. The rest can be put off by kind.
   - The start shows what comes first, the end what you decided and when something comes back.
 - **Maintenance, Reliability, Automations, Recorder, Rules & goals:** rebuilt like the findings.
