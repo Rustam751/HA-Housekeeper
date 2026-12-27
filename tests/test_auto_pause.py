@@ -82,6 +82,7 @@ async def test_the_card_view_names_who_is_paused_how_far_the_tries_are_and_when_
     assert pause.card_view() == {"enabled": False, "paused": [], "max_days": END_HOURS // 24}
 
     await pause.pause(entry.entry_id, reason="manual")
+    await hass.async_block_till_done()  # the listener runs in a thread
     assert seen, "a change of the pauses tells the sensor"
     view = pause.card_view()
     row = view["paused"][0]
