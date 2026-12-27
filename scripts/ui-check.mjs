@@ -83,10 +83,11 @@ const VIEWS = {
   bulk_bat: "view=batteries&bulk=bat", bulk_unref: "view=unreferenced&bulk=unref", bulk_marks_review: "view=exceptions&bulk=marks-review", bulk_marks_kind: "view=exceptions&bulk=marks-kind",
 };
 // The rebuilt pages: as they open, with a point open, and the classic form.
-for (const [name, view] of [["maintenance", "maintenance"], ["reliability", "reliability"], ["runs", "runs"], ["recorder", "recorder"], ["policies", "policies"], ["batteries", "batteries"], ["exposure", "exposure"]]) {
+for (const [name, view] of [["maintenance", "maintenance"], ["reliability", "reliability"], ["runs", "runs"], ["recorder", "recorder"], ["policies", "policies"], ["batteries", "batteries"], ["exposure", "exposure"], ["dataflow", "dataflow"]]) {
   VIEWS[`${name}_open`] = `view=${view}&wopen=${{ exposure: 5 }[name] || 1}`;
   VIEWS[`${name}_classic`] = `view=${view}&fpage=classic`;
 }
+for (const tab of ["apps", "inbound"]) VIEWS[`dataflow_${tab}`] = `view=dataflow&vtab=${tab}&wopen=1`;
 const SCHEMES = ["light", "dark"];
 
 function chromePath() {
@@ -327,12 +328,14 @@ const PAGE = `<!doctype html><html lang="${language}"><head><meta charset="utf-8
       }
       if (t.endsWith("/access")) return { schema: 1, with_access: 3, external: 3, high: 3, entries: [
         { entry_id: "e4", domain: "hassio", title: "Supervisor", iot_class: "local_polling", disabled: false, access: [{ kind: "system_root", detail: "Supervisor" }], flows: ["local", "system"], gps: false, camera: false, external: false, risk: "high" },
-        { entry_id: "e5", domain: "mobile_app", title: "Pixel", iot_class: "local_push", disabled: false, access: [{ kind: "location", detail: "Companion App" }], flows: ["external", "gps", "local"], gps: true, camera: false, external: true, risk: "high" },
+        { entry_id: "e5", domain: "mobile_app", title: "Pixel", iot_class: "local_push", disabled: false, access: [{ kind: "location", detail: "Companion App" }], flows: ["external", "gps", "local"], gps: true, camera: false, external: true, risk: "high", change: "new", change_at: "2026-10-18T08:00:00+00:00" },
         { entry_id: "e6", domain: "zha", title: "Zigbee", iot_class: "local_polling", disabled: false, access: [{ kind: "radio", detail: "Zigbee" }], flows: [], gps: false, camera: false, external: false, risk: "high" },
-        { entry_id: "e7", domain: "alexa_media", title: "Alexa", iot_class: "cloud_polling", disabled: false, access: [{ kind: "cloud_api", detail: "Amazon" }], flows: ["cloud", "external"], gps: false, camera: false, external: true, risk: "medium" },
-        { entry_id: "e8", domain: "dwd_weather", title: "${language === "en" ? "Weather map" : "Wetterkarte"}", iot_class: "cloud_polling", disabled: false, access: [], flows: [], gps: false, camera: false, external: true, risk: "medium" }],
+        { entry_id: "e7", domain: "alexa_media", title: "Alexa", iot_class: "cloud_polling", disabled: false, access: [{ kind: "cloud_api", detail: "Amazon" }], flows: ["cloud", "external"], gps: false, camera: false, external: true, risk: "medium", known: { at: "2026-09-12T08:00:00+00:00", reason: null } },
+        { entry_id: "e8", domain: "dwd_weather", title: "${language === "en" ? "Weather map" : "Wetterkarte"}", iot_class: "cloud_polling", disabled: false, access: [], flows: [], gps: false, camera: false, external: true, risk: "medium", change: "new", change_at: "2026-10-20T08:00:00+00:00" }],
+        inbound: [{ kind: "http_external_url", name: "http_external_url", state: "unsafe", level: "warn", set: true, found: ["http://home.example.org"], key: "k_url", ignore_info: null }, { kind: "http_proxies", name: "http_proxies", state: "fine", level: "ok", set: true }, { kind: "nabu_casa", name: "Nabu Casa", state: "on", level: "ok" }, { kind: "vpn", name: "WireGuard", slug: "a0d7b954_wireguard", state: "running", level: "ok" }],
+        webhooks: [{ object_id: "automation.a1", name: "Webhook 1", local_only: false, enabled: true, methods: ["POST"] }, { object_id: "automation.a2", name: "Webhook 2", local_only: true, enabled: true, methods: [] }],
         apps_available: true, apps: [
-          { slug: "a0d7b954_ssh", name: "Advanced SSH & Web Terminal", state: "started", version: "21.0.0", checked: true, risk: "high", access: [{ kind: "full_access", detail: null, level: "high" }, { kind: "privileged", detail: "SYS_ADMIN, NET_ADMIN", level: "high" }, { kind: "supervisor_api", detail: "manager", level: "high" }, { kind: "host_network", detail: null, level: "medium" }, { kind: "apparmor_off", detail: null, level: "medium" }] },
+          { slug: "a0d7b954_ssh", name: "Advanced SSH & Web Terminal", state: "started", version: "21.0.0", checked: true, risk: "high", access: [{ kind: "full_access", detail: null, level: "high" }, { kind: "privileged", detail: "SYS_ADMIN, NET_ADMIN", level: "high" }, { kind: "supervisor_api", detail: "manager", level: "high" }, { kind: "host_network", detail: null, level: "medium" }, { kind: "apparmor_off", detail: null, level: "medium" }], change: "raised", change_at: "2026-10-19T08:00:00+00:00" },
           { slug: "core_mosquitto", name: "Mosquitto broker", state: "started", version: "6.5.1", checked: true, risk: "medium", access: [{ kind: "supervisor_api", detail: "default", level: "medium" }, { kind: "auth_api", detail: null, level: "medium" }] },
           { slug: "core_zwave_js", name: "Z-Wave JS", state: "stopped", version: "0.9.0", checked: true, risk: "low", access: [{ kind: "devices", detail: "/dev/ttyUSB0", level: "low" }] }] };
       if (t.endsWith("/preflight")) return { state: { ha_version: "2026.10.0", backup: { available: true, configured: true, newest: "x", age_hours: 70 }, repairs: [], failed_entries: [], broken: [], pending_updates: [] }, checks: [{ check: "backup", level: "ok" }, { check: "repairs", level: "ok", count: 0 }, { check: "failed_entries", level: "ok", count: 0 }, { check: "broken", level: "ok", count: 0 }], record: null, after: null };
@@ -372,6 +375,7 @@ const PAGE = `<!doctype html><html lang="${language}"><head><meta charset="utf-8
     el.render(); await wait(200);
   }
   if (q.get("fopen")) el.findOpen = el.fxEntries()[Number(q.get("fopen")) - 1]?.id || "";
+  if (q.get("vtab")) el.viewTab = { ...(el.viewTab || {}), [q.get("view")]: q.get("vtab") };
   if (q.get("wopen")) { el.render(); await wait(300); el.render(); el.wlOpen = el._wlNav?.[Number(q.get("wopen")) - 1]?.id || ""; el.render(); }
   if (q.get("settings")) el.settingsTab = q.get("settings");
   if (q.get("editor")) {
