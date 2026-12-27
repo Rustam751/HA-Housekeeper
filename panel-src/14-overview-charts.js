@@ -23,9 +23,10 @@ class OverviewChartsMixin {
     return ticks.map(v => `<span class="cx-grid" style="top:${(100 - (100 * v) / hi).toFixed(1)}%"><small>${this.esc(format(v))}</small></span>`).join("");
   }
 
-  // Invisible columns over the plot, each as wide as its point has room: [left, right, text], in percent.
+  // Invisible columns over the plot, each as wide as its point has room: [left, right, text], in percent. The text of a
+  // column is moved to the left by its own share of the way (--cx), so it never leaves the plot at either end.
   ovHits(cells) {
-    return `<div class="cx-hits" aria-hidden="true">${cells.map(([a, b, text]) => `<i class="${a + b < 100 ? "l" : "r"}" style="left:${a.toFixed(2)}%;width:${(b - a).toFixed(2)}%" data-cx="${this.esc(text)}"></i>`).join("")}</div>`;
+    return `<div class="cx-hits" aria-hidden="true">${cells.map(([a, b, text]) => `<i style="left:${a.toFixed(2)}%;width:${(b - a).toFixed(2)}%;--cx:${(-(a + b) / 2).toFixed(1)}%" data-cx="${this.esc(text)}"></i>`).join("")}</div>`;
   }
 
   // Lines over time. `series` is [{ name, values }] on the shared `times`; the first one is filled, a second one is grey.
