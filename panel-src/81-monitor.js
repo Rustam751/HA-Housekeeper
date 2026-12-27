@@ -144,6 +144,7 @@ class MonitorMixin {
   monitorShow(id) {
     if (this.isClassic()) { this.monitorSelected = id; return; }
     this.monitorSelected = null; this.monitorFilter = ""; this.wlOpen = id; this._wlFor = this.wlLevel = "";
+    Object.assign(this.lvState("wl_monitor_list", "rank", "asc"), { q: "", f: {} });
   }
 
   monitorDetail() {

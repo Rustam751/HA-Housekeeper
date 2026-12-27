@@ -19,7 +19,7 @@ class WorklistMixin {
      items: [{ id, level now|soon|good, icon, name, line, viz, value, unit, what, means, action, menu, chart, facts [[label, value, bad]],
        extra, group, box, search, plus what the filters read }], already in the order of their weight. more: how many the server left out.
      levels: a sentence for each level; without them the rows are grouped by `group`. goodName: what the third level is called here.
-     title, hint, listHint, axis, sorts, filters, filterFns, exporter, picking, bulk, pending (its data is not there yet), menuRows, windows, top, side, below, foot: optional HTML and options of the list. */
+     title, hint, listHint, axis, sorts, filters, filterFns, exporter, picking, bulk, pending (its data is not there yet), menuRows, windows, top, side, below, foot, alert (also over an entry that stands alone): optional HTML and options of the list. */
   worklist(p) {
     const key = `${p.id}|${p.tab}`;
     // Another page or tab starts closed; what the address asked for (no page yet) stays open.
@@ -29,7 +29,7 @@ class WorklistMixin {
     this._wlNav = []; this._wlFull = false; this._wlGoodName = p.goodName || ""; this._wlPicking = Boolean(p.picking);
     const tabs = p.tabs.length ? `<div class="wltabs">${this.viewTabBar(p.id, p.tabs.map(t => ({ ...t, count: t.count || undefined })), p.tab)}${p.windows && !p.body ? `<div class="wlwin">${p.windows}</div>` : ""}</div>` : "";
     const frame = (inner, cls = "") => `<div class="fxpage wlpage${cls}">${tabs}${inner}</div>`;
-    if (p.body) return p.side ? frame(`${p.top || ""}<div class="fxcols"><div class="fxmain">${p.body}</div><div class="fxside">${p.side}</div></div>`, this.fxMode() === "single" ? " single" : " split") : frame(p.body);
+    if (p.body) return p.side ? frame(`${p.top || ""}<div class="fxcols"><div class="fxmain">${p.body}</div><div class="fxside">${p.side}</div></div>`, this.fxMode() === "single" ? " single" : " split") : frame(`${p.top || ""}${p.body}`);
     if (p.state) return frame(`${p.top || ""}<div class="panel">${p.state}</div>`);
     const mode = this.fxMode(), id = `wl_${p.id}_${p.tab}`, st = this.lvState(id, "rank", "asc"), at = new Map(p.items.map((item, i) => [item, i]));
     const sorts = [{ key: "rank", label: p.levels ? "sortImpact" : p.groupLabel || "sortImpact", dir: "asc", get: item => at.get(item) }, { key: "name", label: "sortName", dir: "asc", get: item => item.name }, ...(p.sorts || [])];
@@ -46,7 +46,7 @@ class WorklistMixin {
     const pg = this.paginate(id, unfolded ? shown : shown.filter(item => item.level !== "good"));
     const current = this.wlCurrent(nav, pg.rows[0]);
     this._wlNav = nav; this._wlId = id;
-    if (mode === "single" && current) { this._wlFull = true; return `<div class="fxpage wlpage alone">${this.wlDetail(p, current, nav)}</div>`; }
+    if (mode === "single" && current) { this._wlFull = true; return `<div class="fxpage wlpage alone">${p.alert || ""}${this.wlDetail(p, current, nav)}</div>`; }
     const list = this.wlList(p, { id, st, sorts, shown, pg, current, ranked, narrowed, foldable, unfolded });
     const side = p.side || "", detail = current ? this.wlDetail(p, current, nav) : "", wide = mode === "wide" && (detail || side), bare = !detail && !side;
     const cols = mode === "single" || bare ? "single" : wide && detail && side ? "wide" : "split";
@@ -175,7 +175,7 @@ class WorklistMixin {
     root.querySelectorAll("[data-wl-go]").forEach(el => el.onclick = () => this.wlStep(Number(el.dataset.wlGo)));
     root.querySelectorAll("[data-wl-close]").forEach(el => el.onclick = () => this.wlClose());
     root.querySelectorAll("[data-wl-level]").forEach(el => el.onclick = () => { const l = el.dataset.wlLevel; this.wlLevel = this.wlLevel === l ? "" : l; this.wlOpen = ""; this.pages = {}; this.render(); });
-    root.querySelectorAll("[data-wl-filter]").forEach(el => el.onclick = () => { const [name, value] = el.dataset.wlFilter.split("|"), st = this.lv[this._wlId]; if (!st) return; const on = this.lfList(st.f[name]).includes(value); if (on) delete st.f[name]; else st.f[name] = [value]; this.persistLv(this._wlId); this.wlOpen = ""; this.wlLevel = ""; this.pages = {}; this.render(); });
+    root.querySelectorAll("[data-wl-filter]").forEach(el => el.onclick = () => { const [name, value] = el.dataset.wlFilter.split("|"), st = this.lv[this._wlId]; if (!st) return; if (el.closest?.(".fxside")) this.clCheck = ""; const on = this.lfList(st.f[name]).includes(value); if (on) delete st.f[name]; else st.f[name] = [value]; this.persistLv(this._wlId); this.wlOpen = ""; this.wlLevel = ""; this.pages = {}; this.render(); });
     root.querySelector("[data-wl-pick]")?.addEventListener("click", () => {
       // Switched off, the choice goes with it: it would keep the boxes on screen.
       const on = this.wlPick || this._wlPicking, chosen = { recorder: this.excludeSel, policies: this.polSel, batteries: this.batSel, autopause: this.apSel, reminders: this.remSel }[this.view];

@@ -35,7 +35,12 @@ class BatteryCareMixin {
     catch (_) { return iso; }
   }
 
-  remToday() { return new Date().toISOString().slice(0, 10); }
+  // The day it is for Home Assistant, which counts the days of the reminders.
+  remToday() {
+    const zone = this._hass?.config?.time_zone;
+    try { if (zone) return new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); } catch (_) { /* an unknown zone: the day in UTC */ }
+    return new Date().toISOString().slice(0, 10);
+  }
 
   remAddDays(iso, n) { return new Date(Date.parse(`${iso}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10); }
 
@@ -187,7 +192,7 @@ class BatteryCareMixin {
     }));
     root.querySelectorAll("[data-rem-done]").forEach(el => el.addEventListener("click", () => this.reminderCall({ action: "done", reminder_id: el.dataset.remDone })));
     const remSel = () => (this.remSel ||= new Set());
-    root.querySelectorAll("[data-rem-sel]").forEach(el => el.onchange = () => { this.pickRows("reminders", el.dataset.remSel, el.checked, remSel(), this._remVisible); this.render(); });
+    root.querySelectorAll("[data-rem-sel]").forEach(el => el.onchange = () => { this.pickRows("reminders", el.dataset.remSel, el.checked, remSel(), [...root.querySelectorAll("[data-rem-sel]")].map(x => x.dataset.remSel)); this.render(); });
     const remPage = root.querySelector("[data-rem-page]");
     if (remPage) { remPage.indeterminate = remPage.hasAttribute("data-partial"); remPage.onchange = ev => { (this._remVisible || []).forEach(id => (ev.target.checked ? remSel().add(id) : remSel().delete(id))); this.render(); }; }
     root.querySelector("[data-rem-clear]")?.addEventListener("click", () => { remSel().clear(); this.render(); });

@@ -387,6 +387,7 @@ def test_availability_counts_known_stretches_and_leaves_out_gaps_and_disabled_ti
 
 def test_a_running_problem_knows_when_it_began():
     store = MonitorStore.__new__(MonitorStore)
+    store.runtime = {}
     now = datetime(2026, 10, 14, 12, tzinfo=UTC)
 
     def entry(hours, kind, **more):
@@ -408,6 +409,12 @@ def test_a_running_problem_knows_when_it_began():
     store.history["w"] = [entry(4, "flapping", until=until, count=5, state="problem")]
     assert store.problem_since("w", now) == until
     assert store.problem_since("none", now) is None
+    # The start of an open fault is kept: neither the retention nor a wobble moves it.
+    long_ago = (now - timedelta(days=40)).isoformat()
+    store.runtime = {"w": {"open_incident": True, "problem_since": long_ago}}
+    assert store.problem_since("w", now) == long_ago
+    store.runtime["w"]["open_incident"] = False
+    assert store.problem_since("w", now) == until
 
 
 def test_last_problem_is_the_end_of_the_latest_impaired_stretch():

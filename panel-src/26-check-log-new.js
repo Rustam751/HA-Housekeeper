@@ -100,11 +100,11 @@ Object.assign(TEXT.de, {
   hlTitle: "Was sich verändert hat", hlHint: "Das Neueste zuerst", hlNewest: "Neueste", hlSpan: "Zeitraum", hlSub: "{n} Einträge in {days} Tagen", hlSub1: "1 Eintrag in {days} Tagen", hlAllKinds: "Alle Arten",
   hlProblemsSub: "Prüfungen, die schlechter wurden", hlNotes: "Hinweise", hlNotesSub: "Im Auge behalten", hlBack: "Wieder gut", hlBackSub: "Von selbst oder durch dich", hlStartsSub: "Auch nach Updates", hlFlap: "Wechselt oft", hlFalse: "Fehlalarm", hlBefore: "Vorher: {level}",
   hlMissing: "{n} ältere Einträge sind hier nicht enthalten.", hlMissing1: "1 älterer Eintrag ist hier nicht enthalten.", hlConfig: "Geändert wurde: {name}", hlDown: "War aus", hlFirst: "Erste Prüfung nach", hlAfter: "Danach", hlMeasured: "Gemessen", hlLasted: "Dauer bis hierher", hlNear: "Zusammenhang",
-  hlOpenHint: "Dort steht, was zu tun ist.", hlSame: "Dieselbe Prüfung im Zeitraum", hlNotable: "Fällt auf", hlAgain: "Wird immer wieder zum Problem", hlLongest: "Längste Störung",
+  hlOpenHint: "Dort steht, was zu tun ist.", hlSame: "Dieselbe Prüfung im Zeitraum", hlNotable: "Fällt auf", hlAgain: "Diese Woche immer wieder zum Problem geworden", hlLongest: "Längste Störung",
 });
 Object.assign(TEXT.en, {
   hlTitle: "What has changed", hlHint: "The newest first", hlNewest: "Newest", hlSpan: "Period", hlSub: "{n} entries in {days} days", hlSub1: "1 entry in {days} days", hlAllKinds: "All kinds",
   hlProblemsSub: "Checks that got worse", hlNotes: "Notes", hlNotesSub: "Keep an eye on them", hlBack: "Good again", hlBackSub: "By itself or thanks to you", hlStartsSub: "Also after updates", hlFlap: "Changes often", hlFalse: "False alarm", hlBefore: "Before: {level}",
   hlMissing: "{n} older entries are not included here.", hlMissing1: "1 older entry is not included here.", hlConfig: "Changed: {name}", hlDown: "Was off", hlFirst: "First check after", hlAfter: "Afterwards", hlMeasured: "Measured", hlLasted: "Lasted until then", hlNear: "Context",
-  hlOpenHint: "It says there what to do.", hlSame: "The same check in this period", hlNotable: "Stands out", hlAgain: "Becomes a problem again and again", hlLongest: "Longest problem",
+  hlOpenHint: "It says there what to do.", hlSame: "The same check in this period", hlNotable: "Stands out", hlAgain: "Became a problem again and again this week", hlLongest: "Longest problem",
 });

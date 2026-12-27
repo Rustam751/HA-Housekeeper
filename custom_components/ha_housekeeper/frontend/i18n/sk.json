@@ -9755,7 +9755,6 @@
 "hlOpenHint": "Tam je napísané, čo treba urobiť.",
 "hlSame": "Rovnaká kontrola v období",
 "hlNotable": "Čo je nápadné",
-"hlAgain": "Opakovane sa stáva problémom",
 "hlLongest": "Najdlhšia porucha",
 "stDisk": "Disk",
 "stFreeOf": "{free} voľných z {total}",
@@ -9803,5 +9802,8 @@
 "chSince1": "{d} za 1 deň",
 "chBase": "S čím porovnať?",
 "chBaseSub": "Posledný sken každého dňa sa uchová {days} dní, vlastné body, kým ich nevymažeš",
-"chChosen": "vybrané"
+"chChosen": "vybrané",
+"stJump": "Naposledy naraz viac",
+"stJumpSub": "zatiaľ žiadny trend",
+"hlAgain": "Tento týždeň sa opakovane stalo problémom"
 }

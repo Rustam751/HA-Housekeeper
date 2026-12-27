@@ -20,7 +20,7 @@ class AutoPauseNewMixin {
       levels: { now: this.t("apnNow"), soon: this.t("apnSoon"), good: this.t("apnGood") },
       filters: [{ name: "kind", label: "sysColState", all: this.t("apFAll"), options: kinds.map(([k, label]) => [k, this.t(label)]) }],
       filterFns: { kind: (item, v) => item.kinds.includes(v) },
-      picking: sel.size > 0, bulk: n > 1 ? () => this.apSelBar() : undefined,
+      picking: sel.size > 0, bulk: n > 1 || sel.size ? () => this.apSelBar() : undefined,
       side: `${this.apSettingsCard(a)}${this.apLogCard(a)}`,
     });
   }

@@ -530,6 +530,9 @@ class MonitorStore:
                         if value.get("state") in {STATE_OK, STATE_PROBLEM, STATE_UNVERIFIED}
                         else STATE_UNVERIFIED,
                         "open_incident": value.get("open_incident") is True,
+                        "problem_since": value.get("problem_since")
+                        if _time(value.get("problem_since"))
+                        else self.problem_since(item["id"]),
                         "notified": value.get("notified") is True,
                         "unknown_notified": value.get("unknown_notified") is True,
                         "unknown_count": max(0, min(2, value.get("unknown_count", 0)))
@@ -669,6 +672,9 @@ class MonitorStore:
 
     def problem_since(self, item_id: str, now: datetime | None = None) -> str | None:
         """When the fault that is there now began; one that could not be checked in between is the same fault."""
+        runtime = self.runtime.get(item_id, {})
+        if runtime.get("open_incident") and (kept := runtime.get("problem_since")):
+            return str(kept)
         # A state logged at this very moment is a stretch too, so look a moment later.
         later = (now or datetime.now(UTC)) + timedelta(microseconds=1)
         since, follows = None, later
@@ -961,6 +967,7 @@ class MonitorStore:
                         primed=True,
                         state=state,
                         open_incident=state == STATE_PROBLEM,
+                        problem_since=now.isoformat() if state == STATE_PROBLEM else None,
                         notified=False,
                         unknown_notified=False,
                         unknown_count=1 if state == STATE_UNVERIFIED and new_scan else 0,
@@ -980,6 +987,7 @@ class MonitorStore:
                 changed = True
                 if state == STATE_PROBLEM and not runtime.get("open_incident"):
                     runtime["open_incident"] = True
+                    runtime["problem_since"] = now.isoformat()
                     runtime["last_problem_reason"] = result["reason"]
                     runtime["last_problem_key"] = result["reason_key"]
                     runtime["unknown_notified"] = False
@@ -1002,6 +1010,7 @@ class MonitorStore:
                     runtime.update(open_incident=False, notified=False, unknown_notified=False)
                     runtime["last_problem_reason"] = None
                     runtime["last_problem_key"] = None
+                    runtime["problem_since"] = None
                 elif (
                     state == STATE_UNVERIFIED
                     and runtime.get("open_incident")

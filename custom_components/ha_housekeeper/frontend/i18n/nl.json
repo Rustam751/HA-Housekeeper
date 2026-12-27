@@ -9075,7 +9075,6 @@
 "hlOpenHint": "Daar staat wat je moet doen.",
 "hlSame": "Dezelfde controle in deze periode",
 "hlNotable": "Valt op",
-"hlAgain": "Wordt steeds weer een probleem",
 "hlLongest": "Langste storing",
 "stDisk": "Schijf",
 "stFreeOf": "{free} vrij van {total}",
@@ -9123,5 +9122,8 @@
 "chSince1": "{d} in 1 dag",
 "chBase": "Waarmee vergelijken?",
 "chBaseSub": "De laatste scan van elke dag blijft {days} dagen bewaard, eigen punten tot je ze verwijdert",
-"chChosen": "gekozen"
+"chChosen": "gekozen",
+"stJump": "Onlangs ineens meer",
+"stJumpSub": "nog geen trend",
+"hlAgain": "Werd deze week telkens weer een probleem"
 }

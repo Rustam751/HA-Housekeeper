@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"e61939bade"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"4058fa21aa"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"05d23048a3"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"e31da707e3"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"b0a38c0da7"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"093b72da63"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"e5fb5c4873"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"e4f2cd87d7"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"0c6bf0be08"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"cda32bb194"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"1e30d40fd2"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"935768472d"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"04b50d4375"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"da26fbc328"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"c9b425b3e7"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"17d70f708a"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"542a3b4487"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"84d6731ddd"}];
 
 const TEXT = {
   de: {
@@ -2319,6 +2319,7 @@ class ListsMixin {
       Object.assign(this.lvState("wl_reminders_list", "rank", "asc"), { q: "", f: {} });
       return;
     }
+    if (id === "syscards" && !this.isClassic()) this.folds = { ...this.folds, sysmisc_0: true }; // the cards stand in a fold
     const same = { polviol: POL_WL, overview: "wl_runs_automations" }[id]; // the same list on its new page
     if (same) { this.wlLevel = ""; this.setListFilter(same, name, value); }
     const st = this.lv[id];
@@ -5191,12 +5192,13 @@ class ChangesNewMixin {
   }
 
   changeDetail(p, state, why) {
-    const key = f => f.key || (this.data?.findings || []).find(x => x.rule_id === f.rule_id && x.object_id === f.object_id)?.key || "", jump = f => (key(f) ? `data-jump="findingsNav" data-jump-finding="${this.esc(key(f))}"` : "");
+    // A finding put aside is not in the open list: no way there.
+    const listed = f => (this.data?.findings || []).find(x => (f.key ? x.key === f.key : x.rule_id === f.rule_id && x.object_id === f.object_id)), key = f => (f.ignored || listed(f)?.ignored ? "" : f.key || listed(f)?.key || ""), first = p.new.find(f => key(f)), jump = f => (key(f) ? `data-jump="findingsNav" data-jump-finding="${this.esc(key(f))}"` : "");
     const lines = (title, list, sub) => (list.length ? `<div class="fxq"><h3>${this.t(title)}</h3>${list.map(f => this.wlLine(this.findingTitle(f), sub ? sub(f) : "", "", title === "newFindings" && list.length > 1 ? jump(f) : "")).join("")}</div>` : "");
     return {
       figure: this.t(p.type), object: this.findObject(p.key) ? p.key : "",
       what: [p.new.length && !p.add ? this.t("chWhatNew") : "", p.status ? this.t("chWhatState", { from: this.esc(this.t(p.status.from)), to: this.esc(this.t(p.status.to)) }) : "", p.done.length ? this.t("chWhatDone") : "", p.ended.length ? this.t("chWhatEnded") : "", p.add ? this.t("chWhatAdd") : "", p.gone ? this.t("chWhatGone") : ""].filter(Boolean),
-      action: p.new.length && key(p.new[0]) ? `<button type="button" class="btn primary" ${jump(p.new[0])}>${this.t("chOpenFinding")}</button><p>${this.t("hlOpenHint")}</p>` : "",
+      action: first ? `<button type="button" class="btn primary" ${jump(first)}>${this.t("chOpenFinding")}</button><p>${this.t("hlOpenHint")}</p>` : "",
       extra: `${lines("newFindings", p.new)}${lines("resolvedFindings", p.done)}${lines("endedFindings", p.ended, why)}`,
       facts: [[this.t("chState"), this.esc(state)], [this.t("chId"), `<span class="mono">${this.esc(p.oid)}</span>`]],
     };
@@ -9764,7 +9766,7 @@ class AutoPauseNewMixin {
       levels: { now: this.t("apnNow"), soon: this.t("apnSoon"), good: this.t("apnGood") },
       filters: [{ name: "kind", label: "sysColState", all: this.t("apFAll"), options: kinds.map(([k, label]) => [k, this.t(label)]) }],
       filterFns: { kind: (item, v) => item.kinds.includes(v) },
-      picking: sel.size > 0, bulk: n > 1 ? () => this.apSelBar() : undefined,
+      picking: sel.size > 0, bulk: n > 1 || sel.size ? () => this.apSelBar() : undefined,
       side: `${this.apSettingsCard(a)}${this.apLogCard(a)}`,
     });
   }
@@ -10201,13 +10203,13 @@ Object.assign(TEXT.de, {
   hlTitle: "Was sich verändert hat", hlHint: "Das Neueste zuerst", hlNewest: "Neueste", hlSpan: "Zeitraum", hlSub: "{n} Einträge in {days} Tagen", hlSub1: "1 Eintrag in {days} Tagen", hlAllKinds: "Alle Arten",
   hlProblemsSub: "Prüfungen, die schlechter wurden", hlNotes: "Hinweise", hlNotesSub: "Im Auge behalten", hlBack: "Wieder gut", hlBackSub: "Von selbst oder durch dich", hlStartsSub: "Auch nach Updates", hlFlap: "Wechselt oft", hlFalse: "Fehlalarm", hlBefore: "Vorher: {level}",
   hlMissing: "{n} ältere Einträge sind hier nicht enthalten.", hlMissing1: "1 älterer Eintrag ist hier nicht enthalten.", hlConfig: "Geändert wurde: {name}", hlDown: "War aus", hlFirst: "Erste Prüfung nach", hlAfter: "Danach", hlMeasured: "Gemessen", hlLasted: "Dauer bis hierher", hlNear: "Zusammenhang",
-  hlOpenHint: "Dort steht, was zu tun ist.", hlSame: "Dieselbe Prüfung im Zeitraum", hlNotable: "Fällt auf", hlAgain: "Wird immer wieder zum Problem", hlLongest: "Längste Störung",
+  hlOpenHint: "Dort steht, was zu tun ist.", hlSame: "Dieselbe Prüfung im Zeitraum", hlNotable: "Fällt auf", hlAgain: "Diese Woche immer wieder zum Problem geworden", hlLongest: "Längste Störung",
 });
 Object.assign(TEXT.en, {
   hlTitle: "What has changed", hlHint: "The newest first", hlNewest: "Newest", hlSpan: "Period", hlSub: "{n} entries in {days} days", hlSub1: "1 entry in {days} days", hlAllKinds: "All kinds",
   hlProblemsSub: "Checks that got worse", hlNotes: "Notes", hlNotesSub: "Keep an eye on them", hlBack: "Good again", hlBackSub: "By itself or thanks to you", hlStartsSub: "Also after updates", hlFlap: "Changes often", hlFalse: "False alarm", hlBefore: "Before: {level}",
   hlMissing: "{n} older entries are not included here.", hlMissing1: "1 older entry is not included here.", hlConfig: "Changed: {name}", hlDown: "Was off", hlFirst: "First check after", hlAfter: "Afterwards", hlMeasured: "Measured", hlLasted: "Lasted until then", hlNear: "Context",
-  hlOpenHint: "It says there what to do.", hlSame: "The same check in this period", hlNotable: "Stands out", hlAgain: "Becomes a problem again and again", hlLongest: "Longest problem",
+  hlOpenHint: "It says there what to do.", hlSame: "The same check in this period", hlNotable: "Stands out", hlAgain: "Became a problem again and again this week", hlLongest: "Longest problem",
 });
 
 // CheckLogMixin: the page "Verlauf" (Watch group). The central log of Housekeeper writes down when a check changes its level
@@ -13314,7 +13316,7 @@ class WorklistMixin {
      items: [{ id, level now|soon|good, icon, name, line, viz, value, unit, what, means, action, menu, chart, facts [[label, value, bad]],
        extra, group, box, search, plus what the filters read }], already in the order of their weight. more: how many the server left out.
      levels: a sentence for each level; without them the rows are grouped by `group`. goodName: what the third level is called here.
-     title, hint, listHint, axis, sorts, filters, filterFns, exporter, picking, bulk, pending (its data is not there yet), menuRows, windows, top, side, below, foot: optional HTML and options of the list. */
+     title, hint, listHint, axis, sorts, filters, filterFns, exporter, picking, bulk, pending (its data is not there yet), menuRows, windows, top, side, below, foot, alert (also over an entry that stands alone): optional HTML and options of the list. */
   worklist(p) {
     const key = `${p.id}|${p.tab}`;
     // Another page or tab starts closed; what the address asked for (no page yet) stays open.
@@ -13324,7 +13326,7 @@ class WorklistMixin {
     this._wlNav = []; this._wlFull = false; this._wlGoodName = p.goodName || ""; this._wlPicking = Boolean(p.picking);
     const tabs = p.tabs.length ? `<div class="wltabs">${this.viewTabBar(p.id, p.tabs.map(t => ({ ...t, count: t.count || undefined })), p.tab)}${p.windows && !p.body ? `<div class="wlwin">${p.windows}</div>` : ""}</div>` : "";
     const frame = (inner, cls = "") => `<div class="fxpage wlpage${cls}">${tabs}${inner}</div>`;
-    if (p.body) return p.side ? frame(`${p.top || ""}<div class="fxcols"><div class="fxmain">${p.body}</div><div class="fxside">${p.side}</div></div>`, this.fxMode() === "single" ? " single" : " split") : frame(p.body);
+    if (p.body) return p.side ? frame(`${p.top || ""}<div class="fxcols"><div class="fxmain">${p.body}</div><div class="fxside">${p.side}</div></div>`, this.fxMode() === "single" ? " single" : " split") : frame(`${p.top || ""}${p.body}`);
     if (p.state) return frame(`${p.top || ""}<div class="panel">${p.state}</div>`);
     const mode = this.fxMode(), id = `wl_${p.id}_${p.tab}`, st = this.lvState(id, "rank", "asc"), at = new Map(p.items.map((item, i) => [item, i]));
     const sorts = [{ key: "rank", label: p.levels ? "sortImpact" : p.groupLabel || "sortImpact", dir: "asc", get: item => at.get(item) }, { key: "name", label: "sortName", dir: "asc", get: item => item.name }, ...(p.sorts || [])];
@@ -13341,7 +13343,7 @@ class WorklistMixin {
     const pg = this.paginate(id, unfolded ? shown : shown.filter(item => item.level !== "good"));
     const current = this.wlCurrent(nav, pg.rows[0]);
     this._wlNav = nav; this._wlId = id;
-    if (mode === "single" && current) { this._wlFull = true; return `<div class="fxpage wlpage alone">${this.wlDetail(p, current, nav)}</div>`; }
+    if (mode === "single" && current) { this._wlFull = true; return `<div class="fxpage wlpage alone">${p.alert || ""}${this.wlDetail(p, current, nav)}</div>`; }
     const list = this.wlList(p, { id, st, sorts, shown, pg, current, ranked, narrowed, foldable, unfolded });
     const side = p.side || "", detail = current ? this.wlDetail(p, current, nav) : "", wide = mode === "wide" && (detail || side), bare = !detail && !side;
     const cols = mode === "single" || bare ? "single" : wide && detail && side ? "wide" : "split";
@@ -13470,7 +13472,7 @@ class WorklistMixin {
     root.querySelectorAll("[data-wl-go]").forEach(el => el.onclick = () => this.wlStep(Number(el.dataset.wlGo)));
     root.querySelectorAll("[data-wl-close]").forEach(el => el.onclick = () => this.wlClose());
     root.querySelectorAll("[data-wl-level]").forEach(el => el.onclick = () => { const l = el.dataset.wlLevel; this.wlLevel = this.wlLevel === l ? "" : l; this.wlOpen = ""; this.pages = {}; this.render(); });
-    root.querySelectorAll("[data-wl-filter]").forEach(el => el.onclick = () => { const [name, value] = el.dataset.wlFilter.split("|"), st = this.lv[this._wlId]; if (!st) return; const on = this.lfList(st.f[name]).includes(value); if (on) delete st.f[name]; else st.f[name] = [value]; this.persistLv(this._wlId); this.wlOpen = ""; this.wlLevel = ""; this.pages = {}; this.render(); });
+    root.querySelectorAll("[data-wl-filter]").forEach(el => el.onclick = () => { const [name, value] = el.dataset.wlFilter.split("|"), st = this.lv[this._wlId]; if (!st) return; if (el.closest?.(".fxside")) this.clCheck = ""; const on = this.lfList(st.f[name]).includes(value); if (on) delete st.f[name]; else st.f[name] = [value]; this.persistLv(this._wlId); this.wlOpen = ""; this.wlLevel = ""; this.pages = {}; this.render(); });
     root.querySelector("[data-wl-pick]")?.addEventListener("click", () => {
       // Switched off, the choice goes with it: it would keep the boxes on screen.
       const on = this.wlPick || this._wlPicking, chosen = { recorder: this.excludeSel, policies: this.polSel, batteries: this.batSel, autopause: this.apSel, reminders: this.remSel }[this.view];
@@ -16981,7 +16983,12 @@ class BatteryCareMixin {
     catch (_) { return iso; }
   }
 
-  remToday() { return new Date().toISOString().slice(0, 10); }
+  // The day it is for Home Assistant, which counts the days of the reminders.
+  remToday() {
+    const zone = this._hass?.config?.time_zone;
+    try { if (zone) return new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); } catch (_) { /* an unknown zone: the day in UTC */ }
+    return new Date().toISOString().slice(0, 10);
+  }
 
   remAddDays(iso, n) { return new Date(Date.parse(`${iso}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10); }
 
@@ -17133,7 +17140,7 @@ class BatteryCareMixin {
     }));
     root.querySelectorAll("[data-rem-done]").forEach(el => el.addEventListener("click", () => this.reminderCall({ action: "done", reminder_id: el.dataset.remDone })));
     const remSel = () => (this.remSel ||= new Set());
-    root.querySelectorAll("[data-rem-sel]").forEach(el => el.onchange = () => { this.pickRows("reminders", el.dataset.remSel, el.checked, remSel(), this._remVisible); this.render(); });
+    root.querySelectorAll("[data-rem-sel]").forEach(el => el.onchange = () => { this.pickRows("reminders", el.dataset.remSel, el.checked, remSel(), [...root.querySelectorAll("[data-rem-sel]")].map(x => x.dataset.remSel)); this.render(); });
     const remPage = root.querySelector("[data-rem-page]");
     if (remPage) { remPage.indeterminate = remPage.hasAttribute("data-partial"); remPage.onchange = ev => { (this._remVisible || []).forEach(id => (ev.target.checked ? remSel().add(id) : remSel().delete(id))); this.render(); }; }
     root.querySelector("[data-rem-clear]")?.addEventListener("click", () => { remSel().clear(); this.render(); });
@@ -17189,14 +17196,14 @@ class RemindersNewMixin {
     if (!all.length) return this.worklist({ ...page, items: [], state: `<div class="emptymsg"><ha-icon icon="mdi:calendar-clock-outline"></ha-icon>${this.t("remEmpty")}</div>` });
     const points = [...all].sort((a, b) => a.days_left - b.days_left || a.name.localeCompare(b.name, this.lang)).map(r => this.remPoint(r));
     const items = this.selOnlyOn("reminders", sel.size) ? points.filter(item => sel.has(item.id)) : points, due = all.filter(r => r.state === "due").length, next = points.find(item => item.level !== "now");
-    this._remVisible = items.map(item => item.id);
+    const failed = this.remError ? this.notice("err", this.remError) : "";
     return this.worklist({
       ...page, items, title: this.t("rmHead"), hint: this.t("rmHint"), goodName: this.t("rmLater"),
       sub: due ? this.tCount("rmSubDue", due) : next ? this.t("rmSubNext", { name: next.name, when: next.value }) : "",
       levels: { now: this.t("rmNow"), soon: this.t("rmSoon"), good: this.t("rmGood") },
       sorts: [{ key: "every", label: "remColEvery", dir: "asc", get: item => item.every }, { key: "last", label: "remColLast", dir: "desc", get: item => item.last }],
       exporter: { name: "reminders", header: [this.t("remColName"), this.t("remColEvery"), this.t("remColLast"), this.t("remColDue"), this.t("remFNote")], rows: list => list.map(item => [item.name, item.every, item.last, item.due, item.note]) },
-      picking: sel.size > 0, bulk: () => this.remSelBar(), note: this.remError ? this.notice("err", this.remError) : "", side: this.remMonthsCard(all),
+      picking: sel.size > 0, bulk: () => this.remSelBar(), note: failed, alert: failed, side: this.remMonthsCard(all),
     });
   }
 
@@ -24220,7 +24227,7 @@ class BatteryTableMixin {
 
 // StorageNewMixin: storage and system in the shared frame (33-worklist.js): the figures, the tables of each tab and beside them
 // how fast the disk fills. The tables, the starts and the reading are those of 73-system.js and 74-starts.js.
-const DISK_MIN_DAYS = 5, DISK_MIN_RISE = 0.5, DISK_FAR_DAYS = 365;
+const DISK_MIN_DAYS = 5, DISK_MIN_RISE = 0.5, DISK_FAR_DAYS = 365, DISK_JUMP = 0.75;
 
 class StorageNewMixin {
   storageViewNew() {
@@ -24260,12 +24267,15 @@ class StorageNewMixin {
   }
 
   /* How much the disk gains per day and how long it lasts that way: the mean of the last day against that of the first.
-     null: not measured for long enough. perDay 0: hardly moves. days null: no end in sight. */
+     null: not measured for long enough. perDay 0: hardly moves. days null: no end in sight.
+     jump: two days that follow each other carry most of it (a backup, a download), so it says nothing about the days to come. */
   diskOutlook(history, disk) {
     const rows = (history?.points || []).filter(p => Number.isFinite(p[0]) && Number.isFinite(p[1])), first = rows[0]?.[0], last = rows[rows.length - 1]?.[0];
     if (!disk?.total || !rows.length || last - first < DISK_MIN_DAYS * 86400) return null;
     const mean = (list, col) => list.reduce((sum, p) => sum + p[col], 0) / list.length, a = rows.filter(p => p[0] - first <= 86400), b = rows.filter(p => last - p[0] <= 86400), rise = mean(b, 1) - mean(a, 1);
     if (rise < DISK_MIN_RISE) return { perDay: 0, days: null };
+    const dayMeans = Array.from({ length: Math.ceil((last - first) / 86400) }, (_, i) => rows.filter(p => p[0] - first >= i * 86400 && (p[0] - first < (i + 1) * 86400 || last - first <= (i + 1) * 86400))).filter(d => d.length).map(d => mean(d, 1));
+    if (dayMeans.some((v, i) => i && v - dayMeans[Math.max(0, i - 2)] >= rise * DISK_JUMP)) return { perDay: 0, days: null, jump: true };
     const perDay = ((rise / 100) * disk.total) / ((mean(b, 0) - mean(a, 0)) / 86400), days = Number.isFinite(disk.free) ? Math.floor(disk.free / perDay) : null;
     return { perDay, days: days !== null && days <= DISK_FAR_DAYS ? days : null };
   }
@@ -24273,7 +24283,7 @@ class StorageNewMixin {
   stDiskCard(r) {
     const disk = r.disk || {}, h = r.history, rows = (h?.points || []).filter(p => Number.isFinite(p[1])), outlook = this.diskOutlook(h, disk);
     if (disk.percent === null || disk.percent === undefined) return "";
-    const figure = !outlook ? this.ovFigure(this.sysPercent(disk.percent), this.t("stMeasuring")) : !outlook.perDay ? this.ovFigure(this.t("stFlat"))
+    const figure = !outlook ? this.ovFigure(this.sysPercent(disk.percent), this.t("stMeasuring")) : outlook.jump ? this.ovFigure(this.t("stJump"), this.t("stJumpSub")) : !outlook.perDay ? this.ovFigure(this.t("stFlat"))
       : this.ovFigure(this.t("stPerDay", { n: this.formatBytes(outlook.perDay) }), outlook.days !== null ? this.tCount("stLasts", outlook.days) : Number.isFinite(disk.free) ? this.t("stFar") : "", outlook.days !== null && outlook.days < 30 ? "warn" : "");
     const chart = rows.length < OV_CHART_MIN || (h?.span || 0) < 3600 ? this.ovBuilding("sysLineBuilding") : this.stLines(rows, h, [{ name: this.t("stDisk"), values: rows.map(p => p[1]) }], SYS_RED_PERCENT);
     return this.ovChartCard(this.t("stDisk"), 'data-jump="recorder"', this.t("recorder"), `${figure}${chart}`);
@@ -24299,12 +24309,12 @@ class StorageNewMixin {
 
 Object.assign(TEXT.de, {
   stDisk: "Datenträger", stFreeOf: "{free} frei von {total}", stSwap: "Auslagerung {pct}", stUsual: "Sonst im Schnitt {x}", stUsed: "{n} belegt", stFolderHint: "Was in /config liegt", stMisc: "Karten, Blueprints und weitere Dateien", stMiscHint: "Was in keinem der bekannten Ordner liegt",
-  stMeasuring: "Die Zunahme wird noch gemessen", stFlat: "Kaum verändert", stPerDay: "+{n} am Tag", stLasts: "reicht so noch etwa {n} Tage", stLasts1: "reicht so noch etwa 1 Tag", stFar: "reicht so noch länger als ein Jahr",
+  stMeasuring: "Die Zunahme wird noch gemessen", stFlat: "Kaum verändert", stJump: "Zuletzt auf einmal mehr", stJumpSub: "noch kein Trend", stPerDay: "+{n} am Tag", stLasts: "reicht so noch etwa {n} Tage", stLasts1: "reicht so noch etwa 1 Tag", stFar: "reicht so noch länger als ein Jahr",
   stClean: "Lässt sich aufräumen", stCleanSub: "Karten, für die Housekeeper keine Verwendung findet", stMissing: "Karte eingetragen, Datei fehlt", stDouble: "Karte doppelt eingetragen", stUnused: "Kein Dashboard nutzt sie",
 });
 Object.assign(TEXT.en, {
   stDisk: "Disk", stFreeOf: "{free} free of {total}", stSwap: "Swap {pct}", stUsual: "On average {x} otherwise", stUsed: "{n} in use", stFolderHint: "What is in /config", stMisc: "Cards, blueprints and other files", stMiscHint: "What is in none of the known folders",
-  stMeasuring: "The growth is still being measured", stFlat: "Hardly changed", stPerDay: "+{n} a day", stLasts: "lasts about {n} more days that way", stLasts1: "lasts about 1 more day that way", stFar: "lasts more than a year that way",
+  stMeasuring: "The growth is still being measured", stFlat: "Hardly changed", stJump: "More all at once lately", stJumpSub: "no trend yet", stPerDay: "+{n} a day", stLasts: "lasts about {n} more days that way", stLasts1: "lasts about 1 more day that way", stFar: "lasts more than a year that way",
   stClean: "Can be cleaned up", stCleanSub: "Cards Housekeeper finds no use for", stMissing: "Card registered, file missing", stDouble: "Card registered twice", stUnused: "No dashboard uses it",
 });
 
@@ -24533,7 +24543,7 @@ class SystemMixin {
     const sum = items => items.reduce((total, x) => total + (x.bytes || 0), 0);
     const bytes = [sum(r.cards), sum(r.blueprints), sum(other) + (r.other_rest?.bytes || 0)], max = Math.max(...bytes);
     // Folded, except the cards while one is missing; the row itself shows what the part takes, as a bar against the largest part.
-    const part = (title, body, count, index) => this.fold(`sysmisc_${index}`, { tone: index === 0 && r.cards.some(c => c.status === "missing") ? "red" : "mute", title: this.esc(this.t(title)), pill: this.formatNumber(count), meter: `<span class="dbshare">${this.sysShare(bytes[index], max)}<b>${this.esc(this.formatBytes(bytes[index]))}</b></span>` }, body, index === 0 && (r.cards.some(c => c.status === "missing") || (!this.isClassic() && Object.keys(this.lvState("syscards", "status", "asc").f).length > 0)));
+    const part = (title, body, count, index) => this.fold(`sysmisc_${index}`, { tone: index === 0 && r.cards.some(c => c.status === "missing") ? "red" : "mute", title: this.esc(this.t(title)), pill: this.formatNumber(count), meter: `<span class="dbshare">${this.sysShare(bytes[index], max)}<b>${this.esc(this.formatBytes(bytes[index]))}</b></span>` }, body, index === 0 && r.cards.some(c => c.status === "missing"));
     return `${part("sysTabCards", this.sysCards(r.cards), r.cards.length, 0)}${part("sysTabBlueprints", this.sysBlueprints(r.blueprints), r.blueprints.length, 1)}${part("sysSecOther", this.sysOther(other, r.other_rest), other.length + (r.other_rest?.count || 0), 2)}`;
   }
 
@@ -29029,6 +29039,7 @@ class MonitorMixin {
   monitorShow(id) {
     if (this.isClassic()) { this.monitorSelected = id; return; }
     this.monitorSelected = null; this.monitorFilter = ""; this.wlOpen = id; this._wlFor = this.wlLevel = "";
+    Object.assign(this.lvState("wl_monitor_list", "rank", "asc"), { q: "", f: {} });
   }
 
   monitorDetail() {

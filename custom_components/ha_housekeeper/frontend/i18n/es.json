@@ -9075,7 +9075,6 @@
 "hlOpenHint": "Allí pone qué hacer.",
 "hlSame": "La misma comprobación en el periodo",
 "hlNotable": "Llama la atención",
-"hlAgain": "Vuelve a ser un problema una y otra vez",
 "hlLongest": "Fallo más largo",
 "stDisk": "Disco",
 "stFreeOf": "{free} libres de {total}",
@@ -9123,5 +9122,8 @@
 "chSince1": "{d} en 1 día",
 "chBase": "¿Con qué comparar?",
 "chBaseSub": "El último análisis de cada día se conserva {days} días; tus puntos, hasta que los borres",
-"chChosen": "elegido"
+"chChosen": "elegido",
+"stJump": "Últimamente más de golpe",
+"stJumpSub": "aún no es una tendencia",
+"hlAgain": "Esta semana ha vuelto a ser un problema una y otra vez"
 }

@@ -56,12 +56,13 @@ class ChangesNewMixin {
   }
 
   changeDetail(p, state, why) {
-    const key = f => f.key || (this.data?.findings || []).find(x => x.rule_id === f.rule_id && x.object_id === f.object_id)?.key || "", jump = f => (key(f) ? `data-jump="findingsNav" data-jump-finding="${this.esc(key(f))}"` : "");
+    // A finding put aside is not in the open list: no way there.
+    const listed = f => (this.data?.findings || []).find(x => (f.key ? x.key === f.key : x.rule_id === f.rule_id && x.object_id === f.object_id)), key = f => (f.ignored || listed(f)?.ignored ? "" : f.key || listed(f)?.key || ""), first = p.new.find(f => key(f)), jump = f => (key(f) ? `data-jump="findingsNav" data-jump-finding="${this.esc(key(f))}"` : "");
     const lines = (title, list, sub) => (list.length ? `<div class="fxq"><h3>${this.t(title)}</h3>${list.map(f => this.wlLine(this.findingTitle(f), sub ? sub(f) : "", "", title === "newFindings" && list.length > 1 ? jump(f) : "")).join("")}</div>` : "");
     return {
       figure: this.t(p.type), object: this.findObject(p.key) ? p.key : "",
       what: [p.new.length && !p.add ? this.t("chWhatNew") : "", p.status ? this.t("chWhatState", { from: this.esc(this.t(p.status.from)), to: this.esc(this.t(p.status.to)) }) : "", p.done.length ? this.t("chWhatDone") : "", p.ended.length ? this.t("chWhatEnded") : "", p.add ? this.t("chWhatAdd") : "", p.gone ? this.t("chWhatGone") : ""].filter(Boolean),
-      action: p.new.length && key(p.new[0]) ? `<button type="button" class="btn primary" ${jump(p.new[0])}>${this.t("chOpenFinding")}</button><p>${this.t("hlOpenHint")}</p>` : "",
+      action: first ? `<button type="button" class="btn primary" ${jump(first)}>${this.t("chOpenFinding")}</button><p>${this.t("hlOpenHint")}</p>` : "",
       extra: `${lines("newFindings", p.new)}${lines("resolvedFindings", p.done)}${lines("endedFindings", p.ended, why)}`,
       facts: [[this.t("chState"), this.esc(state)], [this.t("chId"), `<span class="mono">${this.esc(p.oid)}</span>`]],
     };

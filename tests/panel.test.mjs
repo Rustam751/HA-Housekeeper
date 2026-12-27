@@ -114,6 +114,8 @@ test("home functions show what is impaired first and what they rely on", () => {
   let html = el.monitorView();
   assert.equal(`${rows(html)} ${levels(html)}`, "bad,open,gap,ok,off now2,soon1,good2");
   assert.match(html, /<b>7 h<\/b>/); assert.ok(!html.includes("undefined"));
+  el.lv.wl_monitor_list.q = "F ok"; el.monitorShow("bad"); el.monitorView();
+  assert.equal(el.wlOpen, "bad", "a search left over does not hide the function asked for"); el.wlOpen = "";
   assert.match(html, /config_entry:e1: paused/i, "a paused integration is no defect of its own");
   assert.ok(html.includes("Much depends on this") && html.includes('data-object="entity:sensor.b"') && !/class="wlline" data-object="entity:sensor\.a"/.test(html), "only switched on functions count");
   el.monitorFilter = "problem"; html = el.monitorView();
@@ -2850,6 +2852,8 @@ test("auto-pause names what will not come back by itself first", () => {
   el.wlOpen = ""; el.apSel = new Set(["run", "gone"]);
   assert.match(el.autoPausePage(), /fxselbar[\s\S]*data-ap-bulk="try"[\s\S]*data-ap-bulk="resume"[\s\S]*data-ap-bulk="never"/);
   assert.equal([...el.apSel].join(), "run");
+  el.autoPause = { ...data, paused: [held("run")] }; assert.ok(el.autoPausePage().includes("data-ap-selclear"), "a selection can always be taken back");
+  el.autoPause = data;
   el.folds = { ...el.folds, ap_settings: true };
   const input = { dataset: { apNum: "attempts" }, value: "77" };
   shadow.querySelectorAll = s => (s === "[data-ap-num]" ? [input] : []);
@@ -2874,8 +2878,15 @@ test("reminders show what is due and what comes in the next months", async () =>
   el.data.reminders[4].history.pop(); assert.ok(!el.remindersView().includes("On average"), "one gap is no average");
   await el.reminderCallNow({ action: "done", reminder_id: "late" });
   assert.equal(el.wlOpen, "zero", "the next one that waits opens");
+  el._fxMode = "single"; el.remError = "no way"; assert.ok(el.remindersView().includes("no way"), "a failed action shows on a phone too");
+  el._fxMode = "split"; el.remError = "";
+  el._hass.config = { time_zone: "Pacific/Kiritimati" }; const east = el.remToday(); el._hass.config = { time_zone: "Pacific/Pago_Pago" };
+  assert.ok(east > el.remToday(), "the day of Home Assistant, not of Greenwich"); el._hass.config = undefined;
   el.setListFilter("reminders", "state", "due");
   assert.equal(rows(el.remindersView()), "late,zero");
+  const boxes = ["later", "one", "far"].map(id => ({ dataset: { remSel: id }, checked: true })), root = { querySelectorAll: s => (s === "[data-rem-sel]" ? boxes : []), querySelector: () => null };
+  el.remSel = new Set(); el.bindBatteryCare(root); boxes[0].onchange(); el._shift = true; boxes[1].onchange(); el._shift = false;
+  assert.equal([...el.remSel].sort().join(), "later,one", "Shift picks what stands between, in the order shown");
   el.wlLevel = ""; el.remSel = new Set(["zero"]);
   assert.match(el.remindersView(), /fxselbar[\s\S]*data-rem-done-picked >/);
   el.data.reminders = [];
@@ -2910,6 +2921,8 @@ test("the history opens on its days and still finds flapping, updates and one ch
   assert.equal(`${el.wlOpen} ${Object.keys(st.f)}`, "late ", "an entry opens also when a filter hid it");
   el.clCheck = "backup/last_run"; html = el.checkLogView();
   assert.ok(rows(html).join() === "back,late" && html.includes("Only: ") && html.includes("data-cl-check-off"));
+  const strip = { dataset: { wlFilter: "kind|flap" }, closest: s => s === ".fxside" }, root = { querySelectorAll: s => (s === "[data-wl-filter]" ? [strip] : []), querySelector: () => null };
+  st.f = {}; el.bindWorklist(root); strip.onclick(); assert.equal(`${el.clCheck}|${rows(el.checkLogView())}`, "|flap", "a card beside the list leaves the single check"); st.f = {};
   el.clCheck = ""; el.wlOpen = "late"; el.checkLog = { ...log, entries: log.entries.map(e => (e.id === "late" ? { ...e, dismissed: "restart" } : e)) };
   html = el.checkLogView();
   assert.ok(cells(html).startsWith("problem 0") && el.wlOpen === "late" && html.includes("False alarm · restart") && html.includes("data-cl-unmark"));
@@ -2924,6 +2937,8 @@ test("storage says how fast the disk fills only when it clearly does", () => {
   assert.ok(Math.abs(grows.perDay / GB - 1.9 / 7) < 0.03 && grows.days > 72 && grows.days < 95, JSON.stringify(grows));
   for (const [h, d, want] of [[history(77, 77.2, 7, 0.3), disk, { perDay: 0, days: null }], [history(80, 77, 7), disk, { perDay: 0, days: null }], [history(70, 77, 3), disk, null], [history(70, 77, 7), {}, null], [null, disk, null], [{ points: [] }, disk, null]]) assert.equal(JSON.stringify(el.diskOutlook(h, d)), JSON.stringify(want));
   assert.equal(el.diskOutlook(history(76.9, 77.5, 7), { ...disk, free: 90 * GB }).days, null, "more than a year is no date");
+  const step = at => { const h = history(75, 75, 7); h.points = h.points.map((p, i) => [p[0], i < at ? 75 : 80, ...p.slice(2)]); return el.diskOutlook(h, disk); };
+  for (const at of [80, 72, 40, 14]) assert.equal(`${step(at).days} ${step(at).jump}`, "null true", `one jump is no trend (${at})`);
   el.data = DATA; el.view = "storage"; el.prefs.pages = "new"; el._fxMode = "split"; el.render = () => {};
   const st = el.sysState("storage"), starts = el.sysState("starts"); st.requested = starts.requested = true;
   const card = (url, status) => ({ url, type: "module", status, bytes: status === "missing" ? null : 2048 });
@@ -2938,6 +2953,9 @@ test("storage says how fast the disk fills only when it clearly does", () => {
   assert.match(html, /data-jump-tab="misc" data-jump-lf="syscards\|status\|unused"/);
   (el.viewTab ||= {}).storage = "misc"; el.setListFilter("syscards", "status", "unused"); html = el.storageView();
   assert.ok(html.includes("/local/b.js") && !html.includes("/local/c.js"), "the way to the cards that nothing uses");
+  st.data.cards.shift(); st.data.disk = {}; el.setListFilter("syscards", "status", ""); html = el.storageView();
+  assert.ok(html.includes("/local/c.js") && html.includes("wlcells"), "without the filter the cards stay open, and the figures stay without a card beside them");
+  st.data.disk = disk;
   el.viewTab.storage = "starts"; html = el.storageView();
   assert.ok(html.includes("cx-bars") && !html.includes('data-jump-tab="starts"'), "no way to where one already is");
   starts.data.starts[0].boot_s = 41; assert.ok(cells(el.storageView()).endsWith("whenever 41 s"));
@@ -2961,6 +2979,7 @@ test("the comparison names each object once with everything that changed", () =>
   assert.ok(line.includes(el.t("unavailable")) && line.includes("→"), "the finding and the state in one line");
   assert.ok((html.match(/data-baseline="/g) || []).length === 5 && html.includes("Before &lt;i&gt;") && html.includes('data-pin-del="p1"') && html.includes('id="baseline"') && html.includes("data-history-all") && html.includes("<polyline"));
   el.wlOpen = "device:d1"; assert.match(el.changesView(), /btn primary" data-jump="findingsNav" data-jump-finding="device\.unavailable\|d1"/);
+  el.data.findings.at(-1).ignored = true; assert.ok(!el.changesView().includes("data-jump-finding=\"device"), "no way to a finding the list does not show"); el.data.findings.at(-1).ignored = false;
   el.wlOpen = "";
   const jump = { dataset: { jump: "changes", jumpChanges: "resolvedFindings" }, addEventListener: (_, fn) => { jump.click = fn; }, closest: () => null };
   shadow.querySelectorAll = s => (s.includes("[data-jump]") ? [jump] : []); el.compareBaseline = "s3"; el.bind();

@@ -9075,7 +9075,6 @@
 "hlOpenHint": "Lì c’è scritto cosa fare.",
 "hlSame": "Lo stesso controllo nel periodo",
 "hlNotable": "Salta all’occhio",
-"hlAgain": "Torna di continuo a essere un problema",
 "hlLongest": "Guasto più lungo",
 "stDisk": "Disco",
 "stFreeOf": "{free} liberi su {total}",
@@ -9123,5 +9122,8 @@
 "chSince1": "{d} in 1 giorno",
 "chBase": "Con cosa confrontare?",
 "chBaseSub": "L’ultima scansione di ogni giorno resta {days} giorni, i tuoi punti finché non li elimini",
-"chChosen": "scelto"
+"chChosen": "scelto",
+"stJump": "Di recente di più tutto in una volta",
+"stJumpSub": "ancora nessuna tendenza",
+"hlAgain": "Questa settimana è tornato più volte un problema"
 }

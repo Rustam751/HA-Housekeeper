@@ -9075,7 +9075,6 @@
 "hlOpenHint": "那里写明了该怎么做。",
 "hlSame": "该时间段内的同一检查",
 "hlNotable": "值得注意",
-"hlAgain": "反复出现问题",
 "hlLongest": "最长故障",
 "stDisk": "磁盘",
 "stFreeOf": "共 {total}，剩余 {free}",
@@ -9123,5 +9122,8 @@
 "chSince1": "1 天内 {d}",
 "chBase": "与什么对比？",
 "chBaseSub": "每天的最后一次扫描保留 {days} 天，你自己的扫描点保留到你删除为止",
-"chChosen": "已选择"
+"chChosen": "已选择",
+"stJump": "最近一次性增加",
+"stJumpSub": "还不是趋势",
+"hlAgain": "本周反复出现问题"
 }

@@ -1,6 +1,6 @@
 // StorageNewMixin: storage and system in the shared frame (33-worklist.js): the figures, the tables of each tab and beside them
 // how fast the disk fills. The tables, the starts and the reading are those of 73-system.js and 74-starts.js.
-const DISK_MIN_DAYS = 5, DISK_MIN_RISE = 0.5, DISK_FAR_DAYS = 365;
+const DISK_MIN_DAYS = 5, DISK_MIN_RISE = 0.5, DISK_FAR_DAYS = 365, DISK_JUMP = 0.75;
 
 class StorageNewMixin {
   storageViewNew() {
@@ -40,12 +40,15 @@ class StorageNewMixin {
   }
 
   /* How much the disk gains per day and how long it lasts that way: the mean of the last day against that of the first.
-     null: not measured for long enough. perDay 0: hardly moves. days null: no end in sight. */
+     null: not measured for long enough. perDay 0: hardly moves. days null: no end in sight.
+     jump: two days that follow each other carry most of it (a backup, a download), so it says nothing about the days to come. */
   diskOutlook(history, disk) {
     const rows = (history?.points || []).filter(p => Number.isFinite(p[0]) && Number.isFinite(p[1])), first = rows[0]?.[0], last = rows[rows.length - 1]?.[0];
     if (!disk?.total || !rows.length || last - first < DISK_MIN_DAYS * 86400) return null;
     const mean = (list, col) => list.reduce((sum, p) => sum + p[col], 0) / list.length, a = rows.filter(p => p[0] - first <= 86400), b = rows.filter(p => last - p[0] <= 86400), rise = mean(b, 1) - mean(a, 1);
     if (rise < DISK_MIN_RISE) return { perDay: 0, days: null };
+    const dayMeans = Array.from({ length: Math.ceil((last - first) / 86400) }, (_, i) => rows.filter(p => p[0] - first >= i * 86400 && (p[0] - first < (i + 1) * 86400 || last - first <= (i + 1) * 86400))).filter(d => d.length).map(d => mean(d, 1));
+    if (dayMeans.some((v, i) => i && v - dayMeans[Math.max(0, i - 2)] >= rise * DISK_JUMP)) return { perDay: 0, days: null, jump: true };
     const perDay = ((rise / 100) * disk.total) / ((mean(b, 0) - mean(a, 0)) / 86400), days = Number.isFinite(disk.free) ? Math.floor(disk.free / perDay) : null;
     return { perDay, days: days !== null && days <= DISK_FAR_DAYS ? days : null };
   }
@@ -53,7 +56,7 @@ class StorageNewMixin {
   stDiskCard(r) {
     const disk = r.disk || {}, h = r.history, rows = (h?.points || []).filter(p => Number.isFinite(p[1])), outlook = this.diskOutlook(h, disk);
     if (disk.percent === null || disk.percent === undefined) return "";
-    const figure = !outlook ? this.ovFigure(this.sysPercent(disk.percent), this.t("stMeasuring")) : !outlook.perDay ? this.ovFigure(this.t("stFlat"))
+    const figure = !outlook ? this.ovFigure(this.sysPercent(disk.percent), this.t("stMeasuring")) : outlook.jump ? this.ovFigure(this.t("stJump"), this.t("stJumpSub")) : !outlook.perDay ? this.ovFigure(this.t("stFlat"))
       : this.ovFigure(this.t("stPerDay", { n: this.formatBytes(outlook.perDay) }), outlook.days !== null ? this.tCount("stLasts", outlook.days) : Number.isFinite(disk.free) ? this.t("stFar") : "", outlook.days !== null && outlook.days < 30 ? "warn" : "");
     const chart = rows.length < OV_CHART_MIN || (h?.span || 0) < 3600 ? this.ovBuilding("sysLineBuilding") : this.stLines(rows, h, [{ name: this.t("stDisk"), values: rows.map(p => p[1]) }], SYS_RED_PERCENT);
     return this.ovChartCard(this.t("stDisk"), 'data-jump="recorder"', this.t("recorder"), `${figure}${chart}`);
@@ -79,11 +82,11 @@ class StorageNewMixin {
 
 Object.assign(TEXT.de, {
   stDisk: "Datenträger", stFreeOf: "{free} frei von {total}", stSwap: "Auslagerung {pct}", stUsual: "Sonst im Schnitt {x}", stUsed: "{n} belegt", stFolderHint: "Was in /config liegt", stMisc: "Karten, Blueprints und weitere Dateien", stMiscHint: "Was in keinem der bekannten Ordner liegt",
-  stMeasuring: "Die Zunahme wird noch gemessen", stFlat: "Kaum verändert", stPerDay: "+{n} am Tag", stLasts: "reicht so noch etwa {n} Tage", stLasts1: "reicht so noch etwa 1 Tag", stFar: "reicht so noch länger als ein Jahr",
+  stMeasuring: "Die Zunahme wird noch gemessen", stFlat: "Kaum verändert", stJump: "Zuletzt auf einmal mehr", stJumpSub: "noch kein Trend", stPerDay: "+{n} am Tag", stLasts: "reicht so noch etwa {n} Tage", stLasts1: "reicht so noch etwa 1 Tag", stFar: "reicht so noch länger als ein Jahr",
   stClean: "Lässt sich aufräumen", stCleanSub: "Karten, für die Housekeeper keine Verwendung findet", stMissing: "Karte eingetragen, Datei fehlt", stDouble: "Karte doppelt eingetragen", stUnused: "Kein Dashboard nutzt sie",
 });
 Object.assign(TEXT.en, {
   stDisk: "Disk", stFreeOf: "{free} free of {total}", stSwap: "Swap {pct}", stUsual: "On average {x} otherwise", stUsed: "{n} in use", stFolderHint: "What is in /config", stMisc: "Cards, blueprints and other files", stMiscHint: "What is in none of the known folders",
-  stMeasuring: "The growth is still being measured", stFlat: "Hardly changed", stPerDay: "+{n} a day", stLasts: "lasts about {n} more days that way", stLasts1: "lasts about 1 more day that way", stFar: "lasts more than a year that way",
+  stMeasuring: "The growth is still being measured", stFlat: "Hardly changed", stJump: "More all at once lately", stJumpSub: "no trend yet", stPerDay: "+{n} a day", stLasts: "lasts about {n} more days that way", stLasts1: "lasts about 1 more day that way", stFar: "lasts more than a year that way",
   stClean: "Can be cleaned up", stCleanSub: "Cards Housekeeper finds no use for", stMissing: "Card registered, file missing", stDouble: "Card registered twice", stUnused: "No dashboard uses it",
 });

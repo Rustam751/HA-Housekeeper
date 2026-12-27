@@ -10,14 +10,14 @@ class RemindersNewMixin {
     if (!all.length) return this.worklist({ ...page, items: [], state: `<div class="emptymsg"><ha-icon icon="mdi:calendar-clock-outline"></ha-icon>${this.t("remEmpty")}</div>` });
     const points = [...all].sort((a, b) => a.days_left - b.days_left || a.name.localeCompare(b.name, this.lang)).map(r => this.remPoint(r));
     const items = this.selOnlyOn("reminders", sel.size) ? points.filter(item => sel.has(item.id)) : points, due = all.filter(r => r.state === "due").length, next = points.find(item => item.level !== "now");
-    this._remVisible = items.map(item => item.id);
+    const failed = this.remError ? this.notice("err", this.remError) : "";
     return this.worklist({
       ...page, items, title: this.t("rmHead"), hint: this.t("rmHint"), goodName: this.t("rmLater"),
       sub: due ? this.tCount("rmSubDue", due) : next ? this.t("rmSubNext", { name: next.name, when: next.value }) : "",
       levels: { now: this.t("rmNow"), soon: this.t("rmSoon"), good: this.t("rmGood") },
       sorts: [{ key: "every", label: "remColEvery", dir: "asc", get: item => item.every }, { key: "last", label: "remColLast", dir: "desc", get: item => item.last }],
       exporter: { name: "reminders", header: [this.t("remColName"), this.t("remColEvery"), this.t("remColLast"), this.t("remColDue"), this.t("remFNote")], rows: list => list.map(item => [item.name, item.every, item.last, item.due, item.note]) },
-      picking: sel.size > 0, bulk: () => this.remSelBar(), note: this.remError ? this.notice("err", this.remError) : "", side: this.remMonthsCard(all),
+      picking: sel.size > 0, bulk: () => this.remSelBar(), note: failed, alert: failed, side: this.remMonthsCard(all),
     });
   }
 
