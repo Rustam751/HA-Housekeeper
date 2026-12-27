@@ -1191,6 +1191,7 @@ class CleanupMixin {
 
   // Tasks that fix something that stays. A tile opens the assistant for one task; the plan is finished in the same view.
   repairView() {
+    if (!this.isClassic()) return this.repairViewNew();
     this.ensureJournal(); this.ensureSensorWatch(); this.followRepairs();
     const task = REPAIR_TASKS.some(([kind]) => kind === this.repairTask) ? this.repairTask : null;
     const scan = this.counterScan, found = this.serrTotal();

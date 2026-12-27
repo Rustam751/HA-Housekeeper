@@ -34,7 +34,7 @@ class SensorErrorsMixin {
       if (polled) { this.followWatch(); return; } // a short break of the connection: ask again
       this.counterError = this.errText(err); this.counterLoading = false;
     }
-    if (!polled || this.view === "overview" || (this.view === "repair" && this.repairTask === "repair_counter" && !this.su)) this.render();
+    if (!polled || this.view === "overview" || (this.view === "repair" && !this.su && (this.repairTask === "repair_counter" || (!this.repairTask && !this.isClassic())))) this.render();
   }
 
   takeWatch(w) {
@@ -116,6 +116,8 @@ class SensorErrorsMixin {
 
   // Opens a sensor at what was found. The list knows the last year, so the whole recording is checked here.
   async openSensor(id, refresh = false) {
+    // In the new form the sensor stands in the place of the list, and the way back leads to its entry.
+    if (!this.isClassic()) { this.repairTask = "repair_counter"; if (this.counterScan?.items?.some(i => i.statistic_id === id)) this.wlOpen = `s:${id}`; }
     this.counterOpen = id; this.counterId = ""; this.counterRangeReq = null; this.cleanupError = "";
     const known = (this.counterScan?.items || []).find(i => i.statistic_id === id);
     const su = this.su = { id, check: null, finding: -1, whole: false, hand: false, level: "year", at: Date.now() / 1000, until: null, show: "", data: null, facts: null, about: null, loading: true, error: "", run: 0 };
@@ -130,7 +132,8 @@ class SensorErrorsMixin {
   // Back in the list, the row one came from has the focus again.
   closeSensor() {
     const id = this.counterOpen, root = this.shadowRoot;
-    this.counterOpen = ""; this.su = null; this.cleanupError = ""; this.render();
+    this.counterOpen = ""; this.su = null; this.cleanupError = ""; if (!this.isClassic()) this.repairTask = null; this.render();
+    if (!this.isClassic()) { ([...(root?.querySelectorAll?.("[data-wl-open]") || [])].find(el => el.dataset.wlOpen === `s:${id}`) || root?.querySelector?.(".fxdet h2, .serrother > summary"))?.focus?.({ preventScroll: true }); return; }
     ([...(root?.querySelectorAll?.("tr[data-serr-open]") || [])].find(el => el.dataset.serrOpen === id) || root?.querySelector?.(".serrother > summary"))?.focus?.({ preventScroll: true });
   }
 
@@ -848,9 +851,19 @@ class SensorErrorsMixin {
     return c ? Math.abs(c.was - c.right) / ({ hPa: 5, mbar: 5, inHg: 0.15, "°F": 1.8 }[unit] || 1) : 0;
   }
 
+  serrWorst(i) { return [...i.findings].sort((a, b) => this.serrRank(b, i.unit) - this.serrRank(a, i.unit))[0]; }
+
+  // How far off it is, in words: "85 kWh too much"; empty when the totals stay as they are.
+  serrShift(f, unit) {
+    const c = this.serrChange(f);
+    if (!c) return "";
+    const word = f.type === "spike" ? (c.was > c.right ? "serrTooHigh" : "serrTooLow") : c.was > c.right ? "serrTooMuch" : "serrTooLittle";
+    return this.t(word, { value: this.serrNum(Math.abs(c.was - c.right), unit) });
+  }
+
   // One row per sensor with its worst finding.
   serrTable(items, lead = "") {
-    const worst = i => [...i.findings].sort((a, b) => this.serrRank(b, i.unit) - this.serrRank(a, i.unit))[0];
+    const worst = i => this.serrWorst(i);
     const error = i => {
       const f = worst(i), unit = i.unit || "", v = this.serrValues(f), more = i.findings.length - 1;
       return `<span class="pill warn">${this.t(`serrType_${f.type}`)}</span>${f.type === "spike" ? "" : `<span class="serrwhat">${this.esc(this.t(f.type === "jump" ? "serrWhatJump" : "serrWhatValue", { was: this.serrNum(v.was, unit), right: this.serrNum(v.right, unit) }))}</span>`}<small class="u-dim u-block">${this.esc(this.serrSpan(f))}${more ? ` · ${this.esc(this.t("serrMore", { count: this.formatNumber(more) }))}` : ""}</small>`;
@@ -858,8 +871,7 @@ class SensorErrorsMixin {
     const impact = i => {
       const f = worst(i), e = f.effect, c = this.serrChange(f), n = v => this.esc(this.serrNum(v, i.unit));
       if (!c) return e ? `<small class="u-dim">${this.t("serrNoImpact")}</small>` : "–"; // the month stays the same, or was not worked out
-      const word = f.type === "spike" ? (c.was > c.right ? "serrTooHigh" : "serrTooLow") : c.was > c.right ? "serrTooMuch" : "serrTooLittle";
-      return `<div class="serrimpact"><strong>${this.t(word, { value: n(Math.abs(c.was - c.right)) })}</strong><small class="u-dim">${c.effect ? `${this.esc(this.serrEffectLabel(e))}: ` : ""}<span class="dswas">${n(c.was)}</span> → <span class="dsnow">${n(c.right)}</span></small></div>`;
+      return `<div class="serrimpact"><strong>${this.esc(this.serrShift(f, i.unit))}</strong><small class="u-dim">${c.effect ? `${this.esc(this.serrEffectLabel(e))}: ` : ""}<span class="dswas">${n(c.was)}</span> → <span class="dsnow">${n(c.right)}</span></small></div>`;
     };
     return this.sysList("counterfound", items, {
       sort: "impact", dir: "desc", empty: "serrNone", cls: "counterfound", lead,

@@ -1280,6 +1280,7 @@ class HAHousekeeperPanel extends HTMLElement {
       if (el.dataset.jumpTab === "provided") { this.cleanupKind = "remove_entity"; this.cleanupSel = new Set(); }
       if (el.dataset.policyHiddenOn !== undefined) this.policyShowHidden = true;
       if (el.dataset.jumpLf) { const [id, name, value] = el.dataset.jumpLf.split("|"); this.setListFilter(id, name, value); }
+      if (!this.isClassic() && this.view === "repair" && el.dataset.jumpTask === "repair_counter") this.repairInto();
       if (!this.isClassic() && this.view === "cleanup") this.cleanupInto(el.dataset.jumpTab, el.dataset.jumpLf === "cleanup|readiness|ready");
       if (el.dataset.jumpBattery) {
         this.batteryFilter = el.dataset.jumpBattery;

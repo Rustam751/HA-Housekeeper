@@ -13981,3 +13981,44 @@ test("every way into cleanup lands at its part", () => {
   const soon = { dataset: { wlShow: "entity:s.q13" } }; el.bindWorklist({ querySelectorAll: q => (q === "[data-wl-show]" ? [soon] : []), querySelector: () => null }); soon.onclick();
   assert.match(el.cleanupView(), /fxdet[\s\S]*data-release="entity:s\.q13"/, "a card opens its entry also past a filter");
 });
+
+test("repair lists wrong values, missing references and silent devices with the tool for each", async () => {
+  const env = panel("en"), { el } = env, T = 1.7e9;
+  const effect = (before, after, period = "month") => ({ period, start: T, end: T + 86400, before, after });
+  const jump = (at, before, after, impact) => ({ type: "jump", bad_first: at, bad_last: at + 3599, counted: before, right: 0, good_before: 1, effect: effect(before, after), impact, suggest: { from: at, to: at + 3599 } });
+  const spike = { type: "spike", bad_first: T, bad_last: T + 60, low: -20, high: 21, good_before: 21, impact: 0.5, effect: effect(-20, 18, "min"), suggest: { from: T, to: T + 60 } };
+  const miss = (user, x = {}) => ({ key: `m:${user}`, rule_id: "automation.missing_entity", object_id: user, classification: "broken_reference", affected_object: "sensor.rain", confidence: 1, first_detected_at: new Date().toISOString(), ...x });
+  const down = (id, x = {}) => ({ key: `d:${id}`, rule_id: "device.down", object_id: id, classification: "unavailable", confidence: 1, first_detected_at: new Date().toISOString(), ...x });
+  el.data = { ...DATA, edges: [], objects: [...["a", "b", "c"].map(x => ({ object_type: "automation", object_id: `automation.${x}`, name: `Auto ${x}`, status: "active" })), ...["dev", "hid", "wat"].map(x => ({ object_type: "device", object_id: x, name: `D ${x}`, status: "unavailable" }))],
+    findings: [miss("automation.a"), miss("automation.b", { suggestions: ["sensor.rain_2"] }), miss("automation.c"), miss("automation.a", { key: "gone", affected_object: "sensor.hidden", ignored: true }), down("dev"), down("hid", { ignored: true }), down("wat", { watching: true, urgency: "none" })] };
+  el._hass = { language: "en", callWS: async msg => (msg.type.endsWith("counter_scan") ? { items: el.counterScan.items, checked: 9 } : {}) };
+  el.journal = []; el.view = "repair"; el.prefs.pages = "new"; el._fxMode = "split"; el.render = () => {}; el.defer = () => {};
+  const rows = html => [...html.matchAll(/data-wl-row="([^"]+)"/g)].map(m => m[1]).join(), cells = html => [...html.matchAll(/data-wl-filter="kind\|(\w+)" aria-pressed="\w+"><b>([^<]+)/g)].map(m => `${m[1]} ${m[2]}`).join();
+  el.sensorWatch = { available: true, enabled: true, last: null, running: null, new: 0, hidden: [] };
+  let html = el.repairView();
+  assert.equal(cells(html), "values –,refs 1,devices 1", "never checked is not the same as nothing found");
+  assert.match(html, /data-counter-scan/); assert.equal(rows(html), "m:sensor.rain,d:dev", "what is hidden or watched is missing");
+  const item = (id, findings, x = {}) => ({ statistic_id: id, name: `N ${id}`, unit: "kWh", findings, ...x });
+  el.counterScan = { available: true, checked: 9, items: [item("sensor.t", [spike], { unit: "°C", kind: "measurement" }), item("sensor.less", [jump(T, 3, 10, 0.2)]), item("sensor.same", [jump(T, 5, 5, 0.1)]), item("sensor.many", [jump(T, 6, 5, 0.3), jump(T + 7200, 90, 5, 0.9), jump(T + 9000, 7, 5, 0.4)])] };
+  el.sensorWatch = { ...el.sensorWatch, new: 2, new_names: ["x"] };
+  html = el.repairView();
+  assert.equal(cells(html), "values 4,refs 1,devices 1"); assert.equal(rows(html), "s:sensor.many,s:sensor.less,s:sensor.same,s:sensor.t,m:sensor.rain,d:dev");
+  assert.equal(el.sensorWatch.new, 0, "the list was shown");
+  const row = id => html.split(`data-wl-row="${id}"`)[1].split('data-wl-row="')[0];
+  assert.match(row("s:sensor.many"), /2 more/); assert.match(row("s:sensor.many"), /85 kWh too much/);
+  assert.match(row("s:sensor.less"), /7 kWh too little/); assert.match(row("s:sensor.t"), /38 °C too low/); assert.doesNotMatch(row("s:sensor.same"), /too much/);
+  assert.match(row("m:sensor.rain"), /3 places/);
+  el.wlOpen = "m:sensor.rain"; html = el.repairView();
+  assert.match(html, /data-act-replace="sensor\.rain" data-repl-new="sensor\.rain_2"/); assert.equal((html.match(/class="wlline" data-object="automation:automation\.[abc]"/g) || []).length, 3);
+  el.wlOpen = "d:dev"; html = el.repairView(); assert.match(html, /class="btn primary" data-act-exchange="dev"/); assert.ok(html.includes(el.t("rwSamePoint")));
+  el.wlOpen = "s:sensor.many"; html = el.repairView(); assert.match(html, /class="btn primary" data-serr-open="sensor\.many"/); assert.match(html, /data-serr-ignore="sensor\.many"/);
+  // The sensor opens its own page; the way back leads to its entry, not to the former table.
+  await el.openSensor("sensor.many"); assert.equal(el.repairTask, "repair_counter"); assert.ok(!el.wlOn()); assert.match(el.repairView(), /data-serr-close/);
+  el.closeSensor(); assert.equal(el.repairTask, null); assert.equal(el.wlOpen, "s:sensor.many"); assert.ok(el.wlOn()); assert.match(el.repairView(), /data-wl-row="s:sensor\.many"/);
+  // A jump to the wrong values opens the list at them, also from within an assistant.
+  el.repairTask = "exchange_device"; html = el.repairView(); assert.match(html, /data-repair-task="exchange_device"/); assert.ok(!html.includes("taskcard"));
+  const jumpTo = { dataset: { jump: "repair", jumpTask: "repair_counter" } }; env.shadow.querySelectorAll = q => (q === "[data-jump]" ? [jumpTo] : []); el.bind(); jumpTo.onclick();
+  html = el.repairView(); assert.equal(el.repairTask, null); assert.equal(rows(html), "s:sensor.many,s:sensor.less,s:sensor.same,s:sensor.t");
+  el.counterScan = { available: false, items: [] }; el.lv.wl_repair_list.f = {}; html = el.repairView();
+  assert.ok(html.includes(el.t("counterNoRecorder"))); assert.match(html, /<b>–<\/b>/); assert.ok(!html.includes("data-counter-scan"));
+});
