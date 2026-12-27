@@ -880,13 +880,33 @@ class HAHousekeeperPanel extends HTMLElement {
 
   // What the scan counted for the views that cost nothing to read; a view without a number is not counted.
   viewCounts() {
-    const found = this.data?.meta?.view_counts || {};
+    const meta = this.data?.meta || {}, found = this.isClassic() ? meta.view_counts || {} : { ...this.viewTodo(meta), runs: meta.view_counts?.runs };
     return Object.fromEntries(["exposure", "dataflow", "secrets", "persons", "runs"].map(v => [v, found[v] || undefined]));
   }
+
+  // What the rebuilt pages ask for: as the scan counted it, or as the page itself shows it when it was read after the scan.
+  viewTodo(meta) {
+    const pages = {
+      exposure: [this.exposure, this.exposureAt, r => this.expoPoints(r)],
+      dataflow: [this._sys?.dataflow?.data, this._sys?.dataflow?.at, r => [...this.accEntryPoints(r), ...(r.apps_available ? this.accAppPoints(r) : []), ...this.accWayPoints(r)]],
+      secrets: [this._sys?.secrets?.data, this._sys?.secrets?.at, r => this.secPoints(r)],
+      persons: [this._sys?.persons?.data, this._sys?.persons?.at, r => [...this.persPoints(r), ...(r.tokens ? this.persTokenPoints(r) : [])]],
+    };
+    const memo = this._todoMemo ||= {}, scanned = Date.parse(meta.scanned_at || "") || 0;
+    return Object.fromEntries(Object.entries(pages).map(([view, [data, at, points]]) => {
+      if (!data || !((Date.parse(at || "") || 0) >= scanned)) return [view, meta.view_todo?.[view]];
+      if (memo[view]?.data !== data) memo[view] = { data, n: points(data).filter(item => item.level !== "good").length };
+      return [view, memo[view].n];
+    }));
+  }
+
+  // Batteries that are low or silent, one for each device: the first level of the rebuilt page. The classic page counts the low ones.
+  batteriesDue() { return this.isClassic() ? this.lowBatteries().length : this.batteryOnePerDevice([...this.batteryRows(), ...this.batteryVoltRows()]).filter(r => r.low || r.unavailable).length; }
 
   // What the number beside a page in the menu counts: the page opens as it was left, the number names its part.
   navCountHint(view, n) {
     if (view === "findingsNav") { const now = this.nowCount(); return this.t(now ? "navCount_findingsNav_now" : "navCount_findingsNav_calm", { n: this.formatNumber(n), now: this.formatNumber(now) }); }
+    if (view === "batteries" && !this.isClassic()) return this.t("navCount_batteriesNow", { n: this.formatNumber(n) });
     const key = ["findingsNav", "batteries", "reminders", "cleanup", "repair", "policies", "exceptions"].includes(view) ? `navCount_${view}` : "navCount_other";
     return this.t(key, { n: this.formatNumber(n) });
   }
@@ -897,7 +917,7 @@ class HAHousekeeperPanel extends HTMLElement {
     const violations = (this.policies?.rules || []).filter(r => r.enabled).reduce((n, r) => n + (r.count || 0), 0);
     const impaired = (this.monitorFunctions?.() || []).filter(f => f.enabled !== false && (f.state === "problem" || f.incident_open)).length;
     const paused = this.autoPause?.paused?.length || 0;
-    const counts = this.data ? { findingsNav: this.findingsTotal() || undefined, batteries: this.lowBatteries().length || undefined, reminders: (this.data.reminders || []).filter(r => r.state === "due").length || undefined, cleanup: this.readyQuarantine() || undefined, repair: this.sensorWatch?.new || undefined, monitor: impaired || undefined, autopause: paused || undefined, policies: violations + missedGoals || undefined, exceptions: this.exceptionsDue() || undefined, ...this.viewCounts() } : {};
+    const counts = this.data ? { findingsNav: this.findingsTotal() || undefined, batteries: this.batteriesDue() || undefined, reminders: (this.data.reminders || []).filter(r => r.state === "due").length || undefined, cleanup: this.readyQuarantine() || undefined, repair: this.sensorWatch?.new || undefined, monitor: impaired || undefined, autopause: paused || undefined, policies: violations + missedGoals || undefined, exceptions: this.exceptionsDue() || undefined, ...this.viewCounts() } : {};
     const status = this.data ? this.navStatus(counts, violations, missedGoals) : {};
     return { counts, status };
   }

@@ -8884,5 +8884,6 @@
 "persTkDo": "Il ne peut être supprimé que dans le profil du compte, sous Sécurité.",
 "persTkDoMine": "Tu peux y supprimer le jeton.",
 "persTkCreated": "Créé",
-"persOpenProfile": "Ouvrir ton profil"
+"persOpenProfile": "Ouvrir ton profil",
+"navCount_batteriesNow": "{n} piles à regarder maintenant"
 }

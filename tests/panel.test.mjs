@@ -12909,3 +12909,27 @@ test("persons stand once with everything that does not fit", async () => {
   html = open("person.ben");
   assert.ok(html.includes(el.t("persUnread")) && !html.includes(el.t("persCardMfa")) && !html.includes('data-view-tab="persons|tokens"') && !html.includes(el.t("persAccountUnknown")));
 });
+
+test("the menu counts what the open form of the page shows", () => {
+  const { el } = systemPanel("en");
+  const battery = (id, state, status = "active") => ({ object_type: "entity", object_id: `sensor.${id}`, name: id, status, device_class: "battery", unit: "%", state });
+  const meta = { ...DATA.meta, scanned_at: "2026-12-26T10:00:00+00:00", view_counts: { exposure: 9, dataflow: 8, secrets: 7, persons: 6, runs: 5 }, view_todo: { exposure: 1, dataflow: 2, secrets: 3, persons: 4 } };
+  el.data = { ...DATA, meta, findings: [], objects: [battery("a", "5"), battery("b", null, "unavailable"), battery("c", "90")] };
+  for (const name of ["dataflow", "secrets", "persons"]) { el.sysState(name).data = null; }
+  const pick = c => ["exposure", "dataflow", "secrets", "persons", "runs", "batteries"].map(v => c[v]), counts = () => pick(el.navFigures().counts);
+  assert.deepEqual(counts(), [9, 8, 7, 6, 5, 1]);
+  el.prefs = { ...el.prefs, pages: "new" };
+  assert.deepEqual(counts(), [1, 2, 3, 4, 5, 2]);
+  assert.equal(el.navCountHint("batteries", 2), el.t("navCount_batteriesNow", { n: 2 }));
+  el.data = { ...el.data, meta: { ...meta, view_todo: undefined } };
+  assert.deepEqual(counts(), [undefined, undefined, undefined, undefined, 5, 2]);
+  // A page read after the scan knows better, one read before it does not.
+  const st = el.sysState("secrets"), entry = (id, known) => ({ entry_id: id, domain: id, title: id, disabled: false, reauth: false, reach: null, secret_new: null, gap_known: known ? { at: "2026-12-26T11:00:00Z" } : null, fields: [{ source: "data", key: "password", kind: "password", set: false }] });
+  el.data = { ...el.data, meta };
+  st.data = { entries: [entry("one", false), entry("two", true)] }; st.at = "2026-12-26T12:00:00.000Z";
+  assert.equal(el.navFigures().counts.secrets, 1);
+  st.data = { entries: [entry("two", true)] };
+  assert.equal(el.navFigures().counts.secrets, undefined);
+  st.at = "2026-12-26T09:00:00.000Z";
+  assert.equal(el.navFigures().counts.secrets, 3);
+});

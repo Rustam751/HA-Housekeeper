@@ -12,7 +12,7 @@ import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
 
-from .access import access_report, entry_reports
+from .access import access_automations, access_report, entry_reports
 from .access_state import REASON_LIMIT
 from .archived import mark as mark_archived
 from .card_resources import is_editable, mark, used_card_types
@@ -111,13 +111,7 @@ async def websocket_access(
     try:
         async with asyncio.timeout(ACCESS_TIMEOUT):
             result = await access_report(
-                hass,
-                scanner.ignored,
-                [
-                    {**item, **(scanner.get_details("automation", item["object_id"]) or {})}
-                    for item in (scanner.snapshot or {}).get("objects", [])
-                    if item["object_type"] == "automation"
-                ],
+                hass, scanner.ignored, access_automations(scanner, scanner.snapshot)
             )
     except Exception as err:
         connection.send_error(msg["id"], "access_failed", f"{type(err).__name__}: {err}")

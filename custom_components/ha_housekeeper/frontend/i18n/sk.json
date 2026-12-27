@@ -9564,5 +9564,6 @@
 "persTkDo": "Vymazať sa dá len v profile účtu, v časti Zabezpečenie.",
 "persTkDoMine": "Tam môžeš token vymazať.",
 "persTkCreated": "Vytvorené",
-"persOpenProfile": "Otvoriť tvoj profil"
+"persOpenProfile": "Otvoriť tvoj profil",
+"navCount_batteriesNow": "Batérie, ktoré si treba pozrieť teraz: {n}"
 }

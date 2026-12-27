@@ -8884,5 +8884,6 @@
 "persTkDo": "只能在该账户的个人资料中的「安全」下删除。",
 "persTkDoMine": "你可以在那里删除该令牌。",
 "persTkCreated": "创建时间",
-"persOpenProfile": "打开你的个人资料"
+"persOpenProfile": "打开你的个人资料",
+"navCount_batteriesNow": "{n} 个电池现在需要查看"
 }

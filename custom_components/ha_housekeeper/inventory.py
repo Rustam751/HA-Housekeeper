@@ -1577,7 +1577,8 @@ class InventoryScanner:
                         _LOGGER.warning("Auto-pause check failed", exc_info=True)
                     await self._observe_versions(snapshot)
                     self._observe_watch(snapshot)
-                    snapshot["meta"]["view_counts"] = await view_counts(self, self.hass, snapshot)
+                    counts, todo = await view_counts(self, self.hass, snapshot)
+                    snapshot["meta"].update(view_counts=counts, view_todo=todo)
                     if followup.check(
                         self.journal.plans, snapshot, datetime.now(UTC), self.runs.errors_since
                     ):
@@ -2034,11 +2035,11 @@ class InventoryScanner:
 
     def get_details(self, object_type: str, object_id: str) -> dict[str, Any] | None:
         """Return bulky fields of one object from the latest snapshot."""
+        key = f"{object_type}:{object_id}"
+        if key in self._details:  # also while the first scan is still at work
+            return self._details[key]
         if self._snapshot is None:
             return None
-        key = f"{object_type}:{object_id}"
-        if key in self._details:
-            return self._details[key]
         known = any(
             f"{item['object_type']}:{item['object_id']}" == key
             for item in self._snapshot["objects"]

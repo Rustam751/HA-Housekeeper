@@ -12,6 +12,7 @@ that are meant to be so, with how many were empty then; more of them lifts the d
 
 from __future__ import annotations
 
+import copy
 from datetime import datetime, timedelta
 from typing import Any, Literal
 
@@ -46,6 +47,23 @@ class AccessState:
         self._secret_tracking = False  # until a first look at the credentials: nothing is new
         self._secret_empty: dict[str, int] = {}  # what the last look found; not saved
         self._tracking = False  # until a first look: what is found is "before tracking"
+        self._peeking = False
+
+    def peek(self) -> AccessState:
+        """A copy to look with: it says what is new and what is meant so, and keeps nothing of it."""
+        twin = copy.copy(self)
+        for name in (
+            "_seen",
+            "_known",
+            "_app_seen",
+            "_app_known",
+            "_secret_known",
+            "_secret_seen",
+            "_secret_empty",
+        ):
+            setattr(twin, name, copy.deepcopy(getattr(self, name)))
+        twin._peeking = True
+        return twin
 
     async def async_load(self) -> None:
         data = await self._store.async_load()
@@ -256,6 +274,8 @@ class AccessState:
         return True
 
     def _save(self) -> None:
+        if self._peeking:
+            return
         self._store.async_delay_save(
             lambda: {
                 "seen": self._seen,

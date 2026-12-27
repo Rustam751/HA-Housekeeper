@@ -8884,5 +8884,6 @@
 "persTkDo": "Si può eliminare solo nel profilo dell’account, in Sicurezza.",
 "persTkDoMine": "Lì puoi eliminare il token.",
 "persTkCreated": "Creato",
-"persOpenProfile": "Apri il tuo profilo"
+"persOpenProfile": "Apri il tuo profilo",
+"navCount_batteriesNow": "{n} batterie da guardare ora"
 }

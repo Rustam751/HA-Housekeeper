@@ -8884,5 +8884,6 @@
 "persTkDo": "Verwijderen kan alleen in het profiel van het account, onder Beveiliging.",
 "persTkDoMine": "Daar kun je het token verwijderen.",
 "persTkCreated": "Aangemaakt",
-"persOpenProfile": "Je profiel openen"
+"persOpenProfile": "Je profiel openen",
+"navCount_batteriesNow": "{n} batterijen om nu te bekijken"
 }
