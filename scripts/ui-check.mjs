@@ -392,7 +392,8 @@ const PAGE = `<!doctype html><html lang="${language}"><head><meta charset="utf-8
       data.objects.push(...names.map((name, i) => ({ object_type: "device", object_id: "off" + i, name, manufacturer: "Example", model: "X" + i, status: "unavailable" })));
       data.findings = names.map((_, i) => ({ key: "off" + i, rule_id: "device.down", object_id: "off" + i, classification: "unavailable", topic: "down", impact: "low", confidence: 0.9, ignored: false, long_off: true, evidence: [], first_detected_at: new Date(Date.now() - (124 - 9 * i) * 864e5).toISOString() }));
     }
-    el._rev = (el._rev || 0) + 1;
+    el._rev = (el._rev || 0) + 1; el._index = null; // the objects are looked up anew
+    if (step === 5) data.findings.filter(f => !f.ignored).forEach((f, i) => { if (i % 5 === 4) f.rule_id = ["entity.state_unavailable", "entity.state_unavailable", "entity.state_unknown", "entity.stale"][Math.floor(i / 5) % 4]; }); // several kinds
     const mine = data.findings.filter(f => !f.ignored).filter((f, i) => step === 2 || i % 5 + 1 === step), at = new Date(Date.now() - 3600000).toISOString();
     const acts = ["later", "keep", "mark", "skip"], log = mine.slice(0, step === 2 ? 1 : 4).map((f, i) => ({ id: "l" + i, at, stage: step, action: acts[i], key: f.key, keys: [f.key], n: 1, name: el.findObject(el.findingKey(f))?.name || f.object_id }));
     if (step === 2) window.__fcAll2 = true;

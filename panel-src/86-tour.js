@@ -52,13 +52,27 @@ class TourMixin {
   tourCards(n) {
     let open, loading = false;
     if (n === 4) { open = this.tourRoundCards(); if (!open) { open = []; loading = true; } }
-    else if (n === 5) { const rest = this.stageOpen(5); open = rest.length ? [{ id: "5:rest", keys: ["rest:5"], key: "rest:5", icon: "mdi:clock-outline", name: this.tCount("fcRestHead", rest.length), sub: "", skipped: false }] : []; }
+    else if (n === 5) open = this.tourKinds();
     else {
       const waiting = n === 2 ? this.fcSkipped(2) : null, often = n === 2 ? this.oftenSuggestions?.() || [] : [];
       open = [...often.filter(x => !waiting.has(x.key)).map(x => this.tourOftenCard(x, false)), ...this.fcUnits(n).map(u => this.tourUnitCard(n, u, false)), ...often.filter(x => waiting.has(x.key)).map(x => this.tourOftenCard(x, true)), ...this.tourSkippedUnits(n).map(u => this.tourUnitCard(n, u, true))];
     }
     const done = this.fcLogGet().filter(e => e.stage === n && e.action !== "skip" && e.n !== 0).reverse().map(entry => this.tourDoneRow(entry));
     return { open, done, loading };
+  }
+
+  // Stage 5: what can wait, one card for each kind of finding, the largest first.
+  tourKinds() {
+    const kinds = new Map();
+    for (const f of this.stageOpen(5)) kinds.set(f.rule_id, [...(kinds.get(f.rule_id) || []), f]);
+    const sorted = [...kinds].sort((a, b) => b[1].length - a[1].length || (a[0] < b[0] ? -1 : 1)), most = sorted[0]?.[1].length || 1;
+    return sorted.map(([rule, found]) => ({ id: `5:${rule}`, keys: [`rest:${rule}`], key: `rest:${rule}`, rule, found, count: found.length, share: Math.round((100 * found.length) / most), icon: this.fcIcon(found[0].object_type), name: this.tourKindName(found[0]), sub: "", skipped: false }));
+  }
+
+  // The kind of a finding without naming its object.
+  tourKindName(f) {
+    const text = this.t(f.rule_id), sub = f.rule_id.split(".")[1] || f.rule_id;
+    return text === f.rule_id ? this.t(sub) : text;
   }
 
   tourDoneRow(entry) {
@@ -100,8 +114,8 @@ class TourMixin {
   tourRow(c, at) {
     const tag = c.fresh ? `<span class="pill warn">${this.t("fcNewPill")}</span>` : c.skipped ? `<span class="pill mute">${this.t("tourSkippedTag")}</span>` : "";
     const mark = c.entry ? `<span class="fcii fcii-green"><ha-icon icon="mdi:check"></ha-icon></span>` : `<span class="fcii fcii-mute"><ha-icon icon="${c.icon}"></ha-icon></span>`;
-    const sub = c.entry ? c.answer : c.sub;
-    return `<li><button type="button" class="trrow${c.entry ? " done" : ""}" data-tour-open="${this.esc(c.id)}"${at?.id === c.id ? ' aria-current="true"' : ""}>${mark}<span><b>${this.esc(c.name)}</b>${sub ? `<small>${this.esc(sub)}</small>` : ""}</span>${tag}</button></li>`;
+    const sub = c.entry ? c.answer : c.sub, share = c.share ? `<i class="trshare"><i style="width:${c.share}%"></i></i>` : "", count = c.count ? `<em>${this.formatNumber(c.count)}</em>` : "";
+    return `<li><button type="button" class="trrow${c.entry ? " done" : ""}" data-tour-open="${this.esc(c.id)}"${at?.id === c.id ? ' aria-current="true"' : ""}>${mark}<span><b>${this.esc(c.name)}</b>${sub ? `<small>${this.esc(sub)}</small>` : ""}${share}</span>${tag}${count}</button></li>`;
   }
 
   // Rows up to a number, the rest on a click; the open card is always among them.
@@ -113,7 +127,7 @@ class TourMixin {
 
   tourList(n, list, at) {
     const left = list.open.length, total = left + list.done.length, pct = list.loading ? 0 : total ? Math.round((100 * list.done.length) / total) : 100, num = v => this.formatNumber(v);
-    const said = list.loading ? this.t("loading") : left ? this.t("tourLeft", { n: num(left), m: num(total) }) : total ? this.tCount("tourLeftNone", total, { m: num(total) }) : this.t("fcNothing");
+    const said = n === 5 && left ? this.tCount("fcRestHead", this.stageCount(5)) : list.loading ? this.t("loading") : left ? this.t("tourLeft", { n: num(left), m: num(total) }) : total ? this.tCount("tourLeftNone", total, { m: num(total) }) : this.t("fcNothing");
     const bar = `<div class="tourbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-valuetext="${this.esc(said)}" aria-label="${this.esc(this.t("fcProgress"))}"><i style="width:${pct}%"></i></div>`;
     const open = left ? this.tourRows("open", list.open, TOUR_OPEN_ROWS, at) : "", done = list.done.length ? `<h3>${this.t("tourDoneHead")}</h3>${this.tourRows("done", list.done, TOUR_DONE_ROWS, at)}` : "";
     const normal = n === 2 ? this.tourNormalUnits().length : 0, all = normal > 1 ? `<div class="trallbtn"><button type="button" class="btn" data-tour-allnormal><ha-icon icon="mdi:check-all"></ha-icon>${this.t("tourAllNormal", { n: num(normal) })}</button></div>` : "";

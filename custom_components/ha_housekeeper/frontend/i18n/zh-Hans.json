@@ -8931,5 +8931,10 @@
 "tourOtherNote": "其他备注",
 "tourAllNormal": "全部 {n} 个都正常",
 "tourAllNormalTitle": "全部 {n} 个设备都正常吗？",
-"tourAllNormalText": "这 {n} 个设备会得到备注“{note}”，之后不再报告：{names}。"
+"tourAllNormalText": "这 {n} 个设备会得到备注“{note}”，之后不再报告：{names}。",
+"tourRestAsk": "Housekeeper 应在多少天后再次询问？",
+"tourRestWhen": "{date}。Home Assistant 中不会有任何变化。",
+"tourRestOne": "仅这 {n} 个",
+"tourRestN": "{n} 个发现项",
+"tourRestN1": "{n} 个发现项"
 }

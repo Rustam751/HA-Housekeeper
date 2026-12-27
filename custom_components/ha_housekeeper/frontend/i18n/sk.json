@@ -9611,5 +9611,10 @@
 "tourOtherNote": "Iná poznámka",
 "tourAllNormal": "Všetky sú normálne ({n})",
 "tourAllNormalTitle": "Sú všetky zariadenia normálne ({n})?",
-"tourAllNormalText": "Tieto zariadenia ({n}) dostanú poznámku „{note}“ a už sa nebudú hlásiť: {names}."
+"tourAllNormalText": "Tieto zariadenia ({n}) dostanú poznámku „{note}“ a už sa nebudú hlásiť: {names}.",
+"tourRestAsk": "O koľko dní sa má Housekeeper znova opýtať?",
+"tourRestWhen": "Dňa {date}. V Home Assistant sa nič nezmení.",
+"tourRestOne": "Len tieto ({n})",
+"tourRestN": "Nálezy: {n}",
+"tourRestN1": "{n} nález"
 }

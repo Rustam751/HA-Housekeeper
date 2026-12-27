@@ -638,6 +638,8 @@ def websocket_first_cleanup_set(
         vol.Optional("days", default=LATER_DAYS): vol.All(int, vol.Range(min=1, max=3650)),
         vol.Optional("reason", default=""): vol.All(str, vol.Length(max=IGNORE_REASON_LIMIT)),
         vol.Optional("stages", default=[5]): vol.All([vol.In(REST_STAGES)], vol.Length(min=1)),
+        # Only the findings of these rules; without it everything of the stages.
+        vol.Optional("rules"): vol.All([vol.All(str, vol.Length(max=100))], vol.Length(max=200)),
     }
 )
 @callback
@@ -660,6 +662,10 @@ def websocket_first_cleanup_later(
     snapshot = scanner.snapshot or {}
     stages = stage_keys(snapshot)
     keys = [key for stage in sorted(set(msg["stages"])) for key in stages[stage]]
+    if "rules" in msg:
+        rules = set(msg["rules"])
+        named = {f["key"] for f in snapshot.get("findings", []) if f.get("rule_id") in rules}
+        keys = [key for key in keys if key in named]
     # An outage put off takes its follow-ups along, else they would come up on their own.
     chosen, along = set(keys), {}
     # What follows through a source keeps its own decision.

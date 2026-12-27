@@ -13221,3 +13221,41 @@ test("the round of the tour names what nothing uses", async () => {
   assert.deepEqual([...el.fcLogGet()].map(e => [e.action, e.key]), [["pick", "r1"]]);
   assert.equal(el.tourAt(4).key, "r2");
 });
+
+test("the rest is put off at once or by kind", async () => {
+  const kinds = { "entity.unavailable": 60, "entity.unknown": 3, "device.down": 2 }, gone = new Set(), calls = [];
+  const findings = Object.entries(kinds).flatMap(([rule, n]) => Array.from({ length: n }, (_, i) => tourFinding(`${rule}:${i}`, { rule_id: rule, object_id: `sensor.${rule.replace(".", "_")}_${i}`, urgency: "whenever", first_detected_at: TOUR_AT })));
+  const all = findings.map(f => f.key), of = rules => all.filter(k => !gone.has(k) && (!rules || rules.some(r => k.startsWith(`${r}:`))));
+  const reply = () => ({ ...env.el.fc, stages: { ...env.el.fc.stages, 5: of() } });
+  const env = tourPanel({ 5: all }, { findings, step: 5, callWS: async msg => {
+    calls.push(msg);
+    if (msg.type.endsWith("/first_cleanup_later")) { const keys = of(msg.rules); keys.forEach(k => gone.add(k)); return { ...reply(), put_off: keys.length, put_off_keys: keys }; }
+    if (msg.type.endsWith("/ignore")) gone.delete(msg.finding_key);
+    if (msg.type.endsWith("/inventory")) { env.el.fc = reply(); return { ...env.el.data, findings: findings.map(f => ({ ...f, ignored: gone.has(f.key) })) }; }
+    return env.el.fc;
+  } }), { el } = env, later = () => calls.filter(c => c.type.endsWith("/first_cleanup_later"));
+  const open = () => [...el.tourCards(5).open], clicked = async id => { el._tourSaid = 0; el.wizardView(); return el.tourAnswer(id); };
+  assert.deepEqual(open().map(c => [c.rule, c.count]), Object.entries(kinds), "the largest first");
+  assert.equal(open().reduce((n, c) => n + c.count, 0), el.stageCount(5));
+  assert.match(el.wizardView(), /data-tour-days="30"[\s\S]*data-tour-days="365"/);
+
+  // The time holds for both buttons; a large kind asks first, as "all" does, a small one does not.
+  el.tourRestDays = 30;
+  await clicked("restkind");
+  assert.equal(later().length, 0); assert.match(el.confirmState.text, /60.*30/); el.confirmState = null;
+  el.tourOpen("5:entity.unknown");
+  await clicked("restkind");
+  assert.equal(el.confirmState, null);
+  assert.deepEqual([later()[0].days, [...later()[0].rules]], [30, ["entity.unknown"]]);
+  assert.deepEqual(open().map(c => c.rule), ["entity.unavailable", "device.down"]);
+  const [done] = [...el.tourCards(5).done];
+  assert.match(done.answer, /3.*Later/);
+  assert.match(el.wizardView(), /data-tour-answer="restall"[\s\S]*?62/, "the large button names what is left");
+  await clicked("restall");
+  assert.equal(later().length, 1, "asks first");
+  await el.confirmState.run();
+  assert.deepEqual([later()[1].days, later()[1].rules], [30, undefined]);
+  assert.equal(open().length, 0);
+  await el.fcUndo(done.entry.id);
+  assert.deepEqual(open().map(c => [c.rule, c.count]), [["entity.unknown", 3]], "exactly this kind is back");
+});

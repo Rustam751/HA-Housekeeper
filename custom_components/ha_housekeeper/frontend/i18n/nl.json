@@ -8931,5 +8931,10 @@
 "tourOtherNote": "Andere notitie",
 "tourAllNormal": "Alle {n} zijn normaal",
 "tourAllNormalTitle": "Zijn alle {n} apparaten normaal?",
-"tourAllNormalText": "Deze {n} apparaten krijgen de notitie “{note}” en worden dan niet meer gemeld: {names}."
+"tourAllNormalText": "Deze {n} apparaten krijgen de notitie “{note}” en worden dan niet meer gemeld: {names}.",
+"tourRestAsk": "Over hoeveel dagen moet Housekeeper het opnieuw vragen?",
+"tourRestWhen": "Op {date}. In Home Assistant verandert er niets.",
+"tourRestOne": "Alleen deze {n}",
+"tourRestN": "{n} bevindingen",
+"tourRestN1": "{n} bevinding"
 }

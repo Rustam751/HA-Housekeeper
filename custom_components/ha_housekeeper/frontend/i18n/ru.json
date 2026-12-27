@@ -10346,5 +10346,10 @@
 "tourOtherNote": "Другая заметка",
 "tourAllNormal": "Все в норме ({n})",
 "tourAllNormalTitle": "Все устройства в норме ({n})?",
-"tourAllNormalText": "Эти устройства ({n}) получат заметку «{note}», и о них больше не сообщается: {names}."
+"tourAllNormalText": "Эти устройства ({n}) получат заметку «{note}», и о них больше не сообщается: {names}.",
+"tourRestAsk": "Через сколько дней Housekeeper должен спросить снова?",
+"tourRestWhen": "{date}. В Home Assistant ничего не меняется.",
+"tourRestOne": "Только эти ({n})",
+"tourRestN": "Находок: {n}",
+"tourRestN1": "{n} находка"
 }

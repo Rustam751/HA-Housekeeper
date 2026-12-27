@@ -3,13 +3,15 @@
 // from ``fcCardFacts``, ``fcAnswers`` and the ways behind them, the same as in the classic form.
 Object.assign(TEXT.de, {
   tourObject: "Alles zu diesem Objekt", tourMoreWays: "Weitere Möglichkeiten", tourPlanTag: "wird vorgemerkt", tourPageTag: "öffnet eine eigene Seite", tourHaTag: "öffnet Home Assistant", tourSkip: "Überspringen", tourTakeBack: "Antwort zurücknehmen", tourFinal: "Das ist schon ausgeführt oder eingestellt und lässt sich hier nicht zurücknehmen.", tourAnsweredAt: "Beantwortet am {date}", tourUntil: "Kommt am {date} wieder.", tourToOpen: "Weiter mit den offenen Karten", tourKeys: "Zahlentasten 1 bis {n} antworten",
+  tourRestAsk: "In wie vielen Tagen soll Housekeeper wieder fragen?", tourRestWhen: "Am {date}. In Home Assistant ändert sich nichts.", tourRestOne: "Nur diese {n}", tourRestN: "{n} Befunde", tourRestN1: "{n} Befund",
   tourNormalYes: "Ja, das ist normal", tourNormalHint: "Setzt die Notiz „{note}“. Housekeeper meldet das Gerät dann nicht mehr.", tourOtherNote: "Andere Notiz", tourAllNormal: "Alle {n} sind normal", tourAllNormalTitle: "Sind alle {n} Geräte normal?", tourAllNormalText: "Diese {n} Geräte bekommen die Notiz „{note}“ und werden dann nicht mehr gemeldet: {names}.",
 });
 Object.assign(TEXT.en, {
   tourObject: "Everything about this object", tourMoreWays: "More options", tourPlanTag: "added to the plan", tourPageTag: "opens a page of its own", tourHaTag: "opens Home Assistant", tourSkip: "Skip", tourTakeBack: "Take the answer back", tourFinal: "This has been carried out or set already and cannot be taken back here.", tourAnsweredAt: "Answered on {date}", tourUntil: "Comes back on {date}.", tourToOpen: "Go on with the open cards", tourKeys: "Number keys 1 to {n} answer",
+  tourRestAsk: "In how many days should Housekeeper ask again?", tourRestWhen: "On {date}. Nothing changes in Home Assistant.", tourRestOne: "Only these {n}", tourRestN: "{n} findings", tourRestN1: "{n} finding",
   tourNormalYes: "Yes, that is normal", tourNormalHint: "Sets the note “{note}”. Housekeeper then no longer reports the device.", tourOtherNote: "Another note", tourAllNormal: "All {n} are normal", tourAllNormalTitle: "Are all {n} devices normal?", tourAllNormalText: "These {n} devices get the note “{note}” and are then no longer reported: {names}.",
 });
-const TOUR_ALL_MOST = 200, TOUR_NAMES = 18; // the history keeps the targets of an entry up to 200
+const TOUR_ALL_MOST = 200, TOUR_NAMES = 18, TOUR_ASK_FROM = 50; // the history keeps the targets of an entry up to 200
 const TOUR_GUARD_MS = 400; // a second click this soon was meant for the card before
 
 class TourCardsMixin {
@@ -20,6 +22,7 @@ class TourCardsMixin {
     if (at?.entry) return this.tourDoneCard(at);
     if (at?.unit) return `${this.fcPlanBlock()}${this.tourFindingCard(n, at)}`;
     if (at?.often) return this.tourSuggestionCard(at);
+    if (at?.rule) return this.tourKindCard(at);
     const error = n === 4 && this.round?.error ? this.notice("warn", this.round.error) : "";
     if (at?.safe) return `${error}${this.tourSafeCard(at)}`;
     return at?.row ? `${error}${this.tourRoundCard(at)}` : null;
@@ -93,6 +96,27 @@ class TourCardsMixin {
     });
   }
 
+  // Stage 5, one kind of what can wait: its names, and the time that holds for both buttons, all kinds or only this one.
+  tourKindCard(at) {
+    const t = (k, p) => this.t(k, p), num = v => this.formatNumber(v), total = this.stageCount(5), n = at.count, days = this.tourRestDays || this.fc.later_days || 90;
+    this.fcCardCtx = { n: 5, keys: ["rest:5"], f: { key: "", object_id: "" }, key: "" };
+    const rows = at.found.map(f => { const key = this.findingKey(f), obj = this.findObject(key); return this.fcRow(key, this.fcIcon(obj?.object_type || f.object_type), "mute", obj?.name || f.object_id, f.first_detected_at ? t("fcSince", { age: this.agoText(f.first_detected_at) }) : ""); });
+    const followers = at.found.reduce((sum, f) => sum + this.fcFollowers(f), 0), used = this.usedWords(at.found);
+    const lead = `<p class="trwhen">${t("tourRestAsk")}</p><div class="seg" role="group" aria-label="${this.esc(t("tourRestAsk"))}">${[...new Set([30, 90, 180, 365, days])].sort((a, b) => a - b).map(d => `<button type="button" class="chip${d === days ? " active" : ""}" data-tour-days="${d}" aria-pressed="${d === days}">${t("decideDays", { n: d })}</button>`).join("")}</div><p class="trwhy">${t("tourRestWhen", { date: this.tourDate(days) })}</p>`;
+    const one = { id: "restkind", icon: at.icon, name: this.esc(t("tourRestOne", { n: num(n) })), hint: at.name, short: at.name, run: () => this.tourKindLater(at, days) };
+    const all = { id: "restall", rec: true, icon: "mdi:clock-outline", name: this.esc(this.tCount("fcLaterGo", total)), hint: "", run: () => this.fcLater(days) };
+    return this.tourCard({
+      anim: at.id, card: { n: 5, key: "", keys: at.keys, f: { key: "" }, many: true }, icon: at.icon, name: at.name, line: this.esc(this.tCount("tourRestN", n)), chips: "", what: t(used || followers ? "fcRestIs" : "fcRestIsFree"), may: followers ? this.tCount("fcRestHang", followers) : "",
+      body: `<div class="trnames">${this.fcRowList("objects", rows, TOUR_NAMES)}</div>`, object: "", lead, groups: [{ id: "sort", name: t("fixGroupSort"), sub: t("fixGroupSortSub"), rows: n === total ? [all] : [all, one] }],
+    });
+  }
+
+  tourKindLater(at, days) {
+    const run = () => this.onlyOnce("tourKindLater", () => this.fcLaterRun(days, at.count, [5], { rule: at.rule, key: at.key, name: at.name }));
+    if (at.count < TOUR_ASK_FROM) return run();
+    this.confirmAsk(this.tCount("fcLaterConfirm", at.count, { days }), run, { title: at.name, yes: this.t("fcLaterYes"), danger: false });
+  }
+
   // One object of stage 4: mark or merge it, later, or keep it.
   tourRoundCard(at) {
     const r = at.row, finding = this.findingByKey(r.finding_key), link = `${r.object_type}:${r.object_id}`, obj = this.findObject(link), keys = at.keys, t = (k, p) => this.t(k, p), merge = r.kind === "merge", safe = r.group === "safe" && !merge;
@@ -127,7 +151,7 @@ class TourCardsMixin {
 
   // The card: what is known in the middle, "What should happen?" beside it. In the document the answers follow the two
   // sentences, so a phone and a screen reader meet them first; the grid puts them at the right where there is room.
-  tourCard({ anim, card, icon, name, fresh, line, chips, what, may, chart = "", lists = [], body = "", object, groups, over = [], menu = [], rec, skip, foot = "" }) {
+  tourCard({ anim, card, icon, name, fresh, line, chips, what, may, chart = "", lists = [], body = "", object, groups, over = [], menu = [], rec, skip, lead = "", foot = "" }) {
     const t = (k, p) => this.t(k, p), esc = v => this.esc(v), id = card.keys.join();
     const all = groups.flatMap(g => g.rows), recEntry = all.find(e => e.rec && !e.off) || null;
     const numbered = [...(recEntry ? [recEntry] : []), ...groups.flatMap(g => g.rows.filter(e => e !== recEntry))];
@@ -144,7 +168,7 @@ class TourCardsMixin {
     const more = over.length || menu.length ? `<details class="trmoreways" data-tour-ways="${esc(id)}"${open ? " open" : ""}><summary>${t("tourMoreWays")}</summary>${over.map(btn).join("")}${items}</details>` : "";
     const skipBtn = skip ? `<button type="button" class="btn quiet trskip" data-tour-skip>${t("tourSkip")}</button>` : "";
     const keysHint = numbered.length > 1 ? `<small class="trkeys">${t("tourKeys", { n: Math.min(9, numbered.length) })}</small>` : "";
-    const ask = `<section class="trask" aria-label="${esc(t("fcAsk"))}"><h4>${t("fcAsk")}</h4>${first}${rest}${more}<div class="trfoot">${skipBtn}${keysHint}</div>${foot}</section>`;
+    const ask = `<section class="trask" aria-label="${esc(t("fcAsk"))}"><h4>${t("fcAsk")}</h4>${lead}${first}${rest}${more}<div class="trfoot">${skipBtn}${keysHint}</div>${foot}</section>`;
     const rows = lists.map(l => `<div class="trlistbox"><h4>${esc(l.head)}</h4>${l.note ? `<p>${esc(l.note)}</p>` : ""}${l.rows.length ? this.fcRowList(l.id, l.rows) : ""}</div>`).join("");
     const about = object ? `<button type="button" class="btn quiet" data-object="${esc(object)}"><ha-icon icon="mdi:information-outline"></ha-icon>${t("tourObject")}</button>` : "";
     return `<section class="panel fccard trcard${this.fcAnim(anim)}"><!--tourbar-->${head}${ask}<div class="trrest">${chart}${body}${rows}${about}</div></section>`;
@@ -263,10 +287,10 @@ class TourCardsMixin {
 
   // An answered card: what was said, until when it holds, and the way to take it back. Looking at it changes nothing.
   tourDoneCard({ entry, icon, name, answer, final }) {
-    const t = (k, p) => this.t(k, p), esc = v => this.esc(v), f = this.findingByKey(entry.key || entry.keys?.[0]), info = f?.ignored ? f.ignore_info || {} : {};
-    const key = entry.object || (f ? this.findingKey(f) : ""), obj = this.findObject(key), decided = ["keep", "later", "hidden"].includes(entry.action);
+    const t = (k, p) => this.t(k, p), esc = v => this.esc(v), f = this.findingByKey(entry.key) || this.findingByKey(entry.keys?.[0]), info = f?.ignored ? f.ignore_info || {} : {};
+    const whole = entry.action === "later_all", key = whole ? "" : entry.object || (f ? this.findingKey(f) : ""), obj = this.findObject(key), decided = ["keep", "later", "hidden"].includes(entry.action);
     const day = v => new Date(v).toLocaleDateString(this.lang), at = Date.parse(entry.at) ? t("tourAnsweredAt", { date: day(entry.at) }) : "";
-    const until = decided && info.until ? t("tourUntil", { date: day(info.until) }) : "", reason = decided && info.reason ? info.reason : "";
+    const until = (decided || whole) && info.until ? t("tourUntil", { date: day(info.until) }) : "", reason = decided && info.reason ? info.reason : "";
     const names = (entry.keys || []).length > 1 ? (entry.keys || []).map(k => this.findingByKey(k)).filter(Boolean).map(x => { const k = this.findingKey(x), o = this.findObject(k); return this.fcRow(k, this.fcIcon(o?.object_type), "mute", o?.name || x.object_id, this.fcShortSaid(x)); }) : [];
     const edit = decided && f?.ignored ? `<button type="button" class="btn" data-fc-edit="${esc(entry.id)}">${t("fcEdit")}</button>` : "";
     const back = final ? `<p class="factnote">${t("tourFinal")}</p>` : `<button type="button" class="btn" data-fc-undo="${esc(entry.id)}"><ha-icon icon="mdi:undo"></ha-icon>${t("tourTakeBack")}</button>`;
@@ -278,6 +302,7 @@ class TourCardsMixin {
     // The buttons of other parts of the panel are bound there.
     root.querySelectorAll("[data-tour-answer]:not([data-tour-way])").forEach(el => el.onclick = () => this.tourAnswer(el.dataset.tourAnswer));
     root.querySelector("[data-tour-allnormal]")?.addEventListener("click", () => this.tourAllNormal());
+    root.querySelectorAll("[data-tour-days]").forEach(el => el.addEventListener("click", () => { this.tourRestDays = Number(el.dataset.tourDays); this.render(); }));
     root.querySelector("[data-tour-skip]")?.addEventListener("click", () => this.tourSkip());
     root.querySelector("[data-tour-go]")?.addEventListener("click", () => { this.tourDone = ""; this.render(); this.tourShow(true); });
     root.querySelectorAll("[data-tour-ways]").forEach(el => el.addEventListener("toggle", () => { this.tourMoreOn = el.open ? el.dataset.tourWays : ""; }));

@@ -8931,5 +8931,10 @@
 "tourOtherNote": "Autre note",
 "tourAllNormal": "Les {n} sont normaux",
 "tourAllNormalTitle": "Les {n} appareils sont-ils tous normaux ?",
-"tourAllNormalText": "Ces {n} appareils reçoivent la note « {note} » et ne sont alors plus signalés : {names}."
+"tourAllNormalText": "Ces {n} appareils reçoivent la note « {note} » et ne sont alors plus signalés : {names}.",
+"tourRestAsk": "Dans combien de jours Housekeeper doit-il redemander ?",
+"tourRestWhen": "Le {date}. Rien ne change dans Home Assistant.",
+"tourRestOne": "Seulement ces {n}",
+"tourRestN": "{n} constats",
+"tourRestN1": "{n} constat"
 }

@@ -8931,5 +8931,10 @@
 "tourOtherNote": "Outra nota",
 "tourAllNormal": "Os {n} são normais",
 "tourAllNormalTitle": "Os {n} dispositivos são todos normais?",
-"tourAllNormalText": "Estes {n} dispositivos recebem a nota «{note}» e deixam de ser avisados: {names}."
+"tourAllNormalText": "Estes {n} dispositivos recebem a nota «{note}» e deixam de ser avisados: {names}.",
+"tourRestAsk": "Daqui a quantos dias deve o Housekeeper voltar a perguntar?",
+"tourRestWhen": "A {date}. No Home Assistant nada muda.",
+"tourRestOne": "Só estas {n}",
+"tourRestN": "{n} ocorrências",
+"tourRestN1": "{n} ocorrência"
 }

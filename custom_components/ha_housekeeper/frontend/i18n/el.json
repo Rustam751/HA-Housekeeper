@@ -8964,5 +8964,10 @@
   "tourOtherNote": "Άλλη σημείωση",
   "tourAllNormal": "Και οι {n} είναι φυσιολογικές",
   "tourAllNormalTitle": "Είναι φυσιολογικές και οι {n} συσκευές;",
-  "tourAllNormalText": "Αυτές οι {n} συσκευές παίρνουν τη σημείωση «{note}» και δεν αναφέρονται πια: {names}."
+  "tourAllNormalText": "Αυτές οι {n} συσκευές παίρνουν τη σημείωση «{note}» και δεν αναφέρονται πια: {names}.",
+  "tourRestAsk": "Σε πόσες ημέρες να ξαναρωτήσει το Housekeeper;",
+  "tourRestWhen": "Στις {date}. Τίποτα δεν αλλάζει στο Home Assistant.",
+  "tourRestOne": "Μόνο αυτά τα {n}",
+  "tourRestN": "{n} ευρήματα",
+  "tourRestN1": "{n} εύρημα"
 }

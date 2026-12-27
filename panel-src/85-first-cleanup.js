@@ -1504,12 +1504,13 @@ class FirstCleanupMixin {
     if (n) this.confirmAsk(this.tCount("fcLaterConfirm", n, { days }), () => this.fcLaterRun(days, n), { title: this.t("fcLaterTitle"), yes: this.t("fcLaterYes"), danger: false });
   }
 
-  async fcLaterRun(days, n = this.stageCount(5), stages = [5]) {
-    const keys = stages.flatMap(s => this.stageOpen(s).map(f => f.key));
+  // ``kind``: only the findings of one rule, { rule, key, name }.
+  async fcLaterRun(days, n = this.stageCount(5), stages = [5], kind = null) {
+    const keys = stages.flatMap(s => this.stageOpen(s).filter(f => !kind || f.rule_id === kind.rule).map(f => f.key));
     try {
-      const reply = await this._hass.callWS({ type: "ha_housekeeper/first_cleanup_later", days, reason: this.t("fcLaterReason"), ...(stages.length > 1 ? { stages } : {}) });
+      const reply = await this._hass.callWS({ type: "ha_housekeeper/first_cleanup_later", days, reason: this.t("fcLaterReason"), ...(stages.length > 1 ? { stages } : {}), ...(kind ? { rules: [kind.rule] } : {}) });
       // What the server put off, not what the page showed: it takes at most so many in one step.
-      this.fcNotify(this.fcLogAdd({ stage: 5, action: "later_all", n: reply.put_off ?? n, keys: reply.put_off_keys || keys }));
+      this.fcNotify(this.fcLogAdd({ stage: 5, action: "later_all", n: reply.put_off ?? n, keys: reply.put_off_keys || keys, ...(kind ? { key: kind.key, name: kind.name } : {}) }));
       this.fc = { ...reply, error: "" };
       await this.refreshData?.();
     } catch (err) { this.fc = { ...this.fc, error: this.errText(err) }; }

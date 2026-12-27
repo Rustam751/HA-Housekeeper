@@ -195,3 +195,35 @@ async def test_a_regression_is_marked_as_done(hass: HomeAssistant, hass_ws_clien
     assert answer["state"] == "acknowledged" and "baseline" not in answer
     assert scanner.snapshot["regressions"] == []
     assert scanner.activity.view()["items"][0]["action"] == "followup_done"
+
+
+async def test_the_rest_is_put_off_by_kind(hass: HomeAssistant, hass_ws_client) -> None:
+    scanner, client = await _ws_setup(hass, hass_ws_client)
+    snapshot = await scanner.async_scan()
+    kinds = {
+        "a1": "entity.stale",
+        "a2": "entity.stale",
+        "b": "device.down",
+        "c": "entity.state_unknown",
+    }
+    quiet = {"classification": "x", "object_type": "entity", "topic": "down", "impact": "low"}
+    snapshot["findings"] = [
+        {**quiet, "key": key, "object_id": f"sensor.{key}", "rule_id": rule, "urgency": "whenever"}
+        for key, rule in kinds.items()
+    ] + [{**quiet, "key": "follow", "object_id": "sensor.f", "rule_id": "entity.state_unavailable"}]
+    snapshot["causes"] = [
+        {"id": "cause", "finding_key": "a1", "follower_keys": ["follow"], "followers": ["follow"]}
+    ]
+
+    async def later(**extra) -> dict:
+        await client.send_json_auto_id({"type": D + "first_cleanup_later", "days": 30, **extra})
+        return (await client.receive_json())["result"]
+
+    await client.send_json_auto_id({"type": D + "first_cleanup_set", "action": "begin"})
+    assert (await client.receive_json())["success"]
+    nothing = await later(rules=["entity.unknown"])
+    assert (nothing["put_off"], nothing["put_off_keys"]) == (0, [])
+    one = await later(rules=["entity.stale"])
+    assert one["put_off_keys"] == ["a1", "a2", "follow"]
+    assert [k for k in [*kinds, "follow"] if scanner.ignored.entry(k)] == ["a1", "a2", "follow"]
+    assert sorted((await later())["put_off_keys"]) == ["b", "c"]
