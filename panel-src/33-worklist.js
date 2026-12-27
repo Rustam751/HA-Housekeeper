@@ -9,7 +9,7 @@ class WorklistMixin {
   wlAlone() { return Boolean(this.wlOpen) && Boolean(this.data) && this.wlOn() && this.fxMode() === "single"; }
 
   /* The page of one tab.
-     id, tab, tabs [{ id, label, count (to look at; 0 and unknown stay empty), tone }]; sub, at, loading, refresh (data attribute), exportId (a page exporter): the head.
+     id, tab, tabs [{ id, label, count (to look at; 0 and unknown stay empty), tone }] (none: no tab bar); sub, at, loading, refresh (data attribute), exportId (a page exporter): the head.
      body: ready HTML instead of a list (a tab that keeps its content). state: HTML while there is nothing to list (loading, an error).
      items: [{ id, level now|soon|good, icon, name, line, viz, value, unit, what, means, action, menu, chart, facts [[label, value, bad]],
        extra, group, box, search, plus what the filters read }], already in the order of their weight. more: how many the server left out.
@@ -22,7 +22,7 @@ class WorklistMixin {
     if (this._wlFor !== key && !p.state && !p.pending) { if (this._wlFor) { this.wlOpen = ""; this.wlLevel = ""; this.wlPick = false; } this._wlFor = key; }
     this._wlHead = { sub: p.state || p.body ? "" : p.sub || "", at: p.at || null, loading: Boolean(p.loading), refresh: p.refresh || "", hint: p.refreshHint || "", exportId: p.state ? "" : p.exportId || "" };
     this._wlNav = []; this._wlFull = false; this._wlGoodName = p.goodName || ""; this._wlPicking = Boolean(p.picking);
-    const tabs = `<div class="wltabs">${this.viewTabBar(p.id, p.tabs.map(t => ({ ...t, count: t.count || undefined })), p.tab)}${p.windows && !p.body ? `<div class="wlwin">${p.windows}</div>` : ""}</div>`;
+    const tabs = p.tabs.length ? `<div class="wltabs">${this.viewTabBar(p.id, p.tabs.map(t => ({ ...t, count: t.count || undefined })), p.tab)}${p.windows && !p.body ? `<div class="wlwin">${p.windows}</div>` : ""}</div>` : "";
     const frame = (inner, cls = "") => `<div class="fxpage wlpage${cls}">${tabs}${inner}</div>`;
     if (p.body) return frame(p.body);
     if (p.state) return frame(`${p.top || ""}<div class="panel">${p.state}</div>`);

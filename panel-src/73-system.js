@@ -632,6 +632,7 @@ class SystemMixin {
   // The accounts and the long-lived tokens are on the page "Persons & accounts" (79-persons.js).
   // The cards are the tabs, as on the other pages of Security; "To check" comes first, then the lists.
   secretsView() {
+    if (!this.isClassic()) return this.secretsViewNew();
     return this.sysFrame("secrets", "secLoading", (r, head) => {
       const entries = r.entries || [];
       const count = (e, set) => e.fields.filter(f => f.set === set).length;

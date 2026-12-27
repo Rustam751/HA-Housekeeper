@@ -12829,3 +12829,36 @@ test("access shows what changed first and the ways in from outside", async () =>
   await el.setAccessKnown("app_new", true, "app");
   assert.equal(JSON.stringify(sent[0]), JSON.stringify({ type: "ha_housekeeper/access_known", entry_id: "app_new", known: true, kind: "app" }));
 });
+
+test("credentials name each integration once with its most urgent reason and never a value", async () => {
+  const { el } = systemPanel("en");
+  el.prefs = { ...el.prefs, pages: "new" }; el._fxMode = "split"; el.render = () => {}; el.view = "secrets"; el.data = { ...DATA };
+  const f = (key, kind, set) => ({ source: "data", key, kind, set }), known = { at: "2026-12-01T00:00:00+00:00" };
+  const e = (entry_id, fields, extra = {}) => ({ entry_id, domain: entry_id, title: entry_id, disabled: false, reauth: false, fields, gap_known: null, secret_new: null, reach: { cloud: false, system: false }, ...extra });
+  const report = { entries: [
+    e("fine", [{ ...f("password", "password", true), value: "geheim" }], { reach: { cloud: true, system: true } }), e("kept", [f("token", "token", true)], { disabled: true }), e("bare", [f("password", "password", false)], { disabled: true }),
+    e("meant", [f("password", "password", false)], { gap_known: known }), e("gap", [f("api_key", "api_key", false), f("password", "password", true)], { reach: null }), e("fresh", [f("pin", "pin", true)], { secret_new: "2026-12-20T00:00:00+00:00" }),
+    e("login", [], { reauth: true }), e("all", [f("password", "password", true), f("token", "token", false)], { reauth: true, disabled: true })] };
+  const st = el.sysState("secrets"); st.requested = true; st.data = report; st.at = "2026-12-26T10:00:00Z";
+  const page = () => el.secretsView(), open = id => { el.wlOpen = id; return page(); }, item = id => el._wlNav.find(i => i.id === id);
+  let html = page();
+  assert.deepEqual(Object.fromEntries(el._wlNav.map(i => [i.id, i.level])), { login: "now", all: "now", kept: "soon", fresh: "soon", gap: "soon", fine: "good", bare: "good", meant: "good" });
+  assert.ok(!html.includes('role="tablist"') && html.includes('data-jump="persons"') && html.includes(el.t("secFootnote").slice(0, 40)));
+  assert.ok(html.includes('data-wl-filter="kind|password"') && html.includes('data-wl-filter="reach|cloud"'));
+  html = open("all");
+  for (const why of ["reauth", "disabled", "gap"]) assert.ok(html.includes(el.t(`secWhat_${why}`)), why);
+  assert.ok(html.includes('class="btn primary" data-ha-path="/config/integrations/integration/all"'));
+  html = open("login");
+  assert.ok(!html.includes(el.t("secState", { n: 0, total: 0 })));
+  html = open("gap");
+  assert.ok(html.includes('class="btn primary" data-sec-known="gap|1"') && html.includes(el.t("secReachUnknown")) && html.includes(el.t("secFieldEmpty")));
+  assert.ok(item("meant").menu().includes('data-sec-known="meant|0"') && item("meant").menu().includes(el.t("secUnknown")));
+  html = open("kept");
+  assert.ok(html.includes(el.t("secReachOnly")) && !html.includes(el.t("secReachUnknown")));
+  assert.ok(!open("fine").includes("geheim"));
+  const out = el._exporters.wl_secrets_list;
+  assert.ok(out && !JSON.stringify(out.rows()).includes("geheim") && JSON.stringify(out.rows()).includes("api_key"));
+  // Old links to a tab open the list, and a filter narrows it.
+  el.wlOpen = ""; el.viewTab = { secrets: "findings" }; el.lvState("wl_secrets_list", "rank", "asc").f = { reach: ["unknown"] };
+  page(); assert.deepEqual(el._wlNav.map(i => i.id), ["gap"]);
+});

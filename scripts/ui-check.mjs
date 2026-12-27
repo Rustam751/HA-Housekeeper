@@ -83,7 +83,7 @@ const VIEWS = {
   bulk_bat: "view=batteries&bulk=bat", bulk_unref: "view=unreferenced&bulk=unref", bulk_marks_review: "view=exceptions&bulk=marks-review", bulk_marks_kind: "view=exceptions&bulk=marks-kind",
 };
 // The rebuilt pages: as they open, with a point open, and the classic form.
-for (const [name, view] of [["maintenance", "maintenance"], ["reliability", "reliability"], ["runs", "runs"], ["recorder", "recorder"], ["policies", "policies"], ["batteries", "batteries"], ["exposure", "exposure"], ["dataflow", "dataflow"]]) {
+for (const [name, view] of [["maintenance", "maintenance"], ["reliability", "reliability"], ["runs", "runs"], ["recorder", "recorder"], ["policies", "policies"], ["batteries", "batteries"], ["exposure", "exposure"], ["dataflow", "dataflow"], ["secrets", "secrets"]]) {
   VIEWS[`${name}_open`] = `view=${view}&wopen=${{ exposure: 5 }[name] || 1}`;
   VIEWS[`${name}_classic`] = `view=${view}&fpage=classic`;
 }
@@ -301,9 +301,12 @@ const PAGE = `<!doctype html><html lang="${language}"><head><meta charset="utf-8
         { at: "2026-12-01T06:05:00+00:00", version: "2026.10.0", boot_s: 48.0, loaded_s: 90.2, boot_from: "process", update: false, items: [{ domain: "hue", title: "Philips Hue", seconds: 15.0, state: "loaded" }] },
         { at: "2026-11-20T06:01:00+00:00", version: "2026.9.3", boot_s: 51.7, loaded_s: 95.0, boot_from: "process", update: true, items: [] }] };
       if (t.endsWith("/sensitive_fields")) return { schema: 1, entries: [
-        { entry_id: "c1", domain: "alexa_media", title: "Alexa", disabled: false, fields: [{ source: "data", key: "password", kind: "password", set: true }, { source: "data", key: "token.refresh_token", kind: "token", set: true }] },
-        { entry_id: "c2", domain: "tado", title: "Tado", disabled: false, fields: [{ source: "data", key: "api_key", kind: "api_key", set: false }, { source: "data", key: "webhook_id", kind: "webhook", set: true }] },
-        { entry_id: "c3", domain: "mqtt", title: "MQTT", disabled: false, fields: [{ source: "data", key: "password", kind: "password", set: false }] },
+        { entry_id: "c1", domain: "alexa_media", title: "Alexa", disabled: false, fields: [{ source: "data", key: "password", kind: "password", set: true }, { source: "data", key: "token.refresh_token", kind: "token", set: true }], reach: { cloud: true, system: false } },
+        { entry_id: "c2", domain: "tado", title: "Tado", disabled: false, fields: [{ source: "data", key: "api_key", kind: "api_key", set: false }, { source: "data", key: "webhook_id", kind: "webhook", set: true }], reach: { cloud: true, system: true } },
+        { entry_id: "c3", domain: "mqtt", title: "MQTT", disabled: false, fields: [{ source: "data", key: "password", kind: "password", set: false }], gap_known: { at: "2026-09-12T08:00:00+00:00" }, reach: { cloud: false, system: false } },
+        { entry_id: "c4", domain: "netatmo", title: "Netatmo", disabled: false, reauth: true, fields: [{ source: "data", key: "token.refresh_token", kind: "token", set: true }], reach: { cloud: true, system: false } },
+        { entry_id: "c5", domain: "onvif", title: "ONVIF", disabled: true, fields: [{ source: "data", key: "password", kind: "password", set: true }], reach: { cloud: false, system: true } },
+        { entry_id: "c6", domain: "fritz", title: "FRITZ!Box", disabled: false, secret_new: "2026-10-20T08:00:00+00:00", fields: [{ source: "data", key: "password", kind: "password", set: true }], reach: null },
       ] };
       if (t.endsWith("/device_pairs")) {
         const pair = (id, name, used, to, match = true) => ({ object_id: id, name, status: "active", unit: null, used, meter: false, has_statistics: false, statistic: false, match: match && to ? to : null, candidates: to ? [{ object_id: to, name, status: "active", unit: null, score: 6, reasons: ["similar_name", "same_id_tail"] }] : [] });

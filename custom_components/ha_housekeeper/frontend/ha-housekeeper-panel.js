@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"cbe0612604"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"9321230415"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"03938c6837"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"74fe7f89ef"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"650bf20c56"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"92939001a4"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"6450d453c8"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"c69f516e16"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"08b1542817"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"a60ddbac96"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"91f2091928"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"b1872e0073"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"fd9f579c58"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"810528d1ef"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"8dec6dec52"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"8f5b67a759"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"2c8f3aa910"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"2de3087155"}];
 
 const TEXT = {
   de: {
@@ -423,7 +423,7 @@ const PAGE_SIZES = [20, 50, 100, 250];
 const DEFAULT_PREFS = { size: "normal", mode: "auto", scheme: "standard", density: "normal", motion: "auto", pageSize: 20, startView: "overview", graphMode: "list", language: "auto", view: "full", details: true, viewAsked: true, moreUses: 0, pages: "new" };
 
 // The pages that come in two forms: the new one and, by one setting for all of them, the classic one. In the order of the menu.
-const REBUILT_VIEWS = ["findingsNav", "maintenance", "reliability", "runs", "recorder", "policies", "batteries", "exposure", "dataflow"];
+const REBUILT_VIEWS = ["findingsNav", "maintenance", "reliability", "runs", "recorder", "policies", "batteries", "exposure", "dataflow", "secrets"];
 const USER_DATA_KEY = "ha_housekeeper";
 const OPTION_LIMITS = { outage_info_minutes: [5, 1440], outage_low_hours: [1, 720], outage_medium_hours: [2, 2160], outage_high_hours: [3, 8760], unused_automation_days: [0, 3650], scan_interval_hours: [0, 720], low_battery_percent: [1, 100], stale_hours: [0, 8760], mqtt_silent_days: [0, 365], history_days: [1, 365], orphan_stat_days: [0, 90], watch_hours: [0, 168] };
 // Text scale only; spacing and icons stay put. Normal is a bit larger than the original 1.0.
@@ -2144,7 +2144,7 @@ class StylesMixin {
       .wlfold button{display:flex;align-items:center;gap:8px;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;text-align:left;cursor:pointer}.wlfold button ha-icon{margin-left:auto;--mdc-icon-size:20px}.wlpage :is(.wlfold button,.wlby):focus-visible{outline:2px solid var(--hk-blue);outline-offset:-2px}
       .wlbar{display:block;height:8px;border-radius:4px;overflow:hidden;background:var(--hk-soft);box-shadow:inset 0 0 0 1px var(--hk-border)}.wlbar i{display:block;height:100%;border-radius:4px;background:var(--hk-gray,var(--hk-muted))}.wlbar .red{background:var(--hk-red)}.wlbar .warn{background:var(--hk-amber)}
       .wlby{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;width:100%;padding:10px 16px;border:0;border-top:1px solid var(--hk-border);background:none;color:inherit;font:inherit;font-size:calc(13px*var(--hk-fs,1));text-align:left}.wlby>:first-child{overflow:hidden;text-overflow:ellipsis}.wlby b{font-variant-numeric:tabular-nums}.wlby .wlbar{grid-column:1/-1}button.wlby{cursor:pointer}button.wlby:hover{background:var(--hk-soft)}button.wlby[aria-pressed=true]{background:color-mix(in srgb,var(--hk-blue) 11%,var(--hk-surface));box-shadow:inset 3px 0 0 var(--hk-blue)}.wlcard>.factnote{margin:0;padding:10px 16px 14px;border-top:1px solid var(--hk-border)}.wlcard .panelhead p{margin:2px 0 0}
-      .wlfacts{display:grid;grid-template-columns:fit-content(65%) minmax(0,1fr);margin:4px 0 0;font-size:calc(13px*var(--hk-fs,1))}.wlfacts dt,.wlfacts dd{margin:0;padding:7px 0;border-top:1px solid var(--hk-border)}.wlfacts dt{color:var(--hk-muted)}.wlfacts dd{padding-left:16px;text-align:right;overflow-wrap:anywhere}.wlfacts dd.bad{color:var(--hk-red);font-weight:600}
+      .wlfacts{display:grid;grid-template-columns:fit-content(65%) minmax(0,1fr);margin:4px 0 0;font-size:calc(13px*var(--hk-fs,1))}.wlfacts dt,.wlfacts dd{margin:0;padding:7px 0;border-top:1px solid var(--hk-border)}.wlfacts dt{color:var(--hk-muted);overflow-wrap:anywhere}.wlfacts dd{padding-left:16px;text-align:right;overflow-wrap:anywhere}.wlfacts dd.bad{color:var(--hk-red);font-weight:600}
       .wldays{margin-top:12px;display:grid;grid-template-columns:repeat(7,1fr);gap:8px 4px}.wldays>span{position:relative;display:grid;justify-items:center;gap:3px}.wldays i{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--hk-soft);color:var(--hk-muted);--mdc-icon-size:16px}.wldays i.ok{background:color-mix(in srgb,var(--hk-green) 14%,var(--hk-surface));color:color-mix(in srgb,var(--hk-green) 70%,var(--hk-text))}.wldays i.miss{background:color-mix(in srgb,var(--hk-red) 14%,var(--hk-surface));color:var(--hk-red)}.wldays small{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}
       .wlstrip{display:block;height:18px}.wlstrip u{position:absolute;top:0;bottom:0;min-width:8px;margin-left:-3px;padding-right:6px;box-sizing:content-box;background:color-mix(in srgb,var(--hk-blue) 28%,transparent)}.wlticks{position:relative;display:block;height:16px}.wlticks small{position:absolute;top:0;padding-left:4px;border-left:1px solid var(--hk-border);color:var(--hk-muted);font-size:calc(11.5px*var(--hk-fs,1));white-space:nowrap}.wlaxisin{margin-top:4px}
       .wlnote{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-left:4px solid var(--hk-amber)}.wlnote h2{font-size:calc(15px*var(--hk-fs,1))}.wlnote p{margin:4px 0 0;line-height:1.5}
@@ -12923,7 +12923,7 @@ class WorklistMixin {
   wlAlone() { return Boolean(this.wlOpen) && Boolean(this.data) && this.wlOn() && this.fxMode() === "single"; }
 
   /* The page of one tab.
-     id, tab, tabs [{ id, label, count (to look at; 0 and unknown stay empty), tone }]; sub, at, loading, refresh (data attribute), exportId (a page exporter): the head.
+     id, tab, tabs [{ id, label, count (to look at; 0 and unknown stay empty), tone }] (none: no tab bar); sub, at, loading, refresh (data attribute), exportId (a page exporter): the head.
      body: ready HTML instead of a list (a tab that keeps its content). state: HTML while there is nothing to list (loading, an error).
      items: [{ id, level now|soon|good, icon, name, line, viz, value, unit, what, means, action, menu, chart, facts [[label, value, bad]],
        extra, group, box, search, plus what the filters read }], already in the order of their weight. more: how many the server left out.
@@ -12936,7 +12936,7 @@ class WorklistMixin {
     if (this._wlFor !== key && !p.state && !p.pending) { if (this._wlFor) { this.wlOpen = ""; this.wlLevel = ""; this.wlPick = false; } this._wlFor = key; }
     this._wlHead = { sub: p.state || p.body ? "" : p.sub || "", at: p.at || null, loading: Boolean(p.loading), refresh: p.refresh || "", hint: p.refreshHint || "", exportId: p.state ? "" : p.exportId || "" };
     this._wlNav = []; this._wlFull = false; this._wlGoodName = p.goodName || ""; this._wlPicking = Boolean(p.picking);
-    const tabs = `<div class="wltabs">${this.viewTabBar(p.id, p.tabs.map(t => ({ ...t, count: t.count || undefined })), p.tab)}${p.windows && !p.body ? `<div class="wlwin">${p.windows}</div>` : ""}</div>`;
+    const tabs = p.tabs.length ? `<div class="wltabs">${this.viewTabBar(p.id, p.tabs.map(t => ({ ...t, count: t.count || undefined })), p.tab)}${p.windows && !p.body ? `<div class="wlwin">${p.windows}</div>` : ""}</div>` : "";
     const frame = (inner, cls = "") => `<div class="fxpage wlpage${cls}">${tabs}${inner}</div>`;
     if (p.body) return frame(p.body);
     if (p.state) return frame(`${p.top || ""}<div class="panel">${p.state}</div>`);
@@ -23392,7 +23392,7 @@ Object.assign(TEXT.de, {
   secColToken: "Token", secColAge: "Alter", secColHint: "Hinweis", secTokDays: "{n} Tage",
   secTokOld: "älter als {days} Tage", secTokDead: "Konto abgeschaltet, wirkungslos", secNoTokens: "Keine Langzeit-Tokens.",
   secTokFootnote: "Wann ein Langzeit-Token zuletzt benutzt wurde, merkt sich Home Assistant nicht; deshalb steht hier nur sein Alter. Gelb ist ein Token ab {days} Tagen oder eines abgeschalteten Kontos, wie in den Regeln „Alte Langzeit-Tokens“ und „Langzeit-Tokens abgeschalteter Konten“. Widerrufen kann ein Token nur sein Konto, im eigenen Profil unter Sicherheit. Housekeeper zeigt nur Name, Konto und Alter, nie den Token selbst.",
-  secFootnote: "Housekeeper erkennt Zugangsdaten am Namen eines Feldes in der Konfiguration einer Integration (password, token, api_key, secret, webhook, pin, auch pass, passcode, cookie, session_id und otp) und prüft nur, ob es leer ist. Werte, Auszüge davon und ihre Länge werden weder gelesen noch angezeigt noch exportiert. Die Erkennung ist ein Hinweis: Zugangsdaten unter einem anderen Namen fehlen, und ein Feld mit so einem Namen kann etwas Harmloses enthalten. „Anmeldung nötig“ heißt: Die Integration hat Home Assistant um eine neue Anmeldung gebeten, etwa weil ein Token abgelaufen oder ein Passwort geändert ist; sie steht dann auch ohne erkanntes Feld in der Liste. Eine deaktivierte Integration behält ihre Zugangsdaten, solange sie eingerichtet ist; wird sie nicht mehr gebraucht, entfernt Löschen der Integration sie mit. Ein Klick auf eine Zeile öffnet die Integration in Home Assistant, dort lassen sich die Zugangsdaten ändern. Es wird nichts geändert und nichts gespeichert.",
+  secFootnote: "Housekeeper erkennt Zugangsdaten am Namen eines Feldes in der Konfiguration einer Integration (password, token, api_key, secret, webhook, pin, auch pass, passcode, cookie, session_id und otp) und prüft nur, ob es leer ist. Werte, Auszüge davon und ihre Länge werden weder gelesen noch angezeigt noch exportiert. Die Erkennung ist ein Hinweis: Zugangsdaten unter einem anderen Namen fehlen, und ein Feld mit so einem Namen kann etwas Harmloses enthalten. „Anmeldung nötig“ heißt: Die Integration hat Home Assistant um eine neue Anmeldung gebeten, etwa weil ein Token abgelaufen oder ein Passwort geändert ist; sie steht dann auch ohne erkanntes Feld in der Liste. Eine deaktivierte Integration behält ihre Zugangsdaten, solange sie eingerichtet ist; wird sie nicht mehr gebraucht, entfernt Löschen der Integration sie mit. Das Menü ⋮ öffnet die Integration in Home Assistant, dort lassen sich die Zugangsdaten ändern. Es wird nichts geändert und nichts gespeichert.",
 });
 Object.assign(TEXT.en, {
   sysTabUsage: "Usage", sysTabUsageHint: "categories and folders", sysByCategory: "By category", sysByFolder: "By folder under /config", sysByMisc: "More", sysLineBuilding: "The line appears within the first hour", sysLineHours: "last {n} h", sysLineDays: "last {n} days", sysLinePeak: "peak {n}", sysLineLabel: "Trend, {span}: from {from} to {to}", sysHeadCategory: "Usage by category", sysHeadFolder: "Usage by folder", sysAppsHint: "Apps and custom integrations with size, CPU and RAM are under",
@@ -23480,7 +23480,7 @@ Object.assign(TEXT.en, {
   secColToken: "Token", secColAge: "Age", secColHint: "Note", secTokDays: "{n} days",
   secTokOld: "older than {days} days", secTokDead: "account switched off, no effect", secNoTokens: "No long-lived tokens.",
   secTokFootnote: "Home Assistant does not record when a long-lived token was last used, so only its age is shown. A token turns amber from {days} days on or when its account is switched off, as in the rules \"Old long-lived tokens\" and \"Long-lived tokens of switched-off accounts\". Only its own account can revoke a token, in its profile under Security. Housekeeper shows only name, account and age, never the token itself.",
-  secFootnote: "Housekeeper recognises credentials by the name of a field in an integration's configuration (password, token, api_key, secret, webhook, pin, also pass, passcode, cookie, session_id and otp) and only checks whether it is empty. Values, parts of them and their length are neither read nor shown nor exported. The detection is a hint: credentials under another name are missing, and a field with such a name may hold something harmless. \"Login needed\" means the integration asked Home Assistant for a new login, for example because a token expired or a password changed; it is then listed even without a recognised field. A disabled integration keeps its credentials as long as it is set up; if it is no longer needed, deleting the integration removes them too. A click on a row opens the integration in Home Assistant, where the credentials can be changed. Nothing is changed and nothing is stored.",
+  secFootnote: "Housekeeper recognises credentials by the name of a field in an integration's configuration (password, token, api_key, secret, webhook, pin, also pass, passcode, cookie, session_id and otp) and only checks whether it is empty. Values, parts of them and their length are neither read nor shown nor exported. The detection is a hint: credentials under another name are missing, and a field with such a name may hold something harmless. \"Login needed\" means the integration asked Home Assistant for a new login, for example because a token expired or a password changed; it is then listed even without a recognised field. A disabled integration keeps its credentials as long as it is set up; if it is no longer needed, deleting the integration removes them too. The ⋮ menu opens the integration in Home Assistant, where the credentials can be changed. Nothing is changed and nothing is stored.",
 });
 
 // The Batteries view as one table: level, type and forecast side by side, and the need of the next 30 days above it.
@@ -24364,6 +24364,7 @@ class SystemMixin {
   // The accounts and the long-lived tokens are on the page "Persons & accounts" (79-persons.js).
   // The cards are the tabs, as on the other pages of Security; "To check" comes first, then the lists.
   secretsView() {
+    if (!this.isClassic()) return this.secretsViewNew();
     return this.sysFrame("secrets", "secLoading", (r, head) => {
       const entries = r.entries || [];
       const count = (e, set) => e.fields.filter(f => f.set === set).length;
@@ -25206,6 +25207,96 @@ class PolicyRowMixin {
     }));
   }
 }
+
+// SecretsNewMixin: the credentials in the shared frame (33-worklist.js): each integration stands once, with its most urgent reason.
+// Only the kind of a field, its name and whether it is set; never a value. The former page is in 73-system.js.
+const SEC_REASONS = ["reauth", "disabled", "new", "gap"]; // the first that holds gives the row, its level and the main button
+
+class SecretsNewMixin {
+  secretsViewNew() {
+    const st = this.sysEnsure("secrets"), r = st.data, page = { id: "secrets", tab: "list", tabs: [], at: st.at, loading: st.loading, refresh: 'data-sys-refresh="secrets"' };
+    if (st.error || !r) return this.worklist({ ...page, items: [], state: st.error ? this.notice("err", st.error) : this.skeleton("secLoading") });
+    const items = this.secPoints(r);
+    this._wlId = "wl_secrets_list"; // the bars show the filter of this list, which is drawn after them
+    return this.worklist({
+      ...page, items, sub: this.tCount("secSub", items.length), title: this.t("secAsk"), hint: this.t("secAskHint"), empty: this.t("secNone"),
+      levels: { now: this.t("secLvNow"), soon: this.t("secLvSoon"), good: this.t("secLvGood") }, ...this.secOptions(items),
+      below: `<p class="factnote">${this.t("persMoved")} <button type="button" class="link" data-jump="persons">${this.t("persons")}</button></p>`, foot: this.howCounted("secFootnote"),
+    });
+  }
+
+  // How far a leak would go besides the device itself; empty when Housekeeper could not look.
+  secReach(e) { return e.reach ? [e.reach.cloud ? "cloud" : "", e.reach.system ? "system" : ""].filter(Boolean).concat(e.reach.cloud || e.reach.system ? [] : "only") : ["unknown"]; }
+  secReachName(v) { return this.t({ cloud: "secReachCloud", system: "secReachSystem", only: "secReachOnly", unknown: "secReachUnknown" }[v]); }
+
+  secPoints(r) {
+    const points = (r.entries || []).map(e => {
+      const fields = e.fields || [], set = fields.filter(f => f.set).length, empty = fields.length - set, kinds = [...new Set(fields.map(f => f.kind))], reach = this.secReach(e);
+      // A switched-off integration matters only while it still holds a value.
+      const holds = { reauth: e.reauth, disabled: e.disabled && set, new: e.secret_new, gap: empty && !e.gap_known && !(e.disabled && !set) };
+      const why = SEC_REASONS.filter(k => holds[k]), first = why[0], count = fields.length ? this.t("secState", { n: this.formatNumber(set), total: this.formatNumber(fields.length) }) : "";
+      const names = kinds.map(k => this.t(`secKind_${k}`)), path = `data-ha-path="${this.esc(`/config/integrations/integration/${encodeURIComponent(e.domain)}`)}"`, key = `config_entry:${e.entry_id}`;
+      const known = empty ? [e.gap_known ? "mdi:undo-variant" : "mdi:check-circle-outline", e.gap_known ? "secUnknown" : "secKnown", `data-sec-known="${this.esc(e.entry_id)}|${e.gap_known ? 0 : 1}"`] : null;
+      return {
+        id: e.entry_id, level: first === "reauth" ? "now" : first ? "soon" : "good", order: first ? SEC_REASONS.indexOf(first) : SEC_REASONS.length, icon: first === "reauth" ? "mdi:account-key-outline" : "mdi:key-outline",
+        name: e.title || e.domain, e, why, kinds, reach, set, empty, object: this.findObject(key) ? key : "", line: this.esc(first ? this.t(`secWhy_${first}`) : names.join(", ")),
+        value: count, unit: count ? this.t(empty && e.gap_known ? "expoMeant" : "secFieldSet") : "", search: [e.domain, e.title, ...fields.map(f => f.key), ...names].join(" "),
+        menu: () => this.rowMenuHtml([["mdi:open-in-new", "openInHA", path], known].filter(Boolean)),
+        detail: () => ({
+          figure: count ? `${count} ${this.t("secFieldSet")}` : "",
+          what: why.length ? why.map(k => this.t(`secWhat_${k}`)) : this.t(empty && e.gap_known ? "secWhatMeant" : "secWhatFine"),
+          means: first ? this.t({ reauth: "secMeansReauth", disabled: "secMeansOff", new: "secFindA_new", gap: "secFindA_gap" }[first]) : "",
+          actionHtml: first === "gap" ? `<div class="fxdo"><button type="button" class="btn primary" data-sec-known="${this.esc(e.entry_id)}|1">${this.t("accKnown")}</button><p>${this.t("secKnownHint")}</p></div>`
+            : first ? this.accOpenButton(path, { reauth: "secDoReauth", disabled: "accOffHint", new: "secDoNew" }[first]) : "",
+          facts: [...fields.map(f => [`${this.t(`secKind_${f.kind}`)} · ${f.key}`, this.t(f.set ? "secFieldSet" : "secFieldEmpty")]), [this.t("secReachTo"), this.esc(reach.map(v => this.secReachName(v)).join(", "))],
+            [this.t("accSince"), e.secret_new ? this.esc(this.formatDay(e.secret_new)) : ""], [this.t("secStGapKnown"), empty && e.gap_known ? this.esc(this.formatDay(e.gap_known.at)) : ""], ["Domain", this.esc(e.domain)]],
+        }),
+      };
+    });
+    return points.sort((a, b) => a.order - b.order || a.name.localeCompare(b.name));
+  }
+
+  secOptions(items) {
+    const count = new Map(), all = Math.max(1, items.length), n = v => this.formatNumber(v), reaches = ["cloud", "system", "only", "unknown"].map(v => [v, items.filter(item => item.reach.includes(v)).length]).filter(x => x[1]);
+    for (const item of items) for (const kind of item.kinds) count.set(kind, (count.get(kind) || 0) + 1);
+    const kinds = [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])), most = kinds[0]?.[1] || 1;
+    const states = { reauth: "secReauth", disabled: "secStateDisabled", new: "secStNew", gap: "secStateGap", known: "secStGapKnown" };
+    return {
+      side: `${kinds.length ? this.wlCard(this.t("secCardKind"), this.t("secCardKindSub"), kinds.map(([kind, c]) => this.wlBy(this.t(`secKind_${kind}`), n(c), (100 * c) / most, "", `kind|${kind}`)).join("")) : ""}${items.length ? this.wlCard(this.t("secCardReach"), this.t("secCardReachSub"), reaches.map(([v, c]) => this.wlBy(this.secReachName(v), n(c), (100 * c) / all, "", `reach|${v}`)).join("")) : ""}`,
+      filters: [
+        { name: "kind", label: "secColKind", all: this.t("secAllKinds"), options: kinds.map(([kind]) => [kind, this.t(`secKind_${kind}`)]) },
+        { name: "reach", label: "secColReach", all: this.t("secAllReach"), options: reaches.map(([v]) => [v, this.secReachName(v)]) },
+        { name: "state", label: "accColState", all: this.t("secAllStates"), options: Object.entries(states).map(([v, key]) => [v, this.t(key)]) },
+      ],
+      filterFns: { kind: (item, v) => item.kinds.includes(v), reach: (item, v) => item.reach.includes(v), state: (item, v) => (v === "known" ? Boolean(item.empty && item.e.gap_known) : item.why.includes(v)) },
+      exporter: {
+        name: "credential-fields", header: [this.t("accColIntegration"), "Domain", this.t("secColKind"), this.t("secColFields"), this.t("secColSetCount"), this.t("secColEmptyCount"), this.t("secStGapKnown"), this.t("secColReach")],
+        rows: list => list.map(({ e, kinds: k, set, empty, reach }) => [e.title, e.domain, k.map(x => this.t(`secKind_${x}`)).join("; "), e.fields.map(f => f.key).join(", "), set, empty, e.gap_known && empty ? this.t("secStGapKnown") : "", reach.filter(v => v !== "only" && v !== "unknown").map(v => this.secReachName(v)).join("; ")]),
+      },
+    };
+  }
+}
+
+Object.assign(TEXT.de, {
+  secSub: "{n} Integrationen mit Zugangsdaten. Werte zeigt Housekeeper nie", secSub1: "1 Integration mit Zugangsdaten. Werte zeigt Housekeeper nie", secAsk: "Welcher Zugang braucht dich?", secAskHint: "Nur Art und Zustand, nie der Wert",
+  secLvNow: "Integration verlangt eine neue Anmeldung", secLvSoon: "Abgeschaltet, neu oder leer", secLvGood: "Nichts zu tun", secFieldSet: "hinterlegt", secFieldEmpty: "leer",
+  secWhy_reauth: "Neu anmelden", secWhy_disabled: "Abgeschaltet, Zugang noch gespeichert", secWhy_new: "Neu gespeichert", secWhy_gap: "Feld ohne Wert",
+  secWhat_reauth: "Der Dienst nimmt die gespeicherte Anmeldung nicht mehr an.", secWhat_disabled: "Die Integration ist abgeschaltet, ihre Zugangsdaten liegen noch in Home Assistant.", secWhat_new: "Hier wurden in den letzten 14 Tagen neue Zugangsdaten gespeichert.", secWhat_gap: "Mindestens ein Feld für Zugangsdaten ist leer.",
+  secWhatFine: "Hier ist nichts zu tun.", secWhatMeant: "Leere Felder sind hier gewollt.", secMeansReauth: "Bis du dich neu anmeldest, funktioniert die Integration wahrscheinlich nicht.", secMeansOff: "Die Zugangsdaten verschwinden erst, wenn du die Integration entfernst.",
+  secDoReauth: "Dort meldest du dich neu an.", secDoNew: "Dort siehst du die Integration.", secKnownHint: "Dann meldet sich der Punkt erst wieder, wenn ein weiteres Feld leer ist.",
+  secReachTo: "Reicht bis", secReachOnly: "nur dieses Gerät", secReachUnknown: "nicht bekannt", secAllReach: "Reichweite: alle",
+  secCardKind: "Welche Art", secCardKindSub: "Integrationen je Art. Antippen filtert.", secCardReach: "Wohin ein Zugang reicht", secCardReachSub: "Was betroffen wäre, wenn jemand ihn kennt. Antippen filtert.",
+});
+Object.assign(TEXT.en, {
+  secSub: "{n} integrations with credentials. Housekeeper never shows values", secSub1: "1 integration with credentials. Housekeeper never shows values", secAsk: "Which login needs you?", secAskHint: "Only kind and state, never the value",
+  secLvNow: "Integration asks for a new login", secLvSoon: "Switched off, new or empty", secLvGood: "Nothing to do", secFieldSet: "set", secFieldEmpty: "empty",
+  secWhy_reauth: "Log in again", secWhy_disabled: "Switched off, credentials still stored", secWhy_new: "Newly stored", secWhy_gap: "Field without a value",
+  secWhat_reauth: "The service no longer accepts the stored login.", secWhat_disabled: "The integration is switched off, its credentials are still in Home Assistant.", secWhat_new: "New credentials were stored here in the last 14 days.", secWhat_gap: "At least one field for credentials is empty.",
+  secWhatFine: "There is nothing to do here.", secWhatMeant: "Empty fields are meant to be so here.", secMeansReauth: "Until you log in again, the integration probably does not work.", secMeansOff: "The credentials only go away when you remove the integration.",
+  secDoReauth: "There you log in again.", secDoNew: "There you see the integration.", secKnownHint: "Then this only shows up again when another field is empty.",
+  secReachTo: "Reaches", secReachOnly: "only this device", secReachUnknown: "not known", secAllReach: "Reach: all",
+  secCardKind: "Which kind", secCardKindSub: "Integrations per kind. Tap to filter.", secCardReach: "How far a login reaches", secCardReachSub: "What would be affected if someone knew it. Tap to filter.",
+});
 
 // StartsMixin: the tab "Starts" of Storage & system and its tile: how long the last starts of Home Assistant took, and how long
 // each integration needed to set up. Mixed into the panel in 99-register.js; the data is `ha_housekeeper/starts` (newest first).
@@ -35990,7 +36081,7 @@ class HAHousekeeperPanel extends HTMLElement {
 }
 
 // Mix the grouped methods into the panel element and register it.
-for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, FindingsListMixin, FindingsSideMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, MaintenanceNewMixin, ReliabilityMixin, ReliabilityNewMixin, RunsMixin, RunsNewMixin, StormsMixin, RecorderNewMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, PoliciesNewMixin, SearchMixin, SearchPagesMixin, LayoutMixin, WorklistMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, BatteriesNewMixin, ExposureNewMixin, DataflowNewMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin]) {
+for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, FindingsListMixin, FindingsSideMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, MaintenanceNewMixin, ReliabilityMixin, ReliabilityNewMixin, RunsMixin, RunsNewMixin, StormsMixin, RecorderNewMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, PoliciesNewMixin, SearchMixin, SearchPagesMixin, LayoutMixin, WorklistMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, BatteriesNewMixin, ExposureNewMixin, DataflowNewMixin, SecretsNewMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin]) {
   for (const name of Object.getOwnPropertyNames(mixin.prototype)) {
     if (name !== "constructor") Object.defineProperty(HAHousekeeperPanel.prototype, name, Object.getOwnPropertyDescriptor(mixin.prototype, name));
   }
