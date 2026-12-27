@@ -31,6 +31,12 @@
   - Automationen: Läufe, Fehler und Prüfungen in einer Liste, mit den letzten 14 Tagen je Automation.
   - Recorder: wer am meisten schreibt, und wie die Datenbank wächst.
   - Regeln & Ziele: Verstöße nach Regel geordnet, Bereich oder Name lassen sich gleich daneben setzen.
+- **Batterien, Freigaben, Zugriffe & Datenfluss, Zugangsdaten, Personen & Konten:** ebenso neu aufgebaut.
+  - Batterien: welche jetzt dran ist, wann die anderen folgen, und der Verlauf jeder einzelnen.
+  - Freigaben: was auffällt, und eine Tabelle, welcher Assistent was erreicht. Auch einzelne Entitäten lassen sich als gewollt markieren.
+  - Zugriffe & Datenfluss: Neues und mehr Rechte stehen vorn, jetzt auch bei Apps.
+  - Zugangsdaten und Personen & Konten: Jeder Eintrag steht einmal da, mit allem, was nicht passt.
+  - Die Zahlen im Menü zählen, was dort einen Blick braucht.
 - **Klassische Seiten:** Unter Einstellungen → Ansicht bringt „Klassisch“ alle bisherigen Seiten mit Kacheln und Tabellen zurück, auch die Befunde.
 - **Niederländisch:** Übersetzung aus der Community von the-cyberspace.
 - **Abgelehnte Automationen:** eigener Befund.

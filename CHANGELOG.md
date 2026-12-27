@@ -31,6 +31,12 @@
   - Automations: runs, errors and checks in one list, with the last 14 days of each automation.
   - Recorder: who writes most, and how the database grows.
   - Rules & goals: violations sorted by rule; area or name can be set right beside them.
+- **Batteries, Exposure, Access & data flow, Credentials, Persons & accounts:** rebuilt the same way.
+  - Batteries: which one is due now, when the others follow, and the course of each.
+  - Exposure: what stands out, and a table of which assistant reaches what. Single entities can be marked as meant to be so.
+  - Access & data flow: what is new or got more rights comes first, now for apps too.
+  - Credentials and Persons & accounts: each entry stands once, with everything that does not fit.
+  - The numbers in the menu count what needs a look there.
 - **Classic pages:** Under Settings → View, “Classic” brings back all previous pages with tiles and tables, the findings included.
 - **Dutch:** community translation by the-cyberspace.
 - **Rejected automations:** a finding of their own.
