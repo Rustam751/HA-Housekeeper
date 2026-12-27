@@ -9127,5 +9127,14 @@
 "stJumpSub": "nog geen trend",
 "hlAgain": "Werd deze week telkens weer een probleem",
 "tourWrongShort": "Housekeeper heeft het mis, de bevinding verdwijnt",
-"tourNoteShort": "Voortaan niet meer melden"
+"tourNoteShort": "Voortaan niet meer melden",
+"tourOneCases": "Losse gevallen",
+"tourSkippedHead": "Overgeslagen",
+"tourSilentFor": "al {span} stil",
+"tourFactLast": "Laatste melding",
+"tourFactLimit": "Grens",
+"tourFactPause": "Langste pauze tot nu toe",
+"tourLimitDefault": "Standaard",
+"tourLimitOwn": "door jou ingesteld",
+"tourPauseNone": "niet bekend"
 }

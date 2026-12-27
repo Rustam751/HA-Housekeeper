@@ -9160,5 +9160,14 @@
 "stJumpSub": "ακόμη δεν είναι τάση",
 "hlAgain": "Έγινε ξανά και ξανά πρόβλημα αυτή την εβδομάδα",
 "tourWrongShort": "Το Housekeeper κάνει λάθος, το εύρημα φεύγει",
-"tourNoteShort": "Να μην αναφέρεται πια"
+"tourNoteShort": "Να μην αναφέρεται πια",
+"tourOneCases": "Μεμονωμένες περιπτώσεις",
+"tourSkippedHead": "Παραλείφθηκαν",
+"tourSilentFor": "σιωπηλός εδώ και {span}",
+"tourFactLast": "Τελευταία αναφορά",
+"tourFactLimit": "Όριο",
+"tourFactPause": "Μεγαλύτερη παύση",
+"tourLimitDefault": "Προεπιλογή",
+"tourLimitOwn": "ορίστηκε από εσένα",
+"tourPauseNone": "άγνωστο"
 }

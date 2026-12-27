@@ -2,10 +2,10 @@
 // answered and those that are; beside them the open card. Stages, answers, history and undo are those of the classic form
 // (85-first-cleanup.js), which stays under Settings › View, so both show the same record.
 Object.assign(TEXT.de, {
-  tourLeft: "noch {n} von {m} Karten", tourLeftNone: "Alle {m} Karten beantwortet", tourLeftNone1: "Die Karte ist beantwortet", tourCardsLabel: "Karten", tourFold: "Karten (noch {n})", tourDoneHead: "Beantwortet", tourMore: "{n} weitere anzeigen", tourSkippedTag: "übersprungen",
+  tourLeft: "noch {n} von {m} Karten", tourLeftNone: "Alle {m} Karten beantwortet", tourLeftNone1: "Die Karte ist beantwortet", tourCardsLabel: "Karten", tourFold: "Karten (noch {n})", tourDoneHead: "Beantwortet", tourMore: "{n} weitere anzeigen", tourSkippedTag: "übersprungen", tourOneCases: "Einzelne Fälle", tourSkippedHead: "Übersprungen", tourSilentFor: "still seit {span}",
 });
 Object.assign(TEXT.en, {
-  tourLeft: "{n} of {m} cards left", tourLeftNone: "All {m} cards answered", tourLeftNone1: "The card is answered", tourCardsLabel: "Cards", tourFold: "Cards ({n} left)", tourDoneHead: "Answered", tourMore: "Show {n} more", tourSkippedTag: "skipped",
+  tourLeft: "{n} of {m} cards left", tourLeftNone: "All {m} cards answered", tourLeftNone1: "The card is answered", tourCardsLabel: "Cards", tourFold: "Cards ({n} left)", tourDoneHead: "Answered", tourMore: "Show {n} more", tourSkippedTag: "skipped", tourOneCases: "Single cases", tourSkippedHead: "Skipped", tourSilentFor: "silent for {span}",
 });
 const TOUR_OPEN_ROWS = 40, TOUR_DONE_ROWS = 20;
 
@@ -57,8 +57,31 @@ class TourMixin {
       const waiting = n === 2 ? this.fcSkipped(2) : null, often = n === 2 ? this.oftenSuggestions?.() || [] : [];
       open = [...often.filter(x => !waiting.has(x.key)).map(x => this.tourOftenCard(x, false)), ...this.fcUnits(n).map(u => this.tourUnitCard(n, u, false)), ...often.filter(x => waiting.has(x.key)).map(x => this.tourOftenCard(x, true)), ...this.tourSkippedUnits(n).map(u => this.tourUnitCard(n, u, true))];
     }
+    if ([1, 3].includes(n)) open = this.tourGroups(open).flatMap(g => g.cards);
     const done = this.fcLogGet().filter(e => e.stage === n && e.action !== "skip" && e.n !== 0).reverse().map(entry => this.tourDoneRow(entry));
     return { open, done, loading };
+  }
+
+  // The open cards of the stages 1 and 3 by what is the matter, from two of a kind on; the rest are single cases, what was
+  // skipped comes last. A group stands where its first card would, so the most important card of the stage stays the first.
+  tourGroups(open) {
+    const rule = c => (c.unit?.length === 1 ? c.unit[0].rule_id : ""), count = new Map(), groups = new Map();
+    for (const c of open) if (!c.skipped && rule(c)) count.set(rule(c), (count.get(rule(c)) || 0) + 1);
+    for (const c of open) {
+      const id = c.skipped ? "skipped" : count.get(rule(c)) > 1 ? rule(c) : "one";
+      if (!groups.has(id)) groups.set(id, { id, name: id === "skipped" ? this.t("tourSkippedHead") : id === "one" ? this.t("tourOneCases") : this.tourKindName(c.unit[0]), cards: [] });
+      groups.get(id).cards.push(c);
+    }
+    const skipped = groups.get("skipped");
+    if (skipped) { groups.delete("skipped"); groups.set("skipped", skipped); }
+    return [...groups.values()];
+  }
+
+  // What tells a card of a group from the others: the device or the area, and how long a sensor has been silent.
+  tourRowSub(c) {
+    const f = c.unit[0], o = this.findObject(this.findingKey(f)), device = o?.object_type === "entity" && o.device_id ? this.findObject(`device:${o.device_id}`) : null;
+    const place = (device?.name && device.name !== c.name ? device.name : "") || (o ? this.areaName(o) : ""), idle = f.rule_id === "entity.stale" && f.evidence?.[0]?.idle_hours;
+    return [place, idle ? this.t("tourSilentFor", { span: this.spanText(idle) }) : ""].filter(Boolean).join(" · ");
   }
 
   // Stage 5: what can wait, one card for each kind of finding, the largest first.
@@ -130,10 +153,11 @@ class TourMixin {
     if (head) { head.setAttribute("tabindex", "-1"); head.focus({ preventScroll: true }); }
   }
 
-  tourRow(c, at) {
-    const tag = c.fresh ? `<span class="pill warn">${this.t("fcNewPill")}</span>` : c.skipped ? `<span class="pill mute">${this.t("tourSkippedTag")}</span>` : "";
+  // ``group``: the heading above the row says what is the matter, or that it was skipped.
+  tourRow(c, at, group = "") {
+    const tag = group === "skipped" ? "" : c.fresh ? `<span class="pill warn">${this.t("fcNewPill")}</span>` : c.skipped ? `<span class="pill mute">${this.t("tourSkippedTag")}</span>` : "";
     const mark = c.entry ? `<span class="fcii fcii-green"><ha-icon icon="mdi:check"></ha-icon></span>` : `<span class="fcii fcii-mute"><ha-icon icon="${c.icon}"></ha-icon></span>`;
-    const sub = c.entry ? c.answer : c.sub, share = c.share ? `<i class="trshare"><i style="width:${c.share}%"></i></i>` : "", count = c.count ? `<em>${this.formatNumber(c.count)}</em>` : "";
+    const sub = c.entry ? c.answer : group && !["one", "skipped"].includes(group) ? this.tourRowSub(c) : c.sub, share = c.share ? `<i class="trshare"><i style="width:${c.share}%"></i></i>` : "", count = c.count ? `<em>${this.formatNumber(c.count)}</em>` : "";
     return `<li><button type="button" class="trrow${c.entry ? " done" : ""}" data-tour-open="${this.esc(c.id)}"${at?.id === c.id ? ' aria-current="true"' : ""}>${mark}<span><b>${this.esc(c.name)}</b>${sub ? `<small>${this.esc(sub)}</small>` : ""}${share}</span>${tag}${count}</button></li>`;
   }
 
@@ -141,7 +165,10 @@ class TourMixin {
   tourRows(which, cards, limit, at) {
     const all = this.tourAll === which || cards.length <= limit, shown = all ? cards : cards.slice(0, limit), beyond = !all && at && cards.indexOf(at) >= limit ? at : null;
     const more = all ? "" : `<button type="button" class="link trmore" data-tour-more="${which}">${this.t("tourMore", { n: this.formatNumber(cards.length - limit) })}</button>`;
-    return `<ul class="trrows">${[...shown, ...(beyond ? [beyond] : [])].map(c => this.tourRow(c, at)).join("")}</ul>${more}`;
+    const rows = [...shown, ...(beyond ? [beyond] : [])], groups = which === "open" && [1, 3].includes(this.fcWiz?.step) ? this.tourGroups(cards) : [];
+    if (!groups.length || (groups.length === 1 && groups[0].id === "one")) return `<ul class="trrows">${rows.map(c => this.tourRow(c, at)).join("")}</ul>${more}`;
+    const drawn = new Set(rows);
+    return `${groups.map(g => { const mine = g.cards.filter(c => drawn.has(c)); return mine.length ? `<h3 class="trgh"><span>${this.esc(g.name)}</span><em>${this.formatNumber(g.cards.length)}</em></h3><ul class="trrows">${mine.map(c => this.tourRow(c, at, g.id)).join("")}</ul>` : ""; }).join("")}${more}`;
   }
 
   tourList(n, list, at) {

@@ -10542,5 +10542,14 @@
 "stJumpSub": "пока не тенденция",
 "hlAgain": "На этой неделе снова и снова становилось проблемой",
 "tourWrongShort": "Housekeeper ошибается, находка исчезнет",
-"tourNoteShort": "Больше не сообщать"
+"tourNoteShort": "Больше не сообщать",
+"tourOneCases": "Отдельные случаи",
+"tourSkippedHead": "Пропущенные",
+"tourSilentFor": "молчит уже {span}",
+"tourFactLast": "Последнее сообщение",
+"tourFactLimit": "Лимит",
+"tourFactPause": "Самая длинная пауза",
+"tourLimitDefault": "По умолчанию",
+"tourLimitOwn": "задан тобой",
+"tourPauseNone": "неизвестно"
 }

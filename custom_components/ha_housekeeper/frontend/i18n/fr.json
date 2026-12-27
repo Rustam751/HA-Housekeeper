@@ -9127,5 +9127,14 @@
 "stJumpSub": "pas encore une tendance",
 "hlAgain": "Redevenu un problème à plusieurs reprises cette semaine",
 "tourWrongShort": "Housekeeper se trompe, le constat disparaît",
-"tourNoteShort": "Ne plus signaler à l’avenir"
+"tourNoteShort": "Ne plus signaler à l’avenir",
+"tourOneCases": "Cas isolés",
+"tourSkippedHead": "Passées",
+"tourSilentFor": "silencieux depuis {span}",
+"tourFactLast": "Dernier signalement",
+"tourFactLimit": "Limite",
+"tourFactPause": "Plus longue pause",
+"tourLimitDefault": "Par défaut",
+"tourLimitOwn": "définie par toi",
+"tourPauseNone": "inconnue"
 }

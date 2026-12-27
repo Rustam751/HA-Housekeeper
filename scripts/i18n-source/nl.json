@@ -9157,7 +9157,16 @@
 "stJump": "44672e8b",
 "stJumpSub": "58f2eed9",
 "tourWrongShort": "a5d7a6db",
-"tourNoteShort": "1ba69883"
+"tourNoteShort": "1ba69883",
+"tourOneCases": "88e7c189",
+"tourSkippedHead": "12698ce1",
+"tourSilentFor": "e61cd6e2",
+"tourFactLast": "d676b8c1",
+"tourFactLimit": "674b0ed5",
+"tourFactPause": "a38f5e42",
+"tourLimitDefault": "21b111cb",
+"tourLimitOwn": "b4707f43",
+"tourPauseNone": "b99520f7"
 },
 "setup": {
 "title": "644c2647",

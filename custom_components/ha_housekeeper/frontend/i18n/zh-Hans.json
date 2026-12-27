@@ -9127,5 +9127,14 @@
 "stJumpSub": "还不是趋势",
 "hlAgain": "本周反复出现问题",
 "tourWrongShort": "Housekeeper 判断有误，此发现将消失",
-"tourNoteShort": "以后不再报告"
+"tourNoteShort": "以后不再报告",
+"tourOneCases": "单独情况",
+"tourSkippedHead": "已跳过",
+"tourSilentFor": "已静默 {span}",
+"tourFactLast": "上次上报",
+"tourFactLimit": "限值",
+"tourFactPause": "最长停顿",
+"tourLimitDefault": "默认",
+"tourLimitOwn": "由你设置",
+"tourPauseNone": "未知"
 }

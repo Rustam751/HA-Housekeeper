@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"a5caf26c60"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"81ef1c6581"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"4d18830243"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"0f6719a44a"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"2a77354a1e"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"e701984218"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"044a1ad3f6"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"10a55eefa4"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"579f192ba8"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"3058fef80d"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"eaf5c5ee35"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"bcaa63aa4f"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"67023d1473"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"b847eeba7b"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"0aab1826f8"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"ff7f0e1226"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"fdb47503f0"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"01e6197470"}];
 
 const TEXT = {
   de: {
@@ -2158,7 +2158,7 @@ class StylesMixin {
       @container (min-width:880px){.trcols{grid-template-columns:300px minmax(0,1fr)}.trfold{display:none}.trlead{display:block;padding:14px 16px 12px}.trall{display:block}}
       .main:has(.trcols){max-width:1210px}.trask{padding-top:18px;border-top:1px solid var(--hk-border)}.trname>div{flex:1;min-width:0}.trname h3{width:fit-content;max-width:100%}.trabout{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;margin:-4px -8px 0 0;padding:4px 8px;border:0;border-radius:8px;background:none;color:var(--hk-blue-text);font:inherit;font-size:calc(13px*var(--hk-fs,1));font-weight:600;cursor:pointer}.trabout ha-icon{--mdc-icon-size:18px}.trabout:hover{background:var(--hk-soft)}.trabout:focus-visible{outline:2px solid var(--hk-blue);outline-offset:2px}
       .trrec .fceyebrow{display:block;margin-bottom:4px}.trrec>.trans{margin-bottom:0;padding:12px 14px}.trrec>.trwhy{margin-top:6px}.trlines{border:1px solid var(--hk-border);border-radius:10px;overflow:hidden}.trlines>.trans{align-items:center;min-height:46px;margin:0;padding:8px 14px;border:0;border-radius:0}.trlines>*+.trans{border-top:1px solid var(--hk-border)}.trlines>.trans>ha-icon{margin-top:0}.trlines>.trans>span{display:flex;align-items:baseline;gap:2px 12px}.trlines>.trans small{flex:1;text-align:right}.trlines>.trans em{flex:none;margin-top:0}.trlines>.trans:focus-visible{outline-offset:-2px}.trlines>.trform{margin:0;border:0;border-top:1px solid var(--hk-border);border-radius:0;background:var(--hk-soft)}
-      .trfacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:16px 0 0;border:1px solid var(--hk-border);border-radius:10px}.trfacts>div{min-width:0;padding:10px 14px}.trfacts>div+div{border-left:1px solid var(--hk-border)}.trfacts dt{color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1))}.trfacts dd{margin:1px 0 0;font-size:calc(16px*var(--hk-fs,1));font-weight:600;font-variant-numeric:tabular-nums}.trfacts small{display:block;color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1));font-weight:400}
+      .trall h3.trgh{display:flex;justify-content:space-between;gap:10px;margin:14px 18px 4px 16px}.trgh span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trgh em{font-style:normal;font-variant-numeric:tabular-nums}.trfacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:16px 0 0;border:1px solid var(--hk-border);border-radius:10px}.trfacts>div{min-width:0;padding:10px 14px}.trfacts>div+div{border-left:1px solid var(--hk-border)}.trfacts dt{color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1))}.trfacts dd{margin:1px 0 0;font-size:calc(16px*var(--hk-fs,1));font-weight:600;font-variant-numeric:tabular-nums}.trfacts small{display:block;color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1));font-weight:400}
       @container (max-width:620px){.trcard{padding:16px}.trlines>.trans>span{display:block}.trlines>.trans small{text-align:left}.trabout{justify-content:center;min-width:44px;min-height:44px;margin:-8px -10px 0 0}.trabout>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.trfacts{grid-template-columns:minmax(0,1fr)}.trfacts>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:baseline;padding:9px 14px}.trfacts>div+div{border-left:0;border-top:1px solid var(--hk-border)}.trfacts dd{margin:0;text-align:right}.trfacts small{font-size:calc(12px*var(--hk-fs,1))}}
       .main:has(.fxpage){max-width:2400px}.fxpage .panel{margin:0}.fxpage>*{margin-bottom:16px}.fxpage>.panel{margin-bottom:16px}.fxsub .link{display:inline;padding:0;min-height:0;font-size:inherit}
       .fxcols{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}.fxpage.split .fxcols{grid-template-columns:minmax(0,1.75fr) minmax(320px,1fr)}.fxpage.wide .fxcols{grid-template-columns:minmax(0,1.5fr) minmax(380px,1fr) minmax(300px,.7fr)}.fxmain,.fxside{display:grid;gap:16px;min-width:0;align-content:start}
@@ -33400,12 +33400,12 @@ Object.assign(TEXT.en, {
 // answers as buttons: one click answers the card and the next one shows. What a card offers and what an answer does come
 // from ``fcCardFacts``, ``fcAnswers`` and the ways behind them, the same as in the classic form.
 Object.assign(TEXT.de, {
-  tourObject: "Alles zu diesem Objekt", tourMoreWays: "Weitere Möglichkeiten", tourPlanTag: "wird vorgemerkt", tourPageTag: "öffnet eine eigene Seite", tourHaTag: "öffnet Home Assistant", tourSkip: "Überspringen", tourTakeBack: "Antwort zurücknehmen", tourFinal: "Das ist schon ausgeführt oder eingestellt und lässt sich hier nicht zurücknehmen.", tourAnsweredAt: "Beantwortet am {date}", tourUntil: "Kommt am {date} wieder.", tourToOpen: "Weiter mit den offenen Karten", tourKeys: "Zahlentasten 1 bis {n} antworten", tourWrongShort: "Housekeeper liegt falsch, der Befund verschwindet", tourNoteShort: "Künftig nicht mehr melden",
+  tourObject: "Alles zu diesem Objekt", tourMoreWays: "Weitere Möglichkeiten", tourPlanTag: "wird vorgemerkt", tourPageTag: "öffnet eine eigene Seite", tourHaTag: "öffnet Home Assistant", tourSkip: "Überspringen", tourTakeBack: "Antwort zurücknehmen", tourFinal: "Das ist schon ausgeführt oder eingestellt und lässt sich hier nicht zurücknehmen.", tourAnsweredAt: "Beantwortet am {date}", tourUntil: "Kommt am {date} wieder.", tourToOpen: "Weiter mit den offenen Karten", tourKeys: "Zahlentasten 1 bis {n} antworten", tourWrongShort: "Housekeeper liegt falsch, der Befund verschwindet", tourNoteShort: "Künftig nicht mehr melden", tourFactLast: "Letzte Meldung", tourFactLimit: "Limit", tourFactPause: "Längste Pause bisher", tourLimitDefault: "Standard", tourLimitOwn: "selbst gesetzt", tourPauseNone: "nicht bekannt",
   tourRestAsk: "In wie vielen Tagen soll Housekeeper wieder fragen?", tourRestWhen: "Am {date}. In Home Assistant ändert sich nichts.", tourRestOne: "Nur diese {n}", tourRestN: "{n} Befunde", tourRestN1: "{n} Befund",
   tourNormalYes: "Ja, das ist normal", tourNormalHint: "Setzt die Notiz „{note}“. Housekeeper meldet das Gerät dann nicht mehr.", tourOtherNote: "Andere Notiz", tourAllNormal: "Alle {n} sind normal", tourAllNormalTitle: "Sind alle {n} Geräte normal?", tourAllNormalText: "Diese {n} Geräte bekommen die Notiz „{note}“ und werden dann nicht mehr gemeldet: {names}.",
 });
 Object.assign(TEXT.en, {
-  tourObject: "Everything about this object", tourMoreWays: "More options", tourPlanTag: "added to the plan", tourPageTag: "opens a page of its own", tourHaTag: "opens Home Assistant", tourSkip: "Skip", tourTakeBack: "Take the answer back", tourFinal: "This has been carried out or set already and cannot be taken back here.", tourAnsweredAt: "Answered on {date}", tourUntil: "Comes back on {date}.", tourToOpen: "Go on with the open cards", tourKeys: "Number keys 1 to {n} answer", tourWrongShort: "Housekeeper is wrong, the finding goes away", tourNoteShort: "Not reported any more from now on",
+  tourObject: "Everything about this object", tourMoreWays: "More options", tourPlanTag: "added to the plan", tourPageTag: "opens a page of its own", tourHaTag: "opens Home Assistant", tourSkip: "Skip", tourTakeBack: "Take the answer back", tourFinal: "This has been carried out or set already and cannot be taken back here.", tourAnsweredAt: "Answered on {date}", tourUntil: "Comes back on {date}.", tourToOpen: "Go on with the open cards", tourKeys: "Number keys 1 to {n} answer", tourWrongShort: "Housekeeper is wrong, the finding goes away", tourNoteShort: "Not reported any more from now on", tourFactLast: "Last report", tourFactLimit: "Limit", tourFactPause: "Longest pause so far", tourLimitDefault: "Default", tourLimitOwn: "set by you", tourPauseNone: "not known",
   tourRestAsk: "In how many days should Housekeeper ask again?", tourRestWhen: "On {date}. Nothing changes in Home Assistant.", tourRestOne: "Only these {n}", tourRestN: "{n} findings", tourRestN1: "{n} finding",
   tourNormalYes: "Yes, that is normal", tourNormalHint: "Sets the note “{note}”. Housekeeper then no longer reports the device.", tourOtherNote: "Another note", tourAllNormal: "All {n} are normal", tourAllNormalTitle: "Are all {n} devices normal?", tourAllNormalText: "These {n} devices get the note “{note}” and are then no longer reported: {names}.",
 });
@@ -33538,16 +33538,28 @@ class TourCardsMixin {
   tourFindingCard(n, at) {
     const card = this.fcCardFacts(n, at.unit), { f, obj, key, keys, many, main, facts, since, asked, titled } = card;
     const answers = this.fcAnswers({ ...card, checkMay: "" }), t = (k, p) => this.t(k, p);
-    const chips = many && !main ? "" : this.fixChips({ ...f, impact: null }, obj || {}, { since, outage: this.outageRule(f) && Boolean(since), cause: null, own: false, asked: Boolean(asked) });
+    const stale = f.rule_id === "entity.stale" && !(many && !main);
+    const chips = many && !main ? "" : this.fixChips({ ...f, impact: null }, obj || {}, { since: stale ? "" : since, outage: this.outageRule(f) && Boolean(since), cause: null, own: false, asked: Boolean(asked) });
     const device = n === 2 && obj?.object_type === "device";
     if (device) this.tourNormalAnswers(answers, key, keys);
     const fix = answers.fix.slice(0, FIX_SHOWN), over = answers.fix.slice(FIX_SHOWN);
     const groups = [{ id: "sort", name: t("fixGroupSort"), sub: t("fixGroupSortSub"), rows: answers.sort }, { id: "fix", name: t("fixGroupFix"), sub: t("fixGroupFixShort"), rows: fix }];
     if (fix.some(e => e.rec)) groups.reverse();
     return this.tourCard({
-      anim: `${n}:${keys.join()}`, card: { n, key, keys, f, many, critical: answers.critical }, icon: at.icon, name: n === 2 && asked ? card.question.replace("\u0001", titled.plain) : titled.plain, fresh: at.fresh, line: card.objLine, chips, what: facts.what, may: facts.may,
+      anim: `${n}:${keys.join()}`, card: { n, key, keys, f, many, critical: answers.critical }, icon: at.icon, name: n === 2 && asked ? card.question.replace("\u0001", titled.plain) : titled.plain, fresh: at.fresh, line: card.objLine, chips, what: facts.what, may: facts.may, facts: stale ? this.tourStaleFacts(f) : [],
       chart: many && !main ? "" : this.fxChart(f), lists: facts.lists, object: obj ? key : "", groups, over, menu: answers.more([]), rec: answers.rec, skip: true,
     });
+  }
+
+  // The figures that decide whether a silent sensor is out or only slow: its last report, the limit, the longest pause.
+  tourStaleFacts(f) {
+    const ev = f.evidence?.[0] || {}, t = (k, p) => this.t(k, p), days = h => (h < 48 ? this.spanText(h) : t("decideDays", { n: this.formatNumber(Math.round(h / 24)) }));
+    const own = this.findObject(this.findingKey(f))?.stale_override != null, last = Date.parse(ev.last_activity);
+    return [
+      { label: t("tourFactLast"), value: (Number.isFinite(last) && this.agoText(ev.last_activity)) || t("tourPauseNone"), sub: Number.isFinite(last) ? new Date(last).toLocaleDateString(this.lang) : "" },
+      ev.limit_hours ? { label: t("tourFactLimit"), value: days(ev.limit_hours), sub: t(own ? "tourLimitOwn" : "tourLimitDefault") } : null,
+      { label: t("tourFactPause"), value: ev.longest_pause_hours ? days(ev.longest_pause_hours) : t("tourPauseNone"), sub: "" },
+    ].filter(Boolean);
   }
 
   // The card, from top to bottom: what is the matter (with the figures ``facts`` that decide it), "What should happen?",
@@ -33904,10 +33916,10 @@ class TourPagesMixin {
 // answered and those that are; beside them the open card. Stages, answers, history and undo are those of the classic form
 // (85-first-cleanup.js), which stays under Settings › View, so both show the same record.
 Object.assign(TEXT.de, {
-  tourLeft: "noch {n} von {m} Karten", tourLeftNone: "Alle {m} Karten beantwortet", tourLeftNone1: "Die Karte ist beantwortet", tourCardsLabel: "Karten", tourFold: "Karten (noch {n})", tourDoneHead: "Beantwortet", tourMore: "{n} weitere anzeigen", tourSkippedTag: "übersprungen",
+  tourLeft: "noch {n} von {m} Karten", tourLeftNone: "Alle {m} Karten beantwortet", tourLeftNone1: "Die Karte ist beantwortet", tourCardsLabel: "Karten", tourFold: "Karten (noch {n})", tourDoneHead: "Beantwortet", tourMore: "{n} weitere anzeigen", tourSkippedTag: "übersprungen", tourOneCases: "Einzelne Fälle", tourSkippedHead: "Übersprungen", tourSilentFor: "still seit {span}",
 });
 Object.assign(TEXT.en, {
-  tourLeft: "{n} of {m} cards left", tourLeftNone: "All {m} cards answered", tourLeftNone1: "The card is answered", tourCardsLabel: "Cards", tourFold: "Cards ({n} left)", tourDoneHead: "Answered", tourMore: "Show {n} more", tourSkippedTag: "skipped",
+  tourLeft: "{n} of {m} cards left", tourLeftNone: "All {m} cards answered", tourLeftNone1: "The card is answered", tourCardsLabel: "Cards", tourFold: "Cards ({n} left)", tourDoneHead: "Answered", tourMore: "Show {n} more", tourSkippedTag: "skipped", tourOneCases: "Single cases", tourSkippedHead: "Skipped", tourSilentFor: "silent for {span}",
 });
 const TOUR_OPEN_ROWS = 40, TOUR_DONE_ROWS = 20;
 
@@ -33959,8 +33971,31 @@ class TourMixin {
       const waiting = n === 2 ? this.fcSkipped(2) : null, often = n === 2 ? this.oftenSuggestions?.() || [] : [];
       open = [...often.filter(x => !waiting.has(x.key)).map(x => this.tourOftenCard(x, false)), ...this.fcUnits(n).map(u => this.tourUnitCard(n, u, false)), ...often.filter(x => waiting.has(x.key)).map(x => this.tourOftenCard(x, true)), ...this.tourSkippedUnits(n).map(u => this.tourUnitCard(n, u, true))];
     }
+    if ([1, 3].includes(n)) open = this.tourGroups(open).flatMap(g => g.cards);
     const done = this.fcLogGet().filter(e => e.stage === n && e.action !== "skip" && e.n !== 0).reverse().map(entry => this.tourDoneRow(entry));
     return { open, done, loading };
+  }
+
+  // The open cards of the stages 1 and 3 by what is the matter, from two of a kind on; the rest are single cases, what was
+  // skipped comes last. A group stands where its first card would, so the most important card of the stage stays the first.
+  tourGroups(open) {
+    const rule = c => (c.unit?.length === 1 ? c.unit[0].rule_id : ""), count = new Map(), groups = new Map();
+    for (const c of open) if (!c.skipped && rule(c)) count.set(rule(c), (count.get(rule(c)) || 0) + 1);
+    for (const c of open) {
+      const id = c.skipped ? "skipped" : count.get(rule(c)) > 1 ? rule(c) : "one";
+      if (!groups.has(id)) groups.set(id, { id, name: id === "skipped" ? this.t("tourSkippedHead") : id === "one" ? this.t("tourOneCases") : this.tourKindName(c.unit[0]), cards: [] });
+      groups.get(id).cards.push(c);
+    }
+    const skipped = groups.get("skipped");
+    if (skipped) { groups.delete("skipped"); groups.set("skipped", skipped); }
+    return [...groups.values()];
+  }
+
+  // What tells a card of a group from the others: the device or the area, and how long a sensor has been silent.
+  tourRowSub(c) {
+    const f = c.unit[0], o = this.findObject(this.findingKey(f)), device = o?.object_type === "entity" && o.device_id ? this.findObject(`device:${o.device_id}`) : null;
+    const place = (device?.name && device.name !== c.name ? device.name : "") || (o ? this.areaName(o) : ""), idle = f.rule_id === "entity.stale" && f.evidence?.[0]?.idle_hours;
+    return [place, idle ? this.t("tourSilentFor", { span: this.spanText(idle) }) : ""].filter(Boolean).join(" · ");
   }
 
   // Stage 5: what can wait, one card for each kind of finding, the largest first.
@@ -34032,10 +34067,11 @@ class TourMixin {
     if (head) { head.setAttribute("tabindex", "-1"); head.focus({ preventScroll: true }); }
   }
 
-  tourRow(c, at) {
-    const tag = c.fresh ? `<span class="pill warn">${this.t("fcNewPill")}</span>` : c.skipped ? `<span class="pill mute">${this.t("tourSkippedTag")}</span>` : "";
+  // ``group``: the heading above the row says what is the matter, or that it was skipped.
+  tourRow(c, at, group = "") {
+    const tag = group === "skipped" ? "" : c.fresh ? `<span class="pill warn">${this.t("fcNewPill")}</span>` : c.skipped ? `<span class="pill mute">${this.t("tourSkippedTag")}</span>` : "";
     const mark = c.entry ? `<span class="fcii fcii-green"><ha-icon icon="mdi:check"></ha-icon></span>` : `<span class="fcii fcii-mute"><ha-icon icon="${c.icon}"></ha-icon></span>`;
-    const sub = c.entry ? c.answer : c.sub, share = c.share ? `<i class="trshare"><i style="width:${c.share}%"></i></i>` : "", count = c.count ? `<em>${this.formatNumber(c.count)}</em>` : "";
+    const sub = c.entry ? c.answer : group && !["one", "skipped"].includes(group) ? this.tourRowSub(c) : c.sub, share = c.share ? `<i class="trshare"><i style="width:${c.share}%"></i></i>` : "", count = c.count ? `<em>${this.formatNumber(c.count)}</em>` : "";
     return `<li><button type="button" class="trrow${c.entry ? " done" : ""}" data-tour-open="${this.esc(c.id)}"${at?.id === c.id ? ' aria-current="true"' : ""}>${mark}<span><b>${this.esc(c.name)}</b>${sub ? `<small>${this.esc(sub)}</small>` : ""}${share}</span>${tag}${count}</button></li>`;
   }
 
@@ -34043,7 +34079,10 @@ class TourMixin {
   tourRows(which, cards, limit, at) {
     const all = this.tourAll === which || cards.length <= limit, shown = all ? cards : cards.slice(0, limit), beyond = !all && at && cards.indexOf(at) >= limit ? at : null;
     const more = all ? "" : `<button type="button" class="link trmore" data-tour-more="${which}">${this.t("tourMore", { n: this.formatNumber(cards.length - limit) })}</button>`;
-    return `<ul class="trrows">${[...shown, ...(beyond ? [beyond] : [])].map(c => this.tourRow(c, at)).join("")}</ul>${more}`;
+    const rows = [...shown, ...(beyond ? [beyond] : [])], groups = which === "open" && [1, 3].includes(this.fcWiz?.step) ? this.tourGroups(cards) : [];
+    if (!groups.length || (groups.length === 1 && groups[0].id === "one")) return `<ul class="trrows">${rows.map(c => this.tourRow(c, at)).join("")}</ul>${more}`;
+    const drawn = new Set(rows);
+    return `${groups.map(g => { const mine = g.cards.filter(c => drawn.has(c)); return mine.length ? `<h3 class="trgh"><span>${this.esc(g.name)}</span><em>${this.formatNumber(g.cards.length)}</em></h3><ul class="trrows">${mine.map(c => this.tourRow(c, at, g.id)).join("")}</ul>` : ""; }).join("")}${more}`;
   }
 
   tourList(n, list, at) {

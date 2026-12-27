@@ -13663,3 +13663,46 @@ test("the card of the tour keeps the answers right below the finding", () => {
     assert.ok(line && line[1].length > line[2].length, kind);
   }
 });
+
+// Findings of the tour in the order of their importance: ``list`` of [key, rule, extra].
+function tourList(list, extra = {}) {
+  const findings = list.map(([key, rule_id, more = {}], i) => tourFinding(key, { rule_id, confidence: 0.99 - i / 1000, ...more }));
+  const objects = findings.map(f => ({ object_type: "entity", object_id: f.object_id, name: `Sensor ${f.key}`, status: "active", platform: "mqtt" }));
+  return tourPanel({ 1: findings.map(f => f.key), ...extra.stages }, { findings, objects, ...extra });
+}
+
+test("the list of the tour is grouped by finding and keeps the most important card first", () => {
+  const A = "entity.state_unavailable", B = "entity.state_unknown", C = "entity.stale", names = el => [...el.tourGroups(el.tourCards(1).open)].map(g => [g.id, g.cards.map(c => c.key).join()]);
+  let { el } = tourList([["a1", A], ["b1", B], ["a2", A], ["c1", C], ["a3", A], ["b2", B]]);
+  assert.deepEqual(names(el), [[A, "a1,a2,a3"], [B, "b1,b2"], ["one", "c1"]]);
+  assert.equal(el.tourAt(1).key, "a1");
+  assert.deepEqual([...el._tourAfter], ["a2", "a3", "b1", "b2", "c1"], "the next card is the next row");
+  const html = el.wizardView();
+  assert.equal(html.match(/<h3 class="trgh">/g).length, 3);
+  // What is skipped waits at the end under its own name.
+  el.fcLogAdd({ stage: 1, key: "a2", keys: ["a2"], action: "skip" });
+  assert.deepEqual(names(el), [[A, "a1,a3"], [B, "b1,b2"], ["one", "c1"], ["skipped", "a2"]]);
+  ({ el } = tourList([["c1", C], ["a1", A], ["a2", A]]));
+  assert.deepEqual(names(el)[0], ["one", "c1"]);
+  // Only single cases need no heading.
+  ({ el } = tourList([["a1", A], ["b1", B]]));
+  assert.ok(!el.wizardView().includes('class="trgh"'));
+  // Many: the rows are cut, the heading counts them all.
+  ({ el } = tourList(Array.from({ length: 60 }, (_, i) => [`k${String(i).padStart(2, "0")}`, A])));
+  const many = el.wizardView();
+  assert.equal(many.match(/data-tour-open=/g).length, 40);
+  assert.match(many, /<h3 class="trgh"><span>[^<]+<\/span><em>60<\/em><\/h3>/);
+});
+
+test("a silent sensor says when it last reported, its limit and its longest pause", () => {
+  const at = new Date(Date.now() - 208 * 36e5).toISOString(), ev = more => ({ evidence: [{ last_activity: at, idle_hours: 208, limit_hours: 168, ...more }] });
+  const { el } = tourList([["s1", "entity.stale", ev({ longest_pause_hours: 742 })], ["s2", "entity.stale", ev({ limit_hours: 48 })], ["a1", "entity.state_unavailable"]]);
+  const facts = key => [...el.tourStaleFacts(el.findingByKey(key))].map(x => [x.value, x.sub]);
+  assert.deepEqual(facts("s1"), [["9 days ago", new Date(at).toLocaleDateString("en")], ["7 days", "Default"], ["31 days", ""]]);
+  el.findObject("entity:sensor.s2").stale_override = 48;
+  assert.deepEqual(facts("s2").slice(1), [["2 days", "set by you"], ["not known", ""]]);
+  assert.match(el.wizardView(), /class="trfacts"/);
+  assert.match(el.wizardView(), /<b>Sensor s2<\/b><small>silent for 9 days<\/small>/, "a row of the group says what tells it apart");
+  el.fcFocus = "a1";
+  assert.ok(!el.wizardView().includes('class="trfacts"'));
+});

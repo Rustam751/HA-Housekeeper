@@ -9807,5 +9807,14 @@
 "stJumpSub": "zatiaľ žiadny trend",
 "hlAgain": "Tento týždeň sa opakovane stalo problémom",
 "tourWrongShort": "Housekeeper sa mýli, zistenie zmizne",
-"tourNoteShort": "Odteraz už nehlásiť"
+"tourNoteShort": "Odteraz už nehlásiť",
+"tourOneCases": "Jednotlivé prípady",
+"tourSkippedHead": "Preskočené",
+"tourSilentFor": "ticho už {span}",
+"tourFactLast": "Posledné hlásenie",
+"tourFactLimit": "Limit",
+"tourFactPause": "Najdlhšia pauza",
+"tourLimitDefault": "Predvolený",
+"tourLimitOwn": "nastavený tebou",
+"tourPauseNone": "nie je známe"
 }

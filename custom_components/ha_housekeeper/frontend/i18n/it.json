@@ -9127,5 +9127,14 @@
 "stJumpSub": "ancora nessuna tendenza",
 "hlAgain": "Questa settimana è tornato più volte un problema",
 "tourWrongShort": "Housekeeper sbaglia, il rilievo sparisce",
-"tourNoteShort": "Non segnalare più in futuro"
+"tourNoteShort": "Non segnalare più in futuro",
+"tourOneCases": "Casi singoli",
+"tourSkippedHead": "Saltate",
+"tourSilentFor": "silenzioso da {span}",
+"tourFactLast": "Ultimo segnale",
+"tourFactLimit": "Limite",
+"tourFactPause": "Pausa più lunga",
+"tourLimitDefault": "Predefinito",
+"tourLimitOwn": "impostato da te",
+"tourPauseNone": "non nota"
 }

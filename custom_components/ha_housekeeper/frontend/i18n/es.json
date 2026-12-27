@@ -9127,5 +9127,14 @@
 "stJumpSub": "aún no es una tendencia",
 "hlAgain": "Esta semana ha vuelto a ser un problema una y otra vez",
 "tourWrongShort": "Housekeeper se equivoca, el hallazgo desaparece",
-"tourNoteShort": "No avisar más en el futuro"
+"tourNoteShort": "No avisar más en el futuro",
+"tourOneCases": "Casos sueltos",
+"tourSkippedHead": "Saltadas",
+"tourSilentFor": "en silencio desde hace {span}",
+"tourFactLast": "Último aviso",
+"tourFactLimit": "Límite",
+"tourFactPause": "Pausa más larga",
+"tourLimitDefault": "Predeterminado",
+"tourLimitOwn": "puesto por ti",
+"tourPauseNone": "no se conoce"
 }
