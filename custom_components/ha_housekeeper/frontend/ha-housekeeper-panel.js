@@ -423,7 +423,7 @@ const PAGE_SIZES = [20, 50, 100, 250];
 const DEFAULT_PREFS = { size: "normal", mode: "auto", scheme: "standard", density: "normal", motion: "auto", pageSize: 20, startView: "overview", graphMode: "list", language: "auto", view: "full", details: true, viewAsked: true, moreUses: 0, pages: "new" };
 
 // The pages that come in two forms: the new one and, by one setting for all of them, the classic one. In the order of the menu.
-const REBUILT_VIEWS = ["findingsNav", "maintenance", "reliability", "runs", "recorder", "policies", "batteries", "exposure", "dataflow", "secrets", "persons", "monitor", "autopause", "reminders", "checklog", "storage", "changes", "cleanup", "repair", "journal", "exceptions"];
+const REBUILT_VIEWS = ["findingsNav", "maintenance", "reliability", "runs", "recorder", "policies", "batteries", "exposure", "dataflow", "secrets", "persons", "monitor", "autopause", "reminders", "checklog", "storage", "changes", "cleanup", "repair", "journal", "exceptions", "inventory"];
 const USER_DATA_KEY = "ha_housekeeper";
 const OPTION_LIMITS = { outage_info_minutes: [5, 1440], outage_low_hours: [1, 720], outage_medium_hours: [2, 2160], outage_high_hours: [3, 8760], unused_automation_days: [0, 3650], scan_interval_hours: [0, 720], low_battery_percent: [1, 100], stale_hours: [0, 8760], mqtt_silent_days: [0, 365], history_days: [1, 365], orphan_stat_days: [0, 90], watch_hours: [0, 168] };
 // Text scale only; spacing and icons stay put. Normal is a bit larger than the original 1.0.
@@ -2188,6 +2188,7 @@ class StylesMixin {
       [data-fx-chart]:empty{display:none}.fxev p{margin:0 0 8px;font-size:calc(14px*var(--hk-fs,1));line-height:1.45}.fxev .cx{margin-top:14px}.fxstrip{position:relative;height:22px;border-radius:6px;overflow:hidden;background:var(--hk-soft);box-shadow:inset 0 0 0 1px var(--hk-border)}.fxstrip i{position:absolute;top:0;bottom:0;min-width:2px;background:var(--hk-red)}.fxx{display:flex;justify-content:space-between;margin-top:5px;color:var(--hk-muted);font-size:11.5px}.fxruns{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.fxruns>span{display:grid;grid-template-rows:1fr auto;gap:5px;text-align:center}.fxruns small{color:var(--hk-muted);font-size:11.5px}.fxruns small b{display:block;color:var(--hk-red);font-weight:600}.fxstack{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}.fxstack i{display:grid;place-items:center;box-sizing:border-box;width:20px;height:20px;border:1.5px solid var(--hk-border);border-radius:5px;background:var(--hk-soft);font-style:normal;font-size:15px;font-weight:700;line-height:1}.fxstack .bad{border-color:var(--hk-red);background:color-mix(in srgb,var(--hk-red) 14%,var(--hk-surface));color:var(--hk-red)}.fxruns.cols .fxstack{height:80px;gap:0}.fxruns.cols i{width:min(70%,26px);border:0;border-radius:0;background:var(--hk-gray,var(--hk-muted))}.fxruns.cols i.bad{background:var(--hk-red)}
       .wltabs{display:flex;align-items:flex-end;justify-content:space-between;gap:8px 16px;border-bottom:1px solid var(--hk-border)}.wltabs .tabs{flex:1 1 auto;min-width:0;margin:0;border-bottom:0}.wlwin{display:flex;flex:none;align-items:center;gap:6px;padding-bottom:7px}
       .wllist .wlrow{grid-template-columns:38px minmax(0,1fr) minmax(84px,auto) 34px}.wllist.viz .wlrow{grid-template-columns:38px minmax(0,1.1fr) minmax(0,1fr) 92px 34px}.wlrow .fxgo small{white-space:normal}.wlval{text-align:right;font-variant-numeric:tabular-nums}.wlval b,.wlval small{display:block}.wlval b{font-size:calc(14px*var(--hk-fs,1))}.wlval small{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.wllist.dense .fxrow{min-height:44px;padding-top:3px;padding-bottom:3px}.fxrow.wlaxis{min-height:0}.wlaxis{display:grid;gap:12px;padding:10px 8px 2px 16px}.wlaxis .fxlead{height:0}
+      .ivntop{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(260px,1fr);gap:16px}.ivntop.one{grid-template-columns:minmax(0,1fr)}.fxpage.wide .ivntop,.fxpage .ivntop{align-items:stretch}
       .wlpage tr[data-wl-row]{cursor:pointer}.wlpage tr[data-wl-row][aria-current=true]>td{background:color-mix(in srgb,var(--hk-blue) 11%,var(--hk-surface))}.wlpage tr[data-wl-row][aria-current=true]>td:first-child{box-shadow:inset 3px 0 0 var(--hk-blue)}.wlpage tr[data-wl-row]:focus-visible{outline:2px solid var(--hk-blue);outline-offset:-2px}
       .wlfold button{display:flex;align-items:center;gap:8px;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;text-align:left;cursor:pointer}.wlfold button ha-icon{margin-left:auto;--mdc-icon-size:20px}.wlpage :is(.wlfold button,.wlby):focus-visible{outline:2px solid var(--hk-blue);outline-offset:-2px}
       .wlbar{display:block;height:8px;border-radius:4px;overflow:hidden;background:var(--hk-soft);box-shadow:inset 0 0 0 1px var(--hk-border)}.wlbar i{display:block;height:100%;border-radius:4px;background:var(--hk-gray,var(--hk-muted))}.wlbar .red{background:var(--hk-red)}.wlbar .warn{background:var(--hk-amber)}
@@ -7726,6 +7727,95 @@ Object.assign(TEXT.en, {
   actKind_repair_counter: "Sensor values corrected", actKind_set_entity_state: "Entity switched", actKind_set_exposure: "Exposure changed", actKind_set_expose_new: "Automatic exposure switched off", actKind_remove_resource: "Card resource removed", actKind_reload_integration: "Integration reloaded", actKind_remove_helper: "Helper deleted",
 });
 
+// InventoryNewMixin: the inventory with its table as before, and beside it what the open object is, where it belongs and who uses it.
+// The table, its filters and the card of the types are in 19-inventory.js, the frame in 33-worklist.js.
+const INV_LINES = 6, AREA_BARS = 6;
+
+class InventoryNewMixin {
+  // The area of an object: its own, else that of its device. An automation takes it from its entity in the registry.
+  areaIdOf(item) {
+    const twin = ["automation", "script", "scene"].includes(item.object_type) ? this.findObject(`entity:${item.object_id}`) : null;
+    return item.area_id || twin?.area_id || (item.device_id && this.findObject(`device:${item.device_id}`)?.area_id) || "";
+  }
+
+  // [[id, name, how many]], the largest first.
+  areaCounts() {
+    return this.memo("areaCounts", [this.lang], () => {
+      const by = new Map();
+      for (const item of this.invObjects()) { const id = this.areaIdOf(item); if (id) by.set(id, (by.get(id) || 0) + 1); }
+      return [...by].map(([id, n]) => [id, this.findObject(`area:${id}`)?.name || id, n]).sort((a, b) => b[2] - a[2] || a[1].localeCompare(b[1], this.lang));
+    });
+  }
+
+  // rows: what the filters leave; types: the card with the ring; table(open, tight): the list as on the classic page.
+  inventoryNew({ rows, types, table }) {
+    this._wlId = "inventory";
+    const areas = this.areaCounts(), phone = this.fxMode() === "single", n = this.invObjects().length;
+    const card = phone || !areas.length ? "" : this.wlCard(this.t("ivnAreas"), this.t("ivnAreasSub"), areas.slice(0, AREA_BARS).map(([id, name, count]) => this.wlBy(name, this.formatNumber(count), (100 * count) / areas[0][2], "", `area|${id}`)).join(""));
+    return this.wlBeside({
+      id: "inventory", list: "inventory", scan: true, whatLabel: "ivnWhat", sub: rows.length === n ? this.tCount("ivnSub", n) : this.t("ivnSubOf", { n: this.formatNumber(rows.length), m: this.formatNumber(n) }),
+      rows, idOf: item => this.objectKey(item), point: item => this.invPoint(item), above: `<div class="ivntop${card ? "" : " one"}">${types}${card}</div>`, table,
+    });
+  }
+
+  // A line that leads to another object: inside the list where it is part of it, else to its page.
+  objectLine(key, sub) {
+    const item = this.findObject(key), id = key.slice(key.indexOf(":") + 1);
+    if (!item) return this.wlLine(id, sub || this.t("ivnGone"), `<span class="pill red">${this.t("ivnMissing")}</span>`);
+    const listed = this.view === "inventory" && this.memo("invKeys", [], () => new Set(this.invObjects().map(o => this.objectKey(o)))).has(key);
+    return this.wlLine(item.name || id, sub || this.t(item.object_type), '<ha-icon icon="mdi:chevron-right"></ha-icon>', `${listed ? "data-wl-show" : "data-object"}="${this.esc(key)}"`);
+  }
+
+  objectLines(label, lines, key) {
+    if (!lines.length) return "";
+    const more = lines.length - INV_LINES;
+    return `<div class="fxq"><h3>${this.t(label)}</h3>${lines.slice(0, INV_LINES).map(([k, sub]) => this.objectLine(k, sub)).join("")}${more > 0 ? `<p><button type="button" class="link" data-object="${this.esc(key)}">${this.t("fxMoreN", { n: this.formatNumber(more) })}</button></p>` : ""}</div>`;
+  }
+
+  // One neighbour once, however many places connect the two; the first place says how.
+  neighbours(edges, end) { const seen = new Map(); for (const e of edges) if (!seen.has(e[end])) seen.set(e[end], e.relation); return [...seen]; }
+
+  // What the entry beside the table says about one object.
+  invPoint(item) {
+    const key = this.objectKey(item), type = item.object_type, device = item.device_id ? this.findObject(`device:${item.device_id}`) : null, usage = e => USAGE_RELATIONS.includes(e.relation);
+    const users = this.neighbours(this.edgesTo(key).filter(usage), "source"), needs = this.neighbours(this.edgesFrom(key).filter(usage), "target");
+    const gives = this.neighbours(this.edgesFrom(key).filter(e => !usage(e) && e.relation !== "CONTAINS"), "target"), inside = this.neighbours(this.edgesFrom(key).filter(e => e.relation === "CONTAINS"), "target");
+    const area = this.findObject(`area:${this.areaIdOf(item)}`)?.name || "", entry = this.findObject(`config_entry:${item.config_entry_id || item.config_entry_ids?.[0]}`), integ = item.integration_name || entry?.integration_name || this.objectIntegrations(key)[0] || "";
+    const broken = (this.data.findings || []).filter(f => this.brokenEntityFinding(f) && this.findingKey(f) === key), tone = this.tone(item.status), calm = tone === "ok" && !broken.length;
+    const from = device && device.name ? device.name : type === "device" ? integ : "", since = item.status_since ? this.formatDate(item.status_since) : "";
+    const known = [...new Set(broken.map(f => f.affected_object))], hint = broken.map(f => f.suggestions?.[0]).find(Boolean);
+    const what = [this.t(area ? "ivnIsIn" : "ivnIs", { type: this.t(this.isHelper(item) ? "helperKind" : type), area }), from ? this.t("ivnFrom", { name: from }) : "",
+      type === "entity" ? (users.length ? this.tCount("ivnUsed", users.length) : this.t("ivnUnused")) : needs.length ? this.tCount("ivnNeeds", needs.length) : ""].filter(Boolean).join(" ");
+    const action = known.length ? `<button type="button" class="btn primary" data-act-replace="${this.esc(known[0])}"${hint ? ` data-repl-new="${this.esc(hint)}"` : ""}>${this.t("rpnReplace")}</button><p>${this.t("rpnReplaceHint")}</p>`
+      : item.status === "orphaned" && ["entity", "device"].includes(type) ? `<button type="button" class="btn primary" data-jump="cleanup" data-jump-tab="${type === "device" ? "devices" : "entities"}">${this.t("ivnCleanup")}</button>`
+        : `<button type="button" class="btn" data-graph-open="${this.esc(key)}"><ha-icon icon="mdi:source-fork"></ha-icon>${this.t("ivnGraph")}</button>`;
+    return {
+      name: item.name || item.object_id, icon: ICONS[type] || "mdi:help-circle-outline", group: this.t(type), tone: known.length ? "red" : calm ? "mute" : tone, pill: known.length ? this.t("missingReferences") : calm ? "" : this.statusLabel(item.status), object: key,
+      what: this.esc(what), means: known.length ? this.esc(this.t("ivnBroken", { names: known.slice(0, 3).join(", ") + (known.length > 3 ? ` +${this.formatNumber(known.length - 3)}` : "") })) : calm || !since ? "" : this.esc(this.t("ivnState", { status: this.statusLabel(item.status), date: since })),
+      action, menu: () => this.rowMenuHtml(this.objectRowMenu({ key })),
+      facts: [[this.t("chId"), `<span class="mono">${this.esc(item.object_id)}</span>`], [this.t("sortIntegration"), this.esc(integ)], [this.t("ivnModel"), type === "device" ? this.esc([item.manufacturer, item.model].filter(Boolean).join(" ")) : ""], [this.t("compColVersion"), this.esc(item.integration_version || item.version || "")],
+        [this.t("reason"), !calm && this.invReason(item) ? this.esc(this.t(item.reason)) : ""], [this.t("label"), this.esc((item.labels || []).map(id => this.findObject(`label:${id}`)?.name || id).join(", "))]],
+      extra: this.objectLines("ivnUsers", users.map(([k, r]) => [k, [this.t(k.split(":")[0]), this.t(`relIn_${r}`)].join(" · ")]), key)
+        + this.objectLines("ivnUses", needs.map(([k]) => [k, this.findObject(k) ? this.t(k.split(":")[0]) : ""]), key)
+        + this.objectLines("ivnGives", gives.map(([k]) => { const n = k.startsWith("entity:") ? this.usedByIndex().own.get(k.slice(7)) || 0 : 0; return [k, n ? `${this.t("entity")} · ${this.tCount("ivnUsed", n)}` : this.t(k.split(":")[0])]; }), key)
+        + this.objectLines("ivnInside", inside.map(([k]) => [k, ""]), key),
+    };
+  }
+}
+
+Object.assign(TEXT.de, {
+  ivnSub: "{n} Objekte", ivnSub1: "1 Objekt", ivnSubOf: "{n} von {m} Objekten", ivnAreas: "Nach Bereich", ivnAreasSub: "Ein Klick zeigt nur diesen Bereich", ivnWhat: "Was ist das?",
+  ivnIs: "{type}.", ivnIsIn: "{type} im Bereich {area}.", ivnFrom: "Kommt von {name}.", ivnUsed: "{n} Stellen nutzen es.", ivnUsed1: "1 Stelle nutzt es.", ivnUnused: "Housekeeper findet keine Stelle, die es nutzt.", ivnNeeds: "Nutzt {n} Objekte.", ivnNeeds1: "Nutzt 1 Objekt.",
+  ivnBroken: "{names} gibt es nicht mehr. Der Teil, der darauf verweist, bleibt wirkungslos.", ivnState: "{status}, beobachtet seit {date}.", ivnGone: "gibt es nicht mehr", ivnMissing: "fehlt",
+  ivnCleanup: "Unter Bereinigen ansehen", ivnGraph: "Verbindungen ansehen", ivnModel: "Modell", ivnUsers: "Verwendet von", ivnUses: "Nutzt", ivnGives: "Liefert", ivnInside: "Darin",
+});
+Object.assign(TEXT.en, {
+  ivnSub: "{n} objects", ivnSub1: "1 object", ivnSubOf: "{n} of {m} objects", ivnAreas: "By area", ivnAreasSub: "A click shows only this area", ivnWhat: "What is this?",
+  ivnIs: "{type}.", ivnIsIn: "{type} in the area {area}.", ivnFrom: "Comes from {name}.", ivnUsed: "{n} places use it.", ivnUsed1: "1 place uses it.", ivnUnused: "Housekeeper finds no place that uses it.", ivnNeeds: "Uses {n} objects.", ivnNeeds1: "Uses 1 object.",
+  ivnBroken: "{names} no longer exists. The part that refers to it has no effect.", ivnState: "{status}, observed since {date}.", ivnGone: "no longer exists", ivnMissing: "missing",
+  ivnCleanup: "Look at it in Clean up", ivnGraph: "Look at the connections", ivnModel: "Model", ivnUsers: "Used by", ivnUses: "Uses", ivnGives: "Provides", ivnInside: "Inside",
+});
+
 // InventoryMixin: methods of the panel element, mixed into the class in 99-register.js.
 class InventoryMixin {
   // The state of the inventory list is the shared list state; the old names stay as accessors for the jumps and the tiles.
@@ -7767,14 +7857,15 @@ class InventoryMixin {
   filtered() {
     if (!this.data) return [];
     const st = this.invState(), q = st.q.trim().toLowerCase(), sort = st.sort, desc = st.dir === "desc";
-    const type = this.typeFilter, status = this.statusList, origin = this.originFilter, idle = this.helperIdle, gap = this.helperGapList, label = this.labelList, why = this.reasonList;
-    return this.memo("inventory", [q, type, status.join(","), why.join(","), origin, idle, gap.join(","), label.join("\u0001"), sort, st.dir, this.lang], () => {
+    const type = this.typeFilter, status = this.statusList, origin = this.originFilter, idle = this.helperIdle, gap = this.helperGapList, label = this.labelList, why = this.reasonList, area = this.isClassic() ? [] : this.lfList(st.f.area);
+    return this.memo("inventory", [q, type, status.join(","), why.join(","), origin, idle, gap.join(","), label.join("\u0001"), area.join("\u0001"), sort, st.dir, this.lang], () => {
       const { natural, ids } = this.collators();
       const reason = item => (this.invReason(item) ? this.t(item.reason) : item.missing_reference_count ? String(item.missing_reference_count) : "");
       const pick = item => sort === "status" ? item.status : sort === "type" ? item.object_type : sort === "since" ? item.status_since : sort === "version" ? item.integration_version : sort === "reason" ? reason(item) : sort === "entities" ? String(item.entity_count ?? "") : sort === "usedByCol" ? String(this.usedByCount(item) ?? "") : sort === "changedCol" ? (item.last_changed || "") : sort === "helperAreaCol" ? this.helperPlaceText(item, "areas") : sort === "helperLabelCol" ? this.helperPlaceText(item, "labels") : (item.name || item.object_id);
       const rows = this.invObjects().filter(item => (!q || this.haystack(item).includes(q)) && (!type || (type === "helper" ? this.isHelper(item) : type === RATED_TYPE ? HEALTH_TYPES.includes(item.object_type) : item.object_type === type))
         && (!status.length || status.includes(item.status))
         && (!why.length || why.includes(this.invReasonKey(item)))
+        && (!area.length || area.includes(this.areaIdOf(item)))
         && (!label.length || label.some(x => (item.labels || []).includes(x)))
         && (!(type === "helper" && idle) || this.isIdleHelper(item, Number(idle)))
         && (!(type === "helper" && gap.length) || (this.isHelper(item) && gap.some(g => g === "noarea" ? !this.helperPlace(item).areas.length : !this.helperPlace(item).labels.length)))
@@ -7884,10 +7975,12 @@ class InventoryMixin {
       ...integCols.map(k => ({ key: k, label: k, dir: k === "version" ? "asc" : "desc" })),
     ];
     if (!sorts.some(x => x.key === st.sort)) st.sort = "name";
+    const areas = this.isClassic() ? [] : this.areaCounts();
     const filters = [
       { name: "type", label: "sortType", all: this.t("allTypes"), options: [[RATED_TYPE, this.t("ratedObjects")], ["helper", this.t("helperKind")], ...types.map(x => [x, this.t(x)])] },
       { name: "status", label: "status", all: this.t("allStatus"), multi: true, options: statuses.map(x => [x, this.statusLabel(x)]) },
       { name: "reason", label: "reason", all: this.t("invAllReasons"), multi: true, options: [...new Set(this.invObjects().map(item => this.invReasonKey(item)).filter(Boolean))].map(r => [r, this.t(r)]).sort((a, b) => a[1].localeCompare(b[1])) },
+      ...(areas.length ? [{ name: "area", label: "sortArea", all: this.t("allAreas"), multi: true, options: areas.map(([id, name]) => [id, name]).sort((a, b) => a[1].localeCompare(b[1])) }] : []),
       ...(labels.length ? [{ name: "label", label: "label", all: this.t("allLabels"), multi: true, options: labels }] : []),
       ...(integ ? [{ name: "origin", label: "origin", all: this.t("allOrigins"), options: [["core", this.t("originKindCore")], ["custom", this.t("originKindCustom")]] }] : []),
       ...(helperMode ? [{ name: "gap", all: this.t("helperGapAny"), multi: true, options: [["noarea", this.t("helperNoArea")], ["nolabel", this.t("helperNoLabel")]] }] : []),
@@ -7906,8 +7999,12 @@ class InventoryMixin {
       ...integCols.map(k => ({ key: k, label: k, dir: k === "version" ? "asc" : "desc", cell: item => this.esc(k === "usedByCol" ? (this.usedByCount(item) == null ? "—" : this.formatNumber(this.usedByCount(item))) : k === "changedCol" ? (item.last_changed ? this.formatDate(item.last_changed) : "—") : k === "helperAreaCol" || k === "helperLabelCol" ? (this.helperPlaceText(item, k === "helperAreaCol" ? "areas" : "labels") || "—") : item.object_type !== "config_entry" ? "—" : k === "version" ? (item.integration_version || "—") : this.formatNumber(item.entity_count ?? 0)) })),
       { key: "menu", label: "rowMenu", menu: true, narrow: true, sortable: false, cell: item => this.rowMenuHtml(this.objectRowMenu({ key: this.objectKey(item) })) },
     ];
-    const table = rows.length ? this.listTable("inventory", columns, pg.rows, { cls: "inv", rowAttrs: item => `data-object="${this.esc(this.objectKey(item))}" tabindex="0" role="button" aria-label="${this.esc(item.name)}"${this.tone(item.status) === "red" ? ' data-rowtone="red"' : ""}` }) : `<div class="emptymsg">${this.t("noResults")}</div>`;
-    return `<div class="stack">${tiles}<div class="panel">${bar}${idleHint}${helperMode ? this.helperIoBar(rows) : ""}${this.invSelBar(rows, filteredRows)}${table}${pg.footer || `<div class="tablefoot"><span>${this.formatNumber(rows.length)} ${this.t("of_total")} ${this.formatNumber(all.length)} ${this.t("shown")}</span></div>`}</div></div>`;
+    // Beside an open entry (new pages) the lesser columns step back; the choice of columns and the export stay as they are.
+    const lesser = ["reason", "since", ...integCols.slice(1)];
+    const table = (attrs, tight = false) => rows.length ? this.listTable("inventory", tight ? columns.filter(c => !lesser.includes(c.key)) : columns, pg.rows, { cls: "inv", rowAttrs: item => `${attrs(item)}${this.tone(item.status) === "red" ? ' data-rowtone="red"' : ""}` }) : `<div class="emptymsg">${this.t("noResults")}</div>`;
+    const list = html => `<div class="panel">${bar}${idleHint}${helperMode ? this.helperIoBar(rows) : ""}${this.invSelBar(rows, filteredRows)}${html}${pg.footer || `<div class="tablefoot"><span>${this.formatNumber(rows.length)} ${this.t("of_total")} ${this.formatNumber(all.length)} ${this.t("shown")}</span></div>`}</div>`;
+    if (!this.isClassic()) return this.inventoryNew({ rows, types: tiles, table: (open, tight) => list(table(item => this.wlRowAttrs(this.objectKey(item), open, item.name), tight)) });
+    return `<div class="stack">${tiles}${list(table(item => `data-object="${this.esc(this.objectKey(item))}" tabindex="0" role="button" aria-label="${this.esc(item.name)}"`))}</div>`;
   }
 
   // The types as a ring with a table beside it: the largest few, the rest behind a button. A row filters the list below (a
@@ -13924,6 +14021,8 @@ class WorklistMixin {
       const id = el.dataset.wlShow, st = this.lv[this._wlId];
       if (st && !(this._wlNav || []).some(item => item.id === id)) { st.q = ""; st.f = {}; this.wlLevel = ""; this.selOnly = {}; this.persistLv(this._wlId); }
       this.wlShow(id);
+      const at = (this._wlNav || []).findIndex(item => item.id === id), page = Math.floor(at / this.pageSize) + 1; // the list turns to the page it stands on
+      if (at >= 0 && (this.pages[this._wlId] || 1) !== page) { this.pages[this._wlId] = page; this.render(); }
     });
     root.querySelectorAll("[data-wl-close]").forEach(el => el.onclick = () => this.wlClose());
     root.querySelectorAll("[data-wl-level]").forEach(el => el.onclick = () => { const l = el.dataset.wlLevel; this.wlLevel = this.wlLevel === l ? "" : l; this.wlOpen = ""; this.pages = {}; this.render(); });
@@ -38206,7 +38305,7 @@ class HAHousekeeperPanel extends HTMLElement {
       }
       if (el.dataset.jumpFinding) this.findOpen = el.dataset.jumpFinding; // exactly this finding
       if (el.dataset.filter !== undefined) { if (el.dataset.jump === "monitor") this.monitorFilter = el.dataset.filter; else this.findingFilter = el.dataset.filter; }
-      if (el.dataset.jump === "inventory") { if (!el.dataset.jumpLf) this.invState().q = ""; this.statusFilter = el.dataset.status || ""; this.typeFilter = el.dataset.type || ""; this.originFilter = ""; if (!el.dataset.jumpLf) this.labelFilter = ""; this.pages = {}; }
+      if (el.dataset.jump === "inventory") { if (!el.dataset.jumpLf) this.invState().q = ""; this.statusFilter = el.dataset.status || ""; this.typeFilter = el.dataset.type || ""; this.originFilter = ""; this.invSetFilter("area", ""); if (!el.dataset.jumpLf) this.labelFilter = ""; this.pages = {}; }
       this.render();
       if (this.view === "changes" && !this.compare) this.loadCompare();
     });
@@ -38231,7 +38330,7 @@ class HAHousekeeperPanel extends HTMLElement {
       const st = this.invState(); st.q = ""; st.f = {}; this.persistLv("inventory");
       this.typeFilter = same ? "" : type; this.statusFilter = same ? "" : status; this.originFilter = same ? "" : origin; this.pages = {}; (this.folds ||= {}).inv_types = !(this.typeFilter || this.statusFilter); this.render(); this.showList(); });
     root.querySelectorAll("[data-inv-more]").forEach(el => el.onclick = () => { this.invAllTypes = !this.invAllTypes; this.render(); });
-    root.querySelectorAll("[data-type-jump]").forEach(el => el.onclick = () => { this.noteJump("inventory"); this.typeFilter = el.dataset.typeJump; this.statusFilter = ""; this.originFilter = ""; this.pages = {}; this.view = "inventory"; this.render(); });
+    root.querySelectorAll("[data-type-jump]").forEach(el => el.onclick = () => { this.noteJump("inventory"); this.typeFilter = el.dataset.typeJump; this.invSetFilter("area", ""); this.statusFilter = ""; this.originFilter = ""; this.pages = {}; this.view = "inventory"; this.render(); });
     this.bindFindingStatus(root);
     this.bindFix(root);
     this.bindRound(root);
@@ -38708,7 +38807,7 @@ class HAHousekeeperPanel extends HTMLElement {
 }
 
 // Mix the grouped methods into the panel element and register it.
-for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, FindingsListMixin, FindingsSideMixin, ChangesMixin, SettingsMixin, CleanupMixin, CleanupNewMixin, JournalNewMixin, ExceptionsNewMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, MaintenanceNewMixin, ReliabilityMixin, ReliabilityNewMixin, RunsMixin, RunsNewMixin, StormsMixin, RecorderNewMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, PoliciesNewMixin, SearchMixin, SearchPagesMixin, LayoutMixin, WorklistMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, BatteriesNewMixin, ExposureNewMixin, DataflowNewMixin, SecretsNewMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, RepairNewMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PersonsNewMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, MonitorNewMixin, AutoPauseNewMixin, RemindersNewMixin, CheckLogNewMixin, StorageNewMixin, ChangesNewMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin, TourMixin, TourAlikeMixin, TourCardsMixin, TourPagesMixin]) {
+for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, FindingsListMixin, FindingsSideMixin, ChangesMixin, SettingsMixin, CleanupMixin, CleanupNewMixin, JournalNewMixin, ExceptionsNewMixin, InventoryMixin, InventoryNewMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, MaintenanceNewMixin, ReliabilityMixin, ReliabilityNewMixin, RunsMixin, RunsNewMixin, StormsMixin, RecorderNewMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, PoliciesNewMixin, SearchMixin, SearchPagesMixin, LayoutMixin, WorklistMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, BatteriesNewMixin, ExposureNewMixin, DataflowNewMixin, SecretsNewMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, RepairNewMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PersonsNewMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, MonitorNewMixin, AutoPauseNewMixin, RemindersNewMixin, CheckLogNewMixin, StorageNewMixin, ChangesNewMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin, TourMixin, TourAlikeMixin, TourCardsMixin, TourPagesMixin]) {
   for (const name of Object.getOwnPropertyNames(mixin.prototype)) {
     if (name !== "constructor") Object.defineProperty(HAHousekeeperPanel.prototype, name, Object.getOwnPropertyDescriptor(mixin.prototype, name));
   }

@@ -39,14 +39,15 @@ class InventoryMixin {
   filtered() {
     if (!this.data) return [];
     const st = this.invState(), q = st.q.trim().toLowerCase(), sort = st.sort, desc = st.dir === "desc";
-    const type = this.typeFilter, status = this.statusList, origin = this.originFilter, idle = this.helperIdle, gap = this.helperGapList, label = this.labelList, why = this.reasonList;
-    return this.memo("inventory", [q, type, status.join(","), why.join(","), origin, idle, gap.join(","), label.join("\u0001"), sort, st.dir, this.lang], () => {
+    const type = this.typeFilter, status = this.statusList, origin = this.originFilter, idle = this.helperIdle, gap = this.helperGapList, label = this.labelList, why = this.reasonList, area = this.isClassic() ? [] : this.lfList(st.f.area);
+    return this.memo("inventory", [q, type, status.join(","), why.join(","), origin, idle, gap.join(","), label.join("\u0001"), area.join("\u0001"), sort, st.dir, this.lang], () => {
       const { natural, ids } = this.collators();
       const reason = item => (this.invReason(item) ? this.t(item.reason) : item.missing_reference_count ? String(item.missing_reference_count) : "");
       const pick = item => sort === "status" ? item.status : sort === "type" ? item.object_type : sort === "since" ? item.status_since : sort === "version" ? item.integration_version : sort === "reason" ? reason(item) : sort === "entities" ? String(item.entity_count ?? "") : sort === "usedByCol" ? String(this.usedByCount(item) ?? "") : sort === "changedCol" ? (item.last_changed || "") : sort === "helperAreaCol" ? this.helperPlaceText(item, "areas") : sort === "helperLabelCol" ? this.helperPlaceText(item, "labels") : (item.name || item.object_id);
       const rows = this.invObjects().filter(item => (!q || this.haystack(item).includes(q)) && (!type || (type === "helper" ? this.isHelper(item) : type === RATED_TYPE ? HEALTH_TYPES.includes(item.object_type) : item.object_type === type))
         && (!status.length || status.includes(item.status))
         && (!why.length || why.includes(this.invReasonKey(item)))
+        && (!area.length || area.includes(this.areaIdOf(item)))
         && (!label.length || label.some(x => (item.labels || []).includes(x)))
         && (!(type === "helper" && idle) || this.isIdleHelper(item, Number(idle)))
         && (!(type === "helper" && gap.length) || (this.isHelper(item) && gap.some(g => g === "noarea" ? !this.helperPlace(item).areas.length : !this.helperPlace(item).labels.length)))
@@ -156,10 +157,12 @@ class InventoryMixin {
       ...integCols.map(k => ({ key: k, label: k, dir: k === "version" ? "asc" : "desc" })),
     ];
     if (!sorts.some(x => x.key === st.sort)) st.sort = "name";
+    const areas = this.isClassic() ? [] : this.areaCounts();
     const filters = [
       { name: "type", label: "sortType", all: this.t("allTypes"), options: [[RATED_TYPE, this.t("ratedObjects")], ["helper", this.t("helperKind")], ...types.map(x => [x, this.t(x)])] },
       { name: "status", label: "status", all: this.t("allStatus"), multi: true, options: statuses.map(x => [x, this.statusLabel(x)]) },
       { name: "reason", label: "reason", all: this.t("invAllReasons"), multi: true, options: [...new Set(this.invObjects().map(item => this.invReasonKey(item)).filter(Boolean))].map(r => [r, this.t(r)]).sort((a, b) => a[1].localeCompare(b[1])) },
+      ...(areas.length ? [{ name: "area", label: "sortArea", all: this.t("allAreas"), multi: true, options: areas.map(([id, name]) => [id, name]).sort((a, b) => a[1].localeCompare(b[1])) }] : []),
       ...(labels.length ? [{ name: "label", label: "label", all: this.t("allLabels"), multi: true, options: labels }] : []),
       ...(integ ? [{ name: "origin", label: "origin", all: this.t("allOrigins"), options: [["core", this.t("originKindCore")], ["custom", this.t("originKindCustom")]] }] : []),
       ...(helperMode ? [{ name: "gap", all: this.t("helperGapAny"), multi: true, options: [["noarea", this.t("helperNoArea")], ["nolabel", this.t("helperNoLabel")]] }] : []),
@@ -178,8 +181,12 @@ class InventoryMixin {
       ...integCols.map(k => ({ key: k, label: k, dir: k === "version" ? "asc" : "desc", cell: item => this.esc(k === "usedByCol" ? (this.usedByCount(item) == null ? "—" : this.formatNumber(this.usedByCount(item))) : k === "changedCol" ? (item.last_changed ? this.formatDate(item.last_changed) : "—") : k === "helperAreaCol" || k === "helperLabelCol" ? (this.helperPlaceText(item, k === "helperAreaCol" ? "areas" : "labels") || "—") : item.object_type !== "config_entry" ? "—" : k === "version" ? (item.integration_version || "—") : this.formatNumber(item.entity_count ?? 0)) })),
       { key: "menu", label: "rowMenu", menu: true, narrow: true, sortable: false, cell: item => this.rowMenuHtml(this.objectRowMenu({ key: this.objectKey(item) })) },
     ];
-    const table = rows.length ? this.listTable("inventory", columns, pg.rows, { cls: "inv", rowAttrs: item => `data-object="${this.esc(this.objectKey(item))}" tabindex="0" role="button" aria-label="${this.esc(item.name)}"${this.tone(item.status) === "red" ? ' data-rowtone="red"' : ""}` }) : `<div class="emptymsg">${this.t("noResults")}</div>`;
-    return `<div class="stack">${tiles}<div class="panel">${bar}${idleHint}${helperMode ? this.helperIoBar(rows) : ""}${this.invSelBar(rows, filteredRows)}${table}${pg.footer || `<div class="tablefoot"><span>${this.formatNumber(rows.length)} ${this.t("of_total")} ${this.formatNumber(all.length)} ${this.t("shown")}</span></div>`}</div></div>`;
+    // Beside an open entry (new pages) the lesser columns step back; the choice of columns and the export stay as they are.
+    const lesser = ["reason", "since", ...integCols.slice(1)];
+    const table = (attrs, tight = false) => rows.length ? this.listTable("inventory", tight ? columns.filter(c => !lesser.includes(c.key)) : columns, pg.rows, { cls: "inv", rowAttrs: item => `${attrs(item)}${this.tone(item.status) === "red" ? ' data-rowtone="red"' : ""}` }) : `<div class="emptymsg">${this.t("noResults")}</div>`;
+    const list = html => `<div class="panel">${bar}${idleHint}${helperMode ? this.helperIoBar(rows) : ""}${this.invSelBar(rows, filteredRows)}${html}${pg.footer || `<div class="tablefoot"><span>${this.formatNumber(rows.length)} ${this.t("of_total")} ${this.formatNumber(all.length)} ${this.t("shown")}</span></div>`}</div>`;
+    if (!this.isClassic()) return this.inventoryNew({ rows, types: tiles, table: (open, tight) => list(table(item => this.wlRowAttrs(this.objectKey(item), open, item.name), tight)) });
+    return `<div class="stack">${tiles}${list(table(item => `data-object="${this.esc(this.objectKey(item))}" tabindex="0" role="button" aria-label="${this.esc(item.name)}"`))}</div>`;
   }
 
   // The types as a ring with a table beside it: the largest few, the rest behind a button. A row filters the list below (a

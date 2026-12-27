@@ -98,6 +98,7 @@ for (const view of ["cleanup", "repair", "journal", "exceptions"]) {
   Object.assign(VIEWS, { [`${view}_new`]: `view=${view}&demo=care`, [`${view}_open`]: `view=${view}&demo=care&wopen=1`, [`${view}_classic`]: `view=${view}&demo=care&fpage=classic` });
 }
 Object.assign(VIEWS, { cleanup_picked: "view=cleanup&demo=care&wpick=5", journal_picked: "view=journal&demo=care&wpick=3", exceptions_picked: "view=exceptions&demo=care&wpick=3", exceptions_vacation: "view=exceptions&demo=care&vtab=vacation", cleanup_stats: "view=cleanup&demo=care&vtab=stats" });
+Object.assign(VIEWS, { inventory_new: "view=inventory", inventory_open: "view=inventory&wopen=3", inventory_auto: "view=inventory&wid=automation%3Aautomation.a1", inventory_picked: "view=inventory&wopen=2&isel=3", inventory_area: "view=inventory&iarea=1", inventory_classic: "view=inventory&fpage=classic" });
 for (const tab of ["folder", "misc", "starts"]) VIEWS[`storage_${tab}`] = `view=storage&demo=1&vtab=${tab}`;
 // The cleanup tour: the start, a card of each stage, an answered one, the end, and the classic form.
 for (const n of [0, 1, 2, 3, 4, 5, 6]) VIEWS[`tour_${n}`] = `tour=${n}`;
@@ -424,6 +425,9 @@ const PAGE = `<!doctype html><html lang="${language}"><head><meta charset="utf-8
   }
   if (q.get("fopen")) el.findOpen = el.fxEntries()[Number(q.get("fopen")) - 1]?.id || "";
   if (q.get("vtab")) el.viewTab = { ...(el.viewTab || {}), [q.get("view")]: q.get("vtab") };
+  if (q.get("isel")) el.invSel = new Set(el.data.objects.filter(o => o.object_type === "entity").slice(0, Number(q.get("isel"))).map(o => o.object_id));
+  if (q.get("iarea")) el.invState().f.area = [el.areaCounts()[0][0]];
+  if (q.get("wid")) el.wlOpen = q.get("wid");
   if (q.get("wopen")) { el.render(); await wait(300); el.render(); el.wlOpen = el._wlNav?.[Number(q.get("wopen")) - 1]?.id || ""; el.render(); }
   // The first rows of a rebuilt list are picked.
   if (q.get("wpick")) { el.render(); await wait(300); [...el.shadowRoot.querySelectorAll(".wllist .selbox")].slice(0, Number(q.get("wpick"))).forEach(box => { box.checked = true; box.dispatchEvent(new Event("change")); }); el.render(); }

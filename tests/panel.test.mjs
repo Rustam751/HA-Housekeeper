@@ -14211,3 +14211,59 @@ test("a list may give each of its groups a tone", () => {
   const html = el.worklist({ id: "components", tab: "core", tabs: [], title: "T", items: [item("a", "Broken"), item("b", "Runs"), item("c", "Look")], groupTone: { Broken: "red", Runs: "mute" } });
   assert.match(html, /foldhd todogrp red">Broken <span class="pill red">1/); assert.match(html, /foldhd todogrp">Runs <span class="pill mute">1/); assert.match(html, /todogrp">Look <span class="pill warn">1/);
 });
+
+const invHome = () => {
+  const o = (object_type, object_id, x = {}) => ({ object_type, object_id, name: x.name || object_id, status: "active", status_since: "2026-10-01T00:00:00+00:00", ...x }), e = (source, target, relation) => ({ source, target, relation, confidence: "certain", location: "" });
+  return { ...DATA, meta: { ...DATA.meta, object_count: 9 }, objects: [
+    o("area", "kitchen", { name: "Kitchen" }), o("area", "hall", { name: "Hall" }), o("config_entry", "e1", { name: "Hue Bridge", domain: "hue", integration_name: "Hue", entity_count: 2 }),
+    o("device", "d1", { name: "Lamp", area_id: "kitchen", manufacturer: "<b>Signify</b>", model: "LCT", config_entry_ids: ["e1"] }),
+    o("entity", "light.lamp", { name: "<b>Lamp</b>", device_id: "d1", platform: "hue", config_entry_id: "e1" }), o("entity", "sensor.lamp", { name: "Signal", device_id: "d1", area_id: "hall", platform: "hue", config_entry_id: "e1" }),
+    o("entity", "sensor.gone", { name: "Gone", status: "orphaned", platform: "hue" }), o("automation", "automation.a", { name: "Evening", missing_reference_count: 1 }), o("entity", "automation.a", { name: "Evening", platform: "automation" })],
+  edges: [e("area:kitchen", "device:d1", "CONTAINS"), e("config_entry:e1", "device:d1", "OWNS"), e("device:d1", "entity:light.lamp", "PROVIDES"), e("device:d1", "entity:sensor.lamp", "PROVIDES"), e("automation:automation.a", "entity:light.lamp", "TARGETS"), e("automation:automation.a", "entity:light.lamp", "TRIGGERS_ON"), e("automation:automation.a", "entity:sensor.no", "TARGETS")],
+  findings: [{ rule_id: "automation.missing_entity", object_id: "automation.a", classification: "broken_reference", affected_object: "sensor.no", confidence: 1, first_detected_at: "2026-10-01T00:00:00+00:00", key: "f1" }] };
+};
+
+test("the inventory keeps its table and says beside it what an object is", () => {
+  const { el } = panel("en");
+  el.data = invHome(); el.view = "inventory"; el.render = () => {}; el._fxMode = "split"; el.scheduleRender = () => {};
+  const classic = el.inventory(), heads = html => [...html.matchAll(/data-lsort="inventory\|(\w+)\|/g)].map(m => m[1]).join();
+  el.prefs.pages = "new"; assert.ok(el.wlOn());
+  let html = el.inventory();
+  for (const part of ["invring", "data-inv-sel-page", 'data-exp-fmt="inventory|csv"', 'data-lq="inventory"']) assert.ok(classic.includes(part) && html.includes(part), part);
+  assert.equal(heads(html), heads(classic), "the same columns"); assert.ok(!/<tr[^>]*data-object=/.test(html) && html.includes('data-wl-row="device:d1"'));
+  const open = id => { el.wlOpen = id; html = el.inventory(); return html.split("fxdet")[1]; };
+  let box = open("entity:light.lamp");
+  assert.ok(box.includes("Kitchen") && box.includes("Lamp") && box.includes("1 place uses it") && box.includes('data-wl-show="automation:automation.a"'), "one automation at two places is one place");
+  assert.ok(!box.includes("<b>Lamp</b>") && box.includes("&lt;b&gt;Lamp"), "a name is text");
+  assert.ok(!heads(html).includes("reason") && !heads(html).includes("since") && html.includes("rowmenu"), "beside an open entry the lesser columns step back");
+  assert.ok(!el.colHidden("inventory", "reason") && el._exporters.inventory.header.includes(el.t("reason")), "what was picked and what is exported stays");
+  box = open("device:d1"); assert.ok(box.includes('data-wl-show="entity:light.lamp"') && box.includes("&lt;b&gt;Signify") && !box.includes("<b>Signify"));
+  box = open("automation:automation.a"); assert.ok(box.includes("sensor.no") && box.includes(el.t("ivnGone")) && /class="btn primary" data-act-replace="sensor\.no"/.test(box));
+  box = open("entity:sensor.gone"); assert.ok(box.includes(el.t("ivnUnused")) && box.includes('data-jump="cleanup"') && !/delete/i.test(box.replace(/fxdh.*?fxdb/s, "")));
+  // An entry leads to another one, wherever that stands in the table.
+  el.pageSize = 2; el.pages = {}; el.invState().q = "evening"; el.wlOpen = "automation:automation.a"; el.inventory(); el.render = () => { html = el.inventory(); };
+  const line = { dataset: { wlShow: "entity:sensor.lamp" } }; el.bindWorklist({ querySelectorAll: q => (q === "[data-wl-show]" ? [line] : []), querySelector: () => null }); line.onclick();
+  assert.equal(el.invState().q, "", "a filter that hides it is lifted"); assert.ok(/<tr[^>]*data-wl-row="entity:sensor\.lamp"[^>]*aria-current/.test(html), "the table shows the page of the open row");
+  el.xp = { open: true }; assert.ok(!el.wlOn(), "the export assistant stands over the page");
+});
+
+test("the inventory filters by area, an entity counting with its device", () => {
+  const { el } = panel("en");
+  el.data = invHome(); el.view = "inventory"; el.render = () => {}; el._fxMode = "split"; el.prefs.pages = "new"; el.scheduleRender = () => {};
+  const ids = () => el.filtered().map(o => o.object_id).sort().join();
+  assert.equal(JSON.stringify(el.areaCounts()), JSON.stringify([["kitchen", "Kitchen", 2], ["hall", "Hall", 1]]), "its own area comes before that of the device");
+  assert.match(el.inventory(), /data-wl-filter="area\|kitchen" aria-pressed="false"/);
+  el.invState().f.area = ["kitchen"]; assert.equal(ids(), "d1,light.lamp"); assert.match(el.inventory(), /data-wl-filter="area\|kitchen" aria-pressed="true"/);
+  el.prefs.pages = "classic"; assert.equal(el.filtered().length, 8, "the classic page does not know this filter"); el.prefs.pages = "new";
+  const jump = { dataset: { jump: "inventory", type: "device", status: "" } }; el.shadowRoot.querySelectorAll = q => (q === "[data-jump]" ? [jump] : []); el.bind(); jump.onclick({ target: { closest: () => null }, stopPropagation() {} });
+  assert.equal(el.invState().f.area, undefined); assert.equal(ids(), "d1");
+  el._fxMode = "single"; el.invState().f = {}; el._colOpen = "inventory:filter"; const html = el.inventory(); assert.ok(!html.includes("data-wl-filter") && html.includes('data-lf-chip="inventory|area"'), "a phone has it among the filters");
+});
+
+test("the choice of the inventory is untouched by an open entry", async () => {
+  const { el } = panel("en"), plans = [];
+  el.data = invHome(); el.view = "inventory"; el.render = () => {}; el._fxMode = "split"; el.prefs.pages = "new"; el.newPlan = async list => { plans.push(...list); return true; };
+  el.invSel = new Set(["light.lamp", "sensor.gone"]); el.inventory(); el.wlShow("entity:sensor.lamp"); el.inventory(); el.wlStep(1); el.inventory();
+  assert.equal([...el.invSel].join(), "light.lamp,sensor.gone"); await el.makeStatePlan("disable");
+  assert.equal(plans.map(p => `${p.kind} ${p.object_id} ${p.target}`).join(), "set_entity_state light.lamp disable,set_entity_state sensor.gone disable");
+});
