@@ -64,7 +64,7 @@ class ScanPointsMixin {
   }
 
   bindScanPoints(root) {
-    root.querySelector("[data-pin-add]")?.addEventListener("click", () => { this.pinOpen(); this.render(); });
+    root.querySelector("[data-pin-add]")?.addEventListener("click", () => { this.pinOpen(); this.wlOpen = ""; this.render(); });
     root.querySelectorAll("[data-pin-chip]").forEach(el => el.onclick = () => { this.pinDraft.name = el.dataset.pinChip; this._pinFocus = true; this.render(); });
     root.querySelector("[data-pin-name]")?.addEventListener("input", ev => { this.pinDraft.name = ev.target.value; });
     root.querySelector("[data-pin-cancel]")?.addEventListener("click", () => { if (this.pinDraft?.busy) return; this.pinDraft = null; this.pinPreviousCompare = null; this.render(); });

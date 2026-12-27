@@ -2943,6 +2943,34 @@ test("storage says how fast the disk fills only when it clearly does", () => {
   starts.data.starts[0].boot_s = 41; assert.ok(cells(el.storageView()).endsWith("whenever 41 s"));
 });
 
+test("the comparison names each object once with everything that changed", () => {
+  const { el, shadow } = panel("en"), f = (type, object_id, rule = "missing", x = {}) => ({ key: `${type}.${rule}|${object_id}`, rule_id: `${type}.${rule}`, object_id, severity: "warning", ...x }), part = (items, total = items.length) => ({ items, total }), at = n => new Date(Date.now() - n * 864e5).toISOString();
+  const status = (object_id, from, to) => ({ object_type: "entity", object_id, name: object_id, from, to });
+  el.data = { ...DATA, findings: [...DATA.findings, f("device", "d1", "unavailable")] }; el.view = "changes"; el.prefs.pages = "new"; el._fxMode = "split"; el.render = () => {}; el.loadCompare = () => {}; el.compareBaseline = "previous";
+  const compare = el.compare = { available: true, baseline_at: at(1), retention_days: 30, current: { findings: 9, objects: 50 },
+    baselines: [...[1, 2, 3, 4, 5, 6].map(n => ({ id: n === 1 ? "previous" : `s${n}`, at: at(n), findings: 10 + n, objects: 50 })), { id: "p1", pinned: true, name: "Before <i>", at: at(9), findings: 3, objects: 40 }],
+    new_findings: part([f("device", "d1", "unavailable"), f("automation", "a1")]), resolved_findings: part([f("automation", "a1", "broken"), f("script", "s1")], 700), ended_findings: part([f("scene", "gone1", "missing", { reason: "rules_changed" })]),
+    status_changes: part([{ object_type: "device", object_id: "d1", name: "Dev", from: "active", to: "unavailable" }, status("light.better", "unavailable", "active"), status("light.worse", "active", "unavailable")]),
+    new_objects: part([{ object_type: "entity", object_id: "light.new", name: "<b>New</b>", status: "active" }]), removed_objects: part([{ object_type: "entity", object_id: "light.old", name: "Old" }]) };
+  const rows = html => [...html.matchAll(/data-wl-row="([^"]+)"/g)].map(m => m[1]).join(), cells = html => [...html.matchAll(/data-wl-filter="kind\|(\w+)" aria-pressed="\w+"><b>([^<]+)/g)].map(m => `${m[1]} ${m[2]}`).join();
+  let html = el.changesView();
+  assert.deepEqual(rows(html).split(","), ["device:d1", "automation:a1", "entity:light.worse", "entity:light.better", "script:s1", "scene:gone1", "entity:light.new", "entity:light.old"]);
+  assert.equal(cells(html), "new 2,done 700,add 1,gone 1", "the sums of the server; what ended without a repair is not fixed");
+  assert.ok(html.includes("&lt;b&gt;New") && !html.includes("<b>New</b>") && html.includes("698 more") && html.includes(el.t("endedRules")));
+  const line = html.slice(html.indexOf('data-wl-row="device:d1"')).split("</small>")[0];
+  assert.ok(line.includes(el.t("unavailable")) && line.includes("→"), "the finding and the state in one line");
+  assert.ok((html.match(/data-baseline="/g) || []).length === 5 && html.includes("Before &lt;i&gt;") && html.includes('data-pin-del="p1"') && html.includes('id="baseline"') && html.includes("data-history-all") && html.includes("<polyline"));
+  el.wlOpen = "device:d1"; assert.match(el.changesView(), /btn primary" data-jump="findingsNav" data-jump-finding="device\.unavailable\|d1"/);
+  el.wlOpen = "";
+  const jump = { dataset: { jump: "changes", jumpChanges: "resolvedFindings" }, addEventListener: (_, fn) => { jump.click = fn; }, closest: () => null };
+  shadow.querySelectorAll = s => (s.includes("[data-jump]") ? [jump] : []); el.compareBaseline = "s3"; el.bind();
+  (jump.click || jump.onclick)({ preventDefault() {}, stopPropagation() {}, target: jump }); assert.equal(el.compareBaseline, "previous"); el.compare = compare;
+  assert.equal(rows(el.changesView()), "automation:a1,script:s1", "the way from the overview shows what was fixed, also beside something new");
+  el.pinOpen(); assert.ok(el.changesView().includes("data-pin-form"));
+  el.pinDraft = null; el.compare = { available: false, baselines: [] }; html = el.changesView();
+  assert.ok(html.includes("data-scan-point") && !html.includes("wlcells"));
+});
+
 test("the menu Monitoring says the state of each view in words, and old links land on the new pages", () => {
   const { el, shadow } = panel("en");
   el.data = { ...DATA, meta: { ...DATA.meta, vacation: { active: true } }, reminders: [{ state: "due" }, { state: "due" }] };

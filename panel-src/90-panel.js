@@ -1292,7 +1292,10 @@ class HAHousekeeperPanel extends HTMLElement {
         if (this.compareBaseline !== "previous") { this.compareBaseline = "previous"; this.compare = null; }
         this.changesCat = el.dataset.jumpChanges; this.folds = { ...this.folds, [`chg_${el.dataset.jumpChanges}`]: true };
         const st = this.lvState("changes", "", "asc"); st.q = ""; st.f = {}; this.persistLv("changes");
+        (this.viewTab ||= {}).changes = "compare"; this.wlOpen = "";
+        const list = this.lvState("wl_changes_compare", "rank", "asc"); list.q = ""; list.f = { kind: [CHANGE_OF[el.dataset.jumpChanges]] }; this.persistLv("wl_changes_compare");
       }
+      if (el.dataset.jumpFinding) this.findOpen = el.dataset.jumpFinding; // exactly this finding
       if (el.dataset.filter !== undefined) { if (el.dataset.jump === "monitor") this.monitorFilter = el.dataset.filter; else this.findingFilter = el.dataset.filter; }
       if (el.dataset.jump === "inventory") { if (!el.dataset.jumpLf) this.invState().q = ""; this.statusFilter = el.dataset.status || ""; this.typeFilter = el.dataset.type || ""; this.originFilter = ""; if (!el.dataset.jumpLf) this.labelFilter = ""; this.pages = {}; }
       this.render();
@@ -1433,9 +1436,9 @@ class HAHousekeeperPanel extends HTMLElement {
       const input = root.querySelector(selector);
       if (input) input.oninput = () => { setter(input.value); this.scheduleRender(); };
     };
-    root.querySelectorAll("[data-baseline]").forEach(b => b.addEventListener("click", ev => { if (ev.target.closest?.(".rowmenu")) return; this.compareBaseline = b.dataset.baseline; this.pages = {}; this.loadCompare(); }));
+    root.querySelectorAll("[data-baseline]").forEach(b => b.addEventListener("click", ev => { if (ev.target.closest?.(".rowmenu")) return; this.compareBaseline = b.dataset.baseline; this.pages = {}; this.wlOpen = ""; this.loadCompare(); }));
     root.querySelector("[data-history-all]")?.addEventListener("click", () => { this.historyAll = !this.historyAll; this.pages = {}; this.render(); });
-    const bl = root.querySelector("#baseline"); if (bl) bl.onchange = () => { this.compareBaseline = bl.value; this.pages = {}; this.loadCompare(); };
+    const bl = root.querySelector("#baseline"); if (bl) bl.onchange = () => { this.compareBaseline = bl.value; this.pages = {}; this.wlOpen = ""; this.loadCompare(); };
     root.querySelectorAll("[data-object]").forEach(el => el.onclick = ev => { const inner = ev?.target?.closest?.("button, select, input, a, label, summary, .menupop"); if (inner && inner !== el && el.contains(inner)) return; const obj = this.findObject(el.dataset.object); if (obj) this.openObject(obj); });
     // A name or an id in a list opens the detail page of its object; in a label row it must not tick the box as well.
     root.querySelectorAll("[data-obj-link]").forEach(el => {

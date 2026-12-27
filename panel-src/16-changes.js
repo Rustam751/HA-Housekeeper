@@ -84,6 +84,7 @@ class ChangesMixin {
 
   // Two tabs: the comparison of the scans and the logbook with the entries you and Housekeeper wrote.
   changesView() {
+    if (!this.isClassic()) return this.changesViewNew();
     const tabs = [{ id: "compare", label: this.t("tabScans") }, { id: "logbook", label: this.t("logbook"), count: this.notesList().length }];
     const open = this.viewTabOf("changes", tabs, "compare");
     return `${this.viewTabBar("changes", tabs, open)}${open === "logbook" ? this.logbookView() : this.changesCompare()}`;
