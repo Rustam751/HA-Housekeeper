@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"6707fbd34b"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"f355c61a17"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"18f3fb696d"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"e9e6d2ad09"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"ec8e531950"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"a334155cd1"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"57ce2c78fa"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3b0a4cfdf5"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"376b1ed9c8"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"964ef08086"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"b5c93d8d53"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"a53636877b"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"2ae692765e"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"08685c326a"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"752c7758f4"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"771bfb8edf"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"c253ce9f27"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"739dd5e6ed"}];
 
 const TEXT = {
   de: {
@@ -423,7 +423,7 @@ const PAGE_SIZES = [20, 50, 100, 250];
 const DEFAULT_PREFS = { size: "normal", mode: "auto", scheme: "standard", density: "normal", motion: "auto", pageSize: 20, startView: "overview", graphMode: "list", language: "auto", view: "full", details: true, viewAsked: true, moreUses: 0, pages: "new" };
 
 // The pages that come in two forms: the new one and, by one setting for all of them, the classic one. In the order of the menu.
-const REBUILT_VIEWS = ["findingsNav", "maintenance", "reliability", "runs", "recorder", "policies", "batteries", "exposure", "dataflow", "secrets", "persons", "monitor", "autopause", "reminders", "checklog"];
+const REBUILT_VIEWS = ["findingsNav", "maintenance", "reliability", "runs", "recorder", "policies", "batteries", "exposure", "dataflow", "secrets", "persons", "monitor", "autopause", "reminders", "checklog", "storage"];
 const USER_DATA_KEY = "ha_housekeeper";
 const OPTION_LIMITS = { outage_info_minutes: [5, 1440], outage_low_hours: [1, 720], outage_medium_hours: [2, 2160], outage_high_hours: [3, 8760], unused_automation_days: [0, 3650], scan_interval_hours: [0, 720], low_battery_percent: [1, 100], stale_hours: [0, 8760], mqtt_silent_days: [0, 365], history_days: [1, 365], orphan_stat_days: [0, 90], watch_hours: [0, 168] };
 // Text scale only; spacing and icons stay put. Normal is a bit larger than the original 1.0.
@@ -2160,7 +2160,7 @@ class StylesMixin {
       @container (min-width:1120px){.trcols{grid-template-columns:minmax(280px,340px) minmax(0,1fr)}.trfold{display:none}.trlead{display:block;padding:14px 16px 12px}.trall{display:block}}
       .main:has(.fxpage){max-width:2400px}.fxpage .panel{margin:0}.fxpage>*{margin-bottom:16px}.fxpage>.panel{margin-bottom:16px}.fxsub .link{display:inline;padding:0;min-height:0;font-size:inherit}
       .fxcols{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}.fxpage.split .fxcols{grid-template-columns:minmax(0,1.75fr) minmax(320px,1fr)}.fxpage.wide .fxcols{grid-template-columns:minmax(0,1.5fr) minmax(380px,1fr) minmax(300px,.7fr)}.fxmain,.fxside{display:grid;gap:16px;min-width:0;align-content:start}
-      .fxlv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.fxlv button{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1px 14px;align-items:center;padding:14px 18px;border:0;border-left:1px solid var(--hk-border);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;box-shadow:inset 0 3px 0 var(--c)}.fxlv button:first-child{border-left:0}.fxlv .now{--c:var(--hk-red)}.fxlv .soon{--c:var(--hk-amber)}.fxlv .whenever{--c:var(--hk-gray,var(--hk-muted))}.fxlv .fine{--c:var(--hk-green)}.fxlv .zero{--c:var(--hk-border)}.fxlv.wlcells{grid-template-columns:repeat(var(--n,4),minmax(0,1fr))}
+      .fxlv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.fxlv :is(button,div){display:grid;grid-template-columns:auto minmax(0,1fr);gap:1px 14px;align-items:center;padding:14px 18px;border:0;border-left:1px solid var(--hk-border);background:none;color:inherit;font:inherit;text-align:left;box-shadow:inset 0 3px 0 var(--c)}.fxlv button{cursor:pointer}.fxlv>:first-child{border-left:0}.fxlv .now{--c:var(--hk-red)}.fxlv .soon{--c:var(--hk-amber)}.fxlv .whenever{--c:var(--hk-gray,var(--hk-muted))}.fxlv .fine{--c:var(--hk-green)}.fxlv .zero{--c:var(--hk-border)}.fxlv.wlcells{grid-template-columns:repeat(var(--n,4),minmax(0,1fr))}
       .fxlv b{grid-row:span 2;font-size:calc(30px*var(--hk-fs,1));line-height:1;font-weight:650;font-variant-numeric:tabular-nums}.fxlv .now:not(.zero) b{color:var(--hk-red)}.fxlv .zero b{color:var(--hk-muted)}.fxlv strong{align-self:end;font-size:calc(14px*var(--hk-fs,1))}.fxlv small{align-self:start;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.fxlv button:hover{background-color:var(--hk-soft)}.fxlv button[aria-pressed=true]{background-color:color-mix(in srgb,var(--hk-blue) 11%,var(--hk-surface))}
       .fxpage :is(.fxlv button,.fxgo,.fxall,.fxkinds .k,.fxfl button,.fxfl summary):focus-visible{outline:2px solid var(--hk-blue);outline-offset:-2px}
       .fxlist{overflow:visible;container-type:inline-size}.fxpage:not(.table) .fxlist .sortgroup{display:none}.fxlist .panelhead p{margin:2px 0 0}.fxrow{display:grid;grid-template-columns:38px minmax(0,1fr) auto minmax(84px,auto) 34px;gap:12px;align-items:center;min-height:62px;padding:8px 8px 8px 16px;border-top:1px solid var(--hk-border);cursor:pointer}.foldhd+.fxrow,.fxrows>.fxrow:first-child{border-top:0}.fxrow:hover{background:var(--hk-soft)}.fxrow.on{background:color-mix(in srgb,var(--hk-blue) 11%,var(--hk-surface));box-shadow:inset 3px 0 0 var(--hk-blue)}.fxrow .rowmenu{margin:0}.fxrow.dim .fxlead{opacity:.6}
@@ -2202,7 +2202,7 @@ class StylesMixin {
       .fxdb .bhattest{padding:0}.fxdb .bhguide{padding:0}
       @container (max-width:560px){.wllist .wlrow,.wllist.viz .wlrow{grid-template-columns:38px minmax(0,1fr) auto 34px}.wllist .fxgo{grid-column:2;grid-row:1}.wllist .wlval{grid-column:3;grid-row:1;padding-top:4px}.wllist .wlval:has(.pill){grid-column:2/4;grid-row:2;text-align:left}.wllist .wlviz{grid-column:2/5;grid-row:2;padding-right:8px}.wllist .wlrow>:last-child:not(.wlval):not(.wlviz){grid-column:4;grid-row:1}}
       @media(max-width:700px){.wltabs{display:block}.wlwin{padding-top:8px;flex-wrap:wrap}.head-actions:has(.expbtn){flex-wrap:wrap}.head-actions:has(.expbtn) .scanago{flex:1 1 100%}.wldet .btn,.wlpage .fxdh .iconbtn,.wlpage .fxdh .rowmenu summary,.wllist .rowmenu summary,.wlwin .chip,.wlfold button{min-height:44px}.wlpage .fxdh .iconbtn{width:44px;height:44px}}
-      @media(max-width:600px){.fxlv button{display:block;padding:12px 6px 10px;text-align:center}.fxlv b{display:block;margin-bottom:5px;font-size:calc(24px*var(--hk-fs,1))}.fxlv strong{display:block;font-size:calc(12px*var(--hk-fs,1));line-height:1.2}.fxlv small{display:none}.fxdo .btn{min-height:44px}.fxpage>*,.fxpage>.panel{margin-bottom:12px}}
+      @media(max-width:600px){.fxlv :is(button,div){display:block;padding:12px 6px 10px;text-align:center}.fxlv b{display:block;margin-bottom:5px;font-size:calc(24px*var(--hk-fs,1))}.fxlv strong{display:block;font-size:calc(12px*var(--hk-fs,1));line-height:1.2}.fxlv small{display:none}.fxdo .btn{min-height:44px}.fxpage>*,.fxpage>.panel{margin-bottom:12px}}
     </style>`;
   }
 }
@@ -3210,7 +3210,7 @@ class OverviewChartsMixin {
   }
 
   ovChartCard(title, jump, link, body) {
-    return `<section class="panel ovchart"><div class="panelhead"><h2>${title}</h2><button class="link" ${jump}>${link} <ha-icon icon="mdi:chevron-right"></ha-icon></button></div><div class="ovcbody">${body}</div></section>`;
+    return `<section class="panel ovchart"><div class="panelhead"><h2>${title}</h2>${link ? `<button class="link" ${jump}>${link} <ha-icon icon="mdi:chevron-right"></ha-icon></button>` : ""}</div><div class="ovcbody">${body}</div></section>`;
   }
 
   // The figure a chart leads with; `tone` colours the note where it says that something is off.
@@ -3243,9 +3243,9 @@ class OverviewChartsMixin {
   }
 
   // The last starts as columns against their average; a last start that took clearly longer stands out.
-  startsChart() {
+  startsChart(link = true) {
     const st = this.sysEnsure("starts"), starts = this.startList(), last = starts[0];
-    const card = body => this.ovChartCard(this.t("sysByStarts"), 'data-jump="storage" data-jump-tab="starts"', this.t("ovStartsAll"), body);
+    const card = body => this.ovChartCard(this.t("sysByStarts"), 'data-jump="storage" data-jump-tab="starts"', link ? this.t("ovStartsAll") : "", body);
     if (!last) return card(st.error ? this.notice("err", st.error) : st.data ? this.ovBuilding("startsTileNone") : this.skeleton("exLoading"));
     const usual = this.startBootUsual(starts), slowest = this.startSlowest(last), delta = usual ? last.boot_s - usual.avg : 0, x = this.startSeconds(Math.abs(delta));
     const note = !usual ? "" : this.t(usual.slow ? "startsVsMore" : delta < -usual.avg * 0.25 ? "startsVsLess" : "startsVsSame", { x });
@@ -3269,17 +3269,15 @@ class OverviewChartsMixin {
   loadChart() {
     const r = this.sysLight;
     if (!r) return "";
-    const disk = r.disk || {}, h = r.history, rows = h?.points || [], known = v => v !== null && v !== undefined;
-    const pct = v => this.sysPercent(v), names = [this.t("sysRam"), this.t("sysCpu")];
-    const when = this.formatter("ovhour", lang => new Intl.DateTimeFormat(lang, { weekday: "short", hour: "numeric", minute: "2-digit" }));
-    const hours = Math.round((h?.span || 0) / 3600), from = hours < 48 ? this.t("sysLineHours", { n: this.formatNumber(hours) }) : this.t("sysLineDays", { n: this.formatNumber(Math.round(hours / 24)) });
-    const chart = rows.length < OV_CHART_MIN || (h?.span || 0) < 3600 ? this.ovBuilding("sysLineBuilding") : this.ovLines({
-      times: rows.map(p => p[0] * 1000), series: [2, 3].map((col, k) => ({ name: names[k], values: rows.map(p => p[col] ?? NaN) })), ticks: [0, 50, 100], format: pct,
-      when: t => when.format(new Date(t)), from, to: this.t("ovNow"), label: `${names.join(", ")}, ${from}`,
-    });
-    const legend = `<p class="ovflow">${[r.ram, r.cpu].map((part, k) => (known(part?.percent) ? `<span><i class="cx-line s${k}"></i>${names[k]} ${this.esc(pct(part.percent))}</span>` : "")).join("")}</p>`;
-    const figure = known(disk.percent) ? this.ovFigure(this.t("ovLoadDisk", { pct: pct(disk.percent) }), known(disk.free) ? this.t("ovLoadFree", { n: this.formatBytes(disk.free) }) : "") : "";
-    return this.ovChartCard(this.t("ovLoadTitle"), 'data-jump="storage"', this.t("sysOvTitle"), `${figure}${chart}${legend}`);
+    const disk = r.disk || {}, known = v => v !== null && v !== undefined;
+    const figure = known(disk.percent) ? this.ovFigure(this.t("ovLoadDisk", { pct: this.sysPercent(disk.percent) }), known(disk.free) ? this.t("ovLoadFree", { n: this.formatBytes(disk.free) }) : "") : "";
+    return this.ovChartCard(this.t("ovLoadTitle"), 'data-jump="storage"', this.t("sysOvTitle"), `${figure}${this.loadLines(r)}`);
+  }
+
+  loadLines(r) {
+    const h = r.history, rows = h?.points || [], names = [this.t("sysRam"), this.t("sysCpu")];
+    const chart = rows.length < OV_CHART_MIN || (h?.span || 0) < 3600 ? this.ovBuilding("sysLineBuilding") : this.stLines(rows, h, [2, 3].map((col, k) => ({ name: names[k], values: rows.map(p => p[col] ?? NaN) })));
+    return `${chart}<p class="ovflow">${[r.ram, r.cpu].map((part, k) => (part?.percent !== null && part?.percent !== undefined ? `<span><i class="cx-line s${k}"></i>${names[k]} ${this.esc(this.sysPercent(part.percent))}</span>` : "")).join("")}</p>`;
   }
 
   // The size of the recorder database per day, from the sizes the scans noted; the tables stay on the Recorder page.
@@ -13249,10 +13247,11 @@ class WorklistMixin {
     return `<div class="panel fxlv" role="group" aria-label="${this.esc(this.t("sortImpact"))}">${cells.join("")}</div>`;
   }
 
-  // The figures of a page without levels. The next page has its own, so nothing is kept.
+  // The figures of a page without levels. The next page has its own, so nothing is kept. Without `filter` a figure only tells (`value` in words).
   wlCells(cells, st) {
-    const cell = c => { const [name, value] = c.filter.split("|"); return `<button type="button" class="${WL_CELL[c.tone] || "whenever"}${c.n ? "" : " zero"}" data-wl-filter="${this.esc(c.filter)}" aria-pressed="${this.lfList(st.f[name]).includes(value)}"><b>${this.formatNumber(c.n)}</b><strong>${this.esc(c.name)}</strong><small>${this.esc(c.sub)}</small></button>`; };
-    return `<div class="panel fxlv wlcells" style="--n:${cells.length}" role="group" aria-label="${this.esc(this.t("wlFigures"))}">${cells.map(cell).join("")}</div>`;
+    const text = c => `<b>${this.esc(c.value ?? this.formatNumber(c.n))}</b><strong>${this.esc(c.name)}</strong><small>${this.esc(c.sub)}</small>`;
+    const cell = c => { if (!c.filter) return `<div class="${WL_CELL[c.tone] || "whenever"}"${c.title ? ` title="${this.esc(c.title)}"` : ""}>${text(c)}</div>`; const [name, value] = c.filter.split("|"); return `<button type="button" class="${WL_CELL[c.tone] || "whenever"}${c.n ? "" : " zero"}" data-wl-filter="${this.esc(c.filter)}" aria-pressed="${this.lfList(st.f[name]).includes(value)}">${text(c)}</button>`; };
+    return `<div class="panel fxlv wlcells" style="--n:${cells.length}"${cells.some(c => c.filter) ? ` role="group" aria-label="${this.esc(this.t("wlFigures"))}"` : ""}>${cells.map(cell).join("")}</div>`;
   }
 
   // The open point; one that is gone makes room for the one now in its place. Three columns never leave the middle empty.
@@ -24110,6 +24109,96 @@ class BatteryTableMixin {
   }
 }
 
+// StorageNewMixin: storage and system in the shared frame (33-worklist.js): the figures, the tables of each tab and beside them
+// how fast the disk fills. The tables, the starts and the reading are those of 73-system.js and 74-starts.js.
+const DISK_MIN_DAYS = 5, DISK_MIN_RISE = 0.5, DISK_FAR_DAYS = 365;
+
+class StorageNewMixin {
+  storageViewNew() {
+    const st = this.sysEnsure("storage"), starts = this.sysEnsure("starts"), r = st.data;
+    const page = { id: "storage", refresh: 'data-sys-refresh="storage"', loading: st.loading, at: st.at };
+    if (st.error || !r) return this.worklist({ ...page, tab: "", tabs: [], items: [], state: st.error ? this.notice("err", st.error) : this.skeleton("sysLoading") });
+    const disk = r.disk || {}, cats = r.categories?.children || [], missing = r.cards.filter(c => c.status === "missing").length;
+    const tabs = [...(r.supervisor && cats.length ? [{ id: "category", label: this.t("sysByCategory") }] : []), { id: "folder", label: this.t("sysByFolder") }, { id: "misc", label: this.t("sysByMisc"), count: missing, tone: "red" }, { id: "starts", label: this.t("sysByStarts") }], tab = this.viewTabOf("storage", tabs, tabs[0].id);
+    const head = (title, hint = "") => `<div class="panelhead"><div><h2>${this.t(title)}</h2>${hint ? `<p>${this.esc(hint)}</p>` : ""}</div></div>`;
+    const apps = `<p class="factnote">${this.t("sysAppsHint")} <button type="button" class="link" data-view="components">${this.t("components")}</button></p>`;
+    const list = {
+      category: () => `${head("sysHeadCategory", r.categories?.used ? this.t("stUsed", { n: this.formatBytes(r.categories.used) }) : "")}${this.sysCategories(cats, r.categories?.used)}${apps}`,
+      folder: () => `${head("sysHeadFolder", this.t("stFolderHint"))}${this.sysConsumers(r.breakdown)}${apps}`,
+      misc: () => `${head("stMisc", this.t("stMiscHint"))}${this.sysMisc(r)}`,
+      starts: () => `${head("sysHeadStarts")}${this.sysStarts()}<p class="factnote">${this.t("startsNote")}</p>`,
+    }[tab]();
+    const cut = r.pending || r.truncated ? `<p class="factnote">${this.esc(this.t(r.pending ? "sysPending" : "sysTruncated"))}</p>` : "", clean = this.stCleanCard(r);
+    const known = disk.percent !== null && disk.percent !== undefined;
+    return this.worklist({
+      ...page, tab, tabs, items: [], top: this.stCells(r, starts.data),
+      sub: known ? [this.t("ovLoadDisk", { pct: this.sysPercent(disk.percent) }), Number.isFinite(disk.free) ? this.t("ovLoadFree", { n: this.formatBytes(disk.free) }) : ""].filter(Boolean).join(" · ") : "",
+      body: `<section class="panel stlist">${cut}${list}${this.howCounted("sysFootnote")}</section>`,
+      side: tab === "starts" ? this.startsChart(false) : tab === "misc" ? `${clean}${this.stDiskCard(r)}` : `${this.stDiskCard(r)}${this.stLoadCard(r)}${clean}`,
+    });
+  }
+
+  stCells(r, starts) {
+    const ram = r.ram || {}, cpu = r.cpu || {}, swap = r.swap || {}, disk = r.disk || {}, load = r.load, last = starts?.starts?.[0], usual = this.startBootUsual(starts?.starts || []);
+    const of = part => (part.total ? this.t("sysOf", { used: this.formatBytes(part.used), total: this.formatBytes(part.total) }) : ""), join = parts => parts.filter(Boolean).join(" · ") || this.t("sysUnknown");
+    const cell = (name, part, sub, title = "") => ({ name: this.t(name), value: this.sysPercent(part.percent), sub, title, tone: this.sysTone(part.percent) });
+    return this.wlCells([
+      cell("stDisk", disk, disk.total ? join([Number.isFinite(disk.free) ? this.t("stFreeOf", { free: this.formatBytes(disk.free), total: this.formatBytes(disk.total) }) : of(disk)]) : this.t("sysUnknown"), disk.source ? this.t(`sysSrc_${disk.source}`) : ""),
+      cell("sysRam", ram, join([of(ram), swap.total ? this.t("stSwap", { pct: this.sysPercent(swap.percent) }) : ""]), join([r.apps_memory ? this.t("sysAppsRam", { n: this.formatBytes(r.apps_memory) }) : "", swap.total ? this.t("sysSwapHint") : ""])),
+      cell("sysCpu", cpu, join([cpu.count ? this.t("sysCores", { n: cpu.count }) : ""]), load ? this.t("sysLoad", { a: this.formatNumber(load["1m"]), b: this.formatNumber(load["5m"]), c: this.formatNumber(load["15m"]) }) : ""),
+      { name: this.t("sysTileStart"), value: this.startClock(last?.boot_s), tone: usual?.slow ? "warn" : "mute", sub: !last ? this.t("startsTileNone") : usual ? this.t("stUsual", { x: this.startClock(usual.avg) }) : Number.isFinite(last.loaded_s) ? this.t("startsTileLoaded", { x: this.startClock(last.loaded_s) }) : "" },
+    ]);
+  }
+
+  /* How much the disk gains per day and how long it lasts that way: the mean of the last day against that of the first.
+     null: not measured for long enough. perDay 0: hardly moves. days null: no end in sight. */
+  diskOutlook(history, disk) {
+    const rows = (history?.points || []).filter(p => Number.isFinite(p[0]) && Number.isFinite(p[1])), first = rows[0]?.[0], last = rows[rows.length - 1]?.[0];
+    if (!disk?.total || !rows.length || last - first < DISK_MIN_DAYS * 86400) return null;
+    const mean = (list, col) => list.reduce((sum, p) => sum + p[col], 0) / list.length, a = rows.filter(p => p[0] - first <= 86400), b = rows.filter(p => last - p[0] <= 86400), rise = mean(b, 1) - mean(a, 1);
+    if (rise < DISK_MIN_RISE) return { perDay: 0, days: null };
+    const perDay = ((rise / 100) * disk.total) / ((mean(b, 0) - mean(a, 0)) / 86400), days = Number.isFinite(disk.free) ? Math.floor(disk.free / perDay) : null;
+    return { perDay, days: days !== null && days <= DISK_FAR_DAYS ? days : null };
+  }
+
+  stDiskCard(r) {
+    const disk = r.disk || {}, h = r.history, rows = (h?.points || []).filter(p => Number.isFinite(p[1])), outlook = this.diskOutlook(h, disk);
+    if (disk.percent === null || disk.percent === undefined) return "";
+    const figure = !outlook ? this.ovFigure(this.sysPercent(disk.percent), this.t("stMeasuring")) : !outlook.perDay ? this.ovFigure(this.t("stFlat"))
+      : this.ovFigure(this.t("stPerDay", { n: this.formatBytes(outlook.perDay) }), outlook.days !== null ? this.tCount("stLasts", outlook.days) : Number.isFinite(disk.free) ? this.t("stFar") : "", outlook.days !== null && outlook.days < 30 ? "warn" : "");
+    const chart = rows.length < OV_CHART_MIN || (h?.span || 0) < 3600 ? this.ovBuilding("sysLineBuilding") : this.stLines(rows, h, [{ name: this.t("stDisk"), values: rows.map(p => p[1]) }], SYS_RED_PERCENT);
+    return this.ovChartCard(this.t("stDisk"), 'data-jump="recorder"', this.t("recorder"), `${figure}${chart}`);
+  }
+
+  stLines(rows, h, series, mark = null) {
+    const hours = Math.round((h?.span || 0) / 3600), from = hours < 48 ? this.t("sysLineHours", { n: this.formatNumber(hours) }) : this.t("sysLineDays", { n: this.formatNumber(Math.round(hours / 24)) });
+    const when = this.formatter("ovhour", lang => new Intl.DateTimeFormat(lang, { weekday: "short", hour: "numeric", minute: "2-digit" }));
+    return this.ovLines({ times: rows.map(p => p[0] * 1000), series, ticks: [0, 50, 100], format: v => this.sysPercent(v), when: t => when.format(new Date(t)), from, to: this.t("ovNow"), mark, label: `${series.map(s => s.name).join(", ")}, ${from}` });
+  }
+
+  stLoadCard(r) { return this.wlCard(this.t("ovLoadTitle"), "", `<div class="ovcbody">${this.loadLines(r)}</div>`); }
+
+  // What nothing uses any more, one line for each kind; it leads to the cards of that kind.
+  stCleanCard(r) {
+    const lines = [["missing", "stMissing", "red"], ["double", "stDouble", "warn"], ["unused", "stUnused", "mute"]].map(([state, label, tone]) => {
+      const cards = r.cards.filter(c => this.resState(c) === state), bytes = cards.reduce((sum, c) => sum + (c.bytes || 0), 0);
+      return cards.length ? this.wlLine(this.t(label), bytes ? this.formatBytes(bytes) : "", `<span class="pill ${tone}">${this.formatNumber(cards.length)}</span>`, `data-jump="storage" data-jump-tab="misc" data-jump-lf="syscards|status|${state}"`) : "";
+    }).join("");
+    return lines ? this.wlCard(this.t("stClean"), this.t("stCleanSub"), lines) : "";
+  }
+}
+
+Object.assign(TEXT.de, {
+  stDisk: "Datenträger", stFreeOf: "{free} frei von {total}", stSwap: "Auslagerung {pct}", stUsual: "Sonst im Schnitt {x}", stUsed: "{n} belegt", stFolderHint: "Was in /config liegt", stMisc: "Karten, Blueprints und weitere Dateien", stMiscHint: "Was in keinem der bekannten Ordner liegt",
+  stMeasuring: "Die Zunahme wird noch gemessen", stFlat: "Kaum verändert", stPerDay: "+{n} am Tag", stLasts: "reicht so noch etwa {n} Tage", stLasts1: "reicht so noch etwa 1 Tag", stFar: "reicht so noch länger als ein Jahr",
+  stClean: "Lässt sich aufräumen", stCleanSub: "Karten, für die Housekeeper keine Verwendung findet", stMissing: "Karte eingetragen, Datei fehlt", stDouble: "Karte doppelt eingetragen", stUnused: "Kein Dashboard nutzt sie",
+});
+Object.assign(TEXT.en, {
+  stDisk: "Disk", stFreeOf: "{free} free of {total}", stSwap: "Swap {pct}", stUsual: "On average {x} otherwise", stUsed: "{n} in use", stFolderHint: "What is in /config", stMisc: "Cards, blueprints and other files", stMiscHint: "What is in none of the known folders",
+  stMeasuring: "The growth is still being measured", stFlat: "Hardly changed", stPerDay: "+{n} a day", stLasts: "lasts about {n} more days that way", stLasts1: "lasts about 1 more day that way", stFar: "lasts more than a year that way",
+  stClean: "Can be cleaned up", stCleanSub: "Cards Housekeeper finds no use for", stMissing: "Card registered, file missing", stDouble: "Card registered twice", stUnused: "No dashboard uses it",
+});
+
 // SystemMixin: the pages "Storage & system", "Access & data flow" and "Credentials" under Operation and Security; mixed in by 99-register.js.
 // All three only read. A page loads on its first visit; its refresh button reads again.
 // A page and the WebSocket command it asks.
@@ -24222,6 +24311,7 @@ class SystemMixin {
   // ---------------------------------------------------------------- Storage & system
 
   storageView() {
+    if (!this.isClassic()) return this.storageViewNew();
     return this.sysFrame("storage", "sysLoading", (r, head) => {
       const disk = r.disk || {}, ram = r.ram || {}, cpu = r.cpu || {}, swap = r.swap || {}, load = r.load;
       const of = (used, total) => this.esc(this.t("sysOf", { used: this.formatBytes(used), total: this.formatBytes(total) }));
@@ -24334,7 +24424,7 @@ class SystemMixin {
     const sum = items => items.reduce((total, x) => total + (x.bytes || 0), 0);
     const bytes = [sum(r.cards), sum(r.blueprints), sum(other) + (r.other_rest?.bytes || 0)], max = Math.max(...bytes);
     // Folded, except the cards while one is missing; the row itself shows what the part takes, as a bar against the largest part.
-    const part = (title, body, count, index) => this.fold(`sysmisc_${index}`, { tone: index === 0 && r.cards.some(c => c.status === "missing") ? "red" : "mute", title: this.esc(this.t(title)), pill: this.formatNumber(count), meter: `<span class="dbshare">${this.sysShare(bytes[index], max)}<b>${this.esc(this.formatBytes(bytes[index]))}</b></span>` }, body, index === 0 && r.cards.some(c => c.status === "missing"));
+    const part = (title, body, count, index) => this.fold(`sysmisc_${index}`, { tone: index === 0 && r.cards.some(c => c.status === "missing") ? "red" : "mute", title: this.esc(this.t(title)), pill: this.formatNumber(count), meter: `<span class="dbshare">${this.sysShare(bytes[index], max)}<b>${this.esc(this.formatBytes(bytes[index]))}</b></span>` }, body, index === 0 && (r.cards.some(c => c.status === "missing") || (!this.isClassic() && Object.keys(this.lvState("syscards", "status", "asc").f).length > 0)));
     return `${part("sysTabCards", this.sysCards(r.cards), r.cards.length, 0)}${part("sysTabBlueprints", this.sysBlueprints(r.blueprints), r.blueprints.length, 1)}${part("sysSecOther", this.sysOther(other, r.other_rest), other.length + (r.other_rest?.count || 0), 2)}`;
   }
 
@@ -37472,7 +37562,7 @@ class HAHousekeeperPanel extends HTMLElement {
 }
 
 // Mix the grouped methods into the panel element and register it.
-for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, FindingsListMixin, FindingsSideMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, MaintenanceNewMixin, ReliabilityMixin, ReliabilityNewMixin, RunsMixin, RunsNewMixin, StormsMixin, RecorderNewMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, PoliciesNewMixin, SearchMixin, SearchPagesMixin, LayoutMixin, WorklistMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, BatteriesNewMixin, ExposureNewMixin, DataflowNewMixin, SecretsNewMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PersonsNewMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, MonitorNewMixin, AutoPauseNewMixin, RemindersNewMixin, CheckLogNewMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin, TourMixin, TourCardsMixin, TourPagesMixin]) {
+for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, FindingsListMixin, FindingsSideMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, MaintenanceNewMixin, ReliabilityMixin, ReliabilityNewMixin, RunsMixin, RunsNewMixin, StormsMixin, RecorderNewMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, PoliciesNewMixin, SearchMixin, SearchPagesMixin, LayoutMixin, WorklistMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, BatteriesNewMixin, ExposureNewMixin, DataflowNewMixin, SecretsNewMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PersonsNewMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, MonitorNewMixin, AutoPauseNewMixin, RemindersNewMixin, CheckLogNewMixin, StorageNewMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin, TourMixin, TourCardsMixin, TourPagesMixin]) {
   for (const name of Object.getOwnPropertyNames(mixin.prototype)) {
     if (name !== "constructor") Object.defineProperty(HAHousekeeperPanel.prototype, name, Object.getOwnPropertyDescriptor(mixin.prototype, name));
   }

@@ -44,7 +44,7 @@ class OverviewChartsMixin {
   }
 
   ovChartCard(title, jump, link, body) {
-    return `<section class="panel ovchart"><div class="panelhead"><h2>${title}</h2><button class="link" ${jump}>${link} <ha-icon icon="mdi:chevron-right"></ha-icon></button></div><div class="ovcbody">${body}</div></section>`;
+    return `<section class="panel ovchart"><div class="panelhead"><h2>${title}</h2>${link ? `<button class="link" ${jump}>${link} <ha-icon icon="mdi:chevron-right"></ha-icon></button>` : ""}</div><div class="ovcbody">${body}</div></section>`;
   }
 
   // The figure a chart leads with; `tone` colours the note where it says that something is off.
@@ -77,9 +77,9 @@ class OverviewChartsMixin {
   }
 
   // The last starts as columns against their average; a last start that took clearly longer stands out.
-  startsChart() {
+  startsChart(link = true) {
     const st = this.sysEnsure("starts"), starts = this.startList(), last = starts[0];
-    const card = body => this.ovChartCard(this.t("sysByStarts"), 'data-jump="storage" data-jump-tab="starts"', this.t("ovStartsAll"), body);
+    const card = body => this.ovChartCard(this.t("sysByStarts"), 'data-jump="storage" data-jump-tab="starts"', link ? this.t("ovStartsAll") : "", body);
     if (!last) return card(st.error ? this.notice("err", st.error) : st.data ? this.ovBuilding("startsTileNone") : this.skeleton("exLoading"));
     const usual = this.startBootUsual(starts), slowest = this.startSlowest(last), delta = usual ? last.boot_s - usual.avg : 0, x = this.startSeconds(Math.abs(delta));
     const note = !usual ? "" : this.t(usual.slow ? "startsVsMore" : delta < -usual.avg * 0.25 ? "startsVsLess" : "startsVsSame", { x });
@@ -103,17 +103,15 @@ class OverviewChartsMixin {
   loadChart() {
     const r = this.sysLight;
     if (!r) return "";
-    const disk = r.disk || {}, h = r.history, rows = h?.points || [], known = v => v !== null && v !== undefined;
-    const pct = v => this.sysPercent(v), names = [this.t("sysRam"), this.t("sysCpu")];
-    const when = this.formatter("ovhour", lang => new Intl.DateTimeFormat(lang, { weekday: "short", hour: "numeric", minute: "2-digit" }));
-    const hours = Math.round((h?.span || 0) / 3600), from = hours < 48 ? this.t("sysLineHours", { n: this.formatNumber(hours) }) : this.t("sysLineDays", { n: this.formatNumber(Math.round(hours / 24)) });
-    const chart = rows.length < OV_CHART_MIN || (h?.span || 0) < 3600 ? this.ovBuilding("sysLineBuilding") : this.ovLines({
-      times: rows.map(p => p[0] * 1000), series: [2, 3].map((col, k) => ({ name: names[k], values: rows.map(p => p[col] ?? NaN) })), ticks: [0, 50, 100], format: pct,
-      when: t => when.format(new Date(t)), from, to: this.t("ovNow"), label: `${names.join(", ")}, ${from}`,
-    });
-    const legend = `<p class="ovflow">${[r.ram, r.cpu].map((part, k) => (known(part?.percent) ? `<span><i class="cx-line s${k}"></i>${names[k]} ${this.esc(pct(part.percent))}</span>` : "")).join("")}</p>`;
-    const figure = known(disk.percent) ? this.ovFigure(this.t("ovLoadDisk", { pct: pct(disk.percent) }), known(disk.free) ? this.t("ovLoadFree", { n: this.formatBytes(disk.free) }) : "") : "";
-    return this.ovChartCard(this.t("ovLoadTitle"), 'data-jump="storage"', this.t("sysOvTitle"), `${figure}${chart}${legend}`);
+    const disk = r.disk || {}, known = v => v !== null && v !== undefined;
+    const figure = known(disk.percent) ? this.ovFigure(this.t("ovLoadDisk", { pct: this.sysPercent(disk.percent) }), known(disk.free) ? this.t("ovLoadFree", { n: this.formatBytes(disk.free) }) : "") : "";
+    return this.ovChartCard(this.t("ovLoadTitle"), 'data-jump="storage"', this.t("sysOvTitle"), `${figure}${this.loadLines(r)}`);
+  }
+
+  loadLines(r) {
+    const h = r.history, rows = h?.points || [], names = [this.t("sysRam"), this.t("sysCpu")];
+    const chart = rows.length < OV_CHART_MIN || (h?.span || 0) < 3600 ? this.ovBuilding("sysLineBuilding") : this.stLines(rows, h, [2, 3].map((col, k) => ({ name: names[k], values: rows.map(p => p[col] ?? NaN) })));
+    return `${chart}<p class="ovflow">${[r.ram, r.cpu].map((part, k) => (part?.percent !== null && part?.percent !== undefined ? `<span><i class="cx-line s${k}"></i>${names[k]} ${this.esc(this.sysPercent(part.percent))}</span>` : "")).join("")}</p>`;
   }
 
   // The size of the recorder database per day, from the sizes the scans noted; the tables stay on the Recorder page.

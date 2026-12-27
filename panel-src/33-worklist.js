@@ -61,10 +61,11 @@ class WorklistMixin {
     return `<div class="panel fxlv" role="group" aria-label="${this.esc(this.t("sortImpact"))}">${cells.join("")}</div>`;
   }
 
-  // The figures of a page without levels. The next page has its own, so nothing is kept.
+  // The figures of a page without levels. The next page has its own, so nothing is kept. Without `filter` a figure only tells (`value` in words).
   wlCells(cells, st) {
-    const cell = c => { const [name, value] = c.filter.split("|"); return `<button type="button" class="${WL_CELL[c.tone] || "whenever"}${c.n ? "" : " zero"}" data-wl-filter="${this.esc(c.filter)}" aria-pressed="${this.lfList(st.f[name]).includes(value)}"><b>${this.formatNumber(c.n)}</b><strong>${this.esc(c.name)}</strong><small>${this.esc(c.sub)}</small></button>`; };
-    return `<div class="panel fxlv wlcells" style="--n:${cells.length}" role="group" aria-label="${this.esc(this.t("wlFigures"))}">${cells.map(cell).join("")}</div>`;
+    const text = c => `<b>${this.esc(c.value ?? this.formatNumber(c.n))}</b><strong>${this.esc(c.name)}</strong><small>${this.esc(c.sub)}</small>`;
+    const cell = c => { if (!c.filter) return `<div class="${WL_CELL[c.tone] || "whenever"}"${c.title ? ` title="${this.esc(c.title)}"` : ""}>${text(c)}</div>`; const [name, value] = c.filter.split("|"); return `<button type="button" class="${WL_CELL[c.tone] || "whenever"}${c.n ? "" : " zero"}" data-wl-filter="${this.esc(c.filter)}" aria-pressed="${this.lfList(st.f[name]).includes(value)}">${text(c)}</button>`; };
+    return `<div class="panel fxlv wlcells" style="--n:${cells.length}"${cells.some(c => c.filter) ? ` role="group" aria-label="${this.esc(this.t("wlFigures"))}"` : ""}>${cells.map(cell).join("")}</div>`;
   }
 
   // The open point; one that is gone makes room for the one now in its place. Three columns never leave the middle empty.

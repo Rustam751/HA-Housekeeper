@@ -2916,6 +2916,33 @@ test("the history opens on its days and still finds flapping, updates and one ch
   const side = el.clNotable({ ...log, recurring: [], summary: {} }); assert.equal(side, "", "nothing stands out: no card");
 });
 
+test("storage says how fast the disk fills only when it clearly does", () => {
+  const { el } = panel("en"), GB = 1024 ** 3, now = Math.round(Date.now() / 1000), H = 3600;
+  const history = (from, to, days, wave = 0) => ({ span: days * 86400, points: Array.from({ length: days * 12 + 1 }, (_, i) => [now - days * 86400 + i * 2 * H, Math.round((from + ((to - from) * i) / (days * 12) + (i % 2 ? wave : -wave)) * 10) / 10, 40, 5, 1, 9]) });
+  const disk = { total: 100 * GB, used: 77.5 * GB, free: 22.5 * GB, percent: 77.5 };
+  const grows = el.diskOutlook(history(75.6, 77.5, 7), disk);
+  assert.ok(Math.abs(grows.perDay / GB - 1.9 / 7) < 0.03 && grows.days > 72 && grows.days < 95, JSON.stringify(grows));
+  for (const [h, d, want] of [[history(77, 77.2, 7, 0.3), disk, { perDay: 0, days: null }], [history(80, 77, 7), disk, { perDay: 0, days: null }], [history(70, 77, 3), disk, null], [history(70, 77, 7), {}, null], [null, disk, null], [{ points: [] }, disk, null]]) assert.equal(JSON.stringify(el.diskOutlook(h, d)), JSON.stringify(want));
+  assert.equal(el.diskOutlook(history(76.9, 77.5, 7), { ...disk, free: 90 * GB }).days, null, "more than a year is no date");
+  el.data = DATA; el.view = "storage"; el.prefs.pages = "new"; el._fxMode = "split"; el.render = () => {};
+  const st = el.sysState("storage"), starts = el.sysState("starts"); st.requested = starts.requested = true;
+  const card = (url, status) => ({ url, type: "module", status, bytes: status === "missing" ? null : 2048 });
+  st.data = { disk, ram: { total: 8 * GB, used: 4 * GB, percent: 50 }, cpu: {}, swap: { total: GB, used: 0, percent: 0 }, history: history(75.6, 77.5, 7), breakdown: [{ id: "media", bytes: 5 }], cards: [card("/local/a.js", "missing"), card("/local/b.js", "unused"), card("/local/c.js", "used")], blueprints: [], other: [], supervisor: false, categories: null, truncated: true };
+  starts.data = { starts: [74, 40, 42].map((boot_s, i) => ({ at: new Date(Date.now() - i * 864e5).toISOString(), boot_s, items: [] })) };
+  let html = el.storageView();
+  const cells = page => [...page.matchAll(/<div class="(\w+)"[^>]*><b>([^<]*)<\/b>/g)].map(m => `${m[1]} ${m[2]}`).join();
+  assert.equal(cells(html), "soon 77.5 %,fine 50 %,whenever –,soon 1:14 min");
+  assert.ok(html.includes("a day") && html.includes("more days that way") && html.includes("Swap 0 %") && !html.includes('data-vtab="storage|category"') && html.includes(el.t("sysTruncated")));
+  st.data.history = history(77, 77, 3); assert.ok(el.storageView().includes("still being measured"));
+  st.data.history = history(77, 77, 7); assert.ok(el.storageView().includes("Hardly changed"));
+  assert.match(html, /data-jump-tab="misc" data-jump-lf="syscards\|status\|unused"/);
+  (el.viewTab ||= {}).storage = "misc"; el.setListFilter("syscards", "status", "unused"); html = el.storageView();
+  assert.ok(html.includes("/local/b.js") && !html.includes("/local/c.js"), "the way to the cards that nothing uses");
+  el.viewTab.storage = "starts"; html = el.storageView();
+  assert.ok(html.includes("cx-bars") && !html.includes('data-jump-tab="starts"'), "no way to where one already is");
+  starts.data.starts[0].boot_s = 41; assert.ok(cells(el.storageView()).endsWith("whenever 41 s"));
+});
+
 test("the menu Monitoring says the state of each view in words, and old links land on the new pages", () => {
   const { el, shadow } = panel("en");
   el.data = { ...DATA, meta: { ...DATA.meta, vacation: { active: true } }, reminders: [{ state: "due" }, { state: "due" }] };
