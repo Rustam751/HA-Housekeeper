@@ -362,6 +362,18 @@ async def test_the_last_costs_reply_is_kept_and_handed_out_while_the_recorder_is
     assert held["stale"] is True and not held.get("busy")
 
 
+async def test_rows_of_a_query_that_outlived_its_caller_replace_an_old_reply(
+    recorder_mock, hass: HomeAssistant
+) -> None:
+    from custom_components.ha_housekeeper.queries import ReplyStore
+
+    store = ReplyStore(hass)
+    snapshot = snapshot_with("sensor.chatty")
+    await recorder_costs(hass, snapshot, store=store, refresh=True)
+    store.replies["costs"]["computed_at"] -= 3600
+    assert (await recorder_costs(hass, snapshot, store=store))["stale"] is False
+
+
 async def test_the_start_of_a_system_update_takes_the_state_of_that_moment(
     hass: HomeAssistant,
 ) -> None:

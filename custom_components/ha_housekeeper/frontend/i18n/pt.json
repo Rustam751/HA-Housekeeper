@@ -4163,6 +4163,7 @@
 "err_thresholds_order": "Info, baixo, médio e alto têm de ser crescentes.",
 "err_not_running": "A limpeza não começou.",
 "err_stage_needed": "É preciso um nível.",
+"err_recorder_timeout": "A análise da base de dados demora mais de 2 minutos. Continua em segundo plano; atualiza novamente daqui a alguns minutos.",
 "err_failed": "Falhou: {detail}",
 "err_not_accepted": "Não aceite: {detail}",
 "findUnhide": "Mostrar de novo",

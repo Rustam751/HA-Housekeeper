@@ -1826,6 +1826,19 @@ test("the recorder costs are a sortable table with a bar column, clickable tiles
   assert.ok(el.t("recorderCached", { ms: 5 }).includes("few minutes"));
 });
 
+test("the recorder costs stay on the page while they are read again, also when that fails", async () => {
+  const { el, shadow } = panel("en", { setTimeout: () => 0 });
+  let fail;
+  el._hass = { language: "en", callWS: msg => (msg.refresh ? new Promise((_, no) => { fail = no; }) : Promise.resolve(COSTS)) };
+  el.view = "recorder"; el.viewTab = { recorder: "costs" };
+  await el.loadCosts();
+  const name = COSTS.entities[0].entity_id, again = el.loadCosts(true);
+  assert.ok(shadow.innerHTML.includes(name) && shadow.innerHTML.includes(el.t("sysReading")), "old numbers while reading");
+  fail({ code: "recorder_timeout", message: "The database query takes too long" });
+  await again;
+  assert.ok(shadow.innerHTML.includes(name) && shadow.innerHTML.includes(el.t("err_recorder_timeout")), "old numbers beside the error");
+});
+
 const BACKUP_REPORT = {
   available: true, overall: "problem", counts: { ok: 3, note: 3, problem: 1, unknown: 0 }, schema: 1, backup_count: 2,
   checks: [

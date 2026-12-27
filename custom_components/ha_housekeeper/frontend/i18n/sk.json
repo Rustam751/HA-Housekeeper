@@ -4529,6 +4529,7 @@
 "err_thresholds_order": "Informatívna, nízka, stredná a vysoká hranica musia rásť.",
 "err_not_running": "Upratovanie sa nezačalo.",
 "err_stage_needed": "Je potrebný stupeň.",
+"err_recorder_timeout": "Analýza databázy trvá dlhšie ako 2 minúty. Pokračuje na pozadí; o pár minút obnov znova.",
 "err_failed": "Zlyhalo: {detail}",
 "err_not_accepted": "Odmietnuté: {detail}",
 "findUnhide": "Znova zobraziť",

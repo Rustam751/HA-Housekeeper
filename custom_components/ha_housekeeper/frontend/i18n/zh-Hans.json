@@ -4163,6 +4163,7 @@
 "err_thresholds_order": "信息、低、中、高阈值必须依次递增。",
 "err_not_running": "清理尚未开始。",
 "err_stage_needed": "需要指定阶段。",
+"err_recorder_timeout": "数据库分析超过了 2 分钟。它会在后台继续运行；请过几分钟再刷新。",
 "err_failed": "失败：{detail}",
 "err_not_accepted": "未接受：{detail}",
 "findUnhide": "再次显示",

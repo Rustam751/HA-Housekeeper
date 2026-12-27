@@ -77,7 +77,13 @@ async def websocket_recorder_costs(
     """Rank the entities that fill the recorder database. Read-only."""
     try:
         snapshot = await scanner.async_get_snapshot()
-        result = await recorder_costs(hass, snapshot, refresh=msg["refresh"], store=scanner.replies)
+        async with asyncio.timeout(RELIABILITY_TIMEOUT):
+            result = await recorder_costs(
+                hass, snapshot, refresh=msg["refresh"], store=scanner.replies
+            )
+    except TimeoutError:  # the query itself runs on and leaves its rows in the cache
+        connection.send_error(msg["id"], "recorder_timeout", "The database query takes too long")
+        return
     except Exception as err:
         connection.send_error(msg["id"], "recorder_failed", f"{type(err).__name__}: {err}")
         return

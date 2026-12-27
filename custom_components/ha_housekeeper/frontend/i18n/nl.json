@@ -4190,6 +4190,7 @@
 "err_thresholds_order": "Info, laag, middel en hoog moeten oplopen.",
 "err_not_running": "De opschoning is niet begonnen.",
 "err_stage_needed": "Er is een fase nodig.",
+"err_recorder_timeout": "De analyse van de database duurt langer dan 2 minuten. Ze loopt op de achtergrond door; vernieuw over een paar minuten opnieuw.",
 "err_failed": "Mislukt: {detail}",
 "err_not_accepted": "Niet geaccepteerd: {detail}",
 "findUnhide": "Weer tonen",

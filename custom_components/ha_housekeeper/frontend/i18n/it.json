@@ -4258,6 +4258,7 @@
 "err_thresholds_order": "Info, basso, medio e alto devono crescere.",
 "err_not_running": "La pulizia non è iniziata.",
 "err_stage_needed": "Serve un livello.",
+"err_recorder_timeout": "L’analisi del database richiede più di 2 minuti. Continua in background; aggiorna di nuovo tra qualche minuto.",
 "err_failed": "Non riuscito: {detail}",
 "err_not_accepted": "Non accettato: {detail}",
 "findUnhide": "Mostra di nuovo",

@@ -43,6 +43,7 @@ Object.assign(TEXT.de, {
   err_invalid_format: "Eine Angabe ist nicht gültig. Prüfe die Eingaben und versuche es noch einmal.", err_rules_too_many: "Zu viele Regeln.", err_rules_invalid: "Die Regel ist nicht gültig.", err_invalid: "Die Eingabe ist nicht gültig.",
   err_too_many: "Zu viele Aktionen in einem Plan.", err_thresholds_order: "Info, niedrig, mittel und hoch müssen ansteigen.",
   err_not_running: "Das Aufräumen hat noch nicht begonnen.", err_stage_needed: "Es fehlt die Etappe.",
+  err_recorder_timeout: "Die Auswertung der Datenbank dauert länger als 2 Minuten. Sie läuft im Hintergrund weiter; aktualisiere in ein paar Minuten noch einmal.",
   err_failed: "Fehlgeschlagen: {detail}", err_not_accepted: "Nicht angenommen: {detail}",
 });
 Object.assign(TEXT.en, {
@@ -58,5 +59,6 @@ Object.assign(TEXT.en, {
   err_invalid_format: "A value is not valid. Check the entries and try again.", err_rules_too_many: "Too many rules.", err_rules_invalid: "The rule is not valid.", err_invalid: "The input is not valid.",
   err_too_many: "Too many actions in one plan.", err_thresholds_order: "Info, low, medium and high must rise.",
   err_not_running: "The cleanup has not begun.", err_stage_needed: "A stage is needed.",
+  err_recorder_timeout: "Evaluating the database takes longer than 2 minutes. It goes on in the background; refresh again in a few minutes.",
   err_failed: "Failed: {detail}", err_not_accepted: "Not accepted: {detail}",
 });
