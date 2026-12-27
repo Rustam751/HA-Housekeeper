@@ -24,6 +24,10 @@
   - Das Aufräumen Schritt für Schritt, Vorschläge für Objekt-Notizen und Vorfälle nach Updates stehen in einer Karte rechts oben.
   - Ist nichts offen, steht dort, was Housekeeper gerade beobachtet.
   - Breite Bildschirme werden ausgenutzt.
+- **Schritt für Schritt aufräumen:** neue Form über die ganze Breite.
+  - Links die Karten, in der Mitte was los ist, rechts die Antworten. Ein Klick oder eine Zahlentaste genügt, und jede Antwort lässt sich in der Liste zurücknehmen.
+  - Geräte, bei denen ein Ausfall normal ist, lassen sich gemeinsam bestätigen. Der Rest lässt sich nach Art weglegen.
+  - Der Start zeigt, was zuerst kommt, das Ende, was du entschieden hast und wann etwas wiederkommt.
 - **Wartung, Zuverlässigkeit, Automationen, Recorder, Regeln & Ziele:** nach dem Muster der Befunde neu aufgebaut.
   - Jede Seite zeigt zuerst, was zu tun ist. Ein Eintrag öffnet sich neben der Liste.
   - Wartung: was bei den Backups zu tun ist, und der Verlauf der letzten Backups mit Größe.
