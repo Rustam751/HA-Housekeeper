@@ -73,6 +73,13 @@
 
 ### Geändert
 
+- **Detailseiten:** Entität, Gerät, Integration, Automation und Bereich sagen auf einen Blick, was los ist.
+  - Oben steht, was fehlt, warum und was du tun kannst, mit dem passenden Knopf. Ist nichts zu tun, reicht eine grüne Zeile.
+  - Darunter siehst du, wo das Objekt verwendet wird oder was dazugehört, mit der genauen Stelle.
+  - „Aktionen“ zeigt je Aktion eine Zeile; Formulare öffnen sich erst nach dem Klick.
+  - Der Ablauf einer Automation hat nummerierte Schritte, der fehlerhafte trägt den Knopf zum Ersetzen.
+  - „Verlauf“ ist eine Liste aus Logbuch, Plänen und Bemerktem, zum Filtern.
+  - „Was passiert beim Entfernen?“ gibt es jetzt auch für Entitäten, Geräte, Integrationseinträge und Bereiche.
 - **Farben und Flächen:** Alle Seiten sind leichter zu überblicken.
   - Karten heben sich klarer vom Hintergrund ab, die wichtigste Karte einer Seite hat einen farbigen Kopf.
   - Stufen, Gruppen und Bereiche tragen ihre Farbe als Fläche: rot, gelb oder grün.
