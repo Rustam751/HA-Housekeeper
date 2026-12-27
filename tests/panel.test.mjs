@@ -14178,3 +14178,237 @@ test("every way into the exceptions lands at its part and keeps what was typed",
   assert.equal(el.view, "exceptions"); assert.equal(el.wlOpen, "decision:d:hides"); el.decide.reason = "still <b>"; el.data = { ...el.data }; el._rev++; html = el.exceptionsView(); assert.match(html, /data-decide-form="d:hides"/); assert.ok(html.includes("still &lt;b&gt;"));
   assert.ok(exc.rules.length);
 });
+
+test("a page can keep its table and open a row beside it", () => {
+  const { el } = panel("en");
+  el.view = "inventory"; el.prefs.pages = "new"; el.pageSize = 2; el._fxMode = "split"; el.render = () => {};
+  const rows = ["a", "b", "c", "d", "e"].map(k => ({ k })), made = [];
+  let list = rows;
+  const draw = () => { made.length = 0; return el.wlBeside({ id: "inventory", list: "inventory", sub: "five", rows: list, idOf: r => r.k, point: r => { made.push(r.k); return { name: `N ${r.k}`, icon: "mdi:x", group: "G", what: `about ${r.k}` }; }, above: "<i>above</i>", table: open => `<table data-open="${open}"></table>`, side: "<u>side</u>" }); };
+  let html = draw();
+  assert.ok(html.includes("<i>above</i>") && html.includes('data-open=""') && !html.includes("fxdet") && html.includes("<u>side</u>"), "closed: the table and the cards");
+  assert.equal(made.length, 0, "nothing is worked out for a row nobody opened");
+  el.wlOpen = "b"; html = draw();
+  assert.ok(html.includes('data-open="b"') && html.includes("about b") && html.includes("2 of 5") && !html.includes("<u>side</u>")); assert.equal(made.join(), "b");
+  el.wlStep(1); draw(); assert.equal(el.wlOpen, "c"); assert.equal(el.pages.inventory, 2, "the table goes along to the next page");
+  list = rows.filter(r => r.k !== "c"); html = draw(); assert.equal(el.wlOpen, "d", "one that is gone makes room for the next"); assert.ok(html.includes("about d"));
+  list = []; html = draw(); assert.ok(!html.includes("fxdet") && html.includes("<u>side</u>"), "no empty column is left");
+  list = rows; el._fxMode = "single"; el.wlOpen = "a"; html = draw(); assert.ok(html.includes("alone") && !html.includes("<table"), "on a phone the entry stands alone");
+  el._fxMode = "wide"; el.wlOpen = ""; el.pages = { inventory: 2 }; assert.ok(draw().includes("about c"), "the first row on screen"); el.pages = {}; html = draw(); assert.ok(html.includes("about a") && html.includes("<u>side</u>"), "three columns never leave the middle empty");
+  el.wlOn = () => true;
+  const shown = [], tr = { tagName: "TR", dataset: { wlRow: "b", wlOpen: "b" }, addEventListener(type, f) { this[type] = f; } };
+  el.wlShow = id => shown.push(id); el.bindWorklist({ querySelectorAll: q => (q === "[data-wl-row]" || q === "[data-wl-open]" ? [tr] : []), querySelector: () => null });
+  const hit = what => ({ closest: q => (q.split(", ").includes(what) ? {} : null) });
+  for (const what of ["input", "summary", "button"]) tr.onclick({ target: hit(what) });
+  assert.equal(shown.length, 0, "box, menu and copy button open nothing"); tr.onclick({ target: hit("td") });
+  tr.keydown({ key: "Enter", target: tr, preventDefault() {} }); tr.keydown({ key: "Enter", target: {}, preventDefault() {} }); assert.equal(shown.join(), "b,b");
+});
+
+test("a list may give each of its groups a tone", () => {
+  const { el } = panel("en");
+  el.view = "components"; el.prefs.pages = "new"; el._fxMode = "split";
+  const item = (id, group) => ({ id, group, name: id, icon: "mdi:x", line: "" });
+  const html = el.worklist({ id: "components", tab: "core", tabs: [], title: "T", items: [item("a", "Broken"), item("b", "Runs"), item("c", "Look")], groupTone: { Broken: "red", Runs: "mute" } });
+  assert.match(html, /foldhd todogrp red">Broken <span class="pill red">1/); assert.match(html, /foldhd todogrp">Runs <span class="pill mute">1/); assert.match(html, /todogrp">Look <span class="pill warn">1/);
+});
+
+const invHome = () => {
+  const o = (object_type, object_id, x = {}) => ({ object_type, object_id, name: x.name || object_id, status: "active", status_since: "2026-10-01T00:00:00+00:00", ...x }), e = (source, target, relation) => ({ source, target, relation, confidence: "certain", location: "" });
+  return { ...DATA, meta: { ...DATA.meta, object_count: 9 }, objects: [
+    o("area", "kitchen", { name: "Kitchen" }), o("area", "hall", { name: "Hall" }), o("config_entry", "e1", { name: "Hue Bridge", domain: "hue", integration_name: "Hue", entity_count: 2 }),
+    o("device", "d1", { name: "Lamp", area_id: "kitchen", manufacturer: "<b>Signify</b>", model: "LCT", config_entry_ids: ["e1"] }),
+    o("entity", "light.lamp", { name: "<b>Lamp</b>", device_id: "d1", platform: "hue", config_entry_id: "e1" }), o("entity", "sensor.lamp", { name: "Signal", device_id: "d1", area_id: "hall", platform: "hue", config_entry_id: "e1" }),
+    o("entity", "sensor.gone", { name: "Gone", status: "orphaned", platform: "hue" }), o("automation", "automation.a", { name: "Evening", missing_reference_count: 1 }), o("entity", "automation.a", { name: "Evening", platform: "automation" })],
+  edges: [e("area:kitchen", "device:d1", "CONTAINS"), e("config_entry:e1", "device:d1", "OWNS"), e("device:d1", "entity:light.lamp", "PROVIDES"), e("device:d1", "entity:sensor.lamp", "PROVIDES"), e("automation:automation.a", "entity:light.lamp", "TARGETS"), e("automation:automation.a", "entity:light.lamp", "TRIGGERS_ON"), e("automation:automation.a", "entity:sensor.no", "TARGETS")],
+  findings: [{ rule_id: "automation.missing_entity", object_id: "automation.a", classification: "broken_reference", affected_object: "sensor.no", confidence: 1, first_detected_at: "2026-10-01T00:00:00+00:00", key: "f1" }] };
+};
+
+test("the inventory keeps its table and says beside it what an object is", () => {
+  const { el } = panel("en");
+  el.data = invHome(); el.view = "inventory"; el.render = () => {}; el._fxMode = "split"; el.scheduleRender = () => {};
+  const classic = el.inventory(), heads = html => [...html.matchAll(/data-lsort="inventory\|(\w+)\|/g)].map(m => m[1]).join();
+  el.prefs.pages = "new"; assert.ok(el.wlOn());
+  let html = el.inventory();
+  for (const part of ["invring", "data-inv-sel-page", 'data-exp-fmt="inventory|csv"', 'data-lq="inventory"']) assert.ok(classic.includes(part) && html.includes(part), part);
+  assert.equal(heads(html), heads(classic), "the same columns"); assert.ok(!/<tr[^>]*data-object=/.test(html) && html.includes('data-wl-row="device:d1"'));
+  const open = id => { el.wlOpen = id; html = el.inventory(); return html.split("fxdet")[1]; };
+  let box = open("entity:light.lamp");
+  assert.ok(box.includes("Kitchen") && box.includes("Lamp") && box.includes("1 place uses it") && box.includes('data-wl-show="automation:automation.a"'), "one automation at two places is one place");
+  assert.ok(!box.includes("<b>Lamp</b>") && box.includes("&lt;b&gt;Lamp"), "a name is text");
+  assert.ok(!heads(html).includes("reason") && !heads(html).includes("since") && html.includes("rowmenu"), "beside an open entry the lesser columns step back");
+  assert.ok(!el.colHidden("inventory", "reason") && el._exporters.inventory.header.includes(el.t("reason")), "what was picked and what is exported stays");
+  box = open("device:d1"); assert.ok(box.includes('data-wl-show="entity:light.lamp"') && box.includes("&lt;b&gt;Signify") && !box.includes("<b>Signify"));
+  box = open("automation:automation.a"); assert.ok(box.includes("sensor.no") && box.includes(el.t("ivnGone")) && /class="btn primary" data-act-replace="sensor\.no"/.test(box));
+  box = open("entity:sensor.gone"); assert.ok(box.includes(el.t("ivnUnused")) && box.includes('data-jump="cleanup"') && !/delete/i.test(box.replace(/fxdh.*?fxdb/s, "")));
+  // An entry leads to another one, wherever that stands in the table.
+  el.pageSize = 2; el.pages = {}; el.invState().q = "evening"; el.wlOpen = "automation:automation.a"; el.inventory(); el.render = () => { html = el.inventory(); };
+  const line = { dataset: { wlShow: "entity:sensor.lamp" } }; el.bindWorklist({ querySelectorAll: q => (q === "[data-wl-show]" ? [line] : []), querySelector: () => null }); line.onclick();
+  assert.equal(el.invState().q, "", "a filter that hides it is lifted"); assert.ok(/<tr[^>]*data-wl-row="entity:sensor\.lamp"[^>]*aria-current/.test(html), "the table shows the page of the open row");
+  el.xp = { open: true }; assert.ok(!el.wlOn(), "the export assistant stands over the page");
+});
+
+test("the inventory filters by area, an entity counting with its device", () => {
+  const { el } = panel("en");
+  el.data = invHome(); el.view = "inventory"; el.render = () => {}; el._fxMode = "split"; el.prefs.pages = "new"; el.scheduleRender = () => {};
+  const ids = () => el.filtered().map(o => o.object_id).sort().join();
+  assert.equal(JSON.stringify(el.areaCounts()), JSON.stringify([["kitchen", "Kitchen", 2], ["hall", "Hall", 1]]), "its own area comes before that of the device");
+  assert.match(el.inventory(), /data-wl-filter="area\|kitchen" aria-pressed="false"/);
+  el.invState().f.area = ["kitchen"]; assert.equal(ids(), "d1,light.lamp"); assert.match(el.inventory(), /data-wl-filter="area\|kitchen" aria-pressed="true"/);
+  el.prefs.pages = "classic"; assert.equal(el.filtered().length, 8, "the classic page does not know this filter"); el.prefs.pages = "new";
+  const jump = { dataset: { jump: "inventory", type: "device", status: "" } }; el.shadowRoot.querySelectorAll = q => (q === "[data-jump]" ? [jump] : []); el.bind(); jump.onclick({ target: { closest: () => null }, stopPropagation() {} });
+  assert.equal(el.invState().f.area, undefined); assert.equal(ids(), "d1");
+  el._fxMode = "single"; el.invState().f = {}; el._colOpen = "inventory:filter"; const html = el.inventory(); assert.ok(!html.includes("data-wl-filter") && html.includes('data-lf-chip="inventory|area"'), "a phone has it among the filters");
+});
+
+test("the choice of the inventory is untouched by an open entry", async () => {
+  const { el } = panel("en"), plans = [];
+  el.data = invHome(); el.view = "inventory"; el.render = () => {}; el._fxMode = "split"; el.prefs.pages = "new"; el.newPlan = async list => { plans.push(...list); return true; };
+  el.invSel = new Set(["light.lamp", "sensor.gone"]); el.inventory(); el.wlShow("entity:sensor.lamp"); el.inventory(); el.wlStep(1); el.inventory();
+  assert.equal([...el.invSel].join(), "light.lamp,sensor.gone"); await el.makeStatePlan("disable");
+  assert.equal(plans.map(p => `${p.kind} ${p.object_id} ${p.target}`).join(), "set_entity_state light.lamp disable,set_entity_state sensor.gone disable");
+});
+
+const compHome = () => {
+  const o = (object_type, object_id, x = {}) => ({ object_type, object_id, name: x.name || object_id, status: "active", ...x }), since = new Date(Date.now() - 3 * 864e5 - 6e4).toISOString();
+  const entry = (id, domain, integration_name, x = {}) => o("config_entry", id, { domain, integration_name, name: `${integration_name} ${id}`, entity_count: 2, device_count: 1, state: "loaded", ...x });
+  return { ...DATA, meta: { ...DATA.meta, hacs_available: true, custom_installed: [{ domain: "bad_one", loaded: true }, { domain: "own", loaded: true }, { domain: "never", loaded: false }] }, objects: [
+    entry("h1", "hue", "Hue"), entry("h2", "hue", "Hue", { status: "problem", state: "setup_retry", status_since: since, error: "<script>x</script>" }), entry("s1", "sun", "Sun"), entry("w1", "waste", "Waste", { status: "disabled" }),
+    entry("m1", "mqtt", "MQTT", { status: "problem", state: "setup_retry", status_since: since }), entry("b1", "bad_one", "Bad one", { custom: true, integration_version: "1.0", status: "problem", reauth: true, status_since: since, hacs: { pending_update: true, installed_version: "1.0", available_version: "1.1" } }), entry("o1", "own", "Own", { custom: true, integration_version: "0.1" }),
+    o("app", "mosquitto", { name: "Mosquitto", state: "stopped", status: "stopped", version: "6" }), o("app", "zigbee", { name: "Zigbee", state: "started", version: "1", version_latest: "2", update_available: true }), o("app", "files", { name: "Files", state: "started", version: "3" }),
+    o("entity", "light.hue", { platform: "hue", config_entry_id: "h2" }), o("automation", "automation.eve", { name: "Evening" }), o("dashboard", "home", { name: "Home", health: { custom_types: ["old-card"] } })],
+  edges: [{ source: "automation:automation.eve", target: "entity:light.hue", relation: "TARGETS" }, { source: "config_entry:m1", target: "app:mosquitto", relation: "CONNECTED" }] };
+};
+const HACS_ROWS = [
+  { id: "1", name: "Bad one", full_name: "me/bad", category: "integration", domain: "bad_one", installed_version: "1.0", available_version: "1.1", pending_update: true }, { id: "2", name: "Gone card", full_name: "me/gone", category: "plugin", installed_version: "3", removed: { reason: "no <b>licence</b>", ignored: false } },
+  { id: "3", name: "Night", full_name: "me/night", category: "theme", installed_version: "2" }, { id: "4", name: "Unknown card", full_name: "me/what", category: "plugin", installed_version: "2" }, { id: "5", name: "Old card", full_name: "me/old", category: "plugin", archived: true, used_by: ["dashboard:home"], known_key: "k", installed_version: "5" },
+  { id: "6", name: "Known card", full_name: "me/known", category: "plugin", archived: true, used_by: ["dashboard:home"], known: true, known_key: "k2", installed_version: "5" }, { id: "7", name: "Lonely card", full_name: "me/lonely", category: "plugin", installed_version: "5" }];
+const compPanel = (extra = {}) => {
+  const env = panel("en", extra), { el } = env, st = (data, error = "") => ({ data, loading: false, error, requested: true, at: data ? "2026-12-01T10:00:00Z" : null });
+  el.data = compHome(); el.view = "components"; el.prefs.pages = "new"; el._fxMode = "split"; el.render = () => {}; el.scheduleRender = () => {};
+  el._sys = { storage: st({ apps: [{ slug: "files", cpu_percent: 1.5, memory_usage: 1048576, size_bytes: 2097152 }], custom_integrations: [{ domain: "own", bytes: 1048576 }], cards: [{ url: "/hacsfiles/lonely/x.js", elements: ["lonely-card"], used_by: [], status: "unused" }] }), hacs: st({ repositories: HACS_ROWS }), flows: st({ flows: [{ kind: "discovered", name: "<i>TV</i>", source: "ssdp" }] }) };
+  return { ...env, st, rows: html => [...html.matchAll(/data-wl-row="([^"]+)"/g)].map(m => m[1]).join(), show: (tab, open = "") => { (el.viewTab ||= {}).components = tab; el.componentsView(); el.wlOpen = open; return el.componentsView(); } };
+};
+
+test("apps and integrations keep their four tiles and list first what does not run", () => {
+  const { el, rows, show } = compPanel(), tiles = html => /<div class="taskgrid.*?<\/div>/s.exec(html)[0];
+  const row = (html, id) => html.split(`data-wl-row="${id}"`)[1].split("data-wl-row=")[0], detail = html => html.split("fxdet")[1];
+  for (const tab of ["apps", "core", "custom", "hacs"]) { const now = tiles(show(tab)); el.prefs.pages = "classic"; assert.equal(tiles(el.componentsView()), now, tab); el.prefs.pages = "new"; }
+  let html = show("core", "integration:hue");
+  assert.equal(rows(html), "integration:hue,integration:mqtt,integration:sun,integration:waste"); assert.match(row(html, "integration:hue"), /1 of 2 entries/); assert.match(row(html, "integration:hue"), /<b>3<\/b>/);
+  let box = detail(html); assert.ok(box.includes('data-object="config_entry:h1"') && box.includes('data-object="config_entry:h2"') && box.includes("Evening")); assert.ok(html.includes("&lt;script&gt;") && !html.includes("<script>"));
+  assert.ok(html.includes("&lt;i&gt;TV") && !html.includes("<i>TV"), "what Home Assistant waits for stands below");
+  box = detail(show("core", "integration:mqtt")); assert.match(box, /class="btn primary" data-object="app:mosquitto"/);
+  html = show("custom", "integration:bad_one"); box = detail(html);
+  assert.equal(rows(html), "integration:bad_one,integration:never,integration:own"); assert.ok(box.includes("1.0 → 1.1") && box.includes(el.t("cpnLogin")) && /data-ha-path="\/config\/integrations\/integration\/bad_one"/.test(box), "a fault comes before an update, which is still named");
+  box = detail(show("custom", "integration:own")); assert.ok(box.includes(el.t("originKindCustom")) && !box.includes("/hacs/"));
+  assert.equal(rows(show("apps")), "app:zigbee,app:files,app:mosquitto");
+  html = show("hacs", "repository:2"); assert.equal(rows(html), "repository:2,repository:7,repository:5,repository:1,repository:6,repository:3,repository:4"); assert.ok(html.includes("no &lt;b&gt;licence") && !html.includes("<b>licence") && detail(html).includes(el.t("hacsStep2")));
+  for (const [tab, id, classic] of [["apps", "apps", "compapps"], ["custom", "custom", "compint_custom"], ["hacs", "hacs", "hacsrepos"]]) { show(tab); const x = el._exporters[`wl_components_${id}`]; el.prefs.pages = "classic"; el.componentsView(); const y = el._exporters[classic]; assert.equal(JSON.stringify([x.header, x.rows().length]), JSON.stringify([y.header, y.rows().length])); el.prefs.pages = "new"; }
+});
+
+test("the lists of the components say nothing they do not know", () => {
+  const { el, st, rows, show } = compPanel(), row = (html, id) => html.split(`data-wl-row="${id}"`)[1].split("data-wl-row=")[0];
+  assert.match(row(show("apps"), "app:files"), /1\.5 %/);
+  el._sys.storage = { ...st(null), loading: true }; let html = show("apps", "app:files"); assert.ok(!/CPU|RAM| 0 /.test(row(html, "app:files"))); assert.match(el.wlHeadActions(), /aria-busy/);
+  assert.doesNotMatch(row(show("hacs", "repository:7"), "repository:7"), /no dashboard/i);
+  el._sys.storage = st(null, "broken"); html = show("apps"); assert.ok(html.includes("broken") && html.includes('data-wl-row="app:files"'));
+  const { el: b, st: s2, show: s } = compPanel();
+  for (const id of ["repository:3", "repository:4"]) { const x = s("hacs", id); assert.ok(!x.includes(b.t("usage_none")) && !x.includes(b.t("usage_na")) && !x.split("fxdet")[1].includes(b.t("cpnUnused")), id); }
+  assert.ok(s("hacs", "repository:7").split("fxdet")[1].includes(b.t("usageX_card").slice(0, 30)));
+  b._sys.hacs = { ...s2(null), loading: true }; html = s("hacs"); assert.ok(html.includes("skeleton") && html.includes("components|core")); assert.ok(s("core").includes("integration:hue"));
+  b._sys.hacs = s2(null, "no answer"); html = s("hacs"); assert.ok(html.includes("no answer")); assert.match(b.wlHeadActions(), /data-sys-refresh="hacs"/);
+  b.data.meta = { ...b.data.meta, hacs_available: false }; html = s("core"); assert.equal((html.match(/data-view-tab="components\|/g) || []).length, 3);
+  b.data = { ...b.data, objects: b.data.objects.filter(o => o.object_type !== "app") }; assert.ok(s("apps").includes(b.t("compNoApps"))); assert.equal(rows(s("apps")), "");
+});
+
+test("every way into the components lands at its part", () => {
+  const { el, rows, show } = compPanel();
+  const jump = () => { const b = { dataset: { jump: "components", jumpTab: "hacs", jumpLf: "hacsrepos|state|removed" } }; el.shadowRoot.querySelectorAll = q => (q === "[data-jump]" ? [b] : []); el.bind(); b.onclick({ target: { closest: () => null }, stopPropagation() {} }); return el.componentsView(); };
+  assert.equal(rows(jump()), "repository:2", "a list never shown before");
+  Object.assign(el.lv.wl_components_hacs, { q: "night", f: { kind: ["theme"] } }); el.wlOpen = "repository:3"; show("core"); assert.equal(rows(jump()), "repository:2", "a list left with a search"); assert.equal(el.wlOpen, "");
+  el.data.meta.custom_installed.push({ domain: "nameless", loaded: false }, { domain: "nameless_too", loaded: false }); el.data = { ...el.data }; assert.ok(rows(show("custom")).includes("integration:nameless_too"), "without a name the domain stands for it");
+  const { el: b } = compPanel({ window: { location: { search: "?view=components&tab=custom&item=integration%3Aown" } } }); b.applyUrl(); assert.equal(b.viewTab.components, "custom"); assert.match(b.componentsView(), /data-wl-row="integration:own"[^]*fxdet/);
+  b.prefs.pages = "classic"; b.setListFilter("hacsrepos", "state", "removed"); b.viewTab.components = "hacs"; const html = b.componentsView(); assert.ok(html.includes("me/gone") && !html.includes("me/night"), "the classic list as before");
+});
+
+const graphPanelOf = (data, extra = {}) => {
+  const env = panel("en", extra), { el } = env;
+  el.data = data; el.view = "graph"; el.prefs.pages = "new"; el._fxMode = "split"; el.render = () => {}; el.scheduleRender = () => {};
+  const click = (attr, ds) => { const b = { dataset: ds, addEventListener() {} }; el.shadowRoot.querySelectorAll = q => (q === `[${attr}]` ? [b] : []); el.bind(); b.onclick({ target: { closest: () => null }, stopPropagation() {} }); };
+  const groups = html => Object.fromEntries([...html.matchAll(/data-gf-group="(\w+)"(.*?)(?=data-gf-group=|<div class="gfself|<\/section>)/gs)].map(m => [m[1], [...m[2].matchAll(/data-graph="([^"]+)"|class="gfnode gone" data-gone="([^"]+)"/g)].map(x => x[1] || x[2])]));
+  return { ...env, click, groups, at: key => { el.graphSelected = el.findObject(key); return el.graph(); } };
+};
+
+test("the start of the dependencies shows where most hangs together", () => {
+  const data = invHome(), e = (source, target, relation = "TARGETS") => ({ source, target, relation, confidence: "certain" });
+  data.objects.push({ object_type: "script", object_id: "script.s", name: "Night", status: "active" });
+  data.edges.push(e("automation:automation.a", "entity:light.lamp", "USES_AS_CONDITION"), e("automation:automation.a", "entity:sensor.lamp"), e("script:script.s", "entity:light.lamp"));
+  data.findings.push({ ...data.findings[0], key: "f2", object_id: "automation.a", affected_object: "sensor.hidden", ignored: true });
+  const { el, click } = graphPanelOf(data); let html = el.graph();
+  const most = html.split('data-gf-card="most"')[1].split("</section>")[0], uses = html.split('data-gf-card="uses"')[1].split("</section>")[0], gone = html.split('data-gf-card="gone"')[1].split("</section>")[0], device = html.split('data-gf-card="device"')[1].split("</section>")[0];
+  assert.match(most, /data-graph="entity:light\.lamp"[^]*<strong>2<\/strong>/, "three places of one automation are one user"); assert.ok(!most.includes("sensor.lamp"), "one user is not much");
+  assert.match(uses, /data-graph="automation:automation\.a"[^]*<strong>3<\/strong>/); assert.ok(gone.includes("sensor.no") && !gone.includes("sensor.hidden"));
+  assert.equal(el.repairPoints().filter(p => p.kind === "refs").length, (gone.match(/class="wlline"/g) || []).length); assert.match(device, /data-graph="device:d1"[^]*<b>2<\/b>/);
+  assert.ok(html.includes("&lt;b&gt;Lamp") && !html.includes("<b><b>"), "a name is text"); click("data-graph", { graph: "entity:light.lamp" }); assert.match(el.graph(), /gfself/);
+  const { el: none } = graphPanelOf({ ...DATA, objects: [DATA.objects[1]], edges: [], findings: [] }); html = none.graph(); assert.ok(html.includes(none.t("graphHint")) && html.includes("graphQuery") && !html.includes("data-gf-card"));
+});
+
+test("an object stands between what it comes from and what uses it", () => {
+  const o = (object_type, object_id) => ({ object_type, object_id, name: `N ${object_id}`, status: "active" }), objects = [], edges = [];
+  const e = (source, relation, target, confidence = "certain") => { for (const k of [source, target]) if (!k.includes("lost") && !objects.some(x => `${x.object_type}:${x.object_id}` === k)) objects.push(o(k.split(":")[0], k.slice(k.indexOf(":") + 1))); edges.push({ source, relation, target, confidence }); };
+  const X = "entity:light.x", A = "automation:automation.x";
+  e("device:d", "PROVIDES", X); e("config_entry:c", "PROVIDES", X); e("area:r", "CONTAINS", X); e("label:l", "CONTAINS", X); e(A, "TRIGGERS_ON", X); e(A, "TRIGGERS_ON", X); e(A, "TARGETS", X); e("script:script.s", "USES_AS_CONDITION", X); e("dashboard:home", "SHOWS", X, "probable"); e("config_entry:h", "REFERENCES", X); e(X, "WHATEVER", "entity:sensor.z"); e(X, "TARGETS", X);
+  e(A, "USES_AS_CONDITION", "entity:sensor.lost"); e("script:script.s", "TARGETS", A); e("dashboard:home", "SHOWS", A); e(A, "INCLUDES", "entity:sensor.b"); e("device:d", "VIA_DEVICE", "device:hub"); e("config_entry:c", "CONNECTED", "app:a"); e("config_entry:c", "OWNS", "device:d");
+  for (let i = 0; i < 10; i++) e("scene:scene.s", "TARGETS", `entity:light.n${i}`);
+  const { el, at, groups, click } = graphPanelOf({ ...DATA, objects, edges, findings: [] });
+  const has = (key, want) => { const html = at(key), got = groups(html); for (const [g, list] of Object.entries(want)) assert.equal([...(got[g] || [])].sort().join(), [...list].sort().join(), `${key} ${g}`); return html; };
+  let html = has(X, { device: ["device:d"], integration: ["config_entry:c"], area: ["area:r"], triggers: [A], conditionFor: ["script:script.s"], targetedBy: [A, X], shownOn: ["dashboard:home"] });
+  assert.match(html.split('data-graph="dashboard:home"')[1].split("</button>")[0], /probable/i); assert.ok(html.includes(el.t("gfwBoth", { n: 2, m: 2 })) || html.includes("probably"));
+  html = has(A, { trigger: [X], condition: ["entity:sensor.lost"], startedBy: ["script:script.s"], controls: [X] }); assert.ok(!/data-graph="entity:sensor\.lost"/.test(html) && html.includes("missing"));
+  has("config_entry:c", { app: ["app:a"], gives: [X, "device:d"] }); has("app:a", { hangs: ["config_entry:c"] }); has("device:d", { integration: ["config_entry:c"], gives: [X] }); has("area:r", { inside: [X] }); has("dashboard:home", { shows: [X, A] });
+  for (const x of objects) { // nothing of the former list is lost
+    const key = `${x.object_type}:${x.object_id}`; el._gfOpen = { key, all: true }; const got = Object.values(groups(at(key))).flat();
+    for (const n of [...edges.filter(y => y.source === key).map(y => y.target), ...edges.filter(y => y.target === key).map(y => y.source)]) assert.ok(got.includes(n), `${key} without ${n}`);
+  }
+  el._gfOpen = null; html = at("scene:scene.s"); assert.equal(groups(html).controls.length, 8); assert.ok(html.includes("2 more")); click("data-gf-more", { gfMore: "controls" }); assert.equal(groups(el.graph()).controls.length, 10);
+});
+
+test("the way through the dependencies leads back to where it began", () => {
+  const { el, click } = graphPanelOf(invHome(), { matchMedia: () => ({ matches: true }) }), stations = html => [...html.split('class="gfway"')[1].split("</nav>")[0].replace(/<\/?ha-icon[^>]*>/g, "").matchAll(/<(?:button|b)[^>]*>([^<]*)</g)].map(m => m[1].trim()).join(" > "), scroll = [];
+  const lamp = el.findObject("device:d1"); el.view = "inventory"; el.selected = lamp; el.detailTab = "impact"; el.rememberScroll = () => 77; el.restoreScroll = v => scroll.push(v);
+  el.openGraph(lamp); click("data-graph", { graph: "config_entry:e1" }); click("data-graph", { graph: "area:kitchen" });
+  assert.equal(stations(el.graph()), "Back to: Lamp > Lamp > Hue Bridge > Kitchen".replace("Back to: Lamp", el.t("backToName", { name: "Lamp" }))); assert.ok(!el.heading().includes('data-action="graph-back"'));
+  el.prefs.graphMode = "graph"; assert.match(el.graph(), /gfway[^]*data-graph-depth/); assert.equal(el.graphSelected.object_id, "kitchen"); el.canGraph = () => false; assert.match(el.graph(), /gfself/); el.prefs.graphMode = "list";
+  click("data-gf-at", { gfAt: "0" }); assert.equal(el.graphSelected, lamp); assert.equal(el.graphTrail.length, 0);
+  click("data-graph", { graph: "config_entry:e1" }); click("data-gf-at", { gfAt: "home" }); assert.equal(el.selected, lamp); assert.equal(`${el.view} ${el.detailTab} ${scroll}`, "inventory impact 77");
+  el.selected = null; el.view = "graph"; el.graphSelected = null; click("data-graph", { graph: "device:d1" }); assert.ok(stations(el.graph()).startsWith(el.t("gfwStart"))); assert.ok(el.canGoBack()); click("data-gf-at", { gfAt: "home" }); assert.equal(el.graphSelected, null); assert.match(el.graph(), /data-gf-card/); assert.ok(!el.canGoBack());
+  for (const k of ["area:kitchen", "device:d1", "entity:light.lamp", "automation:automation.a", "config_entry:e1", "area:hall", "entity:sensor.gone"]) click("data-graph", { graph: k });
+  const way = el.graph().split('class="gfway"')[1].split("</nav>")[0]; assert.equal((way.match(/data-gf-at="\d"/g) || []).length, 4, "five stations with the one that is open"); assert.equal(el.graphTrail.length, 6);
+  click("data-graph", { graph: "device:d1" }); assert.equal(el.graphTrail.length, 1, "a station that is met again shortens the way");
+});
+
+test("findings of the final review of inventory, components and dependencies", async () => {
+  const wrong = [], ok = (name, yes) => { if (!yes) wrong.push(name); }, obj = (object_type, object_id, x = {}) => ({ object_type, object_id, name: object_id, status: "active", ...x }), e = (source, relation, target) => ({ source, relation, target, confidence: "certain" });
+  let { el, click, at } = graphPanelOf(invHome(), { window: { location: { pathname: "/hk", search: "" } } });
+  el.view = "inventory"; el.inventory(); el.wlOpen = "entity:light.lamp"; el.inventory(); el.openGraph(el.findObject("entity:light.lamp")); el.graph(); el.graphBack(); el.inventory();
+  ok("1 the entry stays open", el.wlOpen === "entity:light.lamp");
+  el.view = "graph"; el.graphOrigin = null; el.graphSelected = el.findObject("device:d1"); el.selected = el.graphSelected; el._basePath = "/hk"; let back = 0; el.goBack = () => { back++; }; el.onPopState();
+  ok("2 back closes the page of the object first", back === 1 && el.graphSelected);
+  el.selected = null; el.graphTrail = [el.findObject("entity:light.lamp"), el.findObject("entity:sensor.gone")]; el.graphSelected = el.findObject("device:d1");
+  const next = invHome(); next.objects = next.objects.filter(o => !["d1", "sensor.gone"].includes(o.object_id)); el._hass = { callWS: async () => next }; el.applyUrl = () => {}; await el.load();
+  ok("4 what is gone leaves the way", el.graphSelected === el.findObject("entity:light.lamp") && !el.graphTrail.length);
+  el.graphTrail = [{ ...el.graphSelected }]; el.graphSelected = el.findObject("area:hall"); click("data-graph", { graph: "entity:light.lamp" }); ok("4 a station counts once", !el.graphTrail.length);
+  const objects = [obj("app", "mosq"), obj("config_entry", "m", { domain: "mqtt" }), obj("entity", "sensor.o", { status: "orphaned", platform: "hue" }), obj("area", "k")], edges = [e("config_entry:m", "CONNECTED", "app:mosq")];
+  ({ el, at } = graphPanelOf({ ...DATA, objects, edges, findings: [] }));
+  ok("3 nothing is said about an app", !at("app:mosq").includes(el.t("gfwNobody")) && !at("area:k").includes(el.t("gfwNobody")) && at("entity:sensor.o").includes(el.t("gfwNobody")));
+  ok("7 no origin known", !at("entity:sensor.o").includes(el.t("gfwNoOrigin")));
+  ok("6 an integration does not provide its app", !el.invPoint(objects[1]).extra.includes(el.t("ivnGives")) && el.invPoint(objects[1]).extra.includes("app:mosq"));
+  const many = graphPanelOf({ ...DATA, objects: Array.from({ length: 70 }, (_, i) => obj("entity", `sensor.s${String(i).padStart(2, "0")}`)), edges: [], findings: [] }).el; many.view = "inventory"; many.pages = {}; many.wlOpen = "entity:sensor.s65";
+  ok("10 the table stands on the page of the entry", many.inventory().includes('aria-current="true"'));
+  const { el: c, st, show } = compPanel(); c._sys.hacs = st({ repositories: [{ id: "9", name: "Left", full_name: "a/left", category: "theme", installed_version: "1", available_version: "1", removed: { reason: "x", ignored: true } }] });
+  ok("5 removed is not up to date", !show("hacs", "repository:9").includes(c.t("cpnRepoFine")));
+  c.data = { ...DATA, objects: [obj("config_entry", "i", { domain: "i", status: "ignored" }), obj("config_entry", "p", { domain: "p", status: "problem", state: "setup_retry", status_since: new Date().toISOString() })], edges: [], findings: [], meta: { ...DATA.meta, custom_installed: [] } };
+  ok("9 ignored is not switched off", !show("core", "integration:i").includes(c.t("cpnWhatOff"))); ok("12 not 0 days", !/<b>0<\/b>/.test(show("core").split('data-wl-row="integration:p"')[1].split("data-wl-row=")[0]) && show("core").includes(c.t("ovToday")));
+  c.data = { ...c.data, objects: [] }; c.componentsView(); ok("8 no integration, no praise", !c._wlHead.sub.includes(c.t("cpnSubFine")));
+  assert.deepEqual(wrong, []);
+});

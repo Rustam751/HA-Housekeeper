@@ -32,14 +32,20 @@ class RepairNewMixin {
     return html;
   }
 
+  // What is referred to but no longer exists: target -> its findings, the most wanted first. The dependencies count the same.
+  missingRefs() {
+    const missing = new Map();
+    for (const f of this.openFindings()) if (!f.watching && this.brokenEntityFinding(f)) missing.set(f.affected_object, [...(missing.get(f.affected_object) || []), f]);
+    return new Map([...missing].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])));
+  }
+
   // What Housekeeper can repair here, the wrong values first: { kind values|refs|devices, … } for the list.
   repairPoints() {
-    const open = this.openFindings().filter(f => !f.watching), missing = new Map();
-    for (const f of open) if (this.brokenEntityFinding(f)) missing.set(f.affected_object, [...(missing.get(f.affected_object) || []), f]);
+    const open = this.openFindings().filter(f => !f.watching);
     const sensors = this.counterScan?.available ? this.counterScan.items.map(item => ({ item, f: this.serrWorst(item) })).sort((a, b) => this.serrRank(b.f, b.item.unit) - this.serrRank(a.f, a.item.unit)) : [];
     return [
       ...sensors.map(({ item, f }) => this.repairValue(item, f)),
-      ...[...missing].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])).map(([id, list]) => this.repairRef(id, list)),
+      ...[...this.missingRefs()].map(([id, list]) => this.repairRef(id, list)),
       ...open.filter(f => f.rule_id === "device.down").map(f => this.repairDevice(f)),
     ].map(item => ({ ...item, group: this.t(`rpn_${item.kind}`), tone: "warn" }));
   }

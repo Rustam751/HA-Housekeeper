@@ -36,6 +36,7 @@ class ListsMixin {
       Object.assign(this.lvState("wl_reminders_list", "rank", "asc"), { q: "", f: {} });
       return;
     }
+    if (id === "hacsrepos" && !this.isClassic()) { this.wlOpen = this._wlFor = ""; this.pages = {}; id = "wl_components_hacs"; }
     if (id === "journal" && !this.isClassic()) { this.jumpInto("journal", { [name]: value }); return; }
     if (id === "syscards" && !this.isClassic()) this.folds = { ...this.folds, sysmisc_0: true }; // the cards stand in a fold
     const same = { polviol: POL_WL, overview: "wl_runs_automations" }[id]; // the same list on its new page

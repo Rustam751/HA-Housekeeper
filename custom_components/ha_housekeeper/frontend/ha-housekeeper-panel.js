@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"b0b1e6f23e"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"970482dc5a"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"32ab39732d"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"5a3edfcdfa"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"2f5766d8e3"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"5630e9e70f"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"ee477d8e10"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"fbfeed472a"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"f6aed70f0a"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"c17f0c5821"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"78fc703817"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"dc8a9a5b1e"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"0eda588581"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"4bc932265f"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"995b6861aa"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"5a71602ede"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"5eb28f120e"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"b7a814096b"}];
 
 const TEXT = {
   de: {
@@ -423,7 +423,7 @@ const PAGE_SIZES = [20, 50, 100, 250];
 const DEFAULT_PREFS = { size: "normal", mode: "auto", scheme: "standard", density: "normal", motion: "auto", pageSize: 20, startView: "overview", graphMode: "list", language: "auto", view: "full", details: true, viewAsked: true, moreUses: 0, pages: "new" };
 
 // The pages that come in two forms: the new one and, by one setting for all of them, the classic one. In the order of the menu.
-const REBUILT_VIEWS = ["findingsNav", "maintenance", "reliability", "runs", "recorder", "policies", "batteries", "exposure", "dataflow", "secrets", "persons", "monitor", "autopause", "reminders", "checklog", "storage", "changes", "cleanup", "repair", "journal", "exceptions"];
+const REBUILT_VIEWS = ["findingsNav", "maintenance", "reliability", "runs", "recorder", "policies", "batteries", "exposure", "dataflow", "secrets", "persons", "monitor", "autopause", "reminders", "checklog", "storage", "changes", "cleanup", "repair", "journal", "exceptions", "inventory", "components", "graph"];
 const USER_DATA_KEY = "ha_housekeeper";
 const OPTION_LIMITS = { outage_info_minutes: [5, 1440], outage_low_hours: [1, 720], outage_medium_hours: [2, 2160], outage_high_hours: [3, 8760], unused_automation_days: [0, 3650], scan_interval_hours: [0, 720], low_battery_percent: [1, 100], stale_hours: [0, 8760], mqtt_silent_days: [0, 365], history_days: [1, 365], orphan_stat_days: [0, 90], watch_hours: [0, 168] };
 // Text scale only; spacing and icons stay put. Normal is a bit larger than the original 1.0.
@@ -1913,7 +1913,7 @@ class StylesMixin {
       .code{white-space:pre-wrap;word-break:break-word;background:var(--hk-soft);border-radius:10px;padding:12px;font:calc(11px*var(--hk-fs,1))/1.55 ui-monospace,SFMono-Regular,monospace;max-height:270px;overflow:auto}
       h4{font-size:calc(12px*var(--hk-fs,1));margin:12px 0 6px;color:var(--hk-muted)}
       @media(max-width:1100px){.summary{grid-template-columns:1fr 1fr}.grid2,.detailgrid{grid-template-columns:1fr}}
-      ${navCompactRules(true)}@media(max-width:860px){${navCompactRules(false)}.main{padding:16px 12px 40px}.heading{flex-wrap:wrap}.filters{grid-template-columns:1fr}.row{grid-template-columns:auto minmax(0,1fr) auto}.row:has(>.btn){grid-template-columns:auto minmax(0,1fr);grid-auto-flow:row}.row:has(>.btn)>.btn{grid-column:1/-1}.row .date{display:none}.tablewrap table,.tablewrap thead,.tablewrap tbody,.tablewrap tr,.tablewrap td{display:block}.tablewrap thead{display:none}.tablewrap tr{padding:12px 14px;border-top:1px solid var(--hk-border);cursor:pointer}.tablewrap td{padding:2px 0;border:0}.tablewrap td:nth-child(2),.tablewrap td:nth-child(3){display:inline-block;margin:4px 12px 2px 0}.tablewrap td[data-label]::before{content:attr(data-label) ": ";color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1))}.tablewrap.lt tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}.tablewrap.lt td .object{min-width:0}.tablewrap.lt td:not(:first-child){white-space:normal}.tablewrap.lt td{display:block;margin:0}.tablewrap.lt td:first-child{grid-column:1/-1}.tablewrap.lt td[data-label]::before{display:block;margin-bottom:1px}.tablewrap.lt td:first-child{min-width:0}.tablewrap.runs tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}.tablewrap.runs td{display:block;margin:0}.tablewrap.runs td:first-child,.tablewrap.runs td:last-child{grid-column:1/-1}.tablewrap.runs td[data-label]::before{display:block;margin-bottom:1px}.tablewrap.inv td:nth-child(3)::before{content:""}.mobsort{display:flex;gap:8px}.msince{display:inline}.row-text strong,.row-text small{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}.pathcard{grid-template-columns:auto 1fr}.pathcard .btn{grid-column:1/-1}.planrow{grid-template-columns:auto minmax(0,1fr);grid-auto-flow:row}.planrow>span:last-child{grid-column:1/-1;justify-content:flex-start!important}.detailhead{grid-template-columns:auto 1fr}.actions{grid-column:1/-1}.check{grid-template-columns:22px 1fr auto}.check .val{grid-column:2/-1;grid-row:2;white-space:normal}}
+      ${navCompactRules(true)}@media(max-width:860px){${navCompactRules(false)}.main{padding:16px 12px 40px}.heading{flex-wrap:wrap}.filters{grid-template-columns:1fr}.row{grid-template-columns:auto minmax(0,1fr) auto}.row:has(>.btn){grid-template-columns:auto minmax(0,1fr);grid-auto-flow:row}.row:has(>.btn)>.btn{grid-column:1/-1}.row .date{display:none}.tablewrap table,.tablewrap thead,.tablewrap tbody,.tablewrap tr,.tablewrap td{display:block}.tablewrap thead{display:none}.tablewrap tr{padding:12px 14px;border-top:1px solid var(--hk-border);cursor:pointer}.tablewrap td{padding:2px 0;border:0}.tablewrap td:nth-child(2),.tablewrap td:nth-child(3){display:inline-block;margin:4px 12px 2px 0}.tablewrap td[data-label]::before{content:attr(data-label) ": ";color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1))}.tablewrap.lt tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}.tablewrap.lt td .object{min-width:0}.tablewrap.lt td:not(:first-child){white-space:normal}.tablewrap.lt td{display:block;margin:0}.tablewrap.lt td:first-child{grid-column:1/-1}.tablewrap.lt td[data-label]::before{display:block;margin-bottom:1px}.tablewrap.lt td:first-child{min-width:0}.tablewrap.runs tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}.tablewrap.runs td{display:block;margin:0}.tablewrap.runs td:first-child,.tablewrap.runs td:last-child{grid-column:1/-1}.tablewrap.runs td[data-label]::before{display:block;margin-bottom:1px}.tablewrap.inv td:nth-child(3)::before{content:""}.mobsort{display:flex;gap:8px}.msince{display:inline}.row-text strong,.row-text small{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}.pathcard{grid-template-columns:auto 1fr}.pathcard :is(.btn,.gfacts){grid-column:1/-1}.planrow{grid-template-columns:auto minmax(0,1fr);grid-auto-flow:row}.planrow>span:last-child{grid-column:1/-1;justify-content:flex-start!important}.detailhead{grid-template-columns:auto 1fr}.actions{grid-column:1/-1}.check{grid-template-columns:22px 1fr auto}.check .val{grid-column:2/-1;grid-row:2;white-space:normal}}
       /* Fixed sidebar: it stays in view while long content scrolls; Settings sits at the visible bottom edge. */
       /* Equal-width tiles on the overview and the changes view. */
       .card:has(.ring) .card-text em{overflow:visible;white-space:normal;text-overflow:clip;line-height:1.35}
@@ -2173,7 +2173,7 @@ class StylesMixin {
       .fxgo{display:block;min-width:0;padding:4px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.fxgo strong{display:flex;gap:7px;align-items:center;font-size:calc(14px*var(--hk-fs,1))}.fxgo strong>span:first-child{overflow:hidden;text-overflow:ellipsis}.fxgo small{font-size:calc(12px*var(--hk-fs,1))}.fxnew{flex:none;width:8px;height:8px;border-radius:50%;background:var(--hk-blue)}.fxsafe{flex:none;display:inline-flex;gap:3px;align-items:center;font-size:calc(11px*var(--hk-fs,1));font-weight:600;color:var(--hk-red);--mdc-icon-size:14px}.fxpill{text-align:right}.fxage{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1));text-align:right;white-space:nowrap}.fxarea{display:none;overflow:hidden;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1));text-overflow:ellipsis;white-space:nowrap}
       @container (min-width:900px){.fxrow{grid-template-columns:38px minmax(0,1fr) 130px auto minmax(84px,auto) 34px}.fxarea{display:block}}@container (max-width:560px){.fxrow{grid-template-columns:38px minmax(0,1fr) auto 34px;gap:2px 12px;padding:10px 6px 10px 14px;align-items:start}.fxgo{grid-column:2/4;grid-row:1}.fxgo strong{flex-wrap:wrap;white-space:normal}.fxgo small{white-space:normal}.fxpill{grid-column:2;grid-row:2;min-width:0;text-align:left}.fxpill .pill{max-width:100%;white-space:normal;box-sizing:border-box}.fxage{grid-column:3;grid-row:2;align-self:center}.fxrow>:last-child{grid-column:4;grid-row:1}}
       .fxfoot{display:flex;gap:4px 16px;flex-wrap:wrap;align-items:center;padding:12px 16px;border-top:1px solid var(--hk-border);color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.fxfoot .link.on{text-decoration:underline;text-underline-offset:4px}.fxselbar{position:sticky;bottom:0;z-index:4;border-top:1px solid var(--hk-border);background:color-mix(in srgb,var(--hk-blue) 9%,var(--hk-surface))}.fxselbar .toolbar{border-bottom:0}.fxselbar .menupop{top:auto;bottom:calc(100% + 6px)}
-      .fxdet{min-width:0}.split .fxdet,.wide .fxdet{position:sticky;top:var(--fx-top,68px);max-height:calc(100vh - var(--fx-top,68px) - 12px);overflow:auto}.fxdh{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 8px 6px 16px;border-bottom:1px solid var(--hk-border);background:var(--hk-surface);color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.fxnav{display:flex;align-items:center;gap:2px}.fxdh .iconbtn{display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:none;color:var(--hk-muted);--mdc-icon-size:20px}.fxdh .iconbtn:hover:not(:disabled){background:var(--hk-soft)}.fxdh .iconbtn:disabled{opacity:.35}.fxdh .rowmenu{margin:0}
+      .fxdet{min-width:0}.fxdet ol.factnote{padding-left:20px}.split .fxdet,.wide .fxdet{position:sticky;top:var(--fx-top,68px);max-height:calc(100vh - var(--fx-top,68px) - 12px);overflow:auto}.fxdh{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 8px 6px 16px;border-bottom:1px solid var(--hk-border);background:var(--hk-surface);color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.fxnav{display:flex;align-items:center;gap:2px}.fxdh .iconbtn{display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:none;color:var(--hk-muted);--mdc-icon-size:20px}.fxdh .iconbtn:hover:not(:disabled){background:var(--hk-soft)}.fxdh .iconbtn:disabled{opacity:.35}.fxdh .rowmenu{margin:0}
       .fxdb{display:grid;gap:16px;padding:16px}.fxdt{display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px;align-items:start}.fxdt h2{margin:0 0 5px;font-size:calc(18px*var(--hk-fs,1));line-height:1.25;overflow-wrap:anywhere}.fxdt h2:focus{outline:none}.fxdt p{display:flex;gap:4px 8px;flex-wrap:wrap;align-items:center;margin:0;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.fxdt p span:empty{display:none}
       .fxq h3,.fxev h3{margin:0 0 3px;font-size:calc(12px*var(--hk-fs,1));font-weight:600;color:var(--hk-muted)}.fxq p{margin:0;font-size:calc(14px*var(--hk-fs,1));line-height:1.45;overflow-wrap:anywhere}.fxq p+p{margin-top:4px}.fxexact{color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1))}
       .fxdo{display:grid;gap:10px;padding:14px;border:1px solid color-mix(in srgb,var(--hk-blue) 30%,var(--hk-border));border-radius:12px;background:color-mix(in srgb,var(--hk-blue) 8%,var(--hk-surface))}.fxdo p{margin:0;font-size:calc(12.5px*var(--hk-fs,1));line-height:1.45}.fxdo .btn{justify-content:center;white-space:normal}.fxdo>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -2188,6 +2188,15 @@ class StylesMixin {
       [data-fx-chart]:empty{display:none}.fxev p{margin:0 0 8px;font-size:calc(14px*var(--hk-fs,1));line-height:1.45}.fxev .cx{margin-top:14px}.fxstrip{position:relative;height:22px;border-radius:6px;overflow:hidden;background:var(--hk-soft);box-shadow:inset 0 0 0 1px var(--hk-border)}.fxstrip i{position:absolute;top:0;bottom:0;min-width:2px;background:var(--hk-red)}.fxx{display:flex;justify-content:space-between;margin-top:5px;color:var(--hk-muted);font-size:11.5px}.fxruns{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.fxruns>span{display:grid;grid-template-rows:1fr auto;gap:5px;text-align:center}.fxruns small{color:var(--hk-muted);font-size:11.5px}.fxruns small b{display:block;color:var(--hk-red);font-weight:600}.fxstack{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}.fxstack i{display:grid;place-items:center;box-sizing:border-box;width:20px;height:20px;border:1.5px solid var(--hk-border);border-radius:5px;background:var(--hk-soft);font-style:normal;font-size:15px;font-weight:700;line-height:1}.fxstack .bad{border-color:var(--hk-red);background:color-mix(in srgb,var(--hk-red) 14%,var(--hk-surface));color:var(--hk-red)}.fxruns.cols .fxstack{height:80px;gap:0}.fxruns.cols i{width:min(70%,26px);border:0;border-radius:0;background:var(--hk-gray,var(--hk-muted))}.fxruns.cols i.bad{background:var(--hk-red)}
       .wltabs{display:flex;align-items:flex-end;justify-content:space-between;gap:8px 16px;border-bottom:1px solid var(--hk-border)}.wltabs .tabs{flex:1 1 auto;min-width:0;margin:0;border-bottom:0}.wlwin{display:flex;flex:none;align-items:center;gap:6px;padding-bottom:7px}
       .wllist .wlrow{grid-template-columns:38px minmax(0,1fr) minmax(84px,auto) 34px}.wllist.viz .wlrow{grid-template-columns:38px minmax(0,1.1fr) minmax(0,1fr) 92px 34px}.wlrow .fxgo small{white-space:normal}.wlval{text-align:right;font-variant-numeric:tabular-nums}.wlval b,.wlval small{display:block}.wlval b{font-size:calc(14px*var(--hk-fs,1))}.wlval small{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.wllist.dense .fxrow{min-height:44px;padding-top:3px;padding-bottom:3px}.fxrow.wlaxis{min-height:0}.wlaxis{display:grid;gap:12px;padding:10px 8px 2px 16px}.wlaxis .fxlead{height:0}
+      .gftwo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}.gfby>span:first-child{white-space:normal}.gfby b,.gfby small{display:block;overflow-wrap:anywhere}.gfby small{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.gfby strong{align-self:center;font-variant-numeric:tabular-nums}
+      .gfway{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;font-size:calc(13px*var(--hk-fs,1));--mdc-icon-size:16px}.gfway button{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 8px;border:0;border-radius:8px;background:none;color:var(--hk-blue-text);font:inherit;font-weight:600;cursor:pointer;overflow-wrap:anywhere;text-align:left}.gfway button:hover{background:var(--hk-soft)}.gfway b{padding:4px 8px;overflow-wrap:anywhere}.gfway>ha-icon,.gfway>span{color:var(--hk-muted)}
+      .gfacts{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}.wlpage .pathcard small{color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1))}
+      .gfflow{container-type:inline-size}.gfcols{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(180px,.75fr) auto minmax(0,1fr);gap:16px;align-items:center;padding:18px}.gfcol{display:grid;gap:16px;align-content:center;min-width:0}.gfcol .factnote{margin:0}.gfgroup{display:grid;gap:8px;min-width:0}.gfgroup h3{margin:0;font-size:calc(12px*var(--hk-fs,1));font-weight:600;color:var(--hk-muted)}.gfgroup .link{justify-self:start}.gfarrow{color:var(--hk-muted)}
+      .gfnode{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:9px 11px;border:1px solid var(--hk-border);border-radius:10px;background:var(--hk-surface);color:inherit;font:inherit;text-align:left}button.gfnode{cursor:pointer}button.gfnode:hover{border-color:var(--hk-blue);background:var(--hk-soft)}.gfnode.maybe{border-style:dotted}.gfnode.gone{border:1px dashed var(--hk-red)}.gfnode b,.gfnode small{display:block;overflow-wrap:anywhere}.gfnode b{font-size:calc(14px*var(--hk-fs,1))}.gfnode small{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}
+      .gfself{padding:18px 14px;border:2px solid var(--hk-blue);border-radius:14px;text-align:center;min-width:0}.gfself .tile{margin:0 auto 8px}.gfself b,.gfself small{display:block;overflow-wrap:anywhere}.gfself small{margin-top:2px;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.gfself p{margin:10px 0 0;font-size:calc(13px*var(--hk-fs,1))}.wlpage :is(.gfnode,.gfway button):focus-visible{outline:2px solid var(--hk-blue);outline-offset:2px}
+      @container (max-width:640px){.gfcols{grid-template-columns:minmax(0,1fr);padding:14px}.gfarrow{justify-self:center;transform:rotate(90deg)}}
+      .ivntop{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(260px,1fr);gap:16px}.ivntop.one{grid-template-columns:minmax(0,1fr)}.fxpage.wide .ivntop,.fxpage .ivntop{align-items:stretch}
+      .wlpage tr[data-wl-row]{cursor:pointer}.wlpage tr[data-wl-row][aria-current=true]>td{background:color-mix(in srgb,var(--hk-blue) 11%,var(--hk-surface))}.wlpage tr[data-wl-row][aria-current=true]>td:first-child{box-shadow:inset 3px 0 0 var(--hk-blue)}.wlpage tr[data-wl-row]:focus-visible{outline:2px solid var(--hk-blue);outline-offset:-2px}
       .wlfold button{display:flex;align-items:center;gap:8px;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;text-align:left;cursor:pointer}.wlfold button ha-icon{margin-left:auto;--mdc-icon-size:20px}.wlpage :is(.wlfold button,.wlby):focus-visible{outline:2px solid var(--hk-blue);outline-offset:-2px}
       .wlbar{display:block;height:8px;border-radius:4px;overflow:hidden;background:var(--hk-soft);box-shadow:inset 0 0 0 1px var(--hk-border)}.wlbar i{display:block;height:100%;border-radius:4px;background:var(--hk-gray,var(--hk-muted))}.wlbar .red{background:var(--hk-red)}.wlbar .warn{background:var(--hk-amber)}
       .wlby{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;width:100%;padding:10px 16px;border:0;border-top:1px solid var(--hk-border);background:none;color:inherit;font:inherit;font-size:calc(13px*var(--hk-fs,1));text-align:left}.wlby>:first-child{overflow:hidden;text-overflow:ellipsis}.wlby b{font-variant-numeric:tabular-nums}.wlby .wlbar{grid-column:1/-1}button.wlby{cursor:pointer}button.wlby:hover{background:var(--hk-soft)}button.wlby[aria-pressed=true]{background:color-mix(in srgb,var(--hk-blue) 11%,var(--hk-surface));box-shadow:inset 3px 0 0 var(--hk-blue)}.wlcard>.factnote{margin:0;padding:10px 16px 14px;border-top:1px solid var(--hk-border)}.wlcard .panelhead p{margin:2px 0 0}
@@ -2348,6 +2357,7 @@ class ListsMixin {
       Object.assign(this.lvState("wl_reminders_list", "rank", "asc"), { q: "", f: {} });
       return;
     }
+    if (id === "hacsrepos" && !this.isClassic()) { this.wlOpen = this._wlFor = ""; this.pages = {}; id = "wl_components_hacs"; }
     if (id === "journal" && !this.isClassic()) { this.jumpInto("journal", { [name]: value }); return; }
     if (id === "syscards" && !this.isClassic()) this.folds = { ...this.folds, sysmisc_0: true }; // the cards stand in a fold
     const same = { polviol: POL_WL, overview: "wl_runs_automations" }[id]; // the same list on its new page
@@ -7742,6 +7752,96 @@ Object.assign(TEXT.en, {
   actKind_repair_counter: "Sensor values corrected", actKind_set_entity_state: "Entity switched", actKind_set_exposure: "Exposure changed", actKind_set_expose_new: "Automatic exposure switched off", actKind_remove_resource: "Card resource removed", actKind_reload_integration: "Integration reloaded", actKind_remove_helper: "Helper deleted",
 });
 
+// InventoryNewMixin: the inventory with its table as before, and beside it what the open object is, where it belongs and who uses it.
+// The table, its filters and the card of the types are in 19-inventory.js, the frame in 33-worklist.js.
+const INV_LINES = 6, AREA_BARS = 6;
+
+class InventoryNewMixin {
+  // The area of an object: its own, else that of its device. An automation takes it from its entity in the registry.
+  areaIdOf(item) {
+    const twin = ["automation", "script", "scene"].includes(item.object_type) ? this.findObject(`entity:${item.object_id}`) : null;
+    return item.area_id || twin?.area_id || (item.device_id && this.findObject(`device:${item.device_id}`)?.area_id) || "";
+  }
+
+  // [[id, name, how many]], the largest first.
+  areaCounts() {
+    return this.memo("areaCounts", [this.lang], () => {
+      const by = new Map();
+      for (const item of this.invObjects()) { const id = this.areaIdOf(item); if (id) by.set(id, (by.get(id) || 0) + 1); }
+      return [...by].map(([id, n]) => [id, this.findObject(`area:${id}`)?.name || id, n]).sort((a, b) => b[2] - a[2] || a[1].localeCompare(b[1], this.lang));
+    });
+  }
+
+  // rows: what the filters leave; types: the card with the ring; table(open, tight): the list as on the classic page.
+  inventoryNew({ rows, types, table }) {
+    this._wlId = "inventory";
+    const areas = this.areaCounts(), phone = this.fxMode() === "single", n = this.invObjects().length;
+    const card = phone || !areas.length ? "" : this.wlCard(this.t("ivnAreas"), this.t("ivnAreasSub"), areas.slice(0, AREA_BARS).map(([id, name, count]) => this.wlBy(name, this.formatNumber(count), (100 * count) / areas[0][2], "", `area|${id}`)).join(""));
+    return this.wlBeside({
+      id: "inventory", list: "inventory", scan: true, whatLabel: "ivnWhat", sub: rows.length === n ? this.tCount("ivnSub", n) : this.t("ivnSubOf", { n: this.formatNumber(rows.length), m: this.formatNumber(n) }),
+      rows, idOf: item => this.objectKey(item), point: item => this.invPoint(item), above: `<div class="ivntop${card ? "" : " one"}">${types}${card}</div>`, table,
+    });
+  }
+
+  // A line that leads to another object: inside the list where it is part of it, else to its page.
+  objectLine(key, sub) {
+    const item = this.findObject(key), id = key.slice(key.indexOf(":") + 1);
+    if (!item) return this.wlLine(id, sub || this.t("ivnGone"), `<span class="pill red">${this.t("ivnMissing")}</span>`);
+    const listed = this.view === "inventory" && this.memo("invKeys", [], () => new Set(this.invObjects().map(o => this.objectKey(o)))).has(key);
+    return this.wlLine(item.name || id, sub || this.t(item.object_type), '<ha-icon icon="mdi:chevron-right"></ha-icon>', `${listed ? "data-wl-show" : "data-object"}="${this.esc(key)}"`);
+  }
+
+  objectLines(label, lines, key) {
+    if (!lines.length) return "";
+    const more = lines.length - INV_LINES;
+    return `<div class="fxq"><h3>${this.t(label)}</h3>${lines.slice(0, INV_LINES).map(([k, sub]) => this.objectLine(k, sub)).join("")}${more > 0 ? `<p><button type="button" class="link" data-object="${this.esc(key)}">${this.t("fxMoreN", { n: this.formatNumber(more) })}</button></p>` : ""}</div>`;
+  }
+
+  // One neighbour once, however many places connect the two; the first place says how.
+  neighbours(edges, end) { const seen = new Map(); for (const e of edges) if (!seen.has(e[end])) seen.set(e[end], e.relation); return [...seen]; }
+
+  // What the entry beside the table says about one object.
+  invPoint(item) {
+    const key = this.objectKey(item), type = item.object_type, device = item.device_id ? this.findObject(`device:${item.device_id}`) : null, usage = e => USAGE_RELATIONS.includes(e.relation);
+    const users = this.neighbours(this.edgesTo(key).filter(usage), "source"), needs = this.neighbours(this.edgesFrom(key).filter(usage), "target");
+    const gives = this.neighbours(this.edgesFrom(key).filter(e => ["PROVIDES", "OWNS"].includes(e.relation)), "target"), hangs = this.neighbours(this.edgesFrom(key).filter(e => e.relation === "CONNECTED"), "target"), inside = this.neighbours(this.edgesFrom(key).filter(e => e.relation === "CONTAINS"), "target");
+    const area = this.findObject(`area:${this.areaIdOf(item)}`)?.name || "", entry = this.findObject(`config_entry:${item.config_entry_id || item.config_entry_ids?.[0]}`), integ = item.integration_name || entry?.integration_name || this.objectIntegrations(key)[0] || "";
+    const broken = (this.data.findings || []).filter(f => this.brokenEntityFinding(f) && this.findingKey(f) === key), tone = this.tone(item.status), calm = tone === "ok" && !broken.length;
+    const from = device && device.name ? device.name : type === "device" ? integ : "", since = item.status_since ? this.formatDate(item.status_since) : "";
+    const known = [...new Set(broken.map(f => f.affected_object))], hint = broken.map(f => f.suggestions?.[0]).find(Boolean);
+    const what = [this.t(area ? "ivnIsIn" : "ivnIs", { type: this.t(this.isHelper(item) ? "helperKind" : type), area }), from ? this.t("ivnFrom", { name: from }) : "",
+      type === "entity" ? (users.length ? this.tCount("ivnUsed", users.length) : this.t("ivnUnused")) : needs.length ? this.tCount("ivnNeeds", needs.length) : ""].filter(Boolean).join(" ");
+    const action = known.length ? `<button type="button" class="btn primary" data-act-replace="${this.esc(known[0])}"${hint ? ` data-repl-new="${this.esc(hint)}"` : ""}>${this.t("rpnReplace")}</button><p>${this.t("rpnReplaceHint")}</p>`
+      : item.status === "orphaned" && ["entity", "device"].includes(type) ? `<button type="button" class="btn primary" data-jump="cleanup" data-jump-tab="${type === "device" ? "devices" : "entities"}">${this.t("ivnCleanup")}</button>`
+        : `<button type="button" class="btn" data-graph-open="${this.esc(key)}"><ha-icon icon="mdi:source-fork"></ha-icon>${this.t("ivnGraph")}</button>`;
+    return {
+      name: item.name || item.object_id, icon: ICONS[type] || "mdi:help-circle-outline", group: this.t(type), tone: known.length ? "red" : calm ? "mute" : tone, pill: known.length ? this.t("missingReferences") : calm ? "" : this.statusLabel(item.status), object: key,
+      what: this.esc(what), means: known.length ? this.esc(this.t("ivnBroken", { names: known.slice(0, 3).join(", ") + (known.length > 3 ? ` +${this.formatNumber(known.length - 3)}` : "") })) : calm || !since ? "" : this.esc(this.t("ivnState", { status: this.statusLabel(item.status), date: since })),
+      action, menu: () => this.rowMenuHtml(this.objectRowMenu({ key })),
+      facts: [[this.t("chId"), `<span class="mono">${this.esc(item.object_id)}</span>`], [this.t("sortIntegration"), this.esc(integ)], [this.t("ivnModel"), type === "device" ? this.esc([item.manufacturer, item.model].filter(Boolean).join(" ")) : ""], [this.t("compColVersion"), this.esc(item.integration_version || item.version || "")],
+        [this.t("reason"), !calm && this.invReason(item) ? this.esc(this.t(item.reason)) : ""], [this.t("label"), this.esc((item.labels || []).map(id => this.findObject(`label:${id}`)?.name || id).join(", "))]],
+      extra: this.objectLines("ivnUsers", users.map(([k, r]) => [k, [this.t(k.split(":")[0]), this.t(`relIn_${r}`)].join(" · ")]), key)
+        + this.objectLines("ivnUses", needs.map(([k]) => [k, this.findObject(k) ? this.t(k.split(":")[0]) : ""]), key)
+        + this.objectLines("gfw_app", hangs.map(([k]) => [k, ""]), key)
+        + this.objectLines("ivnGives", gives.map(([k]) => { const n = k.startsWith("entity:") ? this.userCount(k) : 0; return [k, n ? `${this.t("entity")} · ${this.tCount("ivnUsed", n)}` : this.t(k.split(":")[0])]; }), key)
+        + this.objectLines("ivnInside", inside.map(([k]) => [k, ""]), key),
+    };
+  }
+}
+
+Object.assign(TEXT.de, {
+  ivnSub: "{n} Objekte", ivnSub1: "1 Objekt", ivnSubOf: "{n} von {m} Objekten", ivnAreas: "Nach Bereich", ivnAreasSub: "Ein Klick zeigt nur diesen Bereich", ivnWhat: "Was ist das?",
+  ivnIs: "{type}.", ivnIsIn: "{type} im Bereich {area}.", ivnFrom: "Kommt von {name}.", ivnUsed: "{n} Stellen nutzen es.", ivnUsed1: "1 Stelle nutzt es.", ivnUnused: "Housekeeper findet keine Stelle, die es nutzt.", ivnNeeds: "Nutzt {n} Objekte.", ivnNeeds1: "Nutzt 1 Objekt.",
+  ivnBroken: "{names} gibt es nicht mehr. Der Teil, der darauf verweist, bleibt wirkungslos.", ivnState: "{status}, beobachtet seit {date}.", ivnGone: "gibt es nicht mehr", ivnMissing: "fehlt",
+  ivnCleanup: "Unter Bereinigen ansehen", ivnGraph: "Verbindungen ansehen", ivnModel: "Modell", ivnUsers: "Verwendet von", ivnUses: "Nutzt", ivnGives: "Liefert", ivnInside: "Darin",
+});
+Object.assign(TEXT.en, {
+  ivnSub: "{n} objects", ivnSub1: "1 object", ivnSubOf: "{n} of {m} objects", ivnAreas: "By area", ivnAreasSub: "A click shows only this area", ivnWhat: "What is this?",
+  ivnIs: "{type}.", ivnIsIn: "{type} in the area {area}.", ivnFrom: "Comes from {name}.", ivnUsed: "{n} places use it.", ivnUsed1: "1 place uses it.", ivnUnused: "Housekeeper finds no place that uses it.", ivnNeeds: "Uses {n} objects.", ivnNeeds1: "Uses 1 object.",
+  ivnBroken: "{names} no longer exists. The part that refers to it has no effect.", ivnState: "{status}, observed since {date}.", ivnGone: "no longer exists", ivnMissing: "missing",
+  ivnCleanup: "Look at it in Clean up", ivnGraph: "Look at the connections", ivnModel: "Model", ivnUsers: "Used by", ivnUses: "Uses", ivnGives: "Provides", ivnInside: "Inside",
+});
+
 // InventoryMixin: methods of the panel element, mixed into the class in 99-register.js.
 class InventoryMixin {
   // The state of the inventory list is the shared list state; the old names stay as accessors for the jumps and the tiles.
@@ -7783,14 +7883,15 @@ class InventoryMixin {
   filtered() {
     if (!this.data) return [];
     const st = this.invState(), q = st.q.trim().toLowerCase(), sort = st.sort, desc = st.dir === "desc";
-    const type = this.typeFilter, status = this.statusList, origin = this.originFilter, idle = this.helperIdle, gap = this.helperGapList, label = this.labelList, why = this.reasonList;
-    return this.memo("inventory", [q, type, status.join(","), why.join(","), origin, idle, gap.join(","), label.join("\u0001"), sort, st.dir, this.lang], () => {
+    const type = this.typeFilter, status = this.statusList, origin = this.originFilter, idle = this.helperIdle, gap = this.helperGapList, label = this.labelList, why = this.reasonList, area = this.isClassic() ? [] : this.lfList(st.f.area);
+    return this.memo("inventory", [q, type, status.join(","), why.join(","), origin, idle, gap.join(","), label.join("\u0001"), area.join("\u0001"), sort, st.dir, this.lang], () => {
       const { natural, ids } = this.collators();
       const reason = item => (this.invReason(item) ? this.t(item.reason) : item.missing_reference_count ? String(item.missing_reference_count) : "");
       const pick = item => sort === "status" ? item.status : sort === "type" ? item.object_type : sort === "since" ? item.status_since : sort === "version" ? item.integration_version : sort === "reason" ? reason(item) : sort === "entities" ? String(item.entity_count ?? "") : sort === "usedByCol" ? String(this.usedByCount(item) ?? "") : sort === "changedCol" ? (item.last_changed || "") : sort === "helperAreaCol" ? this.helperPlaceText(item, "areas") : sort === "helperLabelCol" ? this.helperPlaceText(item, "labels") : (item.name || item.object_id);
       const rows = this.invObjects().filter(item => (!q || this.haystack(item).includes(q)) && (!type || (type === "helper" ? this.isHelper(item) : type === RATED_TYPE ? HEALTH_TYPES.includes(item.object_type) : item.object_type === type))
         && (!status.length || status.includes(item.status))
         && (!why.length || why.includes(this.invReasonKey(item)))
+        && (!area.length || area.includes(this.areaIdOf(item)))
         && (!label.length || label.some(x => (item.labels || []).includes(x)))
         && (!(type === "helper" && idle) || this.isIdleHelper(item, Number(idle)))
         && (!(type === "helper" && gap.length) || (this.isHelper(item) && gap.some(g => g === "noarea" ? !this.helperPlace(item).areas.length : !this.helperPlace(item).labels.length)))
@@ -7879,6 +7980,7 @@ class InventoryMixin {
     const st = this.invState();
     const filteredRows = this.filtered();
     const rows = this.selOnlyOn("inventory", this.invSel?.size || 0) ? filteredRows.filter(r => this.invSel.has(r.object_id)) : filteredRows;
+    if (!this.isClassic() && !this._wlFor) this.wlTurn("inventory", rows.map(item => this.objectKey(item))); // the address asked for an entry
     const pg = this.paginate("inventory", rows);
     this._invPage = pg.rows.filter(item => this.invSelectable(item)).map(item => item.object_id);
     const { types, statuses, labels } = this.memo("facets", [], () => ({
@@ -7900,10 +8002,12 @@ class InventoryMixin {
       ...integCols.map(k => ({ key: k, label: k, dir: k === "version" ? "asc" : "desc" })),
     ];
     if (!sorts.some(x => x.key === st.sort)) st.sort = "name";
+    const areas = this.isClassic() ? [] : this.areaCounts();
     const filters = [
       { name: "type", label: "sortType", all: this.t("allTypes"), options: [[RATED_TYPE, this.t("ratedObjects")], ["helper", this.t("helperKind")], ...types.map(x => [x, this.t(x)])] },
       { name: "status", label: "status", all: this.t("allStatus"), multi: true, options: statuses.map(x => [x, this.statusLabel(x)]) },
       { name: "reason", label: "reason", all: this.t("invAllReasons"), multi: true, options: [...new Set(this.invObjects().map(item => this.invReasonKey(item)).filter(Boolean))].map(r => [r, this.t(r)]).sort((a, b) => a[1].localeCompare(b[1])) },
+      ...(areas.length ? [{ name: "area", label: "sortArea", all: this.t("allAreas"), multi: true, options: areas.map(([id, name]) => [id, name]).sort((a, b) => a[1].localeCompare(b[1])) }] : []),
       ...(labels.length ? [{ name: "label", label: "label", all: this.t("allLabels"), multi: true, options: labels }] : []),
       ...(integ ? [{ name: "origin", label: "origin", all: this.t("allOrigins"), options: [["core", this.t("originKindCore")], ["custom", this.t("originKindCustom")]] }] : []),
       ...(helperMode ? [{ name: "gap", all: this.t("helperGapAny"), multi: true, options: [["noarea", this.t("helperNoArea")], ["nolabel", this.t("helperNoLabel")]] }] : []),
@@ -7922,8 +8026,12 @@ class InventoryMixin {
       ...integCols.map(k => ({ key: k, label: k, dir: k === "version" ? "asc" : "desc", cell: item => this.esc(k === "usedByCol" ? (this.usedByCount(item) == null ? "—" : this.formatNumber(this.usedByCount(item))) : k === "changedCol" ? (item.last_changed ? this.formatDate(item.last_changed) : "—") : k === "helperAreaCol" || k === "helperLabelCol" ? (this.helperPlaceText(item, k === "helperAreaCol" ? "areas" : "labels") || "—") : item.object_type !== "config_entry" ? "—" : k === "version" ? (item.integration_version || "—") : this.formatNumber(item.entity_count ?? 0)) })),
       { key: "menu", label: "rowMenu", menu: true, narrow: true, sortable: false, cell: item => this.rowMenuHtml(this.objectRowMenu({ key: this.objectKey(item) })) },
     ];
-    const table = rows.length ? this.listTable("inventory", columns, pg.rows, { cls: "inv", rowAttrs: item => `data-object="${this.esc(this.objectKey(item))}" tabindex="0" role="button" aria-label="${this.esc(item.name)}"${this.tone(item.status) === "red" ? ' data-rowtone="red"' : ""}` }) : `<div class="emptymsg">${this.t("noResults")}</div>`;
-    return `<div class="stack">${tiles}<div class="panel">${bar}${idleHint}${helperMode ? this.helperIoBar(rows) : ""}${this.invSelBar(rows, filteredRows)}${table}${pg.footer || `<div class="tablefoot"><span>${this.formatNumber(rows.length)} ${this.t("of_total")} ${this.formatNumber(all.length)} ${this.t("shown")}</span></div>`}</div></div>`;
+    // Beside an open entry (new pages) the lesser columns step back; the choice of columns and the export stay as they are.
+    const lesser = ["reason", "since", ...integCols.slice(1)];
+    const table = (attrs, tight = false) => rows.length ? this.listTable("inventory", tight ? columns.filter(c => !lesser.includes(c.key)) : columns, pg.rows, { cls: "inv", rowAttrs: item => `${attrs(item)}${this.tone(item.status) === "red" ? ' data-rowtone="red"' : ""}` }) : `<div class="emptymsg">${this.t("noResults")}</div>`;
+    const list = html => `<div class="panel">${bar}${idleHint}${helperMode ? this.helperIoBar(rows) : ""}${this.invSelBar(rows, filteredRows)}${html}${pg.footer || `<div class="tablefoot"><span>${this.formatNumber(rows.length)} ${this.t("of_total")} ${this.formatNumber(all.length)} ${this.t("shown")}</span></div>`}</div>`;
+    if (!this.isClassic()) return this.inventoryNew({ rows, types: tiles, table: (open, tight) => list(table(item => this.wlRowAttrs(this.objectKey(item), open, item.name), tight)) });
+    return `<div class="stack">${tiles}${list(table(item => `data-object="${this.esc(this.objectKey(item))}" tabindex="0" role="button" aria-label="${this.esc(item.name)}"`))}</div>`;
   }
 
   // The types as a ring with a table beside it: the largest few, the rest behind a button. A row filters the list below (a
@@ -8023,6 +8131,7 @@ class InventoryMixin {
   }
 
   graph() {
+    if (!this.isClassic()) return this.graphNew();
     const search = `<div class="panel searchpanel"><div class="search">${this.pickerBox("graph", this.t("searchObject"), 'id="graphQuery"')}</div></div>`;
     if (!this.graphSelected) {
       return `${search}<div class="panel"><div class="emptymsg"><ha-icon icon="mdi:graph-outline"></ha-icon>${this.t("graphHint")}</div></div>`;
@@ -8057,6 +8166,167 @@ class InventoryMixin {
       <div class="path">${originHtml}${current}${group(this.t("relGroupUsage"), usageEntries)}${none}</div></div>`;
   }
 }
+
+// GraphNewMixin: the dependencies with a start that says where most hangs together, and an object between what it comes from and
+// what uses it. The graph itself is that of 20-graph.js, the frame the one of 33-worklist.js.
+const GF_LOGIC = ["automation", "script", "scene", "dashboard"], GF_TOP = 8, GF_DEVICES = 5, GF_SHOWN = 8, GF_WAY = 5;
+// The groups at each side in their order; `rest` takes what fits nowhere else, so that no connection is lost.
+const GF_LEFT = ["trigger", "condition", "startedBy", "shows", "device", "integration", "area", "app", "restLeft"];
+const GF_RIGHT = ["controls", "triggers", "conditionFor", "targetedBy", "shownOn", "gives", "inside", "hangs", "restRight"];
+
+class GraphNewMixin {
+  graphNew() {
+    const item = this.graphSelected, find = `<div class="panel searchpanel"><div class="search">${this.pickerBox("graph", this.t("searchObject"), 'id="graphQuery"')}</div></div>`;
+    const page = { id: "graph", tab: "main", tabs: [], items: [], scan: true, side: "" };
+    // The line of the head belongs to pages with cards at their side; here it stands on both.
+    const show = p => { const html = this.worklist({ ...page, ...p }); this._wlHead.sub = this.t("gfwSub"); return html; };
+    if (!item) { const start = this.graphStart(); return show({ top: find, ...start }); }
+    const key = this.objectKey(item), graph = this.useGraph();
+    return show({ top: `${find}${this.graphWay(item)}`, body: `<div class="stack">${this.graphHead(item, key, graph)}${graph ? `${this.graphBar(item, key)}${this.graphPanel(item, key)}` : this.graphFlow(item, key)}</div>` });
+  }
+
+  // How many use an object, each counted once however many places it has.
+  userCount(key) { return new Set(this.edgesTo(key).filter(e => USAGE_RELATIONS.includes(e.relation)).map(e => e.source)).size; }
+
+  graphFigures() {
+    return this.memo("graphFigures", [this.lang], () => {
+      const most = [], uses = [], devices = [], name = o => o.name || o.object_id, order = (a, b) => b[1] - a[1] || name(a[0]).localeCompare(name(b[0]), this.lang);
+      for (const o of this.data.objects) {
+        const key = this.objectKey(o);
+        if (o.object_type === "entity") { const n = this.userCount(key); if (n > 1) most.push([o, n]); }
+        else if (GF_LOGIC.includes(o.object_type) && o.object_type !== "scene") { const n = new Set(this.edgesFrom(key).filter(e => USAGE_RELATIONS.includes(e.relation)).map(e => e.target)).size; if (n) uses.push([o, n]); }
+        else if (o.object_type === "device") { const n = this.impact(o, key)?.hits.length || 0; if (n) devices.push([o, n]); }
+      }
+      return { most: most.sort(order).slice(0, GF_TOP), uses: uses.sort(order).slice(0, GF_TOP), devices: devices.sort(order).slice(0, GF_DEVICES) };
+    });
+  }
+
+  graphPlace(item) { return [this.t(this.isHelper(item) ? "helperKind" : item.object_type), this.findObject(`area:${this.areaIdOf(item)}`)?.name || ""].filter(Boolean).join(" · "); }
+
+  // Nothing chosen yet: where most hangs together, what points at nothing, and what a silent device would take along.
+  graphStart() {
+    const { most, uses, devices } = this.graphFigures(), gone = [...this.missingRefs()], card = (id, title, sub, body) => (body ? `<div data-gf-card="${id}">${this.wlCard(this.t(title), sub, body)}</div>` : "");
+    const bars = list => list.map(([o, n]) => `<button type="button" class="wlby gfby" data-graph="${this.esc(this.objectKey(o))}"><span><b>${this.esc(o.name || o.object_id)}</b><small>${this.esc(this.graphPlace(o))}</small></span><strong>${this.formatNumber(n)}</strong>${this.wlBar((100 * n) / list[0][1])}</button>`).join("");
+    const lost = gone.slice(0, GF_SHOWN).map(([id, list]) => { const users = [...new Set(list.map(f => this.findingKey(f)))]; return this.wlLine(id, this.t("gfwWanted", { name: this.compNames(users.map(k => this.findObject(k)?.name || k)) }), `<span class="pill red">${this.t("ivnMissing")}</span>`, `data-graph="${this.esc(users[0])}"`); }).join("");
+    const side = card("gone", "gfwGone", this.tCount("gfwGoneSub", gone.length), lost && `${lost}<button type="button" class="fxall" data-jump="repair" data-jump-lf="wl_repair_list|kind|refs">${this.t("gfwRepair")}<ha-icon icon="mdi:chevron-right"></ha-icon></button>`)
+      + card("device", "gfwDevice", this.t("gfwDeviceSub"), devices.map(([o, n]) => this.wlLine(o.name || o.object_id, this.findObject(`area:${this.areaIdOf(o)}`)?.name || "", `<b>${this.formatNumber(n)}</b>`, `data-graph="${this.esc(this.objectKey(o))}"`)).join(""));
+    const main = card("most", "gfwMost", this.t("gfwMostSub"), bars(most)) + card("uses", "gfwUses", this.t("gfwUsesSub"), bars(uses));
+    return { body: main ? `<div class="gftwo">${main}</div>` : `<div class="panel"><div class="emptymsg"><ha-icon icon="mdi:graph-outline"></ha-icon>${this.t("graphHint")}</div></div>`, side };
+  }
+
+  // The way here: where it began, the objects passed, the one that is open. The oldest are left out of sight, not forgotten.
+  graphWay(item) {
+    const from = this.graphOrigin, chev = '<ha-icon icon="mdi:chevron-right" aria-hidden="true"></ha-icon>', trail = this.graphTrail, first = Math.max(0, trail.length - GF_WAY + 1);
+    const home = from ? `<ha-icon icon="mdi:arrow-left"></ha-icon>` : "", label = from ? this.t("backToName", { name: from.selected ? from.selected.name : this.t(from.view) }) : this.t("gfwStart");
+    const passed = trail.slice(first).map((o, i) => `${chev}<button type="button" data-gf-at="${first + i}">${this.esc(o.name || o.object_id)}</button>`).join("");
+    return `<nav class="gfway" aria-label="${this.esc(this.t("gfwWay"))}"><button type="button" data-gf-at="home">${home}${this.esc(label)}</button>${first ? `${chev}<span>…</span>` : ""}${passed}${chev}<b aria-current="page">${this.esc(item.name || item.object_id)}</b></nav>`;
+  }
+
+  graphHead(item, key, graph) {
+    const tone = this.tone(item.status);
+    const toggle = graph ? "" : this.canGraph() ? `<div class="seg" role="group" aria-label="${this.esc(this.t("graphMode"))}">${[["list", "graphList"], ["graph", "graphGraph"]].map(([mode, label]) => `<button type="button" class="btn ${mode === "list" ? "primary" : ""}" data-pref="graphMode|${mode}" aria-pressed="${mode === "list"}">${this.t(label)}</button>`).join("")}</div>` : "";
+    return `<div class="panel pathcard">${this.tile(item.object_type, tone === "ok" ? "" : tone)}<div><h2>${this.esc(item.name || item.object_id)} ${this.pill(item.status)}</h2><small>${this.esc(this.graphPlace(item))}</small></div><div class="gfacts">${toggle}<button type="button" class="btn" data-object="${this.esc(key)}">${this.t("details")}</button></div></div>`;
+  }
+
+  // The group an edge belongs to, seen from the object; `out`: it leaves the object.
+  graphGroup(edge, out, logic) {
+    const r = edge.relation, type = (out ? edge.target : edge.source).split(":")[0];
+    if (logic) {
+      if (out && r === "TRIGGERS_ON") return "trigger";
+      if (out && r === "USES_AS_CONDITION") return "condition";
+      if (out && r === "SHOWS") return "shows";
+      if (r === "TARGETS") return out ? "controls" : "startedBy";
+    } else if (!out) {
+      const uses = { TRIGGERS_ON: "triggers", USES_AS_CONDITION: "conditionFor", TARGETS: "targetedBy", SHOWS: "shownOn", CONNECTED: "hangs" }[r];
+      if (uses) return uses;
+      if (["PROVIDES", "OWNS"].includes(r) && ["device", "config_entry"].includes(type)) return type === "device" ? "device" : "integration";
+      if (r === "CONTAINS" && ["area", "floor"].includes(type)) return "area";
+    } else if (r === "CONNECTED") return "app";
+    else if (["PROVIDES", "OWNS", "CONTAINS"].includes(r)) return r === "CONTAINS" ? "inside" : "gives";
+    // As in the graph: what it uses and what it comes from at the left, who uses it and what it leads to at the right.
+    return out === USAGE_RELATIONS.includes(r) ? "restLeft" : "restRight";
+  }
+
+  graphGroups(item, key) {
+    const logic = GF_LOGIC.includes(item.object_type), groups = new Map();
+    const put = (id, other, says, sure) => { const g = groups.get(id) || new Map(), n = g.get(other) || { key: other, says: [], sure: false, places: 0 }; n.places++; n.sure ||= sure; if (!n.says.includes(says)) n.says.push(says); groups.set(id, g.set(other, n)); };
+    const say = (r, way) => (TEXT.en[`rel${way}_${r}`] ? this.t(`rel${way}_${r}`) : r);
+    for (const e of this.edgesTo(key)) put(this.graphGroup(e, false, logic), e.source, say(e.relation, "In"), !e.confidence || e.confidence === "certain");
+    for (const e of this.edgesFrom(key)) put(this.graphGroup(e, true, logic), e.target, say(e.relation, "Out"), !e.confidence || e.confidence === "certain");
+    const area = this.areaIdOf(item); // often only the device has one
+    if (area && !logic && !groups.has("area") && this.findObject(`area:${area}`)) put("area", `area:${area}`, "", true);
+    return groups;
+  }
+
+  graphNode(n, id) {
+    const o = this.findObject(n.key), type = n.key.split(":")[0], name = o?.name || n.key.slice(n.key.indexOf(":") + 1), maybe = n.sure ? "" : this.t("probable");
+    if (!o) return `<div class="gfnode gone" data-gone="${this.esc(n.key)}"><span class="tile red"><ha-icon icon="mdi:link-variant-off"></ha-icon></span><span><b>${this.esc(name)}</b><small>${this.t("ivnGone")}</small></span><span class="pill red">${this.t("ivnMissing")}</span></div>`;
+    const tone = this.tone(o.status), users = id === "gives" && type === "entity" ? this.userCount(n.key) : 0;
+    const small = [this.t(this.isHelper(o) ? "helperKind" : type), id.startsWith("rest") ? n.says.join(", ") : "", n.places > 1 ? this.t("relPlaces", { n: this.formatNumber(n.places) }) : "", users ? this.tCount("ivnUsed", users).replace(/[.。]$/, "") : "", maybe].filter(Boolean).join(" · ");
+    return `<button type="button" class="gfnode${n.sure ? "" : " maybe"}" data-graph="${this.esc(n.key)}" aria-label="${this.esc([name, small, n.says.join(", ")].filter(Boolean).join(", "))}">${this.tile(type, tone === "ok" ? "" : tone)}<span><b>${this.esc(name)}</b><small>${this.esc(small)}</small></span>${tone === "ok" ? "" : this.pill(o.status)}</button>`;
+  }
+
+  // From left to right: what it comes from or reacts to, the object, what it does or who uses it.
+  graphFlow(item, key) {
+    const logic = GF_LOGIC.includes(item.object_type), groups = this.graphGroups(item, key), open = this._gfOpen?.key === key ? this._gfOpen : null;
+    const part = id => {
+      const list = [...(groups.get(id)?.values() || [])];
+      if (!list.length) return "";
+      const all = list.length <= GF_SHOWN || open?.all || open?.[id], label = this.t(id.startsWith("rest") ? "gfwRest" : `gfw_${id}`);
+      return `<div class="gfgroup" data-gf-group="${id}" role="group" aria-label="${this.esc(label)}"><h3>${label} <span class="pill mute">${this.formatNumber(list.length)}</span></h3>${(all ? list : list.slice(0, GF_SHOWN)).map(n => this.graphNode(n, id)).join("")}${all ? "" : `<button type="button" class="link" data-gf-more="${id}">${this.t("fxMoreN", { n: this.formatNumber(list.length - GF_SHOWN) })}</button>`}</div>`;
+    };
+    const left = GF_LEFT.map(part).join(""), right = GF_RIGHT.map(part).join(""), none = text => `<p class="factnote">${this.t(text)}</p>`, arrow = '<ha-icon class="gfarrow" icon="mdi:arrow-right" aria-hidden="true"></ha-icon>';
+    const m = ["entity", "device", "config_entry", "integration"].includes(item.object_type) ? this.impact(item, key) : null, sure = m?.certain || 0, maybe = m?.probable || 0, says = !m ? "" : sure && maybe ? this.t("gfwBoth", { n: this.formatNumber(sure), m: this.formatNumber(maybe) }) : sure ? this.tCount("gfwSure", sure) : maybe ? this.tCount("gfwMaybe", maybe) : this.t("gfwNobody");
+    const tone = this.tone(item.status), self = `<div class="gfself">${this.tile(item.object_type, tone === "ok" ? "" : tone)}<b>${this.esc(item.name || item.object_id)}</b><small class="mono">${this.esc(item.object_id)}</small>${says ? `<p>${this.esc(says)}</p>` : ""}</div>`;
+    const near = new Set(GF_RIGHT.flatMap(id => [...(groups.get(id)?.keys() || [])])), far = (m?.hits || []).filter(h => !near.has(h.key)), shown = far.length <= GF_SHOWN || open?.all || open?.far ? far : far.slice(0, GF_SHOWN);
+    const lines = shown.map(h => { const o = this.findObject(h.key); return this.wlLine(o?.name || h.key.slice(h.key.indexOf(":") + 1), this.t(h.key.split(":")[0]), `<span class="pill ${h.certain ? "red" : "warn"}">${this.t(h.certain ? "certain" : "probable")}</span>`, o ? `data-graph="${this.esc(h.key)}"` : ""); }).join("");
+    const more = shown.length < far.length ? `<p class="factnote"><button type="button" class="link" data-gf-more="far">${this.t("fxMoreN", { n: this.formatNumber(far.length - shown.length) })}</button></p>` : "";
+    return `<section class="panel gfflow"><div class="panelhead"><div><h2>${this.t(logic ? "gfwTitleLogic" : "gfwTitle")}</h2><p>${this.t("gfwHint")}</p></div></div><div class="gfcols"><div class="gfcol">${left || none(logic ? "gfwNoCause" : this.isHelper(item) ? "gfwNoOrigin" : "gfwUnknown")}</div>${arrow}${self}${arrow}<div class="gfcol">${right || none(item.object_type === "dashboard" ? "gfwOnlyShows" : logic ? "gfwNoAction" : "gfwNoUse")}</div></div></section>${lines ? `<div data-gf-card="far">${this.wlCard(this.t("gfwFar"), this.t("gfwFarSub"), lines + more)}</div>` : ""}`;
+  }
+
+  // After a step the focus goes to what came up: the clicked box is gone with the old page.
+  graphFocus(selector = ".wlpage .pathcard h2", at = 0) {
+    const el = this.isClassic() ? null : this.shadowRoot?.querySelectorAll?.(selector)?.[at];
+    if (!el?.focus) return;
+    if (!el.matches("button")) el.setAttribute("tabindex", "-1");
+    el.focus();
+  }
+
+  // After a scan the objects are new ones: the way keeps those that still exist.
+  graphRenew() {
+    const now = o => (o ? this.findObject(this.objectKey(o)) || null : null);
+    this.graphTrail = this.graphTrail.map(now).filter(Boolean);
+    if (this.graphSelected) this.graphSelected = now(this.graphSelected) || this.graphTrail.pop() || null;
+    if (this.graphOrigin?.selected) Object.assign(this.graphOrigin, { selected: now(this.graphOrigin.selected), trail: (this.graphOrigin.trail || []).map(now).filter(Boolean) });
+  }
+
+  bindGraphNew(root) {
+    root.querySelectorAll("[data-gf-more]").forEach(el => el.onclick = () => { const key = this.objectKey(this.graphSelected); this._gfOpen = { ...(this._gfOpen?.key === key ? this._gfOpen : { key }), [el.dataset.gfMore]: true }; this.render(); this.graphFocus(el.dataset.gfMore === "far" ? '[data-gf-card="far"] .wlline' : `[data-gf-group="${el.dataset.gfMore}"] .gfnode`, GF_SHOWN); });
+    root.querySelectorAll("[data-gf-at]").forEach(el => el.onclick = () => {
+      if (el.dataset.gfAt === "home") { this.graphTrail = []; this.graphBack(); return; }
+      const at = Number(el.dataset.gfAt), obj = this.graphTrail[at];
+      if (!obj) return;
+      this.graphTrail.length = at; this.graphSelected = obj; this.graphLimit = GRAPH_NODE_STEP; this.render(); this.graphFocus();
+    });
+  }
+}
+
+Object.assign(TEXT.de, {
+  gfwSub: "Was hängt womit zusammen?", gfwStart: "Start", gfwWay: "Weg", gfwHint: "Ein Klick auf einen Kasten geht dorthin weiter", gfwTitle: "Woher es kommt und wer es nutzt", gfwTitleLogic: "Was hineingeht und was passiert",
+  gfwMost: "Daran hängt am meisten", gfwMostSub: "So viele Stellen nutzen es", gfwUses: "Nutzt am meisten", gfwUsesSub: "So viele Objekte braucht es", gfwGone: "Zeigt ins Leere", gfwGoneSub: "{n} Ziele gibt es nicht mehr", gfwGoneSub1: "1 Ziel gibt es nicht mehr", gfwWanted: "Gesucht von {name}", gfwRepair: "Unter Reparieren ansehen", gfwDevice: "Wenn dieses Gerät ausfällt", gfwDeviceSub: "So viele Stellen merken es",
+  gfw_trigger: "Auslöser", gfw_condition: "Bedingungen", gfw_startedBy: "Wird gestartet von", gfw_shows: "Zeigt", gfw_device: "Gerät", gfw_integration: "Integration", gfw_area: "Bereich", gfw_app: "Hängt an",
+  gfw_controls: "Steuert", gfw_triggers: "Löst aus", gfw_conditionFor: "Ist Bedingung für", gfw_targetedBy: "Wird gesteuert von", gfw_shownOn: "Wird gezeigt auf", gfw_gives: "Liefert", gfw_inside: "Darin", gfw_hangs: "Hängt daran", gfwRest: "Weitere Verbindungen",
+  gfwSure: "Fällt es aus, merken das {n} Stellen.", gfwSure1: "Fällt es aus, merkt das 1 Stelle.", gfwMaybe: "Fällt es aus, merken das wahrscheinlich {n} Stellen.", gfwMaybe1: "Fällt es aus, merkt das wahrscheinlich 1 Stelle.", gfwBoth: "Fällt es aus, merken das {n} Stellen sicher und {m} wahrscheinlich.", gfwNobody: "Fällt es aus, merkt es keine bekannte Stelle.",
+  gfwNoCause: "Kein Auslöser bekannt.", gfwNoOrigin: "Direkt in Home Assistant angelegt.", gfwUnknown: "Keine Herkunft bekannt.", gfwOnlyShows: "Ein Dashboard zeigt nur an.", gfwNoAction: "Kein gesteuertes Objekt bekannt.", gfwNoUse: "Housekeeper findet keine Stelle, die es nutzt.", gfwFar: "Merken es über Umwege", gfwFarSub: "Sie nutzen etwas, das von hier kommt",
+});
+Object.assign(TEXT.en, {
+  gfwSub: "What is connected to what?", gfwStart: "Start", gfwWay: "Way", gfwHint: "A click on a box goes on to it", gfwTitle: "Where it comes from and who uses it", gfwTitleLogic: "What goes in and what happens",
+  gfwMost: "Most depends on these", gfwMostSub: "How many places use it", gfwUses: "These need the most", gfwUsesSub: "How many objects it needs", gfwGone: "Points at nothing", gfwGoneSub: "{n} targets no longer exist", gfwGoneSub1: "1 target no longer exists", gfwWanted: "Wanted by {name}", gfwRepair: "Look at it in Repair", gfwDevice: "If this device fails", gfwDeviceSub: "How many places notice",
+  gfw_trigger: "Triggers", gfw_condition: "Conditions", gfw_startedBy: "Started by", gfw_shows: "Shows", gfw_device: "Device", gfw_integration: "Integration", gfw_area: "Area", gfw_app: "Depends on",
+  gfw_controls: "Controls", gfw_triggers: "Triggers", gfw_conditionFor: "Is a condition for", gfw_targetedBy: "Controlled by", gfw_shownOn: "Shown on", gfw_gives: "Provides", gfw_inside: "Inside", gfw_hangs: "Depends on it", gfwRest: "More connections",
+  gfwSure: "If it fails, {n} places notice.", gfwSure1: "If it fails, 1 place notices.", gfwMaybe: "If it fails, {n} places probably notice.", gfwMaybe1: "If it fails, 1 place probably notices.", gfwBoth: "If it fails, {n} places notice for certain and {m} probably.", gfwNobody: "If it fails, no known place notices.",
+  gfwNoCause: "No trigger known.", gfwNoOrigin: "Created directly in Home Assistant.", gfwUnknown: "No origin known.", gfwOnlyShows: "A dashboard only shows things.", gfwNoAction: "No controlled object known.", gfwNoUse: "Housekeeper finds no place that uses it.", gfwFar: "Notice it indirectly", gfwFarSub: "They use something that comes from here",
+});
 
 // GraphMixin: methods of the panel element, mixed into the class in 99-register.js.
 // The graph is a second view of the dependency list: origin on the left, the object in the middle,
@@ -13738,7 +14008,7 @@ const WL_HOME = { cleanup: "way", journal: "plans", repair: "list", exceptions: 
 
 class WorklistMixin {
   // A page in the new form is on screen: not the classic one, not the page of an object, not an assistant over the full width.
-  wlOn() { return REBUILT_VIEWS.includes(this.view) && this.view !== "findingsNav" && !this.selected && !this.isClassic() && !this.fcWizOn() && !this.bpOpen && !(WL_FORMS[this.view] || []).some(key => this[key]); }
+  wlOn() { return REBUILT_VIEWS.includes(this.view) && this.view !== "findingsNav" && !this.selected && !this.isClassic() && !this.fcWizOn() && !this.bpOpen && !(this.view === "inventory" && this.xp?.open) && !(WL_FORMS[this.view] || []).some(key => this[key]); }
   // Leads to one part of such a list. What was looked for there before is taken away: it would hide what the jump speaks of.
   jumpInto(view, { tab = "", ...parts } = {}) {
     if (this.isClassic()) return;
@@ -13757,14 +14027,14 @@ class WorklistMixin {
      body: ready HTML instead of a list (a tab that keeps its content), with `side` beside its cards. state: HTML while there is nothing to list (loading, an error).
      items: [{ id, level now|soon|good, icon, name, line, viz, value, unit, what, means, action, menu, chart, facts [[label, value, bad]],
        extra, group, box, search, plus what the filters read }], already in the order of their weight. more: how many the server left out.
-     levels: a sentence for each level; without them the rows are grouped by `group`. goodName: what the third level is called here.
+     levels: a sentence for each level; without them the rows are grouped by `group` (groupTone: { group: tone } for its number). goodName: what the third level is called here.
      title, hint, listHint, axis, sorts, filters, filterFns, exporter, picking, bulk, pending (its data is not there yet), menuRows, windows, top, side, below, foot, alert (also over an entry that stands alone): optional HTML and options of the list. */
   worklist(p) {
-    const key = `${p.id}|${p.tab}`;
+    const key = `${p.id}|${p.tab}`, asked = !this._wlFor;
     // Another page or tab starts closed; what the address asked for (no page yet) stays open.
     // While the page loads its tab may still change: nothing is closed then.
     if (this._wlFor !== key && !p.state && !p.pending) { if (this._wlFor) { this.wlOpen = ""; this.wlLevel = ""; this.wlPick = false; } this._wlFor = key; }
-    this._wlHead = { sub: p.state || (p.body && !p.side) ? "" : p.sub || "", at: p.at || null, loading: Boolean(p.loading), refresh: p.refresh || "", hint: p.refreshHint || "", exportId: p.state ? "" : p.exportId || "", scan: Boolean(p.scan), extra: p.headExtra || "" };
+    this.wlHeadOf(p);
     if (!p.picking && this.selOnly?.[p.id]) this.selOnly[p.id] = false; // with nothing picked "only the picked" ends, so the next pick does not narrow the list
     this._wlNav = []; this._wlFull = false; this._wlGoodName = p.goodName || ""; this._wlPicking = Boolean(p.picking);
     const tabs = p.tabs.length ? `<div class="wltabs">${this.viewTabBar(p.id, p.tabs.map(t => ({ ...t, count: t.count || undefined })), p.tab)}${p.windows && !p.body ? `<div class="wlwin">${p.windows}</div>` : ""}</div>` : "";
@@ -13783,6 +14053,7 @@ class WorklistMixin {
     const foldable = Boolean(p.levels) && ranked && !narrowed && todo, unfolded = !foldable || this.foldOpen("wl_good", mode !== "single");
     let nav = unfolded ? shown : shown.filter(item => item.level !== "good");
     if (this.wlOpen && !nav.some(item => item.id === this.wlOpen) && shown.some(item => item.id === this.wlOpen)) nav = shown;
+    if (asked) this.wlTurn(id, (unfolded ? shown : shown.filter(item => item.level !== "good")).map(item => item.id));
     const pg = this.paginate(id, unfolded ? shown : shown.filter(item => item.level !== "good"));
     const current = this.wlCurrent(nav, pg.rows[0]);
     this._wlNav = nav; this._wlId = id; this._wlRows = pg.rows;
@@ -13792,6 +14063,28 @@ class WorklistMixin {
     const cols = mode === "single" || bare ? "single" : wide && detail && side ? "wide" : "split";
     return frame(`${p.top || ""}${p.levels ? this.wlLevels(p) : p.cells ? this.wlCells(p.cells, st) : ""}<div class="fxcols"><div class="fxmain">${list}${p.below || ""}</div>${detail}${side && (!detail || cols === "wide") ? `<div class="fxside">${side}</div>` : ""}</div>`, ` ${cols}`);
   }
+
+  // The list turns to the page the open entry stands on.
+  wlTurn(list, ids) { const at = this.wlOpen ? ids.indexOf(this.wlOpen) : -1; if (at >= 0) this.pages[list] = Math.floor(at / this.pageSize) + 1; }
+
+  wlHeadOf(p) { this._wlHead = { sub: p.state || (p.body && !p.side) ? "" : p.sub || "", at: p.at || null, loading: Boolean(p.loading), refresh: p.refresh || "", hint: p.refreshHint || "", exportId: p.state ? "" : p.exportId || "", scan: Boolean(p.scan), extra: p.headExtra || "" }; }
+
+  /* A page that keeps its own table: a row opens beside it instead of on another page.
+     list (the id of its list state), rows (all that the filters leave, in their order), idOf(row), point(row): the entry as in `items` above,
+     worked out only for the open one. above, side: HTML. table(id, tight): HTML with the open row marked; tight: it shares its width with the entry.
+     A row carries `wlRowAttrs(id, open, name)`. */
+  wlBeside(p) {
+    const key = `${p.id}|`, mode = this.fxMode();
+    if (this._wlFor !== key) { if (this._wlFor) this.wlOpen = ""; this._wlFor = key; }
+    this.wlHeadOf(p); this.wlLevel = ""; this.wlPick = this._wlPicking = this._wlFull = false; this._wlGoodName = "";
+    const nav = p.rows.map(row => ({ id: p.idOf(row) })), at = Math.max(0, ((this.pages[p.list] || 1) - 1) * this.pageSize), current = this.wlCurrent(nav, nav[at] || nav[0]);
+    this._wlNav = nav; this._wlId = p.list;
+    const detail = current ? this.wlDetail({ id: p.id, whatLabel: p.whatLabel }, Object.assign(current, p.point(p.rows[nav.indexOf(current)]), { id: current.id }), nav) : "";
+    if (mode === "single" && detail) { this._wlFull = true; return `<div class="fxpage wlpage alone">${detail}</div>`; }
+    const wide = mode === "wide" && detail && p.side, cols = mode === "single" || (!detail && !p.side) ? "single" : wide ? "wide" : "split";
+    return `<div class="fxpage wlpage ${cols}">${p.above || ""}<div class="fxcols"><div class="fxmain">${p.table(current?.id || "", Boolean(detail) && mode !== "wide")}</div>${detail}${p.side && (!detail || wide) ? `<div class="fxside">${p.side}</div>` : ""}</div></div>`;
+  }
+  wlRowAttrs(id, open, name) { return `data-wl-row="${this.esc(id)}" data-wl-open="${this.esc(id)}" tabindex="0" role="button" aria-label="${this.esc(name)}"${id === open ? ' aria-current="true"' : ""}`; }
 
   wlCount(p, level) { return p.items.filter(item => item.level === level).length + (level === "good" ? p.more || 0 : 0); }
   wlLevelName(level) { return level === "good" ? this._wlGoodName || this.t("wlGood") : this.t(`level_${level}`); }
@@ -13837,8 +14130,8 @@ class WorklistMixin {
 
   wlGroupHead(p, key, shown, foldable) {
     const n = p.levels ? (this.lv[this._wlId]?.q || Object.keys(this.lv[this._wlId]?.f || {}).length ? shown.filter(item => item.level === key).length : this.wlCount(p, key)) : shown.filter(item => item.group === key).length;
-    const name = p.levels ? this.wlLevelName(key) : key, tone = p.levels ? WL_TONE[key] : p.cells ? "mute" : "warn", inner = `${this.esc(name)} <span class="pill ${tone}">${this.formatNumber(n)}</span>`;
-    if (key !== "good" || !foldable) return `<h3 class="foldhd todogrp${key === "now" ? " red" : ""}">${inner}</h3>`;
+    const name = p.levels ? this.wlLevelName(key) : key, tone = p.levels ? WL_TONE[key] : p.groupTone?.[key] || (p.cells ? "mute" : "warn"), inner = `${this.esc(name)} <span class="pill ${tone}">${this.formatNumber(n)}</span>`;
+    if (key !== "good" || !foldable) return `<h3 class="foldhd todogrp${key === "now" || (!p.levels && tone === "red") ? " red" : ""}">${inner}</h3>`;
     const open = this.foldOpen("wl_good", this.fxMode() !== "single");
     return `<h3 class="foldhd todogrp wlfold"><button type="button" data-fold="wl_good" aria-expanded="${open}">${inner}<ha-icon icon="mdi:chevron-${open ? "up" : "down"}"></ha-icon></button></h3>`;
   }
@@ -13864,7 +14157,7 @@ class WorklistMixin {
     const list = facts.length ? `<div class="fxq"><h3>${this.t("wlFacts")}</h3><dl class="wlfacts">${facts.map(([a, b, bad]) => `<dt>${this.esc(a)}</dt><dd${bad ? ' class="bad"' : ""}>${b}</dd>`).join("")}</dl></div>` : "";
     const figure = item.figure ?? [item.value, item.unit].filter(Boolean).join(" ");
     const title = `<div class="fxdt">${this.wlTile(item)}<div><h2 tabindex="-1">${this.esc(item.name)}</h2><p><span class="pill ${tone}">${this.esc(item.tone && item.pill ? item.pill : p.levels ? this.wlLevelName(item.level) : item.group)}</span>${figure ? `<span>${this.esc(figure)}</span>` : ""}</p></div></div>`;
-    return `<section class="panel fxdet wldet" aria-label="${this.esc(item.name)}">${head}<div class="fxdb">${title}${sect("ratingWhat", item.what)}${sect("fxMeans", item.means)}${item.action ? `<div class="fxdo">${item.action}</div>` : ""}${item.actionHtml || ""}${item.chart || ""}${list}${item.extra || ""}</div>${item.object ? `<button type="button" class="fxall" data-object="${this.esc(item.object)}">${this.t("fxAll")}<ha-icon icon="mdi:chevron-right"></ha-icon></button>` : ""}</section>`;
+    return `<section class="panel fxdet wldet" aria-label="${this.esc(item.name)}">${head}<div class="fxdb">${title}${sect(p.whatLabel || "ratingWhat", item.what)}${sect("fxMeans", item.means)}${item.action ? `<div class="fxdo">${item.action}</div>` : ""}${item.actionHtml || ""}${item.chart || ""}${list}${item.extra || ""}</div>${item.object ? `<button type="button" class="fxall" data-object="${this.esc(item.object)}">${this.t("fxAll")}<ha-icon icon="mdi:chevron-right"></ha-icon></button>` : ""}</section>`;
   }
 
   // The head of the page: one line that says how it stands, and one button, which reads the data of this page again.
@@ -13907,8 +14200,12 @@ class WorklistMixin {
   bindWorklist(root) {
     if (!this.wlOn()) return;
     const rows = [...root.querySelectorAll("[data-wl-open]")];
-    root.querySelectorAll("[data-wl-row]").forEach(el => el.onclick = ev => { if (ev.target.closest("input, a, summary, .menupop, .fxlead, [data-obj-link], [data-jump]")) return; this.wlShow(el.dataset.wlRow); });
+    root.querySelectorAll("[data-wl-row]").forEach(el => el.onclick = ev => { if (ev.target.closest("input, a, summary, .menupop, .fxlead, [data-obj-link], [data-jump]") || (el.tagName === "TR" && ev.target.closest("button"))) return; this.wlShow(el.dataset.wlRow); });
     rows.forEach((el, i) => el.addEventListener("keydown", ev => {
+      if (el.tagName === "TR") { // a row of a table is no native button; its boxes and menus keep their keys
+        if (ev.target !== el) return;
+        if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); this.wlShow(el.dataset.wlOpen); return; }
+      }
       const next = ev.key === "ArrowDown" ? rows[i + 1] : ev.key === "ArrowUp" ? rows[i - 1] : null;
       if (next) { ev.preventDefault(); next.focus(); }
     }));
@@ -13917,6 +14214,8 @@ class WorklistMixin {
       const id = el.dataset.wlShow, st = this.lv[this._wlId];
       if (st && !(this._wlNav || []).some(item => item.id === id)) { st.q = ""; st.f = {}; this.wlLevel = ""; this.selOnly = {}; this.persistLv(this._wlId); }
       this.wlShow(id);
+      const at = (this._wlNav || []).findIndex(item => item.id === id), page = Math.floor(at / this.pageSize) + 1; // the list turns to the page it stands on
+      if (at >= 0 && (this.pages[this._wlId] || 1) !== page) { this.pages[this._wlId] = page; this.render(); }
     });
     root.querySelectorAll("[data-wl-close]").forEach(el => el.onclick = () => this.wlClose());
     root.querySelectorAll("[data-wl-level]").forEach(el => el.onclick = () => { const l = el.dataset.wlLevel; this.wlLevel = this.wlLevel === l ? "" : l; this.wlOpen = ""; this.pages = {}; this.render(); });
@@ -19269,14 +19568,20 @@ class RepairNewMixin {
     return html;
   }
 
+  // What is referred to but no longer exists: target -> its findings, the most wanted first. The dependencies count the same.
+  missingRefs() {
+    const missing = new Map();
+    for (const f of this.openFindings()) if (!f.watching && this.brokenEntityFinding(f)) missing.set(f.affected_object, [...(missing.get(f.affected_object) || []), f]);
+    return new Map([...missing].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])));
+  }
+
   // What Housekeeper can repair here, the wrong values first: { kind values|refs|devices, … } for the list.
   repairPoints() {
-    const open = this.openFindings().filter(f => !f.watching), missing = new Map();
-    for (const f of open) if (this.brokenEntityFinding(f)) missing.set(f.affected_object, [...(missing.get(f.affected_object) || []), f]);
+    const open = this.openFindings().filter(f => !f.watching);
     const sensors = this.counterScan?.available ? this.counterScan.items.map(item => ({ item, f: this.serrWorst(item) })).sort((a, b) => this.serrRank(b.f, b.item.unit) - this.serrRank(a.f, a.item.unit)) : [];
     return [
       ...sensors.map(({ item, f }) => this.repairValue(item, f)),
-      ...[...missing].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])).map(([id, list]) => this.repairRef(id, list)),
+      ...[...this.missingRefs()].map(([id, list]) => this.repairRef(id, list)),
       ...open.filter(f => f.rule_id === "device.down").map(f => this.repairDevice(f)),
     ].map(item => ({ ...item, group: this.t(`rpn_${item.kind}`), tone: "warn" }));
   }
@@ -27766,6 +28071,203 @@ class LooseReferencesMixin {
   }
 }
 
+// ComponentsNewMixin: apps and integrations with the four tiles as before; below them each tile has a list that begins with
+// what does not run. Numbers, tiles and exports are those of 78-components.js, the frame is the one of 33-worklist.js.
+const COMP_STEPS = ["bad", "look", "update", "ok", "off"], COMP_TONE = { bad: "red", look: "warn", update: "warn", ok: "mute", off: "mute" };
+const COMP_BARS = 6, COMP_ENTRIES = 8;
+
+class ComponentsNewMixin {
+  componentsViewNew({ apps, core, custom, repos, hacsSt, open, html }) {
+    const st = this.sysState(open === "hacs" ? "hacs" : "storage"), pending = list => list.filter(r => r.pending_update).length;
+    const bad = [...core, ...custom].filter(g => g.status === "problem").length, updates = apps.filter(a => a.update_available).length + (hacsSt?.data ? pending(repos) : custom.filter(g => g.hacs?.pending_update).length);
+    const sub = [bad ? this.tCount("cpnSubBad", bad) : core.length + custom.length ? this.t("cpnSubFine") : "", updates ? this.tCount("cpnSubUpdates", updates) : ""].filter(Boolean).join(" · ");
+    const page = { id: "components", tab: open, tabs: [], top: html, sub, at: st.at, loading: st.loading, refresh: `data-sys-refresh="${open === "hacs" ? "hacs" : "storage"}"`, items: [] };
+    if (open === "hacs" && !hacsSt.data) return this.worklist({ ...page, state: hacsSt.error ? this.notice("err", hacsSt.error) : this.skeleton("hacsLoading") });
+    const items = this.compPoints(open, { apps, ints: open === "custom" ? custom : core, repos }), use = open === "core" ? null : this.usageParts(items, x => x.use);
+    const flows = open === "core" || open === "custom" ? this.compFlowsCard() : "", wide = this.fxMode() === "wide";
+    const exported = open === "apps" ? this.compAppExport(this.usageParts(apps, a => this.usageOfApp(a)), a => items.find(x => x.source === a)?.load || null)
+      : open === "hacs" ? this.compHacsExport(this.usageParts(repos, r => this.usageOfRepo(r))) : this.compIntExport(open === "custom" ? this.usageParts(custom, g => this.usageOfDomain(g.domain, g.entries)) : null);
+    const steps = COMP_STEPS.filter(step => items.some(x => x.step === step)), kinds = [...new Set(items.map(x => x.kind).filter(Boolean))];
+    const by = (key, label, dir = "desc") => (items.some(x => x[key] !== null && x[key] !== undefined && x[key] !== "") ? [{ key, label, dir, get: x => x[key] ?? null }] : []);
+    return this.worklist({
+      ...page, items, title: this.t(`cpnTitle_${open}`), hint: this.t(`cpnHint_${open}`), groupLabel: "sysColState", groupTone: Object.fromEntries(COMP_STEPS.map(step => [this.compGroup(step, open), COMP_TONE[step]])),
+      empty: this.t(open === "apps" ? "compNoApps" : open === "hacs" ? "hacsNone" : "compNoIntegrations"),
+      note: st.error ? this.notice("err", st.error) : "", side: `${this.compCards(open, items, repos)}${wide ? flows : ""}`, below: wide ? "" : flows,
+      sorts: [...by("ents", "entities"), ...by("devices", "compColDevices"), ...by("version", "compColVersion", "asc"), ...(use ? [use.sort] : []), ...by("avail", "compColAvail", "asc"), ...by("cpu", "sysColCpu"), ...by("ram", "sysColRam"), ...by("bytes", open === "apps" ? "sysColData" : "sysColSize")],
+      filters: [
+        { name: open === "hacs" ? "step" : "state", label: "sysColState", all: this.t("ovFilterState"), options: steps.map(step => [step, this.compGroup(step, open)]) },
+        ...(open === "hacs" ? [{ name: "state", label: "hacsColState", all: this.t("allStatus"), options: [["removed", this.t("hacsStateRemoved")], ["update", this.t("hacsStateUpdate")], ["archived", this.t("hacsStateArchived")], ["archused", this.t("hacsStateArchUsed")]] },
+          { name: "kind", label: "hacsColKind", all: this.t("allKinds"), options: kinds.map(k => [k, this.hacsKind({ category: k })]) }] : []),
+        ...(items.some(x => x.hacs) ? [{ name: "hacs", label: "compFilterHacs", all: this.t("compFilterHacs"), options: [["update", this.t("compFilterUpdate")], ["hacs", this.t("compFilterViaHacs")]] }] : []),
+        ...(use ? [use.filter] : []),
+      ],
+      filterFns: { ...(use ? { usage: use.fn } : {}), step: (x, v) => x.step === v, kind: (x, v) => x.kind === v, hacs: (x, v) => (v === "update" ? Boolean(x.hacs?.pending_update) : Boolean(x.hacs)),
+        state: (x, v) => (open !== "hacs" ? x.step === v : v === "removed" ? Boolean(x.source.removed) : v === "update" ? Boolean(x.source.pending_update) : v === "archused" ? this.archUsed(x.source) : Boolean(x.source.archived)) },
+      exporter: { name: exported.exportName, header: exported.header, rows: shown => shown.map(x => exported.rows(x.source)) },
+    });
+  }
+
+  compGroup(step, tab) { return this.t(step === "ok" && tab === "hacs" ? "hacsStateCurrent" : `cpn_${step}`); }
+
+  // The points of one tile: what does not run first, then by name.
+  compPoints(tab, { apps, ints, repos }) {
+    const load = new Map((this.sysState("storage").data?.apps || []).map(a => [a.slug, a]));
+    const list = tab === "apps" ? apps.map(a => this.compAppPoint(a, load.get(a.object_id) || null)) : tab === "hacs" ? repos.map(r => this.compRepoPoint(r)) : ints.map(g => this.compIntPoint(g, repos.find(r => r.category === "integration" && r.domain === g.domain)));
+    for (const x of list) { x.group = this.compGroup(x.step, tab); x.tone = COMP_TONE[x.step]; }
+    return list.sort((a, b) => COMP_STEPS.indexOf(a.step) - COMP_STEPS.indexOf(b.step) || a.name.localeCompare(b.name, this.lang));
+  }
+
+  compFrom(versions) { return versions?.available_version && versions.installed_version && versions.available_version !== versions.installed_version ? `${versions.installed_version} → ${versions.available_version}` : ""; }
+
+  // A button that only leads somewhere, with the line that says so.
+  compGo(label, attr, hint = "cpnGoHint", primary = true) { return `<button type="button" class="btn${primary ? " primary" : ""}" ${attr}>${this.t(label)}</button>${hint ? `<p>${this.t(hint)}</p>` : ""}`; }
+  compHacsPath(r) { return `data-ha-path="${this.esc(`/hacs/repository/${encodeURIComponent(r.id)}`)}"`; }
+
+  compMenu(key, r) {
+    const obj = this.findObject(key), path = obj ? this.haPath(obj) : null;
+    return this.rowMenuHtml([
+      obj ? ["mdi:information-outline", "hacsOpenDetails", `data-object="${this.esc(key)}"`] : null, path ? ["mdi:home-outline", "openInHA", `data-ha-path="${this.esc(path)}"`] : null,
+      ...(r ? [["mdi:open-in-new", "hacsOpenInHacs", this.compHacsPath(r)], ["mdi:github", "intHacsGitHub", `href="${this.esc(`https://github.com/${r.full_name}`)}"`]] : []),
+    ].filter(Boolean).concat(r && this.archMenu(r) ? [null, this.archMenu(r)] : []));
+  }
+
+  // Why something from HACS wants a look: removed there, no longer maintained but in use, never set up, or a card nobody shows.
+  compLook(r, use) { return r?.removed && !r.removed.ignored ? "removed" : r && this.archOpen(r) ? "archived" : use?.key === "idle" ? "idle" : r?.category === "plugin" && use?.key === "none" ? "none" : ""; }
+
+  // One word on what no longer counts, because you ignored it or know about it.
+  compNoted(r) { return r?.removed?.ignored ? this.t("hacsStateRemovedIgnored") : r?.archived ? [this.t("hacsStateArchived"), r.known ? this.t("archKnown") : ""].filter(Boolean).join(", ") : ""; }
+
+  compIntPoint(g, repo) {
+    const key = `integration:${g.domain}`, use = g.custom ? this.usageOfDomain(g.domain, g.entries) : null, broken = g.entries.filter(e => e.status === "problem"), look = this.compLook(repo, use), hacs = g.hacs || repo || null;
+    const off = g.entries.length > 0 && g.entries.every(e => e.status === "disabled" || e.status === "ignored"), step = broken.length ? "bad" : look ? "look" : hacs?.pending_update ? "update" : off ? "off" : "ok";
+    const why = broken.length ? this.problemWhy(broken[0]) : null, since = broken.map(e => e.status_since).filter(Boolean).sort()[0], days = since ? this.daysSince(since) : null, n = v => this.formatNumber(v);
+    const line = why ? [why.text, g.entries.length > 1 ? this.t("cpnOf", { n: n(broken.length), m: n(g.entries.length) }) : ""] : look ? [this.t(`cpnLook_${look}`)]
+      : [off ? this.t(g.status) : "", g.devices ? this.tCount("cpnDevices", g.devices) : "", g.entries.length > 1 ? this.t("compEntries", { n: n(g.entries.length) }) : "", g.custom && g.version ? `${this.t("compColVersion")} ${g.version}` : "", this.compNoted(repo)];
+    return {
+      id: key, object: key, source: g, step, use, hacs, name: g.name, icon: g.custom ? "mdi:puzzle-plus-outline" : "mdi:puzzle-outline", search: `${g.name} ${g.domain} ${g.entries.map(e => e.name || "").join(" ")}`,
+      ents: g.entities, devices: g.devices, version: g.version || "", avail: g.avail, bytes: g.bytes, line: this.esc(line.filter(Boolean).join(" · ")),
+      ...(step === "bad" ? (days === null ? {} : !days ? { value: this.t("ovToday"), unit: "" } : { value: n(days), unit: this.t(days === 1 ? "cpnDay" : "cpnDays") }) : step === "update" ? { value: hacs.available_version || "", unit: this.t("cpnNew") } : { value: n(g.entities), unit: this.t(g.entities === 1 ? "entity" : "entities") }),
+      menu: () => this.compMenu(key, repo), detail: () => this.compIntDetail(g, { key, repo, use, hacs, broken, why, look, off, step }),
+    };
+  }
+
+  compIntDetail(g, { key, repo, use, hacs, broken, why, look, off, step }) {
+    const esc = v => this.esc(v), name = g.name, path = this.haPath(this.findObject(key) || { object_type: "integration", domain: g.domain }), users = use?.sources || this.usageSources(g.domain);
+    const ids = new Set(broken.map(e => e.object_id)), parts = broken.length ? this.data.objects.filter(o => (o.object_type === "entity" && ids.has(o.config_entry_id)) || (o.object_type === "device" && (o.config_entry_ids || []).some(id => ids.has(id)))).map(o => this.objectKey(o)) : [];
+    const hurt = broken.length ? this.fcUsers(this.objectKey(broken[0]), parts.concat(broken.map(e => this.objectKey(e)))).map(u => this.findObject(u.source)?.name || u.source) : [];
+    const what = why ? broken.map(e => esc(`${g.entries.length > 1 ? `${e.name || e.object_id}: ` : ""}${this.problemWhy(e).text}`)) : look ? esc(this.t(`cpnWhat_${look}`, { name, reason: repo?.removed?.reason || "–" })) : step === "update" ? esc(this.t("cpnWhatUpdate", { name })) : off ? this.t(g.entries.some(e => e.status === "ignored") ? "cpnWhatIdle" : "cpnWhatOff") : esc(this.tCount("cpnWhatRuns", g.entities));
+    const means = why ? [why.app ? this.t("whyAppNote") : this.t(broken.some(e => e.device_count) ? "cpnMeansDevices" : "cpnMeansValues"), hurt.length ? esc(this.t("cpnHurt", { names: this.compNames(hurt) })) : ""] : look ? this.t(look === "idle" ? "usageX_idle" : look === "archived" ? "archRiskInt" : "hacsTodoHint1") : "";
+    const action = why ? (why.app ? this.compGo("whyOpenApp", `data-object="${esc(this.objectKey(why.app))}"`, "") : broken[0].reauth && path ? this.compGo("cpnLogin", `data-ha-path="${esc(path)}"`) : this.compGo("whyOpenEntry", `data-object="${esc(this.objectKey(broken[0]))}"`, ""))
+      : look === "idle" ? this.compGo("cpnSetUp", 'data-ha-path="/config/integrations/dashboard"') : repo && (look || step === "update") ? this.compGo(look ? "hacsOpenInHacs" : "cpnSeeUpdate", this.compHacsPath(repo)) : "";
+    const share = g.avail === null ? "" : `${this.formatNumber(Math.round(g.avail * 10) / 10)} %`;
+    return {
+      figure: "", what, means, action, extra: `${this.compEntriesPart(g, key)}${this.compSteps(repo)}${this.compUsers(users, use, key)}`,
+      facts: [[this.t("compColOrigin"), [this.t(g.custom ? "originKindCustom" : "originKindCore"), g.hacs || repo ? "HACS" : ""].filter(Boolean).join(" · ")], [this.t("compColVersion"), esc(this.compFrom(hacs) || g.version || "")], [this.t("entities"), this.formatNumber(g.entities)], [this.t("compColDevices"), g.devices ? this.formatNumber(g.devices) : ""], [this.t("compColAvail"), share],
+        [this.t("sysColSize"), g.bytes === null ? "" : esc(this.formatBytes(g.bytes))], [this.t("entryError"), esc([...new Set(broken.map(e => e.error).filter(Boolean))].join("; ")), true], [this.t("hacsColState"), esc(this.compNoted(repo))], ["Domain", `<span class="mono">${esc(g.domain)}</span>`]],
+    };
+  }
+
+  compNames(names) { const list = [...new Set(names)]; return `${list.slice(0, 5).join(", ")}${list.length > 5 ? ` +${this.formatNumber(list.length - 5)}` : ""}`; }
+
+  compEntriesPart(g, key) {
+    if (!g.entries.length) return "";
+    const list = [...g.entries].sort((a, b) => (COMP_RANK[b.status] ?? 1) - (COMP_RANK[a.status] ?? 1) || String(a.name).localeCompare(String(b.name), this.lang));
+    const rows = list.slice(0, COMP_ENTRIES).map(e => this.wlLine(e.name || g.name, [this.tCount("cpnEntities", e.entity_count || 0), e.device_count ? this.tCount("cpnDevices", e.device_count) : ""].filter(Boolean).join(" · "), this.pill(e.status), `data-object="${this.esc(this.objectKey(e))}"`)).join("");
+    const more = list.length - COMP_ENTRIES;
+    return `<div class="fxq"><h3>${this.t("compColEntries")}</h3>${rows}${more > 0 ? `<p><button type="button" class="link" data-object="${this.esc(key)}">${this.t("fxMoreN", { n: this.formatNumber(more) })}</button></p>` : ""}</div>`;
+  }
+
+  // What to do about something HACS took out of its list.
+  compSteps(r) {
+    if (!r?.removed || r.removed.ignored) return "";
+    return `<div class="fxq"><h3>${this.t("hacsWhatTitle")}</h3><ol class="factnote">${[1, 2, 3, 4].map(n => `<li>${this.t(`hacsStep${n}`)}</li>`).join("")}</ol><p><button type="button" class="link" data-ha-path="/config/repairs">${this.t("hacsOpenRepairs")}</button></p></div>`;
+  }
+
+  // Who uses it, or that nothing was found and what that means; where Housekeeper cannot tell it says nothing.
+  compUsers(users, use, key, label = "ivnUsers") {
+    if (users.length) return this.objectLines(label, users.map(o => [this.objectKey(o), this.t(o.object_type)]), key);
+    return use && ["none", "nolink"].includes(use.key) ? `<div class="fxq"><h3>${this.t(`usage_${use.key}`)}</h3><p class="fxexact">${this.t(`usageX_${use.why}`)}</p></div>` : "";
+  }
+
+  compAppPoint(a, load) {
+    const key = this.objectKey(a), running = a.state === "started", use = this.usageOfApp(a), step = a.update_available ? "update" : running ? "ok" : "off", known = v => v !== null && v !== undefined;
+    const cpu = known(load?.cpu_percent) ? this.sysAppCpu(load) : "", ram = known(load?.memory_usage) ? this.sysAppRam(load) : "", data = known(load?.size_bytes) ? this.formatBytes(load.size_bytes) : "", path = this.haPath(a);
+    const versions = { installed_version: a.version, available_version: a.update_available ? a.version_latest : "" }, state = this.t(running ? "sysAppRunning" : "sysAppStopped");
+    return {
+      id: key, object: key, source: a, load, step, use, name: a.name || a.object_id, icon: "mdi:apps", search: `${a.name} ${a.object_id}`, version: a.version || "", cpu: load?.cpu_percent, ram: load?.memory_usage, bytes: load?.size_bytes,
+      line: this.esc([state, ram ? `${this.formatBytes(load.memory_usage)} ${this.t("sysColRam")}` : "", data ? `${data} ${this.t("sysColData")}` : ""].filter(Boolean).join(" · ")),
+      ...(step === "update" ? { value: a.version_latest || "", unit: this.t("cpnNew") } : running && cpu ? { value: cpu, unit: this.t("sysColCpu") } : {}),
+      menu: () => this.compMenu(key),
+      detail: () => ({
+        figure: "", what: [this.t(running ? "cpnAppRuns" : "cpnAppStopped"), a.update_available ? this.esc(this.t("cpnWhatUpdate", { name: a.name || a.object_id })) : ""], means: running ? "" : this.t(use.sources.some(s => s.status === "problem") ? "cpnAppNeeded" : "cpnAppOnDemand"),
+        action: a.update_available && path ? this.compGo("cpnSeeUpdate", `data-ha-path="${this.esc(path)}"`) : "", extra: this.compUsers(use.sources, use, key, "cpnHangs"),
+        facts: [[this.t("compColVersion"), this.esc(this.compFrom(versions) || a.version || "")], [this.t("sysColCpu"), cpu], [this.t("sysColRam"), ram], [this.t("sysColData"), data], ["Slug", `<span class="mono">${this.esc(a.object_id)}</span>`]],
+      }),
+    };
+  }
+
+  compRepoPoint(r) {
+    const key = this.hacsPage(r), use = this.usageOfRepo(r), look = this.compLook(r, use), step = look ? "look" : r.pending_update ? "update" : "ok", kind = this.hacsKind(r), name = r.name || r.full_name;
+    const said = look ? this.t(`cpnLook_${look}`) : use?.key === "used" ? this.usageNote(use) : r.full_name;
+    return {
+      id: `repository:${r.id}`, object: key, source: r, step, use, kind: r.category, name, icon: { integration: "mdi:puzzle-plus-outline", theme: "mdi:palette-outline", plugin: "mdi:cards-outline" }[r.category] || "mdi:store-outline", search: `${name} ${r.full_name}`, version: r.installed_version || "",
+      line: this.esc([kind, said, look ? "" : this.compNoted(r)].filter(Boolean).join(" · ")), ...(r.pending_update ? { value: r.available_version || "", unit: this.t("cpnNew") } : { value: r.installed_version || "", unit: r.installed_version ? this.t("cpnInstalled") : "" }),
+      menu: () => this.compMenu(key, r),
+      detail: () => ({
+        figure: "", what: [look ? this.esc(this.t(`cpnWhat_${look}`, { name, reason: r.removed?.reason || "–" })) : r.pending_update ? "" : this.t(r.removed || r.archived ? "cpnRepoEnd" : "cpnRepoFine"), r.pending_update ? this.esc(this.t("cpnWhatUpdate", { name })) : ""],
+        means: !look ? "" : this.t(look === "idle" ? "usageX_idle" : look === "none" ? "cpnCardNone" : look === "archived" ? (r.category === "plugin" ? "archRiskCard" : "archRiskInt") : "hacsTodoHint1"),
+        action: this.compGo(r.pending_update && !look ? "cpnSeeUpdate" : "hacsOpenInHacs", this.compHacsPath(r), look || r.pending_update ? "cpnGoHint" : "", Boolean(look || r.pending_update)), extra: `${this.compSteps(r)}${this.compUsers(use?.sources || [], use, key)}`,
+        facts: [[this.t("hacsColKind"), this.esc(kind)], [this.t("compColVersion"), this.esc(this.compFrom(r) || r.installed_version || "")], [this.t("hacsColState"), this.t(this.hacsState(r).key) + (r.known ? `, ${this.t("archKnown")}` : "")], [this.t("cpnSource"), `<span class="mono">${this.esc(r.full_name)}</span>`]],
+      }),
+    };
+  }
+
+  compCards(tab, items, repos) {
+    const top = (key, title, sub, text) => { const list = items.filter(x => x[key] > 0).sort((a, b) => b[key] - a[key]).slice(0, COMP_BARS); return list.length > 1 ? this.wlCard(this.t(title), this.t(sub), list.map(x => this.wlBy(x.name, text(x[key]), (100 * x[key]) / list[0][key])).join("")) : ""; };
+    if (tab === "hacs") {
+      const by = new Map(); for (const r of repos) by.set(r.category, (by.get(r.category) || 0) + 1);
+      const list = [...by].sort((a, b) => b[1] - a[1]).slice(0, COMP_BARS);
+      return list.length > 1 ? this.wlCard(this.t("cpnKinds"), this.t("cpnKindsSub"), list.map(([k, n]) => this.wlBy(this.hacsKind({ category: k }), this.formatNumber(n), (100 * n) / list[0][1], "", `kind|${k}`)).join("")) : "";
+    }
+    return `${tab === "apps" ? "" : top("ents", "cpnMost", "cpnMostSub", v => this.formatNumber(v))}${tab === "core" ? "" : top("bytes", "cpnSpace", tab === "apps" ? "cpnSpaceApps" : "cpnSpaceFolders", v => this.formatBytes(v))}`;
+  }
+
+  // What Home Assistant still waits for: information, no finding.
+  compFlowsCard() {
+    const flows = this.sysState("flows").data?.flows || [];
+    if (!flows.length) return "";
+    const rows = flows.slice(0, COMP_ENTRIES).map(f => this.wlLine(f.name, f.kind === "reconfigure" ? this.t("flowReconfigure") : this.t("flowDiscovered", { source: f.source }), `<span class="pill mute">${this.t(f.kind === "reconfigure" ? "flowPillReconfigure" : "flowPillDiscovered")}</span>`, 'data-ha-path="/config/integrations"')).join("");
+    return this.wlCard(this.t("flowsTitle"), this.plainText(this.t("flowsNote")), `${rows}${flows.length > COMP_ENTRIES ? `<p class="factnote">${this.t("fxMoreN", { n: this.formatNumber(flows.length - COMP_ENTRIES) })}</p>` : ""}`);
+  }
+}
+
+Object.assign(TEXT.de, {
+  cpnSubFine: "Keine Integration meldet ein Problem", cpnSubBad: "{n} Integrationen laufen nicht", cpnSubBad1: "1 Integration läuft nicht", cpnSubUpdates: "{n} Updates", cpnSubUpdates1: "1 Update",
+  cpn_bad: "Läuft nicht", cpn_look: "Ansehen", cpn_update: "Update da", cpn_ok: "Läuft", cpn_off: "Ausgeschaltet",
+  cpnTitle_apps: "Deine Apps", cpnHint_apps: "Mit CPU, Arbeitsspeicher und Daten", cpnTitle_core: "Core-Integrationen", cpnHint_core: "Von Home Assistant mitgeliefert", cpnTitle_custom: "Custom-Integrationen", cpnHint_custom: "Selbst installiert, mit eigener Version", cpnTitle_hacs: "Aus HACS installiert", cpnHint_hacs: "Integrationen, Karten und Themes",
+  cpnOf: "{n} von {m} Einträgen", cpnDays: "Tage", cpnDay: "Tag", cpnNew: "neu", cpnInstalled: "installiert", cpnDevices: "{n} Geräte", cpnDevices1: "1 Gerät", cpnEntities: "{n} Entitäten", cpnEntities1: "1 Entität", cpnSource: "Quelle", cpnHangs: "Hängt daran",
+  cpnLook_removed: "Aus HACS entfernt, bekommt keine Updates mehr", cpnLook_archived: "Wird nicht mehr gepflegt, aber noch benutzt", cpnLook_idle: "Installiert, aber nicht eingerichtet", cpnLook_none: "Auf keinem Dashboard gefunden",
+  cpnWhat_removed: "HACS hat {name} aus seiner Liste genommen. Grund: {reason}", cpnWhat_archived: "{name} ist archiviert. Es kommen keine Updates mehr, und du benutzt es noch.", cpnWhat_idle: "{name} ist installiert, läuft aber nicht.", cpnWhat_none: "Kein Dashboard nutzt {name}.",
+  cpnWhatUpdate: "Für {name} gibt es eine neuere Version.", cpnWhatOff: "Alle Einträge sind ausgeschaltet.", cpnWhatIdle: "Kein Eintrag ist aktiv, sie sind ignoriert oder ausgeschaltet.", cpnWhatRuns: "Läuft und liefert {n} Entitäten.", cpnWhatRuns1: "Läuft und liefert 1 Entität.", cpnRepoFine: "Installiert und auf dem neuesten Stand.", cpnRepoEnd: "Installiert. Es kommen keine Updates mehr.",
+  cpnMeansDevices: "Ihre Geräte reagieren bis dahin womöglich nicht.", cpnMeansValues: "Ihre Werte fehlen bis dahin womöglich.", cpnHurt: "Daran hängen: {names}.", cpnCardNone: "Housekeeper erkennt nicht jede Verwendung. Prüf es kurz, bevor du etwas entfernst.",
+  hacsTodoHint1: "Es läuft weiter, bekommt aber keine Updates mehr.", cpnAppRuns: "Die App läuft.", cpnAppStopped: "Die App ist gestoppt.", cpnAppOnDemand: "Das ist in Ordnung, wenn du sie nur bei Bedarf startest.", cpnAppNeeded: "Eine Integration, die vermutlich an ihr hängt, läuft gerade nicht.",
+  cpnLogin: "Neu anmelden", cpnSetUp: "Einrichten", cpnSeeUpdate: "Update ansehen", cpnGoHint: "Öffnet Home Assistant. Housekeeper ändert hier nichts.",
+  cpnMost: "Liefert am meisten", cpnMostSub: "Entitäten je Integration", cpnSpace: "Am meisten Platz", cpnSpaceApps: "Daten der Apps", cpnSpaceFolders: "Ordner auf der Platte", cpnKinds: "Nach Art", cpnKindsSub: "Ein Klick zeigt nur diese Art",
+});
+Object.assign(TEXT.en, {
+  cpnSubFine: "No integration reports a problem", cpnSubBad: "{n} integrations do not run", cpnSubBad1: "1 integration does not run", cpnSubUpdates: "{n} updates", cpnSubUpdates1: "1 update",
+  cpn_bad: "Does not run", cpn_look: "Have a look", cpn_update: "Update available", cpn_ok: "Runs", cpn_off: "Switched off",
+  cpnTitle_apps: "Your apps", cpnHint_apps: "With CPU, memory and data", cpnTitle_core: "Core integrations", cpnHint_core: "Part of Home Assistant", cpnTitle_custom: "Custom integrations", cpnHint_custom: "Installed by you, with a version of their own", cpnTitle_hacs: "Installed from HACS", cpnHint_hacs: "Integrations, cards and themes",
+  cpnOf: "{n} of {m} entries", cpnDays: "days", cpnDay: "day", cpnNew: "new", cpnInstalled: "installed", cpnDevices: "{n} devices", cpnDevices1: "1 device", cpnEntities: "{n} entities", cpnEntities1: "1 entity", cpnSource: "Source", cpnHangs: "Depends on it",
+  cpnLook_removed: "Removed from HACS, gets no more updates", cpnLook_archived: "No longer maintained, but still in use", cpnLook_idle: "Installed, but not set up", cpnLook_none: "Found on no dashboard",
+  cpnWhat_removed: "HACS took {name} out of its list. Reason: {reason}", cpnWhat_archived: "{name} is archived. There are no more updates, and you still use it.", cpnWhat_idle: "{name} is installed but does not run.", cpnWhat_none: "No dashboard uses {name}.",
+  cpnWhatUpdate: "There is a newer version of {name}.", cpnWhatOff: "All entries are switched off.", cpnWhatIdle: "No entry is active, they are ignored or switched off.", cpnWhatRuns: "Runs and provides {n} entities.", cpnWhatRuns1: "Runs and provides 1 entity.", cpnRepoFine: "Installed and up to date.", cpnRepoEnd: "Installed. There are no more updates.",
+  cpnMeansDevices: "Its devices may not respond until then.", cpnMeansValues: "Its values may be missing until then.", cpnHurt: "These depend on it: {names}.", cpnCardNone: "Housekeeper does not recognise every use. Have a quick look before you remove anything.",
+  hacsTodoHint1: "It keeps running but gets no more updates.", cpnAppRuns: "The app is running.", cpnAppStopped: "The app is stopped.", cpnAppOnDemand: "That is fine if you only start it when you need it.", cpnAppNeeded: "An integration that probably depends on it does not run at the moment.",
+  cpnLogin: "Sign in again", cpnSetUp: "Set up", cpnSeeUpdate: "Look at the update", cpnGoHint: "Opens Home Assistant. Housekeeper changes nothing here.",
+  cpnMost: "Provides the most", cpnMostSub: "Entities per integration", cpnSpace: "Takes the most space", cpnSpaceApps: "Data of the apps", cpnSpaceFolders: "Folders on the disk", cpnKinds: "By kind", cpnKindsSub: "A click shows only this kind",
+});
+
 // "Apps & integrations": the installed apps and the integrations by domain in one place. It only gathers what the scan, the
 // reliability numbers and the storage page already know and links to the detail pages; it keeps no numbers of its own.
 Object.assign(TEXT.de, {
@@ -27891,7 +28393,6 @@ class ComponentsMixin {
     const hasAvail = items.some(g => g.avail !== null);
     const max = Math.max(0, ...items.map(g => g.bytes || 0));
     const use = name === "custom" ? this.usageParts(items, g => this.usageOfDomain(g.domain, g.entries)) : null;
-    const origin = g => this.t(g.custom ? "originKindCustom" : "originKindCore");
     const columns = [
       { key: "name", label: "sysColIntegration", cell: g => this.compNameCell(g) },
       { key: "version", label: "compColVersion", cell: g => `${this.esc(g.version || "–")}${g.hacs?.pending_update ? ` <span class="pill warn" title="${this.esc(this.t("compUpdateHint", { v: g.hacs.available_version || "" }))}">${this.t("compUpdate")}</span>` : ""}${g.hacs ? `<small class="placeline">${this.t("compFilterViaHacs")}</small>` : ""}` },
@@ -27922,9 +28423,25 @@ class ComponentsMixin {
       filterFns: { ...(use ? { usage: use.fn } : {}), state: (g, v) => g.status === v, hacs: (g, v) => (v === "update" ? Boolean(g.hacs?.pending_update) : Boolean(g.hacs)) },
       text: g => `${g.name} ${g.domain}`, tie: g => g.domain, empty: "compNoIntegrations",
       rowAttrs: g => this.compRowAttrs(g), columns, after: g => this.compEntryRows(g, columns.length),
-      exportName: "integrations", header: [this.t("sysColIntegration"), "Domain", this.t("compColOrigin"), this.t("compColVersion"), this.t("sysColState"), this.t("compColEntries"), this.t("entities"), this.t("compColDevices"), this.t("intHacsAvailable"), this.t("compUpdate"), ...(use ? [this.t("usageCol")] : [])],
-      rows: g => [g.name, g.domain, origin(g), g.version || "", this.statusLabel(g.status), g.entries.length, g.entities, g.devices, g.hacs ? g.hacs.available_version || "" : "", g.hacs ? (g.hacs.pending_update ? "yes" : "no") : "", ...(use ? [use.text(g)] : [])],
+      ...this.compIntExport(use),
     });
+  }
+
+  // What the exports hold, the same in both forms of the page; ``use`` is what usageParts() made of the rows.
+  compIntExport(use) {
+    const origin = g => this.t(g.custom ? "originKindCustom" : "originKindCore");
+    return { exportName: "integrations", header: [this.t("sysColIntegration"), "Domain", this.t("compColOrigin"), this.t("compColVersion"), this.t("sysColState"), this.t("compColEntries"), this.t("entities"), this.t("compColDevices"), this.t("intHacsAvailable"), this.t("compUpdate"), ...(use ? [this.t("usageCol")] : [])],
+      rows: g => [g.name, g.domain, origin(g), g.version || "", this.statusLabel(g.status), g.entries.length, g.entities, g.devices, g.hacs ? g.hacs.available_version || "" : "", g.hacs ? (g.hacs.pending_update ? "yes" : "no") : "", ...(use ? [use.text(g)] : [])] };
+  }
+
+  compHacsExport(use) {
+    return { exportName: "hacs", header: [this.t("hacsColRepo"), "ID", this.t("hacsColKind"), this.t("hacsColInstalled"), this.t("hacsColLatest"), this.t("hacsColState"), this.t("usageCol")],
+      rows: r => [r.full_name, r.id, r.category || "", r.installed_version || "", r.available_version || "", this.t(this.hacsState(r).key), use.text(r)] };
+  }
+
+  compAppExport(links, use) {
+    return { exportName: "apps", header: [this.t("sysColApp"), "Slug", this.t("sysColState"), this.t("compColVersion"), this.t("compColLatest"), "CPU %", "RAM bytes", "Data bytes", this.t("usageCol")],
+      rows: a => [a.name, a.object_id, a.state || "", a.version || "", a.version_latest || "", use(a)?.cpu_percent ?? "", use(a)?.memory_usage ?? "", use(a)?.size_bytes ?? "", links.text(a)] };
   }
 
   // The state of one HACS repository: what HACS removed comes first, then archived, then an open update.
@@ -27947,10 +28464,12 @@ class ComponentsMixin {
     return `<div class="hacsadvice"><div class="panelhead"><h2>${this.t("hacsWhatTitle")}</h2><div class="actions"><button class="btn" data-ha-path="/config/repairs"><ha-icon icon="mdi:open-in-new"></ha-icon>${this.t("hacsOpenRepairs")}</button></div></div><ol class="factnote">${[1, 2, 3, 4].map(n => `<li>${this.t(`hacsStep${n}`)}</li>`).join("")}</ol></div>`;
   }
 
+  hacsPage(r) { return r.category === "integration" && r.domain && this.findObject(`integration:${r.domain}`) ? `integration:${r.domain}` : `repository:${r.id}`; }
+
   // Every row opens a page in the panel: that of the integration, or a small one of the repository.
   compHacsList(rows) {
     const st = row => this.hacsState(row);
-    const page = r => (r.category === "integration" && r.domain && this.findObject(`integration:${r.domain}`) ? `integration:${r.domain}` : `repository:${r.id}`);
+    const page = r => this.hacsPage(r);
     const use = this.usageParts(rows, r => this.usageOfRepo(r));
     const path = r => `data-ha-path="${this.esc(`/hacs/repository/${encodeURIComponent(r.id)}`)}"`;
     const columns = [
@@ -27984,8 +28503,7 @@ class ComponentsMixin {
       filterFns: { usage: use.fn, kind: (r, v) => r.category === v, state: (r, v) => (v === "removed" ? Boolean(r.removed) : v === "update" ? Boolean(r.pending_update) : v === "archused" ? this.archUsed(r) : r.archived) },
       text: r => `${r.name} ${r.full_name}`, tie: r => r.id, empty: "hacsNone",
       rowAttrs: r => `data-object="${this.esc(page(r))}" tabindex="0" role="button" aria-label="${this.esc(r.name)}"`,
-      columns, exportName: "hacs", header: [this.t("hacsColRepo"), "ID", this.t("hacsColKind"), this.t("hacsColInstalled"), this.t("hacsColLatest"), this.t("hacsColState"), this.t("usageCol")],
-      rows: r => [r.full_name, r.id, r.category || "", r.installed_version || "", r.available_version || "", this.t(st(r).key), use.text(r)],
+      columns, ...this.compHacsExport(use),
     });
   }
 
@@ -28025,8 +28543,7 @@ class ComponentsMixin {
       filterFns: { usage: links.fn, state: (a, v) => running(a) === (v === "on"), update: a => Boolean(a.update_available) },
       text: a => `${a.name} ${a.object_id}`, tie: a => a.object_id, empty: "compNoApps",
       rowAttrs: a => `data-object="${this.esc(this.objectKey(a))}" tabindex="0" role="button" aria-label="${this.esc(a.name)}"`, columns,
-      exportName: "apps", header: [this.t("sysColApp"), "Slug", this.t("sysColState"), this.t("compColVersion"), this.t("compColLatest"), "CPU %", "RAM bytes", "Data bytes", this.t("usageCol")],
-      rows: a => [a.name, a.object_id, a.state || "", a.version || "", a.version_latest || "", use(a)?.cpu_percent ?? "", use(a)?.memory_usage ?? "", use(a)?.size_bytes ?? "", links.text(a)],
+      ...this.compAppExport(links, use),
     });
   }
 
@@ -28040,7 +28557,8 @@ class ComponentsMixin {
     return `<div class="panel">${this.fold("open_flows", { tone: "mute", title: this.t("flowsTitle"), sub: `${sub} · ${this.t("flowsNote")}`, pill: this.formatNumber(flows.length) }, flows.map(row).join(""), false)}</div>`;
   }
 
-  componentsView() {
+  // The four tiles with their numbers, and what they were counted from.
+  compTiles() {
     const apps = (this.data?.objects || []).filter(o => o.object_type === "app");
     const ints = this.compIntegrations();
     const core = ints.filter(g => !g.custom), custom = ints.filter(g => g.custom);
@@ -28072,11 +28590,17 @@ class ComponentsMixin {
     const open = this.viewTabOf("components", tabs, "core");
     if (apps.length || custom.length || repos.length) this.sysEnsure("storage"); // CPU, RAM and data of the apps, folder sizes of custom integrations, the files of the cards
     this.sysEnsure("flows");
+    return { apps, core, custom, repos, hacsSt, open, html: this.navTiles("components", tabs, open, this.t("components"), true) };
+  }
+
+  componentsView() {
+    const { apps, core, custom, repos, hacsSt, open, html } = this.compTiles();
+    if (!this.isClassic()) return this.componentsViewNew({ apps, core, custom, repos, hacsSt, open, html });
     const hacsBody = !hacsSt?.data ? (hacsSt?.error ? `${this.notice("err", hacsSt.error)}` : this.skeleton("hacsLoading")) : `${this.hacsAdvice(repos)}${this.archHint(repos)}${this.compHacsList(repos)}`;
     const body = open === "apps" ? this.compAppsList(apps) : open === "hacs" ? hacsBody : this.compIntegrationsList(open === "custom" ? custom : core, open);
     const st = this.sysState(open === "hacs" ? "hacs" : "storage");
     const bar = this.pageBar({ at: st.at, loading: st.loading, attr: `data-sys-refresh="${open === "hacs" ? "hacs" : "storage"}"` });
-    return `<div class="stack">${bar}${this.openFlowsFold()}${this.navTiles("components", tabs, open, this.t("components"), true)}<div class="panel">${body}</div></div>`;
+    return `<div class="stack">${bar}${this.openFlowsFold()}${html}<div class="panel">${body}</div></div>`;
   }
 }
 
@@ -28304,7 +28828,7 @@ class IntegrationPageMixin {
     for (const c of installed || []) {
       if (groups.has(c.domain)) continue;
       const entities = objects.filter(o => o.object_type === "entity" && o.platform === c.domain).length;
-      groups.set(c.domain, { object_type: "integration", object_id: c.domain, domain: c.domain, name: c.name, custom: true, integration_version: c.version, integration_dir: null, documentation: c.documentation, hacs: c.hacs, entries: [], entity_count: entities, device_count: 0, status: c.loaded ? "active" : "not_loaded" });
+      groups.set(c.domain, { object_type: "integration", object_id: c.domain, domain: c.domain, name: c.name || c.domain, custom: true, integration_version: c.version, integration_dir: null, documentation: c.documentation, hacs: c.hacs, entries: [], entity_count: entities, device_count: 0, status: c.loaded ? "active" : "not_loaded" });
     }
     return groups;
   }
@@ -37050,7 +37574,7 @@ class HAHousekeeperPanel extends HTMLElement {
   // The browser's back button steps back inside the panel. One history entry is kept in front of
   // the panel's own back steps while there is somewhere to go back to.
   canGoBack() {
-    return Boolean(this.view === "graph" ? this.graphTrail?.length || this.graphOrigin : this.selected || this.bpOpen || this.fxAlone() || this.wlAlone() || this.viewTrail?.length);
+    return Boolean(this.selected ? true : this.view === "graph" ? this.graphTrail?.length || this.graphOrigin || (this.graphSelected && !this.isClassic()) : this.bpOpen || this.fxAlone() || this.wlAlone() || this.viewTrail?.length);
   }
 
   onPopState() {
@@ -37058,8 +37582,8 @@ class HAHousekeeperPanel extends HTMLElement {
     if (this._dialogPop) { this._dialogPop = false; return; }
     this._guard = false;
     if (this._gone || window.location.pathname !== this._basePath || !this.canGoBack()) return;
-    if (this.view === "graph") this.graphBack();
-    else if (this.selected) this.goBack();
+    if (this.selected) this.goBack(); // the page of an object lies over the one it was opened from
+    else if (this.view === "graph") this.graphBack();
     else if (this.bpOpen) { this.bpOpen = ""; this.render(); }
     else if (this.fxAlone()) this.fxClose();
     else if (this.wlAlone()) this.wlClose();
@@ -37166,6 +37690,7 @@ class HAHousekeeperPanel extends HTMLElement {
         this.selected = this.findObject(openKey) || null;
         this.trail = this.selected ? trailKeys.map(key => this.findObject(key)).filter(Boolean) : [];
       }
+      this.graphRenew();
       this.applyUrl();
       if (openKey && this.selected) this.openObject(this.selected);
     } catch (err) {
@@ -37274,7 +37799,7 @@ class HAHousekeeperPanel extends HTMLElement {
   openGraph(obj) {
     if (!obj) return;
     if (this.selected) this._tabOf.set(this.objectKey(this.selected), this.detailTab);
-    this.graphOrigin = { view: this.view, selected: this.selected, trail: this.trail, tab: this.detailTab, scroll: this.rememberScroll() };
+    this.graphOrigin = { view: this.view, selected: this.selected, trail: this.trail, tab: this.detailTab, scroll: this.rememberScroll(), beside: [this._wlFor, this.wlOpen, this.wlLevel, this.wlPick] };
     this.graphTrail = [];
     this.graphSelected = obj; this.graphQuery = ""; this.graphLimit = GRAPH_NODE_STEP;
     this.view = "graph"; this.selected = null; this.trail = [];
@@ -37283,6 +37808,8 @@ class HAHousekeeperPanel extends HTMLElement {
 
   // Going to another node of the graph keeps the one left behind for "back".
   noteGraphStep(obj) {
+    const key = this.objectKey(obj), met = this.isClassic() ? -1 : this.graphTrail.findIndex(o => this.objectKey(o) === key);
+    if (met >= 0) { this.graphTrail.length = met; return; } // the way of the new form names each station once
     if (this.graphSelected && this.graphSelected !== obj) this.graphTrail.push(this.graphSelected);
   }
 
@@ -37304,9 +37831,10 @@ class HAHousekeeperPanel extends HTMLElement {
     if (previous) { this.graphSelected = previous; this.graphLimit = GRAPH_NODE_STEP; this.render(); return; }
     const from = this.graphOrigin;
     this.graphOrigin = null;
-    if (!from) return;
+    if (!from) { if (!this.isClassic()) { this.graphSelected = null; this.render(); } return; } // to the start
     this.view = from.view; this.selected = from.selected; this.trail = from.trail;
     this.detailTab = from.tab || "overview";
+    if (from.beside) [this._wlFor, this.wlOpen, this.wlLevel, this.wlPick] = from.beside; // the entry that was open beside its list
     this.render();
     this.restoreScroll(from.scroll);
   }
@@ -37962,7 +38490,7 @@ class HAHousekeeperPanel extends HTMLElement {
     const ago = scanned ? `<span class="scanago" title="${this.esc(this.formatDate(scanned))}">${this.t("lastScanAgo", { ago: this.agoText(scanned) })}</span>` : "";
     const from = this.fcWizOn() && !this.selected ? this.wizardBackTarget() : this.viewTrail[this.viewTrail.length - 1];
     // Every back button sits in this row at the top of the page, like the one of the detail page.
-    const graphBack = this.view === "graph" && this.graphSelected && this.graphBackLabel() ? `<button class="btn" data-action="graph-back"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("backToName", { name: this.esc(this.graphBackLabel()) })}</button>` : "";
+    const graphBack = this.view === "graph" && this.isClassic() && this.graphSelected && this.graphBackLabel() ? `<button class="btn" data-action="graph-back"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("backToName", { name: this.esc(this.graphBackLabel()) })}</button>` : "";
     const viewBack = from ? `<button class="btn" data-action="view-back"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.viewBackLabel(from)}</button>` : "";
     const back = graphBack || viewBack ? `<div class="crumbs">${viewBack}${graphBack}</div>` : "";
     // Every page of the cleanup has its own head row (title, stages, figure, the way out, menu), the welcome and the end too.
@@ -38199,7 +38727,7 @@ class HAHousekeeperPanel extends HTMLElement {
       }
       if (el.dataset.jumpFinding) this.findOpen = el.dataset.jumpFinding; // exactly this finding
       if (el.dataset.filter !== undefined) { if (el.dataset.jump === "monitor") this.monitorFilter = el.dataset.filter; else this.findingFilter = el.dataset.filter; }
-      if (el.dataset.jump === "inventory") { if (!el.dataset.jumpLf) this.invState().q = ""; this.statusFilter = el.dataset.status || ""; this.typeFilter = el.dataset.type || ""; this.originFilter = ""; if (!el.dataset.jumpLf) this.labelFilter = ""; this.pages = {}; }
+      if (el.dataset.jump === "inventory") { if (!el.dataset.jumpLf) this.invState().q = ""; this.statusFilter = el.dataset.status || ""; this.typeFilter = el.dataset.type || ""; this.originFilter = ""; this.invSetFilter("area", ""); if (!el.dataset.jumpLf) this.labelFilter = ""; this.pages = {}; }
       this.render();
       if (this.view === "changes" && !this.compare) this.loadCompare();
     });
@@ -38224,7 +38752,7 @@ class HAHousekeeperPanel extends HTMLElement {
       const st = this.invState(); st.q = ""; st.f = {}; this.persistLv("inventory");
       this.typeFilter = same ? "" : type; this.statusFilter = same ? "" : status; this.originFilter = same ? "" : origin; this.pages = {}; (this.folds ||= {}).inv_types = !(this.typeFilter || this.statusFilter); this.render(); this.showList(); });
     root.querySelectorAll("[data-inv-more]").forEach(el => el.onclick = () => { this.invAllTypes = !this.invAllTypes; this.render(); });
-    root.querySelectorAll("[data-type-jump]").forEach(el => el.onclick = () => { this.noteJump("inventory"); this.typeFilter = el.dataset.typeJump; this.statusFilter = ""; this.originFilter = ""; this.pages = {}; this.view = "inventory"; this.render(); });
+    root.querySelectorAll("[data-type-jump]").forEach(el => el.onclick = () => { this.noteJump("inventory"); this.typeFilter = el.dataset.typeJump; this.invSetFilter("area", ""); this.statusFilter = ""; this.originFilter = ""; this.pages = {}; this.view = "inventory"; this.render(); });
     this.bindFindingStatus(root);
     this.bindFix(root);
     this.bindRound(root);
@@ -38370,7 +38898,8 @@ class HAHousekeeperPanel extends HTMLElement {
     root.querySelectorAll("[data-graph-unfilter]").forEach(el => el.onclick = () => { this.graphRel = ""; this.graphConf = "all"; this.render(); });
     root.querySelectorAll("[data-graph-group]").forEach(el => el.onclick = () => { this.graphOpen.add(el.dataset.graphGroup); this.render(); });
     root.querySelector("[data-graph-regroup]")?.addEventListener("click", () => { this.graphOpen = new Set(); this.render(); });
-    root.querySelectorAll("[data-graph]").forEach(el => el.onclick = () => { const obj = this.findObject(el.dataset.graph); if (obj) { this.noteGraphStep(obj); this.graphSelected = obj; this.graphQuery = ""; this.graphLimit = GRAPH_NODE_STEP; this.render(); } });
+    this.bindGraphNew(root);
+    root.querySelectorAll("[data-graph]").forEach(el => el.onclick = () => { const obj = this.findObject(el.dataset.graph); if (obj) { this.noteGraphStep(obj); this.graphSelected = obj; this.graphQuery = ""; this.graphLimit = GRAPH_NODE_STEP; this.render(); this.graphFocus(); } });
     root.querySelectorAll("[data-more-info]").forEach(el => el.onclick = () => this.moreInfo(el.dataset.moreInfo));
     root.querySelectorAll("[data-ha-path]").forEach(el => el.onclick = ev => { const inner = ev?.target?.closest?.("button, a, summary, .menupop"); if (inner && inner !== el && el.contains(inner)) return; this.navigateHA(el.dataset.haPath); });
     root.querySelectorAll("[data-pref]").forEach(el => el.onclick = () => { const [key, value] = el.dataset.pref.split("|"); if ("findtechOn" in el.dataset && key === "details") this.prefs = { ...this.prefs, findings_tech: true }; this.setPref(key, value); });
@@ -38701,7 +39230,7 @@ class HAHousekeeperPanel extends HTMLElement {
 }
 
 // Mix the grouped methods into the panel element and register it.
-for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, FindingsListMixin, FindingsSideMixin, ChangesMixin, SettingsMixin, CleanupMixin, CleanupNewMixin, JournalNewMixin, ExceptionsNewMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, MaintenanceNewMixin, ReliabilityMixin, ReliabilityNewMixin, RunsMixin, RunsNewMixin, StormsMixin, RecorderNewMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, PoliciesNewMixin, SearchMixin, SearchPagesMixin, LayoutMixin, WorklistMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, BatteriesNewMixin, ExposureNewMixin, DataflowNewMixin, SecretsNewMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, RepairNewMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PersonsNewMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, MonitorNewMixin, AutoPauseNewMixin, RemindersNewMixin, CheckLogNewMixin, StorageNewMixin, ChangesNewMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin, TourMixin, TourAlikeMixin, TourCardsMixin, TourPagesMixin]) {
+for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, FindingsListMixin, FindingsSideMixin, ChangesMixin, SettingsMixin, CleanupMixin, CleanupNewMixin, JournalNewMixin, ExceptionsNewMixin, InventoryMixin, InventoryNewMixin, GraphMixin, GraphNewMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, MaintenanceNewMixin, ReliabilityMixin, ReliabilityNewMixin, RunsMixin, RunsNewMixin, StormsMixin, RecorderNewMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, PoliciesNewMixin, SearchMixin, SearchPagesMixin, LayoutMixin, WorklistMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, BatteriesNewMixin, ExposureNewMixin, DataflowNewMixin, SecretsNewMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, RepairNewMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, ComponentsNewMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PersonsNewMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, MonitorNewMixin, AutoPauseNewMixin, RemindersNewMixin, CheckLogNewMixin, StorageNewMixin, ChangesNewMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin, TourMixin, TourAlikeMixin, TourCardsMixin, TourPagesMixin]) {
   for (const name of Object.getOwnPropertyNames(mixin.prototype)) {
     if (name !== "constructor") Object.defineProperty(HAHousekeeperPanel.prototype, name, Object.getOwnPropertyDescriptor(mixin.prototype, name));
   }

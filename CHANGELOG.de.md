@@ -55,6 +55,10 @@
   - Reparieren: was gefunden wurde, jeweils mit dem passenden Werkzeug.
   - Journal: in Worten, was ein Plan getan hat, und vorn, was auf dich wartet.
   - Ausnahmeregeln: Regeln, Entscheidungen und Objekt-Notizen in einer Liste, zuerst was du prüfen wolltest.
+- **Inventar, Apps & Integrationen, Abhängigkeiten:** ebenso neu aufgebaut.
+  - Inventar: Ring, Typentabelle und Liste bleiben. Eine Zeile öffnet sich daneben und sagt, woher ein Objekt kommt und wer es nutzt. Neu ist der Filter nach Bereich.
+  - Apps & Integrationen: Die vier Kacheln bleiben. Darunter steht zuerst, was nicht läuft, mit dem Grund und dem nächsten Schritt.
+  - Abhängigkeiten: Der Start zeigt, woran am meisten hängt und welches Gerät am meisten mitreißt. Ein Objekt liest sich von links nach rechts, mit dem Weg zurück.
 - **Klassische Seiten:** Unter Einstellungen → Ansicht bringt „Klassisch“ alle bisherigen Seiten mit Kacheln und Tabellen zurück, auch die Befunde.
 - **Niederländisch:** Übersetzung aus der Community von the-cyberspace.
 - **Abgelehnte Automationen:** eigener Befund.
