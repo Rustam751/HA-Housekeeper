@@ -47,7 +47,7 @@ class CleanupNewMixin {
     });
   }
 
-  cleanupReason(reason) { return this.t({ held: "cleanupTabQuarantine", not_provided: "cleanupTabProvided", lifeless: "cunLifeless", asked: "cunAsked" }[reason] || reason); }
+  cleanupReason(reason) { return this.t({ held: "cunInHold", not_provided: "cleanupTabProvided", lifeless: "cunLifeless", asked: "cunAsked" }[reason] || reason); }
 
   // Everything the list holds, in the order of the way: { step remove|disable|wait, integ, type, reason, kind (of the action), oid }.
   cleanupPoints() {
@@ -73,7 +73,7 @@ class CleanupNewMixin {
     return {
       id, oid: x.object_id, step, group: this.t(`cun_${step}`), kind, reason, integ, type: x.object_type, since, at: Date.parse(since) || Infinity, sure: f?.confidence ?? null, object: id,
       icon: device ? "mdi:devices" : "mdi:shape-outline", tone: CLEANUP_TONE[step], name, search: [name, x.object_id, integ, x.manufacturer, x.model].filter(Boolean).join(" "),
-      line: this.esc([integ, this.cleanupReason(reason), device && !q ? (r.count ? this.tCount("deviceEntities", r.count) : this.t("deviceNoEntities")) : ""].filter(Boolean).join(" · ")),
+      line: this.esc([integ === "–" ? "" : integ, q && !left ? this.t("cunHoldOver") : this.cleanupReason(reason), device && !q ? (r.count ? this.tCount("deviceEntities", r.count) : this.t("deviceNoEntities")) : ""].filter(Boolean).join(" · ")),
       ...(left ? { pill: this.tCount("cunLeft", left) } : { value: this.relTime(since) }),
       box: left ? "" : `<input type="checkbox" class="selbox" data-sel="${this.esc(x.object_id)}" ${this.cleanupSel.has(x.object_id) ? "checked" : ""} aria-label="${this.esc(name)}">`,
       menu: () => this.cleanupMenu(r, id, step, kind),
@@ -128,7 +128,7 @@ class CleanupNewMixin {
 
   cleanupFromCard(all) {
     const by = new Map();
-    for (const item of all) by.set(item.integ, (by.get(item.integ) || 0) + 1);
+    for (const item of all) if (item.integ !== "–") by.set(item.integ, (by.get(item.integ) || 0) + 1);
     const top = [...by].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 5);
     return by.size > 1 ? this.wlCard(this.t("cunFrom"), this.t("cunFromSub"), top.map(([name, n]) => this.wlBy(name, this.formatNumber(n), (100 * n) / top[0][1], "", `integ|${name}`)).join("")) : "";
   }
@@ -152,7 +152,7 @@ class CleanupNewMixin {
 Object.assign(TEXT.de, {
   cunTab: "Aufräumen", cunTitle: "Was du nicht mehr brauchst", cunHint: "Erst deaktivieren, dann entfernen", cunSub: "{a} können jetzt weg, {b} zuerst deaktivieren.", cunStep: "Nächster Schritt",
   cun_remove: "Kann jetzt weg", cun_disable: "Zuerst deaktivieren", cun_wait: "Wartet in Quarantäne", cunSub_remove: "Quarantäne vorbei oder nicht mehr geliefert", cunSub_disable: "Verwaist oder ohne Lebenszeichen", cunSub_wait: "Frist: {days} Tage",
-  cunLeft: "noch {n} Tage", cunLeft1: "noch 1 Tag", cunLifeless: "Keine Entität arbeitet", cunAsked: "Von dir ausgewählt", cunLifelessWhat: "Keine Entität dieses Geräts arbeitet noch.", cunAskedWhat: "Du hast das auf einer anderen Seite zum Deaktivieren ausgewählt.", cunHeld: "Seit {n} Tagen deaktiviert.", cunHeld1: "Seit 1 Tag deaktiviert.",
+  cunInHold: "In Quarantäne", cunHoldOver: "Quarantäne vorbei", cunLeft: "noch {n} Tage", cunLeft1: "noch 1 Tag", cunLifeless: "Keine Entität arbeitet", cunAsked: "Von dir ausgewählt", cunLifelessWhat: "Keine Entität dieses Geräts arbeitet noch.", cunAskedWhat: "Du hast das auf einer anderen Seite zum Deaktivieren ausgewählt.", cunHeld: "Seit {n} Tagen deaktiviert.", cunHeld1: "Seit 1 Tag deaktiviert.",
   cunMeansWait: "Entfernen geht in {n} Tagen. Fehlt dir bis dahin etwas, holst du es zurück.", cunMeansWait1: "Entfernen geht morgen. Fehlt dir bis dahin etwas, holst du es zurück.", cunMeansRemove: "Es verschwindet aus Home Assistant. Ob es ein Zurück gibt, sagt dir die Vorschau.", cunMeansOff: "Deaktivieren löscht nichts. Fehlt nach {n} Tagen nichts, kannst du es entfernen.", cunMeansOff1: "Deaktivieren löscht nichts. Fehlt nach 1 Tag nichts, kannst du es entfernen.", cunMeansOff0: "Deaktivieren löscht nichts. Danach kannst du es entfernen.",
   cunDisable: "Deaktivieren …", cunRemove: "Entfernen …", cunForget: "Gerät vergessen …", cunDisableN: "{n} deaktivieren …", cunRemoveN: "{n} entfernen …", cunLook: "Du siehst zuerst eine Vorschau. Geändert wird erst nach deiner Bestätigung.", cunFreeHint: "Danach ist es wieder aktiv wie vorher.",
   cunWay: "Der Weg", cunWayFound: "Gefunden", cunWayOff: "Deaktivieren", cunWayWait: "{n} Tage warten", cunWayWait1: "1 Tag warten", cunWayGone: "Entfernen", cunOffSince: "Deaktiviert seit", cunUsed: "Verwendet von", cunUnused: "keine bekannte Verwendung", cunMembers: "Entitäten dieses Geräts",
@@ -161,7 +161,7 @@ Object.assign(TEXT.de, {
 Object.assign(TEXT.en, {
   cunTab: "Clean up", cunTitle: "What you no longer need", cunHint: "Disable first, then remove", cunSub: "{a} can go now, {b} to disable first.", cunStep: "Next step",
   cun_remove: "Can go now", cun_disable: "Disable first", cun_wait: "Waits in quarantine", cunSub_remove: "Quarantine over or no longer provided", cunSub_disable: "Orphaned or without a sign of life", cunSub_wait: "Period: {days} days",
-  cunLeft: "{n} days to go", cunLeft1: "1 day to go", cunLifeless: "No entity works", cunAsked: "Picked by you", cunLifelessWhat: "No entity of this device works any more.", cunAskedWhat: "You picked this on another page to be disabled.", cunHeld: "Disabled for {n} days.", cunHeld1: "Disabled for 1 day.",
+  cunInHold: "In quarantine", cunHoldOver: "Quarantine over", cunLeft: "{n} days to go", cunLeft1: "1 day to go", cunLifeless: "No entity works", cunAsked: "Picked by you", cunLifelessWhat: "No entity of this device works any more.", cunAskedWhat: "You picked this on another page to be disabled.", cunHeld: "Disabled for {n} days.", cunHeld1: "Disabled for 1 day.",
   cunMeansWait: "It can be removed in {n} days. If you miss anything until then, you take it back.", cunMeansWait1: "It can be removed tomorrow. If you miss anything until then, you take it back.", cunMeansRemove: "It disappears from Home Assistant. The preview tells you whether there is a way back.", cunMeansOff: "Disabling deletes nothing. If nothing is missing after {n} days, you can remove it.", cunMeansOff1: "Disabling deletes nothing. If nothing is missing after 1 day, you can remove it.", cunMeansOff0: "Disabling deletes nothing. After that you can remove it.",
   cunDisable: "Disable …", cunRemove: "Remove …", cunForget: "Forget device …", cunDisableN: "Disable {n} …", cunRemoveN: "Remove {n} …", cunLook: "You see a preview first. Nothing changes before you confirm.", cunFreeHint: "After that it is active again as before.",
   cunWay: "The way", cunWayFound: "Found", cunWayOff: "Disable", cunWayWait: "Wait {n} days", cunWayWait1: "Wait 1 day", cunWayGone: "Remove", cunOffSince: "Disabled since", cunUsed: "Used by", cunUnused: "no known use", cunMembers: "Entities of this device",

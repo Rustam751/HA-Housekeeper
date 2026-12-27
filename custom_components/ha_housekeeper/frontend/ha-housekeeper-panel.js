@@ -2194,6 +2194,7 @@ class StylesMixin {
       .wlnote{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-left:4px solid var(--hk-amber)}.wlnote h2{font-size:calc(15px*var(--hk-fs,1))}.wlnote p{margin:4px 0 0;line-height:1.5}
       .wlruns{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;align-items:center}.wlruns>span{display:flex;flex-wrap:wrap;gap:3px}.wlruns i{display:grid;place-items:center;width:14px;height:14px;border:1.5px solid var(--hk-border);border-radius:4px;background:var(--hk-soft);font-style:normal;font-size:12px;font-weight:700;line-height:1}.wlruns i.bad{border-color:var(--hk-red);background:color-mix(in srgb,var(--hk-red) 14%,var(--hk-surface));color:var(--hk-red)}.wlruns small,.wltxt{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}
       .wlcols{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}.wlcols>span{display:grid;gap:5px;text-align:center}.wlcols small{color:var(--hk-muted);font-size:calc(11.5px*var(--hk-fs,1))}.wlstack{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:110px;border-bottom:1px solid var(--hk-border)}.wlstack em{font-style:normal;font-size:calc(11.5px*var(--hk-fs,1));font-variant-numeric:tabular-nums}.wlstack i{width:min(60%,24px);border-radius:3px}.wlcols .b1,.wlkeys .b1{background:var(--hk-red)}.wlcols .b2,.wlkeys .b2{background:var(--hk-amber)}.wlcols .b3,.wlkeys .b3{background:var(--hk-gray,var(--hk-muted))}.wlkeys{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 0;font-size:calc(12px*var(--hk-fs,1))}.wlkeys i{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px}.wlhint{display:grid;gap:2px;padding:10px 16px;border-top:1px solid var(--hk-border);font-size:calc(13px*var(--hk-fs,1))}.wlhint small{color:var(--hk-muted)}
+      .wldet .recown{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
       .wlgrow{position:relative;display:flex;gap:3px;height:120px;margin-top:10px;border-bottom:1px solid var(--hk-border)}.wlgrow>span{display:flex;flex:1 1 0;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0}.wlgrow i{width:min(70%,22px);border-radius:3px 3px 0 0;background:var(--hk-gray,var(--hk-muted))}.wlgrow i.hot{background:var(--hk-amber)}.wlgrow i.red{background:var(--hk-red)}.wlgrowx{display:flex;gap:3px;margin-top:4px;color:var(--hk-muted);font-size:calc(11.5px*var(--hk-fs,1));text-align:center}.wlgrowx span{flex:1 1 0;min-width:0}.wlpage>.btsuggest{margin:0}.wlform{margin-top:12px}.wlform>*{flex-wrap:wrap}.wlgrow em{font-style:normal;font-size:calc(11.5px*var(--hk-fs,1));white-space:nowrap}.wlbase{position:absolute;right:0;left:0;border-top:2px dashed var(--hk-text)}.wlbasekey{display:inline-block;width:18px;margin-right:6px;border-top:2px dashed var(--hk-text);vertical-align:middle}.wlends{display:flex;justify-content:space-between;margin:4px 0 0;color:var(--hk-muted);font-size:calc(11.5px*var(--hk-fs,1))}
       .wldet .poldetail{margin:0;padding:0;border:0}.wldet .perchain .row{padding-inline:0}.wlcard .perchain .row-text{flex-basis:90px}.wlcard .ovfig+.wlbar{margin-top:8px}.wlpage .fxdh>span{white-space:nowrap}.wldet .poldetail .polwhy{color:inherit}.wlaside{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.wlaside small{color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1))}
       .wlgridbox{overflow-x:auto;padding:0 16px 14px}.wlgrid{width:100%;border-collapse:collapse;font-size:calc(13px*var(--hk-fs,1));font-variant-numeric:tabular-nums}.wlgridbox:focus-visible{outline:2px solid var(--hk-blue);outline-offset:-2px}.wlgrid :is(th,td){padding:8px 0 8px 12px;border-top:1px solid var(--hk-border);border-bottom:0;text-align:right;vertical-align:top;font-weight:400}.wlgrid :is(th,td):first-child{padding-left:0;text-align:left}.wlgrid thead :is(th,td){border-top:0;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.wlgrid .sum :is(th,td){font-weight:600}.wlgrid small{display:block;font-size:calc(12px*var(--hk-fs,1))}.wlgrid .bad{color:var(--hk-red);font-weight:600}
@@ -6085,7 +6086,7 @@ class CleanupNewMixin {
     });
   }
 
-  cleanupReason(reason) { return this.t({ held: "cleanupTabQuarantine", not_provided: "cleanupTabProvided", lifeless: "cunLifeless", asked: "cunAsked" }[reason] || reason); }
+  cleanupReason(reason) { return this.t({ held: "cunInHold", not_provided: "cleanupTabProvided", lifeless: "cunLifeless", asked: "cunAsked" }[reason] || reason); }
 
   // Everything the list holds, in the order of the way: { step remove|disable|wait, integ, type, reason, kind (of the action), oid }.
   cleanupPoints() {
@@ -6111,7 +6112,7 @@ class CleanupNewMixin {
     return {
       id, oid: x.object_id, step, group: this.t(`cun_${step}`), kind, reason, integ, type: x.object_type, since, at: Date.parse(since) || Infinity, sure: f?.confidence ?? null, object: id,
       icon: device ? "mdi:devices" : "mdi:shape-outline", tone: CLEANUP_TONE[step], name, search: [name, x.object_id, integ, x.manufacturer, x.model].filter(Boolean).join(" "),
-      line: this.esc([integ, this.cleanupReason(reason), device && !q ? (r.count ? this.tCount("deviceEntities", r.count) : this.t("deviceNoEntities")) : ""].filter(Boolean).join(" · ")),
+      line: this.esc([integ === "–" ? "" : integ, q && !left ? this.t("cunHoldOver") : this.cleanupReason(reason), device && !q ? (r.count ? this.tCount("deviceEntities", r.count) : this.t("deviceNoEntities")) : ""].filter(Boolean).join(" · ")),
       ...(left ? { pill: this.tCount("cunLeft", left) } : { value: this.relTime(since) }),
       box: left ? "" : `<input type="checkbox" class="selbox" data-sel="${this.esc(x.object_id)}" ${this.cleanupSel.has(x.object_id) ? "checked" : ""} aria-label="${this.esc(name)}">`,
       menu: () => this.cleanupMenu(r, id, step, kind),
@@ -6166,7 +6167,7 @@ class CleanupNewMixin {
 
   cleanupFromCard(all) {
     const by = new Map();
-    for (const item of all) by.set(item.integ, (by.get(item.integ) || 0) + 1);
+    for (const item of all) if (item.integ !== "–") by.set(item.integ, (by.get(item.integ) || 0) + 1);
     const top = [...by].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 5);
     return by.size > 1 ? this.wlCard(this.t("cunFrom"), this.t("cunFromSub"), top.map(([name, n]) => this.wlBy(name, this.formatNumber(n), (100 * n) / top[0][1], "", `integ|${name}`)).join("")) : "";
   }
@@ -6190,7 +6191,7 @@ class CleanupNewMixin {
 Object.assign(TEXT.de, {
   cunTab: "Aufräumen", cunTitle: "Was du nicht mehr brauchst", cunHint: "Erst deaktivieren, dann entfernen", cunSub: "{a} können jetzt weg, {b} zuerst deaktivieren.", cunStep: "Nächster Schritt",
   cun_remove: "Kann jetzt weg", cun_disable: "Zuerst deaktivieren", cun_wait: "Wartet in Quarantäne", cunSub_remove: "Quarantäne vorbei oder nicht mehr geliefert", cunSub_disable: "Verwaist oder ohne Lebenszeichen", cunSub_wait: "Frist: {days} Tage",
-  cunLeft: "noch {n} Tage", cunLeft1: "noch 1 Tag", cunLifeless: "Keine Entität arbeitet", cunAsked: "Von dir ausgewählt", cunLifelessWhat: "Keine Entität dieses Geräts arbeitet noch.", cunAskedWhat: "Du hast das auf einer anderen Seite zum Deaktivieren ausgewählt.", cunHeld: "Seit {n} Tagen deaktiviert.", cunHeld1: "Seit 1 Tag deaktiviert.",
+  cunInHold: "In Quarantäne", cunHoldOver: "Quarantäne vorbei", cunLeft: "noch {n} Tage", cunLeft1: "noch 1 Tag", cunLifeless: "Keine Entität arbeitet", cunAsked: "Von dir ausgewählt", cunLifelessWhat: "Keine Entität dieses Geräts arbeitet noch.", cunAskedWhat: "Du hast das auf einer anderen Seite zum Deaktivieren ausgewählt.", cunHeld: "Seit {n} Tagen deaktiviert.", cunHeld1: "Seit 1 Tag deaktiviert.",
   cunMeansWait: "Entfernen geht in {n} Tagen. Fehlt dir bis dahin etwas, holst du es zurück.", cunMeansWait1: "Entfernen geht morgen. Fehlt dir bis dahin etwas, holst du es zurück.", cunMeansRemove: "Es verschwindet aus Home Assistant. Ob es ein Zurück gibt, sagt dir die Vorschau.", cunMeansOff: "Deaktivieren löscht nichts. Fehlt nach {n} Tagen nichts, kannst du es entfernen.", cunMeansOff1: "Deaktivieren löscht nichts. Fehlt nach 1 Tag nichts, kannst du es entfernen.", cunMeansOff0: "Deaktivieren löscht nichts. Danach kannst du es entfernen.",
   cunDisable: "Deaktivieren …", cunRemove: "Entfernen …", cunForget: "Gerät vergessen …", cunDisableN: "{n} deaktivieren …", cunRemoveN: "{n} entfernen …", cunLook: "Du siehst zuerst eine Vorschau. Geändert wird erst nach deiner Bestätigung.", cunFreeHint: "Danach ist es wieder aktiv wie vorher.",
   cunWay: "Der Weg", cunWayFound: "Gefunden", cunWayOff: "Deaktivieren", cunWayWait: "{n} Tage warten", cunWayWait1: "1 Tag warten", cunWayGone: "Entfernen", cunOffSince: "Deaktiviert seit", cunUsed: "Verwendet von", cunUnused: "keine bekannte Verwendung", cunMembers: "Entitäten dieses Geräts",
@@ -6199,7 +6200,7 @@ Object.assign(TEXT.de, {
 Object.assign(TEXT.en, {
   cunTab: "Clean up", cunTitle: "What you no longer need", cunHint: "Disable first, then remove", cunSub: "{a} can go now, {b} to disable first.", cunStep: "Next step",
   cun_remove: "Can go now", cun_disable: "Disable first", cun_wait: "Waits in quarantine", cunSub_remove: "Quarantine over or no longer provided", cunSub_disable: "Orphaned or without a sign of life", cunSub_wait: "Period: {days} days",
-  cunLeft: "{n} days to go", cunLeft1: "1 day to go", cunLifeless: "No entity works", cunAsked: "Picked by you", cunLifelessWhat: "No entity of this device works any more.", cunAskedWhat: "You picked this on another page to be disabled.", cunHeld: "Disabled for {n} days.", cunHeld1: "Disabled for 1 day.",
+  cunInHold: "In quarantine", cunHoldOver: "Quarantine over", cunLeft: "{n} days to go", cunLeft1: "1 day to go", cunLifeless: "No entity works", cunAsked: "Picked by you", cunLifelessWhat: "No entity of this device works any more.", cunAskedWhat: "You picked this on another page to be disabled.", cunHeld: "Disabled for {n} days.", cunHeld1: "Disabled for 1 day.",
   cunMeansWait: "It can be removed in {n} days. If you miss anything until then, you take it back.", cunMeansWait1: "It can be removed tomorrow. If you miss anything until then, you take it back.", cunMeansRemove: "It disappears from Home Assistant. The preview tells you whether there is a way back.", cunMeansOff: "Disabling deletes nothing. If nothing is missing after {n} days, you can remove it.", cunMeansOff1: "Disabling deletes nothing. If nothing is missing after 1 day, you can remove it.", cunMeansOff0: "Disabling deletes nothing. After that you can remove it.",
   cunDisable: "Disable …", cunRemove: "Remove …", cunForget: "Forget device …", cunDisableN: "Disable {n} …", cunRemoveN: "Remove {n} …", cunLook: "You see a preview first. Nothing changes before you confirm.", cunFreeHint: "After that it is active again as before.",
   cunWay: "The way", cunWayFound: "Found", cunWayOff: "Disable", cunWayWait: "Wait {n} days", cunWayWait1: "Wait 1 day", cunWayGone: "Remove", cunOffSince: "Disabled since", cunUsed: "Used by", cunUnused: "no known use", cunMembers: "Entities of this device",
@@ -7381,7 +7382,7 @@ class CleanupMixin {
       const text = `${this.t("stepNOfM", { n: i + 1, total })} · ${it.label}${it.note ? ` · ${it.note}` : ""}`;
       const common = `class="stbtn" aria-label="${this.esc(text)}" title="${this.esc(it.label)}"${it.state === "cur" ? ' aria-current="step"' : ""}`;
       const inner = `<i class="stmark" aria-hidden="true">${mark[it.state] || i + 1}</i><b class="stname">${this.esc(it.label)}</b>`;
-      const stage = it.attrs ? `<button type="button" ${common} ${it.attrs}${it.disabled ? " disabled" : ""}>${inner}</button>` : `<span ${common}>${inner}</span>`;
+      const stage = it.attrs ? `<button type="button" ${common} ${it.attrs}${it.disabled ? " disabled" : ""}>${inner}</button>` : `<span role="img" ${common}>${inner}</span>`;
       const line = i ? `<li class="stline${items[i - 1].state === "done" ? " done" : ""}" aria-hidden="true"></li>` : "";
       return `${line}<li class="st ${it.state}">${stage}</li>`;
     });

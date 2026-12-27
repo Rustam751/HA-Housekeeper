@@ -1173,7 +1173,7 @@ class CleanupMixin {
       const text = `${this.t("stepNOfM", { n: i + 1, total })} · ${it.label}${it.note ? ` · ${it.note}` : ""}`;
       const common = `class="stbtn" aria-label="${this.esc(text)}" title="${this.esc(it.label)}"${it.state === "cur" ? ' aria-current="step"' : ""}`;
       const inner = `<i class="stmark" aria-hidden="true">${mark[it.state] || i + 1}</i><b class="stname">${this.esc(it.label)}</b>`;
-      const stage = it.attrs ? `<button type="button" ${common} ${it.attrs}${it.disabled ? " disabled" : ""}>${inner}</button>` : `<span ${common}>${inner}</span>`;
+      const stage = it.attrs ? `<button type="button" ${common} ${it.attrs}${it.disabled ? " disabled" : ""}>${inner}</button>` : `<span role="img" ${common}>${inner}</span>`;
       const line = i ? `<li class="stline${items[i - 1].state === "done" ? " done" : ""}" aria-hidden="true"></li>` : "";
       return `${line}<li class="st ${it.state}">${stage}</li>`;
     });
