@@ -33472,6 +33472,7 @@ class TourAlikeMixin {
     const body = `<form class="polform" data-tour-limit><span class="unitfield"><input type="number" min="1" max="365" required data-tour-limit-days value="${days}" aria-label="${this.esc(t("staleDays"))}"><span>${t("staleDays")}</span></span><button type="submit" class="btn primary">${t("staleSet")}</button></form>`;
     const own = { ...e, id: e.rec ? "limitown" : "limit", rec: false, all: true, name: this.esc(t(e.rec ? "tourLimitOther" : "fcStaleHead")), hint: e.rec ? "" : e.hint, body, action: "", effect: "" };
     if (!e.rec) { answers.sort.push(own); return; }
+    answers.rec = null; // its reason is what the button says
     answers.sort.unshift({ ...e, all: true, name: this.esc(this.tCount("tourLimitGo", days)), hint: t("tourLimitHint"), body: "", action: "", run: () => this.tourLimitRun(days) }, own);
   }
 

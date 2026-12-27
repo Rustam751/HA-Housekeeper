@@ -97,7 +97,7 @@ for (const view of ["monitor", "autopause", "reminders", "checklog", "storage", 
 for (const tab of ["folder", "misc", "starts"]) VIEWS[`storage_${tab}`] = `view=storage&demo=1&vtab=${tab}`;
 // The cleanup tour: the start, a card of each stage, an answered one, the end, and the classic form.
 for (const n of [0, 1, 2, 3, 4, 5, 6]) VIEWS[`tour_${n}`] = `tour=${n}`;
-Object.assign(VIEWS, { tour_done: "tour=1&tdone=1", tour_classic: "tour=1&fpage=classic" });
+Object.assign(VIEWS, { tour_done: "tour=1&tdone=1", tour_classic: "tour=1&fpage=classic", tour_stale: "tour=1&tstale=1", tour_alike: "tour=1&tstale=2" });
 const SCHEMES = ["light", "dark"];
 
 function chromePath() {
@@ -401,6 +401,12 @@ const PAGE = `<!doctype html><html lang="${language}"><head><meta charset="utf-8
       data.objects.push(...names.map((name, i) => ({ object_type: "device", object_id: "off" + i, name, manufacturer: "Example", model: "X" + i, status: "unavailable" })));
       data.findings = names.map((_, i) => ({ key: "off" + i, rule_id: "device.down", object_id: "off" + i, classification: "unavailable", topic: "down", impact: "low", confidence: 0.9, ignored: false, long_off: true, evidence: [], first_detected_at: new Date(Date.now() - (124 - 9 * i) * 864e5).toISOString() }));
     }
+    if (q.get("tstale")) { // silent sensors of one integration, beside single cases
+      const names = ["Bodenfeuchte Hochbeet", "Steckdose Garten Leistung", "Wassermelder Waschküche", "Rauchmelder Flur Batterie", "Fenstersensor Dachboden mit einem langen Namen", "Regenmenge", "Temperatur Gefrierschrank"];
+      data.objects.push({ object_type: "config_entry", object_id: "mq", domain: "mqtt", integration_name: "MQTT", name: "MQTT", status: "active" }, ...names.map((name, i) => ({ object_type: "entity", object_id: "sensor.still" + i, name, status: "active", platform: "mqtt", config_entry_id: "mq", stale_override: i === 1 ? 168 : null })));
+      const found = names.map((_, i) => ({ key: "still" + i, rule_id: "entity.stale", object_id: "sensor.still" + i, classification: "stale", topic: "stale", impact: "high", confidence: 0.9 - i / 100, ignored: false, first_detected_at: new Date(Date.now() - 2 * 864e5).toISOString(), evidence: [{ last_activity: new Date(Date.now() - (208 + 20 * i) * 36e5).toISOString(), idle_hours: 208 + 20 * i, limit_hours: 168, ...(i === 0 ? { longest_pause_hours: 190 } : {}) }] }));
+      data.findings = found.flatMap((f, i) => [f, ...data.findings.slice(4 * i, 4 * i + 4)]); // the others keep their places
+    }
     el._rev = (el._rev || 0) + 1; el._index = null; // the objects are looked up anew
     if (step === 5) data.findings.filter(f => !f.ignored).forEach((f, i) => { if (i % 5 === 4) f.rule_id = ["entity.state_unavailable", "entity.state_unavailable", "entity.state_unknown", "entity.stale"][Math.floor(i / 5) % 4]; }); // several kinds
     const mine = data.findings.filter(f => !f.ignored).filter((f, i) => step === 2 || (step === 6 ? i % 12 === 0 : i % 5 + 1 === step)), at = new Date(Date.now() - 3600000).toISOString();
@@ -409,6 +415,7 @@ const PAGE = `<!doctype html><html lang="${language}"><head><meta charset="utf-8
     window.__fc = { started_at: step ? at : null, start_count: step === 6 ? 126 : 60, stage: step || 1, done: step === 6 ? [1, 2, 3, 4, 5] : [], finished_at: step === 6 ? at : null, log, last: step ? null : { started_at: new Date(Date.now() - 5 * 864e5).toISOString(), ended_at: new Date(Date.now() - 4 * 864e5).toISOString(), cards_done: 15, cards_left: 14, findings: 22, closed: true, log: [] } };
     if (step === 6) data.findings.filter(f => log.some(e => e.key === f.key && ["later", "keep"].includes(e.action))).forEach((f, i) => { f.ignored = true; f.ignore_info = { kind: i ? "keep" : "snooze", until: new Date(Date.now() + (i ? 365 : 90) * 864e5).toISOString() }; });
     el.fc = null; el.view = view; if (step === 4) el.openRound(); el.fcWiz = { step, on: true }; el.render(); await wait(400); el.render();
+    if (q.get("tstale") === "2") { el.tourAlikeSet(true); el.tourAlikeOne("still3", false); await wait(100); }
     if (q.get("tdone")) { el.tourOpen("done:l1"); await wait(100); }
   }
   if (q.get("fopen")) el.findOpen = el.fxEntries()[Number(q.get("fopen")) - 1]?.id || "";
