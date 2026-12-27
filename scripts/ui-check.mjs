@@ -83,11 +83,12 @@ const VIEWS = {
   bulk_bat: "view=batteries&bulk=bat", bulk_unref: "view=unreferenced&bulk=unref", bulk_marks_review: "view=exceptions&bulk=marks-review", bulk_marks_kind: "view=exceptions&bulk=marks-kind",
 };
 // The rebuilt pages: as they open, with a point open, and the classic form.
-for (const [name, view] of [["maintenance", "maintenance"], ["reliability", "reliability"], ["runs", "runs"], ["recorder", "recorder"], ["policies", "policies"], ["batteries", "batteries"], ["exposure", "exposure"], ["dataflow", "dataflow"], ["secrets", "secrets"]]) {
+for (const [name, view] of [["maintenance", "maintenance"], ["reliability", "reliability"], ["runs", "runs"], ["recorder", "recorder"], ["policies", "policies"], ["batteries", "batteries"], ["exposure", "exposure"], ["dataflow", "dataflow"], ["secrets", "secrets"], ["persons", "persons"]]) {
   VIEWS[`${name}_open`] = `view=${view}&wopen=${{ exposure: 5 }[name] || 1}`;
   VIEWS[`${name}_classic`] = `view=${view}&fpage=classic`;
 }
 for (const tab of ["apps", "inbound"]) VIEWS[`dataflow_${tab}`] = `view=dataflow&vtab=${tab}&wopen=1`;
+VIEWS.persons_tokens = "view=persons&vtab=tokens&wopen=1";
 const SCHEMES = ["light", "dark"];
 
 function chromePath() {

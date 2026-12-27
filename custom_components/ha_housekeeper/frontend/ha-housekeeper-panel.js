@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"a60ddbac96"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"91f2091928"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"b1872e0073"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"fd9f579c58"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"810528d1ef"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"8dec6dec52"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"8f5b67a759"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"2c8f3aa910"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"2de3087155"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"3b82a54124"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"7e6aadc447"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"d265dfb4f3"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"dcdf4c490b"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"7e7d13e392"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"2983ad029e"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"69e937e294"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"d755b40119"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"576a88ccdb"}];
 
 const TEXT = {
   de: {
@@ -423,7 +423,7 @@ const PAGE_SIZES = [20, 50, 100, 250];
 const DEFAULT_PREFS = { size: "normal", mode: "auto", scheme: "standard", density: "normal", motion: "auto", pageSize: 20, startView: "overview", graphMode: "list", language: "auto", view: "full", details: true, viewAsked: true, moreUses: 0, pages: "new" };
 
 // The pages that come in two forms: the new one and, by one setting for all of them, the classic one. In the order of the menu.
-const REBUILT_VIEWS = ["findingsNav", "maintenance", "reliability", "runs", "recorder", "policies", "batteries", "exposure", "dataflow", "secrets"];
+const REBUILT_VIEWS = ["findingsNav", "maintenance", "reliability", "runs", "recorder", "policies", "batteries", "exposure", "dataflow", "secrets", "persons"];
 const USER_DATA_KEY = "ha_housekeeper";
 const OPTION_LIMITS = { outage_info_minutes: [5, 1440], outage_low_hours: [1, 720], outage_medium_hours: [2, 2160], outage_high_hours: [3, 8760], unused_automation_days: [0, 3650], scan_interval_hours: [0, 720], low_battery_percent: [1, 100], stale_hours: [0, 8760], mqtt_silent_days: [0, 365], history_days: [1, 365], orphan_stat_days: [0, 90], watch_hours: [0, 168] };
 // Text scale only; spacing and icons stay put. Normal is a bit larger than the original 1.0.
@@ -2151,7 +2151,7 @@ class StylesMixin {
       .wlruns{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;align-items:center}.wlruns>span{display:flex;flex-wrap:wrap;gap:3px}.wlruns i{display:grid;place-items:center;width:14px;height:14px;border:1.5px solid var(--hk-border);border-radius:4px;background:var(--hk-soft);font-style:normal;font-size:12px;font-weight:700;line-height:1}.wlruns i.bad{border-color:var(--hk-red);background:color-mix(in srgb,var(--hk-red) 14%,var(--hk-surface));color:var(--hk-red)}.wlruns small,.wltxt{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}
       .wlcols{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}.wlcols>span{display:grid;gap:5px;text-align:center}.wlcols small{color:var(--hk-muted);font-size:calc(11.5px*var(--hk-fs,1))}.wlstack{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:110px;border-bottom:1px solid var(--hk-border)}.wlstack em{font-style:normal;font-size:calc(11.5px*var(--hk-fs,1));font-variant-numeric:tabular-nums}.wlstack i{width:min(60%,24px);border-radius:3px}.wlcols .b1,.wlkeys .b1{background:var(--hk-red)}.wlcols .b2,.wlkeys .b2{background:var(--hk-amber)}.wlcols .b3,.wlkeys .b3{background:var(--hk-gray,var(--hk-muted))}.wlkeys{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 0;font-size:calc(12px*var(--hk-fs,1))}.wlkeys i{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px}.wlhint{display:grid;gap:2px;padding:10px 16px;border-top:1px solid var(--hk-border);font-size:calc(13px*var(--hk-fs,1))}.wlhint small{color:var(--hk-muted)}
       .wlgrow{position:relative;display:flex;gap:3px;height:120px;margin-top:10px;border-bottom:1px solid var(--hk-border)}.wlgrow>span{display:flex;flex:1 1 0;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0}.wlgrow i{width:min(70%,22px);border-radius:3px 3px 0 0;background:var(--hk-gray,var(--hk-muted))}.wlgrow i.hot{background:var(--hk-amber)}.wlgrow i.red{background:var(--hk-red)}.wlgrowx{display:flex;gap:3px;margin-top:4px;color:var(--hk-muted);font-size:calc(11.5px*var(--hk-fs,1));text-align:center}.wlgrowx span{flex:1 1 0;min-width:0}.wlpage>.btsuggest{margin:0}.wlform{margin-top:12px}.wlform>*{flex-wrap:wrap}.wlgrow em{font-style:normal;font-size:calc(11.5px*var(--hk-fs,1));white-space:nowrap}.wlbase{position:absolute;right:0;left:0;border-top:2px dashed var(--hk-text)}.wlbasekey{display:inline-block;width:18px;margin-right:6px;border-top:2px dashed var(--hk-text);vertical-align:middle}.wlends{display:flex;justify-content:space-between;margin:4px 0 0;color:var(--hk-muted);font-size:calc(11.5px*var(--hk-fs,1))}
-      .wldet .poldetail{margin:0;padding:0;border:0}.wldet .poldetail .polwhy{color:inherit}.wlaside{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.wlaside small{color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1))}
+      .wldet .poldetail{margin:0;padding:0;border:0}.wldet .perchain .row{padding-inline:0}.wlcard .perchain .row-text{flex-basis:90px}.wlcard .ovfig+.wlbar{margin-top:8px}.wlpage .fxdh>span{white-space:nowrap}.wldet .poldetail .polwhy{color:inherit}.wlaside{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.wlaside small{color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1))}
       .wlgridbox{overflow-x:auto;padding:0 16px 14px}.wlgrid{width:100%;border-collapse:collapse;font-size:calc(13px*var(--hk-fs,1));font-variant-numeric:tabular-nums}.wlgridbox:focus-visible{outline:2px solid var(--hk-blue);outline-offset:-2px}.wlgrid :is(th,td){padding:8px 0 8px 12px;border-top:1px solid var(--hk-border);border-bottom:0;text-align:right;vertical-align:top;font-weight:400}.wlgrid :is(th,td):first-child{padding-left:0;text-align:left}.wlgrid thead :is(th,td){border-top:0;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.wlgrid .sum :is(th,td){font-weight:600}.wlgrid small{display:block;font-size:calc(12px*var(--hk-fs,1))}.wlgrid .bad{color:var(--hk-red);font-weight:600}
       .wlitems{list-style:none;margin:4px 0 0;padding:0}.wlitems li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 8px;padding:7px 0;border-top:1px solid var(--hk-border)}.wlitems li>:first-child{justify-self:start;max-width:100%;padding:0;text-align:left;overflow-wrap:anywhere}.wlitems small{grid-column:1;color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1));overflow-wrap:anywhere}.wlitems .rowmenu{grid-column:2;grid-row:1/3}
       .fxdb .bhattest{padding:0}.fxdb .bhguide{padding:0}
@@ -27319,9 +27319,16 @@ class PersonsMixin {
     ];
   }
 
+  // Accounts that cannot be read are not accounts that are gone.
+  persRead() { return Boolean(this.sysState("persons").data?.accounts); }
+  persNoUser(p) { return this.t(!p.account_id ? "persNoAccount" : this.persRead() ? "persAccountUnknown" : "unreadable"); }
+  persPhoneState(x) { return [this.t(`persP_${x.state}`, { n: this.formatNumber(x.days || 0) }), { ok: "ok", quiet: "warn" }[x.state] || "mute"]; }
+  persPhonePill(x) { const [text, tone] = this.persPhoneState(x); return `<span class="pill ${tone}">${this.esc(text)}</span>`; }
+
   personStateName(state) { return this.t(state === "nomfa" ? "secStateNoMfa" : state === "inactive" ? "secStateInactive" : `persS_${state}`); }
 
   personsView() {
+    if (!this.isClassic() && !this.phoneSwap && !this.personLeaves) return this.personsViewNew();
     return this.sysFrame("persons", "persLoading", (r, head) => {
       if (this.phoneSwap) return this.phoneSwapView(r);
       if (this.personLeaves) return this.personLeavesView(r);
@@ -27363,7 +27370,7 @@ class PersonsMixin {
     ].filter(Boolean);
     const columns = [
       { key: "name", label: "persColName", cell: p => `<div class="statcell">${this.expandBtn("data-inc-more", fold(p), isOpen(p), this.t(isOpen(p) ? "incClose" : "incOpen"))}<ha-icon class="incicon" icon="${p.person ? "mdi:account-outline" : "mdi:account-key-outline"}"></ha-icon><div><strong>${this.esc(p.name)}</strong><small class="u-dim u-block">${this.esc(origin(p))}</small></div></div>` },
-      { key: "account", label: "secColAccount", sortable: false, cell: p => (p.user ? `${this.accPills(roles(p))}<small class="u-dim u-block">${this.esc(this.t("secColMfa"))}: ${this.t(p.user.mfa ? "secMfaOn" : "secMfaOff")}</small>` : `<span class="muted">${this.t(p.account_id ? "persAccountUnknown" : "persNoAccount")}</span>`) },
+      { key: "account", label: "secColAccount", sortable: false, cell: p => (p.user ? `${this.accPills(roles(p))}<small class="u-dim u-block">${this.esc(this.t("secColMfa"))}: ${this.t(p.user.mfa ? "secMfaOn" : "secMfaOff")}</small>` : `<span class="muted">${this.persNoUser(p)}</span>`) },
       { key: "things", label: "persColThings", sortable: false, cell: p => { const [first, ...rest] = things(p); return `${this.esc(first)}${rest.length ? `<small class="u-dim u-block">${this.esc(rest.join(" · "))}</small>` : ""}`; } },
       { key: "state", label: "sortStatus", dir: "asc", cell: p => states(p).map(s => `<span class="pill ${PERSON_STATES[s]}">${this.esc(this.personStateName(s))}</span>`).join(" ") || `<span class="pill ok">${this.t("persS_ok")}</span>` },
       { key: "menu", label: "rowMenu", menu: true, narrow: true, sortable: false, cell: p => this.rowMenuHtml(this.personMenu(p)) },
@@ -27408,9 +27415,9 @@ class PersonsMixin {
     const u = p.user, login = u && (!u.logins && u.token_count ? this.t("secLoginTokens") : u.last_login ? this.formatDate(u.last_login) : this.t("secLoginNever"));
     const account = u
       ? line(this.t("secColAccount"), this.esc(u.name), this.esc([...this.accountRoles(u), `${this.t("secColMfa")}: ${this.t(u.mfa ? "secMfaOn" : "secMfaOff")}`, `${this.t("secColLogin")}: ${login}`].join(" · ")), u.active ? "" : this.t("secRoleOff"), "warn")
-      : line(this.t("secColAccount"), this.t(p.account_id ? "persAccountUnknown" : "persNoAccount"), "", p.account_id ? this.t("missing") : "", "red");
+      : line(this.t("secColAccount"), this.persNoUser(p), "", p.account_id && this.persRead() ? this.t("missing") : "", "red");
     const name = x => (x.device_id && this.findObject(`device:${x.device_id}`) ? `<button class="link" data-object="${this.esc(`device:${x.device_id}`)}">${this.esc(x.name)}</button>` : this.esc(x.name));
-    const phones = p.phones.map(x => line(this.t("persPhone"), name(x), x.notify ? this.esc([`${this.t("persNotify")}: ${x.notify}`, x.notify_used ? this.t("persCallers", { n: this.formatNumber(x.notify_used) }) : ""].filter(Boolean).join(" · ")) : "", this.t(`persP_${x.state}`, { n: this.formatNumber(x.days || 0) }), { ok: "ok", quiet: "warn" }[x.state] || "mute")).join("");
+    const phones = p.phones.map(x => line(this.t("persPhone"), name(x), x.notify ? this.esc([`${this.t("persNotify")}: ${x.notify}`, x.notify_used ? this.t("persCallers", { n: this.formatNumber(x.notify_used) }) : ""].filter(Boolean).join(" · ")) : "", ...this.persPhoneState(x))).join("");
     const trackers = p.trackers.map(x => {
       const f = x.finding && this.findingByKey(x.finding);
       return line(this.t("missing_tracker"), this.esc(x.entity_id), f ? this.esc(this.suggestText(f)) : "", this.t(x.present ? "persPresent" : "missing"), x.present ? "ok" : f ? "red" : "warn");
@@ -28060,6 +28067,151 @@ Object.assign(TEXT.de, { "monitorReason_automation.never_ok": "Automation endet 
 Object.assign(TEXT.en, { "monitorReason_automation.never_ok": "Automation never ends well", "monitorReason_automation.run_failing": "Automation fails often", "monitorReason_script.dead_actions": "Script changes nothing: all its targets are dead", "monitorReason_script.dead_condition": "A script condition can never be true", "monitorReason_script.never_ok": "Script never ends well", "monitorReason_script.run_failing": "Script fails often" });
 Object.assign(TEXT.de, { "monitorReason_automation.rejected": "Automation abgelehnt", "monitorReason_script.rejected": "Skript abgelehnt" });
 Object.assign(TEXT.en, { "monitorReason_automation.rejected": "Automation rejected", "monitorReason_script.rejected": "Script rejected" });
+
+// PersonsNewMixin: persons, accounts and long-lived tokens in the shared frame (33-worklist.js): each person or account stands
+// once, with everything that does not fit. Never where somebody is. The former page and what belongs to a person are in 79-persons.js.
+const PERS_ORDER = ["tracker", "account_gone", "nomfa_out", "account_off", "old_phone", "silent", "nomfa", "inactive", "token", "views"]; // the first gives the main button
+const PERS_NOW = ["tracker", "account_gone", "nomfa_out"], PERS_PHONES = 8;
+
+class PersonsNewMixin {
+  personsViewNew() {
+    const st = this.sysEnsure("persons"), r = st.data, page = { id: "persons", at: st.at, loading: st.loading, refresh: 'data-sys-refresh="persons"' };
+    const names = { people: "persons", tokens: "secTabTokens" };
+    if (st.error || !r) return this.worklist({ ...page, tabs: [{ id: "people", label: this.t(names.people) }], tab: "people", items: [], state: st.error ? this.notice("err", st.error) : this.skeleton("persLoading") });
+    const lists = { people: this.persPoints(r), ...(r.tokens ? { tokens: this.persTokenPoints(r) } : {}) };
+    const tabs = Object.entries(lists).map(([id, items]) => { const due = items.filter(item => item.level !== "good"); return { id, label: this.t(names[id]), count: due.length, tone: due.some(item => item.level === "now") ? "red" : due.length ? "warn" : "" }; });
+    const tab = this.viewTabOf("persons", tabs, "people"), items = lists[tab], tokens = tab === "tokens", days = this.formatNumber((tokens ? r.token_days : r.quiet_days) ?? 90), n = v => this.formatNumber(v.length);
+    this._wlId = `wl_persons_${tab}`;
+    return this.worklist({
+      ...page, tabs, tab, items, sub: this.t(r.accounts ? "persSub" : "persSubBare", { persons: n(r.persons), accounts: n(r.accounts || []), phones: n(r.phones) }),
+      title: this.t(tokens ? "persAskTokens" : "persAsk"), hint: this.t(tokens ? "persAskTokensHint" : "persAskHint"), empty: this.t(tokens ? "secNoTokens" : "persNone"),
+      levels: tokens ? { now: this.t("persTkNow"), soon: this.t("persTkSoon", { days }), good: this.t("persTkGood", { days }) } : { now: this.t("persLvNow"), soon: this.t("persLvSoon"), good: this.t("persLvGood") },
+      top: r.accounts ? "" : this.notice("warn", this.t("persUnread")), foot: this.howCounted(tokens ? "secTokFootnote" : "persFootnote", { days }),
+      ...(tokens ? this.persTokenOptions() : this.persOptions(items, r)),
+    });
+  }
+
+  // Everything that does not fit about a person or an account, the most important first.
+  persWhy(p) { return this.personStates(p).map(s => (s === "nomfa" && !p.user.local_only ? "nomfa_out" : s)).sort((a, b) => PERS_ORDER.indexOf(a) - PERS_ORDER.indexOf(b)); }
+  persWhyName(s) { return this.t(s === "token" ? "secFindT_tokens" : ["nomfa", "nomfa_out", "inactive"].includes(s) ? `secFindT_${s}` : `persFindT_${s}`); }
+
+  // The one button of the open point, and what it does.
+  persAction(p, why) {
+    const button = (label, attr, hint) => `<div class="fxdo"><button type="button" class="btn primary" ${attr}>${this.t(label)}</button><p>${this.t(hint)}</p></div>`;
+    const person = hint => button("fixWay_open_person", 'data-ha-path="/config/person"', hint);
+    if (why === "tracker") {
+      const key = p.trackers.map(x => x.finding).find(k => k && this.findingByKey(k));
+      if (!key) return person("persDoTracker");
+      const hand = this.byHandGone(this.findingByKey(key));
+      return button(hand ? "fixWay_person_yaml" : "fixWay_replace_tracker", `data-fix-open="${this.esc(key)}"`, hand ? "persDoYaml" : "persDoTracker");
+    }
+    if (why === "account_gone") return person(p.yaml ? "persDoGoneYaml" : "persDoGone");
+    if (why === "account_off") return button("plvMenu", `data-person-leaves="${this.esc(p.id)}"`, "persDoLeaves");
+    if (why === "old_phone" && this.phoneSwapFits(p)) return button("nphMenu", `data-phone-swap="${this.esc(p.id)}"`, "persDoSwap");
+    if (why === "old_phone" || why === "silent") return person(why === "silent" ? "persDoSilent" : "persDoPhone");
+    if (why === "token") return button("persShowTokens", 'data-view-tab="persons|tokens"', "persDoTokens");
+    return button("secOpenUsers", 'data-ha-path="/config/users"', why === "inactive" ? "persDoInactive" : "persDoMfa");
+  }
+
+  persPoints(r) {
+    const people = this.personRows(r).map(p => {
+      const why = this.persWhy(p), first = why[0], roles = p.user ? this.accountRoles(p.user) : [], key = `entity:${p.id}`;
+      const kind = roles.join(", ") || this.persNoUser(p);
+      return {
+        id: p.id, level: !first ? "good" : PERS_NOW.includes(first) ? "now" : "soon", order: (first ? PERS_ORDER.indexOf(first) : PERS_ORDER.length) * 2 + (p.person ? 0 : 1), icon: p.person ? "mdi:account-outline" : "mdi:account-key-outline",
+        name: p.name, p, why, roles, role: p.user ? (p.user.admin ? "admin" : "user") : "none", object: p.person && this.findObject(key) ? key : "",
+        line: this.esc(why.length ? why.map(w => this.persWhyName(w)).join(" · ") : this.t(p.person ? "persFits" : !p.user.logins && p.user.token_count ? "persOnlyTokens" : "persOnlyAccount")), value: "", unit: roles[0] || kind,
+        search: [p.name, p.id, p.user?.name, ...roles, ...p.phones.map(x => x.name), ...p.trackers.map(x => x.entity_id)].join(" "), menu: () => this.rowMenuHtml(this.personMenu(p)),
+        detail: () => ({
+          figure: kind, what: why.length ? why.map(w => this.t(`persWhat_${w}`)) : this.t("persWhatFine"), means: first ? this.t(`persMeans_${first}`) : "", actionHtml: first ? this.persAction(p, first) : "",
+          extra: `<div class="fxq"><h3>${this.t("persBelongs")}</h3><div class="incdetail perchain">${this.personChain(p)}</div></div>`,
+        }),
+      };
+    });
+    const views = (r.hidden_views || []).map(v => {
+      const key = `dashboard:${v.dashboard}`, known = this.findObject(key), attr = known ? `data-object="${this.esc(key)}"` : 'data-ha-path="/config/lovelace/dashboards"', label = known ? "polOpenObject" : "openInHA";
+      return {
+        id: `view:${v.dashboard}|${v.view}`, level: "soon", order: PERS_ORDER.indexOf("views") * 2, icon: "mdi:view-dashboard-outline", name: v.view, why: ["views"], role: "", line: this.esc(this.persWhyName("views")), value: "", unit: known?.name || v.dashboard, search: `${v.view} ${v.dashboard} ${known?.name || ""}`,
+        menu: () => this.rowMenuHtml([["mdi:open-in-new", label, attr]]),
+        detail: () => ({ figure: known?.name || v.dashboard, what: this.t("persWhat_views"), means: this.t("persMeans_views"), actionHtml: `<div class="fxdo"><button type="button" class="btn primary" ${attr}>${this.t(label)}</button><p>${this.t("persDoViews")}</p></div>` }),
+      };
+    });
+    return this.accSorted([...people, ...views]);
+  }
+
+  persOptions(items, r) {
+    const admins = (r.accounts || []).filter(u => u.active && u.admin), bare = admins.filter(u => !u.mfa), safe = admins.length - bare.length, users = new Map((r.accounts || []).map(u => [u.id, u.name]));
+    const mfa = admins.length ? this.wlCard(this.t("persCardMfa"), this.t("persCardMfaSub"), `<div class="ovcbody">${this.ovFigure(this.t("secState", { n: this.formatNumber(safe), total: this.formatNumber(admins.length) }), this.t("persMfaSafe"))}${this.wlBar((100 * safe) / admins.length, bare.length ? "red" : "ok")}</div>${bare.length ? `<p class="factnote">${this.esc(this.t("persMfaWithout", { names: bare.map(u => u.name).join(", ") }))}</p>` : ""}`) : "";
+    // The longest silent first, then those that are not watched or switched off.
+    const rank = { quiet: 0, unknown: 1, off: 2, ok: 3 }, sorted = [...r.phones].sort((a, b) => rank[a.state] - rank[b.state] || (b.days || 0) - (a.days || 0) || a.name.localeCompare(b.name));
+    const phones = sorted.length ? this.wlCard(this.t("persCardPhones"), this.t("persCardPhonesSub"), `<div class="perchain">${sorted.slice(0, PERS_PHONES).map(x => `<div class="row static"><span class="row-text"><strong>${this.esc(x.name)}</strong><small>${this.esc(users.get(x.account_id) || "")}</small></span>${this.persPhonePill(x)}</div>`).join("")}</div>` + (sorted.length > PERS_PHONES ? `<p class="factnote">${this.t("fxMoreN", { n: this.formatNumber(sorted.length - PERS_PHONES) })}</p>` : "")) : "";
+    const has = [...new Set(items.flatMap(item => item.why))].sort((a, b) => PERS_ORDER.indexOf(a) - PERS_ORDER.indexOf(b));
+    return {
+      side: mfa + phones,
+      filters: [
+        ...(r.accounts ? [{ name: "role", label: "secColRole", all: this.t("persAllRole"), options: [["admin", this.t("secRoleAdmin")], ["user", this.t("secRoleUser")], ["none", this.t("persNoAccount")]] }] : []),
+        { name: "state", label: "sortStatus", all: this.t("persAllState"), options: [...has.map(s => [s, this.persWhyName(s)]), ["ok", this.t("persS_ok")]] },
+      ],
+      filterFns: { role: (item, v) => item.role === v, state: (item, v) => (v === "ok" ? !item.why.length : item.why.includes(v)) },
+      exporter: {
+        name: "persons-accounts", header: [this.t("persColName"), this.t("secColAccount"), this.t("secColRole"), this.t("secColMfa"), this.t("secColLogin"), this.t("persPhone"), this.t("missing_tracker"), this.t("sortStatus")],
+        rows: list => list.map(({ p, name, roles, why }) => [name, p?.user?.name || "", (roles || []).join("; "), p?.user ? this.t(p.user.mfa ? "secMfaOn" : "secMfaOff") : "", p?.user?.last_login || "", (p?.phones || []).map(x => x.name).join("; "), (p?.trackers || []).map(x => x.entity_id).join("; "), why.map(w => this.persWhyName(w)).join("; ") || this.t("persS_ok")]),
+      },
+    };
+  }
+
+  // A token has no id of its own: two of the same name, account and time are told apart by their place.
+  persTokenPoints(r) {
+    const seen = new Map(), me = this._hass?.user?.id, old = this.t("secTokOld", { days: this.formatNumber(r.token_days ?? 90) });
+    return this.accSorted(r.tokens.map(x => {
+      const base = [x.account_id, x.name, x.created].join("|"), twin = seen.get(base) || 0, days = this.t("secTokDays", { n: this.formatNumber(x.days) }), dead = !x.account_active, mine = Boolean(me) && x.account_id === me;
+      const path = `data-ha-path="${mine ? "/profile/security" : "/config/users"}"`, hint = dead ? this.t("secTokDead") : x.old ? old : "";
+      seen.set(base, twin + 1);
+      return {
+        id: twin ? `${base}|${twin}` : base, level: dead ? "now" : x.old ? "soon" : "good", order: -x.days, icon: "mdi:key-chain-variant", name: x.name, x, note: hint, line: this.esc(`${this.t("secColAccount")}: ${x.account}`), value: days, unit: dead ? this.t("secRoleOff") : "", search: `${x.name} ${x.account}`,
+        menu: () => this.rowMenuHtml([["mdi:open-in-new", mine ? "persOpenProfile" : "secOpenUsers", path]]),
+        detail: () => ({
+          figure: "", what: this.t(dead ? "persTkWhatDead" : "persTkWhat", { account: this.esc(x.account) }), means: dead ? this.t("persTkMeansDead") : x.old ? this.t("persTkMeansOld") : "",
+          actionHtml: hint ? `<div class="fxdo"><button type="button" class="btn primary" ${path}>${this.t(mine ? "persOpenProfile" : "secOpenUsers")}</button><p>${this.t(mine ? "persTkDoMine" : "persTkDo")}</p></div>` : "",
+          facts: [[this.t("secColAccount"), this.esc(x.account)], [this.t("secColAge"), this.esc(days), Boolean(hint)], [this.t("persTkCreated"), x.created ? this.esc(this.formatDay(x.created)) : ""]],
+        }),
+      };
+    }));
+  }
+
+  persTokenOptions() {
+    return { exporter: { name: "long-lived-tokens", header: [this.t("secColToken"), this.t("secColAccount"), this.t("secColAge"), this.t("secColHint")], rows: list => list.map(({ x, note }) => [x.name, x.account, x.days, note]) } };
+  }
+}
+
+Object.assign(TEXT.de, {
+  persSub: "Personen: {persons} · Konten: {accounts} · Handys: {phones}", persSubBare: "Personen: {persons} · Handys: {phones}", persAsk: "Bei wem passt etwas nicht?", persAskHint: "Personen mit Konto, Handys und Trackern, nie ein Standort", persAskTokens: "Welche Tokens brauchst du noch?", persAskTokensHint: "Dauerhafte Zugänge ohne Passwort, älteste zuerst",
+  persLvNow: "Zugang unsicher, Tracker oder Konto fehlt", persLvSoon: "Altes Handy, Konto oder Token", persLvGood: "Konto, Handy und Tracker passen", persTkNow: "Konto ist abgeschaltet", persTkSoon: "Älter als {days} Tage", persTkGood: "Jünger als {days} Tage",
+  persUnread: "Konten und Tokens lassen sich gerade nicht lesen. Ob ein Konto fehlt oder unsicher ist, steht hier deshalb nicht.", persFits: "Nichts Auffälliges", persBelongs: "Was dazugehört",
+  persWhatFine: "Hier ist nichts zu tun.", persWhat_tracker: "Ein eingetragener Tracker existiert nicht mehr.", persWhat_account_gone: "Das Konto dieser Person gibt es nicht mehr.", persWhat_nomfa_out: "Dieses Admin-Konto darf sich auch von außen anmelden und hat keinen zweiten Faktor.", persWhat_nomfa: "Dieses Admin-Konto hat keinen zweiten Faktor. Anmelden geht nur im Heimnetz.",
+  persWhat_account_off: "Das Konto ist abgeschaltet, die Person wird aber noch verwendet.", persWhat_old_phone: "Ein altes Handy ist noch eingetragen, ein anderes meldet sich.", persWhat_silent: "Kein Handy dieser Person meldet sich noch.", persWhat_inactive: "Dieses Konto hat sich lange nicht angemeldet.", persWhat_token: "Ein Langzeit-Token dieses Kontos ist alt oder wirkungslos.", persWhat_views: "Diesen Teil des Dashboards dürfen nur Konten sehen, die es nicht mehr gibt.",
+  persMeans_tracker: "Home Assistant erkennt vielleicht nicht mehr, ob diese Person zu Hause ist.", persMeans_account_gone: "Die Person lässt sich keinem Konto mehr zuordnen.", persMeans_nomfa_out: "Wer das Passwort kennt und deine Adresse erreicht, steuert dein ganzes Haus.", persMeans_nomfa: "Wer das Passwort kennt und in deinem Netz ist, steuert dein ganzes Haus.",
+  persMeans_account_off: "Wohnt die Person nicht mehr hier, kannst du alles in einem Durchgang aufräumen.", persMeans_old_phone: "Meldungen gehen vielleicht noch an das alte Handy.", persMeans_silent: "Home Assistant weiß dann vielleicht nicht, ob diese Person zu Hause ist.", persMeans_inactive: "Ein Konto, das niemand nutzt, ist ein unnötiger Zugang.", persMeans_token: "Home Assistant merkt sich nicht, ob das Token noch benutzt wird.", persMeans_views: "Er steht noch im Dashboard, aber niemand sieht ihn.",
+  persDoTracker: "Dort wählst du den neuen Tracker.", persDoYaml: "Die Person steht in einer YAML-Datei. Du änderst sie dort von Hand, die Schritte stehen dabei.", persDoGone: "Dort gibst du der Person ein anderes Konto.", persDoGoneYaml: "Die Person steht in einer YAML-Datei. Ändere dort user_id von Hand.", persDoLeaves: "Housekeeper führt dich Schritt für Schritt.", persDoSwap: "Housekeeper stellt vom alten auf das neue Handy um.", persDoPhone: "Dort nimmst du den alten Tracker heraus.",
+  persDoSilent: "Prüfe zuerst auf dem Handy, ob die Companion App noch angemeldet ist.", persDoTokens: "Dort siehst du alle Tokens mit ihrem Alter.", persDoInactive: "Dort kannst du das Konto abschalten oder entfernen.", persDoMfa: "Zwei-Faktor schaltet die Person selbst in ihrem Profil ein. Hier kannst du das Konto auf das Heimnetz beschränken.", persDoViews: "Ändere im Dashboard die Sichtbarkeit oder entferne den Teil.",
+  persCardMfa: "Zwei-Faktor der Admins", persCardMfaSub: "Wer alles darf, sollte doppelt gesichert sein", persMfaSafe: "Admins haben einen zweiten Faktor", persMfaWithout: "Ohne: {names}", persCardPhones: "Handys", persCardPhonesSub: "Ob sie sich noch melden",
+  persTkWhat: "Mit diesem Token meldet sich etwas ohne Passwort als „{account}“ an.", persTkWhatDead: "Das Konto „{account}“ ist abgeschaltet, das Token wirkt deshalb nicht.", persTkMeansDead: "Schaltest du das Konto wieder ein, gilt auch das Token wieder.", persTkMeansOld: "Home Assistant merkt sich nicht, ob es noch benutzt wird. Weißt du nicht mehr, wofür es da ist, lösche es.",
+  persTkDo: "Löschen geht nur im Profil des Kontos, unter Sicherheit.", persTkDoMine: "Dort kannst du das Token löschen.", persTkCreated: "Angelegt", persOpenProfile: "Dein Profil öffnen",
+});
+Object.assign(TEXT.en, {
+  persSub: "Persons: {persons} · accounts: {accounts} · phones: {phones}", persSubBare: "Persons: {persons} · phones: {phones}", persAsk: "Where does something not fit?", persAskHint: "Persons with account, phones and trackers, never a location", persAskTokens: "Which tokens do you still need?", persAskTokensHint: "Permanent access without a password, oldest first",
+  persLvNow: "Access unsafe, tracker or account missing", persLvSoon: "Old phone, account or token", persLvGood: "Account, phone and tracker fit", persTkNow: "Account is switched off", persTkSoon: "Older than {days} days", persTkGood: "Younger than {days} days",
+  persUnread: "Accounts and tokens cannot be read right now. So this page does not say whether an account is missing or unsafe.", persFits: "Nothing unusual", persBelongs: "What belongs to it",
+  persWhatFine: "There is nothing to do here.", persWhat_tracker: "A tracker listed here no longer exists.", persWhat_account_gone: "The account of this person no longer exists.", persWhat_nomfa_out: "This admin account may also sign in from outside and has no second factor.", persWhat_nomfa: "This admin account has no second factor. It can only sign in at home.",
+  persWhat_account_off: "The account is switched off, but the person is still used.", persWhat_old_phone: "An old phone is still listed while another one reports.", persWhat_silent: "No phone of this person reports any more.", persWhat_inactive: "This account has not signed in for a long time.", persWhat_token: "A long-lived token of this account is old or has no effect.", persWhat_views: "Only accounts that no longer exist may see this part of the dashboard.",
+  persMeans_tracker: "Home Assistant may no longer notice whether this person is at home.", persMeans_account_gone: "The person can no longer be matched to an account.", persMeans_nomfa_out: "Whoever knows the password and can reach your address controls your whole home.", persMeans_nomfa: "Whoever knows the password and is in your network controls your whole home.",
+  persMeans_account_off: "If the person no longer lives here, you can clear up everything in one go.", persMeans_old_phone: "Notifications may still go to the old phone.", persMeans_silent: "Home Assistant may then not know whether this person is at home.", persMeans_inactive: "An account nobody uses is an unnecessary way in.", persMeans_token: "Home Assistant does not record whether the token is still used.", persMeans_views: "It is still in the dashboard, but nobody sees it.",
+  persDoTracker: "There you pick the new tracker.", persDoYaml: "The person is in a YAML file. You change it there by hand; the steps are shown.", persDoGone: "There you give the person another account.", persDoGoneYaml: "The person is in a YAML file. Change user_id there by hand.", persDoLeaves: "Housekeeper guides you step by step.", persDoSwap: "Housekeeper moves everything from the old phone to the new one.", persDoPhone: "There you take out the old tracker.",
+  persDoSilent: "First check on the phone whether the companion app is still signed in.", persDoTokens: "There you see all tokens with their age.", persDoInactive: "There you can switch the account off or remove it.", persDoMfa: "The person switches two-factor on in their own profile. Here you can limit the account to the home network.", persDoViews: "Change the visibility in the dashboard or remove the part.",
+  persCardMfa: "Two-factor of the admins", persCardMfaSub: "Whoever may do everything should be secured twice", persMfaSafe: "admins have a second factor", persMfaWithout: "Without: {names}", persCardPhones: "Phones", persCardPhonesSub: "Whether they still report",
+  persTkWhat: "With this token, something signs in as “{account}” without a password.", persTkWhatDead: "The account “{account}” is switched off, so the token has no effect.", persTkMeansDead: "If you switch the account on again, the token works again too.", persTkMeansOld: "Home Assistant does not record whether it is still used. If you no longer know what it is for, delete it.",
+  persTkDo: "It can only be deleted in the profile of the account, under Security.", persTkDoMine: "There you can delete the token.", persTkCreated: "Created", persOpenProfile: "Open your profile",
+});
 
 // User-selected direct dependencies of important home functions.
 const MONITOR_MEMBER_TYPES = ["entity", "device", "automation", "config_entry", "scene", "script", "app"];
@@ -36081,7 +36233,7 @@ class HAHousekeeperPanel extends HTMLElement {
 }
 
 // Mix the grouped methods into the panel element and register it.
-for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, FindingsListMixin, FindingsSideMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, MaintenanceNewMixin, ReliabilityMixin, ReliabilityNewMixin, RunsMixin, RunsNewMixin, StormsMixin, RecorderNewMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, PoliciesNewMixin, SearchMixin, SearchPagesMixin, LayoutMixin, WorklistMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, BatteriesNewMixin, ExposureNewMixin, DataflowNewMixin, SecretsNewMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin]) {
+for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, FindingsListMixin, FindingsSideMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, MaintenanceNewMixin, ReliabilityMixin, ReliabilityNewMixin, RunsMixin, RunsNewMixin, StormsMixin, RecorderNewMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, PoliciesNewMixin, SearchMixin, SearchPagesMixin, LayoutMixin, WorklistMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, BatteriesNewMixin, ExposureNewMixin, DataflowNewMixin, SecretsNewMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PersonsNewMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin]) {
   for (const name of Object.getOwnPropertyNames(mixin.prototype)) {
     if (name !== "constructor") Object.defineProperty(HAHousekeeperPanel.prototype, name, Object.getOwnPropertyDescriptor(mixin.prototype, name));
   }

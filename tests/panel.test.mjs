@@ -12862,3 +12862,50 @@ test("credentials name each integration once with its most urgent reason and nev
   el.wlOpen = ""; el.viewTab = { secrets: "findings" }; el.lvState("wl_secrets_list", "rank", "asc").f = { reach: ["unknown"] };
   page(); assert.deepEqual(el._wlNav.map(i => i.id), ["gap"]);
 });
+
+test("persons stand once with everything that does not fit", async () => {
+  const { el } = systemPanel("en");
+  el.prefs = { ...el.prefs, pages: "new" }; el._fxMode = "wide"; el.render = () => {}; el.view = "persons";
+  const gone = (key, who, yaml) => ({ key, rule_id: "entity.missing_tracker", object_id: who, classification: "broken_reference", topic: "broken_references", affected_object: "device_tracker.old", suggestions: [], evidence: [{ location: "device_trackers", person_yaml: yaml }] });
+  el.data = { ...DATA, objects: [], findings: [gone("k1", "person.anna", false), gone("k2", "person.yan", true)] };
+  const user = (id, extra = {}) => ({ id, name: id, active: true, owner: false, admin: false, local_only: false, mfa: false, logins: true, last_login: null, inactive: false, token_count: 0, ...extra });
+  const person = (id, extra = {}) => ({ entity_id: `person.${id}`, name: id, yaml: false, account_id: `u_${id}`, trackers: [], phones: [], used: {}, flags: [], ...extra });
+  const phone = (entry_id, state, days = null) => ({ entry_id, device_id: `d_${entry_id}`, name: entry_id, account_id: "u_ben", state, days, notify: null, notify_used: 0 });
+  const token = (name, account_id, days, extra = {}) => ({ name, account: account_id, account_id, account_active: true, created: "2025-01-01T00:00:00+00:00", days, old: days >= 90, ...extra });
+  const tracker = finding => ({ entity_id: "device_tracker.old", present: false, phone: null, finding });
+  const report = {
+    quiet_days: 30, token_days: 90, hidden_views: [{ dashboard: "lovelace", view: "Kids" }],
+    persons: [person("fine", { account_id: null }), person("ben", { phones: ["pa", "pb", "pc", "pd"], flags: ["old_phone"] }), person("anna", { trackers: [tracker("k1")], flags: ["tracker"] }), person("yan", { yaml: true, account_id: null, trackers: [tracker("k2")], flags: ["tracker"] })],
+    phones: [phone("pa", "ok"), phone("pb", "quiet", 48), phone("pc", "off"), phone("pd", "unknown")],
+    accounts: [user("u_anna", { admin: true }), user("u_ben", { admin: true, mfa: true }), user("u_home", { admin: true, local_only: true })],
+    tokens: [token("new", "u_anna", 3), token("same", "u_anna", 200), token("same", "u_anna", 200), token("dead", "u_off", 5, { account_active: false })],
+  };
+  const st = el.sysState("persons"); st.requested = true; st.data = report; st.at = "2026-12-26T10:00:00Z";
+  const page = () => el.personsView(), open = id => { el.wlOpen = id; return page(); }, ids = level => [...el._wlNav].filter(i => i.level === level).map(i => i.id);
+  // The former tab with what to check opens the list; a view only for deleted accounts is a point of its own.
+  el.viewTab = { persons: "findings" };
+  let html = page();
+  assert.deepEqual([ids("now"), ids("soon"), ids("good")], [["person.anna", "person.yan"], ["person.ben", "user:u_home", "view:lovelace|Kids"], ["person.fine"]]);
+  html = open("person.anna");
+  for (const why of ["tracker", "nomfa_out", "token"]) assert.ok(html.includes(el.t(`persWhat_${why}`)), why);
+  assert.ok(html.includes('class="btn primary" data-fix-open="k1"') && html.includes(el.t("fixWay_replace_tracker")));
+  assert.ok(open("person.yan").includes(`data-fix-open="k2">${el.t("fixWay_person_yaml")}`));
+  html = open("person.ben");
+  const states = ["ok", "quiet", "off", "unknown"].map(s => el.t(`persP_${s}`, { n: 48 }));
+  assert.equal(new Set(states).size, 4);
+  assert.ok(states.every(s => html.includes(s)) && !el.t("persP_unknown").includes("48"));
+  assert.ok(html.includes('class="btn primary" data-phone-swap="person.ben"'));
+  assert.ok(html.includes(el.t("persCardMfa")) && html.includes(el.t("secState", { n: 1, total: 3 })) && html.includes("u_anna, u_home"));
+  // The assistants keep the full width, and closing them leads back to the page.
+  el.phoneSwap = {}; el.phoneSwapView = () => "SWAP"; assert.ok(page().includes("SWAP")); el.phoneSwap = null;
+  el.personLeaves = {}; el.personLeavesView = () => "LEAVES"; assert.ok(page().includes("LEAVES")); el.personLeaves = null;
+  assert.ok(page().includes("wlpage"));
+  // Tokens: two of the same name stay two, the oldest first, one without effect before them.
+  el.viewTab.persons = "tokens"; el.wlOpen = ""; page();
+  assert.deepEqual([...el._wlNav].map(i => [i.name, i.level]), [["dead", "now"], ["same", "soon"], ["same", "soon"], ["new", "good"]]);
+  assert.equal(new Set(el._wlNav.map(i => i.id)).size, 4);
+  // Accounts that cannot be read are not "gone", and nothing is said about two-factor.
+  st.data = { ...report, accounts: null, tokens: null };
+  html = open("person.ben");
+  assert.ok(html.includes(el.t("persUnread")) && !html.includes(el.t("persCardMfa")) && !html.includes('data-view-tab="persons|tokens"') && !html.includes(el.t("persAccountUnknown")));
+});

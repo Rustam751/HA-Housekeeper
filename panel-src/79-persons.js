@@ -157,9 +157,16 @@ class PersonsMixin {
     ];
   }
 
+  // Accounts that cannot be read are not accounts that are gone.
+  persRead() { return Boolean(this.sysState("persons").data?.accounts); }
+  persNoUser(p) { return this.t(!p.account_id ? "persNoAccount" : this.persRead() ? "persAccountUnknown" : "unreadable"); }
+  persPhoneState(x) { return [this.t(`persP_${x.state}`, { n: this.formatNumber(x.days || 0) }), { ok: "ok", quiet: "warn" }[x.state] || "mute"]; }
+  persPhonePill(x) { const [text, tone] = this.persPhoneState(x); return `<span class="pill ${tone}">${this.esc(text)}</span>`; }
+
   personStateName(state) { return this.t(state === "nomfa" ? "secStateNoMfa" : state === "inactive" ? "secStateInactive" : `persS_${state}`); }
 
   personsView() {
+    if (!this.isClassic() && !this.phoneSwap && !this.personLeaves) return this.personsViewNew();
     return this.sysFrame("persons", "persLoading", (r, head) => {
       if (this.phoneSwap) return this.phoneSwapView(r);
       if (this.personLeaves) return this.personLeavesView(r);
@@ -201,7 +208,7 @@ class PersonsMixin {
     ].filter(Boolean);
     const columns = [
       { key: "name", label: "persColName", cell: p => `<div class="statcell">${this.expandBtn("data-inc-more", fold(p), isOpen(p), this.t(isOpen(p) ? "incClose" : "incOpen"))}<ha-icon class="incicon" icon="${p.person ? "mdi:account-outline" : "mdi:account-key-outline"}"></ha-icon><div><strong>${this.esc(p.name)}</strong><small class="u-dim u-block">${this.esc(origin(p))}</small></div></div>` },
-      { key: "account", label: "secColAccount", sortable: false, cell: p => (p.user ? `${this.accPills(roles(p))}<small class="u-dim u-block">${this.esc(this.t("secColMfa"))}: ${this.t(p.user.mfa ? "secMfaOn" : "secMfaOff")}</small>` : `<span class="muted">${this.t(p.account_id ? "persAccountUnknown" : "persNoAccount")}</span>`) },
+      { key: "account", label: "secColAccount", sortable: false, cell: p => (p.user ? `${this.accPills(roles(p))}<small class="u-dim u-block">${this.esc(this.t("secColMfa"))}: ${this.t(p.user.mfa ? "secMfaOn" : "secMfaOff")}</small>` : `<span class="muted">${this.persNoUser(p)}</span>`) },
       { key: "things", label: "persColThings", sortable: false, cell: p => { const [first, ...rest] = things(p); return `${this.esc(first)}${rest.length ? `<small class="u-dim u-block">${this.esc(rest.join(" · "))}</small>` : ""}`; } },
       { key: "state", label: "sortStatus", dir: "asc", cell: p => states(p).map(s => `<span class="pill ${PERSON_STATES[s]}">${this.esc(this.personStateName(s))}</span>`).join(" ") || `<span class="pill ok">${this.t("persS_ok")}</span>` },
       { key: "menu", label: "rowMenu", menu: true, narrow: true, sortable: false, cell: p => this.rowMenuHtml(this.personMenu(p)) },
@@ -246,9 +253,9 @@ class PersonsMixin {
     const u = p.user, login = u && (!u.logins && u.token_count ? this.t("secLoginTokens") : u.last_login ? this.formatDate(u.last_login) : this.t("secLoginNever"));
     const account = u
       ? line(this.t("secColAccount"), this.esc(u.name), this.esc([...this.accountRoles(u), `${this.t("secColMfa")}: ${this.t(u.mfa ? "secMfaOn" : "secMfaOff")}`, `${this.t("secColLogin")}: ${login}`].join(" · ")), u.active ? "" : this.t("secRoleOff"), "warn")
-      : line(this.t("secColAccount"), this.t(p.account_id ? "persAccountUnknown" : "persNoAccount"), "", p.account_id ? this.t("missing") : "", "red");
+      : line(this.t("secColAccount"), this.persNoUser(p), "", p.account_id && this.persRead() ? this.t("missing") : "", "red");
     const name = x => (x.device_id && this.findObject(`device:${x.device_id}`) ? `<button class="link" data-object="${this.esc(`device:${x.device_id}`)}">${this.esc(x.name)}</button>` : this.esc(x.name));
-    const phones = p.phones.map(x => line(this.t("persPhone"), name(x), x.notify ? this.esc([`${this.t("persNotify")}: ${x.notify}`, x.notify_used ? this.t("persCallers", { n: this.formatNumber(x.notify_used) }) : ""].filter(Boolean).join(" · ")) : "", this.t(`persP_${x.state}`, { n: this.formatNumber(x.days || 0) }), { ok: "ok", quiet: "warn" }[x.state] || "mute")).join("");
+    const phones = p.phones.map(x => line(this.t("persPhone"), name(x), x.notify ? this.esc([`${this.t("persNotify")}: ${x.notify}`, x.notify_used ? this.t("persCallers", { n: this.formatNumber(x.notify_used) }) : ""].filter(Boolean).join(" · ")) : "", ...this.persPhoneState(x))).join("");
     const trackers = p.trackers.map(x => {
       const f = x.finding && this.findingByKey(x.finding);
       return line(this.t("missing_tracker"), this.esc(x.entity_id), f ? this.esc(this.suggestText(f)) : "", this.t(x.present ? "persPresent" : "missing"), x.present ? "ok" : f ? "red" : "warn");
