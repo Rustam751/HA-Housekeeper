@@ -323,16 +323,14 @@ class MarksMixin {
     if (key) this.selected = this.findObject(key) || null;
   }
 
-  async commitMark() {
-    const f = this.markForm;
-    if (!f || f.busy) return;  // a double click sends it once
+  // What is sent to save the note of a form.
+  markMessage(f) {
     const [object_type, ...rest] = f.key.split(":");
     const msg = { type: "ha_housekeeper/mark_set", object_type, object_id: rest.join(":"), kind: f.kind, reason: f.reason.trim() };
     if (Number(f.days)) msg.days = Number(f.days);
     if (this.markLasting(f.kind, f.key) && !f.wmode) msg.unseen_days = Number(f.unseen);
     if (f.kind === "replaced" && f.target.trim()) msg.target = f.target.trim();
     if (f.kind !== "keep" && f.wmode) {
-      if (f.wmode === "time" && f.from === f.to) { f.error = this.t("markWindowSame"); this.render(); return; }
       msg.window = f.wmode === "sun" ? { mode: "sun" } : { mode: "time", from: f.from, to: f.to };
       msg.grace_minutes = Number(f.grace);
     }
@@ -340,6 +338,14 @@ class MarksMixin {
       msg.auto_clear = true;
       msg.grace_minutes = Number(f.grace);
     }
+    return msg;
+  }
+
+  async commitMark() {
+    const f = this.markForm;
+    if (!f || f.busy) return;  // a double click sends it once
+    if (f.kind !== "keep" && f.wmode === "time" && f.from === f.to) { f.error = this.t("markWindowSame"); this.render(); return; }
+    const msg = this.markMessage(f);
     f.busy = true;
     try {
       await this._hass.callWS(msg);

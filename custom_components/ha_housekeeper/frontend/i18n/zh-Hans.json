@@ -8925,5 +8925,11 @@
 "tourAnsweredAt": "回答于 {date}",
 "tourUntil": "将于 {date} 再次出现。",
 "tourToOpen": "继续处理未回答的卡片",
-"tourKeys": "数字键 1 到 {n} 可回答"
+"tourKeys": "数字键 1 到 {n} 可回答",
+"tourNormalYes": "是的，这是正常的",
+"tourNormalHint": "设置备注“{note}”。之后 Housekeeper 不再报告该设备。",
+"tourOtherNote": "其他备注",
+"tourAllNormal": "全部 {n} 个都正常",
+"tourAllNormalTitle": "全部 {n} 个设备都正常吗？",
+"tourAllNormalText": "这 {n} 个设备会得到备注“{note}”，之后不再报告：{names}。"
 }

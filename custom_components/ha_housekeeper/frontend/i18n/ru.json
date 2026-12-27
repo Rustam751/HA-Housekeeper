@@ -10340,5 +10340,11 @@
 "tourAnsweredAt": "Ответ дан {date}",
 "tourUntil": "Вернётся {date}.",
 "tourToOpen": "Дальше к открытым карточкам",
-"tourKeys": "Клавиши 1–{n} отвечают"
+"tourKeys": "Клавиши 1–{n} отвечают",
+"tourNormalYes": "Да, это нормально",
+"tourNormalHint": "Ставит заметку «{note}». После этого Housekeeper не сообщает об устройстве.",
+"tourOtherNote": "Другая заметка",
+"tourAllNormal": "Все в норме ({n})",
+"tourAllNormalTitle": "Все устройства в норме ({n})?",
+"tourAllNormalText": "Эти устройства ({n}) получат заметку «{note}», и о них больше не сообщается: {names}."
 }

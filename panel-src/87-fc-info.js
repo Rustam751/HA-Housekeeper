@@ -168,8 +168,8 @@ class FcInfoMixin {
 
   fcPhone() { try { return Boolean(globalThis.matchMedia?.("(max-width:600px)").matches); } catch (_) { return false; } }
 
-  fcRowList(id, rows) {
-    const shown = this.fcPhone() ? FC_ROWS_PHONE : FC_ROWS_SHOWN;
+  fcRowList(id, rows, most = FC_ROWS_SHOWN) {
+    const shown = this.fcPhone() ? FC_ROWS_PHONE : most;
     if (rows.length <= shown + 1) return `<div class="fcitems">${rows.join("")}</div>`;
     return `<div class="fcitems">${rows.slice(0, shown).join("")}<details class="fcitemsrest" data-fc-rows="${this.esc(id)}"${this.fcRowsOpen === id ? " open" : ""}><summary>${this.t("fcRowsMore", { n: this.formatNumber(rows.length - shown) })}</summary>${rows.slice(shown).join("")}</details></div>`;
   }

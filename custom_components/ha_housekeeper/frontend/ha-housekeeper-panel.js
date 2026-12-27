@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"ccad322040"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"c4c1dcc54c"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3f0da3c497"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"ca1c074354"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"4337a44b53"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"2daeb2b232"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"da58b26be5"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"a1c549ee2e"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"3025e84576"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"a936749b4b"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"55aa32d633"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"29eee26d2d"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"574330ef92"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"3a2db6eeb3"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"be52eb6dce"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"99bd88a048"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"d24fa901b4"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"b450200fb3"}];
 
 const TEXT = {
   de: {
@@ -2145,6 +2145,7 @@ class StylesMixin {
       .trrest{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-content:start;justify-items:start}.trrest>*{width:100%;box-sizing:border-box}.trrest>.btn{width:auto}.trrest>[data-fx-chart]:empty{display:none}.trrest h4,.trask h4{margin:0 0 8px;font-size:calc(14px*var(--hk-fs,1))}.trlistbox>p{margin:-4px 0 8px;color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1))}
       .trask .fixgrp{margin:16px 0 6px}.trans{display:flex;align-items:flex-start;gap:10px;box-sizing:border-box;width:100%;min-height:44px;margin:0 0 6px;padding:9px 12px;border:1px solid var(--hk-border);border-radius:10px;background:var(--hk-surface);color:var(--hk-text);font:inherit;text-align:left;text-decoration:none;cursor:pointer}.trans>ha-icon{flex:none;--mdc-icon-size:20px;color:var(--hk-muted);margin-top:1px}.trans>span{flex:1;min-width:0;overflow-wrap:anywhere}.trans b{display:block;font-weight:600;font-size:calc(14px*var(--hk-fs,1))}.trans small{display:block;color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1));line-height:1.4}.trans em{display:inline-block;margin-top:3px;padding:0 7px;border:1px solid var(--hk-border);border-radius:99px;color:var(--hk-muted);font-style:normal;font-size:calc(11.5px*var(--hk-fs,1))}.trans:hover{background:var(--hk-soft)}.trans:focus-visible{outline:2px solid var(--hk-blue);outline-offset:2px}.trans:disabled,.trans[aria-disabled]{opacity:.65;cursor:default}.trans[aria-expanded=true]{border-color:var(--hk-blue);margin-bottom:0;border-radius:10px 10px 0 0}
       .trans.rec{border-color:transparent;background:var(--hk-blue-solid);color:var(--hk-on,#fff)}.trans.rec :is(small,em,ha-icon,kbd){color:inherit;border-color:currentColor}.trans kbd{flex:none;min-width:20px;padding:1px 0;border:1px solid var(--hk-border);border-radius:5px;color:var(--hk-muted);font:inherit;font-size:calc(11.5px*var(--hk-fs,1));text-align:center}.trform{margin:0 0 8px;padding:12px;border:1px solid var(--hk-blue);border-top:0;border-radius:0 0 10px 10px}.trform>.mbtns{margin-top:10px}.fcstack .trwhy{margin:2px 0 0;color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1))}
+      .trnames .fcitems{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}.trnames .fcitems>.fcitem{border-top:0}.trnames .fcitemsrest{grid-column:1/-1}.trnames .fcitemsrest[open]{display:grid;grid-template-columns:inherit}.trallbtn{padding:8px 16px 4px}
       .trmoreways{margin-top:12px}.trmoreways>summary{margin-bottom:6px;padding:6px 0;color:var(--hk-blue-text);font-weight:600;cursor:pointer}.trfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}.trfoot .btn{margin-left:-10px}.trkeys{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}@media(hover:none){.trans kbd,.trkeys{display:none}}
       @container (min-width:760px){.trcard{grid-template-columns:minmax(0,1fr) minmax(300px,380px);grid-template-areas:"head ask" "rest ask";grid-template-rows:auto 1fr;column-gap:24px}.trhead{grid-area:head}.trask{grid-area:ask;padding-left:24px;border-left:1px solid var(--hk-border)}.trrest{grid-area:rest}}
       @container (min-width:1500px){.trcard{grid-template-columns:minmax(0,1fr) minmax(340px,440px);column-gap:32px}.trask{padding-left:32px}}
@@ -14026,16 +14027,14 @@ class MarksMixin {
     if (key) this.selected = this.findObject(key) || null;
   }
 
-  async commitMark() {
-    const f = this.markForm;
-    if (!f || f.busy) return;  // a double click sends it once
+  // What is sent to save the note of a form.
+  markMessage(f) {
     const [object_type, ...rest] = f.key.split(":");
     const msg = { type: "ha_housekeeper/mark_set", object_type, object_id: rest.join(":"), kind: f.kind, reason: f.reason.trim() };
     if (Number(f.days)) msg.days = Number(f.days);
     if (this.markLasting(f.kind, f.key) && !f.wmode) msg.unseen_days = Number(f.unseen);
     if (f.kind === "replaced" && f.target.trim()) msg.target = f.target.trim();
     if (f.kind !== "keep" && f.wmode) {
-      if (f.wmode === "time" && f.from === f.to) { f.error = this.t("markWindowSame"); this.render(); return; }
       msg.window = f.wmode === "sun" ? { mode: "sun" } : { mode: "time", from: f.from, to: f.to };
       msg.grace_minutes = Number(f.grace);
     }
@@ -14043,6 +14042,14 @@ class MarksMixin {
       msg.auto_clear = true;
       msg.grace_minutes = Number(f.grace);
     }
+    return msg;
+  }
+
+  async commitMark() {
+    const f = this.markForm;
+    if (!f || f.busy) return;  // a double click sends it once
+    if (f.kind !== "keep" && f.wmode === "time" && f.from === f.to) { f.error = this.t("markWindowSame"); this.render(); return; }
+    const msg = this.markMessage(f);
     f.busy = true;
     try {
       await this._hass.callWS(msg);
@@ -32718,10 +32725,13 @@ Object.assign(TEXT.en, {
 // from ``fcCardFacts``, ``fcAnswers`` and the ways behind them, the same as in the classic form.
 Object.assign(TEXT.de, {
   tourObject: "Alles zu diesem Objekt", tourMoreWays: "Weitere Möglichkeiten", tourPlanTag: "wird vorgemerkt", tourPageTag: "öffnet eine eigene Seite", tourHaTag: "öffnet Home Assistant", tourSkip: "Überspringen", tourTakeBack: "Antwort zurücknehmen", tourFinal: "Das ist schon ausgeführt oder eingestellt und lässt sich hier nicht zurücknehmen.", tourAnsweredAt: "Beantwortet am {date}", tourUntil: "Kommt am {date} wieder.", tourToOpen: "Weiter mit den offenen Karten", tourKeys: "Zahlentasten 1 bis {n} antworten",
+  tourNormalYes: "Ja, das ist normal", tourNormalHint: "Setzt die Notiz „{note}“. Housekeeper meldet das Gerät dann nicht mehr.", tourOtherNote: "Andere Notiz", tourAllNormal: "Alle {n} sind normal", tourAllNormalTitle: "Sind alle {n} Geräte normal?", tourAllNormalText: "Diese {n} Geräte bekommen die Notiz „{note}“ und werden dann nicht mehr gemeldet: {names}.",
 });
 Object.assign(TEXT.en, {
   tourObject: "Everything about this object", tourMoreWays: "More options", tourPlanTag: "added to the plan", tourPageTag: "opens a page of its own", tourHaTag: "opens Home Assistant", tourSkip: "Skip", tourTakeBack: "Take the answer back", tourFinal: "This has been carried out or set already and cannot be taken back here.", tourAnsweredAt: "Answered on {date}", tourUntil: "Comes back on {date}.", tourToOpen: "Go on with the open cards", tourKeys: "Number keys 1 to {n} answer",
+  tourNormalYes: "Yes, that is normal", tourNormalHint: "Sets the note “{note}”. Housekeeper then no longer reports the device.", tourOtherNote: "Another note", tourAllNormal: "All {n} are normal", tourAllNormalTitle: "Are all {n} devices normal?", tourAllNormalText: "These {n} devices get the note “{note}” and are then no longer reported: {names}.",
 });
+const TOUR_ALL_MOST = 200, TOUR_NAMES = 18; // the history keeps the targets of an entry up to 200
 const TOUR_GUARD_MS = 400; // a second click this soon was meant for the card before
 
 class TourCardsMixin {
@@ -32730,19 +32740,109 @@ class TourCardsMixin {
     this._tourCard = null;
     if (this.fcQueueRun && this.fcPlanKey) return this.fcPlanBlock();
     if (at?.entry) return this.tourDoneCard(at);
-    if (!at?.unit) return null;
-    return `${this.fcPlanBlock()}${this.tourFindingCard(n, at)}`;
+    if (at?.unit) return `${this.fcPlanBlock()}${this.tourFindingCard(n, at)}`;
+    if (at?.often) return this.tourSuggestionCard(at);
+    const error = n === 4 && this.round?.error ? this.notice("warn", this.round.error) : "";
+    if (at?.safe) return `${error}${this.tourSafeCard(at)}`;
+    return at?.row ? `${error}${this.tourRoundCard(at)}` : null;
+  }
+
+  // Stage 2 asks whether it is normal: "Yes" is the note "offline on purpose" with one click, the other kinds fold open.
+  tourNormalAnswers(answers, key, keys) {
+    if (!answers.sort.some(e => e.id === "mark")) return;
+    const mark = answers.sort.find(e => e.id === "mark");
+    Object.assign(mark, { name: this.esc(this.t("tourOtherNote")), hint: "", short: "" });
+    answers.sort.unshift({ id: "normal1", rec: mark.rec, icon: "mdi:check-circle-outline", name: this.esc(this.t("tourNormalYes")), hint: this.t("tourNormalHint", { note: this.t("mark_expected_offline") }), short: this.t("tourNormalHint", { note: this.t("mark_expected_offline") }), run: () => this.tourNormal(key, keys) });
+    mark.rec = false;
+  }
+
+  async tourNormal(key, keys) {
+    if (this.markForm && this.fcMarkCtx) this.markForm = this.fcMarkCtx = null;
+    this.fcMarkOpen(key, keys);
+    return this.fcMarkQuick("expected_offline"); // where it fails, the note stays open with the reason
+  }
+
+  // The devices of stage 2 that can take the note: not the suggestions, not what was skipped.
+  tourNormalUnits() { return this.fcUnits(2).filter(u => { const o = this.findObject(this.findingKey(u[0])); return o?.object_type === "device" && this.fcCanMark(o); }).slice(0, TOUR_ALL_MOST); }
+
+  tourAllNormal() {
+    const units = this.tourNormalUnits(), n = this.formatNumber(units.length), names = units.map(u => this.findObject(this.findingKey(u[0])).name || u[0].object_id);
+    if (!units.length) return;
+    const said = `${names.slice(0, 30).join(", ")}${names.length > 30 ? ` ${this.t("moreItems", { count: this.formatNumber(names.length - 30) })}` : ""}`;
+    this.confirmAsk(this.t("tourAllNormalText", { n, note: this.t("mark_expected_offline"), names: said }), () => this.onlyOnce("tourAllNormal", () => this.tourAllNormalRun(units)), { title: this.t("tourAllNormalTitle", { n }), yes: this.t("tourAllNormal", { n }), danger: false });
+  }
+
+  // One note per device, one entry in the history for all that got it, so one "Undo" takes them all back.
+  async tourAllNormalRun(units) {
+    const done = [], targets = [];
+    let last = null;
+    for (const unit of units) {
+      const key = this.findingKey(unit[0]);
+      this.openMark(key, "", "", true, true);
+      const m = this.markForm;
+      m.kind = "expected_offline"; this.markDefaults(m);
+      this.markForm = null;
+      try { await this._hass.callWS({ ...this.markMessage(m), source: "cleanup" }); done.push(...unit.map(f => f.key)); targets.push(key); } catch (err) { last = err; }
+    }
+    if (targets.length) this.fcNotify(this.fcLogAdd({ stage: 2, action: "mark", key: done[0], keys: done, targets, n: done.length, name: this.t("fcLogSeveral", { n: targets.length }) }));
+    if (done.includes(this.fcFocus)) this.fcFocus = "";
+    try { await this.refreshData(); } catch (err) { this.failed(err); }
+    if (last) this.failed(last);
+    this.render();
+  }
+
+  // A suggestion of stage 2: what falls out often gets a note for these times.
+  tourSuggestionCard(at) {
+    const r = this.oftenRowOf(at.often), info = at.often.often?.info || {}, t = (k, p) => this.t(k, p), when = this.oftenWindow(info), obj = this.findObject(r.link), group = r.key.startsWith("group:"), keys = [r.key];
+    this.fcCardCtx = { n: 2, keys, f: { key: r.key, object_id: r.title }, key: r.link || r.key };
+    const what = t(group ? "fcSugGroup" : r.type === "device" ? "fcSugDevice" : "fcSugEntity", { when: when ? t("fcSugWhen", when) : "", facts: "" });
+    const { rows: [take, no], more } = this.fcOftenAnswers(r, Boolean(when));
+    const chips = [when ? "" : this.fixChip("clock-outline", r.pattern), info.episodes ? this.fixChip("chart-timeline-variant", t("fcInfoEpisodes", { n: this.formatNumber(info.episodes), days: at.often.often.days || "" })) : "", info.mean_seconds ? this.fixChip("timer-outline", t("fcInfoMean", { span: this.spanText(info.mean_seconds / 3600) })) : ""].join("");
+    const line = [obj && !group ? this.fcObjectLine(obj) : this.esc(r.id), r.note ? this.esc(r.note) : ""].filter(Boolean).join(" · ");
+    const sort = [{ ...take, action: "", short: take.effect, run: () => this.fcTake([r.key]) }, { ...no, action: "", run: () => this.fcNoThanks(r.key) }];
+    return this.tourCard({ anim: `2:${r.key}`, card: { n: 2, key: r.link || r.key, keys, f: { key: r.key }, many: false }, icon: at.icon, name: r.title, line, chips, what, may: take.hint, object: obj ? r.link : "", groups: [{ id: "sort", name: t("fixGroupSort"), sub: t("fixGroupSortSub"), rows: sort }], menu: more, skip: true });
+  }
+
+  // Stage 4, what nothing uses: all names in view, one click marks them all.
+  tourSafeCard(at) {
+    const rows = at.safe, keys = at.keys, t = (k, p) => this.t(k, p), n = this.formatNumber(rows.length), found = keys.map(k => this.findingByKey(k)), oldest = found.map(f => f?.first_detected_at).filter(Boolean).sort()[0];
+    this.fcCardCtx = { n: 4, keys, f: found[0] || { key: keys[0], object_id: "" }, key: "" };
+    const { rows: [pick, single], rec } = this.fcRoundCollectAnswers(rows);
+    const fix = [{ ...pick, action: "", body: "", plan: true, run: () => this.fcRoundPick(keys, t("fcLogSeveral", { n: rows.length })) }, { ...single, action: "", run: () => { this.round.single = true; this.render(); } }];
+    return this.tourCard({
+      anim: "4:collect", card: { n: 4, key: "", keys, f: { key: keys[0] }, many: true }, icon: at.icon, name: at.name, fresh: at.fresh, line: this.esc(this.fcRoundKind(rows)), chips: "", what: t("fcRoundCollectIs", { n }), may: oldest ? t("fcRoundCollectOld", { age: this.agoText(oldest) }) : "",
+      body: `<div class="trnames">${this.fcRowList("objects", rows.map(r => this.fcRow(`${r.object_type}:${r.object_id}`, this.fcIcon(r.object_type), "mute", r.name, [t(r.object_type), r.kind === "disable_entity" ? t("fcRoundHint_disable_entity") : ""].filter(Boolean).join(" · "))), TOUR_NAMES)}</div>`, object: "", groups: [{ id: "fix", name: t("fixGroupFix"), sub: t("fixGroupFixShort"), rows: fix }], menu: [this.fcOwnPageItem(keys)], rec, skip: true,
+    });
+  }
+
+  // One object of stage 4: mark or merge it, later, or keep it.
+  tourRoundCard(at) {
+    const r = at.row, finding = this.findingByKey(r.finding_key), link = `${r.object_type}:${r.object_id}`, obj = this.findObject(link), keys = at.keys, t = (k, p) => this.t(k, p), merge = r.kind === "merge", safe = r.group === "safe" && !merge;
+    this.fcCardCtx = { n: 4, keys, f: finding || { key: r.finding_key, object_id: r.object_id }, key: link };
+    const { first, sort: [later, keep], rec } = this.fcRoundAnswers(r), since = finding?.first_detected_at || "";
+    const lead = merge ? { ...first, body: "", leaves: t("fixEffPage") } : { ...first, action: "", body: "", short: first.effect, plan: true, run: () => this.fcRoundPick(keys, r.name) };
+    const sort = [{ ...later, action: "", short: later.effect, run: () => this.fcRoundLater(r.finding_key) }, { ...keep, action: "", run: () => this.fcRoundKeep(r.finding_key, link, r.name) }];
+    const groups = [{ id: "fix", name: t("fixGroupFix"), sub: t("fixGroupFixShort"), rows: [lead] }, { id: "sort", name: t("fixGroupSort"), sub: t("fixGroupSortSub"), rows: sort }];
+    if (!first.rec) groups.reverse();
+    const chips = [since ? this.fixChip("calendar-search", t("fcSince", { age: this.agoText(since) })) : "", safe ? this.fixChip("link-variant-off", t("fcRoundUnused")) : ""].join("");
+    const reasons = merge || safe ? "" : (r.reasons || []).filter(x => x !== "config_rewrite").map(x => t(`reason_${x}`)).join(" ");
+    return this.tourCard({
+      anim: `4:${r.finding_key}`, card: { n: 4, key: link, keys, f: finding || { key: r.finding_key }, many: false }, icon: at.icon, name: r.name, fresh: at.fresh, line: this.fcObjectLine(obj) || this.esc(r.object_id), chips, what: merge ? t("roundDuplicateOf", { name: r.duplicate_of || "?" }) : t(safe ? "fcRoundOneSafe" : "fcRoundOneLook"), may: reasons,
+      lists: obj && !safe ? [this.fcUsersList(link, obj, finding ? [finding] : [])] : [], object: obj ? link : "", groups, menu: [this.fcOwnPageItem(keys)], rec, skip: true,
+    });
   }
 
   tourFindingCard(n, at) {
     const card = this.fcCardFacts(n, at.unit), { f, obj, key, keys, many, main, facts, since, asked, titled } = card;
     const answers = this.fcAnswers({ ...card, checkMay: "" }), t = (k, p) => this.t(k, p);
     const chips = many && !main ? "" : this.fixChips({ ...f, impact: null }, obj || {}, { since, outage: this.outageRule(f) && Boolean(since), cause: null, own: false, asked: Boolean(asked) });
+    const device = n === 2 && obj?.object_type === "device";
+    if (device) this.tourNormalAnswers(answers, key, keys);
     const fix = answers.fix.slice(0, FIX_SHOWN), over = answers.fix.slice(FIX_SHOWN);
     const groups = [{ id: "sort", name: t("fixGroupSort"), sub: t("fixGroupSortSub"), rows: answers.sort }, { id: "fix", name: t("fixGroupFix"), sub: t("fixGroupFixShort"), rows: fix }];
     if (fix.some(e => e.rec)) groups.reverse();
     return this.tourCard({
-      anim: `${n}:${keys.join()}`, card: { n, key, keys, f, many, critical: answers.critical }, icon: at.icon, name: titled.plain, fresh: at.fresh, line: card.objLine, chips, what: facts.what, may: facts.may,
+      anim: `${n}:${keys.join()}`, card: { n, key, keys, f, many, critical: answers.critical }, icon: at.icon, name: n === 2 && asked ? card.question.replace("\u0001", titled.plain) : titled.plain, fresh: at.fresh, line: card.objLine, chips, what: facts.what, may: facts.may,
       chart: many && !main ? "" : this.fxChart(f), lists: facts.lists, object: obj ? key : "", groups, over, menu: answers.more([]), rec: answers.rec, skip: true,
     });
   }
@@ -32776,6 +32876,7 @@ class TourCardsMixin {
   // card or opens a page), or a decision that holds at once.
   tourKind(e) {
     if (e.off) return "off";
+    if (e.run) return e.plan ? "plan" : "run";
     if (e.kind) return "decide";
     if (e.id === "mark" || e.id === "unknown" || e.body) return "fold";
     if (/^<button[^>]*data-fc-plan=/.test(e.action || "")) return "plan";
@@ -32836,11 +32937,11 @@ class TourCardsMixin {
     if (kind === "fold") { await this.tourFoldSet(e); return true; }
     if (kind === "plan" && this.planBusy) return false;
     this._tourSaid = Date.now();
-    if (kind === "plan") {
+    if (e.run) await e.run();
+    else if (kind === "plan") {
       const attr = name => (e.action.match(new RegExp(`${name}="([^"]*)"`))?.[1] || "").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
       this.fcQueueAdd(attr("data-key") || card.key, JSON.parse(attr("data-fc-plan")), attr("data-label") || String(e.name).replace(/<[^>]*>/g, ""));
-    } else if (e.run) await e.run();
-    else await this.onlyOnce("fcDecide", () => this.fcDecide(card.keys, e.kind));
+    } else await this.onlyOnce("fcDecide", () => this.fcDecide(card.keys, e.kind));
     // The heading of the next card has the focus, also when a key gave the answer: a second Enter answers nothing.
     if (!card.keys.includes(this.tourAt(this.fcWiz?.step)?.key)) this.tourShow(true);
     return true;
@@ -32898,6 +32999,7 @@ class TourCardsMixin {
   bindTourCards(root) {
     // The buttons of other parts of the panel are bound there.
     root.querySelectorAll("[data-tour-answer]:not([data-tour-way])").forEach(el => el.onclick = () => this.tourAnswer(el.dataset.tourAnswer));
+    root.querySelector("[data-tour-allnormal]")?.addEventListener("click", () => this.tourAllNormal());
     root.querySelector("[data-tour-skip]")?.addEventListener("click", () => this.tourSkip());
     root.querySelector("[data-tour-go]")?.addEventListener("click", () => { this.tourDone = ""; this.render(); this.tourShow(true); });
     root.querySelectorAll("[data-tour-ways]").forEach(el => el.addEventListener("toggle", () => { this.tourMoreOn = el.open ? el.dataset.tourWays : ""; }));
@@ -33022,8 +33124,9 @@ class TourMixin {
     const said = list.loading ? this.t("loading") : left ? this.t("tourLeft", { n: num(left), m: num(total) }) : total ? this.tCount("tourLeftNone", total, { m: num(total) }) : this.t("fcNothing");
     const bar = `<div class="tourbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-valuetext="${this.esc(said)}" aria-label="${this.esc(this.t("fcProgress"))}"><i style="width:${pct}%"></i></div>`;
     const open = left ? this.tourRows("open", list.open, TOUR_OPEN_ROWS, at) : "", done = list.done.length ? `<h3>${this.t("tourDoneHead")}</h3>${this.tourRows("done", list.done, TOUR_DONE_ROWS, at)}` : "";
+    const normal = n === 2 ? this.tourNormalUnits().length : 0, all = normal > 1 ? `<div class="trallbtn"><button type="button" class="btn" data-tour-allnormal><ha-icon icon="mdi:check-all"></ha-icon>${this.t("tourAllNormal", { n: num(normal) })}</button></div>` : "";
     const where = `${this.t(this.fcWord("fcStageOf", "fcShortStep"), { n: this.fcNumber(n) })}`;
-    return `<aside class="panel trlist${this.tourListOn ? " on" : ""}" aria-label="${this.esc(this.t("tourCardsLabel"))}"><button type="button" class="trfold" data-tour-list aria-expanded="${Boolean(this.tourListOn)}"><b>${this.t(`fcStage${n}`)}</b><span>${list.loading ? said : this.t("tourFold", { n: num(left) })}</span><ha-icon icon="mdi:chevron-${this.tourListOn ? "up" : "down"}"></ha-icon></button><div class="trlead"><small class="fceyebrow">${where}</small><h2>${this.t(`fcStage${n}`)}</h2><p>${this.t(`fcStage${n}Hint`)}</p><p class="trleft">${said}</p></div>${bar}<div class="trall">${open}${done}</div></aside>`;
+    return `<aside class="panel trlist${this.tourListOn ? " on" : ""}" aria-label="${this.esc(this.t("tourCardsLabel"))}"><button type="button" class="trfold" data-tour-list aria-expanded="${Boolean(this.tourListOn)}"><b>${this.t(`fcStage${n}`)}</b><span>${list.loading ? said : this.t("tourFold", { n: num(left) })}</span><ha-icon icon="mdi:chevron-${this.tourListOn ? "up" : "down"}"></ha-icon></button><div class="trlead"><small class="fceyebrow">${where}</small><h2>${this.t(`fcStage${n}`)}</h2><p>${this.t(`fcStage${n}Hint`)}</p><p class="trleft">${said}</p></div>${bar}<div class="trall">${open}${all}${done}</div></aside>`;
   }
 
   // The page of a stage: the head row, the list and the open card; ``body`` is the card, ``foot`` the way on where it has none.
@@ -33209,8 +33312,8 @@ class FcInfoMixin {
 
   fcPhone() { try { return Boolean(globalThis.matchMedia?.("(max-width:600px)").matches); } catch (_) { return false; } }
 
-  fcRowList(id, rows) {
-    const shown = this.fcPhone() ? FC_ROWS_PHONE : FC_ROWS_SHOWN;
+  fcRowList(id, rows, most = FC_ROWS_SHOWN) {
+    const shown = this.fcPhone() ? FC_ROWS_PHONE : most;
     if (rows.length <= shown + 1) return `<div class="fcitems">${rows.join("")}</div>`;
     return `<div class="fcitems">${rows.slice(0, shown).join("")}<details class="fcitemsrest" data-fc-rows="${this.esc(id)}"${this.fcRowsOpen === id ? " open" : ""}><summary>${this.t("fcRowsMore", { n: this.formatNumber(rows.length - shown) })}</summary>${rows.slice(shown).join("")}</details></div>`;
   }

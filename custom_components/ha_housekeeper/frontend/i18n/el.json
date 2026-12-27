@@ -8958,5 +8958,11 @@
   "tourAnsweredAt": "Απαντήθηκε στις {date}",
   "tourUntil": "Επιστρέφει στις {date}.",
   "tourToOpen": "Συνέχεια με τις ανοιχτές κάρτες",
-  "tourKeys": "Τα πλήκτρα 1 έως {n} απαντούν"
+  "tourKeys": "Τα πλήκτρα 1 έως {n} απαντούν",
+  "tourNormalYes": "Ναι, είναι φυσιολογικό",
+  "tourNormalHint": "Βάζει τη σημείωση «{note}». Το Housekeeper δεν αναφέρει πια τη συσκευή.",
+  "tourOtherNote": "Άλλη σημείωση",
+  "tourAllNormal": "Και οι {n} είναι φυσιολογικές",
+  "tourAllNormalTitle": "Είναι φυσιολογικές και οι {n} συσκευές;",
+  "tourAllNormalText": "Αυτές οι {n} συσκευές παίρνουν τη σημείωση «{note}» και δεν αναφέρονται πια: {names}."
 }

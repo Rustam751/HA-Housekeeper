@@ -8925,5 +8925,11 @@
 "tourAnsweredAt": "Beantwoord op {date}",
 "tourUntil": "Komt terug op {date}.",
 "tourToOpen": "Verder met de open kaarten",
-"tourKeys": "Cijfertoetsen 1 tot {n} antwoorden"
+"tourKeys": "Cijfertoetsen 1 tot {n} antwoorden",
+"tourNormalYes": "Ja, dat is normaal",
+"tourNormalHint": "Zet de notitie “{note}”. Housekeeper meldt het apparaat dan niet meer.",
+"tourOtherNote": "Andere notitie",
+"tourAllNormal": "Alle {n} zijn normaal",
+"tourAllNormalTitle": "Zijn alle {n} apparaten normaal?",
+"tourAllNormalText": "Deze {n} apparaten krijgen de notitie “{note}” en worden dan niet meer gemeld: {names}."
 }

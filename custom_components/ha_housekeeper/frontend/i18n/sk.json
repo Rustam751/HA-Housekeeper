@@ -9605,5 +9605,11 @@
 "tourAnsweredAt": "Zodpovedané {date}",
 "tourUntil": "Vráti sa {date}.",
 "tourToOpen": "Pokračovať otvorenými kartami",
-"tourKeys": "Klávesy 1 až {n} odpovedajú"
+"tourKeys": "Klávesy 1 až {n} odpovedajú",
+"tourNormalYes": "Áno, je to normálne",
+"tourNormalHint": "Nastaví poznámku „{note}“. Housekeeper potom zariadenie už nehlási.",
+"tourOtherNote": "Iná poznámka",
+"tourAllNormal": "Všetky sú normálne ({n})",
+"tourAllNormalTitle": "Sú všetky zariadenia normálne ({n})?",
+"tourAllNormalText": "Tieto zariadenia ({n}) dostanú poznámku „{note}“ a už sa nebudú hlásiť: {names}."
 }

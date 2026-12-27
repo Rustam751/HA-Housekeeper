@@ -359,7 +359,7 @@ const PAGE = `<!doctype html><html lang="${language}"><head><meta charset="utf-8
           else if (msg.action === "stage") { fcs.stage = msg.stage; if (msg.done === true && !fcs.done.includes(msg.stage)) fcs.done.push(msg.stage); if (fcs.done.length === 5) fcs.finished_at = "2026-10-22T09:00:00+00:00"; }
         }
         const stages = { 1: [], 2: [], 3: [], 4: [], 5: [] };
-        open.forEach((f, i) => stages[i % 5 + 1].push(f.key));
+        open.forEach((f, i) => stages[window.__fcAll2 ? 2 : i % 5 + 1].push(f.key));
         return { state: { ...fcs, done: [...fcs.done] }, offered: !fcs.started_at, open: open.length, later_days: 90, stages, put_off: stages[5].length };
       }
       if (t.endsWith("/fix_ways")) return { ways: [{ way: "cleanup_round", kind: "panel", recommended: true }, { way: "mark", kind: "panel", recommended: false }, { way: "object_actions", kind: "panel", recommended: false }] };
@@ -387,8 +387,15 @@ const PAGE = `<!doctype html><html lang="${language}"><head><meta charset="utf-8
   }
   if (q.get("tour")) {
     const step = Number(q.get("tour")), view = { 0: "firstcleanup", 4: "round", 6: "firstcleanup" }[step] || "findingsNav";
-    const mine = data.findings.filter(f => !f.ignored).filter((f, i) => i % 5 + 1 === step), at = new Date(Date.now() - 3600000).toISOString();
-    const acts = ["later", "keep", "mark", "skip"], log = mine.slice(0, 4).map((f, i) => ({ id: "l" + i, at, stage: step, action: acts[i], key: f.key, keys: [f.key], n: 1, name: el.findObject(el.findingKey(f))?.name || f.object_id }));
+    if (step === 2) { // devices that have been off for long, as this stage asks about them
+      const names = ["Drucker Büro", "Weihnachtsbeleuchtung", "Fernseher Gästezimmer", "Ventilator", "Alte Steckdose Keller"];
+      data.objects.push(...names.map((name, i) => ({ object_type: "device", object_id: "off" + i, name, manufacturer: "Example", model: "X" + i, status: "unavailable" })));
+      data.findings = names.map((_, i) => ({ key: "off" + i, rule_id: "device.down", object_id: "off" + i, classification: "unavailable", topic: "down", impact: "low", confidence: 0.9, ignored: false, long_off: true, evidence: [], first_detected_at: new Date(Date.now() - (124 - 9 * i) * 864e5).toISOString() }));
+    }
+    el._rev = (el._rev || 0) + 1;
+    const mine = data.findings.filter(f => !f.ignored).filter((f, i) => step === 2 || i % 5 + 1 === step), at = new Date(Date.now() - 3600000).toISOString();
+    const acts = ["later", "keep", "mark", "skip"], log = mine.slice(0, step === 2 ? 1 : 4).map((f, i) => ({ id: "l" + i, at, stage: step, action: acts[i], key: f.key, keys: [f.key], n: 1, name: el.findObject(el.findingKey(f))?.name || f.object_id }));
+    if (step === 2) window.__fcAll2 = true;
     window.__fc = { started_at: step ? at : null, start_count: 60, stage: step || 1, done: step === 6 ? [1, 2, 3, 4, 5] : [], finished_at: step === 6 ? at : null, log };
     el.fc = null; el.view = view; if (step === 4) el.openRound(); el.fcWiz = { step, on: true }; el.render(); await wait(400); el.render();
     if (q.get("tdone")) { el.tourOpen("done:l1"); await wait(100); }

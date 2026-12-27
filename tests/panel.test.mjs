@@ -13158,3 +13158,66 @@ test("an answered card shows its answer and can be taken back", () => {
   assert.equal(calls.filter(c => /ignore|first_cleanup_set|mark/.test(c.type)).length, 0);
   assert.equal(el.fcLogGet().length, actions.length);
 });
+
+test("all devices of the stage are normal with one confirmed click", async () => {
+  const ids = Array.from({ length: 8 }, (_, i) => `d${i + 1}`), marked = new Set(), calls = [];
+  const findings = ids.map(id => tourFinding(id, { rule_id: "device.down", object_id: id, long_off: true }));
+  const objects = ids.map(id => ({ object_type: "device", object_id: id, name: `Device ${id}`, status: "unavailable" }));
+  let fail = "d5";
+  const env = tourPanel({ 2: ids }, { findings, objects, step: 2, callWS: async msg => {
+    calls.push(msg);
+    if (msg.type.endsWith("/first_cleanup")) return env.el.fc;
+    if (msg.type.endsWith("/mark_set")) { if (msg.object_id === fail) throw new Error("no"); marked.add(msg.object_id); }
+    if (msg.type.endsWith("/mark_clear")) marked.delete(msg.object_id);
+    if (msg.type.endsWith("/inventory")) return { ...env.el.data, findings: findings.map(f => ({ ...f, ignored: marked.has(f.key) })) };
+    return {};
+  } }), { el } = env;
+  const often = { key: "device:x", hides: 1, often: { days: 30, info: { episodes: 5 } } };
+  el.oftenSuggestions = () => [often];
+  assert.match(el.wizardView(), /data-tour-allnormal[^>]*>[^<]*(<[^>]*>)*[^<]*8/);
+  el.tourAllNormal();
+  assert.equal(calls.filter(c => c.type.endsWith("/mark_set")).length, 0, "asks first");
+  assert.match(el.confirmState.text, /8/);
+  for (const id of ids) assert.ok(el.confirmState.text.includes(`Device ${id}`), id);
+  await el.confirmState.run();
+  const set = calls.filter(c => c.type.endsWith("/mark_set"));
+  assert.deepEqual(set.map(c => c.object_id), ids, "one note each, none for the suggestion");
+  assert.ok(set.every(c => c.kind === "expected_offline" && c.object_type === "device"));
+  const log = [...el.fcLogGet()];
+  assert.equal(log.length, 1);
+  assert.deepEqual([log[0].action, log[0].n, [...log[0].targets]], ["mark", 7, ids.filter(i => i !== "d5").map(i => `device:${i}`)]);
+  assert.deepEqual([...el.tourCards(2).open].map(c => c.key), ["device:x", "d5"], "the failed one stays open");
+  await el.fcUndo(log[0].id);
+  assert.equal(marked.size, 0);
+  assert.equal(el.fcLogGet().length, 0);
+
+  // One device is normal with one click, without a question.
+  fail = ""; el.oftenSuggestions = () => []; el.fcFocus = "d1"; el._tourSaid = 0; calls.length = 0;
+  assert.match(el.wizardView(), /<h3[^>]*>Device d1 has been down for [^<]*<\/h3>/);
+  assert.equal(await el.tourAnswer("normal1"), true);
+  assert.deepEqual(calls.filter(c => c.type.endsWith("/mark_set")).map(c => [c.object_id, c.kind]), [["d1", "expected_offline"]]);
+  assert.deepEqual([...el.fcLogGet()].map(e => [e.action, e.n]), [["mark", 1]]);
+});
+
+test("the round of the tour names what nothing uses", async () => {
+  const keys = ["r1", "r2", "r3", "r4", "r5", "r6"], findings = keys.map(k => tourFinding(k, { rule_id: "entity.unreferenced", topic: "unneeded" }));
+  const objects = keys.map(k => ({ object_type: "entity", object_id: `sensor.${k}`, name: `Old ${k}`, status: "active" }));
+  const row = (k, group = "safe", extra = {}) => ({ finding_key: k, object_type: "entity", object_id: `sensor.${k}`, name: `Old ${k}`, kind: "remove_entity", group, reasons: [], ...extra });
+  const { el } = tourPanel({ 4: keys }, { findings, objects, step: 4 });
+  el.round = { rows: null, picked: new Set(), error: "", fc: true };
+  assert.match(el.wizardView(), /class="trbody"[\s\S]*Loading[\s\S]*data-fc-next/i, "it loads, and the way on is there");
+  el.round = { rows: [], picked: new Set(), error: "It failed", loadFailed: true, fc: true };
+  assert.match(el.wizardView(), /class="trbody"[\s\S]*It failed[\s\S]*data-fc-rretry[\s\S]*data-fc-next/);
+  el.round = { rows: [...keys.slice(0, 4).map(k => row(k)), row("r5", "look"), row("r6", "blocked")], picked: new Set(), error: "", fc: true };
+  const list = [...el.tourCards(4).open];
+  assert.deepEqual(list.map(c => c.id), ["4:safe", "4:r5"]);
+  const body = el.wizardView().split('class="trbody"')[1];
+  for (const k of keys.slice(0, 4)) assert.ok(body.includes(`Old ${k}`), k);
+  assert.ok(!body.includes("Old r6"), "what is locked is not among them");
+  assert.equal(await el.tourAnswer("single"), true);
+  assert.deepEqual([...el.tourCards(4).open].map(c => c.id), ["r1", "r2", "r3", "r4", "r5"].map(k => `4:${k}`));
+  el._tourSaid = 0; el.wizardView();
+  assert.equal(await el.tourAnswer("pick"), true);
+  assert.deepEqual([...el.fcLogGet()].map(e => [e.action, e.key]), [["pick", "r1"]]);
+  assert.equal(el.tourAt(4).key, "r2");
+});

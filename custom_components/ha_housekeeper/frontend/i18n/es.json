@@ -8925,5 +8925,11 @@
 "tourAnsweredAt": "Respondida el {date}",
 "tourUntil": "Vuelve el {date}.",
 "tourToOpen": "Seguir con las tarjetas abiertas",
-"tourKeys": "Las teclas 1 a {n} responden"
+"tourKeys": "Las teclas 1 a {n} responden",
+"tourNormalYes": "Sí, es normal",
+"tourNormalHint": "Pone la nota «{note}». Housekeeper ya no avisa entonces del dispositivo.",
+"tourOtherNote": "Otra nota",
+"tourAllNormal": "Los {n} son normales",
+"tourAllNormalTitle": "¿Son normales los {n} dispositivos?",
+"tourAllNormalText": "Estos {n} dispositivos reciben la nota «{note}» y ya no se avisa de ellos: {names}."
 }

@@ -8959,7 +8959,13 @@
 "tourAnsweredAt": "9e4d2cbb",
 "tourUntil": "60ebfbee",
 "tourToOpen": "f3a97560",
-"tourKeys": "f6011041"
+"tourKeys": "f6011041",
+"tourNormalYes": "af114004",
+"tourNormalHint": "9910d295",
+"tourOtherNote": "f1ef92b6",
+"tourAllNormal": "42146b18",
+"tourAllNormalTitle": "abf5ad54",
+"tourAllNormalText": "66c3e1f7"
 },
 "setup": {
 "title": "644c2647",
