@@ -89,7 +89,7 @@ for (const [name, view] of [["maintenance", "maintenance"], ["reliability", "rel
 }
 for (const tab of ["apps", "inbound"]) VIEWS[`dataflow_${tab}`] = `view=dataflow&vtab=${tab}&wopen=1`;
 VIEWS.persons_tokens = "view=persons&vtab=tokens&wopen=1";
-// The pages with example data of their own (ui-check-demo.js, ui-check-care.js, ui-check-stock.js).
+// The pages with example data of their own (ui-check-demo.js, ui-check-care.js, ui-check-stock.js, ui-check-space.js).
 for (const view of ["monitor", "autopause", "reminders", "checklog", "storage", "changes"]) {
   Object.assign(VIEWS, { [view]: `view=${view}&demo=1`, [`${view}_classic`]: `view=${view}&demo=1&fpage=classic` });
   if (view !== "storage") VIEWS[`${view}_open`] = `view=${view}&demo=1&wopen=1`;
@@ -104,6 +104,8 @@ for (const [tab, id] of [["apps", "app:45df7312_zigbee2mqtt"], ["core", "integra
   Object.assign(VIEWS, { [`components_${tab}`]: `view=components&demo=stock&vtab=${tab}`, [`components_${tab}_open`]: `view=components&demo=stock&vtab=${tab}&wid=${encodeURIComponent(id)}`, [`components_${tab}_classic`]: `view=components&demo=stock&vtab=${tab}&fpage=classic` });
 }
 for (const tab of ["folder", "misc", "starts"]) VIEWS[`storage_${tab}`] = `view=storage&demo=1&vtab=${tab}`;
+// The recorder: the text for the exclusion inside the open entry while something excluded is still stored.
+Object.assign(VIEWS, { recorder_yaml: "view=recorder&demo=space&wexclude=sensor.fritz_download" });
 // The cleanup tour: the start, a card of each stage, an answered one, the end, and the classic form.
 for (const n of [0, 1, 2, 3, 4, 5, 6]) VIEWS[`tour_${n}`] = `tour=${n}`;
 Object.assign(VIEWS, { tour_done: "tour=1&tdone=1", tour_classic: "tour=1&fpage=classic", tour_stale: "tour=1&tstale=1", tour_alike: "tour=1&tstale=2" });
@@ -163,7 +165,7 @@ const TREND = {
 };
 
 const PAGE = `<!doctype html><html lang="${language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ui-check</title><style>body{margin:0}</style></head><body>
-<script src="/panel.js"></script><script src="/axe.js"></script><script src="/demo.js"></script><script src="/care.js"></script><script src="/stock.js"></script>
+<script src="/panel.js"></script><script src="/axe.js"></script><script src="/demo.js"></script><script src="/care.js"></script><script src="/stock.js"></script><script src="/space.js"></script>
 <script>
 (async () => {
   const q = new URLSearchParams(location.search), wait = ms => new Promise(r => setTimeout(r, ms));
@@ -182,7 +184,7 @@ const PAGE = `<!doctype html><html lang="${language}"><head><meta charset="utf-8
     backups: [70, 94, 118].map((h, i) => ({ date: ago(h), size: (900 - i * 10) * MB, agents: ["hassio.local"], protected: false, automatic: true, failed_agents: [] })),
     attest: { emergency_kit: null, restore_test: ago(24 * 37) } };
   const data = await (await fetch("/data.json")).json(), trend = await (await fetch("/trend.json")).json();
-  if (q.get("demo")) ({ care: CAREDATA, stock: STOCKDATA }[q.get("demo")] || DEMODATA)(data);
+  if (q.get("demo")) ({ care: CAREDATA, stock: STOCKDATA, space: SPACEDATA }[q.get("demo")] || DEMODATA)(data);
   // Two marks for the page of exceptions and marks: one current, one whose review date has passed.
   const devices = data.objects.filter(o => o.object_type === "device");
   if (devices[0]) devices[0].mark = { kind: "expected_offline", reason: "nachts aus", until: null, window: { mode: "time", from: "22:00", to: "07:00" }, at: ago(240) };
@@ -193,7 +195,7 @@ const PAGE = `<!doctype html><html lang="${language}"><head><meta charset="utf-8
   const GB = 1024 ** 3;
   el.hass = { language: "${language}", themes: { darkMode: q.get("scheme") === "dark" }, locale: { language: "${language}" }, dockedSidebar: q.get("sidebar") === "hidden" ? "always_hidden" : "docked",
     callWS: async msg => { const t = msg.type;
-      const own = q.get("demo") && ({ care: CARE, stock: STOCK }[q.get("demo")] || DEMO)(t, msg);
+      const own = q.get("demo") && ({ care: CARE, stock: STOCK, space: SPACE }[q.get("demo")] || DEMO)(t, msg);
       if (own) return own;
       if (t.endsWith("/inventory") || t.endsWith("/scan")) return data;
       if (t.endsWith("/status")) return { running: false };
@@ -286,8 +288,8 @@ const PAGE = `<!doctype html><html lang="${language}"><head><meta charset="utf-8
         blueprints: [{ domain: "automation", path: "homeassistant/motion_light.yaml", name: "Motion-activated Light", author: "Home Assistant", bytes: 1800 }, { domain: "script", path: "homeassistant/confirmable_notification.yaml", name: "Confirmable Notification", author: "Home Assistant", bytes: 2400 }] };
       // Storage use of the Recorder and the overview of the automations read commands of their own as well.
       if (t.endsWith("/recorder_costs")) return { available: true, busy: false, cached: false, took_ms: 2100, computed_at: Date.now() / 1000, age_seconds: 0, keep_days: 10, rows: 412000, size_bytes: 11 * GB, total_states: 412000, statistics: [{ statistic_id: "sensor.energie", rows: 9000 }, { statistic_id: "sensor.temperatur", rows: 4200 }], statistics_total: 140, entities: [
-        { entity_id: "sensor.laut", name: "${language === "en" ? "Noisy sensor" : "Lauter Sensor"}", states: 72000, share: 17.5, per_day: 72000, per_day_avg: 70000, used: false, excluded: false, suggest_exclude: true },
-        { entity_id: "sensor.attr", name: "${language === "en" ? "Attributes only" : "Nur Attribute"}", states: 9000, share: 2.2, per_day: 9000, per_day_avg: 8800, used: true, excluded: false, suggest_exclude: false }] };
+        { entity_id: "sensor.laut", name: "${language === "en" ? "Noisy sensor" : "Lauter Sensor"}", states: 72000, share: 17.5, per_day: 72000, per_day_avg: 70000, states_24h: 72000, states_7d: 490000, used: 0, has_statistics: false, known: true, excluded: false, suggest_exclude: true },
+        { entity_id: "sensor.attr", name: "${language === "en" ? "Attributes only" : "Nur Attribute"}", states: 9000, share: 2.2, per_day: 9000, per_day_avg: 8800, states_24h: 9000, states_7d: 61600, used: 2, has_statistics: false, known: true, excluded: false, suggest_exclude: false }] };
       if (t.endsWith("/automation_quality")) { const dim = (level, key = "runs") => ({ level, reasons: [{ key, count: 3 }] }); return { items: [
         { entity_id: "automation.flurlicht", name: "${language === "en" ? "Hall light" : "Flurlicht"}", status: "active", worst: "red", dimensions: { integrity: dim("ok"), reliability: dim("red", "failing"), effectiveness: dim("unknown", "no_criteria"), maintainability: dim("info", "no_description"), restart_safety: dim("warn", "long_wait"), efficiency: dim("ok"), conflicts: dim("ok") } },
         { entity_id: "automation.heizung", name: "${language === "en" ? "Night heating" : "Heizung Nacht"}", status: "active", worst: "ok", dimensions: { integrity: dim("ok"), reliability: dim("ok"), effectiveness: dim("ok"), maintainability: dim("ok"), restart_safety: dim("ok"), efficiency: dim("ok"), conflicts: dim("ok") } }, ...[["automation.a2", "Rollläden morgens", "red", "failing"], ["automation.garten", "Gartenbewässerung", "ok", "runs"]].map(([entity_id, name, level, key]) => ({ entity_id, name, status: "active", worst: level, dimensions: { integrity: dim("ok"), reliability: dim(level, key), effectiveness: dim("unknown", "no_criteria"), maintainability: dim("info", "no_description"), restart_safety: dim("ok"), efficiency: dim("ok"), conflicts: dim("ok") } }))], scripts: [] }; }
@@ -433,6 +435,8 @@ const PAGE = `<!doctype html><html lang="${language}"><head><meta charset="utf-8
   if (q.get("iarea")) el.invState().f.area = [el.areaCounts()[0][0]];
   if (q.get("wid")) { el.wlOpen = q.get("wid"); el._wlFor = ""; }
   if (q.get("wopen")) { el.render(); await wait(300); el.render(); el.wlOpen = el._wlNav?.[Number(q.get("wopen")) - 1]?.id || ""; el.render(); }
+  // One entity of the recorder is open and to be left out of the history.
+  if (q.get("wexclude")) { el.render(); await wait(300); el.ensureCosts(); await wait(200); el.excludeSel.add(q.get("wexclude")); el.wlOpen = q.get("wexclude"); el.render(); await wait(100); }
   // The first rows of a rebuilt list are picked.
   if (q.get("wpick")) { el.render(); await wait(300); [...el.shadowRoot.querySelectorAll(".wllist .selbox")].slice(0, Number(q.get("wpick"))).forEach(box => { box.checked = true; box.dispatchEvent(new Event("change")); }); el.render(); }
   if (q.get("settings")) el.settingsTab = q.get("settings");
@@ -515,6 +519,7 @@ function serve(data) {
     "/": ["text/html", PAGE], "/frame": ["text/html", FRAME], "/panel.js": ["text/javascript", panel], "/data.json": ["application/json", JSON.stringify(data)],
     "/demo.js": ["text/javascript", fs.readFileSync(path.join(root, "scripts/ui-check-demo.js"), "utf8")],
     "/stock.js": ["text/javascript", fs.readFileSync(path.join(root, "scripts/ui-check-stock.js"), "utf8")],
+    "/space.js": ["text/javascript", fs.readFileSync(path.join(root, "scripts/ui-check-space.js"), "utf8")],
     "/care.js": ["text/javascript", fs.readFileSync(path.join(root, "scripts/ui-check-care.js"), "utf8")],
     "/trend.json": ["application/json", JSON.stringify(TREND)],
     "/axe.js": ["text/javascript", fs.existsSync(axePath) ? fs.readFileSync(axePath, "utf8") : "window.axe=undefined;"],

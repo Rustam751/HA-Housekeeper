@@ -2222,10 +2222,14 @@ class StylesMixin {
       .aptries{display:flex;gap:3px;margin:4px 0 6px}.aptries i{flex:1;height:18px;border-radius:3px;background:var(--hk-soft);box-shadow:inset 0 0 0 1px var(--hk-border)}.aptries i.miss{background:var(--hk-amber);box-shadow:none}.aptries i.next{box-shadow:inset 0 0 0 2px var(--hk-blue)}.apset>.wlline:first-child{border-top:0}
       .wlitems{list-style:none;margin:4px 0 0;padding:0}.wlitems li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 8px;padding:7px 0;border-top:1px solid var(--hk-border)}.wlitems li>:first-child{justify-self:start;max-width:100%;padding:0;text-align:left;overflow-wrap:anywhere}.wlitems small{grid-column:1;color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1));overflow-wrap:anywhere}.wlitems .rowmenu{grid-column:2;grid-row:1/3}
       .fxdb .bhattest{padding:0}.fxdb .bhguide{padding:0}
+      .wlcols{display:grid;grid-template-columns:repeat(var(--c,3),minmax(0,1fr));gap:12px;align-items:center;font-size:calc(13px*var(--hk-fs,1));font-variant-numeric:tabular-nums}.wlcols>span{min-width:0;overflow-wrap:anywhere}.wlcols .wlbar{height:5px;margin-top:4px}.wllist .wlaxis{padding-bottom:8px}.wlaxis .wlcols{color:var(--hk-muted);font-weight:600}.wllist.viz .wlrow:has(.wlcols){grid-template-columns:38px minmax(0,1fr) minmax(0,1.2fr) 92px 34px}.wlnarrow{display:none}
+      @container (max-width:640px){.wllist.viz .wlrow:has(.wlcols){grid-template-columns:38px minmax(0,1fr) fit-content(110px) 34px}.wlviz:has(.wlcols),.wlaxis:has(.wlcols){display:none}.wllist .wlnarrow{display:inline}}
+      .fxdet .fxdb{grid-template-columns:minmax(0,1fr)}.fxdet .fxdb>*{min-width:0}.fxdet .exbar .date{white-space:normal}
       @container (max-width:560px){.wllist .wlrow,.wllist.viz .wlrow{grid-template-columns:38px minmax(0,1fr) fit-content(92px) 34px}.wllist .fxgo{grid-column:2;grid-row:1}.wllist .wlval{grid-column:3;grid-row:1;padding-top:4px}.wllist .wlval:has(.pill){grid-column:2/4;grid-row:2;text-align:left}.wllist .wlviz{grid-column:2/5;grid-row:2;padding-right:8px}.wllist .wlrow>:last-child:not(.wlval):not(.wlviz){grid-column:4;grid-row:1}}
       @media(max-width:1000px){.wltabs:has(select){display:block}.wltabs:has(select) .wlwin{padding-top:8px}.fxlv.wlcells>div{display:block}.wlcells>div b{display:block;margin-bottom:6px;font-size:calc(24px*var(--hk-fs,1))}.wlcells>div strong{display:block}}
       @media(max-width:700px){.wltabs{display:block}.wlwin{padding-top:8px;flex-wrap:wrap}.head-actions:has(.scanago),.head-actions:has(.expbtn){flex-wrap:wrap}.head-actions .scanago{flex:none}.head-actions:has(.expbtn) .scanago{flex:1 1 100%}.wldet .btn,.wlpage .fxdh .iconbtn,.wlpage .fxdh .rowmenu summary,.wllist .rowmenu summary,.wlwin .chip,.wlfold button{min-height:44px}.wlpage .fxdh .iconbtn{width:44px;height:44px}}
       @media(max-width:600px){.fxlv :is(button,div){display:block;padding:12px 6px 10px;text-align:center}.fxlv b{display:block;margin-bottom:5px;font-size:calc(24px*var(--hk-fs,1))}.fxlv strong{display:block;font-size:calc(12px*var(--hk-fs,1));line-height:1.2}.fxlv small{display:none}.wlcells>div b{height:24px;margin-bottom:5px;line-height:24px;font-size:calc(16px*var(--hk-fs,1));white-space:nowrap}.fxdo .btn{min-height:44px}.fxpage>*,.fxpage>.panel{margin-bottom:12px}}
+      @media(max-width:600px){.fxlv.wlcells.four{grid-template-columns:repeat(2,minmax(0,1fr))}.wlcells.four>:nth-child(3){border-left:0}.wlcells.four>:nth-child(n+3){border-top:1px solid var(--hk-border)}}
       /* Clear surfaces: the cards stand out from the ground, one card of a page leads, and colour always says a level.
          --hk-lead is the head of the leading card, --hk-band every other head and band, --hk-edge the edge of a card. */
       :host{--hk-edge:color-mix(in srgb,var(--hk-border) 72%,var(--hk-muted));--hk-lead:color-mix(in srgb,var(--hk-blue) 15%,var(--hk-surface));--hk-band:color-mix(in srgb,var(--hk-blue) 3%,color-mix(in srgb,var(--hk-muted) 8%,var(--hk-surface)));--hk-redf:color-mix(in srgb,var(--hk-red) 11%,var(--hk-surface));--hk-amberf:color-mix(in srgb,var(--hk-amber) 13%,var(--hk-surface));--hk-greenf:color-mix(in srgb,var(--hk-green) 11%,var(--hk-surface))}
@@ -14137,7 +14141,7 @@ class WorklistMixin {
   wlCells(cells, st) {
     const text = c => `<b>${this.esc(c.value ?? this.formatNumber(c.n))}</b><strong>${this.esc(c.name)}</strong><small>${this.esc(c.sub)}</small>`;
     const cell = c => { if (!c.filter) return `<div class="${WL_CELL[c.tone] || "whenever"}"${c.title ? ` title="${this.esc(c.title)}"` : ""}>${text(c)}</div>`; const [name, value] = c.filter.split("|"); return `<button type="button" class="${WL_CELL[c.tone] || "whenever"}${c.n ? "" : " zero"}" data-wl-filter="${this.esc(c.filter)}" aria-pressed="${this.lfList(st.f[name]).includes(value)}">${text(c)}</button>`; };
-    return `<div class="panel fxlv wlcells" style="--n:${cells.length}"${cells.some(c => c.filter) ? ` role="group" aria-label="${this.esc(this.t("wlFigures"))}"` : ""}>${cells.map(cell).join("")}</div>`;
+    return `<div class="panel fxlv wlcells${cells.length === 4 ? " four" : ""}" style="--n:${cells.length}"${cells.some(c => c.filter) ? ` role="group" aria-label="${this.esc(this.t("wlFigures"))}"` : ""}>${cells.map(cell).join("")}</div>`;
   }
 
   // The open point; one that is gone makes room for the one now in its place. Three columns never leave the middle empty.
@@ -14275,6 +14279,11 @@ class WorklistMixin {
     return filter ? `<button type="button" class="wlby" data-wl-filter="${this.esc(filter)}" aria-pressed="${on}">${inner}</button>` : `<div class="wlby">${inner}</div>`;
   }
   wlBar(share, tone = "") { return `<span class="wlbar" aria-hidden="true"><i class="${tone}" style="width:${Math.max(1, Math.min(100, share || 0)).toFixed(1)}%"></i></span>`; }
+  // Columns of a list: [[title, item => ready HTML]]. `axis` names them over the list, `viz(item)` fills them for one row; a narrow list has none.
+  wlCols(cols) {
+    const row = cells => `<span class="wlcols" style="--c:${cols.length}">${cells.map(c => `<span>${c}</span>`).join("")}</span>`;
+    return { axis: row(cols.map(([title]) => this.esc(title))), viz: item => row(cols.map(([, make]) => make(item) ?? "–")) };
+  }
   // One line of a card or of the details: a name, a sentence below it and something at its end (ready HTML). With `attr` it is a button.
   wlLine(name, sub, right = "", attr = "") {
     const inner = `<span><b>${this.esc(name)}</b>${sub ? `<small>${this.esc(sub)}</small>` : ""}</span>${right}`;

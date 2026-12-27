@@ -100,7 +100,7 @@ class WorklistMixin {
   wlCells(cells, st) {
     const text = c => `<b>${this.esc(c.value ?? this.formatNumber(c.n))}</b><strong>${this.esc(c.name)}</strong><small>${this.esc(c.sub)}</small>`;
     const cell = c => { if (!c.filter) return `<div class="${WL_CELL[c.tone] || "whenever"}"${c.title ? ` title="${this.esc(c.title)}"` : ""}>${text(c)}</div>`; const [name, value] = c.filter.split("|"); return `<button type="button" class="${WL_CELL[c.tone] || "whenever"}${c.n ? "" : " zero"}" data-wl-filter="${this.esc(c.filter)}" aria-pressed="${this.lfList(st.f[name]).includes(value)}">${text(c)}</button>`; };
-    return `<div class="panel fxlv wlcells" style="--n:${cells.length}"${cells.some(c => c.filter) ? ` role="group" aria-label="${this.esc(this.t("wlFigures"))}"` : ""}>${cells.map(cell).join("")}</div>`;
+    return `<div class="panel fxlv wlcells${cells.length === 4 ? " four" : ""}" style="--n:${cells.length}"${cells.some(c => c.filter) ? ` role="group" aria-label="${this.esc(this.t("wlFigures"))}"` : ""}>${cells.map(cell).join("")}</div>`;
   }
 
   // The open point; one that is gone makes room for the one now in its place. Three columns never leave the middle empty.
@@ -238,6 +238,11 @@ class WorklistMixin {
     return filter ? `<button type="button" class="wlby" data-wl-filter="${this.esc(filter)}" aria-pressed="${on}">${inner}</button>` : `<div class="wlby">${inner}</div>`;
   }
   wlBar(share, tone = "") { return `<span class="wlbar" aria-hidden="true"><i class="${tone}" style="width:${Math.max(1, Math.min(100, share || 0)).toFixed(1)}%"></i></span>`; }
+  // Columns of a list: [[title, item => ready HTML]]. `axis` names them over the list, `viz(item)` fills them for one row; a narrow list has none.
+  wlCols(cols) {
+    const row = cells => `<span class="wlcols" style="--c:${cols.length}">${cells.map(c => `<span>${c}</span>`).join("")}</span>`;
+    return { axis: row(cols.map(([title]) => this.esc(title))), viz: item => row(cols.map(([, make]) => make(item) ?? "–")) };
+  }
   // One line of a card or of the details: a name, a sentence below it and something at its end (ready HTML). With `attr` it is a button.
   wlLine(name, sub, right = "", attr = "") {
     const inner = `<span><b>${this.esc(name)}</b>${sub ? `<small>${this.esc(sub)}</small>` : ""}</span>${right}`;
