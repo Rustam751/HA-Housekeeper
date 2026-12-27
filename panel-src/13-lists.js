@@ -31,6 +31,11 @@ class ListsMixin {
   // A jump to a list with one filter set: the search and the other filters of that list are cleared.
   // A list not shown yet takes it when it is first built (lvState).
   setListFilter(id, name, value) {
+    if (id === "reminders" && !this.isClassic()) { // the new page has levels instead of that filter
+      this.wlOpen = this._wlFor = ""; this.wlLevel = { due: "now", soon: "soon", ok: "good" }[value] || "";
+      Object.assign(this.lvState("wl_reminders_list", "rank", "asc"), { q: "", f: {} });
+      return;
+    }
     const same = { polviol: POL_WL, overview: "wl_runs_automations" }[id]; // the same list on its new page
     if (same) { this.wlLevel = ""; this.setListFilter(same, name, value); }
     const st = this.lv[id];

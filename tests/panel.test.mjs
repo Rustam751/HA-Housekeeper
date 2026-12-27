@@ -2857,6 +2857,32 @@ test("auto-pause names what will not come back by itself first", () => {
   assert.match(el.autoPausePage(), /id="ap-attempts"[^>]*value="77"/, "what is typed survives a new drawing");
 });
 
+test("reminders show what is due and what comes in the next months", async () => {
+  const { el } = panel("en"), day = n => el.remAddDays(el.remToday(), n), rem = (id, days_left, x = {}) => ({ id, name: `R ${id}`, interval_days: 30, note: "", due: day(days_left), days_left, state: days_left <= 0 ? "due" : days_left <= 14 ? "soon" : "ok", history: [], last_done: null, ...x });
+  el.view = "reminders"; el.prefs.pages = "new"; el._fxMode = "split"; el.render = () => {}; el._hass.callWS = async () => ({ reminders: el.data.reminders });
+  el.data = { ...DATA, reminders: [rem("far", 400), rem("zero", 0), rem("later", 74), rem("one", 1, { note: "<b>x</b>" }), rem("late", -12, { history: [day(-40), day(-75), day(-100)] })] };
+  const rows = html => [...html.matchAll(/data-wl-row="(\w+)"/g)].map(m => m[1]).join(), levels = html => [...html.matchAll(/data-wl-level="(\w+)"[^>]*><b>(\d+)/g)].map(m => m[2]).join();
+  let html = el.remindersView();
+  assert.equal(`${rows(html)} ${levels(html)}`, "late,zero,one,later,far 2,1,2");
+  assert.ok(html.includes("12 days overdue") && html.includes("<b>today</b>") && html.includes("<b>in 1 day</b>") && html.includes("Later") && !html.includes("<b>x</b>"));
+  const months = html.match(/class="wlgrow"[^>]*aria-label="([^"]*)"/)[1].match(/\d+/g).map(Number);
+  assert.equal(months.length, 6); assert.ok(months[0] >= 2, "what is overdue counts for this month"); assert.equal(months.reduce((a, b) => a + b), 4);
+  assert.ok(html.includes("1 date is later."));
+  el.wlOpen = "late"; html = el.remindersView();
+  assert.ok(html.includes("every 30 days") && html.includes("35 days after the time before") && html.includes(`data-rem-hdel="late|${day(-40)}"`));
+  assert.match(html, /On average, really<\/dt><dd>every 30 days/);
+  el.data.reminders[4].history.pop(); assert.ok(!el.remindersView().includes("On average"), "one gap is no average");
+  await el.reminderCallNow({ action: "done", reminder_id: "late" });
+  assert.equal(el.wlOpen, "zero", "the next one that waits opens");
+  el.setListFilter("reminders", "state", "due");
+  assert.equal(rows(el.remindersView()), "late,zero");
+  el.wlLevel = ""; el.remSel = new Set(["zero"]);
+  assert.match(el.remindersView(), /fxselbar[\s\S]*data-rem-done-picked >/);
+  el.data.reminders = [];
+  html = el.remindersView();
+  assert.ok(html.includes(el.t("remEmpty")) && !html.includes("wlgrow") && el.wlHeadActions().includes("data-rem-new"));
+});
+
 test("the menu Monitoring says the state of each view in words, and old links land on the new pages", () => {
   const { el, shadow } = panel("en");
   el.data = { ...DATA, meta: { ...DATA.meta, vacation: { active: true } }, reminders: [{ state: "due" }, { state: "due" }] };

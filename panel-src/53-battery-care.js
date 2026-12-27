@@ -41,7 +41,7 @@ class BatteryCareMixin {
 
   remDaysLeft(iso) { return Math.round((Date.parse(`${iso}T00:00:00Z`) - Date.parse(`${this.remToday()}T00:00:00Z`)) / 864e5); }
 
-  remWhen(left) { return left < 0 ? this.t("remOverdue", { n: -left }) : left === 0 ? this.t("remToday") : this.t("remIn", { n: left }); }
+  remWhen(left) { return left < 0 ? this.tCount("remOverdue", -left) : left === 0 ? this.t("remToday") : this.tCount("remIn", left); }
 
   remBlank() { return { id: "", name: "", interval_days: 90, due: this.remAddDays(this.remToday(), 90), dueTouched: false, note: "" }; }
 
@@ -80,7 +80,7 @@ class BatteryCareMixin {
   }
 
   // Own view under "Maintain": own reminders (filter, descaling, changing batteries) with a date when they are due.
-  remindersView() { return this.remDraft ? this.remEditor() : `<div class="stack">${this.remindersCard()}</div>`; }
+  remindersView() { return this.remDraft ? this.remEditor() : !this.isClassic() ? this.remindersViewNew() : `<div class="stack">${this.remindersCard()}</div>`; }
 
   remindersCard() {
     const items = this.data.reminders || [];
@@ -131,7 +131,7 @@ class BatteryCareMixin {
 
   async reminderCallNow(msg) {
     this.remError = "";
-    try { const reply = await this._hass.callWS({ type: "ha_housekeeper/reminder_set", ...msg }); this.data.reminders = reply.reminders; if (msg.action === "save") this.remDraft = null; }
+    try { const reply = await this._hass.callWS({ type: "ha_housekeeper/reminder_set", ...msg }); this.data.reminders = reply.reminders; if (msg.action === "save") this.remDraft = null; if (msg.action === "done") this.remAfterDone(msg.reminder_id); }
     catch (err) { this.remError = this.t("remInvalid", { field: String(err?.message || err).replace(/^Not accepted: /, "") }); }
     this.render();
   }

@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"71963e9cbc"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"5ecfb1046e"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"77f91ba236"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"b32658285b"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"5e728b1484"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"f691a5a156"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"f133fdebfc"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"13756a691f"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"20d9a7a7ac"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"8f850525b2"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"0729e66481"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"10937813ab"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"06aa00360e"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"9210517799"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"b2280f01d8"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"d9c1838080"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"ac037407fe"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"ad141f8f68"}];
 
 const TEXT = {
   de: {
@@ -423,7 +423,7 @@ const PAGE_SIZES = [20, 50, 100, 250];
 const DEFAULT_PREFS = { size: "normal", mode: "auto", scheme: "standard", density: "normal", motion: "auto", pageSize: 20, startView: "overview", graphMode: "list", language: "auto", view: "full", details: true, viewAsked: true, moreUses: 0, pages: "new" };
 
 // The pages that come in two forms: the new one and, by one setting for all of them, the classic one. In the order of the menu.
-const REBUILT_VIEWS = ["findingsNav", "maintenance", "reliability", "runs", "recorder", "policies", "batteries", "exposure", "dataflow", "secrets", "persons", "monitor", "autopause"];
+const REBUILT_VIEWS = ["findingsNav", "maintenance", "reliability", "runs", "recorder", "policies", "batteries", "exposure", "dataflow", "secrets", "persons", "monitor", "autopause", "reminders"];
 const USER_DATA_KEY = "ha_housekeeper";
 const OPTION_LIMITS = { outage_info_minutes: [5, 1440], outage_low_hours: [1, 720], outage_medium_hours: [2, 2160], outage_high_hours: [3, 8760], unused_automation_days: [0, 3650], scan_interval_hours: [0, 720], low_battery_percent: [1, 100], stale_hours: [0, 8760], mqtt_silent_days: [0, 365], history_days: [1, 365], orphan_stat_days: [0, 90], watch_hours: [0, 168] };
 // Text scale only; spacing and icons stay put. Normal is a bit larger than the original 1.0.
@@ -2311,6 +2311,11 @@ class ListsMixin {
   // A jump to a list with one filter set: the search and the other filters of that list are cleared.
   // A list not shown yet takes it when it is first built (lvState).
   setListFilter(id, name, value) {
+    if (id === "reminders" && !this.isClassic()) { // the new page has levels instead of that filter
+      this.wlOpen = this._wlFor = ""; this.wlLevel = { due: "now", soon: "soon", ok: "good" }[value] || "";
+      Object.assign(this.lvState("wl_reminders_list", "rank", "asc"), { q: "", f: {} });
+      return;
+    }
     const same = { polviol: POL_WL, overview: "wl_runs_automations" }[id]; // the same list on its new page
     if (same) { this.wlLevel = ""; this.setListFilter(same, name, value); }
     const st = this.lv[id];
@@ -16759,7 +16764,7 @@ class BatteryCareMixin {
 
   remDaysLeft(iso) { return Math.round((Date.parse(`${iso}T00:00:00Z`) - Date.parse(`${this.remToday()}T00:00:00Z`)) / 864e5); }
 
-  remWhen(left) { return left < 0 ? this.t("remOverdue", { n: -left }) : left === 0 ? this.t("remToday") : this.t("remIn", { n: left }); }
+  remWhen(left) { return left < 0 ? this.tCount("remOverdue", -left) : left === 0 ? this.t("remToday") : this.tCount("remIn", left); }
 
   remBlank() { return { id: "", name: "", interval_days: 90, due: this.remAddDays(this.remToday(), 90), dueTouched: false, note: "" }; }
 
@@ -16798,7 +16803,7 @@ class BatteryCareMixin {
   }
 
   // Own view under "Maintain": own reminders (filter, descaling, changing batteries) with a date when they are due.
-  remindersView() { return this.remDraft ? this.remEditor() : `<div class="stack">${this.remindersCard()}</div>`; }
+  remindersView() { return this.remDraft ? this.remEditor() : !this.isClassic() ? this.remindersViewNew() : `<div class="stack">${this.remindersCard()}</div>`; }
 
   remindersCard() {
     const items = this.data.reminders || [];
@@ -16849,7 +16854,7 @@ class BatteryCareMixin {
 
   async reminderCallNow(msg) {
     this.remError = "";
-    try { const reply = await this._hass.callWS({ type: "ha_housekeeper/reminder_set", ...msg }); this.data.reminders = reply.reminders; if (msg.action === "save") this.remDraft = null; }
+    try { const reply = await this._hass.callWS({ type: "ha_housekeeper/reminder_set", ...msg }); this.data.reminders = reply.reminders; if (msg.action === "save") this.remDraft = null; if (msg.action === "done") this.remAfterDone(msg.reminder_id); }
     catch (err) { this.remError = this.t("remInvalid", { field: String(err?.message || err).replace(/^Not accepted: /, "") }); }
     this.render();
   }
@@ -16947,6 +16952,85 @@ Object.assign(TEXT.en, {
   relAttempts: "About {n} setup retries, counted since {date}",
   relSetup: "Setup failures: {n} in {days} days, last {last}", relSetupNow: "Currently in state {state}", relSetupNote: "Counted from the scans, as fine as the scan interval.",
   event_reminder_due: "maintenance reminder due",
+});
+
+// RemindersNewMixin: the reminders in the shared frame (33-worklist.js): what is due first, then what comes in the next months.
+// The form, the former page and every action (data-rem-…) are in 53-battery-care.js.
+const REM_MONTHS = 6, REM_HISTORY_FIRST = 5;
+
+class RemindersNewMixin {
+  remindersViewNew() {
+    const all = this.data.reminders || [], sel = (this.remSel ||= new Set());
+    for (const id of [...sel]) if (!all.some(r => r.id === id)) sel.delete(id);
+    const add = `<button type="button" class="btn primary" data-rem-new>${this.t("remNew")}</button>`, page = { id: "reminders", tab: "list", tabs: [], headExtra: add };
+    if (!all.length) return this.worklist({ ...page, items: [], state: `<div class="emptymsg"><ha-icon icon="mdi:calendar-clock-outline"></ha-icon>${this.t("remEmpty")}</div>` });
+    const points = [...all].sort((a, b) => a.days_left - b.days_left || a.name.localeCompare(b.name, this.lang)).map(r => this.remPoint(r));
+    const items = this.selOnlyOn("reminders", sel.size) ? points.filter(item => sel.has(item.id)) : points, due = all.filter(r => r.state === "due").length, next = points.find(item => item.level !== "now");
+    this._remVisible = items.map(item => item.id);
+    return this.worklist({
+      ...page, items, title: this.t("rmHead"), hint: this.t("rmHint"), goodName: this.t("rmLater"),
+      sub: due ? this.tCount("rmSubDue", due) : next ? this.t("rmSubNext", { name: next.name, when: next.value }) : "",
+      levels: { now: this.t("rmNow"), soon: this.t("rmSoon"), good: this.t("rmGood") },
+      sorts: [{ key: "every", label: "remColEvery", dir: "asc", get: item => item.every }, { key: "last", label: "remColLast", dir: "desc", get: item => item.last }],
+      exporter: { name: "reminders", header: [this.t("remColName"), this.t("remColEvery"), this.t("remColLast"), this.t("remColDue"), this.t("remFNote")], rows: list => list.map(item => [item.name, item.every, item.last, item.due, item.note]) },
+      picking: sel.size > 0, bulk: () => this.remSelBar(), note: this.remError ? this.notice("err", this.remError) : "", side: this.remMonthsCard(all),
+    });
+  }
+
+  remSelBar() {
+    const n = this.remSel.size;
+    return `<div class="toolbar${n ? "" : " nosel"}">${this.selTools("reminders", n, "data-rem-clear")}<span class="toolgap"></span><button type="button" class="btn" data-rem-done-picked ${n ? "" : "disabled"}><ha-icon icon="mdi:check"></ha-icon>${this.t("remDoneN", { n: this.formatNumber(n) })}</button></div>`;
+  }
+
+  remPoint(r) {
+    const id = this.esc(r.id), history = r.history || [], left = r.days_left, every = this.tCount("remEveryN", r.interval_days);
+    return {
+      id: r.id, level: { due: "now", soon: "soon" }[r.state] || "good", icon: "mdi:calendar-clock-outline", name: r.name, every: r.interval_days, last: r.last_done || "", due: r.due, note: r.note || "",
+      value: this.remWhen(left), unit: this.remDay(r.due), line: this.esc([every, r.note].filter(Boolean).join(" · ")), search: `${r.name} ${r.note || ""}`,
+      box: `<input type="checkbox" class="selbox" data-rem-sel="${id}" ${this.remSel?.has(r.id) ? "checked" : ""} aria-label="${this.esc(r.name)}">`,
+      menu: () => this.rowMenuHtml([["mdi:check", "remDone", `data-rem-done="${id}"`], ["mdi:pencil-outline", "remEdit", `data-rem-edit="${id}"`], null, ["mdi:delete-outline", "remDelete", `data-rem-del="${id}"`]]),
+      detail: () => {
+        const gaps = history.slice(0, -1).map((day, i) => Math.round((Date.parse(day) - Date.parse(history[i + 1])) / 864e5)), mean = gaps.length > 1 ? Math.round(gaps.reduce((a, b) => a + b, 0) / gaps.length) : 0;
+        const line = (day, i) => this.wlLine(this.remDay(day), i < gaps.length ? this.tCount("rmGap", gaps[i]) : "", this.deleteButton(`data-rem-hdel="${id}|${this.esc(day)}"`, this.t("remDelete"), { small: true }));
+        const rest = history.length > REM_HISTORY_FIRST ? `<details class="howto"><summary>${this.t("showAll")}</summary>${history.slice(REM_HISTORY_FIRST).map((day, i) => line(day, i + REM_HISTORY_FIRST)).join("")}</details>` : "";
+        return {
+          what: this.t(left < 0 ? "rmWas" : left ? "rmIs" : "rmIsToday", { date: this.esc(this.remDay(r.due)) }),
+          action: `<button type="button" class="btn primary" data-rem-done="${id}">${this.t("remDone")}</button><p>${this.t("rmNext", { date: this.esc(this.remDay(this.remAddDays(this.remToday(), r.interval_days))) })}</p>`,
+          facts: [[this.t("rmRemark"), this.esc(r.note || "")], [this.t("remColEvery"), this.esc(every)], [this.t("rmMean"), mean ? this.esc(this.tCount("remEveryN", mean)) : ""]],
+          extra: `<div class="fxq"><h3>${this.t("remColLast")}</h3>${history.slice(0, REM_HISTORY_FIRST).map(line).join("") || `<p>${this.t("remNoHistory")}</p>`}${rest}</div>`,
+        };
+      },
+    };
+  }
+
+  // The dates of the next months; what is overdue stands with this month, what comes later is only counted.
+  remMonthsCard(all) {
+    const today = this.remToday(), [year, month] = today.split("-").map(Number), at = r => Math.max(0, (Number(r.due.slice(0, 4)) - year) * 12 + Number(r.due.slice(5, 7)) - month);
+    const name = (i, style) => new Intl.DateTimeFormat(this.lang, { month: style, timeZone: "UTC" }).format(new Date(Date.UTC(year, month - 1 + i, 1)));
+    const counts = Array.from({ length: REM_MONTHS }, (_, i) => all.filter(r => at(r) === i).length), top = Math.max(1, ...counts), later = all.filter(r => at(r) >= REM_MONTHS).length, late = all.some(r => r.days_left <= 0);
+    const bars = counts.map((n, i) => `<span>${n ? `<em>${this.formatNumber(n)}</em><i class="${!i && late ? "red" : ""}" style="height:${Math.round((75 * n) / top)}%"></i>` : ""}</span>`).join("");
+    return this.wlCard(this.t("rmComing"), this.t("rmCardSub"), `<div class="ovcbody"><div class="wlgrow" role="img" aria-label="${this.esc(counts.map((n, i) => `${name(i, "long")}: ${n}`).join(", "))}">${bars}</div><div class="wlgrowx" aria-hidden="true">${counts.map((_, i) => `<span>${this.esc(name(i, "short"))}</span>`).join("")}</div></div>${later ? `<p class="factnote">${this.esc(this.tCount("rmAfter", later))}</p>` : ""}`);
+  }
+
+  // Done: the next one that waits opens; with none left the list comes back.
+  remAfterDone(id) {
+    if (!this.wlOn() || this.wlOpen !== id) return;
+    const nav = this._wlNav || [], from = nav.findIndex(item => item.id === id), waits = item => item.id !== id && item.level !== "good";
+    this.wlOpen = [...nav.slice(from + 1), ...nav.slice(0, Math.max(0, from))].find(waits)?.id || "";
+  }
+}
+
+Object.assign(TEXT.de, {
+  rmHead: "Was du regelmäßig erledigst", rmHint: "Housekeeper erinnert nur, es ändert nichts in Home Assistant", rmLater: "Später", rmNow: "Der Termin ist erreicht", rmSoon: "Steht bald an", rmGood: "Hat noch Zeit",
+  rmSubDue: "{n} Termine sind erreicht", rmSubDue1: "1 Termin ist erreicht", rmSubNext: "Als Nächstes: {name}, {when}", rmWas: "War am {date} fällig.", rmIs: "Ist am {date} fällig.", rmIsToday: "Ist heute fällig.", rmNext: "Der nächste Termin ist dann der {date}.",
+  rmRemark: "Notiz", rmMean: "Tatsächlich im Schnitt", rmGap: "{n} Tage nach dem Mal davor", rmGap1: "1 Tag nach dem Mal davor", rmComing: "Was kommt", rmCardSub: "Termine der nächsten sechs Monate", rmAfter: "{n} Termine liegen später.", rmAfter1: "1 Termin liegt später.",
+  remIn1: "in 1 Tag", remOverdue1: "1 Tag überfällig", remEveryN1: "jeden Tag",
+});
+Object.assign(TEXT.en, {
+  rmHead: "What you do regularly", rmHint: "Housekeeper only reminds you, it changes nothing in Home Assistant", rmLater: "Later", rmNow: "The date is reached", rmSoon: "Coming up soon", rmGood: "Still has time",
+  rmSubDue: "{n} dates are reached", rmSubDue1: "1 date is reached", rmSubNext: "Next: {name}, {when}", rmWas: "Was due on {date}.", rmIs: "Is due on {date}.", rmIsToday: "Is due today.", rmNext: "The next date is then {date}.",
+  rmRemark: "Note", rmMean: "On average, really", rmGap: "{n} days after the time before", rmGap1: "1 day after the time before", rmComing: "What is coming", rmCardSub: "Dates of the next six months", rmAfter: "{n} dates are later.", rmAfter1: "1 date is later.",
+  remIn1: "in 1 day", remOverdue1: "1 day overdue", remEveryN1: "every day",
 });
 
 // CounterMixin: what the plan of a sensor repair shows. The page that finds the errors is 56-sensor-errors.js.
@@ -37272,7 +37356,7 @@ class HAHousekeeperPanel extends HTMLElement {
 }
 
 // Mix the grouped methods into the panel element and register it.
-for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, FindingsListMixin, FindingsSideMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, MaintenanceNewMixin, ReliabilityMixin, ReliabilityNewMixin, RunsMixin, RunsNewMixin, StormsMixin, RecorderNewMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, PoliciesNewMixin, SearchMixin, SearchPagesMixin, LayoutMixin, WorklistMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, BatteriesNewMixin, ExposureNewMixin, DataflowNewMixin, SecretsNewMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PersonsNewMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, MonitorNewMixin, AutoPauseNewMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin, TourMixin, TourCardsMixin, TourPagesMixin]) {
+for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, FindingsListMixin, FindingsSideMixin, ChangesMixin, SettingsMixin, CleanupMixin, InventoryMixin, GraphMixin, UnusedMixin, DiagnosisMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, MaintenanceNewMixin, ReliabilityMixin, ReliabilityNewMixin, RunsMixin, RunsNewMixin, StormsMixin, RecorderNewMixin, DbHealthMixin, ExposureMixin, PoliciesMixin, PoliciesNewMixin, SearchMixin, SearchPagesMixin, LayoutMixin, WorklistMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, BatteriesNewMixin, ExposureNewMixin, DataflowNewMixin, SecretsNewMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PersonsNewMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, MonitorNewMixin, AutoPauseNewMixin, RemindersNewMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin, TourMixin, TourCardsMixin, TourPagesMixin]) {
   for (const name of Object.getOwnPropertyNames(mixin.prototype)) {
     if (name !== "constructor") Object.defineProperty(HAHousekeeperPanel.prototype, name, Object.getOwnPropertyDescriptor(mixin.prototype, name));
   }
