@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"456a8013c7"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"7751dfd497"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"a679c02f8d"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"60f024ca8a"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"34ba3c57f9"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"db2bb00a48"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"9f6771e571"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"f15e187598"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"3ff89d5a85"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"423b22efe4"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"78bba40fb4"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"bb4a1e00e4"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"dbb4a5aa73"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"c76861a88a"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"8b291f47b5"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"21e5409ee9"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"f950b34ec9"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"e812a02f93"}];
 
 const TEXT = {
   de: {
@@ -32036,7 +32036,7 @@ class FirstCleanupMixin {
     const rows = new Map((this.oftenSuggestions?.() || []).map(x => [x.key, this.oftenRowOf(x)]));
     // Only what got the note goes into the history, all of it (a device that is off has its members too).
     const targets = await this.takeOften(keys) || [];
-    if (this.fcFocus && keys.includes(this.fcFocus)) this.fcFocus = "";
+    if (this.fcFocus && keys.includes(this.fcFocus) && (targets.length || this.isClassic())) this.fcFocus = "";
     if (!targets.length) { this.render(); return; }
     const entry = this.fcLogAdd({ stage: 2, action: "mark", key: keys.length === 1 ? keys[0] : "", keys, targets, n: targets.length, name: keys.length === 1 ? rows.get(keys[0])?.title || "" : this.t("fcLogSeveral", { n: keys.length }) });
     this.fcNotify(entry);
@@ -32329,7 +32329,12 @@ class FirstCleanupMixin {
       // The next card is already on screen: its answer must not wait for the reload (the guard of the click would drop it).
       this.reloadAfterDecision();
       return;
-    } catch (err) { record(); this.failed(err); }
+    } catch (err) {
+      record();
+      // What was not saved stays open in the new form.
+      if (!this.isClassic()) this.fcFocus = list.find(x => !done.includes(x))?.key || this.fcFocus;
+      this.failed(err);
+    }
     this.render();
   }
 
@@ -32342,6 +32347,7 @@ class FirstCleanupMixin {
   }
 
   wizardView() {
+    this._tourCard = null; // the card of the page before is not there to be answered
     this.ensureFirstCleanup();
     // The form of the settings › View: the new one lays the cards out beside their list, the head row is the same.
     const fresh = !this.isClassic();
@@ -32804,14 +32810,17 @@ class TourCardsMixin {
   async tourAllNormalRun(units) {
     const done = [], targets = [];
     let last = null;
-    for (const unit of units) {
-      const key = this.findingKey(unit[0]);
-      this.openMark(key, "", "", true, true);
-      const m = this.markForm;
-      m.kind = "expected_offline"; this.markDefaults(m);
-      this.markForm = null;
-      try { await this._hass.callWS({ ...this.markMessage(m), source: "cleanup" }); done.push(...unit.map(f => f.key)); targets.push(key); } catch (err) { last = err; }
-    }
+    this._tourBusy = "*";
+    try {
+      for (const unit of units) {
+        const key = this.findingKey(unit[0]);
+        this.openMark(key, "", "", true, true);
+        const m = this.markForm;
+        m.kind = "expected_offline"; this.markDefaults(m);
+        this.markForm = null;
+        try { await this._hass.callWS({ ...this.markMessage(m), source: "cleanup" }); done.push(...unit.map(f => f.key)); targets.push(key); } catch (err) { last = err; }
+      }
+    } finally { this._tourBusy = ""; }
     if (targets.length) this.fcNotify(this.fcLogAdd({ stage: 2, action: "mark", key: done[0], keys: done, targets, n: done.length, name: this.t("fcLogSeveral", { n: targets.length }) }));
     if (done.includes(this.fcFocus)) this.fcFocus = "";
     try { await this.refreshData(); } catch (err) { this.failed(err); }
@@ -32903,6 +32912,10 @@ class TourCardsMixin {
     const all = groups.flatMap(g => g.rows), recEntry = all.find(e => e.rec && !e.off) || null;
     const numbered = [...(recEntry ? [recEntry] : []), ...groups.flatMap(g => g.rows.filter(e => e !== recEntry))];
     this._tourCard = { ...card, id, entries: [...numbered, ...over], numbered };
+    // The ways of a finding come a moment after its card: a click or key on its way was meant for the order before.
+    const order = numbered.map(e => e.id).join("\n");
+    if (this._tourOrder?.id === id && this._tourOrder.order !== order) this._tourSaid = Date.now();
+    this._tourOrder = { id, order };
     const isNew = fresh ? `<span class="fixchip new"><ha-icon icon="mdi:new-box"></ha-icon>${t("fcNewPill")}</span>` : "";
     const head = `<div class="trhead"><div class="trname"><span class="fcii fcii-blue"><ha-icon icon="${icon}"></ha-icon></span><div><h3 tabindex="-1">${esc(name)}</h3>${line ? `<span class="objline">${line}</span>` : ""}</div></div>${chips || isNew ? `<div class="fixchips">${chips}${isNew}</div>` : ""}<p class="trwhat">${esc(what)}</p>${may ? `<p class="trmay">${esc(may)}</p>` : ""}</div>`;
     const btn = e => this.tourButton(e, numbered.indexOf(e) + 1, e === recEntry);
@@ -32978,22 +32991,32 @@ class TourCardsMixin {
     return `${e.body || ""}${action ? `<div class="mbtns">${action}</div>` : ""}`;
   }
 
+  // Too soon after the last answer, or while an answer to this card is being saved.
+  tourHeld(card = this._tourCard) {
+    return Date.now() - (this._tourSaid || 0) < TOUR_GUARD_MS || Boolean(this._tourBusy && (this._tourBusy === "*" || this._tourBusy === card?.id)) || Boolean(this.markForm?.busy);
+  }
+
   // Answers the open card as a click on its button does. True when the answer was taken or its form opened.
   async tourAnswer(id) {
     const card = this._tourCard, e = card?.entries.find(x => x.id === id), kind = e && this.tourKind(e);
-    if (!e || kind === "off" || Date.now() - (this._tourSaid || 0) < TOUR_GUARD_MS) return false;
+    if (!e || kind === "off" || this.tourHeld(card)) return false;
     if (kind === "other") { const el = this.shadowRoot?.querySelector?.(`[data-tour-answer="${id.replace(/["\\]/g, "\\$&")}"]`); el?.click?.(); return Boolean(el); }
     if (kind === "fold") { await this.tourFoldSet(e); return true; }
     if (kind === "plan" && this.planBusy) return false;
     this._tourSaid = Date.now(); this._tourWant = "";
+    this._tourBusy = card.id;
+    try { await this.tourAnswerRun(card, e, kind); } finally { if (this._tourBusy === card.id) this._tourBusy = ""; }
+    // The heading of the next card has the focus, also when a key gave the answer: a second Enter answers nothing.
+    if (!card.keys.includes(this.tourAt(this.fcWiz?.step)?.key)) this.tourShow(true);
+    return true;
+  }
+
+  async tourAnswerRun(card, e, kind) {
     if (e.run) await e.run();
     else if (kind === "plan") {
       const attr = name => (e.action.match(new RegExp(`${name}="([^"]*)"`))?.[1] || "").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
       this.fcQueueAdd(attr("data-key") || card.key, JSON.parse(attr("data-fc-plan")), attr("data-label") || String(e.name).replace(/<[^>]*>/g, ""));
     } else await this.onlyOnce("fcDecide", () => this.fcDecide(card.keys, e.kind));
-    // The heading of the next card has the focus, also when a key gave the answer: a second Enter answers nothing.
-    if (!card.keys.includes(this.tourAt(this.fcWiz?.step)?.key)) this.tourShow(true);
-    return true;
   }
 
   async tourFoldSet(e) {
@@ -33010,7 +33033,7 @@ class TourCardsMixin {
   // The number keys answer the open card. Not while something else has the keyboard: a field, a dialog, the search, a menu,
   // another part of Home Assistant.
   tourKey(ev) {
-    if (!this.tourOn() || !this._tourCard || this.fcWiz.history || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey || ev.repeat || ev.defaultPrevented || !/^[1-9]$/.test(String(ev.key))) return false;
+    if (!this.tourOn() || !(this.fcWiz.step >= 1 && this.fcWiz.step <= 5) || !this._tourCard || this.fcWiz.history || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey || ev.repeat || ev.defaultPrevented || !/^[1-9]$/.test(String(ev.key))) return false;
     const path = ev.composedPath?.() || [], from = path[0];
     if (!path.includes(this) && from?.localName !== "body") return false;
     if (from?.isContentEditable || from?.matches?.("input,textarea,select")) return false;
@@ -33024,7 +33047,7 @@ class TourCardsMixin {
 
   tourSkip() {
     const c = this._tourCard, list = this.tourCards(this.fcWiz.step), at = this.tourAt(this.fcWiz.step, list);
-    if (!c || Date.now() - (this._tourSaid || 0) < TOUR_GUARD_MS) return;
+    if (!c || this.tourHeld(c)) return;
     this._tourSaid = Date.now(); this._tourWant = "";
     if (!at?.skipped) this.fcLogAdd({ stage: this.fcWiz.step, key: c.keys[0], keys: c.keys, action: "skip" });
     this.decide = null; this.markForm = null; this.fcMarkCtx = null; this.tourFold = null; this.fcFocus = "";
@@ -33048,6 +33071,7 @@ class TourCardsMixin {
   bindTourCards(root) {
     // The buttons of other parts of the panel are bound there.
     root.querySelectorAll("[data-tour-answer]:not([data-tour-way])").forEach(el => el.onclick = () => this.tourAnswer(el.dataset.tourAnswer));
+    root.querySelectorAll("[data-tour-way]").forEach(el => el.addEventListener("click", ev => { if (this.tourHeld()) { ev.preventDefault(); ev.stopImmediatePropagation(); } }, true));
     root.querySelector("[data-tour-allnormal]")?.addEventListener("click", () => this.tourAllNormal());
     root.querySelectorAll("[data-tour-days]").forEach(el => el.addEventListener("click", () => { this.tourRestDays = Number(el.dataset.tourDays); this.render(); }));
     root.querySelector("[data-tour-skip]")?.addEventListener("click", () => this.tourSkip());
@@ -33065,7 +33089,7 @@ Object.assign(TEXT.de, {
   tourLastDone: "erledigt", tourLastLeft: "liegen gelassen", tourBefore: "vorher", tourNow: "jetzt offen", tourFreshSince: "{n} neu seit Beginn", tourFreshSince1: "{n} neu seit Beginn",
   tourAnswers: "Deine {n} Antworten", tourAnswers1: "Deine Antwort", tourAnswersNone: "Noch nichts beantwortet", tourAnswersAll: "Alle Antworten ansehen und ändern",
   tourSum_fixed: "Erledigt", tourSum_picked: "Vorgemerkt, noch nicht ausgeführt", tourSum_note: "Notiz gesetzt",
-  tourWhen: "Wann kommt etwas wieder?", tourWhenSoon: "Bei den nächsten Scans", tourWhenFixed: "Housekeeper prüft, ob das Erledigte läuft.", tourWhenPass: "Guter Zeitpunkt für den nächsten Durchgang.", tourWhenBack: "{n} Befunde stehen wieder an.", tourWhenBack1: "{n} Befund steht wieder an.", tourWhenMore: "Später", tourWhenRest: "{n} weitere Befunde stehen dann nach und nach an.", tourWhenRest1: "{n} weiterer Befund steht dann an.",
+  tourWhen: "Wann kommt etwas wieder?", tourWhenPass: "Guter Zeitpunkt für den nächsten Durchgang.", tourWhenBack: "{n} Befunde stehen wieder an.", tourWhenBack1: "{n} Befund steht wieder an.", tourWhenMore: "Später", tourWhenRest: "{n} weitere Befunde stehen dann nach und nach an.", tourWhenRest1: "{n} weiterer Befund steht dann an.",
   tourOpenHead: "Noch offen", tourToFirst: "Zur ersten Karte",
 });
 Object.assign(TEXT.en, {
@@ -33075,7 +33099,7 @@ Object.assign(TEXT.en, {
   tourLastDone: "done", tourLastLeft: "left open", tourBefore: "before", tourNow: "open now", tourFreshSince: "{n} new since the start", tourFreshSince1: "{n} new since the start",
   tourAnswers: "Your {n} answers", tourAnswers1: "Your answer", tourAnswersNone: "Nothing answered yet", tourAnswersAll: "See and change all answers",
   tourSum_fixed: "Done", tourSum_picked: "Marked, not carried out yet", tourSum_note: "Note set",
-  tourWhen: "When does something come back?", tourWhenSoon: "With the next scans", tourWhenFixed: "Housekeeper checks whether what is done works.", tourWhenPass: "A good time for the next pass.", tourWhenBack: "{n} findings are due again.", tourWhenBack1: "{n} finding is due again.", tourWhenMore: "Later", tourWhenRest: "{n} more findings are due then, one after the other.", tourWhenRest1: "{n} more finding is due then.",
+  tourWhen: "When does something come back?", tourWhenPass: "A good time for the next pass.", tourWhenBack: "{n} findings are due again.", tourWhenBack1: "{n} finding is due again.", tourWhenMore: "Later", tourWhenRest: "{n} more findings are due then, one after the other.", tourWhenRest1: "{n} more finding is due then.",
   tourOpenHead: "Still open", tourToFirst: "To the first card",
 });
 const TOUR_FIRST = 4, TOUR_TREND_DAYS = 90, TOUR_BACK_ROWS = 4, TOUR_PASS_DAYS = 30;
@@ -33104,7 +33128,7 @@ class TourPagesMixin {
 
   // The answers of this pass in cards. What is marked for a plan is told apart: nothing has happened to it yet.
   tourSums() {
-    const log = this.fcLogGet().filter(e => e.action !== "skip" && e.n !== 0), count = (...actions) => log.filter(e => actions.includes(e.action)).length;
+    const log = this.fcLogGet().filter(e => e.action !== "skip" && e.n !== 0), count = (...actions) => log.filter(e => actions.includes(e.action)).reduce((c, e) => c + this.tourEntryCards(e), 0);
     const ran = new Set(log.filter(e => e.action === "ran").flatMap(e => e.keys || [e.key]));
     return {
       fixed: count(...FC_FINAL_ACTIONS), picked: log.filter(e => e.action === "pick" && (e.keys || [e.key]).some(k => !ran.has(k))).length,
@@ -33199,7 +33223,7 @@ class TourPagesMixin {
     // The next pass is worth it a month after this one; what was put off comes back on its own day.
     const over = Date.parse(this.fc?.state?.closed_at || this.fc?.state?.finished_at) || Date.now(), back = this.tourBack(), rest = back.slice(TOUR_BACK_ROWS).reduce((c, x) => c + x.n, 0);
     const dated = [...back.slice(0, TOUR_BACK_ROWS).map(x => [x.at, x.date, this.tCount("tourWhenBack", x.n)]), [over + TOUR_PASS_DAYS * 864e5, day(over + TOUR_PASS_DAYS * 864e5), t("tourWhenPass")]].sort((a, b) => a[0] - b[0]).map(x => x.slice(1));
-    const when = [...(sums.fixed ? [[t("tourWhenSoon"), t("tourWhenFixed")]] : []), ...dated, ...(rest ? [[t("tourWhenMore"), this.tCount("tourWhenRest", rest)]] : [])];
+    const when = [...dated, ...(rest ? [[t("tourWhenMore"), this.tCount("tourWhenRest", rest)]] : [])];
     const time = this.tourPanel(t("tourWhen"), `<ol class="trtime">${when.map(([head, text]) => `<li><b>${esc(head)}</b><small>${esc(text)}</small></li>`).join("")}</ol>`);
     const following = this.fcFollowing(), left = [1, 2, 3, 4, 5].filter(n => this.stageCount(n));
     const rows = left.map(n => { const c = this.fcOpenCards(n).size + (n === 2 ? (this.oftenSuggestions?.() || []).length : 0); return this.tourLine(["", "mdi:alert-circle-outline", "mdi:devices", "mdi:wrench-outline", "mdi:playlist-remove", "mdi:clock-outline"][n], t(`fcStage${n}`), n === 5 ? this.oftenFindings(this.stageCount(5)) : this.tCount("fcCardsOpen", c), `data-fc-openlist="${n}"`); }).join("");
@@ -33294,9 +33318,18 @@ class TourMixin {
     return text === f.rule_id ? this.t(sub) : text;
   }
 
+  // How many cards an answer stands for: a note for several devices or suggestions, the kinds put off in stage 5.
+  tourEntryCards(e) {
+    if (e.stage === 2 && e.action === "mark") return Math.max(1, e.keys?.length || 1);
+    if (e.action === "later_all") return Math.max(1, new Set((e.keys || []).map(k => this.findingByKey(k)?.rule_id).filter(Boolean)).size);
+    return 1;
+  }
+
   tourDoneRow(entry) {
+    // An answer for several objects without a name of its own is not named after the first of them.
+    const many = !entry.name && (entry.action === "later_all" || (entry.n ?? 1) > 1), whole = many && entry.action === "later_all" ? this.t("fcStage5") : many ? this.t("fcLogN", { n: this.formatNumber(entry.n ?? 1) }) : "";
     const f = this.findingByKey(entry.key || entry.keys?.[0]), obj = this.findObject(entry.object || (f ? this.findingKey(f) : entry.key));
-    return { id: `done:${entry.id}`, entry, icon: this.fcIcon(obj?.object_type), name: entry.name || obj?.name || f?.object_id || this.t("fcLogN", { n: this.formatNumber(entry.n ?? 1) }), answer: this.fcEntryLabel(entry), final: FC_FINAL_ACTIONS.includes(entry.action) };
+    return { id: `done:${entry.id}`, entry, icon: this.fcIcon(obj?.object_type), name: entry.name || whole || obj?.name || f?.object_id || this.t("fcLogN", { n: this.formatNumber(entry.n ?? 1) }), answer: this.fcEntryLabel(entry), final: FC_FINAL_ACTIONS.includes(entry.action) };
   }
 
   // The card that is open: the one that was, as long as it is in the list, else the first that is not skipped. It is
@@ -33355,7 +33388,7 @@ class TourMixin {
   }
 
   tourList(n, list, at) {
-    const left = list.open.length, total = left + list.done.length, pct = list.loading ? 0 : total ? Math.round((100 * list.done.length) / total) : 100, num = v => this.formatNumber(v);
+    const left = list.open.length, answered = list.done.reduce((c, x) => c + this.tourEntryCards(x.entry), 0), total = left + answered, pct = list.loading ? 0 : total ? Math.round((100 * answered) / total) : 100, num = v => this.formatNumber(v);
     const said = n === 5 && left ? this.tCount("fcRestHead", this.stageCount(5)) : list.loading ? this.t("loading") : left ? this.t("tourLeft", { n: num(left), m: num(total) }) : total ? this.tCount("tourLeftNone", total, { m: num(total) }) : this.t("fcNothing");
     const bar = `<div class="tourbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-valuetext="${this.esc(said)}" aria-label="${this.esc(this.t("fcProgress"))}"><i style="width:${pct}%"></i></div>`;
     const open = left ? this.tourRows("open", list.open, TOUR_OPEN_ROWS, at) : "", done = list.done.length ? `<h3>${this.t("tourDoneHead")}</h3>${this.tourRows("done", list.done, TOUR_DONE_ROWS, at)}` : "";

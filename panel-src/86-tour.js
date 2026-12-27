@@ -75,9 +75,18 @@ class TourMixin {
     return text === f.rule_id ? this.t(sub) : text;
   }
 
+  // How many cards an answer stands for: a note for several devices or suggestions, the kinds put off in stage 5.
+  tourEntryCards(e) {
+    if (e.stage === 2 && e.action === "mark") return Math.max(1, e.keys?.length || 1);
+    if (e.action === "later_all") return Math.max(1, new Set((e.keys || []).map(k => this.findingByKey(k)?.rule_id).filter(Boolean)).size);
+    return 1;
+  }
+
   tourDoneRow(entry) {
+    // An answer for several objects without a name of its own is not named after the first of them.
+    const many = !entry.name && (entry.action === "later_all" || (entry.n ?? 1) > 1), whole = many && entry.action === "later_all" ? this.t("fcStage5") : many ? this.t("fcLogN", { n: this.formatNumber(entry.n ?? 1) }) : "";
     const f = this.findingByKey(entry.key || entry.keys?.[0]), obj = this.findObject(entry.object || (f ? this.findingKey(f) : entry.key));
-    return { id: `done:${entry.id}`, entry, icon: this.fcIcon(obj?.object_type), name: entry.name || obj?.name || f?.object_id || this.t("fcLogN", { n: this.formatNumber(entry.n ?? 1) }), answer: this.fcEntryLabel(entry), final: FC_FINAL_ACTIONS.includes(entry.action) };
+    return { id: `done:${entry.id}`, entry, icon: this.fcIcon(obj?.object_type), name: entry.name || whole || obj?.name || f?.object_id || this.t("fcLogN", { n: this.formatNumber(entry.n ?? 1) }), answer: this.fcEntryLabel(entry), final: FC_FINAL_ACTIONS.includes(entry.action) };
   }
 
   // The card that is open: the one that was, as long as it is in the list, else the first that is not skipped. It is
@@ -136,7 +145,7 @@ class TourMixin {
   }
 
   tourList(n, list, at) {
-    const left = list.open.length, total = left + list.done.length, pct = list.loading ? 0 : total ? Math.round((100 * list.done.length) / total) : 100, num = v => this.formatNumber(v);
+    const left = list.open.length, answered = list.done.reduce((c, x) => c + this.tourEntryCards(x.entry), 0), total = left + answered, pct = list.loading ? 0 : total ? Math.round((100 * answered) / total) : 100, num = v => this.formatNumber(v);
     const said = n === 5 && left ? this.tCount("fcRestHead", this.stageCount(5)) : list.loading ? this.t("loading") : left ? this.t("tourLeft", { n: num(left), m: num(total) }) : total ? this.tCount("tourLeftNone", total, { m: num(total) }) : this.t("fcNothing");
     const bar = `<div class="tourbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-valuetext="${this.esc(said)}" aria-label="${this.esc(this.t("fcProgress"))}"><i style="width:${pct}%"></i></div>`;
     const open = left ? this.tourRows("open", list.open, TOUR_OPEN_ROWS, at) : "", done = list.done.length ? `<h3>${this.t("tourDoneHead")}</h3>${this.tourRows("done", list.done, TOUR_DONE_ROWS, at)}` : "";

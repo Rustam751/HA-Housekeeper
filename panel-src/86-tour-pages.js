@@ -7,7 +7,7 @@ Object.assign(TEXT.de, {
   tourLastDone: "erledigt", tourLastLeft: "liegen gelassen", tourBefore: "vorher", tourNow: "jetzt offen", tourFreshSince: "{n} neu seit Beginn", tourFreshSince1: "{n} neu seit Beginn",
   tourAnswers: "Deine {n} Antworten", tourAnswers1: "Deine Antwort", tourAnswersNone: "Noch nichts beantwortet", tourAnswersAll: "Alle Antworten ansehen und ändern",
   tourSum_fixed: "Erledigt", tourSum_picked: "Vorgemerkt, noch nicht ausgeführt", tourSum_note: "Notiz gesetzt",
-  tourWhen: "Wann kommt etwas wieder?", tourWhenSoon: "Bei den nächsten Scans", tourWhenFixed: "Housekeeper prüft, ob das Erledigte läuft.", tourWhenPass: "Guter Zeitpunkt für den nächsten Durchgang.", tourWhenBack: "{n} Befunde stehen wieder an.", tourWhenBack1: "{n} Befund steht wieder an.", tourWhenMore: "Später", tourWhenRest: "{n} weitere Befunde stehen dann nach und nach an.", tourWhenRest1: "{n} weiterer Befund steht dann an.",
+  tourWhen: "Wann kommt etwas wieder?", tourWhenPass: "Guter Zeitpunkt für den nächsten Durchgang.", tourWhenBack: "{n} Befunde stehen wieder an.", tourWhenBack1: "{n} Befund steht wieder an.", tourWhenMore: "Später", tourWhenRest: "{n} weitere Befunde stehen dann nach und nach an.", tourWhenRest1: "{n} weiterer Befund steht dann an.",
   tourOpenHead: "Noch offen", tourToFirst: "Zur ersten Karte",
 });
 Object.assign(TEXT.en, {
@@ -17,7 +17,7 @@ Object.assign(TEXT.en, {
   tourLastDone: "done", tourLastLeft: "left open", tourBefore: "before", tourNow: "open now", tourFreshSince: "{n} new since the start", tourFreshSince1: "{n} new since the start",
   tourAnswers: "Your {n} answers", tourAnswers1: "Your answer", tourAnswersNone: "Nothing answered yet", tourAnswersAll: "See and change all answers",
   tourSum_fixed: "Done", tourSum_picked: "Marked, not carried out yet", tourSum_note: "Note set",
-  tourWhen: "When does something come back?", tourWhenSoon: "With the next scans", tourWhenFixed: "Housekeeper checks whether what is done works.", tourWhenPass: "A good time for the next pass.", tourWhenBack: "{n} findings are due again.", tourWhenBack1: "{n} finding is due again.", tourWhenMore: "Later", tourWhenRest: "{n} more findings are due then, one after the other.", tourWhenRest1: "{n} more finding is due then.",
+  tourWhen: "When does something come back?", tourWhenPass: "A good time for the next pass.", tourWhenBack: "{n} findings are due again.", tourWhenBack1: "{n} finding is due again.", tourWhenMore: "Later", tourWhenRest: "{n} more findings are due then, one after the other.", tourWhenRest1: "{n} more finding is due then.",
   tourOpenHead: "Still open", tourToFirst: "To the first card",
 });
 const TOUR_FIRST = 4, TOUR_TREND_DAYS = 90, TOUR_BACK_ROWS = 4, TOUR_PASS_DAYS = 30;
@@ -46,7 +46,7 @@ class TourPagesMixin {
 
   // The answers of this pass in cards. What is marked for a plan is told apart: nothing has happened to it yet.
   tourSums() {
-    const log = this.fcLogGet().filter(e => e.action !== "skip" && e.n !== 0), count = (...actions) => log.filter(e => actions.includes(e.action)).length;
+    const log = this.fcLogGet().filter(e => e.action !== "skip" && e.n !== 0), count = (...actions) => log.filter(e => actions.includes(e.action)).reduce((c, e) => c + this.tourEntryCards(e), 0);
     const ran = new Set(log.filter(e => e.action === "ran").flatMap(e => e.keys || [e.key]));
     return {
       fixed: count(...FC_FINAL_ACTIONS), picked: log.filter(e => e.action === "pick" && (e.keys || [e.key]).some(k => !ran.has(k))).length,
@@ -141,7 +141,7 @@ class TourPagesMixin {
     // The next pass is worth it a month after this one; what was put off comes back on its own day.
     const over = Date.parse(this.fc?.state?.closed_at || this.fc?.state?.finished_at) || Date.now(), back = this.tourBack(), rest = back.slice(TOUR_BACK_ROWS).reduce((c, x) => c + x.n, 0);
     const dated = [...back.slice(0, TOUR_BACK_ROWS).map(x => [x.at, x.date, this.tCount("tourWhenBack", x.n)]), [over + TOUR_PASS_DAYS * 864e5, day(over + TOUR_PASS_DAYS * 864e5), t("tourWhenPass")]].sort((a, b) => a[0] - b[0]).map(x => x.slice(1));
-    const when = [...(sums.fixed ? [[t("tourWhenSoon"), t("tourWhenFixed")]] : []), ...dated, ...(rest ? [[t("tourWhenMore"), this.tCount("tourWhenRest", rest)]] : [])];
+    const when = [...dated, ...(rest ? [[t("tourWhenMore"), this.tCount("tourWhenRest", rest)]] : [])];
     const time = this.tourPanel(t("tourWhen"), `<ol class="trtime">${when.map(([head, text]) => `<li><b>${esc(head)}</b><small>${esc(text)}</small></li>`).join("")}</ol>`);
     const following = this.fcFollowing(), left = [1, 2, 3, 4, 5].filter(n => this.stageCount(n));
     const rows = left.map(n => { const c = this.fcOpenCards(n).size + (n === 2 ? (this.oftenSuggestions?.() || []).length : 0); return this.tourLine(["", "mdi:alert-circle-outline", "mdi:devices", "mdi:wrench-outline", "mdi:playlist-remove", "mdi:clock-outline"][n], t(`fcStage${n}`), n === 5 ? this.oftenFindings(this.stageCount(5)) : this.tCount("fcCardsOpen", c), `data-fc-openlist="${n}"`); }).join("");

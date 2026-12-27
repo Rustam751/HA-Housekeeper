@@ -8964,8 +8964,6 @@
 "tourSum_picked": "Marcado, aún sin ejecutar",
 "tourSum_note": "Nota puesta",
 "tourWhen": "¿Cuándo vuelve algo?",
-"tourWhenSoon": "En los próximos análisis",
-"tourWhenFixed": "Housekeeper comprueba si lo hecho funciona.",
 "tourWhenPass": "Buen momento para el próximo repaso.",
 "tourWhenBack": "{n} hallazgos vuelven a estar pendientes.",
 "tourWhenBack1": "{n} hallazgo vuelve a estar pendiente.",

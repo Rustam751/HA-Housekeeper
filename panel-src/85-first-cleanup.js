@@ -1031,7 +1031,7 @@ class FirstCleanupMixin {
     const rows = new Map((this.oftenSuggestions?.() || []).map(x => [x.key, this.oftenRowOf(x)]));
     // Only what got the note goes into the history, all of it (a device that is off has its members too).
     const targets = await this.takeOften(keys) || [];
-    if (this.fcFocus && keys.includes(this.fcFocus)) this.fcFocus = "";
+    if (this.fcFocus && keys.includes(this.fcFocus) && (targets.length || this.isClassic())) this.fcFocus = "";
     if (!targets.length) { this.render(); return; }
     const entry = this.fcLogAdd({ stage: 2, action: "mark", key: keys.length === 1 ? keys[0] : "", keys, targets, n: targets.length, name: keys.length === 1 ? rows.get(keys[0])?.title || "" : this.t("fcLogSeveral", { n: keys.length }) });
     this.fcNotify(entry);
@@ -1324,7 +1324,12 @@ class FirstCleanupMixin {
       // The next card is already on screen: its answer must not wait for the reload (the guard of the click would drop it).
       this.reloadAfterDecision();
       return;
-    } catch (err) { record(); this.failed(err); }
+    } catch (err) {
+      record();
+      // What was not saved stays open in the new form.
+      if (!this.isClassic()) this.fcFocus = list.find(x => !done.includes(x))?.key || this.fcFocus;
+      this.failed(err);
+    }
     this.render();
   }
 
@@ -1337,6 +1342,7 @@ class FirstCleanupMixin {
   }
 
   wizardView() {
+    this._tourCard = null; // the card of the page before is not there to be answered
     this.ensureFirstCleanup();
     // The form of the settings › View: the new one lays the cards out beside their list, the head row is the same.
     const fresh = !this.isClassic();

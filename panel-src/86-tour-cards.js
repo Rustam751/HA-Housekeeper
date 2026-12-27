@@ -57,14 +57,17 @@ class TourCardsMixin {
   async tourAllNormalRun(units) {
     const done = [], targets = [];
     let last = null;
-    for (const unit of units) {
-      const key = this.findingKey(unit[0]);
-      this.openMark(key, "", "", true, true);
-      const m = this.markForm;
-      m.kind = "expected_offline"; this.markDefaults(m);
-      this.markForm = null;
-      try { await this._hass.callWS({ ...this.markMessage(m), source: "cleanup" }); done.push(...unit.map(f => f.key)); targets.push(key); } catch (err) { last = err; }
-    }
+    this._tourBusy = "*";
+    try {
+      for (const unit of units) {
+        const key = this.findingKey(unit[0]);
+        this.openMark(key, "", "", true, true);
+        const m = this.markForm;
+        m.kind = "expected_offline"; this.markDefaults(m);
+        this.markForm = null;
+        try { await this._hass.callWS({ ...this.markMessage(m), source: "cleanup" }); done.push(...unit.map(f => f.key)); targets.push(key); } catch (err) { last = err; }
+      }
+    } finally { this._tourBusy = ""; }
     if (targets.length) this.fcNotify(this.fcLogAdd({ stage: 2, action: "mark", key: done[0], keys: done, targets, n: done.length, name: this.t("fcLogSeveral", { n: targets.length }) }));
     if (done.includes(this.fcFocus)) this.fcFocus = "";
     try { await this.refreshData(); } catch (err) { this.failed(err); }
@@ -156,6 +159,10 @@ class TourCardsMixin {
     const all = groups.flatMap(g => g.rows), recEntry = all.find(e => e.rec && !e.off) || null;
     const numbered = [...(recEntry ? [recEntry] : []), ...groups.flatMap(g => g.rows.filter(e => e !== recEntry))];
     this._tourCard = { ...card, id, entries: [...numbered, ...over], numbered };
+    // The ways of a finding come a moment after its card: a click or key on its way was meant for the order before.
+    const order = numbered.map(e => e.id).join("\n");
+    if (this._tourOrder?.id === id && this._tourOrder.order !== order) this._tourSaid = Date.now();
+    this._tourOrder = { id, order };
     const isNew = fresh ? `<span class="fixchip new"><ha-icon icon="mdi:new-box"></ha-icon>${t("fcNewPill")}</span>` : "";
     const head = `<div class="trhead"><div class="trname"><span class="fcii fcii-blue"><ha-icon icon="${icon}"></ha-icon></span><div><h3 tabindex="-1">${esc(name)}</h3>${line ? `<span class="objline">${line}</span>` : ""}</div></div>${chips || isNew ? `<div class="fixchips">${chips}${isNew}</div>` : ""}<p class="trwhat">${esc(what)}</p>${may ? `<p class="trmay">${esc(may)}</p>` : ""}</div>`;
     const btn = e => this.tourButton(e, numbered.indexOf(e) + 1, e === recEntry);
@@ -231,22 +238,32 @@ class TourCardsMixin {
     return `${e.body || ""}${action ? `<div class="mbtns">${action}</div>` : ""}`;
   }
 
+  // Too soon after the last answer, or while an answer to this card is being saved.
+  tourHeld(card = this._tourCard) {
+    return Date.now() - (this._tourSaid || 0) < TOUR_GUARD_MS || Boolean(this._tourBusy && (this._tourBusy === "*" || this._tourBusy === card?.id)) || Boolean(this.markForm?.busy);
+  }
+
   // Answers the open card as a click on its button does. True when the answer was taken or its form opened.
   async tourAnswer(id) {
     const card = this._tourCard, e = card?.entries.find(x => x.id === id), kind = e && this.tourKind(e);
-    if (!e || kind === "off" || Date.now() - (this._tourSaid || 0) < TOUR_GUARD_MS) return false;
+    if (!e || kind === "off" || this.tourHeld(card)) return false;
     if (kind === "other") { const el = this.shadowRoot?.querySelector?.(`[data-tour-answer="${id.replace(/["\\]/g, "\\$&")}"]`); el?.click?.(); return Boolean(el); }
     if (kind === "fold") { await this.tourFoldSet(e); return true; }
     if (kind === "plan" && this.planBusy) return false;
     this._tourSaid = Date.now(); this._tourWant = "";
+    this._tourBusy = card.id;
+    try { await this.tourAnswerRun(card, e, kind); } finally { if (this._tourBusy === card.id) this._tourBusy = ""; }
+    // The heading of the next card has the focus, also when a key gave the answer: a second Enter answers nothing.
+    if (!card.keys.includes(this.tourAt(this.fcWiz?.step)?.key)) this.tourShow(true);
+    return true;
+  }
+
+  async tourAnswerRun(card, e, kind) {
     if (e.run) await e.run();
     else if (kind === "plan") {
       const attr = name => (e.action.match(new RegExp(`${name}="([^"]*)"`))?.[1] || "").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
       this.fcQueueAdd(attr("data-key") || card.key, JSON.parse(attr("data-fc-plan")), attr("data-label") || String(e.name).replace(/<[^>]*>/g, ""));
     } else await this.onlyOnce("fcDecide", () => this.fcDecide(card.keys, e.kind));
-    // The heading of the next card has the focus, also when a key gave the answer: a second Enter answers nothing.
-    if (!card.keys.includes(this.tourAt(this.fcWiz?.step)?.key)) this.tourShow(true);
-    return true;
   }
 
   async tourFoldSet(e) {
@@ -263,7 +280,7 @@ class TourCardsMixin {
   // The number keys answer the open card. Not while something else has the keyboard: a field, a dialog, the search, a menu,
   // another part of Home Assistant.
   tourKey(ev) {
-    if (!this.tourOn() || !this._tourCard || this.fcWiz.history || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey || ev.repeat || ev.defaultPrevented || !/^[1-9]$/.test(String(ev.key))) return false;
+    if (!this.tourOn() || !(this.fcWiz.step >= 1 && this.fcWiz.step <= 5) || !this._tourCard || this.fcWiz.history || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey || ev.repeat || ev.defaultPrevented || !/^[1-9]$/.test(String(ev.key))) return false;
     const path = ev.composedPath?.() || [], from = path[0];
     if (!path.includes(this) && from?.localName !== "body") return false;
     if (from?.isContentEditable || from?.matches?.("input,textarea,select")) return false;
@@ -277,7 +294,7 @@ class TourCardsMixin {
 
   tourSkip() {
     const c = this._tourCard, list = this.tourCards(this.fcWiz.step), at = this.tourAt(this.fcWiz.step, list);
-    if (!c || Date.now() - (this._tourSaid || 0) < TOUR_GUARD_MS) return;
+    if (!c || this.tourHeld(c)) return;
     this._tourSaid = Date.now(); this._tourWant = "";
     if (!at?.skipped) this.fcLogAdd({ stage: this.fcWiz.step, key: c.keys[0], keys: c.keys, action: "skip" });
     this.decide = null; this.markForm = null; this.fcMarkCtx = null; this.tourFold = null; this.fcFocus = "";
@@ -301,6 +318,7 @@ class TourCardsMixin {
   bindTourCards(root) {
     // The buttons of other parts of the panel are bound there.
     root.querySelectorAll("[data-tour-answer]:not([data-tour-way])").forEach(el => el.onclick = () => this.tourAnswer(el.dataset.tourAnswer));
+    root.querySelectorAll("[data-tour-way]").forEach(el => el.addEventListener("click", ev => { if (this.tourHeld()) { ev.preventDefault(); ev.stopImmediatePropagation(); } }, true));
     root.querySelector("[data-tour-allnormal]")?.addEventListener("click", () => this.tourAllNormal());
     root.querySelectorAll("[data-tour-days]").forEach(el => el.addEventListener("click", () => { this.tourRestDays = Number(el.dataset.tourDays); this.render(); }));
     root.querySelector("[data-tour-skip]")?.addEventListener("click", () => this.tourSkip());

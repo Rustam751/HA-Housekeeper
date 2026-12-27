@@ -13374,3 +13374,63 @@ test("an answer taken back opens its card again, also when the server names it l
   el.tourOpen("1:a");
   assert.equal(el.tourAt(1).key, "a", "and it does not come back over another card");
 });
+
+test("the number keys answer nothing on the start and the end of the tour", async () => {
+  const { el, asked } = tourOutages(), key = k => ({ key: k, composedPath: () => [el], preventDefault() {}, stopPropagation() {} });
+  for (const step of [0, 6]) {
+    el.fcWizSet(1); el.wizardView();
+    assert.ok(el._tourCard);
+    el.fcWizSet(step); el._tourSaid = 0;
+    assert.equal(el.tourKey(key("1")), false, "before the page is drawn");
+    el.wizardView();
+    assert.equal(el._tourCard, null);
+  }
+  assert.equal(asked("ignore").length, 0);
+});
+
+test("a card takes one answer while it is being saved, and keeps its place when that fails", async () => {
+  let let_go; const hangs = new Promise(r => { let_go = r; });
+  const { el, asked } = tourOutages({}, async msg => { if (msg.type.endsWith("/ignore")) await hangs; return {}; });
+  const plan = el.wizardView().match(/data-tour-answer="(obj:[^"]+)"[^>]*data-tour-plan/)[1], first = el.tourAnswer("snooze");
+  el._tourSaid = 0;
+  assert.equal(await el.tourAnswer(plan), false);
+  el.tourSkip();
+  let_go(); await first;
+  assert.deepEqual([...el.fcLogGet()].map(e => e.action), ["later"]);
+  assert.equal(asked("ignore").length, 1);
+
+  // Not saved: the card stays open, also when a part of it was saved.
+  const findings = ["a", "b", "c"].map(k => tourFinding(k, { object_id: k === "c" ? "automation.z" : "automation.x", rule_id: "automation.missing_entity", topic: "broken_references", affected_object: `sensor.gone${k}` }));
+  const env = tourPanel({ 3: ["a", "b", "c"] }, { step: 3, findings, objects: [{ object_type: "automation", object_id: "automation.x", name: "X" }, { object_type: "automation", object_id: "automation.z", name: "Z" }], callWS: async msg => { if (msg.finding_key === "b") throw new Error("no"); return msg.type.endsWith("/first_cleanup") ? env.el.fc : {}; } });
+  env.el.reloadAfterDecision = () => {}; env.el.failed = () => {};
+  env.el.wizardView();
+  await env.el.fcDecide(["a", "b"], "snooze");
+  assert.equal(env.el.tourAt(3).key, "b");
+
+  const sug = tourPanel({}, { step: 2 }).el;
+  sug.oftenSuggestions = () => []; sug.takeOften = async () => []; sug.fcFocus = "device:x";
+  await sug.fcTakeRun(["device:x"]);
+  assert.equal(sug.fcFocus, "device:x");
+});
+
+test("answers whose order just changed wait a moment", () => {
+  const { el } = tourOutages(), row = id => ({ id, icon: "", name: id, hint: "", run() {} });
+  const draw = (...ids) => el.tourCard({ anim: "x", card: { n: 1, key: "a", keys: ["a"], f: { key: "a" } }, icon: "", name: "A", what: "", groups: [{ id: "fix", name: "", sub: "", rows: ids.map(row) }] });
+  draw("x", "y"); el._tourSaid = 0; draw("x", "y");
+  assert.equal(el._tourSaid, 0);
+  draw("z", "x", "y");
+  assert.ok(Date.now() - el._tourSaid < 400);
+});
+
+test("an answer for many cards counts them, and is named after no single object", () => {
+  const keys = ["a", "b", "c"], findings = keys.map((k, i) => tourFinding(k, { ignored: true, rule_id: i ? "entity.state_unknown" : "entity.state_unavailable" }));
+  const objects = keys.map(k => ({ object_type: "entity", object_id: `sensor.${k}`, name: `Sensor ${k}` }));
+  const log = [{ id: "m", at: TOUR_AT, stage: 2, action: "mark", key: "a", keys, targets: ["device:1", "device:2", "device:3"], n: 3, name: "3 objects" }, { id: "l", at: TOUR_AT, stage: 5, action: "later_all", keys, n: 3 }];
+  const { el } = tourPanel({}, { findings, objects, log, step: 2 });
+  assert.match(el.wizardView(), /All 3 cards answered/);
+  assert.equal(el.tourSums().note, 3);
+  assert.equal(el.tourSums().later, 2, "two kinds");
+  assert.equal(el.tourCards(5).done[0].name, "The rest");
+  el.fc.state.log = [{ id: "s", at: TOUR_AT, stage: 1, action: "later", key: "a", keys, n: 3, name: "" }];
+  assert.ok(!/Sensor/.test(el.tourCards(1).done[0].name));
+});

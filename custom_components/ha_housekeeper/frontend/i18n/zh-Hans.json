@@ -8964,8 +8964,6 @@
 "tourSum_picked": "已标记，尚未执行",
 "tourSum_note": "已设置备注",
 "tourWhen": "什么时候会再出现？",
-"tourWhenSoon": "在接下来的扫描中",
-"tourWhenFixed": "Housekeeper 会检查已完成的是否正常工作。",
 "tourWhenPass": "适合开始下一轮的时间。",
 "tourWhenBack": "{n} 个发现项再次到期。",
 "tourWhenBack1": "{n} 个发现项再次到期。",
