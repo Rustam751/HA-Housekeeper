@@ -14326,6 +14326,7 @@ test("every way into the components lands at its part", () => {
   const jump = () => { const b = { dataset: { jump: "components", jumpTab: "hacs", jumpLf: "hacsrepos|state|removed" } }; el.shadowRoot.querySelectorAll = q => (q === "[data-jump]" ? [b] : []); el.bind(); b.onclick({ target: { closest: () => null }, stopPropagation() {} }); return el.componentsView(); };
   assert.equal(rows(jump()), "repository:2", "a list never shown before");
   Object.assign(el.lv.wl_components_hacs, { q: "night", f: { kind: ["theme"] } }); el.wlOpen = "repository:3"; show("core"); assert.equal(rows(jump()), "repository:2", "a list left with a search"); assert.equal(el.wlOpen, "");
+  el.data.meta.custom_installed.push({ domain: "nameless", loaded: false }, { domain: "nameless_too", loaded: false }); el.data = { ...el.data }; assert.ok(rows(show("custom")).includes("integration:nameless_too"), "without a name the domain stands for it");
   const { el: b } = compPanel({ window: { location: { search: "?view=components&tab=custom&item=integration%3Aown" } } }); b.applyUrl(); assert.equal(b.viewTab.components, "custom"); assert.match(b.componentsView(), /data-wl-row="integration:own"[^]*fxdet/);
   b.prefs.pages = "classic"; b.setListFilter("hacsrepos", "state", "removed"); b.viewTab.components = "hacs"; const html = b.componentsView(); assert.ok(html.includes("me/gone") && !html.includes("me/night"), "the classic list as before");
 });

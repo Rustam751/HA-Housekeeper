@@ -477,6 +477,7 @@ const PAGE = `<!doctype html><html lang="${language}"><head><meta charset="utf-8
   if (q.get("axe") && window.axe) {
     const result = await axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] } });
     const out = result.violations.map(v => ({ id: v.id, impact: v.impact, help: v.help, count: v.nodes.length, sample: v.nodes.slice(0, 2).map(n => n.html.slice(0, 160)) }));
+    if (el._renderErrors?.size) out.push({ id: "render-error", impact: "critical", help: "the view could not be drawn", count: el._renderErrors.size, sample: [...el._renderErrors].slice(0, 2) });
     const text = JSON.stringify(out);
     if (q.get("inner")) parent.postMessage({ axe: text }, "*");
     else document.body.insertAdjacentHTML("beforeend", "<pre id=axe-result>" + btoa(unescape(encodeURIComponent(text))) + "</pre>");

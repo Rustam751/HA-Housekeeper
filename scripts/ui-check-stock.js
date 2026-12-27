@@ -70,7 +70,7 @@
   const APPS = [["core_mosquitto", "started", .4, 21 * MB, 2 * MB], ["a0d7b954_vscode", "stopped", null, null, 610 * MB], ["core_samba", "started", .1, 38 * MB, 1 * MB], ["45df7312_zigbee2mqtt", "started", 1.9, 142 * MB, 24 * MB], ["core_whisper", "started", .2, 780 * MB, 1.4 * GB]].map(([slug, state, cpu_percent, memory_usage, size_bytes]) => ({ slug, name: seen.get(`app:${slug}`).name, state, cpu_percent, memory_usage, memory_limit: 7.6 * GB, size_bytes }));
   window.STOCKDATA = data => {
     Object.assign(data, { objects, findings, edges, quarantine: [], action_calls: {}, orphaned_statistics: [] });
-    const m = data.meta; m.object_count = objects.length; m.hacs_available = true; m.custom_installed = [["alexa_media", true], ["dreame_vacuum", true], ["hacs", true], ["awtrix", true], ["meross_lan", false]].map(([domain, loaded]) => ({ domain, loaded })); m.status_counts = {}; m.type_counts = {};
+    const m = data.meta; m.object_count = objects.length; m.hacs_available = true; m.custom_installed = [["alexa_media", "Alexa Media Player", true], ["dreame_vacuum", "Dreame Vacuum", true], ["hacs", "HACS", true], ["awtrix", "AWTRIX", true], ["meross_lan", "Meross LAN", false]].map(([domain, name, loaded]) => ({ domain, name, loaded, version: domain === "meross_lan" ? "5.4.1" : null })); m.status_counts = {}; m.type_counts = {};
     for (const o of objects) { m.status_counts[o.status] = (m.status_counts[o.status] || 0) + 1; m.type_counts[o.object_type] = (m.type_counts[o.object_type] || 0) + 1; }
   };
   window.STOCK = t => {

@@ -55,6 +55,10 @@
   - Repair: what was found, each with the right tool.
   - Journal: in words what a plan did, with what waits for you first.
   - Exception rules: rules, decisions and object notes in one list, first what you wanted to check.
+- **Inventory, apps & integrations, dependencies:** rebuilt in the same way.
+  - Inventory: ring, table of types and list stay. A row opens beside them and says where an object comes from and who uses it. New is the filter by area.
+  - Apps & integrations: the four tiles stay. Below them stands first what does not run, with the reason and the next step.
+  - Dependencies: the start shows what most depends on and which device takes the most down with it. An object reads from left to right, with the way back.
 - **Classic pages:** Under Settings → View, “Classic” brings back all previous pages with tiles and tables, the findings included.
 - **Dutch:** community translation by the-cyberspace.
 - **Rejected automations:** a finding of their own.

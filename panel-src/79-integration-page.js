@@ -46,7 +46,7 @@ class IntegrationPageMixin {
     for (const c of installed || []) {
       if (groups.has(c.domain)) continue;
       const entities = objects.filter(o => o.object_type === "entity" && o.platform === c.domain).length;
-      groups.set(c.domain, { object_type: "integration", object_id: c.domain, domain: c.domain, name: c.name, custom: true, integration_version: c.version, integration_dir: null, documentation: c.documentation, hacs: c.hacs, entries: [], entity_count: entities, device_count: 0, status: c.loaded ? "active" : "not_loaded" });
+      groups.set(c.domain, { object_type: "integration", object_id: c.domain, domain: c.domain, name: c.name || c.domain, custom: true, integration_version: c.version, integration_dir: null, documentation: c.documentation, hacs: c.hacs, entries: [], entity_count: entities, device_count: 0, status: c.loaded ? "active" : "not_loaded" });
     }
     return groups;
   }
