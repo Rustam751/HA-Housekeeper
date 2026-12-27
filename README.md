@@ -4,6 +4,8 @@
 
 <h1 align="center">HA Housekeeper</h1>
 
+<p align="center"><a href="https://bertel2020.github.io/en/projects/housekeeper.html">Project page</a> · <a href="https://bertel2020.github.io/en/">All Home Assistant projects</a></p>
+
 <p align="center">
   Housekeeping for Home Assistant: find broken references, orphaned entities and failing automations, see what depends on them, and fix or clean up – only after confirmation, with backup and undo.
 </p>
