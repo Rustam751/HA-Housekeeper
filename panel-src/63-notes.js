@@ -54,8 +54,11 @@ class NotesMixin {
     this.noteDraft = note
       ? { id: note.id, title: note.title, at: this.noteLocal(note.at), target: note.target, targetText: this.findObject(note.target)?.name || note.target || "", note: note.note, source: note.source, ref: note.ref, error: "", detailKey }
       : { id: null, title: "", at: this.noteLocal(new Date().toISOString()), target, targetText: obj?.name || "", note: "", error: "", detailKey };
+    this.noteDraft.view = this.view;
     this._noteFocus = true;
   }
+  // An entry opened from the journal is edited there; a draft of another page stays with that page.
+  get journalNote() { return this.noteDraft?.view === "journal" && !this.noteDraft.detailKey; }
 
   // Opens the logbook with a new entry for an object (as far as the logbook knows its type).
   noteForObject(key) {
@@ -86,9 +89,11 @@ class NotesMixin {
       </div>${foot}</form>`;
   }
 
+  notePage() { return `<div class="page-editor"><section class="panel u-mb14"><div class="panelhead"><h2>${this.t(this.noteDraft.id ? "noteDialogEdit" : "noteDialogNew")}</h2></div>${this.noteEditor()}</section></div>`; }
+
   // The logbook under Changes: all entries in one place, filtered by who wrote them and by object.
   logbookView() {
-    if (this.noteDraft && !this.noteDraft.detailKey) return `<div class="page-editor"><section class="panel u-mb14"><div class="panelhead"><h2>${this.t(this.noteDraft.id ? "noteDialogEdit" : "noteDialogNew")}</h2></div>${this.noteEditor()}</section></div>`;
+    if (this.noteDraft && !this.noteDraft.detailKey) return this.notePage();
     const all = this.notesList();
     const sourceOf = n => n.source || "me";
     const targets = [...new Set(all.map(n => n.target).filter(Boolean))].sort((x, y) => this.noteTargetName(x).localeCompare(this.noteTargetName(y)));

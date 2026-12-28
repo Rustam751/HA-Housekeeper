@@ -44,16 +44,16 @@
     pl("p4", 72, "verified", ["disable_entity"], ["light.schrank_alt"], { followup: "watching", followup_until: iso(-24 * 4), undoable: true }),
     pl("p5", 24 * 9, "verified", ["disable_entity"], ["sensor.stromzaehler_alt"], { followup: "clean", undoable: true }),
     pl("p6", 24 * 12, "verified", ["repair_counter"], ["sensor.strom_gesamt"], { undoable: true, repaired: ["sensor.strom_gesamt"] }),
-    pl("p7", 24 * 21, "partial", ["remove_entity"], ["sensor.muell_alt_1", "sensor.muell_alt_2", "sensor.muell_alt_3"], { done_count: 2, summary: { total: 3, ok: 2, review: 0, blocked: 1 } }),
+    pl("p7", 24 * 21, "partial", ["remove_entity"], ["sensor.muell_alt_1", "sensor.muell_alt_2", "sensor.muell_alt_3"], { undoable: true, done_count: 2, summary: { total: 3, ok: 2, review: 0, blocked: 1 } }),
     pl("p8", 24 * 21.2, "verified", ["disable_entity"], ["sensor.pool_alt_temp", "sensor.pool_alt_ph"], { followup: "clean", undoable: true }),
     pl("p9", 24 * 38, "verified", ["exchange_device"], ["sonde_pool"], { followup: "clean" }),
     pl("p10", 24 * 52, "verified", ["purge_statistics"], ["sensor.gas_alt"], { n: 11 }),
     pl("p11", 24 * 66, "undone", ["disable_entity"], ["light.terrasse"], {}),
-    pl("p12", 24 * 80, "verified", ["remove_device"], ["bridge_alt"], { n: 1 }),
-    pl("p13", 24 * 101, "verified", ["remove_entity"], ["sensor.x1"], { n: 23 }),
+    pl("p12", 24 * 80, "verified", ["remove_device"], ["bridge_alt"], { undoable: true, n: 1 }),
+    pl("p13", 24 * 101, "verified", ["remove_entity"], ["sensor.x1"], { undoable: true, n: 23 }),
     pl("p14", 24 * 128, "verified", ["disable_entity"], ["sensor.x2"], { n: 8, followup: "clean" }),
   ];
-  const REMOVED = [["sensor.muell_alt_1", "Müllabfuhr Papier (alt)", "remove_entity", "entity", 21], ["sensor.muell_alt_2", "Müllabfuhr Bio (alt)", "remove_entity", "entity", 21], ["bridge_alt", "Alte Hue Bridge", "remove_device", "device", 80], ["sensor.gas_alt", "Alter Gaszähler", "purge_statistics", "statistics", 52]].map(([object_id, name, kind, group, d]) => ({ object_id, name, kind, group, at: iso(D * d), irreversible: true }));
+  const REMOVED = [["sensor.muell_alt_1","Müllabfuhr Papier (alt)","remove_entity","entity",21,"p7"],["sensor.muell_alt_2","Müllabfuhr Bio (alt)","remove_entity","entity",21,"p7"],["bridge_alt","Alte Hue Bridge","remove_device","device",80,"p12"],["sensor.gas_alt","Alter Gaszähler","purge_statistics","statistics",52,"p10"],["sensor.strom_leistung","Strom Leistung","trim_history","statistics",52.1,"p10"],["automation.rollo_alt","Rollo alt","delete_automation","automation",101,"p13"]].map(([object_id,name,kind,group,d,plan_id])=>({object_id,name,kind,group,plan_id,at:iso(D*d),irreversible:["purge_statistics","trim_history"].includes(kind)})).sort((a,b)=>a.at<b.at?1:-1);
   // sensor errors
   const T = Math.floor((now - 9 * 24 * H) / H) * 3600, eff = (before, after) => ({ period: "month", start: T - 86400 * 5, end: T + 86400 * 25, before, after });
   const SERR = [
@@ -63,12 +63,17 @@
   ];
   const WATCH = { available: true, enabled: true, running: null, error: "", last: { at: iso(30), items: SERR, checked: 214, cycles: 0 }, new: 0, new_names: [], hidden: [] };
   window.CAREDATA = data => {
+    data.notes = [...(data.notes || []), { id: "n1", target: "device:bridge_alt", title: "Durch Zigbee-Stick ersetzt", note: "Alle Lampen laufen jetzt über Zigbee2MQTT.", at: iso(50) }];
     Object.assign(data, { objects, findings, edges, quarantine, recurring_devices: [{ device_id: "tuya_leiste", name: "Steckdosenleiste Büro", forgotten_at: iso(D * 26), domains: ["tuya"] }], resting_decisions: [{ key: "entity.orphaned|sensor.gibt_es_nicht_mehr|", kind: "keep", reason: "Kommt mit dem neuen Router wieder", until: null, seen: iso(D * 130) }] });
     data.meta.object_count = objects.length; data.meta.quarantine_days = 14; data.meta.status_counts = {}; for (const o of objects) data.meta.status_counts[o.status] = (data.meta.status_counts[o.status] || 0) + 1;
   };
   window.CARE = (t, msg) => {
     if (t.endsWith("/plan_detail")) { const p = PLANS.find(x => x.plan_id === msg.plan_id); return { ...p, actions: (p.objects || []).map(object_id => ({ kind: Object.keys(p.kind_counts)[0], object_id, name: object_id, verdict: "ok", reasons: [], used_by: [], result: { state: "done" } })), followup: p.followup === "regression" ? { state: "regression", new_count: 1, new: [{ classification: "problem", object_id: "automation.flur" }] } : null }; }
     if (t.endsWith("/plan_list")) return { plans: PLANS, purges: [], removed: REMOVED };
+    if (/\/activity$/.test(t)) {
+      const A = [["decision","keep","sensor.klima_luftdruck","Klima Luftdruck",1,{source:"list",reason:"Techniker kommt im Januar",undo:{type:"ignore"}}],["mark","spare","steckdose_reserve","Steckdose Reserve",5,{reason:"Ersatz im Schrank",undo:{type:"mark"}}],["decision","snooze","light.terrasse","Licht Terrasse",26,{source:"cleanup",until:iso(-24*20),undo:{type:"ignore"}}],["auto","lifted","sensor.pool_temp","Pool Temperatur",29,{source:"system"}],["plan","verified","p2",null,44,{source:"plan",undo:{type:"plan"}}],["note","save","bridge_alt","Alte Hue Bridge",50,{reason:"Durch Zigbee-Stick ersetzt"}],["plan","verified","p4",null,72,{source:"plan",undo:{type:"plan"}}],["decision","ignore","light.terrasse","Licht Terrasse",74,{source:"list",undo:{type:"ignore"}}],["mark","seasonal","switch.weihnachtsbaum","Weihnachtsbaum 2025",98,{source:"mcp",until:iso(-24*340)}],["decision","unignore","sensor.pool_temp","Pool Temperatur",122,{source:"list"}],["plan","verified","p5",null,216,{source:"plan",undo:{type:"plan"}}]].map(([kind,action,key,name,h,x],i)=>({id:"a"+i,at:iso(h),kind,action,key,name,by_name:kind==="auto"?"":"Anna",reason:"",until:null,source:null,count:null,undo:null,backfilled:false,...x}));
+      const items = A.filter(e => !msg.kinds || msg.kinds.includes(e.kind)); return { items, next: null, total: items.length };
+    }
     if (t.endsWith("/exceptions")) return EXC;
     if (/\/sensor_watch(_do)?$/.test(t)) return WATCH;
   };

@@ -2460,7 +2460,9 @@ async def test_putting_the_rest_off_is_one_line_in_the_activity_with_one_undo(
         return await client.receive_json()
 
     assert scanner.snooze_many(["k0", "k1", "k2"], 30, "later", None, "cleanup") == 3
-    page = (await call({"type": "ha_housekeeper/activity", "kinds": ["decision"]}))["result"]
+    # The panel reads the whole record at once.
+    everything = {"type": "ha_housekeeper/activity", "kinds": ["decision"], "limit": 2000}
+    page = (await call(everything))["result"]
     assert page["total"] == 1
     entry = page["items"][0]
     assert entry["count"] == 3 and entry["key"] is None and entry["undo"]["type"] == "ignore_many"

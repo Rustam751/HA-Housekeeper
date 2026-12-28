@@ -1231,6 +1231,9 @@ class HAHousekeeperPanel extends HTMLElement {
     root.querySelectorAll("[data-action='scan']").forEach(el => el.addEventListener("click", () => this.load(true)));
     root.querySelectorAll("[data-action='load-retry']").forEach(el => el.addEventListener("click", () => this.load(false)));
     root.querySelector("[data-action='back']")?.addEventListener("click", () => this.goBack());
+    // Where the tabs do not fit (phone), the open one stands in view.
+    const tabOn = root.querySelector('.wltabs [role="tab"][aria-selected="true"]'), tabBar = tabOn?.parentElement;
+    if (tabBar && tabBar.scrollWidth > tabBar.clientWidth) tabBar.scrollLeft = tabOn.offsetLeft - tabBar.offsetLeft - (tabBar.clientWidth - tabOn.offsetWidth) / 2;
     root.querySelectorAll("[data-view-tab]").forEach(el => {
       el.onclick = () => this.pickViewTab(el.dataset.viewTab, true);
       el.onkeydown = ev => {

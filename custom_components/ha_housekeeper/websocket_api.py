@@ -27,6 +27,7 @@ from . import (
 )
 from . import refactor as refactor_module
 from .activity import KINDS as ACTIVITY_KINDS
+from .activity import PAGE_LIMIT as ACTIVITY_PAGE_LIMIT
 from .audit_report import build_report
 from .automation_delete import preview as preview_automation_delete
 from .backup_cleanup import KEEP_DAYS, KEEP_LAST, MAX_DAYS, MAX_LAST, list_backups
@@ -747,7 +748,7 @@ def websocket_first_cleanup_follow(
         vol.Optional("kinds"): [vol.In(ACTIVITY_KINDS)],
         vol.Optional("query", default=""): vol.All(str, vol.Length(max=100)),
         vol.Optional("before"): str,
-        vol.Optional("limit", default=50): vol.All(int, vol.Range(min=1, max=100)),
+        vol.Optional("limit", default=50): vol.All(int, vol.Range(min=1, max=ACTIVITY_PAGE_LIMIT)),
     }
 )
 @websocket_api.async_response

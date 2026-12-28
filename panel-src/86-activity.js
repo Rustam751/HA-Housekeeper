@@ -2,6 +2,7 @@
 // happened by itself), newest first, grouped by day. The backend keeps one append-only record (activity.py); the
 // panel only reads it in pages and offers the undo the entry carries.
 const ACTIVITY_FILTERS = ["all", "decision", "mark", "plan", "note", "auto"];
+const ACTIVITY_ALL = 2000; // what the backend keeps (activity.py, ITEM_LIMIT)
 class ActivityMixin {
   // Loaded when the tab is first shown, and again when the data changed since (a decision made elsewhere).
   ensureActivity() {
@@ -10,6 +11,7 @@ class ActivityMixin {
   }
 
   async loadActivity(reset = true) {
+    if (!this.isClassic()) return this.loadActivityAll();
     const old = reset ? null : this.activityState;
     const state = this.activityState = reset
       ? { items: [], next: null, total: 0, loading: true, error: "", filter: old?.filter || this.activityFilter || "all", query: this.activityQuery || "", rev: this._rev }
@@ -23,6 +25,18 @@ class ActivityMixin {
       if (this.activityState !== state) return;
       state.items = reset ? page.items : [...state.items, ...page.items];
       state.next = page.next; state.total = page.total; state.loadedAt = new Date().toISOString();
+    } catch (err) { if (this.activityState === state) state.error = this.errText(err); }
+    if (this.activityState === state) { state.loading = false; if (this.view === "journal") this.render(); }
+  }
+
+  // The rebuilt page reads the whole record; what is on screen stays until the new one is there.
+  async loadActivityAll() {
+    const state = this.activityState = { items: (this.activityState?.all && this.activityState.items) || [], next: null, total: 0, loading: true, error: "", all: true, rev: this._rev };
+    this.render();
+    try {
+      const page = await this._hass.callWS({ type: "ha_housekeeper/activity", limit: ACTIVITY_ALL });
+      if (this.activityState !== state) return;
+      state.items = page.items || []; state.total = page.total; state.loadedAt = new Date().toISOString();
     } catch (err) { if (this.activityState === state) state.error = this.errText(err); }
     if (this.activityState === state) { state.loading = false; if (this.view === "journal") this.render(); }
   }
@@ -45,7 +59,7 @@ class ActivityMixin {
   }
 
   activityRow(e) {
-    const what = e.name || e.key || (e.count ? this.t("actCount", { n: e.count }) : "");
+    const what = e.name || e.key || (e.count ? this.tCount("actCount", e.count) : "");
     const details = [
       e.source ? this.t(`actSource_${e.source}`) : "",
       e.by_name || "",
@@ -60,6 +74,7 @@ class ActivityMixin {
   }
 
   activityCard() {
+    if (this.activityState?.all) this.activityState = null; // the record of the rebuilt page
     this.ensureActivity();
     const s = this.activityState || { items: [], loading: true, filter: "all", query: "" };
     const chips = ACTIVITY_FILTERS.map(f => `<button type="button" class="chip${s.filter === f ? " on" : ""}" aria-pressed="${s.filter === f}" data-act-kind="${f}">${this.t(`actFilter_${f}`)}</button>`).join("");

@@ -4,7 +4,7 @@
 const WL_LEVELS = ["now", "soon", "good"], WL_TONE = { now: "red", soon: "warn", good: "ok" };
 const WL_CELL = { red: "now", warn: "soon", ok: "fine", mute: "whenever" };
 // The pages whose forms stand in the place of the list: what is open there.
-const WL_FORMS = { persons: ["phoneSwap", "personLeaves"], monitor: ["monitorForm", "monitorSelected"], reminders: ["remDraft"], changes: ["noteDraft"], repair: ["repairTask"], exceptions: ["excForm", "vacOpen"] };
+const WL_FORMS = { persons: ["phoneSwap", "personLeaves"], monitor: ["monitorForm", "monitorSelected"], reminders: ["remDraft"], changes: ["noteDraft"], journal: ["journalNote"], repair: ["repairTask"], exceptions: ["excForm", "vacOpen"] };
 // The tab with the list on the pages that others lead to by its parts.
 const WL_HOME = { journal: "plans", exceptions: "list" }; // the pages with tiles open the first one that holds something
 

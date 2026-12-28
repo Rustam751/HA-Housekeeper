@@ -963,6 +963,7 @@ class CleanupMixin {
   // "Refresh" on the Journal: asks again; the lists show their loading state meanwhile.
   refreshJournal() {
     this.journal = null; this._journalRequested = false; this.journalError = "";
+    if (this.activityState?.all && !this.activityState.loading) this.loadActivityAll();
     this.ensureJournal(); this.render();
   }
 
@@ -1120,6 +1121,7 @@ class CleanupMixin {
 
   // Every plan from Cleanup and Repair: what changed, what was checked, and what can be undone.
   journalView() {
+    if (this.journalNote) return this.notePage();
     if (!this.isClassic()) return this.journalViewNew();
     this.ensureJournal();
     const plans = this.journal || [];

@@ -14230,6 +14230,33 @@ test("the journal says in words what a plan did and what waits", async () => {
   el.journal = []; el.lv.wl_journal_plans.f = {}; html = el.journalView(); assert.ok(html.includes(el.t("journalEmpty")) && html.includes('data-jump="repair"'));
 });
 
+test("removed things and the activity are lists like the plans: what can come back, whose word still holds, plans by their name", async () => {
+  const { el } = panel("en"), at = h => new Date(Date.now() - h * 36e5).toISOString(), sent = [];
+  const plan = (plan_id, undoable) => ({ plan_id, status: "verified", created_at: at(9), executed: true, finished_at: at(9), undoable, summary: { total: 1, ok: 1 }, objects: [], names: ["Lamp <b>"], done_count: 2, kind_counts: { disable_entity: 2 } });
+  el.data = { ...DATA, notes: [{ id: "n1", title: "Replaced <b>", target: "device:hub", note: "" }] }; el.render = () => {}; el.prefs.pages = "new"; el._fxMode = "split"; el.view = "journal"; el.journal = [plan("p1", true), plan("kept", false)]; el.purges = [];
+  const gone = (object_id, group, plan_id, x = {}) => ({ object_id, name: `N ${object_id}`, kind: `remove_${group}`, group, at: at(9), plan_id, ...x });
+  el.removed = [gone("hub", "device", "p1"), gone("sensor.x", "entity", "p1"), gone("sensor.x", "statistics", "p1", { kind: "purge_statistics", irreversible: true }), gone("automation.y", "automation", "kept", { kind: "delete_automation" })];
+  const cells = html => [...html.matchAll(/data-wl-filter="(?:undo|note|kind)\|(\w+)" aria-pressed="\w+"><b>(\d+)/g)].map(m => `${m[1]} ${m[2]}`).join(), rows = html => [...html.matchAll(/data-wl-row="([^"]+)"/g)].map(m => m[1]);
+  el.viewTab = { journal: "devices" };
+  let html = el.journalView();
+  assert.equal(cells(html), "yes 2,no 2,yes 1", "a plan that kept nothing cannot bring it back"); assert.equal(new Set(rows(html)).size, 4); assert.ok(html.includes("Replaced &lt;b&gt;") && !html.includes("<b>\""));
+  el.wlOpen = rows(html)[0]; html = el.journalView();
+  assert.match(html, /class="btn primary" data-plan-open="p1"/); assert.match(html, /data-wl-show="p1\|purge_statistics\|sensor\.x"/);
+  el.noteOpen(el.notesList()[0]); assert.match(el.journalView(), /data-note-form/, "the logbook entry is edited in the journal"); el.noteDraft = null;
+  // The activity: the whole record at once.
+  const later = d => new Date(Date.now() + d * 864e5).toISOString(), undo = { type: "ignore" };
+  el._hass = { language: "en", callWS: async msg => { sent.push(msg); return { total: 6, items: [
+    { id: "a", at: at(1), kind: "decision", action: "undo", key: "r|sensor.back|" }, { id: "b", at: at(2), kind: "decision", action: "snooze", key: "r|sensor.back|", name: "Taken back", until: later(5), undo },
+    { id: "c", at: at(3), kind: "decision", action: "snooze", key: "r|sensor.holds|", name: "Holds <b>", until: later(9), undo }, { id: "d", at: at(4), kind: "plan", action: "verified", key: "p1", undo: { type: "plan" } },
+    { id: "e", at: at(5), kind: "auto", action: "lifted", key: "r|sensor.auto|", name: "By itself" }, { id: "f", at: at(6), kind: "decision", action: "keep", count: 1 }] }; } };
+  el.viewTab = { journal: "activity" }; el.journalView(); await new Promise(r => setImmediate(r)); html = el.journalView();
+  assert.equal(sent.length, 1); assert.equal(sent[0].limit, 2000); assert.equal(rows(html).join(), "a,b,c,d,f", "what happened by itself is only in its card"); assert.equal(cells(html), "decision 4,mark 0,plan 1,note 0");
+  const row = id => html.split(`data-wl-row="${id}"`)[1].split("data-wl-row=")[0], soon = html.split(el.t("acSoon"))[1].split("</section>")[0];
+  assert.ok(row("d").includes("2 entities disabled") && row("d").includes('data-plan-open="p1"') && !row("d").includes("data-act-undo")); assert.ok(row("c").includes("Holds &lt;b&gt;") && row("c").includes('data-act-undo="c"')); assert.ok(row("f").includes("1 finding<"));
+  assert.ok(soon.includes('data-wl-show="c"') && !soon.includes('data-wl-show="b"'), "what was taken back no longer runs out");
+  el.lvState("wl_journal_activity", "rank", "asc").f = { kind: ["auto"] }; assert.equal(rows(el.journalView()).join(), "e");
+});
+
 // The exceptions in the new form: rules, decisions and notes in every state.
 function exceptionsPage() {
   const env = panel("en"), { el, shadow } = env, day = 864e5, at = d => new Date(Date.now() + d * day).toISOString(), sent = [];

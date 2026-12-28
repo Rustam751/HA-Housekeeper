@@ -1,5 +1,5 @@
 // JournalNewMixin: the plans of the journal in the shared frame (33-worklist.js), said in words: what waits, what is watched, what is done.
-// The other tabs, merging and deleting are in 18-cleanup.js, the page of one plan as well.
+// Two other tabs are in 18-journal-tabs-new.js; merging and deleting are in 18-cleanup.js, the page of one plan as well.
 const PLAN_STEPS = ["you", "watch", "done"], PLAN_MONTHS = 6;
 const PLAN_KIND_AS = { repair_range: "repair_counter" };
 const PLAN_ICON = { disable_entity: "mdi:archive-clock-outline", disable_device: "mdi:archive-clock-outline", replace_references: "mdi:swap-horizontal-variant", migrate_meter: "mdi:counter", repair_counter: "mdi:chart-line", rename_entity: "mdi:form-textbox", refactor_automation: "mdi:robot-outline", add_label: "mdi:label-outline", set_area: "mdi:texture-box", reload_integration: "mdi:refresh", purge_statistics: "mdi:database-remove-outline", trim_history: "mdi:database-remove-outline" };
@@ -37,7 +37,9 @@ class JournalNewMixin {
     const tab = this.viewTabOf("journal", tabs, "plans"), top = `${this.planHeader()}${this.mergeNote && tab === "plans" ? this.notice("info", this.mergeNote) : ""}`;
     const page = { id: "journal", tab, tabs, refresh: "data-journal-refresh", at: this.loadedAt("journal"), loading: this.journal === null, top, alert: top, items: [] };
     if (this.journalError) return this.worklist({ ...page, state: this.notice("err", this.journalError) });
-    if (tab !== "plans") return this.worklist({ ...page, body: tab === "devices" ? this.removedCard() : tab === "activity" ? this.activityCard() : this.purgeJournalCard() });
+    if (tab === "devices") return this.goneListNew(page);
+    if (tab === "activity") return this.activityListNew(page);
+    if (tab !== "plans") return this.worklist({ ...page, body: this.purgeJournalCard() });
     if (this.journal === null) return this.worklist({ ...page, state: this.skeleton("loading") });
     const side = `${this.planMonthsCard(plans)}${this.planGoneCard(removed)}`;
     if (!plans.length) return this.worklist({ ...page, side, body: `<div class="panel"><div class="emptymsg mute"><ha-icon icon="mdi:clipboard-text-outline"></ha-icon><strong>${this.t("journalEmpty")}</strong>${this.t("journalEmptyNext")}<button type="button" class="btn" data-jump="repair">${this.t("repair")}</button></div></div>` });
@@ -131,7 +133,7 @@ class JournalNewMixin {
   }
 
   planGoneCard(removed) {
-    const gone = removed.filter(d => d.irreversible).sort((a, b) => (a.at < b.at ? 1 : -1));
+    const gone = removed.filter(d => !this.goneBack(d)).sort((a, b) => (a.at < b.at ? 1 : -1));
     if (!gone.length) return "";
     return this.wlCard(this.t("jrnGone"), this.t("jrnGoneSub"), `${gone.slice(0, 3).map(d => this.wlLine(d.name || d.object_id, this.t(`goneKind_${d.kind}`), `<small>${this.esc(this.relTime(d.at))}</small>`)).join("")}<button type="button" class="fxall" data-jump="journal" data-jump-tab="devices">${this.t("jrnGoneAll", { n: this.formatNumber(removed.length) })}<ha-icon icon="mdi:chevron-right"></ha-icon></button>`);
   }
