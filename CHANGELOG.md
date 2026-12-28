@@ -62,6 +62,9 @@
   - Apps & integrations: “To do” gathers from all four kinds what does not run, needs a look or has an update. A tile opens its list, with columns for version, devices and size.
   - Dependencies: the start shows what most depends on and which device takes the most down with it. An object reads from left to right, with the way back.
   - Scripts: whatever calls a script directly as an action (`action: script.name`) now counts as a use.
+- **Recorder:** Housekeeper notices when Home Assistant does not delete old history.
+  - The “Database” tab shows how far back the history really goes, and names the likely reason and what you can do.
+  - If that makes the database grow faster, the chart says so.
 - **Classic pages:** Under Settings → View, “Classic” brings back all previous pages with tiles and tables, the findings included.
 - **Dutch:** community translation by the-cyberspace.
 - **Turkish:** community translation by aktastarik, for now of the setup, the entities and the services. The panel stays in English.

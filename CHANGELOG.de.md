@@ -62,6 +62,9 @@
   - Apps & Integrationen: „Zu tun“ sammelt aus allen vier Arten, was nicht läuft, einen Blick braucht oder ein Update hat. Eine Kachel öffnet ihre Liste, mit Spalten für Version, Geräte und Größe.
   - Abhängigkeiten: Der Start zeigt, woran am meisten hängt und welches Gerät am meisten mitreißt. Ein Objekt liest sich von links nach rechts, mit dem Weg zurück.
   - Skripte: Wer ein Skript direkt als Aktion aufruft (`action: script.name`), zählt jetzt als Verwendung.
+- **Recorder:** Housekeeper merkt, wenn Home Assistant alten Verlauf nicht löscht.
+  - Der Reiter „Datenbank“ zeigt, wie weit der Verlauf wirklich zurückreicht, nennt den wahrscheinlichen Grund und was du tun kannst.
+  - Wächst die Datenbank deshalb schneller, steht das beim Diagramm dabei.
 - **Klassische Seiten:** Unter Einstellungen → Ansicht bringt „Klassisch“ alle bisherigen Seiten mit Kacheln und Tabellen zurück, auch die Befunde.
 - **Niederländisch:** Übersetzung aus der Community von the-cyberspace.
 - **Türkisch:** Übersetzung aus der Community von aktastarik, vorerst für Einrichtung, Entitäten und Dienste. Das Panel bleibt auf Englisch.
