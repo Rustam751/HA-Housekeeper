@@ -14979,3 +14979,12 @@ test("a part of an entry without a text has no heading", () => {
   const count = means => (html(means).match(/class="fxq"/g) || []).length;
   assert.equal(count(["", ""]), count("")); assert.equal(count(["", "x"]), count("") + 1);
 });
+
+test("the export leaves out where somebody is", () => {
+  const { el } = panel("en"); const ids = ["device_tracker.p", "sensor.p_geocoded_location", "sensor.p_x", "sensor.p_battery"];
+  el.data = { ...DATA, findings: [], edges: [], objects: ids.map(id => ({ object_type: "entity", object_id: id, name: id, status: "active" })) };
+  el._hass = { ...el._hass, states: Object.fromEntries(ids.map(id => [id, { state: id === "sensor.p_battery" ? "87" : "PLACE", attributes: id === "sensor.p_battery" ? { mode: "eco" } : { Locality: "PLACE", source_type: "gps", ...(id === "sensor.p_x" ? { latitude: 1 } : {}) } }])) };
+  el.xp = { sel: new Set(ids), g: { state: true, attr: true }, attrs: new Set(["Locality", "source_type", "mode"]), ph: false, sort: false };
+  for (const fmt of ["csv", "md", "json"]) { el.xp.fmt = fmt; const { text } = el.xpBuild(); assert.ok(!text.includes("PLACE") && text.includes("87") && text.includes("eco") && text.includes("Location, not shown"), fmt); }
+  assert.equal([...el.xpOfferedAttrs()].sort().join(), "mode,source_type");
+});

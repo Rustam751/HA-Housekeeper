@@ -24398,10 +24398,16 @@ class ExportMixin {
     return !XP_SENSITIVE_ATTR.test(key) && !(this.xp?.ph && XP_NAME_ATTR.test(key)) && (value === null || typeof value !== "object");
   }
 
+  // The attributes of an entity as they may leave the house: of a place only the harmless ones.
+  xpAttributes(o, live) {
+    const place = this.isPlace({ ...o, attributes: live?.attributes });
+    return Object.entries(live?.attributes || {}).filter(([k, v]) => this.xpAttrAllowed(k, v) && (!place || PLACE_SAFE_ATTRS.has(k)));
+  }
+
   // Attribute names of the chosen entities, most common first, without the ones that look sensitive.
   xpOfferedAttrs() {
     const counts = {};
-    for (const id of this.xp.sel) for (const [k, v] of Object.entries(this._hass?.states?.[id]?.attributes || {})) if (this.xpAttrAllowed(k, v)) counts[k] = (counts[k] || 0) + 1;
+    for (const id of this.xp.sel) for (const [k] of this.xpAttributes(this.findObject(`entity:${id}`) || { object_id: id }, this._hass?.states?.[id])) counts[k] = (counts[k] || 0) + 1;
     return Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 30).map(([k]) => k);
   }
 
@@ -24433,8 +24439,8 @@ class ExportMixin {
         row.used_by = [...new Set(users)].map(source => (x.ph ? label("used", source, usedWord[source.split(":")[0]] || "Object") : this.findObject(source)?.name || source.split(":").slice(1).join(":")));
       }
       const live = this._hass?.states?.[o.object_id];
-      if (g.state) row.state = live ? live.state : "";
-      if (attrs.length) row.attributes = Object.fromEntries(attrs.filter(k => live && k in live.attributes && this.xpAttrAllowed(k, live.attributes[k])).map(k => [k, live.attributes[k]]));
+      if (g.state) row.state = live ? this.shownState({ ...o, state: live.state, attributes: live.attributes }) : "";
+      if (attrs.length) row.attributes = Object.fromEntries(this.xpAttributes(o, live).filter(([k]) => attrs.includes(k)));
       return row;
     });
   }
