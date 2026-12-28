@@ -14609,3 +14609,72 @@ test("every way to the space lands at its list", async () => {
   click("goto", "db"); assert.ok(el.viewTab.recorder === "db" && el.spaceOpen === "states");
   el.viewTab.recorder = "load"; click("look", "sensor.unknown"); assert.ok(el.viewTab.recorder === "db" && el.spaceSelTop);
 });
+
+function dbPanel() {
+  const { el, calls } = spacePanel(), MB = SPACE_MB, H = 3600, now = 1790000000, gap = (days, hours, cause) => ({ start: now - days * 24 * H, end: now - days * 24 * H + hours * H, seconds: hours * H, hours, cause });
+  el.viewTab = { recorder: "db" }; el.storms = { available: false };
+  el.dbHealth = {
+    available: true, busy: false, computed_at: now, supported: true, dialect: "sqlite", estimated: false, db_bytes: 3000 * MB, wal_bytes: 38 * MB, keep_days: 10, auto_purge: true, restart_gaps: 3,
+    checked: ["duplicates", "missing_hours", "recorder_gap", "statistics_issues", "disk_low", "wal_large", "growth"], thresholds: { state_gap_minutes: 10, state_gap_window_days: 7, gap_min_hours: 6, gap_window_days: 30 },
+    growth: { known: true, per_day: 77 * MB, recent_bytes: 539 * MB, base_bytes: 161 * MB, base_per_day: 23 * MB }, size_days: Array.from({ length: 6 }, (_, i) => ({ day: `2026-09-1${i}`, bytes: (2900 + 20 * i) * MB })),
+    integrity: { state: "ok", at: "2026-09-10T08:00:00Z", running: false },
+    findings: [
+      { kind: "missing_hours", level: "hint", series_total: 3, own_series: 1, gap_hours: 14, gaps_total: 2, gaps: [gap(8, 6, "recorder"), gap(21, 8, "restart")], series: [{ statistic_id: "sensor.used", name: "<b>Used</b>", missing: 41, shared: 14, own: 27 }] },
+      { kind: "recorder_gap", level: "problem", gaps: 2, longest_seconds: 3 * H, latest: [gap(1.6, 3, "recorder"), gap(4.2, 1, "recorder")] },
+      { kind: "growth", level: "hint", recent_bytes: 539 * MB, base_bytes: 161 * MB },
+      { kind: "brand_new", level: "hint" }],
+    tables: [["states", 1400], ["state_attributes", 800], ["statistics", 500], ["statistics_short_term", 100], ["events", 50]].map(([name, mb]) => ({ name, bytes: mb * MB })), tables_total: 14, tables_at: now - 5 * H,
+  };
+  return { el, calls, r: el.dbHealth, MB };
+}
+const dbRows = html => [...html.matchAll(/data-wl-row="([^"]*)"/g)].map(m => m[1]).join();
+const dbOpen = (el, id) => { el.wlOpen = id; return el.recorderView().split("fxdet")[1] || ""; };
+
+test("the database says what it is made of and what is wrong with it", () => {
+  const { el, r, MB } = dbPanel();
+  let html = el.recorderView();
+  assert.equal(dbRows(html), "recorder_gap,missing_hours,growth,brand_new,duplicates,statistics_issues,disk_low,wal_large,integrity");
+  assert.ok(/data-view-tab="recorder\|db"[^>]*>Database <em>4<\/em>/.test(html), "the tab counts the findings");
+  assert.equal(el.dbParts(r).map(p => `${p.id}:${p.bytes / MB}`).join(), "states:1400,attrs:800,stats:600,events:50,rest:150");
+  assert.ok((html.match(/flex-grow:/g) || []).length === 5 && (html.match(/data-space-goto="costs"/g) || []).length === 2 && html.includes(el.formatBytes(3000 * MB)) && html.includes("38 MB") && !html.includes("statistics_short_term"));
+  assert.ok(html.includes('data-fold="db_tables"'));
+  assert.ok(el.wlHeadActions().includes('data-exp-menu="recdb"') && html.includes("+77 MB"));
+  // The details of each kind; names and messages stay text.
+  let open = dbOpen(el, "recorder_gap");
+  assert.ok(open.includes("wlstrip") && (open.match(/<i[^>]* style="left:/g) || []).length === 2 && open.includes(el.relDuration(3 * 3600)));
+  open = dbOpen(el, "missing_hours");
+  assert.ok(open.includes('<i class="mute" style="left:') && open.includes('data-object="entity:sensor.used"') && open.includes("&lt;b&gt;Used") && !open.includes("<b>Used"));
+  open = dbOpen(el, "growth");
+  assert.ok(open.includes('class="btn primary" data-space-goto="load"') && !open.includes("Write load"));
+  assert.ok(dbOpen(el, "brand_new").includes("brand_new"));
+  // An older reply does not say what it looked at: nothing is called fine but the check that passed.
+  const { checked, ...old } = r; el.wlOpen = ""; el.dbHealth = old;
+  assert.equal(dbRows(el.recorderView()), "recorder_gap,missing_hours,growth,brand_new,integrity");
+  el.dbHealth = { ...r, tables: [] }; html = el.recorderView();
+  assert.ok(!html.includes("flex-grow:") && !html.includes("db_tables") && html.includes(el.formatBytes(3000 * MB)) && html.includes("data-db-check"));
+  // A server: its size is a guess, there is no WAL file, and the check of SQLite says nothing about it.
+  el.dbHealth = { ...r, dialect: "mysql", estimated: true, wal_bytes: null, auto_purge: false, findings: [] }; html = el.recorderView();
+  assert.ok(html.includes(el.t("dbAbout", { size: el.formatBytes(3000 * MB) })) && !html.includes("WAL)") && html.includes("MariaDB") && html.includes(el.t("dbOvPurgeOff")));
+  assert.ok(!html.includes("data-db-check") && !dbRows(html).includes("integrity"));
+  el.dbHealth = { ...r, db_bytes: null, supported: false, tables: [], growth: { known: false } }; html = el.recorderView();
+  assert.ok(html.includes("not measurable") && !/NaN|undefined|null/.test(html));
+});
+
+test("the check of the database runs from its own line", async t => {
+  const { el, calls, r } = dbPanel(); t.after(() => { el._gone = true; });
+  const reply = integrity => { el._hass.callWS = async msg => { calls.push(msg); return { ...r, ...integrity }; }; };
+  r.integrity = { state: null, running: false };
+  assert.ok(el.recorderView().includes("Never checked"));
+  assert.equal((el.recorderView().match(/data-db-check/g) || []).length, 1);
+  reply({ integrity: { state: null, running: true } });
+  const started = el.loadDbHealth(false, true);
+  assert.ok(/data-db-check[^>]*disabled/.test(el.recorderView()), "no second start while the first is on its way");
+  await started;
+  assert.equal(calls.filter(c => c.check).length, 1);
+  let html = el.recorderView();
+  assert.ok(!html.includes("data-db-check") && html.includes(el.t("dbCheckRunning")) && !dbRows(html).includes("integrity"));
+  reply({ integrity: { state: "damaged", at: "2026-09-20T08:00:00Z", running: false }, findings: [...r.findings, { kind: "integrity", level: "problem", at: "2026-09-20T08:00:00Z", lines: ["row <b>5</b> missing"], unclean_starts: 0 }] });
+  await el.loadDbHealth(false, false, true); html = el.recorderView();
+  assert.ok(dbRows(html).startsWith("integrity,recorder_gap") && html.includes("data-db-check") && html.includes(el.formatDate("2026-09-20T08:00:00Z")));
+  assert.ok(dbOpen(el, "integrity").includes("row &lt;b&gt;5&lt;/b&gt; missing"));
+});

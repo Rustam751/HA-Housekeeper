@@ -36,7 +36,7 @@
   - Maintenance: what to do about the backups, and the course of the last backups with their size.
   - Reliability: when an integration was away, and what went down at the same time.
   - Automations: runs, errors and checks in one list, with the last 14 days of each automation.
-  - Recorder: who writes most, and how the database grows. “Storage space” shows the space per entity, first what you can leave out.
+  - Recorder: who writes most, and how the database grows. “Storage space” shows the space per entity, first what you can leave out; “Database” shows what it is made of and what stands out.
   - Rules & goals: violations sorted by rule; area or name can be set right beside them.
 - **Batteries, Exposure, Access & data flow, Credentials, Persons & accounts:** rebuilt the same way.
   - Batteries: which one is due now, when the others follow, and the course of each.

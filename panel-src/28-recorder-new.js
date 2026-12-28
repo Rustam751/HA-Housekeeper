@@ -1,5 +1,5 @@
 // RecorderNewMixin: the recorder in the shared frame (33-worklist.js): who writes the most, and how the database grows.
-// The former page is in 28-storms.js; storage use, database and events keep what they show.
+// The former page is in 28-storms.js; the tabs of the storage space and the database are in 59-entity-space-new.js and 29-dbhealth-new.js.
 const REC_LEVELS = { storm: "now", integration_share: "soon", no_new_state: "soon", attribute_flood: "soon" };
 const REC_DAYS = 14, REC_MIN_DAYS = 3;
 
@@ -15,7 +15,7 @@ class RecorderNewMixin {
     ];
     const tab = this.viewTabOf("recorder", tabs, "load"), page = { id: "recorder", tab, tabs };
     // The two queries of the recorder run one after the other: the one of the open tab first.
-    if (tab === "db") { this.ensureDbHealth(); if (this.dbHealth || this.dbError) this.ensureStorms(); return this.worklist({ ...page, body: this.dbCard() }); }
+    if (tab === "db") return this.dbViewNew(page);
     if (tab === "costs") return this.spaceViewNew(page);
     this.ensureStorms();
     if (r || this.stormsError) this.ensureDbHealth();
@@ -138,13 +138,14 @@ class RecorderNewMixin {
     return out.slice(-REC_DAYS);
   }
 
-  recGrowthCard() {
+  // more: the growth itself is the large number (the tab of the database already names the size).
+  recGrowthCard(more = false) {
     const db = this.dbHealth;
     if (this.dbError || (db && (!db.available || db.busy))) return "";
     if (!db) return this.wlCard(this.t("rcGrowth"), "", `<div class="ovcbody">${this.skeleton("dbLoading")}</div>`);
     const g = db.growth || {}, base = g.known && g.base_per_day > 0 ? g.base_per_day : null, days = this.recGrowth(db.size_days), known = days.filter(d => d.more !== null);
     const note = !g.known ? "" : base ? this.t("rcGrew", { now: this.dbGrowthSize(g.per_day), before: this.dbGrowthSize(base) }) : this.t("dbOvPerDay", { size: this.dbGrowthSize(g.per_day) });
-    const figure = db.db_bytes === null || db.db_bytes === undefined ? "" : this.ovFigure(db.estimated ? this.t("dbAbout", { size: this.formatBytes(db.db_bytes) }) : this.formatBytes(db.db_bytes), note);
+    const figure = more ? (g.known ? this.ovFigure(this.t("dbOvPerDay", { size: this.dbGrowthSize(g.per_day, true) }), base ? this.t("dnBefore", { size: this.dbGrowthSize(base) }) : "") : "") : db.db_bytes === null || db.db_bytes === undefined ? "" : this.ovFigure(db.estimated ? this.t("dbAbout", { size: this.formatBytes(db.db_bytes) }) : this.formatBytes(db.db_bytes), note);
     if (known.length < REC_MIN_DAYS) return this.wlCard(this.t("rcGrowth"), this.t("rcGrowthSub"), `<div class="ovcbody">${figure}${this.ovBuilding("sparkBuilding")}</div>`);
     const most = Math.max(1, base || 0, ...known.map(d => d.more)), peak = known.reduce((a, b) => (b.more > a.more ? b : a)), hot = db.findings.some(f => f.kind === "growth") ? 7 : 0;
     const name = d => `${this.shortDate(`${d.day}T12:00:00`)}: ${d.more === null ? this.t("rcNoSize") : this.dbGrowthSize(d.more, true)}`;

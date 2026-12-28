@@ -36,7 +36,7 @@
   - Wartung: was bei den Backups zu tun ist, und der Verlauf der letzten Backups mit Größe.
   - Zuverlässigkeit: wann eine Integration weg war, und was gleichzeitig ausgefallen ist.
   - Automationen: Läufe, Fehler und Prüfungen in einer Liste, mit den letzten 14 Tagen je Automation.
-  - Recorder: wer am meisten schreibt, und wie die Datenbank wächst. „Speicherplatz“ zeigt je Entität den Platz, zuerst was du weglassen kannst.
+  - Recorder: wer am meisten schreibt, und wie die Datenbank wächst. „Speicherplatz“ zeigt je Entität den Platz, zuerst was du weglassen kannst; „Datenbank“ zeigt, woraus sie besteht und was auffällt.
   - Regeln & Ziele: Verstöße nach Regel geordnet, Bereich oder Name lassen sich gleich daneben setzen.
 - **Batterien, Freigaben, Zugriffe & Datenfluss, Zugangsdaten, Personen & Konten:** ebenso neu aufgebaut.
   - Batterien: welche jetzt dran ist, wann die anderen folgen, und der Verlauf jeder einzelnen.

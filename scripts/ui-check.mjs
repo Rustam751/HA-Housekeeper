@@ -108,6 +108,8 @@ for (const tab of ["folder", "misc", "starts"]) VIEWS[`storage_${tab}`] = `view=
 Object.assign(VIEWS, { recorder_yaml: "view=recorder&demo=space&wexclude=sensor.fritz_download" });
 // The storage space of the recorder: measured, open, not measured yet, running, cut short, and the former page.
 Object.assign(VIEWS, { recorder_space: "view=recorder&demo=space&vtab=costs", recorder_space_open: "view=recorder&demo=space&vtab=costs&wid=weather.zuhause", recorder_space_never: "view=recorder&demo=space&vtab=costs&space=never", recorder_space_running: "view=recorder&demo=space&vtab=costs&space=running", recorder_space_stopped: "view=recorder&demo=space&vtab=costs&space=stopped", recorder_space_classic: "view=recorder&demo=space&vtab=costs&fpage=classic" });
+// The database of the recorder: its findings, one open, a server, the check on its way, damaged, nothing to say, and the former page.
+Object.assign(VIEWS, { recorder_db: "view=recorder&demo=space&vtab=db", recorder_db_open: "view=recorder&demo=space&vtab=db&wid=missing_hours", ...Object.fromEntries(["server", "checking", "damaged", "fine"].map(kind => [`recorder_db_${kind}`, `view=recorder&demo=space&vtab=db&dbkind=${kind}`])), recorder_db_classic: "view=recorder&demo=space&vtab=db&fpage=classic" });
 // The cleanup tour: the start, a card of each stage, an answered one, the end, and the classic form.
 for (const n of [0, 1, 2, 3, 4, 5, 6]) VIEWS[`tour_${n}`] = `tour=${n}`;
 Object.assign(VIEWS, { tour_done: "tour=1&tdone=1", tour_classic: "tour=1&fpage=classic", tour_stale: "tour=1&tstale=1", tour_alike: "tour=1&tstale=2" });
