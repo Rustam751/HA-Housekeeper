@@ -39288,6 +39288,7 @@ class HAHousekeeperPanel extends HTMLElement {
     this.stopScanWatch();
     window.removeEventListener?.("popstate", this._onPop);
     window.removeEventListener?.("resize", this._onResize);
+    this._navObserver?.disconnect();
     window.removeEventListener?.("keydown", this._onQuickKey, true);
     for (const name of ["_warmupTimer", "_searchTimer", "_tipTimer", "_monitorTimer", "_monitorPreviewTimer", "_tipHide", "_fcToastTimer", "_dbCheckTimer", "_spaceTimer", "_fxTimer"]) {
       if (this[name]) globalThis.clearTimeout?.(this[name]);
@@ -39970,6 +39971,7 @@ class HAHousekeeperPanel extends HTMLElement {
     }
     this.bindModalFocus(root);
     this.fitNav(root);
+    this.watchNav(root);
     this.fxWatch(root);
     this.keepTip(tip);
     if (this._scrollPlan) { this._scrollPlan = false; setTimeout(() => root.querySelector("[data-plan-card]")?.scrollIntoView?.({ block: "start", behavior: "smooth" }), 30); }
@@ -40135,6 +40137,16 @@ class HAHousekeeperPanel extends HTMLElement {
     const over = end.getBoundingClientRect().right > nav.getBoundingClientRect().right + 1 || nav.scrollWidth > nav.clientWidth + 1;
     if (over) top.classList.add("compact");
     this.navCompact = over;
+  }
+
+  // The bar is drawn before its font and icons are loaded and grows afterwards, and Home Assistant's sidebar changes the
+  // width without a resize of the window: measure again whenever the bar or one of its entries changes its size.
+  watchNav(root) {
+    this._navObserver?.disconnect();
+    const top = root?.querySelector?.(".top"), nav = top?.querySelector?.(".topnav");
+    if (!nav || !globalThis.ResizeObserver) return;
+    this._navObserver ||= new globalThis.ResizeObserver(() => this._onResize?.());
+    for (const el of [top, ...nav.children]) this._navObserver.observe(el);
   }
 
   // The small line above the title names the menu group the view belongs to.
