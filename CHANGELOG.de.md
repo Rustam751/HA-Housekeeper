@@ -142,6 +142,7 @@
   - Die Nachkontrolle beobachtet auch die Entitäten der Integration.
   - Rückgängig wird nicht mehr angeboten, weil sich ein Neuladen nicht zurücknehmen lässt.
 - **Oberfläche:** Tooltips und kleine Korrekturen.
+  - Verlauf kürzen am Handy: Die Auswahl der Tage ist nicht mehr abgeschnitten.
   - Recorder, „Speicherplatz“: Die letzten Zahlen bleiben sichtbar, während neu gelesen wird.
   - Recorder, „Speicherplatz“: Eine angehaltene Messung rechnet die Größen nicht mehr zu hoch.
   - Recorder, „Datenbank“: Bei MariaDB und PostgreSQL steht nicht mehr „In Ordnung“ für eine Prüfung auf Schäden, die es nur für SQLite gibt.

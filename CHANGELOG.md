@@ -142,6 +142,7 @@
   - The follow-up also watches the entities of the integration.
   - Undo is no longer offered, because a reload cannot be taken back.
 - **Interface:** tooltips and small corrections.
+  - Trimming the history on a phone: the choice of days is no longer cut off.
   - Recorder, “Storage space”: the last numbers stay visible while they are read again.
   - Recorder, “Storage space”: a stopped measurement no longer shows sizes that are too large.
   - Recorder, “Database”: with MariaDB and PostgreSQL it no longer says “In order” for a check for damage that exists for SQLite only.
