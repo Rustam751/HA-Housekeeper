@@ -14828,3 +14828,14 @@ test("the rebuilt pages keep what their lists cut and say what went well", async
   // Recorder: the note names a list that is there.
   assert.ok(el.recEvents({ events: [{ event_type: "a", count: 1, per_day: 1, share: 1 }] }, []).includes(`“${el.t("rcTabLoad")}”`));
 });
+
+test("the overview has its classic form back", () => {
+  const { el, TEXT } = panel("de"); el.view = "overview"; el.render = () => {}; el._hass.callWS = async () => ({});
+  el.data = { ...DATA, meta: { ...DATA.meta, database: { dialect: "sqlite", db_bytes: 3e9, wal_bytes: 1e6, keep_days: 10, per_day: 2e6 } }, quarantine: [] };
+  el.trend = { available: true, baseline_at: DATA.meta.scanned_at, new_findings: { total: 2 } }; el.sysLight = { disk: { percent: 40, free: 6e9, total: 1e10 }, ram: { percent: 50, used: 1, total: 2 }, cpu: { percent: 3 } };
+  const classic = el.content();
+  for (const key of ["actTitle", "hintsTitle", "trendTitle", "inventoryStatus", "sysOvTitle", "dbOvTitle", "sysByStarts"]) assert.ok(classic.includes(`<h2>${el.t(key)}</h2>`) || classic.includes(`>${el.t(key)}</h2>`), key);
+  assert.ok(classic.includes("statushead") && classic.includes('class="kpis"') && !classic.includes("ovverdict") && !/undefined|NaN/.test(classic));
+  assert.ok(el.viewCard().includes(`${el.t("pagesFor")} ${TEXT.de.overview}`), "the setting names it");
+  el.prefs.pages = "new"; assert.ok(el.content().includes("ovverdict"));
+});
