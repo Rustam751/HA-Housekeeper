@@ -67,7 +67,8 @@ class ComponentsNewMixin {
       const list = points[tab.id], by = this.compTally(list), known = tab.count !== null, off = by.off ? this.tCount("cpnSayOff", by.off) : "", state = tab.id === "hacs" ? this.sysState("hacs") : null;
       // What does not run and has an update counts for both, as before; in the list it stands once.
       const say = this.compSay({ ...by, update: list.filter(x => x.pending).length }).map(([step, text]) => (step === "bad" ? `<em>${text}</em>` : text));
-      const text = !known ? this.t(state?.error ? "cpnHacsFails" : "sysReading") : !list.length ? "" : say.length ? say.join(" · ") : by.open ? this.tCount("cpnSayOpen", by.open) : off || (by.end ? this.tCount("cpnSayEnd", by.end) : this.t(tab.id === "hacs" ? "cpnAllNew" : "cpnAllRuns"));
+      const runs = tab.id === "apps" && by.off ? this.t("cpnRunning", { n: this.formatNumber(list.filter(x => x.source.state === "started").length) }) : "";
+      const text = !known ? this.t(state?.error ? "cpnHacsFails" : "sysReading") : !list.length ? "" : say.length ? say.join(" · ") : by.open ? this.tCount("cpnSayOpen", by.open) : (off && runs ? `${runs} · ${off}` : off) || (by.end ? this.tCount("cpnSayEnd", by.end) : this.t(tab.id === "hacs" ? "cpnAllNew" : "cpnAllRuns"));
       return { id: tab.id, icon: tab.icon, label: tab.label, title: tab.hint, text, n: tab.count || 0, known, icontone: by.bad ? "red" : "mute", seg: COMP_STEPS.filter(step => by[step]).map(step => [COMP_SEG[step] || "mute", by[step]]) };
     };
     return this.wlTiles("components", tabs.map(tile), open);
@@ -226,8 +227,11 @@ class ComponentsNewMixin {
     };
   }
 
-  compTop(list, key, title, sub, text) { const top = list.filter(x => x[key] > 0).sort((a, b) => b[key] - a[key]).slice(0, COMP_BARS); return top.length > 1 ? this.wlCard(this.t(title), this.t(sub), top.map(x => this.wlBy(x.name, text(x[key]), (100 * x[key]) / top[0][key])).join("")) : ""; }
-  compSpaceCard(points) { return this.compTop([...points.apps, ...points.custom], "bytes", "cpnSpace", "cpnSpaceSub", v => this.formatBytes(v)); }
+  compTop(list, key, title, sub, text, foot = "") { const top = list.filter(x => x[key] > 0).sort((a, b) => b[key] - a[key]).slice(0, COMP_BARS); return top.length > 1 ? this.wlCard(this.t(title), this.t(sub), top.map(x => this.wlBy(x.name, text(x[key]), (100 * x[key]) / top[0][key])).join("") + (foot ? `<p class="factnote">${foot}</p>` : "")) : ""; }
+  compSpaceCard(points) {
+    const list = [...points.apps, ...points.custom], sum = list.reduce((n, x) => n + (x.bytes || 0), 0);
+    return this.compTop(list, "bytes", "cpnSpace", "cpnSpaceSub", v => this.formatBytes(v), sum ? this.t("cpnSpaceSum", { size: this.formatBytes(sum) }) : "");
+  }
 
   compCards(tab, items, repos) {
     if (tab === "core") return this.compTop(items, "ents", "cpnMost", "cpnMostSub", v => this.formatNumber(v));
@@ -241,12 +245,13 @@ class ComponentsNewMixin {
   compFlowsCard() {
     const flows = this.sysState("flows").data?.flows || [];
     if (!flows.length) return "";
-    const rows = flows.slice(0, COMP_ENTRIES).map(f => this.wlLine(f.name, f.kind === "reconfigure" ? this.t("flowReconfigure") : this.t("flowDiscovered", { source: f.source }), `<span class="pill mute">${this.t(f.kind === "reconfigure" ? "flowPillReconfigure" : "flowPillDiscovered")}</span>`, 'data-ha-path="/config/integrations"')).join("");
-    return this.wlCard(this.t("flowsTitle"), this.plainText(this.t("flowsNote")), `${rows}${flows.length > COMP_ENTRIES ? `<p class="factnote">${this.t("fxMoreN", { n: this.formatNumber(flows.length - COMP_ENTRIES) })}</p>` : ""}`);
+    const rows = (this.compAllFlows ? flows : flows.slice(0, COMP_ENTRIES)).map(f => this.wlLine(f.name, f.kind === "reconfigure" ? this.t("flowReconfigure") : this.t("flowDiscovered", { source: f.source }), `<span class="pill mute">${this.t(f.kind === "reconfigure" ? "flowPillReconfigure" : "flowPillDiscovered")}</span>`, 'data-ha-path="/config/integrations"')).join("");
+    return this.wlCard(this.t("flowsTitle"), this.plainText(this.t("flowsNote")), `${rows}${this.wlMoreButton("compAllFlows", flows.length, COMP_ENTRIES)}`);
   }
 }
 
 Object.assign(TEXT.de, {
+  cpnSpaceSum: "Zusammen {size}", cpnRunning: "{n} laufen",
   cpnSubFine: "Keine Integration meldet ein Problem", cpnSubUpdates: "{n} Updates", cpnSubUpdates1: "1 Update",
   cpn_bad: "Läuft nicht", cpn_look: "Ansehen", cpn_update: "Update da", cpn_open: "Zustand unklar", cpn_ok: "Läuft", cpn_end: "Keine Updates mehr", cpn_off: "Ausgeschaltet",
   cpnTitle_apps: "Deine Apps", cpnHint_apps: "Mit CPU, Arbeitsspeicher und Daten", cpnTitle_core: "Core-Integrationen", cpnHint_core: "Von Home Assistant mitgeliefert", cpnTitle_custom: "Custom-Integrationen", cpnHint_custom: "Selbst installiert, mit eigener Version", cpnTitle_hacs: "Aus HACS installiert", cpnHint_hacs: "Integrationen, Karten und Themes",
@@ -264,6 +269,7 @@ Object.assign(TEXT.de, {
   cpnHacsWaits: "HACS wird noch gelesen. Was von dort kommt, fehlt hier noch.", cpnHacsFails: "HACS lässt sich nicht lesen",
 });
 Object.assign(TEXT.en, {
+  cpnSpaceSum: "{size} together", cpnRunning: "{n} running",
   cpnSubFine: "No integration reports a problem", cpnSubUpdates: "{n} updates", cpnSubUpdates1: "1 update",
   cpn_bad: "Does not run", cpn_look: "Have a look", cpn_update: "Update available", cpn_open: "State unclear", cpn_ok: "Runs", cpn_end: "No more updates", cpn_off: "Switched off",
   cpnTitle_apps: "Your apps", cpnHint_apps: "With CPU, memory and data", cpnTitle_core: "Core integrations", cpnHint_core: "Part of Home Assistant", cpnTitle_custom: "Custom integrations", cpnHint_custom: "Installed by you, with a version of their own", cpnTitle_hacs: "Installed from HACS", cpnHint_hacs: "Integrations, cards and themes",

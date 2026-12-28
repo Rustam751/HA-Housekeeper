@@ -253,6 +253,7 @@ class WorklistMixin {
       const at = (this._wlNav || []).findIndex(item => item.id === id), page = Math.floor(at / this.pageSize) + 1; // the list turns to the page it stands on
       if (at >= 0 && (this.pages[this._wlId] || 1) !== page) { this.pages[this._wlId] = page; this.render(); }
     });
+    root.querySelectorAll("[data-wl-more]").forEach(el => el.onclick = () => { this[el.dataset.wlMore] = !this[el.dataset.wlMore]; this.render(); });
     root.querySelectorAll("[data-wl-all]").forEach(el => el.onclick = () => { this._wlAll?.(); this.render(); });
     root.querySelectorAll("[data-wl-close]").forEach(el => el.onclick = () => this.wlClose());
     root.querySelectorAll("[data-wl-level]").forEach(el => el.onclick = () => { const l = el.dataset.wlLevel; this.wlLevel = this.wlLevel === l ? "" : l; this.wlOpen = ""; this.pages = {}; this.render(); });
@@ -267,11 +268,13 @@ class WorklistMixin {
   }
 
   // One bar among others: a name, its number and the share of the largest. With `filter` ("name|value") a click narrows the list.
-  wlBy(name, value, share, tone = "", filter = "") {
+  wlBy(name, value, share, tone = "", filter = "", sub = "") {
     const on = filter && this.lfList(this.lv[this._wlId]?.f?.[filter.split("|")[0]]).includes(filter.split("|")[1]);
-    const inner = `<span>${this.esc(name)}</span><b>${this.esc(value)}</b>${this.wlBar(share, tone)}`;
+    const inner = `<span>${this.esc(name)}</span><b>${this.esc(value)}</b>${this.wlBar(share, tone)}${sub ? `<small>${this.esc(sub)}</small>` : ""}`;
     return filter ? `<button type="button" class="wlby" data-wl-filter="${this.esc(filter)}" aria-pressed="${on}">${inner}</button>` : `<div class="wlby">${inner}</div>`;
   }
+  // Under a card that shows the first few: the button for the rest, and back again. `flag` is the property of the panel that remembers it.
+  wlMoreButton(flag, all, few, open = this[flag]) { return all > few ? `<button type="button" class="fxall" data-wl-more="${flag}" aria-expanded="${Boolean(open)}">${open ? this.t("historyLess") : `${this.t("showAll")} (${this.formatNumber(all)})`}<ha-icon icon="mdi:chevron-${open ? "up" : "down"}"></ha-icon></button>` : ""; }
   wlBar(share, tone = "") { return `<span class="wlbar" aria-hidden="true"><i class="${tone}" style="width:${Math.max(1, Math.min(100, share || 0)).toFixed(1)}%"></i></span>`; }
   // Columns of a list: [[title, item => ready HTML]]. `axis` names them over the list, `viz(item)` fills them for one row; a narrow list has none.
   wlCols(cols) {

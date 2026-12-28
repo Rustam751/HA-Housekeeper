@@ -1,6 +1,7 @@
 // EntitySpaceNewMixin: the tab "Storage space" of the recorder in the shared frame (33-worklist.js): who takes the space of the
 // history, and what can be left out. The measurement itself and its page in the former form are in 59-entity-space.js.
 const SPACE_KINDS = ["drop", "attrs", "rest", "out"], SPACE_TONE = { drop: "warn", attrs: "mute", rest: "mute", out: "ok" };
+const SPACE_KEYS = 5;
 const SPACE_EXTRA_BYTES = 20 * 1048576; // from here on extra data is worth a look of its own
 
 class EntitySpaceNewMixin {
@@ -73,9 +74,9 @@ class EntitySpaceNewMixin {
     if (st.loading) return frame(`<p>${this.t("spaceAttrsLoading")}</p>`);
     if (!d) return frame(`<p>${this.esc(st.message || "")}</p><p><button type="button" class="link" data-space-attrs="${this.esc(x.id)}">${this.t("spAgain")}</button></p>`);
     if (!d.found || !d.read) return frame(`<p>${this.t("spaceAttrsNone")}</p>`);
-    const top = d.keys.slice(0, 5), pct = v => `${this.formatNumber(Math.round(v * 1000) / 10)} %`, scale = split ? x.attrs_bytes : 0;
+    const top = this.spaceAllKeys ? d.keys : d.keys.slice(0, SPACE_KEYS), rest = d.rest?.keys && d.rest.chars && top.length === d.keys.length ? d.rest : null, pct = v => `${this.formatNumber(Math.round(v * 1000) / 10)} %`, scale = split ? x.attrs_bytes : 0;
     const bars = top.map(k => this.wlBy(k.key, `${scale ? this.formatBytes(Math.round(k.share * scale)) : pct(k.share)}${k.driver ? ` · ${this.t("spChanging")}` : ""}`, 100 * k.share, k.driver ? "warn" : "")).join("");
-    return frame(`${bars}${d.read < d.total ? `<p class="factnote">${this.esc(this.t("spaceAttrsNewest", { read: this.formatNumber(d.read), total: this.formatNumber(d.total) }))}</p>` : ""}${top.some(k => k.driver) ? `<p class="factnote">${this.t("spChangingHint")}</p>` : ""}`);
+    return frame(`${bars}${this.wlMoreButton("spaceAllKeys", d.keys.length, SPACE_KEYS)}${rest ? `<p class="factnote">${this.t("spaceAttrsRest", { n: this.formatNumber(rest.keys), pct: this.formatNumber(Math.round((1000 * rest.chars) / (d.chars || 1)) / 10) })}</p>` : ""}${d.read < d.total ? `<p class="factnote">${this.esc(this.t("spaceAttrsNewest", { read: this.formatNumber(d.read), total: this.formatNumber(d.total) }))}</p>` : ""}${top.some(k => k.driver) ? `<p class="factnote">${this.t("spChangingHint")}</p>` : ""}`);
   }
 
   // Over the list: how the measurement stands, and the button that starts it.

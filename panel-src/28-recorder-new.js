@@ -1,7 +1,7 @@
 // RecorderNewMixin: the recorder in the shared frame (33-worklist.js): who writes the most, and how the database grows.
 // The former page is in 28-storms.js; the tabs of the storage space and the database are in 59-entity-space-new.js and 29-dbhealth-new.js.
 const REC_LEVELS = { storm: "now", integration_share: "soon", no_new_state: "soon", attribute_flood: "soon" };
-const REC_DAYS = 14, REC_MIN_DAYS = 3;
+const REC_DAYS = 14, REC_MIN_DAYS = 3, REC_ENTRIES = 5;
 
 class RecorderNewMixin {
   recorderViewNew() {
@@ -183,11 +183,12 @@ class RecorderNewMixin {
   }
 
   recShareCard(r) {
-    const list = [...r.integrations].sort((a, b) => b.row_share - a.row_share), top = list.slice(0, 5), rest = Math.round(10 * (100 - top.reduce((n, g) => n + g.row_share, 0))) / 10, loud = new Set(r.findings.filter(f => f.kind === "integration_share").map(f => f.entry_id || f.title));
-    if (!top.length) return "";
-    const most = Math.max(top[0].row_share, rest, 0.1), pct = v => `${this.formatNumber(v)} %`;
+    const all = [...r.integrations].sort((a, b) => b.row_share - a.row_share), loud = new Set(r.findings.filter(f => f.kind === "integration_share").map(f => f.entry_id || f.title));
+    if (!all.length) return "";
+    const n = v => this.formatNumber(v), most = Math.max(all[0].row_share, 0.1), list = this.recAllEntries ? all : all.slice(0, REC_ENTRIES);
     this._wlId = "wl_recorder_load"; // the bars show the filter of this list, which is drawn after them
-    return this.wlCard(this.t("rcByEntry"), this.t("rcByEntrySub"), `${top.map(g => this.wlBy(g.title, pct(g.row_share), (100 * g.row_share) / most, loud.has(g.entry_id || g.title) ? "warn" : "", g.entry_id ? `entry|${g.entry_id}` : "")).join("")}${rest >= 0.1 ? this.wlBy(this.t("rcRest"), pct(rest), (100 * rest) / most) : ""}`);
+    const row = g => this.wlBy(g.title, `${n(g.row_share)} %`, (100 * g.row_share) / most, loud.has(g.entry_id || g.title) ? "warn" : "", g.entry_id ? `entry|${g.entry_id}` : "", this.t("rcEntrySays", { n: n(g.entities), day: n(g.per_day), load: n(g.load_share) }));
+    return this.wlCard(this.t("rcByEntry"), this.t("rcByEntrySub"), `${list.map(row).join("")}${this.wlMoreButton("recAllEntries", all.length, REC_ENTRIES)}`);
   }
 
   bindRecorderNew(root) {
@@ -198,6 +199,7 @@ class RecorderNewMixin {
 }
 
 Object.assign(TEXT.de, {
+  rcEntrySays: "{n} Entitäten · {day} Einträge am Tag · Last {load} %",
   rcNotUsed: "Wird nirgends verwendet",
   rcFigure: "{n} Einträge am Tag", rcSpaceDrop: "{size} ungenutzt", rcSpaceAll: "Verlauf aller Entitäten", rcTabLoad: "Was schreibt", rcTabSpace: "Speicherplatz", rcTitle: "Was fällt auf?", rcHint: "Neue Einträge pro Tag", rcSub: "{n} neue Einträge in 24 Stunden", rcSubDays: "{n} neue Einträge in {days} Tagen", rcSubTop: "eine Entität allein schreibt {share} %",
   rcNow: "Ab {day} Einträgen am Tag oder {hour} in einer Stunde", rcSoon: "Ohne neuen Wert oder großer Anteil", rcGood: "Hier ist nichts zu tun",
@@ -213,6 +215,7 @@ Object.assign(TEXT.de, {
   rcHow: "Wie wird das gezählt?", rcHowText: "Ein Eintrag entsteht, wenn sich der Wert oder die Zusatzdaten (Attribute) einer Entität ändern. „Jetzt ansehen“ gilt ab {day} Einträgen am Tag oder {peak} in einer Stunde. „Bei Gelegenheit“ gilt, wenn mindestens {noNew} % ohne neuen Wert sind, jeder Eintrag im Mittel {kb} KB Zusatzdaten hat oder eine Integration mindestens {share} % der Last ausmacht.",
 });
 Object.assign(TEXT.en, {
+  rcEntrySays: "{n} entities · {day} entries a day · load {load} %",
   rcNotUsed: "Not used anywhere",
   rcFigure: "{n} entries a day", rcSpaceDrop: "{size} unused", rcSpaceAll: "History of all entities", rcTabLoad: "What writes", rcTabSpace: "Storage space", rcTitle: "What stands out?", rcHint: "New entries a day", rcSub: "{n} new entries in 24 hours", rcSubDays: "{n} new entries in {days} days", rcSubTop: "one entity alone writes {share} %",
   rcNow: "From {day} entries a day or {hour} in one hour", rcSoon: "Without a new value, or a large share", rcGood: "Nothing to do here",

@@ -14899,3 +14899,27 @@ test("the exceptions narrow by decision and note and name the finding decided on
   const point = el.exceptionPoints().find(p => p.id === "decision:d:hides"), title = el.findingTitle(el.data.findings[0]);
   assert.ok(point.line.includes(el.esc(title)) && point.search.includes(title) && point.finding === title);
 });
+
+test("the page of a device lists its entities with their value, and the attributes are there without technical details", () => {
+  const { el } = panel("en");
+  const entity = (n, over = {}) => ({ object_type: "entity", object_id: `sensor.e${n}`, name: `E${n}`, device_id: "hub", status: "active", state: String(20 + n), unit: "°C", ...over });
+  el.data = { ...DATA, findings: [], objects: [{ object_type: "device", object_id: "hub", name: "Hub", status: "active" }, ...[1, 2, 3, 4, 5].map(n => entity(n)), entity(6, { status: "unavailable", state: "unavailable" })] };
+  const html = el.contentCards(el.data.objects[0], "device:hub");
+  assert.ok(html.includes("21 °C") && !html.includes("unavailable °C") && html.includes('data-ls="members-hub"') && html.includes("rowmenu"));
+  assert.equal(html.match(/data-object="entity:sensor\.e(\d)"/)[1], "6", "what does not work comes first");
+  el.prefs.details = false;
+  assert.ok(el.plainAttributes({ object_id: "sensor.e1", attributes: { mode: "eco" } }).includes("op_attrs")); assert.equal(el.plainAttributes({ object_id: "person.a", attributes: { latitude: 1 } }), "", "never where somebody is");
+});
+
+test("the rebuilt pages keep the details the classic ones had", () => {
+  const { el } = panel("en"); el.prefs.pages = "new"; el.lv = {}; el.data = { ...DATA };
+  const facts = el.stLoadFacts({ load: { "1m": 1.5, "5m": 1, "15m": 0.5 }, swap: { total: 1024, used: 512, percent: 50 }, apps_memory: 2048, history: { points: [[1, 2, 3, 4, 5, 91]] } });
+  for (const part of ["1.5 / 1 / 0.5", "91", "50", "2 KB"]) assert.ok(facts.includes(part), part);
+  const flows = Array.from({ length: 10 }, (_, i) => ({ name: `Flow ${i}`, kind: "discovered", source: "zeroconf" })), state = el.sysState; el.sysState = name => (name === "flows" ? { data: { flows } } : state.call(el, name));
+  assert.ok(!el.compFlowsCard().includes("Flow 9") && el.compFlowsCard().includes('data-wl-more="compAllFlows"')); el.compAllFlows = true; assert.ok(el.compFlowsCard().includes("Flow 9"));
+  const share = el.recShareCard({ findings: [], integrations: Array.from({ length: 7 }, (_, i) => ({ entry_id: `e${i}`, title: `Entry ${i}`, entities: 3, per_day: 100, row_share: 10, load_share: 12 })) });
+  assert.ok(share.includes("3 entities · 100 entries a day · load 12 %") && share.includes("Show all (7)"));
+  const node = { key: "entity:sensor.x", says: [], sure: true, places: 3, at: ["triggers[0]", "triggers[0]", "actions[1].target"] }; el.graphObject = () => ({ object_type: "entity", object_id: "sensor.x", name: "X", status: "active" });
+  assert.match(el.graphNode(node, "uses"), /Trigger 1, Action 2/);
+  const off = el.secPoints({ entries: [{ entry_id: "a", domain: "x", title: "X", disabled: true, fields: [{ kind: "password", key: "password", set: false }] }] })[0]; assert.ok(off.level === "good" && off.line.startsWith("Switched off"));
+});

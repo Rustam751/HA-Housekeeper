@@ -34,9 +34,9 @@ class RunsNewMixin {
         { name: "hint", multi: true, label: "rwBetter", all: this.t("rwAllHints"), options: this.runHints(items).map(([key]) => [key, this.runHintName(key)]) },
       ],
       filterFns: { state: (item, v) => on(item) === (v === "on"), runs: (item, v) => (v === "errors" ? item.row.errors > 0 : v === "never_ok" ? item.neverOk : item.row.runs === 0), hint: (item, v) => item.hints.includes(v) },
-      exporter: { name: "automations", header: [this.t("utName"), "ID", this.t("sysColState"), this.t("runsColRuns"), this.t("runsColErrors"), ...DIM_ORDER.map(id => this.t(`dim_${id}`))], rows: list => list.map(({ row: o }) => [o.name, o.entity_id, o.status || "", o.runs ?? "", o.errors ?? "", ...DIM_ORDER.map(id => this.t(`ql_${o.dimensions[id].level}`))]) },
+      exporter: { name: "automations", header: [this.t("utName"), "ID", this.t("sysColState"), this.t("runsColRuns"), this.t("runsColErrors"), this.t("runsColConditions"), `${this.t("runsColDuration")} (ms)`, ...DIM_ORDER.map(id => this.t(`dim_${id}`)), this.t("rwBetter")], rows: list => list.map(({ row: o, run, hints }) => [o.name, o.entity_id, o.status || "", o.runs ?? "", o.errors ?? "", run?.conditions ?? "", run?.mean_ms ?? "", ...DIM_ORDER.map(id => this.t(`ql_${o.dimensions[id].level}`)), hints.map(key => this.runHintName(key)).join("; ")]) },
       side: state ? "" : `${this.runErrorCard(items)}${this.runImproveCard(items)}`,
-      foot: state ? "" : `<p class="factnote">${this.esc(`${this.t("runsSince", { date: this.formatDate(r.since) })} ${this.excludedText(r.excluded)}`.trim())}</p>${this.howCounted("runsFootnote", this.runsLimits(r))}`,
+      foot: state ? "" : `${items.some(item => item.run?.lower_bound) ? `<p class="factnote">${this.t("rwPlus")}</p>` : ""}<p class="factnote">${this.esc(`${this.t("runsSince", { date: this.formatDate(r.since) })} ${this.excludedText(r.excluded)}`.trim())}</p>${this.howCounted("runsFootnote", this.runsLimits(r))}`,
       below: state ? "" : this.conflictsPanel(r),
     });
   }
@@ -62,7 +62,7 @@ class RunsNewMixin {
     const reason = badDim ? this.esc(row.dimensions[badDim].reasons.map(x => this.dimReason(x)).join(" · ")) : "", n = v => this.formatNumber(v);
     const line = off ? this.t("rwOff") : finding ? this.runFindingText(finding) : badDim ? reason : idle ? this.t("rwIdle") : row.runs === null ? this.t("rwRunsUnknown") : !row.runs ? this.t("rwNoneYet") : row.errors ? this.t("rwSomeErrors", { n: n(row.errors), m: n(row.runs) }) : this.t("rwAllFine");
     return {
-      hints: dims.filter(id => row.dimensions[id].level === "info").flatMap(id => row.dimensions[id].reasons.map(x => x.key)), neverOk: (run?.findings || []).some(f => f.kind === "never_ok"),
+      hints: [...dims.filter(id => row.dimensions[id].level === "info").flatMap(id => row.dimensions[id].reasons.map(x => x.key)), ...(run?.findings || []).filter(f => f.level === "info").map(f => f.kind)], neverOk: (run?.findings || []).some(f => f.kind === "never_ok"),
       poor: dims.reduce((sum, id) => sum + ({ red: 100, warn: 10, info: 1 }[row.dimensions[id].level] || 0), 0),
       id: row.entity_id, row, run, level, icon: "mdi:robot-outline", name: row.name, search: `${row.name} ${row.entity_id}`, line, ...(off ? { pill: this.t("ovStateOff"), tone: "mute" } : {}),
       value: row.runs === null ? "–" : row.errors ? this.t("rwOf", { n: n(row.errors), m: `${n(row.runs)}${run?.lower_bound ? "+" : ""}` }) : `${n(row.runs)}${run?.lower_bound ? "+" : ""}`, unit: row.errors ? this.t("rwWithError") : this.t(row.runs === 1 ? "rwRun" : "rwRuns"),
@@ -77,13 +77,14 @@ class RunsNewMixin {
     const means = !bad ? "" : found.length ? found.map(x => this.t(`rfHint_${x.kind}`)) : badDim ? this.t(`rwMeans_${badDim}`) : idle ? this.t("rwMeansIdle") : "";
     const words = dim => (dim.reasons.length ? dim.reasons.map(x => this.dimReason(x)).join(" · ") : this.t(`ql_${dim.level}`));
     const checks = DIM_ORDER.filter(id => row.dimensions[id]).map(id => { const dim = row.dimensions[id], poor = dim.level === "red" || dim.level === "warn"; return `<dt>${this.t(`dim_${id}`)}</dt><dd${poor ? ' class="bad"' : ""}>${this.esc(words(dim))}</dd>`; }).join("");
+    const notes = (run?.findings || []).filter(x => x.level === "info").map(x => this.runFindingText(x)).filter(Boolean), lower = run?.lower_bound;
     const days = run?.errors_per_day && run.runs ? this.runDayRows(run) : null, chart = days ? this.fxRuns({ days }) : null;
     return {
       what, means, figure: [row.errors ? this.t("fxRunsSum", { n: this.formatNumber(row.errors), m: this.formatNumber(row.runs) }) : row.runs === null ? "" : `${this.formatNumber(row.runs)} ${this.t(row.runs === 1 ? "rwRun" : "rwRuns")}`].join(""),
       actionHtml: f ? `${this.fxDo({}, f)}<p class="factnote">${this.t("rwSamePoint")}</p>` : bad && path ? `<div class="fxdo"><button type="button" class="btn primary" data-ha-path="${this.esc(path)}">${this.t("rwOpen")}</button><p>${this.t("rwOpenHint")}</p></div>` : "",
       chart: chart ? `<div class="fxev"><h3>${chart[0]}</h3><p>${this.esc(chart[1])}</p>${chart[2]}</div>` : "",
-      facts: run ? [[this.t("runsColConditions"), run.conditions ? this.formatNumber(run.conditions) : ""], [this.t("runsColDuration"), run.mean_ms ? `${this.runsDuration(run.mean_ms)} / ${this.runsDuration(run.max_ms)}` : ""]] : [],
-      extra: `<div class="fxq"><h3>${this.t("rwChecks")}</h3><dl class="wlfacts">${checks}</dl></div>`,
+      facts: run ? [[this.t("runsColRuns"), lower ? `${this.formatNumber(run.runs)}+, ${this.t("runsLowerBound")}` : ""], [this.t("runsColConditions"), run.conditions ? this.formatNumber(run.conditions) : ""], [this.t("runsColDuration"), run.mean_ms ? `${this.runsDuration(run.mean_ms)} / ${this.runsDuration(run.max_ms)}` : ""]] : [],
+      extra: `${notes.length ? `<div class="fxq"><h3>${this.t("rwNotes")}</h3>${notes.map(text => `<p>${text}</p>`).join("")}</div>` : ""}<div class="fxq"><h3>${this.t("rwChecks")}</h3><dl class="wlfacts">${checks}</dl></div>`,
     };
   }
 
@@ -125,9 +126,9 @@ class RunsNewMixin {
   runHints(items) {
     const counts = new Map();
     for (const item of items) for (const key of new Set(item.hints)) counts.set(key, (counts.get(key) || 0) + 1);
-    return [...counts].filter(([key]) => TEXT.en[`dr_${key}`]).sort((a, b) => b[1] - a[1]);
+    return [...counts].filter(([key]) => TEXT.en[`dr_${key}`] || RUN_FINDINGS[key]).sort((a, b) => b[1] - a[1]);
   }
-  runHintName(key) { return this.t(`dr_${key}`).replace(/\{[^}]*\}\s*/g, "").trim(); }
+  runHintName(key) { return TEXT.en[`dr_${key}`] ? this.t(`dr_${key}`).replace(/\{[^}]*\}\s*/g, "").trim() : this.t(RUN_FINDINGS[key][0]); }
 
   // A tap narrows the list to the automations of one remark.
   runImproveCard(items) {
@@ -139,6 +140,7 @@ class RunsNewMixin {
 }
 
 Object.assign(TEXT.de, {
+  rwNotes: "Gut zu wissen", rwPlus: "„+“ heißt mindestens: Der Speicher für die Ablaufverfolgung war voll, Läufe können fehlen.",
   rwTitle: "Wie laufen sie?", rwHint: "Letzte 7 Tage. Jedes Kästchen ist ein Lauf, × heißt Fehler", rwRefreshHint: "Startet einen neuen Scan und zählt danach die Läufe neu, damit diese Seite und die Befunde zusammenpassen.",
   rwSub: "{n} Automationen", rwSub1: "1 Automation", rwSubBad: "{n} davon brauchen dich jetzt", rwSubBad1: "eine davon braucht dich jetzt", rwSubFine: "keine braucht dich jetzt",
   rwNow: "Scheitert oder zeigt ins Leere", rwSoon: "Kein Lauf oder ein Schwachpunkt", rwGood: "Hier ist nichts zu tun", rwNone: "Kein Lauf in 7 Tagen",
@@ -149,6 +151,7 @@ Object.assign(TEXT.de, {
   rwPerDayTitle: "Fehler pro Tag", rwErrors: "{n} Fehler", rwErrors1: "1 Fehler", rwOfRuns: "bei {n} Läufen in 7 Tagen", rwRest: "Übrige", rwBetter: "Ließe sich verbessern", rwBetterSub: "Stört den Betrieb nicht. Antippen zeigt die Automationen", rwAllHints: "Alle Hinweise", rwQuality: "Schwachpunkte",
 });
 Object.assign(TEXT.en, {
+  rwNotes: "Good to know", rwPlus: "“+” means at least: the storage for traces was full, runs may be missing.",
   rwTitle: "How do they run?", rwHint: "Last 7 days. Each box is a run, × means an error", rwRefreshHint: "Starts a new scan and counts the runs again afterwards, so this page and the findings match.",
   rwSub: "{n} automations", rwSub1: "1 automation", rwSubBad: "{n} of them need you now", rwSubBad1: "one of them needs you now", rwSubFine: "none needs you now",
   rwNow: "Fails or points to nothing", rwSoon: "No run or a weak spot", rwGood: "Nothing to do here", rwNone: "No run in 7 days",

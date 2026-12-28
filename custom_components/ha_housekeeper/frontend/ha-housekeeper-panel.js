@@ -1860,7 +1860,7 @@ class StylesMixin {
       .incicon{--mdc-icon-size:18px;color:var(--hk-muted);flex:none}.incdetail{display:grid;gap:2px;padding:0}.incdetail .btn{justify-self:start}.leavestep small,.row.static .row-text small{white-space:normal;overflow-wrap:anywhere}.leavebtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.perchain .row{display:flex;flex-wrap:wrap;gap:4px 12px}.perchain .row-text{flex:1 1 200px}.perchain .row-text strong{white-space:normal;overflow-wrap:anywhere}.perchain .row-text small{overflow-wrap:anywhere}.incsec{border-left:3px solid var(--hk-border);padding:2px 0 2px 12px;margin:8px 14px 12px}.inc .remhist td{padding:4px 16px 6px 44px}.incsec .sectionlabel{padding:0 0 4px;margin:0}.incsec .sub{margin:0 0 8px}.incchips{align-items:center}.incchips .btn{margin-left:auto}.incsec{margin:4px 14px 6px}.incsec.obs{border-left-color:var(--hk-amber)}.incfilter{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 16px;border-top:1px solid var(--hk-border);background:var(--hk-soft);font-size:calc(13px*var(--hk-fs,1))}.incfilter b{font-weight:500}.incfilter .chip{margin-left:auto}.incfilter.on{background:color-mix(in srgb,var(--hk-blue) 9%,var(--hk-surface));border-color:var(--hk-blue)}
       .sumgroups{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:14px;align-items:stretch}.sumgroup{min-width:0;display:flex;flex-direction:column}@media(min-width:1000px){.sumgroups{display:grid;grid-template-columns:repeat(var(--cols,5),minmax(0,1fr));gap:6px 10px;grid-auto-rows:1fr}.sumgroup{grid-column:span var(--n,1);flex:none}.sumgroup.row2{grid-column:1/span var(--n,1)}}.sumgroup .sumtiles{margin-bottom:0;flex:1}.sumgroup .sumtile .spark-row{margin-top:auto;padding-top:4px}.sumgrouphead{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1));margin:0 0 6px 2px}.tilerows{display:grid;gap:10px}.tilerows .sumgrouphead{margin-bottom:-4px}.sumtiles.even{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;margin-bottom:0}.sumtiles.even .sumlabel,.sumtiles.even small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:640px){.sumtiles.even{grid-template-columns:repeat(2,minmax(0,1fr))}}
       .sumtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}.sumtile{display:flex;flex-direction:column;gap:2px;min-width:0;padding:12px 14px;border:1px solid var(--hk-border);border-left:4px solid var(--hk-gray);border-radius:12px;background:var(--hk-surface);text-align:left;font:inherit;color:inherit}button.sumtile{cursor:pointer}button.sumtile:hover{background:var(--hk-soft)}.sumtile.ok{border-left-color:var(--hk-green)}.sumtile.warn{border-left-color:var(--hk-amber)}.sumtile.red{border-left-color:var(--hk-red)}.sumlabel{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.sumvalue{font-size:calc(22px*var(--hk-fs,1));font-weight:600;line-height:1.2;overflow-wrap:anywhere}.sumtile small{color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1));overflow-wrap:anywhere}.sumtile{position:relative}button.sumtile .sumlabel{padding-right:20px}.sumcue{position:absolute;top:10px;right:10px;--mdc-icon-size:16px;color:var(--hk-muted)}div.sumtile,div.sumtile:hover{box-shadow:none;background:var(--hk-soft)}.sumtile.filter[aria-pressed=true]{border-color:var(--hk-blue);background:color-mix(in srgb,var(--hk-blue) 9%,var(--hk-surface));box-shadow:0 0 0 1px var(--hk-blue)}.sumtile.filter[aria-pressed=true] .sumcue{color:var(--hk-blue)}.sumtile.filter[aria-pressed=true] .sumlabel{color:var(--hk-blue-text)}.sumtile.filter[aria-pressed=true] .sumlabel:before{content:"\\2713";margin-right:.4em}.filteron{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 16px;font-size:calc(12px*var(--hk-fs,1));color:var(--hk-muted);background:color-mix(in srgb,var(--hk-blue) 7%,var(--hk-surface));border-bottom:1px solid var(--hk-border)}.filteron ha-icon{--mdc-icon-size:16px;color:var(--hk-blue)}.filteron b{color:var(--hk-text);font-weight:600}.filteron .btn{margin-left:auto}.filteron.statusnote>span:not(.spacer){flex:1 1 280px;min-width:0}.filteron.statusnote>.spacer{display:none}.filteron.statusnote{align-items:flex-start}.filteron.statusnote>ha-icon{margin-top:2px}.filteron.statusnote>.btn{align-self:center}.tabdot{display:inline-block;width:8px;height:8px;margin-left:6px;border-radius:50%;background:var(--hk-gray)}.tabdot.warn{background:var(--hk-amber)}.tabdot.red{background:var(--hk-red)}
-      .detailgrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr);gap:14px;align-items:start}.pad{padding:16px}.todofoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px}.visitline{display:inline-flex;align-items:center;gap:6px;color:var(--hk-muted)}.visitline ha-icon{--mdc-icon-size:16px}
+      .detailgrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr);gap:14px;align-items:start}.detailgrid.one{grid-template-columns:minmax(0,1fr)}.pad{padding:16px}.todofoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px}.visitline{display:inline-flex;align-items:center;gap:6px;color:var(--hk-muted)}.visitline ha-icon{--mdc-icon-size:16px}
       .facts{display:grid}.fact{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:11px 16px;border-top:1px solid var(--hk-border);font-size:calc(13px*var(--hk-fs,1))}.fact:first-child{border-top:0}.factline{flex:1;min-width:0}.fact span{color:var(--hk-muted)}.fact b{font-weight:600;text-align:right}.fact small{display:block;margin-top:2px;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1));font-weight:400}
       .rangechart{display:block;max-width:640px;margin:6px 0}.rangechart.rc-small{max-width:360px}.lg-red{color:var(--hk-red)}.lg-green{color:var(--hk-green)}.rangesample{width:100%;font-size:12px;border-collapse:collapse;margin:4px 0}.rangeslide{width:100%;max-width:640px;display:block}.rangehead{margin-top:12px}.rangewin{display:flex;gap:8px;flex-wrap:wrap}.w140{max-width:140px}
 .w160{max-width:160px}.w260{max-width:260px}
@@ -2189,7 +2189,7 @@ class StylesMixin {
       .wlpage tr[data-wl-row]{cursor:pointer}.wlpage tr[data-wl-row][aria-current=true]>td{background:color-mix(in srgb,var(--hk-blue) 11%,var(--hk-surface))}.wlpage tr[data-wl-row][aria-current=true]>td:first-child{box-shadow:inset 3px 0 0 var(--hk-blue)}.wlpage tr[data-wl-row]:focus-visible{outline:2px solid var(--hk-blue);outline-offset:-2px}
       .wlfold button{display:flex;align-items:center;gap:8px;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;text-align:left;cursor:pointer}.wlfold button ha-icon{margin-left:auto;--mdc-icon-size:20px}.wlpage :is(.wlfold button,.wlby):focus-visible{outline:2px solid var(--hk-blue);outline-offset:-2px}
       .wlbar{display:block;height:8px;border-radius:4px;overflow:hidden;background:var(--hk-soft);box-shadow:inset 0 0 0 1px var(--hk-border)}.wlbar i{display:block;height:100%;border-radius:4px;background:var(--hk-gray,var(--hk-muted))}.wlbar .red{background:var(--hk-red)}.wlbar .warn{background:var(--hk-amber)}
-      .wlby{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;width:100%;padding:10px 16px;border:0;border-top:1px solid var(--hk-border);background:none;color:inherit;font:inherit;font-size:calc(13px*var(--hk-fs,1));text-align:left}.wlby>:first-child{overflow:hidden;text-overflow:ellipsis}.wlby b{font-variant-numeric:tabular-nums}.wlby .wlbar{grid-column:1/-1}button.wlby{cursor:pointer}button.wlby:hover{background:var(--hk-soft)}button.wlby[aria-pressed=true]{background:color-mix(in srgb,var(--hk-blue) 11%,var(--hk-surface));box-shadow:inset 3px 0 0 var(--hk-blue)}.wlcard>.factnote{margin:0;padding:10px 16px 14px;border-top:1px solid var(--hk-border)}.wlcard .panelhead p{margin:2px 0 0}
+      .wlby{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;width:100%;padding:10px 16px;border:0;border-top:1px solid var(--hk-border);background:none;color:inherit;font:inherit;font-size:calc(13px*var(--hk-fs,1));text-align:left}.wlby>:first-child{overflow:hidden;text-overflow:ellipsis}.wlby b{font-variant-numeric:tabular-nums}.wlby :is(.wlbar,small){grid-column:1/-1}.wlby small{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}button.wlby{cursor:pointer}button.wlby:hover{background:var(--hk-soft)}button.wlby[aria-pressed=true]{background:color-mix(in srgb,var(--hk-blue) 11%,var(--hk-surface));box-shadow:inset 3px 0 0 var(--hk-blue)}.wlcard>.factnote{margin:0;padding:10px 16px 14px;border-top:1px solid var(--hk-border)}.wlcard .panelhead p{margin:2px 0 0}
       .wlfacts{display:grid;grid-template-columns:fit-content(65%) minmax(0,1fr);margin:4px 0 0;font-size:calc(13px*var(--hk-fs,1))}.wlfacts dt,.wlfacts dd{margin:0;padding:7px 0;border-top:1px solid var(--hk-border)}.wlfacts dt{color:var(--hk-muted);overflow-wrap:anywhere}.wlfacts dd{padding-left:16px;text-align:right;overflow-wrap:anywhere}.wlfacts dd.bad{color:var(--hk-red);font-weight:600}
       .wldays{margin-top:12px;display:grid;grid-template-columns:repeat(7,1fr);gap:8px 4px}.wldays>span{position:relative;display:grid;justify-items:center;gap:3px}.wldays i{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--hk-soft);color:var(--hk-muted);--mdc-icon-size:16px}.wldays i.ok{background:color-mix(in srgb,var(--hk-green) 14%,var(--hk-surface));color:color-mix(in srgb,var(--hk-green) 70%,var(--hk-text))}.wldays i.miss{background:color-mix(in srgb,var(--hk-red) 14%,var(--hk-surface));color:var(--hk-red)}.wldays small{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}
       .wlstrip{display:block;height:18px}.wlstrip u{position:absolute;top:0;bottom:0;min-width:8px;margin-left:-3px;padding-right:6px;box-sizing:content-box;background:color-mix(in srgb,var(--hk-blue) 28%,transparent)}.wlticks{position:relative;display:block;height:16px}.wlticks small{position:absolute;top:0;padding-left:4px;border-left:1px solid var(--hk-border);color:var(--hk-muted);font-size:calc(11.5px*var(--hk-fs,1));white-space:nowrap}.wlaxisin{margin-top:4px}
@@ -5608,11 +5608,12 @@ class ChangesNewMixin {
     return [...found.values()].map(p => {
       const kinds = CHANGE_KINDS.filter(([k]) => has(p, k)), [first, label, tone, icon] = kinds[0], worse = p.status ? this.changeRank(p.status.to) - this.changeRank(p.status.from) : 0, name = p.name || p.oid;
       const state = p.status ? `${this.t(p.status.from)} → ${this.t(p.status.to)}` : "", titles = list => [...new Set(list.map(f => this.findingTitle(f)))].join(", "), why = f => (f.reason === "unchecked" ? this.endedSourceLabel(f) : this.t({ object_removed: "endedObjectRemoved", rules_changed: "endedRules" }[f.reason] || "endedUnknown"));
-      const line = [titles(p.new), state, p.done.length ? this.t("chDoneOf", { what: titles(p.done) }) : "", p.ended.length ? `${titles(p.ended)} (${[...new Set(p.ended.map(why))].join(", ")})` : "", first === "add" || first === "gone" ? p.oid : ""].filter(Boolean).join(" · ");
+      const now = p.add && !p.status ? this.findObject(p.key)?.status || p.add.status : ""; // how a new object stands today
+      const line = [titles(p.new), state, p.done.length ? this.t("chDoneOf", { what: titles(p.done) }) : "", p.ended.length ? `${titles(p.ended)} (${[...new Set(p.ended.map(why))].join(", ")})` : "", now ? this.statusLabel(now) : "", first === "add" || first === "gone" ? p.oid : ""].filter(Boolean).join(" · ");
       return {
         id: p.key, type: p.type, kinds: kinds.map(([k]) => k), group: this.t(label), order: CHANGE_KINDS.findIndex(([k]) => k === first), worse, name, icon, line: this.esc(line), unit: this.t(p.type), search: `${name} ${p.oid} ${line}`,
         tone: first === "status" ? (worse > 0 ? "red" : worse < 0 ? "ok" : "mute") : tone, ...(first === "status" && worse ? { pill: this.t(worse > 0 ? "worsened" : "improved") } : {}),
-        menu: () => this.rowMenuHtml(this.findObject(p.key) ? this.objectRowMenu({ key: p.key }) : []), detail: () => this.changeDetail(p, state, why),
+        menu: () => this.rowMenuHtml(this.findObject(p.key) ? this.objectRowMenu({ key: p.key }) : []), detail: () => this.changeDetail(p, state || (now ? this.statusLabel(now) : ""), why),
       };
     }).sort((a, b) => a.order - b.order || b.worse - a.worse || a.name.localeCompare(b.name, this.lang));
   }
@@ -8708,10 +8709,10 @@ class GraphNewMixin {
 
   graphGroups(item, key) {
     const logic = GF_LOGIC.includes(item.object_type), groups = new Map();
-    const put = (id, other, says, sure) => { const g = groups.get(id) || new Map(), n = g.get(other) || { key: other, says: [], sure: false, places: 0 }; n.places++; n.sure ||= sure; if (!n.says.includes(says)) n.says.push(says); groups.set(id, g.set(other, n)); };
+    const put = (id, other, says, sure, place) => { const g = groups.get(id) || new Map(), n = g.get(other) || { key: other, says: [], sure: false, places: 0, at: [] }; n.places++; if (place) n.at.push(place); n.sure ||= sure; if (!n.says.includes(says)) n.says.push(says); groups.set(id, g.set(other, n)); };
     const say = (r, way) => (TEXT.en[`rel${way}_${r}`] ? this.t(`rel${way}_${r}`) : r);
-    for (const e of this.edgesInto(key)) put(this.graphGroup(e, false, logic, item.object_type), e.source, say(e.relation, "In"), !e.confidence || e.confidence === "certain");
-    for (const e of this.edgesFrom(key)) put(this.graphGroup(e, true, logic), e.target, say(e.relation, "Out"), !e.confidence || e.confidence === "certain");
+    for (const e of this.edgesInto(key)) put(this.graphGroup(e, false, logic, item.object_type), e.source, say(e.relation, "In"), !e.confidence || e.confidence === "certain", e.location);
+    for (const e of this.edgesFrom(key)) put(this.graphGroup(e, true, logic), e.target, say(e.relation, "Out"), !e.confidence || e.confidence === "certain", e.location);
     const area = this.areaIdOf(item); // often only the device has one
     if (area && !logic && !groups.has("area") && this.findObject(`area:${area}`)) put("area", `area:${area}`, "", true);
     return groups;
@@ -8722,8 +8723,9 @@ class GraphNewMixin {
     if (!o && !this.isGone(n.key)) return `<div class="gfnode">${this.tile(type, "")}<span><b>${this.esc(name)}</b><small>${this.t(type)}</small></span></div>`;
     if (!o) return `<div class="gfnode gone" data-gone="${this.esc(n.key)}"><span class="tile red"><ha-icon icon="mdi:link-variant-off"></ha-icon></span><span><b>${this.esc(name)}</b><small>${this.t("ivnGone")}</small></span><span class="pill red">${this.t("ivnMissing")}</span></div>`;
     const tone = this.tone(o.status), users = id === "gives" && type === "entity" ? this.userCount(n.key) : 0;
-    const small = [this.t(this.isHelper(o) ? "helperKind" : type), id.startsWith("rest") ? n.says.join(", ") : "", n.places > 1 ? this.t("relPlaces", { n: this.formatNumber(n.places) }) : "", users ? this.tCount("ivnUsed", users).replace(/[.。]$/, "") : "", maybe].filter(Boolean).join(" · ");
-    return `<button type="button" class="gfnode${n.sure ? "" : " maybe"}" data-graph="${this.esc(this.objectKey(o))}" aria-label="${this.esc([name, small, n.says.join(", ")].filter(Boolean).join(", "))}">${this.tile(type, tone === "ok" ? "" : tone)}<span><b>${this.esc(name)}</b><small>${this.esc(small)}</small></span>${tone === "ok" ? "" : this.pill(o.status)}</button>`;
+    const at = [...new Set((n.at || []).filter(p => p !== "runtime_extraction").map(p => this.spotName(p)))], spots = at.length > 2 ? `${at.slice(0, 2).join(", ")} +${this.formatNumber(at.length - 2)}` : at.join(", ");
+    const small = [this.t(this.isHelper(o) ? "helperKind" : type), id.startsWith("rest") ? n.says.join(", ") : "", spots || (n.places > 1 ? this.t("relPlaces", { n: this.formatNumber(n.places) }) : ""), users ? this.tCount("ivnUsed", users).replace(/[.。]$/, "") : "", maybe].filter(Boolean).join(" · ");
+    return `<button type="button" class="gfnode${n.sure ? "" : " maybe"}" data-graph="${this.esc(this.objectKey(o))}" aria-label="${this.esc([name, small, n.says.join(", ")].filter(Boolean).join(", "))}">${this.tile(type, tone === "ok" ? "" : tone)}<span><b>${this.esc(name)}</b><small${at.length > 2 ? ` title="${this.esc(at.join(", "))}"` : ""}>${this.esc(small)}</small></span>${tone === "ok" ? "" : this.pill(o.status)}</button>`;
   }
 
   // From left to right: what it comes from or reacts to, the object, what it does or who uses it.
@@ -10065,10 +10067,12 @@ Object.assign(TEXT.en, { helperSource: "Source of the helper" });
 // ObjectPageMixin: the overview of an object. One statement says how it stands (with its cause, the next step and the
 // buttons), below it what uses it or what it holds, beside it the details. Mixed into the panel in 99-register.js.
 Object.assign(TEXT.de, {
+  opValue: "Wert",
   opFine: "Alles in Ordnung", opGone: "{id} gibt es nicht mehr", opNoIntegration: "Kein Zustand, weil die Integration nicht läuft", opWaits: "Wartet auf die Integration", opMeans: "Was heißt das?", opDo: "Was tun?",
   opAffected: "Betroffen", opVia: "über {names}", opInArea: "In diesem Bereich", opAreaDirect: "Ohne die Geräte und Entitäten darin", opShowEntry: "Integration ansehen", opCard: "Karte {n}", opAttrs: "Attribute", opCopyJson: "Als JSON kopieren", opDiagram: "Als Diagramm", opRemoveHa: "In Home Assistant löschen", opOffFirst: "Zuerst deaktivieren und abwarten", opOffFirstX: "So siehst du, ob doch etwas fehlt.", opAreaStay: "Sie haben danach keinen Bereich mehr.", opHistAll: "Alle", opHistNoticed: "Bemerkt", opHistPlans: "Pläne",
 });
 Object.assign(TEXT.en, {
+  opValue: "Value",
   opFine: "Everything is fine", opGone: "{id} no longer exists", opNoIntegration: "No state, because the integration is not running", opWaits: "Waiting for the integration", opMeans: "What does it mean?", opDo: "What to do?",
   opAffected: "Affected", opVia: "through {names}", opInArea: "In this area", opAreaDirect: "Without the devices and entities in it", opShowEntry: "Show integration", opCard: "Card {n}", opAttrs: "Attributes", opCopyJson: "Copy as JSON", opDiagram: "As a diagram", opRemoveHa: "Delete it in Home Assistant", opOffFirst: "Disable it first and wait", opOffFirstX: "This shows whether something is missing after all.", opAreaStay: "They have no area afterwards.", opHistAll: "All", opHistNoticed: "Noticed", opHistPlans: "Plans",
 });
@@ -10188,6 +10192,21 @@ class ObjectPageMixin {
     return this.opList(`oprefs-${key}`, "knownRefs", [...missing, ...known, ...other]);
   }
 
+  // The entities of a device with what they say right now; from six on with search, filter and sort.
+  deviceEntities(id) {
+    const list = this.data.objects.filter(o => o.object_type === "entity" && o.device_id === id), said = o => (["unavailable", "unknown", null, undefined, ""].includes(o.state) ? "" : `${o.state}${o.unit ? ` ${o.unit}` : ""}`);
+    if (!list.length) return "";
+    const rows = list.map(o => ({ key: `entity:${o.object_id}`, type: "entity", name: o.name || o.object_id, sub: o.object_id, tone: this.tone(o.status), state: o.status, stateLabel: this.statusLabel(o.status), pill: this.pill(o.status), value: said(o), used: this.usedNote(`entity:${o.object_id}`) }));
+    const extras = [{ key: "value", label: "opValue", get: r => r.value, cell: r => (r.value ? this.esc(r.value) : '<span class="muted">–</span>') }, { key: "used", label: "usageCol", get: r => r.used, cell: r => `<span class="muted">${this.esc(r.used)}</span>` }];
+    return `<section class="panel duse dents"><div class="panelhead"><h2>${this.t("propEntities")} (${this.formatNumber(list.length)})</h2></div>${this.objectTable(`members-${id}`, rows, { extras, menu: true, stripe: true, sort: "status" })}</section>`;
+  }
+
+  // Without the technical details the attributes stand folded at the end. Never where somebody is.
+  plainAttributes(item) {
+    if (this.showTech() || !Object.keys(item.attributes || {}).length || /^(person|device_tracker|zone)\./.test(item.object_id)) return "";
+    return `<section class="panel">${this.fold("op_attrs", { title: this.t("opAttrs"), count: this.formatNumber(Object.keys(item.attributes).length) }, this.attributesList(item), false)}</section>`;
+  }
+
   // The lists below the statement: what a device, an integration or an area holds, and what uses the object.
   contentCards(item, key) {
     const type = item.object_type, all = this.data.objects, id = item.object_id;
@@ -10204,7 +10223,7 @@ class ObjectPageMixin {
       if (item.status === "problem") return this.opList(`opall-${id}`, "opAffected", [...parts, ...users], foot);
       return this.opList(`opall-${id}`, "intMembersTitle", parts, users.length ? "" : foot) + this.opList(`opuse-${key}`, "intUsedTitle", users, foot);
     }
-    const parts = type === "device" ? this.opList(`opall-${id}`, "propEntities", rows(all.filter(o => o.object_type === "entity" && o.device_id === id))) : "";
+    const parts = type === "device" ? this.deviceEntities(id) : "";
     const refs = this.refsCard(item, key);
     if (users.length || refs || !this.impact(item, key)) return parts + refs + this.opList(`opuse-${key}`, "intUsedTitle", users, foot);
     return `${parts}<section class="panel"><div class="panelhead"><h2>${this.t("intUsedTitle")}</h2></div><p class="factnote">${this.t("impactNoneText")} ${this.t("impactLimits")}</p>${foot ? `<div class="dfoot">${foot}</div>` : ""}</section>`;
@@ -10212,16 +10231,20 @@ class ObjectPageMixin {
 
   // The attributes as a table; the JSON goes to the clipboard.
   attributesCard(item) {
-    const list = Object.entries(item.attributes || {});
-    if (!list.length) return "";
+    const n = Object.keys(item.attributes || {}).length;
+    if (!n) return "";
+    return `<section class="panel dside"><div class="panelhead"><h2>${this.t("opAttrs")} (${this.formatNumber(n)})</h2><button type="button" class="btn" data-copy-id="${this.esc(JSON.stringify(item.attributes, null, 2))}"><ha-icon icon="mdi:content-copy"></ha-icon>${this.t("opCopyJson")}</button></div>${this.attributesList(item)}</section>`;
+  }
+  attributesList(item) {
     const show = v => (v !== null && typeof v === "object" ? JSON.stringify(v) : String(v));
-    return `<section class="panel dside"><div class="panelhead"><h2>${this.t("opAttrs")} (${this.formatNumber(list.length)})</h2><button type="button" class="btn" data-copy-id="${this.esc(JSON.stringify(item.attributes, null, 2))}"><ha-icon icon="mdi:content-copy"></ha-icon>${this.t("opCopyJson")}</button></div><dl class="wlfacts">${list.map(([k, v]) => `<dt>${this.esc(k)}</dt><dd><code>${this.esc(show(v))}</code></dd>`).join("")}</dl></section>`;
+    return `<dl class="wlfacts">${Object.entries(item.attributes || {}).map(([k, v]) => `<dt>${this.esc(k)}</dt><dd><code>${this.esc(show(v))}</code></dd>`).join("")}</dl>`;
   }
 
   overviewPanel(item, key) {
     // Without a tab "Actions" the findings of the object are decided here.
     const decide = ACTION_TYPES.includes(item.object_type) ? "" : this.actionsCard(item, key);
-    return `<div class="detailgrid"><div class="stack">${this.stateCard(item, key)}${decide}${this.cardSourcesCard(item)}${this.polObjectCard(item)}${this.contentCards(item, key)}</div><div class="stack">${this.knownCard(item, key)}${this.recorderOpen(item) ? this.entityRecorderCard(item) : ""}</div></div>`;
+    const side = `${this.knownCard(item, key)}${this.recorderOpen(item) ? this.entityRecorderCard(item) : ""}`;
+    return `<div class="detailgrid${side ? "" : " one"}"><div class="stack">${this.stateCard(item, key)}${decide}${this.cardSourcesCard(item)}${this.polObjectCard(item)}${this.contentCards(item, key)}${this.plainAttributes(item)}</div>${side ? `<div class="stack">${side}</div>` : ""}</div>`;
   }
 }
 
@@ -10920,7 +10943,7 @@ class MaintenanceNewMixin {
       value: c.id === "newest" && Number.isFinite(v.age_hours) ? this.bhAge(v.age_hours) : "",
       ...(unknown || outside ? { pill: this.t(unknown ? "mtUnknown" : "bhExternalPill"), tone: "mute" } : {}),
       what: checks.map(x => this.bhText(x)), means: bad ? this.t(`mtMeans_${c.id}`) : "", action: bad ? this.bhAction(c) : "", facts: this.bhFacts(c, others),
-      extra: `${open ? this.bhFormHtml(open) : ""}${guide}`, menu: this.rowMenuHtml(entries), forms: [...forms.map(x => x.id), ...(offersExternal ? ["external"] : [])],
+      extra: `${open ? this.bhFormHtml(open) : ""}${offersExternal && open?.id !== "external" ? `<div class="fxq"><p>${this.t("bhExternalAsk")}</p><p><button type="button" class="link" data-bh-open="external">${this.t("bhExternalOpen")}</button></p></div>` : ""}${guide}`, menu: this.rowMenuHtml(entries), forms: [...forms.map(x => x.id), ...(offersExternal ? ["external"] : [])],
     };
   }
 
@@ -12087,7 +12110,7 @@ class ReliabilityNewMixin {
     const action = level === "good" ? "" : `<button type="button" class="btn primary" ${path}>${this.t(e.reauth ? "rnLogin" : "relOpenEntry")}</button><p>${this.t(e.reauth ? "rnLoginHint" : "rnOpenHint")}</p>`;
     const pause = this.apCanPause(e.entry_id, e.state) ? ["mdi:pause-circle-outline", "apSend", `data-ap-send="${this.esc(e.entry_id)}"`] : null;
     return {
-      id: e.entry_id, entry: e, level, icon: "mdi:puzzle-outline", name: e.title, search: `${e.title} ${e.domain || ""}`, line, mark: this.apRowAction(e.entry_id),
+      id: e.entry_id, entry: e, level, icon: "mdi:puzzle-outline", name: e.title, search: `${e.title} ${e.domain || ""}`, line: e.domain && e.domain.toLowerCase() !== String(e.title).toLowerCase() ? `${line} · ${this.esc(e.domain)}` : line, mark: this.apRowAction(e.entry_id),
       viz: this.relStripHtml(r, e, joint), value: e.dead ? this.t("rnGone") : Number.isFinite(e.availability) ? this.sysPercent2(e.availability) : "–", unit: !e.dead && out.n ? this.tCount("rnOutN", out.n) : "",
       what, means, action, chart: `<div class="fxq"><h3>${this.t("rnTitle")}</h3>${this.relStripHtml(r, e, joint)}<div class="wlaxisin">${this.relAxis(r)}</div></div>`,
       facts: [
@@ -12525,9 +12548,9 @@ class RunsNewMixin {
         { name: "hint", multi: true, label: "rwBetter", all: this.t("rwAllHints"), options: this.runHints(items).map(([key]) => [key, this.runHintName(key)]) },
       ],
       filterFns: { state: (item, v) => on(item) === (v === "on"), runs: (item, v) => (v === "errors" ? item.row.errors > 0 : v === "never_ok" ? item.neverOk : item.row.runs === 0), hint: (item, v) => item.hints.includes(v) },
-      exporter: { name: "automations", header: [this.t("utName"), "ID", this.t("sysColState"), this.t("runsColRuns"), this.t("runsColErrors"), ...DIM_ORDER.map(id => this.t(`dim_${id}`))], rows: list => list.map(({ row: o }) => [o.name, o.entity_id, o.status || "", o.runs ?? "", o.errors ?? "", ...DIM_ORDER.map(id => this.t(`ql_${o.dimensions[id].level}`))]) },
+      exporter: { name: "automations", header: [this.t("utName"), "ID", this.t("sysColState"), this.t("runsColRuns"), this.t("runsColErrors"), this.t("runsColConditions"), `${this.t("runsColDuration")} (ms)`, ...DIM_ORDER.map(id => this.t(`dim_${id}`)), this.t("rwBetter")], rows: list => list.map(({ row: o, run, hints }) => [o.name, o.entity_id, o.status || "", o.runs ?? "", o.errors ?? "", run?.conditions ?? "", run?.mean_ms ?? "", ...DIM_ORDER.map(id => this.t(`ql_${o.dimensions[id].level}`)), hints.map(key => this.runHintName(key)).join("; ")]) },
       side: state ? "" : `${this.runErrorCard(items)}${this.runImproveCard(items)}`,
-      foot: state ? "" : `<p class="factnote">${this.esc(`${this.t("runsSince", { date: this.formatDate(r.since) })} ${this.excludedText(r.excluded)}`.trim())}</p>${this.howCounted("runsFootnote", this.runsLimits(r))}`,
+      foot: state ? "" : `${items.some(item => item.run?.lower_bound) ? `<p class="factnote">${this.t("rwPlus")}</p>` : ""}<p class="factnote">${this.esc(`${this.t("runsSince", { date: this.formatDate(r.since) })} ${this.excludedText(r.excluded)}`.trim())}</p>${this.howCounted("runsFootnote", this.runsLimits(r))}`,
       below: state ? "" : this.conflictsPanel(r),
     });
   }
@@ -12553,7 +12576,7 @@ class RunsNewMixin {
     const reason = badDim ? this.esc(row.dimensions[badDim].reasons.map(x => this.dimReason(x)).join(" · ")) : "", n = v => this.formatNumber(v);
     const line = off ? this.t("rwOff") : finding ? this.runFindingText(finding) : badDim ? reason : idle ? this.t("rwIdle") : row.runs === null ? this.t("rwRunsUnknown") : !row.runs ? this.t("rwNoneYet") : row.errors ? this.t("rwSomeErrors", { n: n(row.errors), m: n(row.runs) }) : this.t("rwAllFine");
     return {
-      hints: dims.filter(id => row.dimensions[id].level === "info").flatMap(id => row.dimensions[id].reasons.map(x => x.key)), neverOk: (run?.findings || []).some(f => f.kind === "never_ok"),
+      hints: [...dims.filter(id => row.dimensions[id].level === "info").flatMap(id => row.dimensions[id].reasons.map(x => x.key)), ...(run?.findings || []).filter(f => f.level === "info").map(f => f.kind)], neverOk: (run?.findings || []).some(f => f.kind === "never_ok"),
       poor: dims.reduce((sum, id) => sum + ({ red: 100, warn: 10, info: 1 }[row.dimensions[id].level] || 0), 0),
       id: row.entity_id, row, run, level, icon: "mdi:robot-outline", name: row.name, search: `${row.name} ${row.entity_id}`, line, ...(off ? { pill: this.t("ovStateOff"), tone: "mute" } : {}),
       value: row.runs === null ? "–" : row.errors ? this.t("rwOf", { n: n(row.errors), m: `${n(row.runs)}${run?.lower_bound ? "+" : ""}` }) : `${n(row.runs)}${run?.lower_bound ? "+" : ""}`, unit: row.errors ? this.t("rwWithError") : this.t(row.runs === 1 ? "rwRun" : "rwRuns"),
@@ -12568,13 +12591,14 @@ class RunsNewMixin {
     const means = !bad ? "" : found.length ? found.map(x => this.t(`rfHint_${x.kind}`)) : badDim ? this.t(`rwMeans_${badDim}`) : idle ? this.t("rwMeansIdle") : "";
     const words = dim => (dim.reasons.length ? dim.reasons.map(x => this.dimReason(x)).join(" · ") : this.t(`ql_${dim.level}`));
     const checks = DIM_ORDER.filter(id => row.dimensions[id]).map(id => { const dim = row.dimensions[id], poor = dim.level === "red" || dim.level === "warn"; return `<dt>${this.t(`dim_${id}`)}</dt><dd${poor ? ' class="bad"' : ""}>${this.esc(words(dim))}</dd>`; }).join("");
+    const notes = (run?.findings || []).filter(x => x.level === "info").map(x => this.runFindingText(x)).filter(Boolean), lower = run?.lower_bound;
     const days = run?.errors_per_day && run.runs ? this.runDayRows(run) : null, chart = days ? this.fxRuns({ days }) : null;
     return {
       what, means, figure: [row.errors ? this.t("fxRunsSum", { n: this.formatNumber(row.errors), m: this.formatNumber(row.runs) }) : row.runs === null ? "" : `${this.formatNumber(row.runs)} ${this.t(row.runs === 1 ? "rwRun" : "rwRuns")}`].join(""),
       actionHtml: f ? `${this.fxDo({}, f)}<p class="factnote">${this.t("rwSamePoint")}</p>` : bad && path ? `<div class="fxdo"><button type="button" class="btn primary" data-ha-path="${this.esc(path)}">${this.t("rwOpen")}</button><p>${this.t("rwOpenHint")}</p></div>` : "",
       chart: chart ? `<div class="fxev"><h3>${chart[0]}</h3><p>${this.esc(chart[1])}</p>${chart[2]}</div>` : "",
-      facts: run ? [[this.t("runsColConditions"), run.conditions ? this.formatNumber(run.conditions) : ""], [this.t("runsColDuration"), run.mean_ms ? `${this.runsDuration(run.mean_ms)} / ${this.runsDuration(run.max_ms)}` : ""]] : [],
-      extra: `<div class="fxq"><h3>${this.t("rwChecks")}</h3><dl class="wlfacts">${checks}</dl></div>`,
+      facts: run ? [[this.t("runsColRuns"), lower ? `${this.formatNumber(run.runs)}+, ${this.t("runsLowerBound")}` : ""], [this.t("runsColConditions"), run.conditions ? this.formatNumber(run.conditions) : ""], [this.t("runsColDuration"), run.mean_ms ? `${this.runsDuration(run.mean_ms)} / ${this.runsDuration(run.max_ms)}` : ""]] : [],
+      extra: `${notes.length ? `<div class="fxq"><h3>${this.t("rwNotes")}</h3>${notes.map(text => `<p>${text}</p>`).join("")}</div>` : ""}<div class="fxq"><h3>${this.t("rwChecks")}</h3><dl class="wlfacts">${checks}</dl></div>`,
     };
   }
 
@@ -12616,9 +12640,9 @@ class RunsNewMixin {
   runHints(items) {
     const counts = new Map();
     for (const item of items) for (const key of new Set(item.hints)) counts.set(key, (counts.get(key) || 0) + 1);
-    return [...counts].filter(([key]) => TEXT.en[`dr_${key}`]).sort((a, b) => b[1] - a[1]);
+    return [...counts].filter(([key]) => TEXT.en[`dr_${key}`] || RUN_FINDINGS[key]).sort((a, b) => b[1] - a[1]);
   }
-  runHintName(key) { return this.t(`dr_${key}`).replace(/\{[^}]*\}\s*/g, "").trim(); }
+  runHintName(key) { return TEXT.en[`dr_${key}`] ? this.t(`dr_${key}`).replace(/\{[^}]*\}\s*/g, "").trim() : this.t(RUN_FINDINGS[key][0]); }
 
   // A tap narrows the list to the automations of one remark.
   runImproveCard(items) {
@@ -12630,6 +12654,7 @@ class RunsNewMixin {
 }
 
 Object.assign(TEXT.de, {
+  rwNotes: "Gut zu wissen", rwPlus: "„+“ heißt mindestens: Der Speicher für die Ablaufverfolgung war voll, Läufe können fehlen.",
   rwTitle: "Wie laufen sie?", rwHint: "Letzte 7 Tage. Jedes Kästchen ist ein Lauf, × heißt Fehler", rwRefreshHint: "Startet einen neuen Scan und zählt danach die Läufe neu, damit diese Seite und die Befunde zusammenpassen.",
   rwSub: "{n} Automationen", rwSub1: "1 Automation", rwSubBad: "{n} davon brauchen dich jetzt", rwSubBad1: "eine davon braucht dich jetzt", rwSubFine: "keine braucht dich jetzt",
   rwNow: "Scheitert oder zeigt ins Leere", rwSoon: "Kein Lauf oder ein Schwachpunkt", rwGood: "Hier ist nichts zu tun", rwNone: "Kein Lauf in 7 Tagen",
@@ -12640,6 +12665,7 @@ Object.assign(TEXT.de, {
   rwPerDayTitle: "Fehler pro Tag", rwErrors: "{n} Fehler", rwErrors1: "1 Fehler", rwOfRuns: "bei {n} Läufen in 7 Tagen", rwRest: "Übrige", rwBetter: "Ließe sich verbessern", rwBetterSub: "Stört den Betrieb nicht. Antippen zeigt die Automationen", rwAllHints: "Alle Hinweise", rwQuality: "Schwachpunkte",
 });
 Object.assign(TEXT.en, {
+  rwNotes: "Good to know", rwPlus: "“+” means at least: the storage for traces was full, runs may be missing.",
   rwTitle: "How do they run?", rwHint: "Last 7 days. Each box is a run, × means an error", rwRefreshHint: "Starts a new scan and counts the runs again afterwards, so this page and the findings match.",
   rwSub: "{n} automations", rwSub1: "1 automation", rwSubBad: "{n} of them need you now", rwSubBad1: "one of them needs you now", rwSubFine: "none needs you now",
   rwNow: "Fails or points to nothing", rwSoon: "No run or a weak spot", rwGood: "Nothing to do here", rwNone: "No run in 7 days",
@@ -12861,7 +12887,7 @@ class RunsMixin {
 // RecorderNewMixin: the recorder in the shared frame (33-worklist.js): who writes the most, and how the database grows.
 // The former page is in 28-storms.js; the tabs of the storage space and the database are in 59-entity-space-new.js and 29-dbhealth-new.js.
 const REC_LEVELS = { storm: "now", integration_share: "soon", no_new_state: "soon", attribute_flood: "soon" };
-const REC_DAYS = 14, REC_MIN_DAYS = 3;
+const REC_DAYS = 14, REC_MIN_DAYS = 3, REC_ENTRIES = 5;
 
 class RecorderNewMixin {
   recorderViewNew() {
@@ -13043,11 +13069,12 @@ class RecorderNewMixin {
   }
 
   recShareCard(r) {
-    const list = [...r.integrations].sort((a, b) => b.row_share - a.row_share), top = list.slice(0, 5), rest = Math.round(10 * (100 - top.reduce((n, g) => n + g.row_share, 0))) / 10, loud = new Set(r.findings.filter(f => f.kind === "integration_share").map(f => f.entry_id || f.title));
-    if (!top.length) return "";
-    const most = Math.max(top[0].row_share, rest, 0.1), pct = v => `${this.formatNumber(v)} %`;
+    const all = [...r.integrations].sort((a, b) => b.row_share - a.row_share), loud = new Set(r.findings.filter(f => f.kind === "integration_share").map(f => f.entry_id || f.title));
+    if (!all.length) return "";
+    const n = v => this.formatNumber(v), most = Math.max(all[0].row_share, 0.1), list = this.recAllEntries ? all : all.slice(0, REC_ENTRIES);
     this._wlId = "wl_recorder_load"; // the bars show the filter of this list, which is drawn after them
-    return this.wlCard(this.t("rcByEntry"), this.t("rcByEntrySub"), `${top.map(g => this.wlBy(g.title, pct(g.row_share), (100 * g.row_share) / most, loud.has(g.entry_id || g.title) ? "warn" : "", g.entry_id ? `entry|${g.entry_id}` : "")).join("")}${rest >= 0.1 ? this.wlBy(this.t("rcRest"), pct(rest), (100 * rest) / most) : ""}`);
+    const row = g => this.wlBy(g.title, `${n(g.row_share)} %`, (100 * g.row_share) / most, loud.has(g.entry_id || g.title) ? "warn" : "", g.entry_id ? `entry|${g.entry_id}` : "", this.t("rcEntrySays", { n: n(g.entities), day: n(g.per_day), load: n(g.load_share) }));
+    return this.wlCard(this.t("rcByEntry"), this.t("rcByEntrySub"), `${list.map(row).join("")}${this.wlMoreButton("recAllEntries", all.length, REC_ENTRIES)}`);
   }
 
   bindRecorderNew(root) {
@@ -13058,6 +13085,7 @@ class RecorderNewMixin {
 }
 
 Object.assign(TEXT.de, {
+  rcEntrySays: "{n} Entitäten · {day} Einträge am Tag · Last {load} %",
   rcNotUsed: "Wird nirgends verwendet",
   rcFigure: "{n} Einträge am Tag", rcSpaceDrop: "{size} ungenutzt", rcSpaceAll: "Verlauf aller Entitäten", rcTabLoad: "Was schreibt", rcTabSpace: "Speicherplatz", rcTitle: "Was fällt auf?", rcHint: "Neue Einträge pro Tag", rcSub: "{n} neue Einträge in 24 Stunden", rcSubDays: "{n} neue Einträge in {days} Tagen", rcSubTop: "eine Entität allein schreibt {share} %",
   rcNow: "Ab {day} Einträgen am Tag oder {hour} in einer Stunde", rcSoon: "Ohne neuen Wert oder großer Anteil", rcGood: "Hier ist nichts zu tun",
@@ -13073,6 +13101,7 @@ Object.assign(TEXT.de, {
   rcHow: "Wie wird das gezählt?", rcHowText: "Ein Eintrag entsteht, wenn sich der Wert oder die Zusatzdaten (Attribute) einer Entität ändern. „Jetzt ansehen“ gilt ab {day} Einträgen am Tag oder {peak} in einer Stunde. „Bei Gelegenheit“ gilt, wenn mindestens {noNew} % ohne neuen Wert sind, jeder Eintrag im Mittel {kb} KB Zusatzdaten hat oder eine Integration mindestens {share} % der Last ausmacht.",
 });
 Object.assign(TEXT.en, {
+  rcEntrySays: "{n} entities · {day} entries a day · load {load} %",
   rcNotUsed: "Not used anywhere",
   rcFigure: "{n} entries a day", rcSpaceDrop: "{size} unused", rcSpaceAll: "History of all entities", rcTabLoad: "What writes", rcTabSpace: "Storage space", rcTitle: "What stands out?", rcHint: "New entries a day", rcSub: "{n} new entries in 24 hours", rcSubDays: "{n} new entries in {days} days", rcSubTop: "one entity alone writes {share} %",
   rcNow: "From {day} entries a day or {hour} in one hour", rcSoon: "Without a new value, or a large share", rcGood: "Nothing to do here",
@@ -15199,6 +15228,7 @@ class WorklistMixin {
       const at = (this._wlNav || []).findIndex(item => item.id === id), page = Math.floor(at / this.pageSize) + 1; // the list turns to the page it stands on
       if (at >= 0 && (this.pages[this._wlId] || 1) !== page) { this.pages[this._wlId] = page; this.render(); }
     });
+    root.querySelectorAll("[data-wl-more]").forEach(el => el.onclick = () => { this[el.dataset.wlMore] = !this[el.dataset.wlMore]; this.render(); });
     root.querySelectorAll("[data-wl-all]").forEach(el => el.onclick = () => { this._wlAll?.(); this.render(); });
     root.querySelectorAll("[data-wl-close]").forEach(el => el.onclick = () => this.wlClose());
     root.querySelectorAll("[data-wl-level]").forEach(el => el.onclick = () => { const l = el.dataset.wlLevel; this.wlLevel = this.wlLevel === l ? "" : l; this.wlOpen = ""; this.pages = {}; this.render(); });
@@ -15213,11 +15243,13 @@ class WorklistMixin {
   }
 
   // One bar among others: a name, its number and the share of the largest. With `filter` ("name|value") a click narrows the list.
-  wlBy(name, value, share, tone = "", filter = "") {
+  wlBy(name, value, share, tone = "", filter = "", sub = "") {
     const on = filter && this.lfList(this.lv[this._wlId]?.f?.[filter.split("|")[0]]).includes(filter.split("|")[1]);
-    const inner = `<span>${this.esc(name)}</span><b>${this.esc(value)}</b>${this.wlBar(share, tone)}`;
+    const inner = `<span>${this.esc(name)}</span><b>${this.esc(value)}</b>${this.wlBar(share, tone)}${sub ? `<small>${this.esc(sub)}</small>` : ""}`;
     return filter ? `<button type="button" class="wlby" data-wl-filter="${this.esc(filter)}" aria-pressed="${on}">${inner}</button>` : `<div class="wlby">${inner}</div>`;
   }
+  // Under a card that shows the first few: the button for the rest, and back again. `flag` is the property of the panel that remembers it.
+  wlMoreButton(flag, all, few, open = this[flag]) { return all > few ? `<button type="button" class="fxall" data-wl-more="${flag}" aria-expanded="${Boolean(open)}">${open ? this.t("historyLess") : `${this.t("showAll")} (${this.formatNumber(all)})`}<ha-icon icon="mdi:chevron-${open ? "up" : "down"}"></ha-icon></button>` : ""; }
   wlBar(share, tone = "") { return `<span class="wlbar" aria-hidden="true"><i class="${tone}" style="width:${Math.max(1, Math.min(100, share || 0)).toFixed(1)}%"></i></span>`; }
   // Columns of a list: [[title, item => ready HTML]]. `axis` names them over the list, `viz(item)` fills them for one row; a narrow list has none.
   wlCols(cols) {
@@ -22403,6 +22435,7 @@ class EntityRecorderMixin {
 // EntitySpaceNewMixin: the tab "Storage space" of the recorder in the shared frame (33-worklist.js): who takes the space of the
 // history, and what can be left out. The measurement itself and its page in the former form are in 59-entity-space.js.
 const SPACE_KINDS = ["drop", "attrs", "rest", "out"], SPACE_TONE = { drop: "warn", attrs: "mute", rest: "mute", out: "ok" };
+const SPACE_KEYS = 5;
 const SPACE_EXTRA_BYTES = 20 * 1048576; // from here on extra data is worth a look of its own
 
 class EntitySpaceNewMixin {
@@ -22475,9 +22508,9 @@ class EntitySpaceNewMixin {
     if (st.loading) return frame(`<p>${this.t("spaceAttrsLoading")}</p>`);
     if (!d) return frame(`<p>${this.esc(st.message || "")}</p><p><button type="button" class="link" data-space-attrs="${this.esc(x.id)}">${this.t("spAgain")}</button></p>`);
     if (!d.found || !d.read) return frame(`<p>${this.t("spaceAttrsNone")}</p>`);
-    const top = d.keys.slice(0, 5), pct = v => `${this.formatNumber(Math.round(v * 1000) / 10)} %`, scale = split ? x.attrs_bytes : 0;
+    const top = this.spaceAllKeys ? d.keys : d.keys.slice(0, SPACE_KEYS), rest = d.rest?.keys && d.rest.chars && top.length === d.keys.length ? d.rest : null, pct = v => `${this.formatNumber(Math.round(v * 1000) / 10)} %`, scale = split ? x.attrs_bytes : 0;
     const bars = top.map(k => this.wlBy(k.key, `${scale ? this.formatBytes(Math.round(k.share * scale)) : pct(k.share)}${k.driver ? ` · ${this.t("spChanging")}` : ""}`, 100 * k.share, k.driver ? "warn" : "")).join("");
-    return frame(`${bars}${d.read < d.total ? `<p class="factnote">${this.esc(this.t("spaceAttrsNewest", { read: this.formatNumber(d.read), total: this.formatNumber(d.total) }))}</p>` : ""}${top.some(k => k.driver) ? `<p class="factnote">${this.t("spChangingHint")}</p>` : ""}`);
+    return frame(`${bars}${this.wlMoreButton("spaceAllKeys", d.keys.length, SPACE_KEYS)}${rest ? `<p class="factnote">${this.t("spaceAttrsRest", { n: this.formatNumber(rest.keys), pct: this.formatNumber(Math.round((1000 * rest.chars) / (d.chars || 1)) / 10) })}</p>` : ""}${d.read < d.total ? `<p class="factnote">${this.esc(this.t("spaceAttrsNewest", { read: this.formatNumber(d.read), total: this.formatNumber(d.total) }))}</p>` : ""}${top.some(k => k.driver) ? `<p class="factnote">${this.t("spChangingHint")}</p>` : ""}`);
   }
 
   // Over the list: how the measurement stands, and the button that starts it.
@@ -23343,7 +23376,7 @@ class ExceptionsNewMixin {
         return {
           what: [this.esc(rule.action === "delay" ? this.tCount("excnSaysDelay", rule.days) : this.t(rule.only ? "excnSaysUnknown" : "excnSaysHide")), this.esc(now)], means: this.esc(due ? this.t("excnRuleDue") : lost ? this.t("excnRuleLost") : rule.enabled && !n ? this.t("excnRuleCalm") : ""),
           action: !rule.enabled ? button("excnSwitchOn", turn) : due ? button("excRenew", `data-exc-renew="${id}"`) : lost ? button("excnDelete", `data-exc-delete="${id}"`) : button("excnEditRule", `data-exc-edit="${id}"`),
-          facts: [[this.t("excnWhy"), rule.note ? this.esc(rule.note) : ""], [this.t("excnReview"), renew ? this.esc(this.formatDate(rule.review_at)) : rule.action === "hide" && !vac ? this.t("markNever") : "", due], [this.t("excnFits"), rule.enabled && rule.effect?.reach !== undefined ? this.tCount("excnObjects", rule.effect.reach) : ""]],
+          facts: [[this.t("excnWhy"), rule.note ? this.esc(rule.note) : ""], [this.t("excnReview"), renew ? this.esc(this.formatDate(rule.review_at)) : rule.action === "hide" && !vac ? this.t("markNever") : "", due], [this.t("excnPast"), rule.enabled && rule.effect?.due ? this.formatNumber(rule.effect.due) : "", true], [this.t("excnFits"), rule.enabled && rule.effect?.reach !== undefined ? this.tCount("excnObjects", rule.effect.reach) : ""]],
           extra: hits.length ? `<div class="fxq"><h3>${this.t("excnHits")}</h3>${hits.slice(0, 5).map(h => { const key = this.keyOfId(h.object_id); return this.wlLine(h.name || h.object_id, "", `<small>${this.tCount("excnHeld", h.findings || 0)}</small>`, key ? `data-object="${this.esc(key)}"` : ""); }).join("")}${total > 5 ? `<p>${this.t("fxMoreN", { n: this.formatNumber(total - 5) })}</p>` : ""}</div>` : "",
         };
       },
@@ -23476,6 +23509,7 @@ class ExceptionsNewMixin {
 }
 
 Object.assign(TEXT.de, {
+  excnPast: "Befunde, deren Frist um ist",
   excnDecision: "Entscheidung", excnAllDecisions: "Alle Entscheidungen",
   excn_due: "Bitte nachsehen", excn_idle: "Ohne Wirkung", excn_works: "Wirkt gerade", excn_vac: "Nur im Urlaub", excn_vacNow: "Gilt gerade im Urlaub",
   excnSub_due: "Frist abgelaufen", excnSub_idle: "Hält gerade nichts zurück", excnSub_works: "Regeln, Entscheidungen, Notizen", excnSub_vac: "Ruht bis dahin", excnSub_vacNow: "Bis du zurück bist",
@@ -23495,6 +23529,7 @@ Object.assign(TEXT.de, {
   excnTop: "Hält am meisten zurück", excnTopSub: "Befunde je Regel", excnLabels: "Labels in Home Assistant", excnLabelsSub: "Wirken ohne Regel", excnMore: "Mehr dazu", excnLess: "Weniger",
 });
 Object.assign(TEXT.en, {
+  excnPast: "Findings past their time",
   excnDecision: "Decision", excnAllDecisions: "All decisions",
   excn_due: "Please check", excn_idle: "Without effect", excn_works: "Working now", excn_vac: "Only on vacation", excn_vacNow: "In force on vacation",
   excnSub_due: "The time is up", excnSub_idle: "Holds nothing back right now", excnSub_works: "Rules, decisions, notes", excnSub_vac: "Rests until then", excnSub_vacNow: "Until you are back",
@@ -26501,7 +26536,18 @@ class StorageNewMixin {
     return this.ovLines({ times: rows.map(p => p[0] * 1000), series, ticks: [0, 50, 100], format: v => this.sysPercent(v), when: t => when.format(new Date(t)), from, to: this.t("ovNow"), mark, label: `${series.map(s => s.name).join(", ")}, ${from}` });
   }
 
-  stLoadCard(r) { return this.wlCard(this.t("ovLoadTitle"), "", `<div class="ovcbody">${this.loadLines(r)}</div>`); }
+  stLoadCard(r) { return this.wlCard(this.t("ovLoadTitle"), "", `<div class="ovcbody">${this.loadLines(r)}</div>${this.stLoadFacts(r)}`); }
+
+  // What the figures have no room for: the load of the system, the highest CPU, the swap and what the apps take.
+  stLoadFacts(r) {
+    const load = r.load, swap = r.swap || {}, peak = Math.max(0, ...(r.history?.points || []).map(p => p[5] ?? 0)), line = (name, sub, value) => this.wlLine(this.t(name), sub, `<b>${this.esc(value)}</b>`), n = v => this.formatNumber(v);
+    return [
+      load ? line("stLoadAvg", this.t("stLoadAvgSub"), [load["1m"], load["5m"], load["15m"]].map(n).join(" / ")) : "",
+      peak ? line("stCpuPeak", this.t("stCpuPeakSub"), this.sysPercent(peak)) : "",
+      swap.total ? line("sysSwapLabel", this.t("sysOf", { used: this.formatBytes(swap.used), total: this.formatBytes(swap.total) }), this.sysPercent(swap.percent)) : "",
+      r.apps_memory ? line("stAppsRam", this.t("stAppsRamSub"), this.formatBytes(r.apps_memory)) : "",
+    ].join("");
+  }
 
   // What nothing uses any more, one line for each kind; it leads to the cards of that kind.
   stCleanCard(r) {
@@ -26514,11 +26560,13 @@ class StorageNewMixin {
 }
 
 Object.assign(TEXT.de, {
+  stLoadAvg: "Systemlast", stLoadAvgSub: "Mittel über 1, 5 und 15 Minuten", stCpuPeak: "CPU-Spitze", stCpuPeakSub: "Höchster Wert im gezeigten Zeitraum", stAppsRam: "Arbeitsspeicher der Apps", stAppsRamSub: "Alle Apps zusammen",
   stDisk: "Datenträger", stFreeOf: "{free} frei von {total}", stSwap: "Auslagerung {pct}", stUsual: "Sonst im Schnitt {x}", stUsed: "{n} belegt", stFolderHint: "Was in /config liegt", stMisc: "Karten, Blueprints und weitere Dateien", stMiscHint: "Was in keinem der bekannten Ordner liegt",
   stMeasuring: "Die Zunahme wird noch gemessen", stFlat: "Kaum verändert", stJump: "Zuletzt auf einmal mehr", stJumpSub: "noch kein Trend", stPerDay: "+{n} am Tag", stLasts: "reicht so noch etwa {n} Tage", stLasts1: "reicht so noch etwa 1 Tag", stFar: "reicht so noch länger als ein Jahr",
   stClean: "Lässt sich aufräumen", stCleanSub: "Karten, für die Housekeeper keine Verwendung findet", stMissing: "Karte eingetragen, Datei fehlt", stDouble: "Karte doppelt eingetragen", stUnused: "Kein Dashboard nutzt sie",
 });
 Object.assign(TEXT.en, {
+  stLoadAvg: "System load", stLoadAvgSub: "Average over 1, 5 and 15 minutes", stCpuPeak: "CPU peak", stCpuPeakSub: "Highest value in the period shown", stAppsRam: "Memory of the apps", stAppsRamSub: "All apps together",
   stDisk: "Disk", stFreeOf: "{free} free of {total}", stSwap: "Swap {pct}", stUsual: "On average {x} otherwise", stUsed: "{n} in use", stFolderHint: "What is in /config", stMisc: "Cards, blueprints and other files", stMiscHint: "What is in none of the known folders",
   stMeasuring: "The growth is still being measured", stFlat: "Hardly changed", stJump: "More all at once lately", stJumpSub: "no trend yet", stPerDay: "+{n} a day", stLasts: "lasts about {n} more days that way", stLasts1: "lasts about 1 more day that way", stFar: "lasts more than a year that way",
   stClean: "Can be cleaned up", stCleanSub: "Cards Housekeeper finds no use for", stMissing: "Card registered, file missing", stDouble: "Card registered twice", stUnused: "No dashboard uses it",
@@ -27697,6 +27745,7 @@ class ExposureNewMixin {
       filters: live.length > 1 ? [{ name: "assistant", label: "expoColAssistants", all: this.t("expoAllAlso"), options: live.map(s => [s.id, s.label]) }] : [],
       filterFns: { assistant: (item, v) => item.assistants.includes(v) },
       side: live.length ? this.expoGridCard(r, live) : "",
+      foot: this.howCounted("expoFootnote"),
       below: off.length ? `<p class="factnote">${this.esc(off.map(s => `${s.label}: ${this.t(s.status === "inactive" ? "expoInactive" : s.status === "off" ? "expoOff" : "expoUnavailable")}`).join(" · "))}</p>` : "",
     });
   }
@@ -27728,7 +27777,7 @@ class ExposureNewMixin {
     const all = [...(f.items || [])].sort((a, b) => Number(Boolean(a.known)) - Number(Boolean(b.known))), list = this.expoAll === f.id ? all : all.slice(0, EXPO_SHOWN), one = EXPO_ROW_MENU[f.kind] && f.kind !== "alias_duplicate" ? EXPO_ROW_MENU[f.kind] : () => [];
     const rows = list.map(item => {
       const menu = [...one(item, v => this.esc(v)), this.expoMeantRow(f, item.known, item.entity_id)].filter(Boolean);
-      return `<li><button type="button" class="link" data-object="entity:${this.esc(item.entity_id)}">${this.esc(item.name || item.entity_id)}</button><small>${this.esc([item.entity_id, this.expoAssistantList(item.assistants), item.known && !f.known ? this.t("expoMeant") : ""].filter(Boolean).join(" · "))}</small>${menu.length ? this.rowMenuHtml(menu) : ""}</li>`;
+      return `<li><button type="button" class="link" data-object="entity:${this.esc(item.entity_id)}">${this.esc(item.name || item.entity_id)}</button><small>${this.esc([item.entity_id, this.areaName(this.findObject(`entity:${item.entity_id}`) || {}), this.expoAssistantList(item.assistants), item.known && !f.known ? this.t("expoMeant") : ""].filter(Boolean).join(" · "))}</small>${menu.length ? this.rowMenuHtml(menu) : ""}</li>`;
     });
     const more = all.length > list.length ? `<button type="button" class="link" data-expo-all="${this.esc(f.id)}">${this.t("showAll")} (${this.formatNumber(all.length)})</button>` : f.count > all.length && all.length ? `<p class="factnote">${this.t("expoMore", { n: this.formatNumber(f.count - all.length) })}</p>` : "";
     return {
@@ -28034,16 +28083,17 @@ class SecretsNewMixin {
       // A switched-off integration matters only while it still holds a value.
       const holds = { reauth: e.reauth, disabled: e.disabled && set, new: e.secret_new, gap: empty && !e.gap_known && !(e.disabled && !set) };
       const why = SEC_REASONS.filter(k => holds[k]), first = why[0], count = fields.length ? this.t("secState", { n: this.formatNumber(set), total: this.formatNumber(fields.length) }) : "";
+      const idle = e.disabled && !set; // switched off, and nothing stored
       const names = kinds.map(k => this.t(`secKind_${k}`)), path = `data-ha-path="${this.esc(`/config/integrations/integration/${encodeURIComponent(e.domain)}`)}"`, key = `config_entry:${e.entry_id}`;
       const known = empty ? [e.gap_known ? "mdi:undo-variant" : "mdi:check-circle-outline", e.gap_known ? "secUnknown" : "secKnown", `data-sec-known="${this.esc(e.entry_id)}|${e.gap_known ? 0 : 1}"`] : null;
       return {
         id: e.entry_id, level: first === "reauth" ? "now" : first ? "soon" : "good", order: first ? SEC_REASONS.indexOf(first) : SEC_REASONS.length, icon: first === "reauth" ? "mdi:account-key-outline" : "mdi:key-outline",
-        name: e.title || e.domain, e, why, kinds, reach, set, empty, object: this.findObject(key) ? key : "", line: this.esc(first ? this.t(`secWhy_${first}`) : names.join(", ")),
+        name: e.title || e.domain, e, why, kinds, reach, set, empty, object: this.findObject(key) ? key : "", line: this.esc(first ? this.t(`secWhy_${first}`) : [idle ? this.t("secOffEmpty") : "", ...names].filter(Boolean).join(", ")),
         value: count, unit: count ? this.t(empty && e.gap_known ? "expoMeant" : "secFieldSet") : "", search: [e.domain, e.title, ...fields.map(f => f.key), ...names].join(" "),
         menu: () => this.rowMenuHtml([["mdi:open-in-new", "openInHA", path], known].filter(Boolean)),
         detail: () => ({
           figure: count ? `${count} ${this.t("secFieldSet")}` : "",
-          what: why.length ? why.map(k => this.t(`secWhat_${k}`)) : this.t(empty && e.gap_known ? "secWhatMeant" : "secWhatFine"),
+          what: why.length ? why.map(k => this.t(`secWhat_${k}`)) : this.t(idle ? "secWhatOffEmpty" : empty && e.gap_known ? "secWhatMeant" : "secWhatFine"),
           means: first ? this.t({ reauth: "secMeansReauth", disabled: "secMeansOff", new: "secFindA_new", gap: "secFindA_gap" }[first]) : "",
           actionHtml: first === "gap" ? `<div class="fxdo"><button type="button" class="btn primary" data-sec-known="${this.esc(e.entry_id)}|1">${this.t("accKnown")}</button><p>${this.t("secKnownHint")}</p></div>`
             : first ? this.accOpenButton(path, { reauth: "secDoReauth", disabled: "accOffHint", new: "secDoNew" }[first]) : "",
@@ -28067,7 +28117,7 @@ class SecretsNewMixin {
         { name: "reach", label: "secColReach", all: this.t("secAllReach"), options: reaches.map(([v]) => [v, this.secReachName(v)]) },
         { name: "state", label: "accColState", all: this.t("secAllStates"), options: Object.entries(states).map(([v, key]) => [v, this.t(key)]) },
       ],
-      filterFns: { kind: (item, v) => item.kinds.includes(v), reach: (item, v) => item.reach.includes(v), state: (item, v) => (v === "known" ? Boolean(item.empty && item.e.gap_known) : item.why.includes(v)) },
+      filterFns: { kind: (item, v) => item.kinds.includes(v), reach: (item, v) => item.reach.includes(v), state: (item, v) => (v === "disabled" ? Boolean(item.e.disabled) : v === "known" ? Boolean(item.empty && item.e.gap_known) : item.why.includes(v)) },
       exporter: {
         name: "credential-fields", header: [this.t("accColIntegration"), "Domain", this.t("secColKind"), this.t("secColFields"), this.t("secColSetCount"), this.t("secColEmptyCount"), this.t("secStGapKnown"), this.t("secColReach")],
         rows: list => list.map(({ e, kinds: k, set, empty, reach }) => [e.title, e.domain, k.map(x => this.t(`secKind_${x}`)).join("; "), e.fields.map(f => f.key).join(", "), set, empty, e.gap_known && empty ? this.t("secStGapKnown") : "", reach.filter(v => v !== "only" && v !== "unknown").map(v => this.secReachName(v)).join("; ")]),
@@ -28077,6 +28127,7 @@ class SecretsNewMixin {
 }
 
 Object.assign(TEXT.de, {
+  secOffEmpty: "Abgeschaltet", secWhatOffEmpty: "Die Integration ist abgeschaltet, und es ist nichts hinterlegt.",
   secSub: "{n} Integrationen mit Zugangsdaten. Werte zeigt Housekeeper nie", secSub1: "1 Integration mit Zugangsdaten. Werte zeigt Housekeeper nie", secAsk: "Welcher Zugang braucht dich?", secAskHint: "Nur Art und Zustand, nie der Wert",
   secLvNow: "Integration verlangt eine neue Anmeldung", secLvSoon: "Abgeschaltet, neu oder leer", secLvGood: "Nichts zu tun", secFieldSet: "hinterlegt", secFieldEmpty: "leer",
   secWhy_reauth: "Neu anmelden", secWhy_disabled: "Abgeschaltet, Zugang noch gespeichert", secWhy_new: "Neu gespeichert", secWhy_gap: "Feld ohne Wert",
@@ -28087,6 +28138,7 @@ Object.assign(TEXT.de, {
   secCardKind: "Welche Art", secCardKindSub: "Integrationen je Art. Antippen filtert.", secCardReach: "Wohin ein Zugang reicht", secCardReachSub: "Was betroffen wäre, wenn jemand ihn kennt. Antippen filtert.",
 });
 Object.assign(TEXT.en, {
+  secOffEmpty: "Switched off", secWhatOffEmpty: "The integration is switched off, and nothing is stored.",
   secSub: "{n} integrations with credentials. Housekeeper never shows values", secSub1: "1 integration with credentials. Housekeeper never shows values", secAsk: "Which login needs you?", secAskHint: "Only kind and state, never the value",
   secLvNow: "Integration asks for a new login", secLvSoon: "Switched off, new or empty", secLvGood: "Nothing to do", secFieldSet: "set", secFieldEmpty: "empty",
   secWhy_reauth: "Log in again", secWhy_disabled: "Switched off, credentials still stored", secWhy_new: "Newly stored", secWhy_gap: "Field without a value",
@@ -29248,7 +29300,8 @@ class ComponentsNewMixin {
       const list = points[tab.id], by = this.compTally(list), known = tab.count !== null, off = by.off ? this.tCount("cpnSayOff", by.off) : "", state = tab.id === "hacs" ? this.sysState("hacs") : null;
       // What does not run and has an update counts for both, as before; in the list it stands once.
       const say = this.compSay({ ...by, update: list.filter(x => x.pending).length }).map(([step, text]) => (step === "bad" ? `<em>${text}</em>` : text));
-      const text = !known ? this.t(state?.error ? "cpnHacsFails" : "sysReading") : !list.length ? "" : say.length ? say.join(" · ") : by.open ? this.tCount("cpnSayOpen", by.open) : off || (by.end ? this.tCount("cpnSayEnd", by.end) : this.t(tab.id === "hacs" ? "cpnAllNew" : "cpnAllRuns"));
+      const runs = tab.id === "apps" && by.off ? this.t("cpnRunning", { n: this.formatNumber(list.filter(x => x.source.state === "started").length) }) : "";
+      const text = !known ? this.t(state?.error ? "cpnHacsFails" : "sysReading") : !list.length ? "" : say.length ? say.join(" · ") : by.open ? this.tCount("cpnSayOpen", by.open) : (off && runs ? `${runs} · ${off}` : off) || (by.end ? this.tCount("cpnSayEnd", by.end) : this.t(tab.id === "hacs" ? "cpnAllNew" : "cpnAllRuns"));
       return { id: tab.id, icon: tab.icon, label: tab.label, title: tab.hint, text, n: tab.count || 0, known, icontone: by.bad ? "red" : "mute", seg: COMP_STEPS.filter(step => by[step]).map(step => [COMP_SEG[step] || "mute", by[step]]) };
     };
     return this.wlTiles("components", tabs.map(tile), open);
@@ -29407,8 +29460,11 @@ class ComponentsNewMixin {
     };
   }
 
-  compTop(list, key, title, sub, text) { const top = list.filter(x => x[key] > 0).sort((a, b) => b[key] - a[key]).slice(0, COMP_BARS); return top.length > 1 ? this.wlCard(this.t(title), this.t(sub), top.map(x => this.wlBy(x.name, text(x[key]), (100 * x[key]) / top[0][key])).join("")) : ""; }
-  compSpaceCard(points) { return this.compTop([...points.apps, ...points.custom], "bytes", "cpnSpace", "cpnSpaceSub", v => this.formatBytes(v)); }
+  compTop(list, key, title, sub, text, foot = "") { const top = list.filter(x => x[key] > 0).sort((a, b) => b[key] - a[key]).slice(0, COMP_BARS); return top.length > 1 ? this.wlCard(this.t(title), this.t(sub), top.map(x => this.wlBy(x.name, text(x[key]), (100 * x[key]) / top[0][key])).join("") + (foot ? `<p class="factnote">${foot}</p>` : "")) : ""; }
+  compSpaceCard(points) {
+    const list = [...points.apps, ...points.custom], sum = list.reduce((n, x) => n + (x.bytes || 0), 0);
+    return this.compTop(list, "bytes", "cpnSpace", "cpnSpaceSub", v => this.formatBytes(v), sum ? this.t("cpnSpaceSum", { size: this.formatBytes(sum) }) : "");
+  }
 
   compCards(tab, items, repos) {
     if (tab === "core") return this.compTop(items, "ents", "cpnMost", "cpnMostSub", v => this.formatNumber(v));
@@ -29422,12 +29478,13 @@ class ComponentsNewMixin {
   compFlowsCard() {
     const flows = this.sysState("flows").data?.flows || [];
     if (!flows.length) return "";
-    const rows = flows.slice(0, COMP_ENTRIES).map(f => this.wlLine(f.name, f.kind === "reconfigure" ? this.t("flowReconfigure") : this.t("flowDiscovered", { source: f.source }), `<span class="pill mute">${this.t(f.kind === "reconfigure" ? "flowPillReconfigure" : "flowPillDiscovered")}</span>`, 'data-ha-path="/config/integrations"')).join("");
-    return this.wlCard(this.t("flowsTitle"), this.plainText(this.t("flowsNote")), `${rows}${flows.length > COMP_ENTRIES ? `<p class="factnote">${this.t("fxMoreN", { n: this.formatNumber(flows.length - COMP_ENTRIES) })}</p>` : ""}`);
+    const rows = (this.compAllFlows ? flows : flows.slice(0, COMP_ENTRIES)).map(f => this.wlLine(f.name, f.kind === "reconfigure" ? this.t("flowReconfigure") : this.t("flowDiscovered", { source: f.source }), `<span class="pill mute">${this.t(f.kind === "reconfigure" ? "flowPillReconfigure" : "flowPillDiscovered")}</span>`, 'data-ha-path="/config/integrations"')).join("");
+    return this.wlCard(this.t("flowsTitle"), this.plainText(this.t("flowsNote")), `${rows}${this.wlMoreButton("compAllFlows", flows.length, COMP_ENTRIES)}`);
   }
 }
 
 Object.assign(TEXT.de, {
+  cpnSpaceSum: "Zusammen {size}", cpnRunning: "{n} laufen",
   cpnSubFine: "Keine Integration meldet ein Problem", cpnSubUpdates: "{n} Updates", cpnSubUpdates1: "1 Update",
   cpn_bad: "Läuft nicht", cpn_look: "Ansehen", cpn_update: "Update da", cpn_open: "Zustand unklar", cpn_ok: "Läuft", cpn_end: "Keine Updates mehr", cpn_off: "Ausgeschaltet",
   cpnTitle_apps: "Deine Apps", cpnHint_apps: "Mit CPU, Arbeitsspeicher und Daten", cpnTitle_core: "Core-Integrationen", cpnHint_core: "Von Home Assistant mitgeliefert", cpnTitle_custom: "Custom-Integrationen", cpnHint_custom: "Selbst installiert, mit eigener Version", cpnTitle_hacs: "Aus HACS installiert", cpnHint_hacs: "Integrationen, Karten und Themes",
@@ -29445,6 +29502,7 @@ Object.assign(TEXT.de, {
   cpnHacsWaits: "HACS wird noch gelesen. Was von dort kommt, fehlt hier noch.", cpnHacsFails: "HACS lässt sich nicht lesen",
 });
 Object.assign(TEXT.en, {
+  cpnSpaceSum: "{size} together", cpnRunning: "{n} running",
   cpnSubFine: "No integration reports a problem", cpnSubUpdates: "{n} updates", cpnSubUpdates1: "1 update",
   cpn_bad: "Does not run", cpn_look: "Have a look", cpn_update: "Update available", cpn_open: "State unclear", cpn_ok: "Runs", cpn_end: "No more updates", cpn_off: "Switched off",
   cpnTitle_apps: "Your apps", cpnHint_apps: "With CPU, memory and data", cpnTitle_core: "Core integrations", cpnHint_core: "Part of Home Assistant", cpnTitle_custom: "Custom integrations", cpnHint_custom: "Installed by you, with a version of their own", cpnTitle_hacs: "Installed from HACS", cpnHint_hacs: "Integrations, cards and themes",
@@ -31272,7 +31330,8 @@ class PersonsNewMixin {
         line: this.esc(why.length ? why.map(w => this.persWhyName(w)).join(" · ") : this.t(p.person ? "persFits" : !p.user.logins && p.user.token_count ? "persOnlyTokens" : "persOnlyAccount")), value: "", unit: roles[0] || kind,
         search: [p.name, p.id, p.user?.name, ...roles, ...p.phones.map(x => x.name), ...p.trackers.map(x => x.entity_id)].join(" "), menu: () => this.rowMenuHtml(this.personMenu(p)),
         detail: () => ({
-          figure: kind, what: why.length ? why.map(w => this.t(`persWhat_${w}`)) : this.t("persWhatFine"), means: first ? this.t(`persMeans_${first}`) : "", actionHtml: first ? this.persAction(p, first) : "",
+          figure: kind, what: why.length ? why.map(w => this.t(`persWhat_${w}`)) : this.t("persWhatFine"), means: [first ? this.t(`persMeans_${first}`) : "", p.yaml && why.includes("account_gone") ? this.t("persMeansGoneYaml") : ""], actionHtml: first ? this.persAction(p, first) : "",
+          facts: p.person ? [[this.t("persOrigin"), this.t(p.yaml ? "persFromYaml" : "persFromUi")]] : [],
           extra: `<div class="fxq"><h3>${this.t("persBelongs")}</h3><div class="incdetail perchain">${this.personChain(p)}</div></div>`,
         }),
       };
@@ -31300,8 +31359,9 @@ class PersonsNewMixin {
       filters: [
         ...(r.accounts ? [{ name: "role", label: "secColRole", all: this.t("persAllRole"), options: [["admin", this.t("secRoleAdmin")], ["user", this.t("secRoleUser")], ["none", this.t("persNoAccount")]] }] : []),
         { name: "state", label: "sortStatus", all: this.t("persAllState"), options: [...has.map(s => [s, this.persWhyName(s)]), ["ok", this.t("persS_ok")]] },
+        ...(items.some(item => item.p?.person) && items.some(item => item.p && !item.p.person) ? [{ name: "kind", label: "persColKind", all: this.t("persAllKinds"), options: [["person", this.t("persGroupPersons")], ["account", this.t("persOnlyAccount")]] }] : []),
       ],
-      filterFns: { role: (item, v) => item.role === v, state: (item, v) => (v === "ok" ? !item.why.length : item.why.includes(v)) },
+      filterFns: { kind: (item, v) => Boolean(item.p) && (item.p.person ? "person" : "account") === v, role: (item, v) => item.role === v, state: (item, v) => (v === "ok" ? !item.why.length : item.why.includes(v)) },
       exporter: {
         name: "persons-accounts", header: [this.t("persColName"), this.t("secColAccount"), this.t("secColRole"), this.t("secColMfa"), this.t("secColLogin"), this.t("persPhone"), this.t("missing_tracker"), this.t("sortStatus")],
         rows: list => list.map(({ p, name, roles, why }) => [name, p?.user?.name || "", (roles || []).join("; "), p?.user ? this.t(p.user.mfa ? "secMfaOn" : "secMfaOff") : "", p?.user?.last_login || "", (p?.phones || []).map(x => x.name).join("; "), (p?.trackers || []).map(x => x.entity_id).join("; "), why.map(w => this.persWhyName(w)).join("; ") || this.t("persS_ok")]),
@@ -31334,6 +31394,7 @@ class PersonsNewMixin {
 }
 
 Object.assign(TEXT.de, {
+  persColKind: "Art", persAllKinds: "Personen und Konten", persOrigin: "Angelegt in", persMeansGoneYaml: "Beim nächsten Start lädt Home Assistant diese Person nicht mehr, solange in der YAML-Datei das gelöschte Konto steht.",
   persSub: "Personen: {persons} · Konten: {accounts} · Handys: {phones}", persSubBare: "Personen: {persons} · Handys: {phones}", persAsk: "Bei wem passt etwas nicht?", persAskHint: "Personen mit Konto, Handys und Trackern, nie ein Standort", persAskTokens: "Welche Tokens brauchst du noch?", persAskTokensHint: "Dauerhafte Zugänge ohne Passwort, älteste zuerst",
   persLvNow: "Zugang unsicher, Tracker oder Konto fehlt", persLvSoon: "Altes Handy, Konto oder Token", persLvGood: "Konto, Handy und Tracker passen", persTkNow: "Konto ist abgeschaltet", persTkSoon: "Älter als {days} Tage", persTkGood: "Jünger als {days} Tage",
   persUnread: "Konten und Tokens lassen sich gerade nicht lesen. Ob ein Konto fehlt oder unsicher ist, steht hier deshalb nicht.", persFits: "Nichts Auffälliges", persBelongs: "Was dazugehört",
@@ -31348,6 +31409,7 @@ Object.assign(TEXT.de, {
   persTkDo: "Löschen geht nur im Profil des Kontos, unter Sicherheit.", persTkDoMine: "Dort kannst du das Token löschen.", persTkCreated: "Angelegt", persOpenProfile: "Dein Profil öffnen",
 });
 Object.assign(TEXT.en, {
+  persColKind: "Kind", persAllKinds: "Persons and accounts", persOrigin: "Created in", persMeansGoneYaml: "At the next start Home Assistant no longer loads this person as long as the YAML file names the deleted account.",
   persSub: "Persons: {persons} · accounts: {accounts} · phones: {phones}", persSubBare: "Persons: {persons} · phones: {phones}", persAsk: "Where does something not fit?", persAskHint: "Persons with account, phones and trackers, never a location", persAskTokens: "Which tokens do you still need?", persAskTokensHint: "Permanent access without a password, oldest first",
   persLvNow: "Access unsafe, tracker or account missing", persLvSoon: "Old phone, account or token", persLvGood: "Account, phone and tracker fit", persTkNow: "Account is switched off", persTkSoon: "Older than {days} days", persTkGood: "Younger than {days} days",
   persUnread: "Accounts and tokens cannot be read right now. So this page does not say whether an account is missing or unsafe.", persFits: "Nothing unusual", persBelongs: "What belongs to it",

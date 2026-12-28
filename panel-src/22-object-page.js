@@ -1,10 +1,12 @@
 // ObjectPageMixin: the overview of an object. One statement says how it stands (with its cause, the next step and the
 // buttons), below it what uses it or what it holds, beside it the details. Mixed into the panel in 99-register.js.
 Object.assign(TEXT.de, {
+  opValue: "Wert",
   opFine: "Alles in Ordnung", opGone: "{id} gibt es nicht mehr", opNoIntegration: "Kein Zustand, weil die Integration nicht läuft", opWaits: "Wartet auf die Integration", opMeans: "Was heißt das?", opDo: "Was tun?",
   opAffected: "Betroffen", opVia: "über {names}", opInArea: "In diesem Bereich", opAreaDirect: "Ohne die Geräte und Entitäten darin", opShowEntry: "Integration ansehen", opCard: "Karte {n}", opAttrs: "Attribute", opCopyJson: "Als JSON kopieren", opDiagram: "Als Diagramm", opRemoveHa: "In Home Assistant löschen", opOffFirst: "Zuerst deaktivieren und abwarten", opOffFirstX: "So siehst du, ob doch etwas fehlt.", opAreaStay: "Sie haben danach keinen Bereich mehr.", opHistAll: "Alle", opHistNoticed: "Bemerkt", opHistPlans: "Pläne",
 });
 Object.assign(TEXT.en, {
+  opValue: "Value",
   opFine: "Everything is fine", opGone: "{id} no longer exists", opNoIntegration: "No state, because the integration is not running", opWaits: "Waiting for the integration", opMeans: "What does it mean?", opDo: "What to do?",
   opAffected: "Affected", opVia: "through {names}", opInArea: "In this area", opAreaDirect: "Without the devices and entities in it", opShowEntry: "Show integration", opCard: "Card {n}", opAttrs: "Attributes", opCopyJson: "Copy as JSON", opDiagram: "As a diagram", opRemoveHa: "Delete it in Home Assistant", opOffFirst: "Disable it first and wait", opOffFirstX: "This shows whether something is missing after all.", opAreaStay: "They have no area afterwards.", opHistAll: "All", opHistNoticed: "Noticed", opHistPlans: "Plans",
 });
@@ -124,6 +126,21 @@ class ObjectPageMixin {
     return this.opList(`oprefs-${key}`, "knownRefs", [...missing, ...known, ...other]);
   }
 
+  // The entities of a device with what they say right now; from six on with search, filter and sort.
+  deviceEntities(id) {
+    const list = this.data.objects.filter(o => o.object_type === "entity" && o.device_id === id), said = o => (["unavailable", "unknown", null, undefined, ""].includes(o.state) ? "" : `${o.state}${o.unit ? ` ${o.unit}` : ""}`);
+    if (!list.length) return "";
+    const rows = list.map(o => ({ key: `entity:${o.object_id}`, type: "entity", name: o.name || o.object_id, sub: o.object_id, tone: this.tone(o.status), state: o.status, stateLabel: this.statusLabel(o.status), pill: this.pill(o.status), value: said(o), used: this.usedNote(`entity:${o.object_id}`) }));
+    const extras = [{ key: "value", label: "opValue", get: r => r.value, cell: r => (r.value ? this.esc(r.value) : '<span class="muted">–</span>') }, { key: "used", label: "usageCol", get: r => r.used, cell: r => `<span class="muted">${this.esc(r.used)}</span>` }];
+    return `<section class="panel duse dents"><div class="panelhead"><h2>${this.t("propEntities")} (${this.formatNumber(list.length)})</h2></div>${this.objectTable(`members-${id}`, rows, { extras, menu: true, stripe: true, sort: "status" })}</section>`;
+  }
+
+  // Without the technical details the attributes stand folded at the end. Never where somebody is.
+  plainAttributes(item) {
+    if (this.showTech() || !Object.keys(item.attributes || {}).length || /^(person|device_tracker|zone)\./.test(item.object_id)) return "";
+    return `<section class="panel">${this.fold("op_attrs", { title: this.t("opAttrs"), count: this.formatNumber(Object.keys(item.attributes).length) }, this.attributesList(item), false)}</section>`;
+  }
+
   // The lists below the statement: what a device, an integration or an area holds, and what uses the object.
   contentCards(item, key) {
     const type = item.object_type, all = this.data.objects, id = item.object_id;
@@ -140,7 +157,7 @@ class ObjectPageMixin {
       if (item.status === "problem") return this.opList(`opall-${id}`, "opAffected", [...parts, ...users], foot);
       return this.opList(`opall-${id}`, "intMembersTitle", parts, users.length ? "" : foot) + this.opList(`opuse-${key}`, "intUsedTitle", users, foot);
     }
-    const parts = type === "device" ? this.opList(`opall-${id}`, "propEntities", rows(all.filter(o => o.object_type === "entity" && o.device_id === id))) : "";
+    const parts = type === "device" ? this.deviceEntities(id) : "";
     const refs = this.refsCard(item, key);
     if (users.length || refs || !this.impact(item, key)) return parts + refs + this.opList(`opuse-${key}`, "intUsedTitle", users, foot);
     return `${parts}<section class="panel"><div class="panelhead"><h2>${this.t("intUsedTitle")}</h2></div><p class="factnote">${this.t("impactNoneText")} ${this.t("impactLimits")}</p>${foot ? `<div class="dfoot">${foot}</div>` : ""}</section>`;
@@ -148,15 +165,19 @@ class ObjectPageMixin {
 
   // The attributes as a table; the JSON goes to the clipboard.
   attributesCard(item) {
-    const list = Object.entries(item.attributes || {});
-    if (!list.length) return "";
+    const n = Object.keys(item.attributes || {}).length;
+    if (!n) return "";
+    return `<section class="panel dside"><div class="panelhead"><h2>${this.t("opAttrs")} (${this.formatNumber(n)})</h2><button type="button" class="btn" data-copy-id="${this.esc(JSON.stringify(item.attributes, null, 2))}"><ha-icon icon="mdi:content-copy"></ha-icon>${this.t("opCopyJson")}</button></div>${this.attributesList(item)}</section>`;
+  }
+  attributesList(item) {
     const show = v => (v !== null && typeof v === "object" ? JSON.stringify(v) : String(v));
-    return `<section class="panel dside"><div class="panelhead"><h2>${this.t("opAttrs")} (${this.formatNumber(list.length)})</h2><button type="button" class="btn" data-copy-id="${this.esc(JSON.stringify(item.attributes, null, 2))}"><ha-icon icon="mdi:content-copy"></ha-icon>${this.t("opCopyJson")}</button></div><dl class="wlfacts">${list.map(([k, v]) => `<dt>${this.esc(k)}</dt><dd><code>${this.esc(show(v))}</code></dd>`).join("")}</dl></section>`;
+    return `<dl class="wlfacts">${Object.entries(item.attributes || {}).map(([k, v]) => `<dt>${this.esc(k)}</dt><dd><code>${this.esc(show(v))}</code></dd>`).join("")}</dl>`;
   }
 
   overviewPanel(item, key) {
     // Without a tab "Actions" the findings of the object are decided here.
     const decide = ACTION_TYPES.includes(item.object_type) ? "" : this.actionsCard(item, key);
-    return `<div class="detailgrid"><div class="stack">${this.stateCard(item, key)}${decide}${this.cardSourcesCard(item)}${this.polObjectCard(item)}${this.contentCards(item, key)}</div><div class="stack">${this.knownCard(item, key)}${this.recorderOpen(item) ? this.entityRecorderCard(item) : ""}</div></div>`;
+    const side = `${this.knownCard(item, key)}${this.recorderOpen(item) ? this.entityRecorderCard(item) : ""}`;
+    return `<div class="detailgrid${side ? "" : " one"}"><div class="stack">${this.stateCard(item, key)}${decide}${this.cardSourcesCard(item)}${this.polObjectCard(item)}${this.contentCards(item, key)}${this.plainAttributes(item)}</div>${side ? `<div class="stack">${side}</div>` : ""}</div>`;
   }
 }

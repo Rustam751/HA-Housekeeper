@@ -25,16 +25,17 @@ class SecretsNewMixin {
       // A switched-off integration matters only while it still holds a value.
       const holds = { reauth: e.reauth, disabled: e.disabled && set, new: e.secret_new, gap: empty && !e.gap_known && !(e.disabled && !set) };
       const why = SEC_REASONS.filter(k => holds[k]), first = why[0], count = fields.length ? this.t("secState", { n: this.formatNumber(set), total: this.formatNumber(fields.length) }) : "";
+      const idle = e.disabled && !set; // switched off, and nothing stored
       const names = kinds.map(k => this.t(`secKind_${k}`)), path = `data-ha-path="${this.esc(`/config/integrations/integration/${encodeURIComponent(e.domain)}`)}"`, key = `config_entry:${e.entry_id}`;
       const known = empty ? [e.gap_known ? "mdi:undo-variant" : "mdi:check-circle-outline", e.gap_known ? "secUnknown" : "secKnown", `data-sec-known="${this.esc(e.entry_id)}|${e.gap_known ? 0 : 1}"`] : null;
       return {
         id: e.entry_id, level: first === "reauth" ? "now" : first ? "soon" : "good", order: first ? SEC_REASONS.indexOf(first) : SEC_REASONS.length, icon: first === "reauth" ? "mdi:account-key-outline" : "mdi:key-outline",
-        name: e.title || e.domain, e, why, kinds, reach, set, empty, object: this.findObject(key) ? key : "", line: this.esc(first ? this.t(`secWhy_${first}`) : names.join(", ")),
+        name: e.title || e.domain, e, why, kinds, reach, set, empty, object: this.findObject(key) ? key : "", line: this.esc(first ? this.t(`secWhy_${first}`) : [idle ? this.t("secOffEmpty") : "", ...names].filter(Boolean).join(", ")),
         value: count, unit: count ? this.t(empty && e.gap_known ? "expoMeant" : "secFieldSet") : "", search: [e.domain, e.title, ...fields.map(f => f.key), ...names].join(" "),
         menu: () => this.rowMenuHtml([["mdi:open-in-new", "openInHA", path], known].filter(Boolean)),
         detail: () => ({
           figure: count ? `${count} ${this.t("secFieldSet")}` : "",
-          what: why.length ? why.map(k => this.t(`secWhat_${k}`)) : this.t(empty && e.gap_known ? "secWhatMeant" : "secWhatFine"),
+          what: why.length ? why.map(k => this.t(`secWhat_${k}`)) : this.t(idle ? "secWhatOffEmpty" : empty && e.gap_known ? "secWhatMeant" : "secWhatFine"),
           means: first ? this.t({ reauth: "secMeansReauth", disabled: "secMeansOff", new: "secFindA_new", gap: "secFindA_gap" }[first]) : "",
           actionHtml: first === "gap" ? `<div class="fxdo"><button type="button" class="btn primary" data-sec-known="${this.esc(e.entry_id)}|1">${this.t("accKnown")}</button><p>${this.t("secKnownHint")}</p></div>`
             : first ? this.accOpenButton(path, { reauth: "secDoReauth", disabled: "accOffHint", new: "secDoNew" }[first]) : "",
@@ -58,7 +59,7 @@ class SecretsNewMixin {
         { name: "reach", label: "secColReach", all: this.t("secAllReach"), options: reaches.map(([v]) => [v, this.secReachName(v)]) },
         { name: "state", label: "accColState", all: this.t("secAllStates"), options: Object.entries(states).map(([v, key]) => [v, this.t(key)]) },
       ],
-      filterFns: { kind: (item, v) => item.kinds.includes(v), reach: (item, v) => item.reach.includes(v), state: (item, v) => (v === "known" ? Boolean(item.empty && item.e.gap_known) : item.why.includes(v)) },
+      filterFns: { kind: (item, v) => item.kinds.includes(v), reach: (item, v) => item.reach.includes(v), state: (item, v) => (v === "disabled" ? Boolean(item.e.disabled) : v === "known" ? Boolean(item.empty && item.e.gap_known) : item.why.includes(v)) },
       exporter: {
         name: "credential-fields", header: [this.t("accColIntegration"), "Domain", this.t("secColKind"), this.t("secColFields"), this.t("secColSetCount"), this.t("secColEmptyCount"), this.t("secStGapKnown"), this.t("secColReach")],
         rows: list => list.map(({ e, kinds: k, set, empty, reach }) => [e.title, e.domain, k.map(x => this.t(`secKind_${x}`)).join("; "), e.fields.map(f => f.key).join(", "), set, empty, e.gap_known && empty ? this.t("secStGapKnown") : "", reach.filter(v => v !== "only" && v !== "unknown").map(v => this.secReachName(v)).join("; ")]),
@@ -68,6 +69,7 @@ class SecretsNewMixin {
 }
 
 Object.assign(TEXT.de, {
+  secOffEmpty: "Abgeschaltet", secWhatOffEmpty: "Die Integration ist abgeschaltet, und es ist nichts hinterlegt.",
   secSub: "{n} Integrationen mit Zugangsdaten. Werte zeigt Housekeeper nie", secSub1: "1 Integration mit Zugangsdaten. Werte zeigt Housekeeper nie", secAsk: "Welcher Zugang braucht dich?", secAskHint: "Nur Art und Zustand, nie der Wert",
   secLvNow: "Integration verlangt eine neue Anmeldung", secLvSoon: "Abgeschaltet, neu oder leer", secLvGood: "Nichts zu tun", secFieldSet: "hinterlegt", secFieldEmpty: "leer",
   secWhy_reauth: "Neu anmelden", secWhy_disabled: "Abgeschaltet, Zugang noch gespeichert", secWhy_new: "Neu gespeichert", secWhy_gap: "Feld ohne Wert",
@@ -78,6 +80,7 @@ Object.assign(TEXT.de, {
   secCardKind: "Welche Art", secCardKindSub: "Integrationen je Art. Antippen filtert.", secCardReach: "Wohin ein Zugang reicht", secCardReachSub: "Was betroffen wäre, wenn jemand ihn kennt. Antippen filtert.",
 });
 Object.assign(TEXT.en, {
+  secOffEmpty: "Switched off", secWhatOffEmpty: "The integration is switched off, and nothing is stored.",
   secSub: "{n} integrations with credentials. Housekeeper never shows values", secSub1: "1 integration with credentials. Housekeeper never shows values", secAsk: "Which login needs you?", secAskHint: "Only kind and state, never the value",
   secLvNow: "Integration asks for a new login", secLvSoon: "Switched off, new or empty", secLvGood: "Nothing to do", secFieldSet: "set", secFieldEmpty: "empty",
   secWhy_reauth: "Log in again", secWhy_disabled: "Switched off, credentials still stored", secWhy_new: "Newly stored", secWhy_gap: "Field without a value",

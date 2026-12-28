@@ -21,6 +21,7 @@ class ExposureNewMixin {
       filters: live.length > 1 ? [{ name: "assistant", label: "expoColAssistants", all: this.t("expoAllAlso"), options: live.map(s => [s.id, s.label]) }] : [],
       filterFns: { assistant: (item, v) => item.assistants.includes(v) },
       side: live.length ? this.expoGridCard(r, live) : "",
+      foot: this.howCounted("expoFootnote"),
       below: off.length ? `<p class="factnote">${this.esc(off.map(s => `${s.label}: ${this.t(s.status === "inactive" ? "expoInactive" : s.status === "off" ? "expoOff" : "expoUnavailable")}`).join(" · "))}</p>` : "",
     });
   }
@@ -52,7 +53,7 @@ class ExposureNewMixin {
     const all = [...(f.items || [])].sort((a, b) => Number(Boolean(a.known)) - Number(Boolean(b.known))), list = this.expoAll === f.id ? all : all.slice(0, EXPO_SHOWN), one = EXPO_ROW_MENU[f.kind] && f.kind !== "alias_duplicate" ? EXPO_ROW_MENU[f.kind] : () => [];
     const rows = list.map(item => {
       const menu = [...one(item, v => this.esc(v)), this.expoMeantRow(f, item.known, item.entity_id)].filter(Boolean);
-      return `<li><button type="button" class="link" data-object="entity:${this.esc(item.entity_id)}">${this.esc(item.name || item.entity_id)}</button><small>${this.esc([item.entity_id, this.expoAssistantList(item.assistants), item.known && !f.known ? this.t("expoMeant") : ""].filter(Boolean).join(" · "))}</small>${menu.length ? this.rowMenuHtml(menu) : ""}</li>`;
+      return `<li><button type="button" class="link" data-object="entity:${this.esc(item.entity_id)}">${this.esc(item.name || item.entity_id)}</button><small>${this.esc([item.entity_id, this.areaName(this.findObject(`entity:${item.entity_id}`) || {}), this.expoAssistantList(item.assistants), item.known && !f.known ? this.t("expoMeant") : ""].filter(Boolean).join(" · "))}</small>${menu.length ? this.rowMenuHtml(menu) : ""}</li>`;
     });
     const more = all.length > list.length ? `<button type="button" class="link" data-expo-all="${this.esc(f.id)}">${this.t("showAll")} (${this.formatNumber(all.length)})</button>` : f.count > all.length && all.length ? `<p class="factnote">${this.t("expoMore", { n: this.formatNumber(f.count - all.length) })}</p>` : "";
     return {

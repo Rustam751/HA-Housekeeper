@@ -68,7 +68,18 @@ class StorageNewMixin {
     return this.ovLines({ times: rows.map(p => p[0] * 1000), series, ticks: [0, 50, 100], format: v => this.sysPercent(v), when: t => when.format(new Date(t)), from, to: this.t("ovNow"), mark, label: `${series.map(s => s.name).join(", ")}, ${from}` });
   }
 
-  stLoadCard(r) { return this.wlCard(this.t("ovLoadTitle"), "", `<div class="ovcbody">${this.loadLines(r)}</div>`); }
+  stLoadCard(r) { return this.wlCard(this.t("ovLoadTitle"), "", `<div class="ovcbody">${this.loadLines(r)}</div>${this.stLoadFacts(r)}`); }
+
+  // What the figures have no room for: the load of the system, the highest CPU, the swap and what the apps take.
+  stLoadFacts(r) {
+    const load = r.load, swap = r.swap || {}, peak = Math.max(0, ...(r.history?.points || []).map(p => p[5] ?? 0)), line = (name, sub, value) => this.wlLine(this.t(name), sub, `<b>${this.esc(value)}</b>`), n = v => this.formatNumber(v);
+    return [
+      load ? line("stLoadAvg", this.t("stLoadAvgSub"), [load["1m"], load["5m"], load["15m"]].map(n).join(" / ")) : "",
+      peak ? line("stCpuPeak", this.t("stCpuPeakSub"), this.sysPercent(peak)) : "",
+      swap.total ? line("sysSwapLabel", this.t("sysOf", { used: this.formatBytes(swap.used), total: this.formatBytes(swap.total) }), this.sysPercent(swap.percent)) : "",
+      r.apps_memory ? line("stAppsRam", this.t("stAppsRamSub"), this.formatBytes(r.apps_memory)) : "",
+    ].join("");
+  }
 
   // What nothing uses any more, one line for each kind; it leads to the cards of that kind.
   stCleanCard(r) {
@@ -81,11 +92,13 @@ class StorageNewMixin {
 }
 
 Object.assign(TEXT.de, {
+  stLoadAvg: "Systemlast", stLoadAvgSub: "Mittel über 1, 5 und 15 Minuten", stCpuPeak: "CPU-Spitze", stCpuPeakSub: "Höchster Wert im gezeigten Zeitraum", stAppsRam: "Arbeitsspeicher der Apps", stAppsRamSub: "Alle Apps zusammen",
   stDisk: "Datenträger", stFreeOf: "{free} frei von {total}", stSwap: "Auslagerung {pct}", stUsual: "Sonst im Schnitt {x}", stUsed: "{n} belegt", stFolderHint: "Was in /config liegt", stMisc: "Karten, Blueprints und weitere Dateien", stMiscHint: "Was in keinem der bekannten Ordner liegt",
   stMeasuring: "Die Zunahme wird noch gemessen", stFlat: "Kaum verändert", stJump: "Zuletzt auf einmal mehr", stJumpSub: "noch kein Trend", stPerDay: "+{n} am Tag", stLasts: "reicht so noch etwa {n} Tage", stLasts1: "reicht so noch etwa 1 Tag", stFar: "reicht so noch länger als ein Jahr",
   stClean: "Lässt sich aufräumen", stCleanSub: "Karten, für die Housekeeper keine Verwendung findet", stMissing: "Karte eingetragen, Datei fehlt", stDouble: "Karte doppelt eingetragen", stUnused: "Kein Dashboard nutzt sie",
 });
 Object.assign(TEXT.en, {
+  stLoadAvg: "System load", stLoadAvgSub: "Average over 1, 5 and 15 minutes", stCpuPeak: "CPU peak", stCpuPeakSub: "Highest value in the period shown", stAppsRam: "Memory of the apps", stAppsRamSub: "All apps together",
   stDisk: "Disk", stFreeOf: "{free} free of {total}", stSwap: "Swap {pct}", stUsual: "On average {x} otherwise", stUsed: "{n} in use", stFolderHint: "What is in /config", stMisc: "Cards, blueprints and other files", stMiscHint: "What is in none of the known folders",
   stMeasuring: "The growth is still being measured", stFlat: "Hardly changed", stJump: "More all at once lately", stJumpSub: "no trend yet", stPerDay: "+{n} a day", stLasts: "lasts about {n} more days that way", stLasts1: "lasts about 1 more day that way", stFar: "lasts more than a year that way",
   stClean: "Can be cleaned up", stCleanSub: "Cards Housekeeper finds no use for", stMissing: "Card registered, file missing", stDouble: "Card registered twice", stUnused: "No dashboard uses it",

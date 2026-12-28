@@ -37,7 +37,7 @@ class ExceptionsNewMixin {
         return {
           what: [this.esc(rule.action === "delay" ? this.tCount("excnSaysDelay", rule.days) : this.t(rule.only ? "excnSaysUnknown" : "excnSaysHide")), this.esc(now)], means: this.esc(due ? this.t("excnRuleDue") : lost ? this.t("excnRuleLost") : rule.enabled && !n ? this.t("excnRuleCalm") : ""),
           action: !rule.enabled ? button("excnSwitchOn", turn) : due ? button("excRenew", `data-exc-renew="${id}"`) : lost ? button("excnDelete", `data-exc-delete="${id}"`) : button("excnEditRule", `data-exc-edit="${id}"`),
-          facts: [[this.t("excnWhy"), rule.note ? this.esc(rule.note) : ""], [this.t("excnReview"), renew ? this.esc(this.formatDate(rule.review_at)) : rule.action === "hide" && !vac ? this.t("markNever") : "", due], [this.t("excnFits"), rule.enabled && rule.effect?.reach !== undefined ? this.tCount("excnObjects", rule.effect.reach) : ""]],
+          facts: [[this.t("excnWhy"), rule.note ? this.esc(rule.note) : ""], [this.t("excnReview"), renew ? this.esc(this.formatDate(rule.review_at)) : rule.action === "hide" && !vac ? this.t("markNever") : "", due], [this.t("excnPast"), rule.enabled && rule.effect?.due ? this.formatNumber(rule.effect.due) : "", true], [this.t("excnFits"), rule.enabled && rule.effect?.reach !== undefined ? this.tCount("excnObjects", rule.effect.reach) : ""]],
           extra: hits.length ? `<div class="fxq"><h3>${this.t("excnHits")}</h3>${hits.slice(0, 5).map(h => { const key = this.keyOfId(h.object_id); return this.wlLine(h.name || h.object_id, "", `<small>${this.tCount("excnHeld", h.findings || 0)}</small>`, key ? `data-object="${this.esc(key)}"` : ""); }).join("")}${total > 5 ? `<p>${this.t("fxMoreN", { n: this.formatNumber(total - 5) })}</p>` : ""}</div>` : "",
         };
       },
@@ -170,6 +170,7 @@ class ExceptionsNewMixin {
 }
 
 Object.assign(TEXT.de, {
+  excnPast: "Befunde, deren Frist um ist",
   excnDecision: "Entscheidung", excnAllDecisions: "Alle Entscheidungen",
   excn_due: "Bitte nachsehen", excn_idle: "Ohne Wirkung", excn_works: "Wirkt gerade", excn_vac: "Nur im Urlaub", excn_vacNow: "Gilt gerade im Urlaub",
   excnSub_due: "Frist abgelaufen", excnSub_idle: "Hält gerade nichts zurück", excnSub_works: "Regeln, Entscheidungen, Notizen", excnSub_vac: "Ruht bis dahin", excnSub_vacNow: "Bis du zurück bist",
@@ -189,6 +190,7 @@ Object.assign(TEXT.de, {
   excnTop: "Hält am meisten zurück", excnTopSub: "Befunde je Regel", excnLabels: "Labels in Home Assistant", excnLabelsSub: "Wirken ohne Regel", excnMore: "Mehr dazu", excnLess: "Weniger",
 });
 Object.assign(TEXT.en, {
+  excnPast: "Findings past their time",
   excnDecision: "Decision", excnAllDecisions: "All decisions",
   excn_due: "Please check", excn_idle: "Without effect", excn_works: "Working now", excn_vac: "Only on vacation", excn_vacNow: "In force on vacation",
   excnSub_due: "The time is up", excnSub_idle: "Holds nothing back right now", excnSub_works: "Rules, decisions, notes", excnSub_vac: "Rests until then", excnSub_vacNow: "Until you are back",

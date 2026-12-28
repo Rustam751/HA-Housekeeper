@@ -57,7 +57,7 @@ class MaintenanceNewMixin {
       value: c.id === "newest" && Number.isFinite(v.age_hours) ? this.bhAge(v.age_hours) : "",
       ...(unknown || outside ? { pill: this.t(unknown ? "mtUnknown" : "bhExternalPill"), tone: "mute" } : {}),
       what: checks.map(x => this.bhText(x)), means: bad ? this.t(`mtMeans_${c.id}`) : "", action: bad ? this.bhAction(c) : "", facts: this.bhFacts(c, others),
-      extra: `${open ? this.bhFormHtml(open) : ""}${guide}`, menu: this.rowMenuHtml(entries), forms: [...forms.map(x => x.id), ...(offersExternal ? ["external"] : [])],
+      extra: `${open ? this.bhFormHtml(open) : ""}${offersExternal && open?.id !== "external" ? `<div class="fxq"><p>${this.t("bhExternalAsk")}</p><p><button type="button" class="link" data-bh-open="external">${this.t("bhExternalOpen")}</button></p></div>` : ""}${guide}`, menu: this.rowMenuHtml(entries), forms: [...forms.map(x => x.id), ...(offersExternal ? ["external"] : [])],
     };
   }
 
