@@ -120,7 +120,7 @@ class ScanCoverageMixin {
     return `<div class="panel u-mb14" data-coverage><div class="row"><span class="tile ${gaps.length ? "warn" : "mute"}"><ha-icon icon="${gaps.length ? "mdi:shield-alert-outline" : "mdi:shield-check-outline"}"></ha-icon></span><span class="row-text"><strong>${this.esc(text)}</strong>${gaps.length ? `<small>${this.esc(this.t("covGaps", { list }))}${this.data?.meta?.coverage_retry_minutes ? ` ${this.esc(this.t("covRetry", { n: this.data.meta.coverage_retry_minutes }))}` : ""}</small>` : ""}</span><button class="btn" data-cov-details>${this.t("covDetails")}</button></div></div>`;
   }
 
-  // The list in Settings > Info: every source with its state, the reason and the time of the scan; gaps first.
+  // The list in Settings > Scan: every source with its state, the reason and the time of the scan; gaps first.
   scanCoverageCard() {
     const items = this.scanCoverageItems();
     if (!items.length) return "";

@@ -1,11 +1,5 @@
 // SettingsMixin: methods of the panel element, mixed into the class in 99-register.js.
 class SettingsMixin {
-  infoText() {
-    const m = this.data?.meta || {};
-    return [`HA Housekeeper ${m.version || "?"}`, `Home Assistant ${m.ha_version || "?"}`, `${this.t("lastScan")}: ${m.scanned_at || "-"}`,
-      `${this.t("objects")}: ${m.object_count ?? "-"}`, `${this.t("findings")}: ${this.data ? this.data.findings.filter(f => !f.ignored).length : "-"}`].join("\n");
-  }
-
   segment(pref, options) {
     return `<div class="seg">${options.map(([value, label, dot]) => `<button class="chip ${String(this.prefs[pref]) === String(value) ? "active" : ""}" data-pref="${pref}|${value}" aria-pressed="${String(this.prefs[pref]) === String(value)}">${dot ? `<span class="swatch" style="background:${dot}"></span>` : ""}${label}</button>`).join("")}</div>`;
   }
@@ -70,58 +64,48 @@ class SettingsMixin {
     const shows = { simple, full: ["viewAllPages", "viewAllColumns", "viewAllMenus"] }, hides = { simple: left, full: [] };
     const options = VIEWS.map(v => `<label class="modeopt${v === this.prefs.view ? " on" : ""}"><input type="radio" name="hk-view" value="${v}" data-view-radio ${v === this.prefs.view ? "checked" : ""}><span class="tile ${v === this.prefs.view ? "ok" : "mute"}"><ha-icon icon="${icons[v]}"></ha-icon></span><span class="row-text"><strong>${this.t(`view_${v}`)}</strong><small>${this.t(`viewText_${v}`)}</small><span class="modelbl">${this.t("viewShows")}</span>${chips(shows[v], "okchip")}<span class="modelbl">${this.t("viewHidden")}</span>${chips(hides[v], "nochip")}${v === "simple" ? `<small>${this.t("viewReach")}</small>` : ""}</span></label>`).join("");
     const row = key => `<tr><td>${this.t(`viewCmp_${key}`)}</td><td>${this.t(`viewCmpS_${key}`, { n: simple.length, g: SIMPLE_NAV_GROUPS.length })}</td><td>${this.t(`viewCmpF_${key}`, { n: all.length, g: NAV_GROUPS.length })}</td></tr>`;
-    return `<section class="panel modepanel"><div class="panelhead"><div><h2>${this.t("viewTitle")}</h2><p>${this.t("viewHint")}</p></div><span class="pill mute">${this.t(`view_${this.prefs.view}`)}</span></div>
+    return `<section class="panel modepanel"><div class="panelhead"><div><h2>${this.t("viewScope")}</h2><p>${this.t("viewHint")}</p></div><span class="pill mute">${this.t(`view_${this.prefs.view}`)}</span></div>
       <div class="modeopts" role="radiogroup" aria-label="${this.esc(this.t("viewLabel"))}">${options}</div>
       <p class="sect">${this.t("detailsSect")}</p>
       <label class="optswitch viewdet"><input class="policyswitch" type="checkbox" role="switch" data-pref-switch="details" ${this.prefs.details ? "checked" : ""}><span><strong>${this.t("detailsTitle")}</strong><small>${this.t("detailsHint")}</small></span></label>
-      <p class="sect">${this.t("pagesSect")}</p>
-      <div class="fxset"><p>${this.t("pagesHint")}<br>${this.t("pagesFor")} ${["overview", ...REBUILT_VIEWS].map(v => this.esc(this.t(v))).join(", ")}</p>${this.segment("pages", [["new", this.t("fxSet_new")], ["classic", this.t("fxSet_classic")]])}</div>
-      <p class="sect">${this.t("viewCmpTitle")}</p>
-      <div class="tablewrap lt viewcmp" tabindex="0" role="group" aria-label="${this.esc(`${this.t("view_simple")} / ${this.t("view_full")}`)}"><table><thead><tr><th scope="col"></th><th scope="col">${this.t("view_simple")}</th><th scope="col">${this.t("view_full")}</th></tr></thead><tbody>${["bar", "overview", "findings", "menu", "detail"].map(row).join("")}</tbody></table></div>
+      ${this.settingsFold("viewcmp", this.t("viewCmpTitle"), `<div class="tablewrap lt viewcmp" tabindex="0" role="group" aria-label="${this.esc(`${this.t("view_simple")} / ${this.t("view_full")}`)}"><table><thead><tr><th scope="col"></th><th scope="col">${this.t("view_simple")}</th><th scope="col">${this.t("view_full")}</th></tr></thead><tbody>${["bar", "overview", "findings", "menu", "detail"].map(row).join("")}</tbody></table></div>`)}
       <p class="modefoot"><ha-icon icon="mdi:information-outline"></ha-icon><span>${this.t("viewFoot")}</span></p></section>`;
   }
 
-  // The tab ids of the settings page, in display order.
-  // Each group has a tile with its state; the tile opens only that group's settings.
-  settingsTabs() {
-    const m = this.data?.meta || {};
-    const mcp = m.mcp || {};
-    return [
-      ["protection", "mdi:shield-lock-outline", "setTabProtection", "setHintProtection", this.t(`modeBadge_${m.protection || "read_only"}`), (m.protection || "read_only") === "full" ? "ok" : "warn"],
-      ["view", "mdi:eye-settings-outline", "setTabView", "setHintView", this.t(`view_${this.prefs.view}`), "mute"],
-      ["scan", "mdi:radar", "setTabScan", "setHintScan", m.scan_interval_hours ? this.t("setEveryHours", { n: m.scan_interval_hours }) : this.t("setManual"), "mute"],
-      ["mcp", "mdi:robot-outline", "setTabMcp", "setHintMcp", !mcp.enabled ? this.t("setOff") : this.t(mcp.write ? "mcpFilterWrite" : "mcpFilterRead"), !mcp.enabled ? "mute" : mcp.write ? "warn" : "ok"],
-      ["look", "mdi:palette-outline", "setTabLook", "setHintLook", this.t(`scheme${(this.prefs.scheme || "standard").replace(/^./, c => c.toUpperCase())}`), "mute"],
-      ["info", "mdi:information-outline", "setTabInfo", "setHintInfo", m.version ? `v${m.version}` : "–", "mute"],
-    ];
-  }
-
-  // One line with what runs and how fresh the data is, plus the one button for support questions.
-  settingsBand() {
-    const m = this.data?.meta || {};
-    const bit = (label, value) => `<span class="bandbit"><small>${label}</small><b>${value}</b></span>`;
-    return `<div class="panel setband">${bit("Housekeeper", this.esc(m.version || "–"))}${bit("Home Assistant", this.esc(m.ha_version || "–"))}${bit(this.t("objects"), this.formatNumber(m.object_count ?? 0))}
-      <span class="grow"></span><button class="btn" data-copy-info><ha-icon icon="mdi:content-copy"></ha-icon>${this.t(this.copied ? "copied" : "copyInfo")}</button></div>`;
+  // How the rebuilt pages look: the new form or the previous one, for all of them together.
+  pagesCard() {
+    const now = this.prefs.pages === "classic" ? "classic" : "new", views = ["overview", ...REBUILT_VIEWS];
+    const option = (id, icon, text) => `<button type="button" class="modeopt${id === now ? " on" : ""}" data-pref="pages|${id}" aria-pressed="${id === now}"><span class="tile ${id === now ? "ok" : "mute"}"><ha-icon icon="${icon}"></ha-icon></span><span class="row-text"><strong>${this.t(`fxSet_${id}`)}</strong><small>${this.t(text)}</small></span></button>`;
+    return `<section class="panel"><div class="panelhead"><div><h2>${this.t("pagesTitle")}</h2><p>${this.t("pagesSub")}</p></div><span class="pill mute">${this.t(`fxSet_${now}`)}</span></div>
+      <div class="modeopts" role="group" aria-label="${this.esc(this.t("pagesTitle"))}">${option("new", "mdi:file-document-outline", "pagesNewText")}${option("classic", "mdi:view-dashboard-outline", "pagesClassicText")}</div>
+      ${this.settingsFold("pagesfor", this.t("pagesCount", { n: views.length }), `<span class="viewchips">${views.map(v => `<i>${this.esc(this.t(v))}</i>`).join("")}</span>`)}</section>`;
   }
 
   // Scheme and mode as tiles: the scheme tile shows its own colors in the mode that is on screen.
-  lookCard() {
-    const p = this.prefs, dark = this.isDark();
-    const tile = (pref, value, label, inner) => `<button class="tilebtn" data-pref="${pref}|${value}" aria-pressed="${String(p[pref]) === String(value)}">${inner}<span>${label}</span></button>`;
+  lookTile(pref, value, label, inner) {
+    return `<button class="tilebtn" data-pref="${pref}|${value}" aria-pressed="${String(this.prefs[pref]) === String(value)}">${inner}<span>${label}</span></button>`;
+  }
+
+  schemeCard() {
+    const dark = this.isDark();
     const mini = scheme => {
       const c = SCHEMES[scheme][dark ? "dark" : "light"], bar = (w, col) => `<i style="width:${w}%;background:${col}"></i>`;
       return `<span class="schemeprev" aria-hidden="true" style="background:${c.bg};border-color:${c.border}"><span class="sp-card" style="background:${c.surface};border-color:${c.border}"><b style="background:${c.accent}"></b>${bar(60, c.text)}${bar(35, c.muted)}</span><span class="sp-row"><em style="background:${c.positive}"></em><em style="background:${c.warning}"></em><em style="background:${c.danger}"></em><u style="background:${c.accent}"></u></span></span>`;
     };
-    const schemes = [["standard", "schemeStandard"], ["housekeeper", "schemeHousekeeper"], ["modern", "schemeModern"], ["aurora", "schemeAurora"], ["honey", "schemeHoney"], ["lagoon", "schemeLagoon"], ["emerald", "schemeEmerald"], ["frost", "schemeFrost"], ["midnight", "schemeMidnight"], ["olive", "schemeOlive"]].map(([id, key]) => tile("scheme", id, this.t(key), mini(id))).join("");
-    const modes = [["auto", "modeAuto", "mdi:theme-light-dark"], ["light", "modeLight", "mdi:white-balance-sunny"], ["dark", "modeDark", "mdi:weather-night"]].map(([id, key, icon]) => tile("mode", id, this.t(key), `<ha-icon icon="${icon}"></ha-icon>`)).join("");
-    const row = (label, hint, control) => `<div class="setrow"><div>${label}${hint ? `<small>${hint}</small>` : ""}</div>${control}</div>`;
-    return `<section class="panel"><div class="panelhead"><div><h2>${this.t("setLanguage")}</h2><p>${this.t("setLanguageHint")}</p></div></div>
-      ${row(this.t("setLanguage"), "", this.languageSelect())}
-      <div class="panelhead"><h2>${this.t("colorScheme")}</h2></div><div class="tiles schemetiles">${schemes}</div>
-      <div class="panelhead"><div><h2>${this.t("colorMode")}</h2><p>${this.t("colorModeHint")}</p></div></div><div class="tiles">${modes}</div></section>`;
+    const schemes = [["standard", "schemeStandard"], ["housekeeper", "schemeHousekeeper"], ["modern", "schemeModern"], ["aurora", "schemeAurora"], ["honey", "schemeHoney"], ["lagoon", "schemeLagoon"], ["emerald", "schemeEmerald"], ["frost", "schemeFrost"], ["midnight", "schemeMidnight"], ["olive", "schemeOlive"]].map(([id, key]) => this.lookTile("scheme", id, this.t(key), mini(id))).join("");
+    return this.settingsCard(this.t("colorScheme"), `<div class="tiles schemetiles">${schemes}</div>`);
   }
 
-  // Font size, density and motion; sits in the right column of the look tab, above the behavior card.
+  modeCard() {
+    const modes = [["auto", "modeAuto", "mdi:theme-light-dark"], ["light", "modeLight", "mdi:white-balance-sunny"], ["dark", "modeDark", "mdi:weather-night"]].map(([id, key, icon]) => this.lookTile("mode", id, this.t(key), `<ha-icon icon="${icon}"></ha-icon>`)).join("");
+    return this.settingsCard(this.t("colorMode"), `<div class="tiles">${modes}</div>`, this.t("colorModeHint"));
+  }
+
+  languageCard() {
+    return this.settingsCard(this.t("setLanguage"), `<div class="setrow"><div>${this.t("setLanguage")}</div>${this.languageSelect()}</div>`, this.t("setLanguageHint"));
+  }
+
+  // Font size, density and motion; sits beside the mode and the language.
   readabilityCard() {
     const row = (label, hint, control) => `<div class="setrow stackrow"><div>${label}${hint ? `<small>${hint}</small>` : ""}</div>${control}</div>`;
     return `<section class="panel"><div class="panelhead"><h2>${this.t("setReadability")}</h2></div>
@@ -162,78 +146,10 @@ class SettingsMixin {
     const p = this.prefs;
     const row = (label, control) => `<div class="setrow"><div>${label}</div>${control}</div>`;
     const select = (key, options) => `<select data-pref-select="${key}" aria-label="${this.esc(this.t(key === "startView" ? "startView" : "pageSizeSetting"))}">${options.map(([v, l]) => `<option value="${v}" ${String(p[key]) === String(v) ? "selected" : ""}>${l}</option>`).join("")}</select>`;
-    return `<section class="panel"><div class="panelhead"><h2>${this.t("behavior")}</h2></div>
+    return `<section class="panel"><div class="panelhead"><h2>${this.t("setStartLists")}</h2></div>
       ${row(this.t("startView"), select("startView", START_VIEWS.map(v => [v, this.t(v)])))}
       ${row(this.t("pageSizeSetting"), select("pageSize", PAGE_SIZES.map(n => [n, n])))}
       <div class="setrow quietreset"><small>${this.t("prefsNote")}</small><button class="btn quiet" data-pref-reset>${this.t("resetPrefs")}</button></div></section>`;
-  }
-
-  // The five thresholds as cards with their unit and default; saving stays off until a value differs.
-  scanCard() {
-    const m = this.data?.meta || {};
-    if (!this.data) return `${this.skeleton("loading")}`;
-    const draft = this.optDraft || {};  // typed but not saved yet: it survives every render
-    const shown = key => draft[key] ?? m[key];
-    const card = ([key, title, hint, unit, standard]) => {
-      const [min, max] = OPTION_LIMITS[key];
-      return `<div class="optcard"><label for="opt-${key}"><strong>${this.t(title)}</strong></label><p>${this.t(hint)}</p>
-        <div class="unitrow"><input id="opt-${key}" type="number" data-opt="${key}" data-saved="${this.esc(m[key] ?? "")}" min="${min}" max="${max}" step="1" value="${this.esc(shown(key) ?? "")}"><span>${this.t(unit)}</span><em data-conv="${key}">${this.optConversion(unit, shown(key))}</em></div>
-        <div class="optfoot"><span>${this.t("optDefault", { n: standard, min, max })}</span><button class="optreset" data-opt-reset="${key}" ${String(shown(key)) === String(standard) ? "hidden" : ""}>${this.t("optToDefault")}</button></div></div>`;
-    };
-    const outage = OPTION_FIELDS.filter(f => OUTAGE_OPTION_KEYS.includes(f[0])).map(card).join("");
-    const other = OPTION_FIELDS.filter(f => !OUTAGE_OPTION_KEYS.includes(f[0])).map(card).join("");
-    const cards = `<div class="optgroup"><h3>${this.t("optGroupOutage")}</h3><p>${this.t("optGroupOutageHint")}</p></div><div class="optgrid optgrid4">${outage}</div><div class="optgroup"><h3>${this.t("optGroupOther")}</h3></div><div class="optgrid">${other}</div>`;
-    return `<section class="panel"><div class="panelhead"><div><h2>${this.t("scanSettings")}</h2><p>${this.t("scanSettingsHint")}</p></div></div>${cards}
-      <div class="toolbar savebar"><span class="date" role="status">${this.esc(this.optionsMessage || "")}</span><span class="toolgap"></span><button class="btn quiet" data-ha-path="/config/integrations/integration/ha_housekeeper"><ha-icon icon="mdi:cog-outline"></ha-icon>${this.t("openOptions")}</button><button class="btn primary" data-opts-save ${Object.keys(draft).length ? "" : "disabled"}>${this.t("saveOptions")}</button></div></section>`;
-  }
-
-  // Two settings that spare a small device: scans after outages and the background refresh of the slow recorder views.
-  // They save together with their own button; saving reloads the integration, like the sidebar entry.
-  loadCard() {
-    if (!this.data) return "";
-    const m = this.data.meta || {};
-    const savedMode = m.outage_scan_mode || "auto", mode = this.outageModeDraft ?? savedMode;
-    const savedViews = m.refresh_recorder_views !== false, views = this.refreshViewsDraft ?? savedViews;
-    const dirty = mode !== savedMode || views !== savedViews;
-    const modes = ["auto", "interval", "off"].map(k => `<option value="${k}" ${mode === k ? "selected" : ""}>${this.t(`outageScan_${k}`)}</option>`).join("");
-    return `<section class="panel"><div class="panelhead"><h2>${this.t("loadGroupTitle")}</h2></div>
-      <div class="row"><span class="tile ${mode === "auto" ? "mute" : "ok"}"><ha-icon icon="mdi:radar"></ha-icon></span><span class="row-text"><strong><label for="hk-outage-scan">${this.t("outageScanTitle")}</label></strong><small>${this.t("outageScanShort")}</small></span><select id="hk-outage-scan" data-outage-scan>${modes}</select></div>
-      <div class="row"><span class="tile ${views ? "mute" : "ok"}"><ha-icon icon="mdi:database-refresh-outline"></ha-icon></span><span class="row-text"><strong>${this.t("refreshViewsTitle")}</strong><small>${this.t("refreshViewsShort")}</small></span><input class="policyswitch" type="checkbox" role="switch" aria-label="${this.esc(this.t("refreshViewsTitle"))}" data-refresh-views ${views ? "checked" : ""}></div>
-      <p class="factnote">${this.t("outageScanHint")}</p><p class="factnote">${this.t("refreshViewsHint")}</p>
-      ${dirty ? `<div class="setrow"><small>${this.esc(this.optionsMessage || "")}</small><button class="btn primary" data-load-save>${this.t("saveOptions")}</button></div>` : ""}</section>`;
-  }
-
-  // Sensors that come and go ("online since" / "last online") are known, not findings: on by default, saved with its own button.
-  comesGoesCard() {
-    if (!this.data) return "";
-    const saved = this.data.meta?.hide_comes_and_goes !== false, on = this.comesGoesDraft ?? saved;
-    return `<section class="panel"><div class="panelhead"><h2>${this.t("comesGoesGroup")}</h2></div>
-      <div class="row"><span class="tile ${on ? "mute" : "ok"}"><ha-icon icon="mdi:swap-horizontal"></ha-icon></span><span class="row-text"><strong>${this.t("comesGoesTitle")}</strong><small>${this.t("comesGoesShort")}</small></span><input class="policyswitch" type="checkbox" role="switch" aria-label="${this.esc(this.t("comesGoesTitle"))}" data-comes-switch ${on ? "checked" : ""}></div>
-      <p class="factnote">${this.t("comesGoesHint")}</p>
-      ${on !== saved ? `<div class="setrow"><small>${this.esc(this.optionsMessage || "")}</small><button class="btn primary" data-comes-save>${this.t("saveOptions")}</button></div>` : ""}</section>`;
-  }
-
-  async saveComesGoes() {
-    try {
-      await this._hass.callWS({ type: "ha_housekeeper/set_options", hide_comes_and_goes: this.comesGoesDraft });
-      this.comesGoesDraft = undefined; this.optionsMessage = this.t("optionsSaved");
-      this.data = null; // the integration reloads; fetch again once it is back
-      this.render();
-      setTimeout(() => this.reloadAfterOptions(), 4000);
-    } catch (err) { this.optionsMessage = err?.code === "busy" ? this.t("optionsBusy") : this.errText(err); this.render(); }
-  }
-
-  async saveLoad() {
-    const changes = {};
-    if (this.outageModeDraft !== undefined) changes.outage_scan_mode = this.outageModeDraft;
-    if (this.refreshViewsDraft !== undefined) changes.refresh_recorder_views = this.refreshViewsDraft;
-    try {
-      await this._hass.callWS({ type: "ha_housekeeper/set_options", ...changes });
-      this.outageModeDraft = this.refreshViewsDraft = undefined; this.optionsMessage = this.t("optionsSaved");
-      this.data = null; // the integration reloads; fetch again once it is back
-      this.render();
-      setTimeout(() => this.reloadAfterOptions(), 4000);
-    } catch (err) { this.optionsMessage = err?.code === "busy" ? this.t("optionsBusy") : this.errText(err); this.render(); }
   }
 
   // The decisions about findings that are away right now: they rest and hold again when the finding comes back. Each one
@@ -454,9 +370,9 @@ class SettingsMixin {
     return facts + table;
   }
 
-  housekeeperUpdateCard() {
+  // The state of this installation as HACS knows it: { tone, title, hint }, the last two as text keys.
+  housekeeperUpdate() {
     const m = this.data?.meta || {}, h = m.hacs_housekeeper;
-    const fact = (label, value) => `<div class="fact"><span>${this.t(label)}</span><b>${this.esc(value || "–")}</b></div>`;
     const sameVersion = (left, right) => Boolean(left && right && String(left).replace(/^v/i, "") === String(right).replace(/^v/i, ""));
     const newerVersion = (candidate, current) => {
       const parts = value => /^v?(\d+)\.(\d+)\.(\d+)(?:[-+].*)?$/i.exec(String(value || ""))?.slice(1, 4).map(Number);
@@ -472,24 +388,16 @@ class SettingsMixin {
     else if (h.pending_update || newerVersion(h.available_version, m.version)) [tone, title, hint] = ["warn", "hkUpdateAvailable", "hkUpdateAvailableHint"];
     else if (m.version && h.installed_version && !sameVersion(m.version, h.installed_version)) [tone, title, hint] = ["warn", "hkUpdateMismatch", "hkUpdateMismatchHint"];
     else if (sameVersion(m.version, h.available_version)) [tone, title, hint] = ["ok", "hkUpdateCurrent", "hkUpdateCurrentHint"];
-    const facts = [fact("hkUpdateLoaded", m.version), h ? fact("hkUpdateHacsInstalled", h.installed_version) : "", h ? fact("hkUpdateLatest", h.available_version) : "", h?.last_fetched ? fact("hkUpdateChecked", this.formatDate(h.last_fetched)) : ""].join("");
-    const open = h?.id ? `<button class="btn" data-ha-path="${this.esc(`/hacs/repository/${encodeURIComponent(h.id)}`)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${this.t("intHacsOpen")}</button>` : "";
-    return `<section class="panel"><div class="panelhead"><div><h2>${this.t("hkUpdateTitle")}</h2><p>${this.t("hkUpdateHint")}</p></div>${open}</div><div class="facts">${facts}</div><div class="row"><span class="tile ${tone}"><ha-icon icon="${tone === "ok" ? "mdi:check-circle-outline" : tone === "warn" ? "mdi:alert-outline" : "mdi:information-outline"}"></ha-icon></span><span class="row-text"><strong>${this.t(title)}</strong><small>${this.t(hint)}</small></span></div></section>`;
+    return { tone, title, hint };
   }
 
-  infoCard() {
-    const m = this.data?.meta || {};
-    const fact = (k, v) => `<div class="fact"><span>${k}</span><b>${v}</b></div>`;
-    const facts = [fact(this.t("version"), this.esc(m.version || "–")), fact(this.t("haVersion"), this.esc(m.ha_version || "–")),
-      fact(this.t("lastScan"), m.scanned_at ? this.formatDate(m.scanned_at) : "–"), fact(this.t("objects"), this.formatNumber(m.object_count ?? 0))].join("");
-    const link = (icon, href, label, hint) => `<a class="row" href="${href}" target="_blank" rel="noopener noreferrer"><span class="tile mute"><ha-icon icon="${icon}"></ha-icon></span><span class="row-text"><strong>${label}</strong>${hint ? `<small>${hint}</small>` : ""}</span><ha-icon icon="mdi:open-in-new"></ha-icon></a>`;
-    const kept = this.storedFiles(m);
-    return `<div class="stack"><section class="panel"><div class="panelhead"><h2>${this.t("about")}</h2></div><div class="aboutintro"><p>${this.t("aboutIntro")}</p><p><strong>${this.t("aboutIntroSafe")}</strong> ${this.t("aboutIntroPlan")}</p></div><div class="facts">${facts}</div></section>${this.housekeeperUpdateCard()}
-      ${this.scanCoverageCard()}${this.scanTimingCard()}
-      <section class="panel"><div class="panelhead"><div><h2>${this.t("setKeptTitle")}</h2><p>${this.t("setKeptHint")} ${this.t("storeHintBytes")}</p></div></div>${kept}<p class="factnote">${this.t("setPrivacy")}</p></section>
-      <section class="panel"><div class="panelhead"><h2>${this.t("setLinks")}</h2></div>${link("mdi:github", REPO_URL, this.t("repository"), "")}${link("mdi:bug-outline", `${REPO_URL}/issues`, this.t("reportIssue"), "")}${link("mdi:history", `${REPO_URL}/blob/main/CHANGELOG.md`, this.t("changelog"), "")}
-        <button class="row" data-diagnostics><span class="tile mute"><ha-icon icon="mdi:stethoscope"></ha-icon></span><span class="row-text"><strong>${this.t("diagDownload")}</strong><small>${this.t("diagHint")}</small></span><ha-icon icon="mdi:download"></ha-icon></button>
-        <button class="row" data-diag-copy><span class="tile mute"><ha-icon icon="mdi:content-copy"></ha-icon></span><span class="row-text"><strong>${this.t("diagCopy")}</strong><small>${this.t("diagCopyHint")}</small></span></button></section></div>`;
+  // Shown under the head of "Help and info" unless everything agrees: what is known, and what to do.
+  housekeeperUpdateRows() {
+    const m = this.data?.meta || {}, h = m.hacs_housekeeper, { tone, title, hint } = this.housekeeperUpdate();
+    const fact = (label, value) => `<div class="fact"><span>${this.t(label)}</span><b>${this.esc(value || "–")}</b></div>`;
+    const facts = [fact("hkUpdateLoaded", m.version), h ? fact("hkUpdateHacsInstalled", h.installed_version) : "", h ? fact("hkUpdateLatest", h.available_version) : "", h?.last_fetched ? fact("hkUpdateChecked", this.formatDate(h.last_fetched)) : ""].join("");
+    const open = h?.id ? `<button class="btn" data-ha-path="${this.esc(`/hacs/repository/${encodeURIComponent(h.id)}`)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${this.t("intHacsOpen")}</button>` : "";
+    return `<div class="row"><span class="tile ${tone}"><ha-icon icon="mdi:${tone === "warn" ? "alert-outline" : "information-outline"}"></ha-icon></span><span class="row-text"><strong>${this.t(title)}</strong><small>${this.t(hint)}</small></span>${open}</div>${h ? `<div class="facts">${facts}</div>` : ""}`;
   }
 
   // The phones are read when the card is shown, once per scan: which ones there are is no matter of the inventory.
@@ -578,42 +486,5 @@ class SettingsMixin {
     const row = (about, on, label, detail) => `<div class="row"><span class="tile ${on ? "ok" : "mute"}"><ha-icon icon="mdi:bell-outline"></ha-icon></span><span class="row-text"><strong>${this.t(label)}</strong><small>${this.t(detail)}</small></span><input class="policyswitch" type="checkbox" role="switch" aria-label="${this.esc(this.t(label))}" data-notify="${about}" ${on ? "checked" : ""}></div>`;
     const m = this.data?.meta || {};
     return `<section class="panel"><div class="panelhead"><div><h2>${this.t("notifyTitle")}</h2><p>${this.t("notifyHint")}</p></div></div>${this.safetyNotifyRows()}${row("references", Boolean(m.notify), "notifyLabel", "notifyDetail")}${row("policies", Boolean(m.notify_policies), "notifyPolLabel", "notifyPolDetail")}</section>`;
-  }
-
-  settingsView() {
-    const tabs = this.settingsTabs();
-    const tab = tabs.some(([id]) => id === this.settingsTab) ? this.settingsTab : "protection";
-    const tiles = tabs.map(([id, icon, label, hint, pill, tone]) => `<button class="taskcard t-${[].concat(pill || []).length ? tone || "mute" : "ac"}${id === tab ? " on" : ""}" id="hk-set-${id}" aria-pressed="${id === tab}" aria-controls="hk-setpanel" data-set-tab="${id}"><ha-icon icon="${icon}"></ha-icon><strong>${this.t(label)}</strong><span class="setpill">${[].concat(pill || []).map(p => `<span class="pill ${p.tone || tone || "mute"}">${this.esc(p.text ?? p)}</span>`).join("")}</span><small>${this.t(hint)}</small></button>`).join("");
-    const body = { look: () => `<div class="grid2">${this.lookCard()}<div class="stack">${this.readabilityCard()}${this.behaviorCard()}${this.sidebarCard()}</div></div>`, protection: () => this.protectionCard(), view: () => this.viewCard(), exceptions: () => "", scan: () => `${this.scanCard()}${this.loadCard()}${this.comesGoesCard()}${this.notifyCard()}${this.eventsCard()}`, mcp: () => this.mcpCard(), info: () => this.infoCard() }[tab]();
-    return `${this.settingsBand()}<div class="taskgrid compactgrid setgrid setgrid3" role="group" aria-label="${this.esc(this.t("settings"))}">${tiles}</div><div id="hk-setpanel">${body}</div>`;
-  }
-
-  // "168 h" read as "= 7 days": only where the unit is minutes or hours and the number is large enough to say more.
-  optConversion(unit, value) {
-    const n = Number(value);
-    if (!Number.isFinite(n)) return "";
-    const round = x => this.formatNumber(Math.round(x * 10) / 10);
-    if (unit === "unitMinutes" && n >= 60) return this.t("optConvHours", { n: round(n / 60) });
-    if (unit === "unitHours" && n >= 24) return n === 24 ? this.t("optConvDay") : this.t("optConvDays", { n: round(n / 24) });
-    return "";
-  }
-
-  async saveOptions() {
-    const changes = {};
-    for (const input of this.shadowRoot.querySelectorAll("[data-opt]")) {
-      const [min, max] = OPTION_LIMITS[input.dataset.opt], value = Number(input.value);
-      if (input.value === "" || !Number.isInteger(value) || value < min || value > max) { this.optionsMessage = this.t("optionsInvalid"); this.render(); return; }
-      changes[input.dataset.opt] = value;
-    }
-    const steps = [changes.outage_info_minutes / 60, changes.outage_low_hours, changes.outage_medium_hours, changes.outage_high_hours];
-    if (steps.every(Number.isFinite) && !steps.every((x, i) => i === 0 || steps[i - 1] < x)) { this.optionsMessage = this.t("optionsOrder"); this.render(); return; }
-    try {
-      await this._hass.callWS({ type: "ha_housekeeper/set_options", ...changes });
-      this.optionsMessage = this.t("optionsSaved");
-      this.optDraft = {};
-      this.data = null; // the integration reloads; fetch again once it is back
-      this.render();
-      setTimeout(() => this.reloadAfterOptions(), 4000);
-    } catch (err) { this.optionsMessage = err?.code === "busy" ? this.t("optionsBusy") : err?.code === "thresholds_order" ? this.t("optionsOrder") : this.errText(err); this.render(); }
   }
 }

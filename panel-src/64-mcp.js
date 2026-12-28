@@ -1,6 +1,5 @@
 // AI access (MCP): the two switches, how to connect and the log of calls; mixed into the panel in 99-register.js.
 Object.assign(TEXT.de, {
-  setTabMcp: "KI-Zugriff", setHintMcp: "Programme und KI-Agenten Housekeeper lesen lassen",
   mcpTitle: "KI-Zugriff (MCP)",
   mcpHint: "Ein Programm oder KI-Agent, das Home-Assistant-Aktionen aufrufen kann (zum Beispiel ha-mcp), kann Housekeeper dann wie das Panel nutzen: Befunde ansehen, prüfen, ignorieren und markieren. Housekeeper startet dafür keinen Server und öffnet keinen Port.",
   mcpEnable: "KI-Zugriff aktivieren", mcpEnableDetail: "Nur lesend: Status, Befunde, Objekte und das Protokoll. Aus, solange du es nicht einschaltest.",
@@ -29,7 +28,6 @@ Object.assign(TEXT.de, {
   viaMcp: "über KI-Zugriff", noteSrcAgent: "Von KI-Zugriff geschrieben",
 });
 Object.assign(TEXT.en, {
-  setTabMcp: "AI access", setHintMcp: "Let programs and AI agents read Housekeeper",
   mcpTitle: "AI access (MCP)",
   mcpHint: "A program or AI agent that can call Home Assistant actions (for example ha-mcp) can then use Housekeeper like the panel: look at findings, check them, ignore and mark them. Housekeeper starts no server and opens no port for this.",
   mcpEnable: "Switch on AI access", mcpEnableDetail: "Read-only: status, findings, objects and the log. Off until you switch it on.",
@@ -165,13 +163,16 @@ class McpMixin {
     const state = !on ? ["mute", "mcpStateOff"] : write ? ["", "mcpStateWrite"] : ["ok", "mcpStateRead"];
     const calls = on && this.mcp ? ` <span class="mcpcalls">${this.t("mcpLogCalls", { n: this.formatNumber(this.mcp.calls_24h || 0) })}</span>` : "";
     const privacy = `<div class="mcpnote"><ha-icon icon="mdi:shield-lock-outline"></ha-icon><span>${this.t("mcpPrivacy")}</span></div>`;
-    const how = `<details class="howto mcphow"><summary>${this.t("mcpHowTitle")}</summary><ol class="mcpsteps"><li>${this.t("mcpHow1")}</li><li>${this.t("mcpHow2")} ${chips(["status", "summary", "findings", "object", "finding_fix_options", "audit"])}<br>${this.t("mcpHowWrite")} ${chips(["finding_decide", "mark", "note_set", "undo", "finding_fix_plan"])}</li><li>${this.t("mcpHow3")}</li></ol><p class="factnote">${this.t("mcpHowNote")}</p><button class="btn small" data-mcp-prompt><ha-icon icon="mdi:content-copy"></ha-icon>${this.t("mcpPromptButton")}</button></details>`;
-    const main = `<section class="panel"><div class="panelhead"><div><h2>${this.t("mcpTitle")} <span class="pill ${state[0]}">${this.t(state[1])}</span>${calls}</h2><p>${this.t("mcpHint")}</p></div></div>${switches}${hide}${timer}${limits}${privacy}${how}</section>`;
-    if (!this.mcp) { this.loadMcp(); return `${main}<section class="panel"><div class="panelhead"><h2>${this.t("mcpLogTitle")}</h2></div><div class="pad"><p class="factnote">${this.t("mcpLogLoading")}</p></div></section>`; }
+    const how = `<section class="panel">${this.settingsFold("mcphow", this.t("mcpHowTitle"), `<ol class="mcpsteps"><li>${this.t("mcpHow1")}</li><li>${this.t("mcpHow2")} ${chips(["status", "summary", "findings", "object", "finding_fix_options", "audit"])}<br>${this.t("mcpHowWrite")} ${chips(["finding_decide", "mark", "note_set", "undo", "finding_fix_plan"])}</li><li>${this.t("mcpHow3")}</li></ol><p class="factnote">${this.t("mcpHowNote")}</p><button class="btn small" data-mcp-prompt><ha-icon icon="mdi:content-copy"></ha-icon>${this.t("mcpPromptButton")}</button>`, !on)}</section>`;
+    const main = `<section class="panel"><div class="panelhead"><div><h2>${this.t("mcpTitle")} <span class="pill ${state[0]}">${this.t(state[1])}</span>${calls}</h2><p>${this.t("mcpHint")}</p></div></div>${switches}</section>`;
+    // While the access is off there is nothing to limit and nothing to read back: only how it works.
+    if (!on) return main + how;
+    const bounds = this.settingsCard(this.t("mcpLimits"), hide + timer + limits + privacy, this.t("mcpLimitsHint"));
+    if (!this.mcp) { this.loadMcp(); return `${main}${bounds}<section class="panel"><div class="panelhead"><h2>${this.t("mcpLogTitle")}</h2></div><div class="pad"><p class="factnote">${this.t("mcpLogLoading")}</p></div></section>${how}`; }
     const multi = new Set(this.mcp.entries.map(x => x.user)).size > 1;
     const standing = this.mcp.entries.some(e => e.undoable && !e.undone);
     const bulk = standing ? `<div class="pad toolbar mcpbulk"><span>${this.t("mcpUndoAllHint")}</span><select data-mcp-undoall-hours aria-label="${this.esc(this.t("mcpUndoAllHint"))}"><option value="1">${this.t("mcpUndoHour")}</option><option value="24">${this.t("mcpUndoDay")}</option><option value="">${this.t("mcpUndoEverything")}</option></select><button class="btn small" data-mcp-undoall><ha-icon icon="mdi:undo"></ha-icon>${this.t("mcpUndoAll")}</button></div>` : "";
-    return `${main}<section class="panel"><div class="panelhead"><div><h2>${this.t("mcpLogTitle")}</h2><p>${this.t("mcpLogHint")} ${this.t("mcpLogCalls", { n: this.formatNumber(this.mcp.calls_24h || 0) })}.</p><p class="factnote">${this.t("mcpLogHint2")}</p></div></div>${bulk}${this.mcpLogTable(this.mcp.entries, multi)}</section>`;
+    return `${main}${bounds}<section class="panel"><div class="panelhead"><div><h2>${this.t("mcpLogTitle")}</h2><p>${this.t("mcpLogHint")} ${this.t("mcpLogCalls", { n: this.formatNumber(this.mcp.calls_24h || 0) })}.</p><p class="factnote">${this.t("mcpLogHint2")}</p></div></div>${bulk}${this.mcpLogTable(this.mcp.entries, multi)}</section>${how}`;
   }
 
   async mcpUndoAll(hours) {

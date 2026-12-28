@@ -1,17 +1,15 @@
 // Texts for the choice between the simple and the full view; merged into TEXT.
 Object.assign(TEXT.de, {
-  setTabView: "Ansicht", setHintView: "Einfach oder vollständig", view_simple: "Einfach", view_full: "Vollständig",
-  viewTitle: "Ansicht", viewHint: "Wie viel von Housekeeper du siehst. Gilt für dein Benutzerprofil. Die Ansicht ändert nur, was du siehst: Schutzmodus, Bestätigungen, Backups und Prüfungen bleiben gleich.", viewLabel: "Ansicht wählen",
+  setTabView: "Ansicht", view_simple: "Einfach", view_full: "Vollständig",
+  viewTitle: "Ansicht", viewHint: "Ändert nur, was du siehst: Schutzmodus, Bestätigungen, Backups und Prüfungen bleiben gleich.", viewLabel: "Ansicht wählen",
   viewText_simple: "Das Wichtigste: was zu tun ist und was zu warten ist.",
   viewText_full: "Die ganze Oberfläche, wie bisher.",
-  
 });
 Object.assign(TEXT.en, {
-  setTabView: "View", setHintView: "Simple or full", view_simple: "Simple", view_full: "Full",
-  viewTitle: "View", viewHint: "How much of Housekeeper you see. Applies to your user profile. The view only changes what you see: the protection mode, confirmations, backups and checks stay the same.", viewLabel: "Choose a view",
+  setTabView: "View", view_simple: "Simple", view_full: "Full",
+  viewTitle: "View", viewHint: "Only changes what you see: the protection mode, confirmations, backups and checks stay the same.", viewLabel: "Choose a view",
   viewText_simple: "The essentials: what to do and what to maintain.",
   viewText_full: "The whole interface, as before.",
-  
 });
 Object.assign(TEXT.de, {
   detailsTitle: "Technische Details anzeigen",
@@ -40,9 +38,8 @@ Object.assign(TEXT.en, {
   viewMoreTitle: "You often show more.", viewMoreText: "The full view always shows it.", viewMoreNever: "Do not ask again",
 });
 Object.assign(TEXT.de, {
-  detailsSect: "Technische Details", viewCmpTitle: "Was sich ändert",
+  detailsSect: "Technische Details", viewCmpTitle: "Einfach und Vollständig im Vergleich",
   viewAllPages: "alle Seiten", viewAllColumns: "alle Spalten", viewAllMenus: "alle Menüpunkte",
-  
   viewCmp_bar: "Leiste", viewCmpS_bar: "{n} Seiten in {g} Gruppen", viewCmpF_bar: "{n} Seiten in {g} Gruppen",
   viewCmp_overview: "Übersicht", viewCmpS_overview: "Status, To-do, Backup und „Weitere Hinweise“ aus ausgeblendeten Seiten", viewCmpF_overview: "zusätzlich Aufräumen, Verlauf, Inventar, System, Datenbank",
   viewCmp_findings: "Befunde-Tabelle", viewCmpS_findings: "Name, Thema, Wirkung, seit", viewCmpF_findings: "zusätzlich Gewissheit, Objekt-ID, Regel-ID",
@@ -50,9 +47,8 @@ Object.assign(TEXT.de, {
   viewCmp_detail: "Export, Detailseite", viewCmpS_detail: "CSV, Markdown; Übersicht, Aktionen", viewCmpF_detail: "zusätzlich JSON, Beziehungen, Diagnose, Technisch",
 });
 Object.assign(TEXT.en, {
-  detailsSect: "Technical details", viewCmpTitle: "What changes",
+  detailsSect: "Technical details", viewCmpTitle: "Simple and Full compared",
   viewAllPages: "all pages", viewAllColumns: "all columns", viewAllMenus: "all menu entries",
-  
   viewCmp_bar: "Bar", viewCmpS_bar: "{n} pages in {g} groups", viewCmpF_bar: "{n} pages in {g} groups",
   viewCmp_overview: "Overview", viewCmpS_overview: "Status, to-do, backup and \"More notes\" from hidden pages", viewCmpF_overview: "plus cleanup, history, inventory, system, database",
   viewCmp_findings: "Findings table", viewCmpS_findings: "Name, topic, impact, since", viewCmpF_findings: "plus certainty, object ID, rule ID",

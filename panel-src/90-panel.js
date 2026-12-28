@@ -16,6 +16,7 @@ class HAHousekeeperPanel extends HTMLElement {
     this.selected = null;
     this.detailTab = "overview";
     this.settingsTab = "protection";
+    this.settingsList = true; // no page chosen yet: a phone starts with the list
     this.trail = [];
     this.compare = null;
     this.compareBaseline = "previous";
@@ -580,7 +581,7 @@ class HAHousekeeperPanel extends HTMLElement {
       if (plan.status === "backup" || this.planProgress?.phase === "backup") return this.t("backupRunning");
       return `${this.t("running")} ${this.planProgress ? this.t("progressOf", { done: this.planProgress.done, total: this.planProgress.total }) : ""}`.trim();
     }
-    if (this.view === "settings" && this.settingsTab === "scan" && this.safetyNotifyFailed) return this.t(this.safetyRetrying ? "snLoading" : "snLoadFailed");
+    if (this.view === "settings" && this.settingsTab === "notify" && this.safetyNotifyFailed) return this.t(this.safetyRetrying ? "snLoading" : "snLoadFailed");
     return "";
   }
 
@@ -877,7 +878,8 @@ class HAHousekeeperPanel extends HTMLElement {
     }
     else {
       if (this.view !== "overview") params.set("view", this.view);
-      if (this.viewTab?.[this.view]) params.set("tab", this.viewTab[this.view]);
+      if (this.view === "settings") { if (!this.settingsList || this.settingsTab !== "protection") params.set("tab", this.settingsTab); }
+      else if (this.viewTab?.[this.view]) params.set("tab", this.viewTab[this.view]);
       if (this.view === "findingsNav" && this.findingFilter) params.set("filter", this.findingFilter);
       if (this.fxOn() && this.findOpen) params.set("finding", this.findOpen);
       if (this.wlOn() && this.wlOpen) params.set("item", this.wlOpen);
@@ -1090,7 +1092,7 @@ class HAHousekeeperPanel extends HTMLElement {
     // The overview opens with its verdict, which holds the title and the scan button.
     if (this.view === "overview" && !this.isClassic() && this.data && !this.selected && !this.fcWizOn()) return `${back}${this.warmupBanner()}${this.healthBanner()}`;
     return `${back}<div class="heading${this.fcWizOn() ? " fcheading" : ""}"><div>${this.eyebrowFor(this.view) ? `<p class="eyebrow">${this.eyebrowFor(this.view)}</p>` : ""}<h1>${title}${this.view === "findingsNav" && !this.fcWizOn() ? `<button type="button" class="infotip${this.foldOpen("findings_help", false) ? " on" : ""}" data-fold="findings_help" aria-expanded="${this.foldOpen("findings_help", false)}" aria-label="${this.esc(this.t("helpOpen"))}" title="${this.esc(this.t("helpOpen"))}"><ha-icon icon="mdi:information-outline"></ha-icon></button>` : ""}${INFO_SUB_VIEWS.includes(this.view) ? this.infoTip(sub) : ""}${["cleanup", "repair", "journal"].includes(this.view) ? this.infoTip(this.t("cleanupDryRun"), true) : ""}</h1>${this.wlOn() && this.data ? this.wlHeadLine() : this.fxOn() && this.data ? this.fxHeadLine() : VIEW_HINT[this.view] ? `<span class="sub">${this.t(VIEW_HINT[this.view])}</span>` : INFO_SUB_VIEWS.includes(this.view) ? "" : `<span class="sub">${sub}</span>`}</div>
-      ${this.wlOn() && this.data ? this.wlHeadActions() : this.fxOn() && this.data ? this.headActions("", "") : this.headActions(ago)}</div>${this.warmupBanner()}${this.healthBanner()}`;
+      ${this.wlOn() && this.data ? this.wlHeadActions() : this.fxOn() && this.data ? this.headActions("", "") : this.view === "settings" ? "" : this.headActions(ago)}</div>${this.warmupBanner()}${this.healthBanner()}`;
   }
 
   // A failed reload keeps the page and its data: the error stands above it, with a way to try again.
@@ -1149,7 +1151,7 @@ class HAHousekeeperPanel extends HTMLElement {
 
   bind() {
     const root = this.shadowRoot;
-    root.querySelectorAll("[data-view]").forEach(el => el.onclick = () => { this.findOpen = this.wlOpen = ""; const wasFindings = this.view === "findingsNav"; this.fcWizEnd(); this.fixFormsClose(); this.menuOpen = null; this.navOpen = false; this.view = el.dataset.view; this.vacOpen = false; if (this.phoneSwap) this.phoneSwapClose(); this.personLeaves = null; if (this.view === "findingsNav" && !wasFindings) { this.findingStatus = this.defaultFindingStatus(); this.findingLevel = ""; } this.pages = {}; this.findingOutages = false; this.findingHeld = false; this.findingStage = 0; this.findingCause = ""; this.findingCorr = ""; this.selected = null; this.trail = []; this.viewTrail = []; this.graphTrail = []; this.graphOrigin = null; this.render(); if (this.view === "changes" && !this.compare) this.loadCompare(); });
+    root.querySelectorAll("[data-view]").forEach(el => el.onclick = () => { this.findOpen = this.wlOpen = ""; const wasFindings = this.view === "findingsNav"; this.fcWizEnd(); this.fixFormsClose(); this.menuOpen = null; this.navOpen = false; this.view = el.dataset.view; if (this.view === "settings") this.settingsList = true; this.vacOpen = false; if (this.phoneSwap) this.phoneSwapClose(); this.personLeaves = null; if (this.view === "findingsNav" && !wasFindings) { this.findingStatus = this.defaultFindingStatus(); this.findingLevel = ""; } this.pages = {}; this.findingOutages = false; this.findingHeld = false; this.findingStage = 0; this.findingCause = ""; this.findingCorr = ""; this.selected = null; this.trail = []; this.viewTrail = []; this.graphTrail = []; this.graphOrigin = null; this.render(); if (this.view === "changes" && !this.compare) this.loadCompare(); });
     root.querySelectorAll("[data-menu]").forEach(el => el.onclick = () => { this.menuOpen = this.menuOpen === el.dataset.menu ? null : el.dataset.menu; this.render(); });
     this.bindQuick(root);
     root.querySelector("[data-navtoggle]")?.addEventListener("click", () => { this.navOpen = !this.navOpen; this.render(); });
@@ -1261,12 +1263,12 @@ class HAHousekeeperPanel extends HTMLElement {
     root.querySelectorAll("[data-safe]").forEach(el => el.onclick = () => {
       if (el.dataset.safeKey === "mode") this.settingsTab = "protection";
       if (el.dataset.safeKey === "view") this.settingsTab = "view";
-      if (el.dataset.safeKey === "coverage") this.settingsTab = "info";
+      if (el.dataset.safeKey === "coverage") this.settingsTab = "scan";
       if (el.dataset.safeKey === "ai") this.settingsTab = "mcp";
       this.noteJump(el.dataset.safe); this.view = el.dataset.safe; this.pages = {}; this.selected = null;
       this.render();
     });
-    root.querySelectorAll("[data-cov-details]").forEach(el => el.onclick = () => { this.settingsTab = "info"; this.noteJump?.("settings"); this.view = "settings"; this.pages = {}; this.render(); });
+    root.querySelectorAll("[data-cov-details]").forEach(el => el.onclick = () => { this.settingsTab = "scan"; this.noteJump?.("settings"); this.view = "settings"; this.pages = {}; this.render(); });
     root.querySelectorAll("[data-jump]").forEach(el => el.onclick = ev => {
       ev?.stopPropagation(); // a jump inside a row that opens something else leaves that row alone
       this.noteJump(el.dataset.jump);
@@ -1620,7 +1622,7 @@ class HAHousekeeperPanel extends HTMLElement {
       this.loadBackup({ type: "ha_housekeeper/backup_attest", kind, ...(date ? { date } : {}) });
     });
     root.querySelector("[data-levels-ok]")?.addEventListener("click", () => { try { globalThis.localStorage?.setItem("ha_housekeeper.levels_hint_urgency", "1"); } catch (_) { /* no storage */ } this.render(); });
-    root.querySelector("[data-levels-go]")?.addEventListener("click", () => { try { globalThis.localStorage?.setItem("ha_housekeeper.levels_hint_urgency", "1"); } catch (_) { /* no storage */ } this.noteJump("settings"); this.settingsTab = "scan"; this.view = "settings"; this.selected = null; this.pages = {}; this.render(); });
+    root.querySelector("[data-levels-go]")?.addEventListener("click", () => { try { globalThis.localStorage?.setItem("ha_housekeeper.levels_hint_urgency", "1"); } catch (_) { /* no storage */ } this.noteJump("settings"); this.settingsTab = "limits"; this.view = "settings"; this.selected = null; this.pages = {}; this.render(); });
     this.bindOften(root);
     root.querySelectorAll("[data-why-level]").forEach(el => el.onclick = () => { this.noteJump("findingsNav"); this.view = "findingsNav"; this.pages = {}; this.clearFindingFilters(); this.findingStatus = el.dataset.whyLevel === "watch" ? "quiet" : ""; this._impactOnce = el.dataset.whyLevel === "watch" ? "" : el.dataset.whyLevel; this.render(); });
     root.querySelectorAll("[data-watch-mark]").forEach(el => el.onclick = async ev => { ev.stopPropagation(); await this.openMarkHere(el.dataset.watchMark); });
@@ -1700,42 +1702,7 @@ class HAHousekeeperPanel extends HTMLElement {
     root.querySelectorAll("[data-plan-renew]").forEach(el => el.onclick = ev => { ev.stopPropagation(); this.renewPlan(el.dataset.planRenew); });
     root.querySelectorAll("[data-followup-done]").forEach(el => el.onclick = () => this.followupDone(el.dataset.followupDone));
     root.querySelectorAll("[data-plan-delete]").forEach(el => el.onclick = () => { const id = el.dataset.planDelete, plan = (this.journal || []).find(p => p.plan_id === id) || this.plan; this.confirmAsk(this.t("confirmPlanDelete", { date: this.formatDate(plan?.created_at) }), () => this.deletePlan(id)); });
-    root.querySelector("[data-opts-save]")?.addEventListener("click", () => this.saveOptions());
-    // Saving stays off until a threshold differs from the saved one; typing must not rebuild the page.
-    const optInputs = [...root.querySelectorAll("[data-opt]")];
-    optInputs.forEach(el => el.oninput = () => {
-      const conv = root.querySelector(`[data-conv="${el.dataset.opt}"]`), field = OPTION_FIELDS.find(f => f[0] === el.dataset.opt);
-      if (conv && field) conv.textContent = this.optConversion(field[3], el.value);
-      const reset = root.querySelector(`[data-opt-reset="${el.dataset.opt}"]`);
-      if (reset && field) reset.hidden = String(el.value) === String(field[4]);
-      this.optDraft = this.optDraft || {};
-      if (el.value === el.dataset.saved) delete this.optDraft[el.dataset.opt]; else this.optDraft[el.dataset.opt] = el.value;
-      const save = root.querySelector("[data-opts-save]");
-      if (save) save.disabled = !optInputs.some(input => input.value !== input.dataset.saved);
-    });
-    root.querySelector("[data-sidebar-switch]")?.addEventListener("change", ev => { this.sidebarDraft = ev.target.checked; this.optionsMessage = ""; this.render(); });
-    root.querySelector("[data-sidebar-save]")?.addEventListener("click", () => this.saveSidebar());
-    root.querySelector("[data-outage-scan]")?.addEventListener("change", ev => { this.outageModeDraft = ev.target.value; this.optionsMessage = ""; this.render(); });
-    root.querySelector("[data-refresh-views]")?.addEventListener("change", ev => { this.refreshViewsDraft = ev.target.checked; this.optionsMessage = ""; this.render(); });
-    root.querySelector("[data-load-save]")?.addEventListener("click", () => this.saveLoad());
-    root.querySelector("[data-comes-switch]")?.addEventListener("change", ev => { this.comesGoesDraft = ev.target.checked; this.optionsMessage = ""; this.render(); });
-    root.querySelector("[data-comes-save]")?.addEventListener("click", () => this.saveComesGoes());
-    root.querySelectorAll("[data-opt-reset]").forEach(el => el.onclick = () => {
-      const input = root.querySelector(`[data-opt="${el.dataset.optReset}"]`), field = OPTION_FIELDS.find(f => f[0] === el.dataset.optReset);
-      if (input && field) { input.value = field[4]; input.dispatchEvent(new Event("input")); }
-    });
-    root.querySelectorAll("[data-set-tab]").forEach(el => {
-      el.onclick = () => { this.settingsTab = el.dataset.setTab; this.optionsMessage = ""; this.render(); };
-      el.onkeydown = ev => {
-        const ids = [...root.querySelectorAll("[data-set-tab]")].map(b => b.dataset.setTab), at = ids.indexOf(el.dataset.setTab);
-        const next = { ArrowRight: ids[(at + 1) % ids.length], ArrowLeft: ids[(at - 1 + ids.length) % ids.length], Home: ids[0], End: ids[ids.length - 1] }[ev.key];
-        if (!next) return;
-        ev.preventDefault();
-        this.settingsTab = next;
-        this.render();
-        this.shadowRoot.querySelector(`[data-set-tab="${next}"]`)?.focus();
-      };
-    });
+    this.bindSettings(root);
     root.querySelector("[data-pref-reset]")?.addEventListener("click", () => this.confirmAsk(this.t("confirmPrefsReset"), () => { this.prefs = { ...DEFAULT_PREFS }; this.pageSize = DEFAULT_PREFS.pageSize; this.pages = {}; this.savePrefs(); this.render(); }, { danger: false }));
     root.querySelectorAll("[data-copy-id]").forEach(el => el.onclick = async ev => {
       ev.stopPropagation();
@@ -1746,11 +1713,6 @@ class HAHousekeeperPanel extends HTMLElement {
       try { await this.copyText(el.dataset.copyEvent); this.copiedEvent = el.dataset.copyEvent.replace("ha_housekeeper_", ""); } catch (_) { this.copiedEvent = ""; }
       this.render();
       setTimeout(() => { this.copiedEvent = ""; this.render(); }, 1500);
-    });
-    root.querySelector("[data-copy-info]")?.addEventListener("click", async () => {
-      try { await this.copyText(this.infoText()); this.copied = true; } catch (_) { this.copied = false; }
-      this.render();
-      setTimeout(() => { this.copied = false; this.render(); }, 1500);
     });
     root.querySelectorAll("[data-lq]").forEach(input => input.oninput = () => {
       this.lv[input.dataset.lq].q = input.value; this.pages = {};

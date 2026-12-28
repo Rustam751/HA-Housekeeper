@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"f1af709a77"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"52372ebdf1"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"54bee64d78"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"934e24e66a"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"40380bd4ee"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"848032fc88"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"f9d8036617"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"7611206fb5"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"9561e5bf58"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"3690fdbb67"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"2e9fa5fc85"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"44d98dc9e0"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"fcd596dc26"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"de1520fb80"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"faaa15b17f"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"a68df637a6"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"df3c774f66"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"fd757e25e4"}];
 
 const TEXT = {
   de: {
@@ -84,9 +84,9 @@ const TEXT = {
     showFinding: "Wieder einblenden", ignoredLabel: "Nicht gezeigt",
     ignoredByLabel: "Nicht gezeigt: Label housekeeper_ignore („Nicht melden“)", findingsOfObject: "Befunde zu diesem Objekt",
     batteries: "Batterien", batteriesSubtitle: "Stand, Bedarf und Prognose deiner Batterien.", batteryLow: "Niedrig", batteryUnavailable: "Nicht verfügbar", batteryUnavailableShort: "nicht verfügbar", batteryUnavailableSub: "meldet nichts, oft ist die Batterie leer", batteryAll: "Alle",
-    settings: "Einstellungen", settingsSubtitle: "Schutzmodus, Ansicht, Scan, KI-Zugriff und Darstellung.", about: "Über Housekeeper", version: "Version", haVersion: "Home Assistant",
-    aboutIntro: "Housekeeper zeigt, was in deiner Home-Assistant-Installation nicht mehr passt: ausgefallene Geräte, defekte Verweise, Ungenutztes, leere Batterien und vieles mehr.", aboutIntroSafe: "Es ändert oder löscht nichts von selbst.", aboutIntroPlan: "Jede Änderung läuft über einen Plan mit Vorschau, Backup und deiner Bestätigung.", scanInterval: "Automatischer Scan", unavailableAfter: "Nicht verfügbar gilt als Befund nach", unusedAfter: "Ungenutzte Automationen nach", lowBatteryAt: "Schwache Batterie ab",
-    daysValue: "{n} Tage", hoursValue: "alle {n} Stunden", offValue: "Aus", immediately: "sofort", openOptions: "Optionen öffnen", reportIssue: "Fehler melden", changelog: "Änderungsprotokoll", repository: "GitHub", copyInfo: "Info kopieren", copied: "Kopiert",
+    settings: "Einstellungen", settingsSubtitle: "Schutzmodus, Ansicht, Scan, KI-Zugriff und Darstellung.", version: "Version",
+    aboutIntroSafe: "Es ändert oder löscht nichts von selbst.", scanInterval: "Automatischer Scan", unavailableAfter: "Nicht verfügbar gilt als Befund nach", unusedAfter: "Ungenutzte Automationen nach", lowBatteryAt: "Schwache Batterie ab",
+    daysValue: "{n} Tage", hoursValue: "alle {n} Stunden", offValue: "Aus", immediately: "sofort", reportIssue: "Fehler oder Idee melden", changelog: "Was ist neu", repository: "GitHub", copied: "Kopiert",
     appearance: "Darstellung", fontSize: "Schriftgröße", fontSmall: "Klein", fontNormal: "Normal", fontLarge: "Groß", colorMode: "Modus", modeAuto: "Automatisch", modeLight: "Hell", modeDark: "Dunkel", colorModeHint: "Automatisch folgt dem Design von Home Assistant.",
     colorScheme: "Farbschema", schemeStandard: "Standard", schemeHousekeeper: "Housekeeper", schemeModern: "Modern", schemeAurora: "Aurora", schemeHoney: "Honig", schemeLagoon: "Lagune", schemeEmerald: "Smaragd", schemeFrost: "Frost", schemeMidnight: "Mitternacht", schemeOlive: "Olive", behavior: "Verhalten", startView: "Startansicht", pageSizeSetting: "Einträge pro Seite", resetPrefs: "Einstellungen zurücksetzen",
     decideKind: "Art der Entscheidung", decideKind_ignore: "Fehlalarm", decideKind_keep: "Passt so", decideKind_snooze: "Später", decideReason: "Begründung (optional)", decideReasonNeeded: "Begründung (nötig)", decideNeedReason: "„Passt so“ braucht eine Begründung.", decideHow: "Wieder melden nach", decideForever: "Nie", decideDays: "{n} Tage", decideUntil: "bis {date}", dueLabel: "Wiedervorlage fällig", dueFilter: "Wiedervorlage fällig",
@@ -95,7 +95,6 @@ const TEXT = {
     denseOn: "Kompakte Zeilen", denseOff: "Ausführliche Zeilen", sortAscending: "Aufsteigend", sortDescending: "Absteigend", searchList: "In der Liste suchen …", noMatches: "Keine Treffer für diese Filter.",
     density: "Dichte", densityNormal: "Normal", densityCompact: "Kompakt", motion: "Animationen", motionAuto: "Wie System", motionReduced: "Reduziert",
     motionHint: "Wie System folgt der Einstellung „Bewegung reduzieren“ deines Geräts.", prefsNote: "Die Darstellung wird in deinem Home-Assistant-Benutzerprofil gespeichert (und zusätzlich in diesem Browser).",
-    scanSettings: "Scan und Schwellenwerte", scanSettingsHint: "Ändert die Optionen der Integration. Housekeeper lädt danach neu.",
     optUnusedAutomation: "Ungenutzte Automationen nach (Tage, 0 = aus)", optScanInterval: "Automatischer Scan alle (Stunden, 0 = aus)", optLowBattery: "Schwache Batterie ab (Prozent)",
     saveOptions: "Speichern", optionsSaved: "Gespeichert. Housekeeper lädt neu …", optionsBusy: "Gerade läuft ein Plan, ein Rückgängigmachen oder eine Löschung. Die Einstellungen lassen sich danach speichern.", optionsInvalid: "Bitte Werte im erlaubten Bereich eingeben.",
     cleanupSubtitle: "Erst deaktivieren, nach der Quarantäne entfernen; Reste in der Datenbank löschen.",
@@ -264,9 +263,9 @@ const TEXT = {
     showFinding: "Show again", ignoredLabel: "Not shown",
     ignoredByLabel: "Not shown: label housekeeper_ignore (“Do not report”)", findingsOfObject: "Findings for this object",
     batteries: "Batteries", batteriesSubtitle: "Level, need and forecast of your batteries.", batteryLow: "Low", batteryUnavailable: "Unavailable", batteryUnavailableShort: "unavailable", batteryUnavailableSub: "reports nothing, often the battery is empty", batteryAll: "All",
-    settings: "Settings", settingsSubtitle: "Protection mode, view, scan, AI access and appearance.", about: "About Housekeeper", version: "Version", haVersion: "Home Assistant",
-    aboutIntro: "Housekeeper shows what no longer fits in your Home Assistant installation: failed devices, broken references, unused items, empty batteries and much more.", aboutIntroSafe: "It never changes or deletes anything by itself.", aboutIntroPlan: "Every change goes through a plan with a preview, a backup and your confirmation.", scanInterval: "Automatic scan", unavailableAfter: "Unavailable becomes a finding after", unusedAfter: "Unused automations after", lowBatteryAt: "Low battery at",
-    daysValue: "{n} days", hoursValue: "every {n} hours", offValue: "Off", immediately: "immediately", openOptions: "Open options", reportIssue: "Report an issue", changelog: "Changelog", repository: "GitHub", copyInfo: "Copy info", copied: "Copied",
+    settings: "Settings", settingsSubtitle: "Protection mode, view, scan, AI access and appearance.", version: "Version",
+    aboutIntroSafe: "It never changes or deletes anything by itself.", scanInterval: "Automatic scan", unavailableAfter: "Unavailable becomes a finding after", unusedAfter: "Unused automations after", lowBatteryAt: "Low battery at",
+    daysValue: "{n} days", hoursValue: "every {n} hours", offValue: "Off", immediately: "immediately", reportIssue: "Report a bug or an idea", changelog: "What’s new", repository: "GitHub", copied: "Copied",
     appearance: "Appearance", fontSize: "Font size", fontSmall: "Small", fontNormal: "Normal", fontLarge: "Large", colorMode: "Mode", modeAuto: "Automatic", modeLight: "Light", modeDark: "Dark", colorModeHint: "Automatic follows the Home Assistant theme.",
     colorScheme: "Color scheme", schemeStandard: "Standard", schemeHousekeeper: "Housekeeper", schemeModern: "Modern", schemeAurora: "Aurora", schemeHoney: "Honey", schemeLagoon: "Lagoon", schemeEmerald: "Emerald", schemeFrost: "Frost", schemeMidnight: "Midnight", schemeOlive: "Olive", behavior: "Behavior", startView: "Start view", pageSizeSetting: "Entries per page", resetPrefs: "Reset settings",
     decideKind: "Kind of decision", decideKind_ignore: "False alarm", decideKind_keep: "Fine as is", decideKind_snooze: "Later", decideReason: "Reason (optional)", decideReasonNeeded: "Reason (required)", decideNeedReason: "“Fine as is” needs a reason.", decideHow: "Report again after", decideForever: "Never", decideDays: "{n} days", decideUntil: "until {date}", dueLabel: "Due again", dueFilter: "Due again",
@@ -275,7 +274,6 @@ const TEXT = {
     denseOn: "Compact rows", denseOff: "Detailed rows", sortAscending: "Ascending", sortDescending: "Descending", searchList: "Search this list …", noMatches: "No matches for these filters.",
     density: "Density", densityNormal: "Normal", densityCompact: "Compact", motion: "Animation", motionAuto: "Like system", motionReduced: "Reduced",
     motionHint: "Like system follows your device's “reduce motion” setting.", prefsNote: "Appearance is stored in your Home Assistant user profile (and in this browser as well).",
-    scanSettings: "Scan and thresholds", scanSettingsHint: "Changes the integration options. Housekeeper reloads afterwards.",
     optUnusedAutomation: "Unused automations after (days, 0 = off)", optScanInterval: "Automatic scan every (hours, 0 = off)", optLowBattery: "Low battery at (percent)",
     saveOptions: "Save", optionsSaved: "Saved. Housekeeper is reloading …", optionsBusy: "A plan, an undo or a purge is running. The settings can be saved afterwards.", optionsInvalid: "Please enter values within the allowed range.",
     cleanupSubtitle: "Disable first, remove after the quarantine; delete leftovers in the database.",
@@ -423,10 +421,10 @@ const SIZES = { small: 1, normal: 1.1, large: 1.25 };
 // The dependency graph shows this many nodes per side at first; "more" adds another step.
 const GRAPH_NODE_STEP = 40;
 const GRAPH_GROUP_MIN = 5; // leaf nodes of one type on one node from which the graph folds them into one
-// Scan thresholds as cards: option key, title, explanation, unit and default (the defaults of const.py).
+// Scan thresholds, one row each: option key, title, explanation, unit and default (the defaults of const.py).
 const OPTION_FIELDS = [
   ["outage_info_minutes", "optOutageInfoTitle", "optOutageInfoHint", "unitMinutes", 15],
-  ["outage_low_hours", "optOutageLowTitle", "optOutageLowHint", "unitHours", 1],
+  ["outage_low_hours", "optOutageLowTitle", "optOutageLowHint", "unitHours", 4],
   ["outage_medium_hours", "optOutageMediumTitle", "optOutageMediumHint", "unitHours", 24],
   ["outage_high_hours", "optOutageHighTitle", "optOutageHighHint", "unitHours", 168],
   ["unused_automation_days", "optUnusedAutomationTitle", "optUnusedAutomationHint", "unitDays", 90],
@@ -853,7 +851,7 @@ Object.assign(TEXT.de, {
   updListTitle: "Ausstehende Updates", updAllGroups: "Alle Bereiche", updColName: "Name", updColVersion: "Version", updColGroup: "Bereich", updColState: "Status", updColActions: "Aktionen", updGroup_system: "System", updGroup_app: "Apps", updGroup_hacs: "Integrationen und Karten über HACS", updGroup_device: "Geräte",
   updCurrent_system: "Home Assistant, Betriebssystem und Supervisor sind aktuell.", updCurrent_app: "Alle Apps sind aktuell.", updCurrent_hacs: "Alle HACS-Einträge sind aktuell.", updCurrent_device: "Alle Geräte-Firmwares sind aktuell.",
   updAllCurrent: "Alles ist aktuell.", todoUpdates_1: "1 Update offen", todoUpdates_n: "{n} Updates offen",
-  pfAfterTitle: "Danach", pfAfterOn: "Nach einem Update von Home Assistant, Betriebssystem oder Supervisor beobachtet Housekeeper {hours} Stunden lang, ob etwas ausfällt oder neue Reparaturen auftauchen. Beim Start des Updates hält es den Stand fest, die Auswertung steht auf der Befundseite.", pfAfterRunning: "Beobachtung nach {what} läuft, noch {hours} Std., bisher {n} Auffälligkeiten.", pfAfterOff: "Die Beobachtung nach Updates ist ausgeschaltet. Unter Einstellungen → Scan und Schwellen stellst du ein, wie lange sie läuft.",
+  pfAfterTitle: "Danach", pfAfterOn: "Nach einem Update von Home Assistant, Betriebssystem oder Supervisor beobachtet Housekeeper {hours} Stunden lang, ob etwas ausfällt oder neue Reparaturen auftauchen. Beim Start des Updates hält es den Stand fest, die Auswertung steht auf der Befundseite.", pfAfterRunning: "Beobachtung nach {what} läuft, noch {hours} Std., bisher {n} Auffälligkeiten.", pfAfterOff: "Die Beobachtung nach Updates ist ausgeschaltet. Unter Einstellungen → Scan stellst du ein, wie lange sie läuft.",
 });
 Object.assign(TEXT.en, {
   kindMeter: "Meter change (continue statistics / take over ID, with backup)",
@@ -909,7 +907,7 @@ Object.assign(TEXT.en, {
   updListTitle: "Pending updates", updAllGroups: "All areas", updColName: "Name", updColVersion: "Version", updColGroup: "Area", updColState: "Status", updColActions: "Actions", updGroup_system: "System", updGroup_app: "Apps", updGroup_hacs: "Integrations and cards via HACS", updGroup_device: "Devices",
   updCurrent_system: "Home Assistant, the operating system and the Supervisor are up to date.", updCurrent_app: "All apps are up to date.", updCurrent_hacs: "All HACS items are up to date.", updCurrent_device: "All device firmware is up to date.",
   updAllCurrent: "Everything is up to date.", todoUpdates_1: "1 update open", todoUpdates_n: "{n} updates open",
-  pfAfterTitle: "Afterwards", pfAfterOn: "After an update of Home Assistant, the operating system or the Supervisor, Housekeeper watches for {hours} hours whether something fails or new repairs appear. When the update starts it keeps the state, the results are on the findings page.", pfAfterRunning: "Watching after {what}, {hours} h left, {n} findings so far.", pfAfterOff: "The watch after updates is switched off. Under Settings → Scan and thresholds you set how long it runs.",
+  pfAfterTitle: "Afterwards", pfAfterOn: "After an update of Home Assistant, the operating system or the Supervisor, Housekeeper watches for {hours} hours whether something fails or new repairs appear. When the update starts it keeps the state, the results are on the findings page.", pfAfterRunning: "Watching after {what}, {hours} h left, {n} findings so far.", pfAfterOff: "The watch after updates is switched off. Under Settings → Scan you set how long it runs.",
 });
 Object.assign(TEXT.de, {
   meterCard_both: "Statistik und ID", meterCard_statistics: "Nur Statistik", meterCard_id: "Nur ID", meterUsual: "üblich",
@@ -1140,9 +1138,8 @@ Object.assign(TEXT.en, {
 
 // Texts for the settings page; merged into TEXT.
 Object.assign(TEXT.de, {
-  setTabLook: "Darstellung", setTabScan: "Scan und Meldungen", setTabInfo: "Info",
   setReadability: "Lesbarkeit",
-  unitDays: "Tage", unitHours: "Std.", unitPercent: "%", optDefault: "Standard {n} · {min}–{max}", optToDefault: "Standard", optGroupOutage: "Ausfälle", optGroupOutageHint: "Wann ein Ausfall ein Befund wird, wie lange Housekeeper ihn beobachtet und ab wann er als dauerhaft aus gilt. Die Schwellen müssen aufsteigen; bei Ausfällen scannt Housekeeper zusätzlich, damit sie zur Zeit greifen.", optGroupOther: "Weitere Schwellen", optGroupSidebar: "Seitenleiste", optSidebarTitle: "Eintrag in der Seitenleiste anzeigen", optSidebarHint: "Aus: Housekeeper verschwindet aus der Seitenleiste aller Nutzer und bleibt über die Integrationsseite erreichbar. Beim Speichern lädt die Seite neu.", optConvDay: "= 1 Tag",
+  unitDays: "Tage", unitHours: "Std.", unitPercent: "%", optDefault: "Standard {n}, möglich {min} bis {max}", optToDefault: "Auf Standard setzen", optGroupOutage: "Ausfälle", optGroupOutageHint: "Die vier Zeiten müssen aufsteigen. Bei Ausfällen scannt Housekeeper zusätzlich, damit sie rechtzeitig greifen.", optGroupSidebar: "Seitenleiste", optSidebarTitle: "Eintrag in der Seitenleiste anzeigen", optSidebarHint: "Aus: Housekeeper verschwindet aus der Seitenleiste aller Nutzer und bleibt über die Integrationsseite erreichbar. Beim Speichern lädt die Seite neu.", optConvDay: "= 1 Tag",
   optOutageInfoTitle: "Melden nach", optOutageInfoHint: "Ab so vielen Minuten ohne Zustand wird ein Ausfall ein Befund. Davor ist er keiner.",
   optOutageLowTitle: "Abwarten bei aktiver Nutzung", optOutageLowHint: "So viele Stunden beobachtet Housekeeper einen Ausfall, den eine eingeschaltete Automation oder ein Skript verwendet, bevor er unter „Jetzt ansehen“ kommt.",
   optOutageMediumTitle: "Abwarten sonst", optOutageMediumHint: "So viele Stunden beobachtet Housekeeper alle anderen Ausfälle, bevor er sie einordnet.",
@@ -1158,8 +1155,6 @@ Object.assign(TEXT.de, {
   exclLine: "Nicht mitgezählt: {list}.", exclIgnored: "{n} ausgeblendet", exclDisabled: "{n} deaktiviert", exclPermanent: "{n} dauerhaft ausgefallen",
   setKeptTitle: "Was Housekeeper speichert", setKeptHint: "Alles liegt im Speicher von Home Assistant (.storage) und verlässt deine Instanz nicht.",
   setPrivacy: "Housekeeper sendet nichts nach außen, außer der Meldung aufs Handy, wenn du sie einschaltest. Die Auswertung der Datenbank liest nur und merkt sich keine Zustandswerte.",
-  setLinks: "Links",
-  hkUpdateTitle: "Housekeeper-Update", hkUpdateHint: "Die tatsächlich geladene Version und der Stand, den HACS über diese Installation gespeichert hat.",
   hkUpdateLoaded: "Geladen", hkUpdateHacsInstalled: "Von HACS installiert", hkUpdateLatest: "Bei HACS verfügbar", hkUpdateChecked: "HACS zuletzt geprüft",
   hkUpdateCurrent: "Aktuell", hkUpdateCurrentHint: "HACS und die geladene Housekeeper-Version stimmen überein.",
   hkUpdateAvailable: "Update verfügbar", hkUpdateAvailableHint: "HACS kennt eine neuere Housekeeper-Version.",
@@ -1171,9 +1166,8 @@ Object.assign(TEXT.de, {
   hkUpdateBlocked: "Update derzeit nicht installierbar", hkUpdateBlockedHint: "HACS kennt ein Update, kann es aber mit dieser Home-Assistant-Version nicht installieren.",
 });
 Object.assign(TEXT.en, {
-  setTabLook: "Appearance", setTabScan: "Scan and messages", setTabInfo: "Info",
   setReadability: "Readability",
-  unitDays: "days", unitHours: "h", unitPercent: "%", optDefault: "Default {n} · {min}–{max}", optToDefault: "Default", optGroupOutage: "Outages", optGroupOutageHint: "When an outage becomes a finding, how long Housekeeper watches it and from when it counts as off for good. The thresholds must rise; during outages Housekeeper scans extra so that they apply on time.", optGroupOther: "Further thresholds", optGroupSidebar: "Sidebar", optSidebarTitle: "Show entry in the sidebar", optSidebarHint: "Off: Housekeeper disappears from every user's sidebar and stays reachable from the integration page. The page reloads when you save.", optConvDay: "= 1 day",
+  unitDays: "days", unitHours: "h", unitPercent: "%", optDefault: "Default {n}, allowed {min} to {max}", optToDefault: "Set to default", optGroupOutage: "Outages", optGroupOutageHint: "The four times must rise. During outages Housekeeper scans extra so that they apply on time.", optGroupSidebar: "Sidebar", optSidebarTitle: "Show entry in the sidebar", optSidebarHint: "Off: Housekeeper disappears from every user's sidebar and stays reachable from the integration page. The page reloads when you save.", optConvDay: "= 1 day",
   optOutageInfoTitle: "Report after", optOutageInfoHint: "After so many minutes without a state an outage becomes a finding. Before that it is none.",
   optOutageLowTitle: "Wait when in active use", optOutageLowHint: "For so many hours Housekeeper watches an outage that an automation or script that is on uses, before it goes under “Look now”.",
   optOutageMediumTitle: "Wait otherwise", optOutageMediumHint: "For so many hours Housekeeper watches every other outage before rating it.",
@@ -1189,8 +1183,6 @@ Object.assign(TEXT.en, {
   exclLine: "Not counted: {list}.", exclIgnored: "{n} hidden", exclDisabled: "{n} disabled", exclPermanent: "{n} down all the time",
   setKeptTitle: "What Housekeeper stores", setKeptHint: "Everything lives in Home Assistant's storage (.storage) and does not leave your instance.",
   setPrivacy: "Housekeeper sends nothing out, except the message to your phone if you switch it on. The database evaluation only reads and does not remember state values.",
-  setLinks: "Links",
-  hkUpdateTitle: "Housekeeper update", hkUpdateHint: "The version actually loaded and the information HACS has stored about this installation.",
   hkUpdateLoaded: "Loaded", hkUpdateHacsInstalled: "Installed by HACS", hkUpdateLatest: "Available in HACS", hkUpdateChecked: "Last checked by HACS",
   hkUpdateCurrent: "Up to date", hkUpdateCurrentHint: "HACS and the loaded Housekeeper version agree.",
   hkUpdateAvailable: "Update available", hkUpdateAvailableHint: "HACS knows a newer Housekeeper version.",
@@ -1202,26 +1194,24 @@ Object.assign(TEXT.en, {
   hkUpdateBlocked: "Update cannot currently be installed", hkUpdateBlockedHint: "HACS knows an update but cannot install it with this Home Assistant version.",
 });
 Object.assign(TEXT.de, {
-  outageScanShort: "Wie oft ein Ausfall einen zusätzlichen Scan auslöst.", refreshViewsShort: "Hält langsame Datenbank-Ansichten im Hintergrund aktuell.",
   loadGroupTitle: "Belastung kleiner Geräte",
   outageScanTitle: "Scan nach Ausfällen",
   outageScanHint: "Wie oft ein Ausfall einen zusätzlichen Scan auslösen darf. Automatisch: bald nach Erreichen der ersten Stufe, bei langsamen Scans mit größerem Abstand. Höchstens einmal je Scan-Intervall: für langsame Geräte; Ausfälle erscheinen erst mit dem nächsten Scan als Befund. Aus: Ausfälle lösen keinen eigenen Scan aus.",
   outageScan_auto: "Automatisch",
   outageScan_interval: "Höchstens einmal je Scan-Intervall",
   outageScan_off: "Aus",
-  comesGoesGroup: "Sensoren, die kommen und gehen", comesGoesTitle: "Nicht melden, wenn ein Sensor von selbst kommt und geht", comesGoesShort: "Etwa „Online seit“ und „Zuletzt online“, die sich abwechseln.", comesGoesHint: "Ein Sensor ohne Wert, der schon mehrfach wieder einen Wert hatte, ist kein Befund, sondern steht unter „Bekannt“. Aus: Er wird wie jeder andere Sensor ohne Wert gemeldet. Sicherheitsrelevantes wie Wassermelder wird immer gemeldet.",
+  comesGoesTitle: "Nicht melden, wenn ein Sensor von selbst kommt und geht", comesGoesHint: "Ein Sensor ohne Wert, der schon mehrfach wieder einen Wert hatte, ist kein Befund, sondern steht unter „Bekannt“. Aus: Er wird wie jeder andere Sensor ohne Wert gemeldet. Sicherheitsrelevantes wie Wassermelder wird immer gemeldet.",
   refreshViewsTitle: "Langsame Ansichten im Hintergrund erneuern",
   refreshViewsHint: "Hält Zuverlässigkeit, Störungen, Datenbank-Gesundheit und Kosten aktuell, indem die Datenbank im Hintergrund abgefragt wird (alle 30 Minuten bis einmal am Tag), sobald die Ansicht einmal geöffnet wurde. Aus: Sie werden beim Öffnen erneuert, was auf einem kleinen Gerät einige Sekunden dauern kann.",
 });
 Object.assign(TEXT.en, {
-  outageScanShort: "How often an outage starts an extra scan.", refreshViewsShort: "Keeps the slow database views current in the background.",
   loadGroupTitle: "Load on small devices",
   outageScanTitle: "Scan after outages",
   outageScanHint: "How often an outage may start an extra scan. Automatic: soon after the first level is reached, spaced further apart where a scan is slow. At most once per scan interval: for slow devices; outages show up as findings with the next scan. Off: outages start no scan of their own.",
   outageScan_auto: "Automatic",
   outageScan_interval: "At most once per scan interval",
   outageScan_off: "Off",
-  comesGoesGroup: "Sensors that come and go", comesGoesTitle: "Do not report a sensor that comes and goes by itself", comesGoesShort: "Such as “online since” and “last online” that take turns.", comesGoesHint: "A sensor without a value that has had one again several times is no finding but is listed under “Known”. Off: it is reported like any other sensor without a value. What matters for safety, such as leak sensors, is always reported.",
+  comesGoesTitle: "Do not report a sensor that comes and goes by itself", comesGoesHint: "A sensor without a value that has had one again several times is no finding but is listed under “Known”. Off: it is reported like any other sensor without a value. What matters for safety, such as leak sensors, is always reported.",
   refreshViewsTitle: "Refresh slow views in the background",
   refreshViewsHint: "Keeps reliability, storms, database health and costs current by querying the database in the background (every 30 minutes to once a day), once the view has been opened. Off: they refresh when you open them, which can take a few seconds on a small device.",
 });
@@ -1777,10 +1767,18 @@ class StylesMixin {
       h1{font-size:calc(25px*var(--hk-fs,1));font-weight:600;line-height:1.2}.sub{display:block;margin-top:6px;color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1))}
       .btn{min-height:37px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 14px;border-radius:8px;font-weight:600;border:1px solid color-mix(in srgb,var(--hk-text) 24%,var(--hk-border));box-shadow:var(--hk-sh1);background:var(--hk-surface)}.btn:hover{background:var(--hk-soft)}
       .howto{padding:6px 16px 10px}.howto summary{cursor:pointer;color:var(--hk-blue-text);font-weight:600;font-size:calc(12.5px*var(--hk-fs,1));padding:4px 0}.howto .factnote{margin:4px 0 0;padding:0}
-      .setband{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:12px 16px;margin-bottom:14px}.setband .grow{flex:1}.bandbit{display:grid;gap:1px}.bandbit small{color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1))}.bandbit b{font-size:calc(14px*var(--hk-fs,1))}
+      .setpage{display:grid;grid-template-columns:236px minmax(0,1fr);gap:24px;align-items:start}.spnav{position:sticky;top:var(--fx-top,80px);max-height:calc(100vh - var(--fx-top,80px) - 12px);overflow:auto;display:flex;flex-direction:column;gap:12px}.spgrp{display:flex;flex-direction:column;gap:2px}.spgrp+.spgrp{border-top:1px solid var(--hk-border);padding-top:12px}.spgrp h2{margin:0;padding:4px 12px;font-size:calc(12px*var(--hk-fs,1));font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+      .spitem{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:4px 12px;border:0;border-radius:10px;background:none;color:var(--hk-text);font:inherit;text-align:left;cursor:pointer}.spitem:hover{background:color-mix(in srgb,var(--hk-text) 8%,transparent)}.spitem:focus-visible,.spback:focus-visible,.spfold>summary:focus-visible{outline:2px solid var(--hk-blue);outline-offset:-2px}.spitem .n{flex:1;min-width:0;overflow-wrap:anywhere}.spitem ha-icon{flex:none;--mdc-icon-size:16px}.spitem small,.spitem .go,.spitem .pill,.spback{display:none}
+      .spbody{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;min-width:0}.spbody .panel{margin:0}.spbody .stack{gap:18px}.sptitle h2{margin:0;font-size:calc(21px*var(--hk-fs,1));font-weight:650}.sptitle p{margin:3px 0 0;color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1))}.spbody .row-text small,.spbody .row-text strong{overflow:visible;white-space:normal;text-overflow:clip}.spbody .modefoot ha-icon{flex:none}.spbody [data-scan-phase] .bar{margin:6px 0 0}.spbody [data-scan-phase] .bar i{background:var(--hk-blue)}button.modeopt{width:100%;color:inherit;font:inherit;text-align:left}
+      .sppair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;align-items:start}.oprow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;align-items:center;padding:13px 16px}.oprow+.oprow{border-top:1px solid var(--hk-border)}.oprow strong{display:block;font-size:calc(14px*var(--hk-fs,1))}.oprow small{display:block;margin-top:2px;max-width:74ch;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1));line-height:1.45}.opctl{display:grid;grid-template-columns:88px minmax(34px,auto);gap:8px;align-items:center}.opctl input{width:88px;text-align:right}.opctl span{color:var(--hk-muted)}.opstd{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;font-size:calc(12px*var(--hk-fs,1));color:var(--hk-muted)}.opstd em{font-style:normal}.opstd em:empty,.opstd button[hidden]{display:none}.opstd button{border:0;background:none;padding:0;color:var(--hk-blue-text);font:inherit;font-weight:600;cursor:pointer}
+      .opsteps{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:14px 16px 16px;border-bottom:1px solid var(--hk-border)}.opsteps span{border-top:6px solid var(--c);padding-top:7px;font-size:calc(12px*var(--hk-fs,1));color:var(--hk-muted)}.opsteps b{display:block;color:var(--hk-text);font-size:calc(14px*var(--hk-fs,1))}.spsave{position:sticky;bottom:12px;z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 16px;background:var(--hk-surface);border:1px solid var(--hk-border);border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.22)}.spsave[hidden]{display:none}.spsave>span{flex:1 1 200px}.spsave small{display:block;color:var(--hk-muted)}.spsave small.bad{color:var(--hk-red);font-weight:600}
+      .sphead{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;padding:18px}.sphead+.row{border-top:1px solid var(--hk-border)}.sphead .logo{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:var(--hk-blue-solid);color:var(--hk-on,#fff)}.sphead .logo ha-icon{--mdc-icon-size:30px}.sphead h2{margin:0;font-size:calc(22px*var(--hk-fs,1))}.sphead p{margin:3px 0 0;color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1))}.sphead>div{flex:1 1 260px;min-width:0}.sptext{margin:0;padding:14px 16px;line-height:1.5}.spgive{display:grid;gap:8px;width:230px;padding:0 16px 16px;box-sizing:content-box}.spgive .btn{justify-content:flex-start;width:100%;text-decoration:none}
+      .spfold{border-top:1px solid var(--hk-border);padding:0 16px}.spfold:first-child{border-top:0}.spfold>summary{display:flex;align-items:center;gap:6px;min-height:44px;cursor:pointer;font-weight:600;font-size:calc(13px*var(--hk-fs,1));color:var(--hk-blue-text)}.spfold>summary::before{content:"";flex:none;width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s}.spfold[open]>summary::before{transform:rotate(45deg)}.spfold .viewcmp,.spfold>.viewchips{margin:0 0 14px}.spfold>.btn{margin:0 0 14px}
+      @media(min-width:871px){.spitem[aria-current=page],.spitem[aria-current=page]:hover{background:var(--hk-blue-solid);color:var(--hk-on,#fff);font-weight:500}}
+      @media(max-width:870px){.setpage{display:block}.setpage:not(.open) .spbody,.setpage.open .spnav{display:none}.main:has(.setpage.open) .heading{display:none}.spback{display:inline-flex;justify-self:start;align-items:center;min-height:44px;padding:0 8px 0 0;border:0;background:none;color:var(--hk-blue-text);font:inherit;font-weight:600;cursor:pointer}.spnav{position:static;max-height:none;overflow:visible}.spgrp,.spgrp+.spgrp{gap:0;padding:0;border:1px solid var(--hk-border);border-radius:14px;background:var(--hk-surface);box-shadow:var(--hk-sh1);overflow:hidden}.spgrp h2{padding:12px 14px 6px}.spitem{min-height:58px;padding:7px 14px;border-top:1px solid var(--hk-border);border-radius:0}.spitem small{display:block;margin-top:1px;color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1))}.spitem .go{display:inline-flex;color:var(--hk-muted)}.spitem .pill{display:inline-block}.spbody .btn,.spbody .chip,.opstd button{min-height:44px}.oprow:not(.sw){grid-template-columns:minmax(0,1fr)}.opsteps{grid-template-columns:1fr 1fr}.spgive{width:auto;box-sizing:border-box}}
       .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px;padding:14px 16px}.tilebtn{display:grid;gap:8px;justify-items:start;align-content:start;padding:10px;border:1px solid var(--hk-border);border-radius:12px;background:var(--hk-surface);text-align:left;font-weight:600}.qtype{margin:0 0 12px}.navtiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}.taskgrid .taskcard.on{border-color:var(--hk-blue);background:color-mix(in srgb,var(--hk-blue) 9%,var(--hk-surface));box-shadow:0 0 0 1px var(--hk-blue),var(--hk-sh2)}.taskgrid .taskcard.on strong{color:var(--hk-blue-text)}.taskgrid .taskcard.off{opacity:.6;cursor:default}.taskgrid .taskcard.off:hover{transform:none;box-shadow:var(--hk-sh1)}.setpill{gap:6px;flex-wrap:wrap}.schemetiles{grid-template-columns:repeat(auto-fill,minmax(max(112px,calc((100% - 32px - 32px)/5)),1fr));gap:8px;padding:12px 16px}.schemetiles .tilebtn{gap:6px;padding:6px;font-size:.86em;border-radius:10px}.schemeprev{display:grid;gap:5px;width:100%;box-sizing:border-box;padding:6px;border:1px solid;border-radius:7px}.sp-card{display:grid;grid-template-columns:12px 1fr;grid-template-rows:auto auto;gap:3px 6px;align-items:center;padding:5px;border:1px solid;border-radius:5px}.sp-card b{grid-row:1/3;width:12px;height:12px;border-radius:50%}.sp-card i{display:block;height:4px;border-radius:2px}.sp-row{display:flex;align-items:center;gap:4px}.sp-row em{width:7px;height:7px;border-radius:50%}.sp-row u{margin-left:auto;width:26px;height:9px;border-radius:5px}.tilebtn[aria-pressed=true]>span:last-child:before{content:"\\2713";margin-right:.4em;color:var(--hk-blue-text)}.tilebtn ha-icon{color:var(--hk-blue-text)}.tilebtn:hover{border-color:var(--hk-blue)}.tilebtn[aria-pressed=true]{border-color:var(--hk-blue-solid);box-shadow:0 0 0 2px color-mix(in srgb,var(--hk-blue) 35%,transparent)}
       .mini{display:flex;gap:4px;width:100%;height:38px;padding:5px;border:1px solid;border-radius:8px}.mini i{flex:1;border-radius:4px}.mini b{width:16px;border-radius:4px}
-      .optgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;padding:6px 16px 14px}.optgrid4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.optgroup{padding:14px 16px 0}.optgroup h3{margin:0;font-size:calc(14px*var(--hk-fs,1));color:var(--hk-muted);font-weight:600}.optgroup p{margin:4px 0 0;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.optcard{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border:1px solid var(--hk-border);border-radius:12px;min-width:0}.optcard p{margin:0;flex:1;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1));line-height:1.45}.unitrow{display:flex;align-items:center;gap:8px;margin-top:6px}.unitrow input{width:92px}.unitrow span,.unitrow em{color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1))}.unitrow em{font-style:normal;margin-left:auto}.optfoot{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--hk-border);padding-top:6px;color:var(--hk-muted);font-size:calc(11.5px*var(--hk-fs,1))}.optreset{border:0;background:none;padding:0;color:var(--hk-blue-solid);font:inherit;cursor:pointer}.optreset[hidden]{display:none}@media(min-width:1000px){.optgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.optgrid4{grid-template-columns:repeat(4,minmax(0,1fr))}}.savebar{border-bottom:0;border-top:1px solid var(--hk-border)}.quietreset{grid-template-columns:1fr auto}a.row{text-decoration:none}
+      .unitrow{display:flex;align-items:center;gap:8px;margin-top:6px}.unitrow input{width:92px}.unitrow span,.unitrow em{color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1))}.unitrow em{font-style:normal;margin-left:auto}.savebar{border-bottom:0;border-top:1px solid var(--hk-border)}.quietreset{grid-template-columns:1fr auto}a.row{text-decoration:none}
       .sharebar{display:block;height:6px;border-radius:3px;background:var(--hk-soft);overflow:hidden;margin-top:4px}.sharebar i{display:block;height:100%;background:var(--hk-blue-solid)}
       .recchoice{display:inline-flex;align-items:center;gap:6px;font-size:calc(12px*var(--hk-fs,1));color:var(--hk-muted)}.recwarn{flex:1 1 100%;order:9;color:var(--hk-muted)}
       .selcount{display:inline-flex;align-items:center;min-height:30px;box-sizing:border-box;padding:4px 10px;border:1px solid color-mix(in srgb,var(--hk-blue-solid) 28%,var(--hk-border));border-radius:999px;background:color-mix(in srgb,var(--hk-blue-solid) 10%,var(--hk-surface));color:var(--hk-blue-text);font-size:calc(12px*var(--hk-fs,1));font-weight:700;white-space:nowrap}.selpill{cursor:pointer;gap:6px;font-family:inherit}.selpill ha-icon{--mdc-icon-size:15px}.selpill:hover{border-color:var(--hk-blue-solid)}.selpill[aria-pressed="true"]{background:var(--hk-blue-solid);border-color:var(--hk-blue-solid);color:var(--hk-on,#fff)}.selpill.over{border-color:var(--hk-red,#b3261e);background:color-mix(in srgb,var(--hk-red,#b3261e) 10%,var(--hk-surface));color:var(--hk-red,#b3261e)}.selpill:focus-visible{outline:2px solid var(--hk-blue);outline-offset:2px}
@@ -1796,7 +1794,7 @@ class StylesMixin {
       .tile{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:var(--hk-blue);background:color-mix(in srgb,var(--hk-blue) 13%,transparent);flex:none}
       .tile.ok{color:var(--hk-green);background:color-mix(in srgb,var(--hk-green) 14%,transparent)}.tile.warn{color:var(--hk-amber);background:color-mix(in srgb,var(--hk-amber) 15%,transparent)}.tile.red{color:var(--hk-red);background:color-mix(in srgb,var(--hk-red) 13%,transparent)}.tile.mute{color:var(--hk-gray);background:color-mix(in srgb,var(--hk-gray) 15%,transparent)}.tile.violet{color:var(--hk-violet);background:color-mix(in srgb,var(--hk-violet) 14%,transparent)}
       .grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,.8fr);gap:14px;align-items:start}.stack{display:grid;gap:14px}.apbar i{background:var(--hk-amber)}.apact{flex:none;padding-right:8px}.rowslot{width:34px;height:34px}.rowwrap>.row{flex:1;min-width:0;border-bottom:0}.aphint{color:var(--hk-blue)}.apmanual,.apbtns{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.linkpill{border:0;cursor:pointer;font:inherit}.linkpill:hover{filter:brightness(.94)}.apmanual{padding:12px 16px}.panelhead .apmanual{padding:0}@media(max-width:900px){.panelhead:has(>.apmanual){flex-wrap:wrap}.panelhead>.apmanual{flex:1 1 100%}.panelhead>.apmanual>*{flex:1 1 100%}}.apmore .fold+.fold{border-top:1px solid var(--hk-border)}.apmore .foldbody{margin:0;border-left:0;border-top:1px solid var(--hk-border);background:var(--hk-soft)}.apmore .foldbody .row:last-of-type{border-bottom:0}.apmore .foldbody .factnote{margin:0;padding:10px 16px 12px;border-top:1px solid var(--hk-border)}.apmore .row .unitrow{margin:0}.foldhead:focus-visible{outline-offset:-2px}.evtable th{padding:9px 16px;text-align:left;font-weight:600;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.apbtns{margin-left:auto}.aprow .apbar{flex:none;width:90px;max-width:none;margin:0}.aptags{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}.apchips{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px;border-bottom:1px solid var(--hk-border);background:var(--hk-soft)}.aprow[data-rowtone="warn"]{box-shadow:inset 3px 0 0 var(--hk-amber)}.planrow[data-rowtone="red"]{box-shadow:inset 3px 0 0 var(--hk-red,#b3392f)}.planrow[data-rowtone="warn"]{box-shadow:inset 3px 0 0 var(--hk-amber)}.planfilter{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px}
-      .panel{border:1px solid var(--hk-border);border-radius:12px;background:var(--hk-surface);overflow:hidden}.panelhead{min-height:56px;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--hk-border)}.aboutintro{padding:12px 16px;border-bottom:1px solid var(--hk-border);color:var(--hk-muted)}.aboutintro p{margin:0}.aboutintro p+p{margin-top:6px}.aboutintro strong{color:var(--hk-text)}
+      .panel{border:1px solid var(--hk-border);border-radius:12px;background:var(--hk-surface);overflow:hidden}.panelhead{min-height:56px;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--hk-border)}
       .panelhead h2{font-size:calc(15px*var(--hk-fs,1));font-weight:600}.panelhead p{margin-top:3px;color:var(--hk-muted);font-size:calc(11px*var(--hk-fs,1))}
       .link{display:inline-flex;align-items:center;gap:4px;padding:4px;border:0;color:var(--hk-blue-text);background:transparent;font-size:calc(12px*var(--hk-fs,1));font-weight:600}
       .row{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr);grid-auto-flow:column;grid-auto-columns:auto;align-items:center;gap:12px;padding:12px 16px;border:0;border-bottom:1px solid var(--hk-border);background:transparent;color:inherit;text-align:left}.row:last-child{border-bottom:0}.row:hover{background:var(--hk-soft)}
@@ -1978,7 +1976,6 @@ class StylesMixin {
       .pagebar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.pb-left,.pb-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1))}.pb-right{margin-left:auto}.pagebar .btn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.pagebar ha-icon{--mdc-icon-size:18px}.pagebar ha-icon.spin{animation:hkspin 1s linear infinite}@keyframes hkspin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.pagebar ha-icon.spin{animation:none}}
       .navtiles.compact{grid-template-columns:repeat(auto-fit,minmax(max(200px,calc(100%/var(--cols,4) - 12px)),1fr));grid-auto-rows:1fr;gap:10px}.navtiles.compact .taskcard{display:grid;grid-template-columns:38px 1fr;grid-template-rows:auto auto auto auto;column-gap:14px;row-gap:3px;align-content:center;align-items:center;padding:10px 8px 10px 16px}.navtiles.compact .taskcard>ha-icon{grid-row:1 / span 4;margin:0}.navtiles.compact .taskcard>.navfacts{grid-column:2;display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;margin-top:4px;min-height:54px;min-width:0}.navtiles.compact .taskcard>.navfacts .pill{flex:none;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere}.navtiles.fixed .taskcard>small{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(min-width:641px){.navtiles.compact.five{grid-template-columns:repeat(6,minmax(0,1fr))}.navtiles.compact.five .taskcard{grid-column:span 2}.navtiles.compact.five .taskcard:nth-child(n+4){grid-column:span 3}}@media(max-width:640px){.navtiles.compact .taskcard>.navfacts{flex-wrap:wrap;min-height:0}.navtiles.compact .taskcard>.navfacts:empty{display:none}}.navtiles.compact .taskcard>strong{grid-column:2;grid-row:1}.navtiles.compact .taskcard>.setpill{grid-column:2;grid-row:2;flex-wrap:wrap;gap:6px;min-height:0;justify-self:start}.navtiles.compact .taskcard>.setpill:empty{display:none}.navtiles.compact .taskcard>.setpill.slot:empty{display:flex;min-height:24px}.navtiles.compact .taskcard>small{grid-column:2;grid-row:3}
       @media(max-width:640px){.navtiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.navtiles .taskcard{grid-template-rows:auto auto;padding:10px}.navtiles .taskcard>ha-icon,.navtiles .taskcard>small{display:none}.navtiles.compact{grid-template-columns:repeat(2,minmax(0,1fr))}.navtiles.compact .taskcard{grid-template-columns:1fr}.navtiles.compact .taskcard>strong,.navtiles.compact .taskcard>.setpill,.navtiles.compact .taskcard>.navfacts{grid-column:1}.toolbar.nosel [data-fsel-clear],.toolbar.nosel [data-sel-clear],.toolbar.nosel [data-sel-only],.toolbar.nosel .fbtns{display:none}}
-      .setgrid3{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:860px){.setgrid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
       .hkmodal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(10,14,20,.55)}.hkdialog{width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;border:1px solid var(--hk-border);border-radius:16px;background:var(--hk-surface);box-shadow:0 14px 40px rgba(0,0,0,.35)}.hkdialog .dhead{padding:16px 18px 4px}.hkdialog .dhead h2{margin:0}.hkdialog .dbody{display:grid;gap:12px;padding:10px 18px 14px}.hkdialog .dbody label{display:block;margin-bottom:4px;font-weight:600;font-size:calc(12.5px*var(--hk-fs,1))}.hkdialog .dbody input[type=text],.hkdialog .dbody input[type=datetime-local],.hkdialog .dbody textarea{width:100%;box-sizing:border-box}.hkdialog .dfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid var(--hk-border);background:var(--hk-soft)}.hkdialog .dbtns,.logsuggest .dbtns{display:flex;gap:8px;margin-left:auto}.hkdialog .dquestion{font-weight:600}.hkdialog .danger-t{color:var(--hk-red)}.notechips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.notechips .chip{cursor:pointer}.notetwo{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.notetwo{grid-template-columns:1fr}}
       
       .actgrp{margin:6px 0 -4px;color:var(--hk-muted);font-size:calc(11.5px*var(--hk-fs,1));font-weight:700;letter-spacing:.05em;text-transform:uppercase}
@@ -2033,7 +2030,7 @@ class StylesMixin {
       .optswitch.serrweekly{margin:12px 16px}
       .mcplog tr.undone td{opacity:.55}.logwhat{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;min-width:0}.logwhat code{overflow-wrap:anywhere}.logwhat small,.logn{color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1))}.logdetail{padding:4px 0 8px}.logdetail small{color:var(--hk-muted)}.logdetail pre{margin:4px 0 0;padding:8px 10px;border-radius:8px;background:var(--hk-soft);font-size:calc(12px*var(--hk-fs,1));overflow:auto}.mcpbulk{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid var(--hk-border);font-size:calc(13px*var(--hk-fs,1));color:var(--hk-muted)}.mcprow select,.mcpbulk select{font:inherit;padding:4px 8px;border-radius:8px;border:1px solid var(--hk-border);background:var(--hk-card,transparent);color:var(--hk-text)}
       .sphone{cursor:pointer}.snote{padding:10px 16px;border-top:1px solid var(--hk-border)}.stest{border-top:1px solid var(--hk-border);border-bottom:1px solid var(--hk-border)}.fcoffer.stest small{font-weight:400;color:var(--hk-muted);line-height:1.5}.stest .btn{display:inline-flex;gap:6px;align-items:center}
-      .mcprow .row-text small{white-space:normal;overflow:visible;text-overflow:clip}.mcprow .seg{flex-wrap:nowrap;justify-content:flex-end}@media(max-width:640px){.mcprow .seg{grid-column:1/-1;grid-row:2;justify-content:flex-start;padding-left:52px}}.mcpneeds{color:var(--hk-amber)}.mcpnote{display:flex;gap:10px;align-items:flex-start;margin:12px 16px;padding:10px 12px;border-radius:10px;background:var(--hk-soft);font-size:calc(13px*var(--hk-fs,1));line-height:1.5}.mcpnote ha-icon{--mdc-icon-size:18px;flex:none;margin-top:1px;color:var(--hk-muted)}.mcpcalls{margin-left:8px;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1));font-weight:400}.mcphow .mcpsteps{display:grid;gap:8px;margin:6px 0 0;padding-left:20px;font-size:calc(13px*var(--hk-fs,1));line-height:1.6}.mcpchip{display:inline-block;margin:1px 2px;padding:1px 7px;border-radius:6px;background:var(--hk-soft);border:1px solid var(--hk-border);font-size:calc(12px*var(--hk-fs,1))}
+      .mcprow .row-text small{white-space:normal;overflow:visible;text-overflow:clip}.mcprow .seg{flex-wrap:nowrap;justify-content:flex-end}@media(max-width:640px){.mcprow .seg{grid-column:1/-1;grid-row:2;justify-content:flex-start;padding-left:52px}}.mcpneeds{color:var(--hk-amber)}.mcpnote{display:flex;gap:10px;align-items:flex-start;margin:12px 16px;padding:10px 12px;border-radius:10px;background:var(--hk-soft);font-size:calc(13px*var(--hk-fs,1));line-height:1.5}.mcpnote ha-icon{--mdc-icon-size:18px;flex:none;margin-top:1px;color:var(--hk-muted)}.mcpcalls{margin-left:8px;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1));font-weight:400}.mcpsteps{display:grid;gap:8px;margin:6px 0 0;padding-left:20px;font-size:calc(13px*var(--hk-fs,1));line-height:1.6}.mcpchip{display:inline-block;margin:1px 2px;padding:1px 7px;border-radius:6px;background:var(--hk-soft);border:1px solid var(--hk-border);font-size:calc(12px*var(--hk-fs,1))}
       .statusopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}.statusopt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--hk-border);border-radius:10px;cursor:pointer;background:var(--hk-surface)}.statusopt.on{border-color:var(--hk-blue-solid);box-shadow:0 0 0 1px var(--hk-blue-solid)}.actionarea{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:8px 14px 12px;padding:14px 16px;border:1px solid var(--hk-border);border-radius:12px;background:color-mix(in srgb,var(--hk-soft) 55%,var(--hk-surface))}.actionarea.excform{border-top:1px solid var(--hk-border)}.actionarea .acthead{display:flex;align-items:center;justify-content:space-between;gap:8px}.actionarea .acthead strong{font-size:calc(15px*var(--hk-fs,1))}.actionarea .mbtns{display:flex;justify-content:flex-end;gap:8px;padding-top:12px;border-top:1px solid var(--hk-border)}.actionarea .statusrow select{flex:0 1 auto}.actionarea input:focus-visible{outline:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--hk-blue) 35%,transparent)}.actionarea .excgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 16px;align-items:start}.actionarea .mbtns .btn{flex:none}.actionarea .statusopt{padding:8px 10px}.actionarea .statusopts{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
       .statusopt input{margin:3px 0 0;flex:none}.statusopt .stico{display:inline-flex;align-items:center;justify-content:center;flex:none;width:34px;height:34px;border-radius:10px;background:var(--hk-soft);color:var(--hk-muted);font-style:normal}.statusopt.green .stico{background:color-mix(in srgb,var(--hk-green) 14%,var(--hk-surface));color:var(--hk-green)}.statusopt.amber .stico{background:color-mix(in srgb,var(--hk-amber) 18%,var(--hk-surface));color:var(--hk-amber)}.statusopt.green.on{border-color:var(--hk-green);box-shadow:0 0 0 1px var(--hk-green)}.statusopt.amber.on{border-color:var(--hk-amber);box-shadow:0 0 0 1px var(--hk-amber)}.statusopt span{display:grid;gap:2px;min-width:0}.statusopt small{color:var(--hk-muted);font-size:12.5px;white-space:normal}.statusform{display:grid;gap:10px}.statusrow{display:flex;gap:8px;flex-wrap:wrap}.statusrow input{flex:1 1 220px;min-width:0}.reasonchips{display:flex;gap:6px;flex-wrap:wrap}.reasonchips .btn{font-size:12.5px;padding:2px 10px}.statusform .mbtns{display:flex;gap:8px;justify-content:flex-end}.finding .polform.statusform{grid-template-columns:minmax(0,1fr);align-items:stretch}.menuitem span{display:grid;text-align:left}.menuitem small{color:var(--hk-muted);font-size:12px}.fbtns .btn.ha{background:none;box-shadow:none;border-color:var(--hk-border)}
       .ovsay p .headlink{text-decoration:underline;text-decoration-thickness:2px;text-decoration-color:color-mix(in srgb,currentColor 25%,transparent);text-underline-offset:5px}.todogrp{display:flex;gap:8px;align-items:center}.foldhd small{text-transform:none;letter-spacing:0;font-weight:400;margin-left:6px}.todogrp.red{color:var(--hk-red)}.relpills{display:flex;flex-wrap:wrap;gap:4px;max-width:240px}.btctl .btn.miss,.btn.quiet.miss{border:1px dashed color-mix(in srgb,var(--hk-amber) 60%,var(--hk-border));padding:2px 8px;gap:4px}@media(max-width:560px){.listbar{gap:8px}.listbar>input{flex:1 1 100%}.listbar .sortgroup{flex:1 1 calc(100% - 120px);min-width:0;margin-left:0}.listbar .sortgroup select{flex:1 1 auto}.listbar-actions{flex:none;margin-left:0}}@media(max-width:640px){.tablewrap.lt.objs tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:10px 12px}.tablewrap.lt.objs td{display:block;padding:0;border:0;margin:0}.tablewrap.lt.objs td.selcol{flex:0 0 24px;width:24px;min-width:24px;max-width:24px}.tablewrap.lt.objs td:nth-child(2){flex:1 1 calc(100% - 44px);min-width:0}.tablewrap.lt.objs td:nth-child(n+3){display:inline-flex;align-items:center;gap:6px;font-size:calc(12px*var(--hk-fs,1));color:var(--hk-muted)}.tablewrap.lt.objs td:nth-child(3){margin-left:32px}.tablewrap.lt.objs tr:has(>td.selcol:first-child:not(:last-child)){position:relative;padding-left:44px}.tablewrap.lt.objs tr:has(>td.selcol:first-child:not(:last-child))>td.selcol:first-child{position:absolute;left:12px;top:12px}.tablewrap.lt.objs tr:has(>td.selcol:first-child:not(:last-child))>td:nth-child(2){flex:1 1 100%}.tablewrap.lt.objs tr:has(>td.selcol:first-child:not(:last-child))>td:nth-child(3){margin-left:0}.tablewrap.lt.objs td.selcol:first-child .selbox{margin:0}.tablewrap.lt.objs td[data-label]::before{display:none}.tablewrap.lt.objs .agestamp{display:none}}.levelsrow .row-text small{white-space:normal;overflow:visible;text-overflow:clip}.row.zero{opacity:.75;cursor:default}.row.zero:hover{background:none}.todogrp .todofold{display:inline-flex;align-items:center;gap:8px;padding:0;border:0;background:none;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}.todogrp .todofold ha-icon{--mdc-icon-size:16px;margin-left:-2px}.todogrp.care{margin-top:18px;margin-bottom:10px;padding-top:12px;border-top:1px solid var(--hk-border)}.whygroups{display:grid;gap:4px;margin-bottom:10px}.whygroups p{margin:0}.why-red{color:var(--hk-red)}.why-open{color:var(--hk-amber)}.why-care{color:var(--hk-muted)}
@@ -2175,7 +2172,7 @@ class StylesMixin {
       .fxq h3,.fxev h3{margin:0 0 3px;font-size:calc(12px*var(--hk-fs,1));font-weight:600;color:var(--hk-muted)}.fxq p{margin:0;font-size:calc(14px*var(--hk-fs,1));line-height:1.45;overflow-wrap:anywhere}.fxq p+p{margin-top:4px}.fxexact{color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1))}
       .fxdo{display:grid;gap:10px;padding:14px;border:1px solid color-mix(in srgb,var(--hk-blue) 30%,var(--hk-border));border-radius:12px;background:color-mix(in srgb,var(--hk-blue) 8%,var(--hk-surface))}.fxdo p{margin:0;font-size:calc(12.5px*var(--hk-fs,1));line-height:1.45}.fxdo .btn{justify-content:center;white-space:normal}.fxdo>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
       .fxmembers{border-top:1px solid var(--hk-border)}.fxfl{border-top:1px solid var(--hk-border)}.fxfl summary{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;cursor:pointer;font-size:calc(13px*var(--hk-fs,1));font-weight:600;list-style:none}.fxfl summary::-webkit-details-marker{display:none}.fxfl[open] summary ha-icon{transform:rotate(180deg)}.fxfl button{display:flex;justify-content:space-between;gap:12px;width:100%;padding:7px 16px;border:0;background:none;color:inherit;font:inherit;font-size:calc(12.5px*var(--hk-fs,1));text-align:left;cursor:pointer}.fxfl button:hover{background:var(--hk-soft)}.fxfl button span:last-child,.fxfl p{color:var(--hk-muted)}.fxfl p{margin:0;padding:7px 16px;font-size:calc(12.5px*var(--hk-fs,1))}.fxfl>:last-child{margin-bottom:8px}
-      .fxall{display:flex;justify-content:space-between;align-items:center;width:100%;padding:13px 16px;border:0;border-top:1px solid var(--hk-border);background:none;color:var(--hk-blue-text);font:inherit;font-size:calc(13px*var(--hk-fs,1));font-weight:600;cursor:pointer}.fxall:hover{background:var(--hk-soft)}.fxset{display:grid;gap:10px;margin:4px 16px 12px}.fxset p{margin:0;color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1))}
+      .fxall{display:flex;justify-content:space-between;align-items:center;width:100%;padding:13px 16px;border:0;border-top:1px solid var(--hk-border);background:none;color:var(--hk-blue-text);font:inherit;font-size:calc(13px*var(--hk-fs,1));font-weight:600;cursor:pointer}.fxall:hover{background:var(--hk-soft)}
       .fxkinds .k{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 12px;align-items:center;width:100%;padding:10px 16px;border:0;border-top:1px solid var(--hk-border);background:none;color:inherit;font:inherit;font-size:calc(14px*var(--hk-fs,1));text-align:left;cursor:pointer}.fxkinds .k:hover{background:var(--hk-soft)}.fxkinds .k[aria-pressed=true]{background:color-mix(in srgb,var(--hk-blue) 11%,var(--hk-surface));box-shadow:inset 3px 0 0 var(--hk-blue)}.fxkinds .k b{font-size:calc(18px*var(--hk-fs,1));font-variant-numeric:tabular-nums}.fxkinds .ovbuild{margin:0;padding:10px 16px 14px;border-top:1px solid var(--hk-border)}.fxkinds .panelhead p{margin:2px 0 0}.fxkinds .k:has(.spark){grid-template-columns:minmax(0,1fr) 76px 44px 30px}.fxkinds .k .spark{display:block;overflow:visible;grid-column:2;grid-row:1;width:100%;height:24px;margin:0}.fxkinds .k:has(.spark) b{grid-column:3;grid-row:1;min-width:26px;text-align:right}.fxkinds .k .spark-cap{grid-column:4;grid-row:1;margin:0;text-align:right;white-space:nowrap}.fxkinds .k .ibar{grid-column:1/-1;margin:0;height:5px}
       .fxstep{display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px;align-items:center;padding:14px 16px}.fxstep .btn{grid-column:1/-1;justify-content:center;white-space:normal}.fxstep :is(strong,small),.fxwatched small{white-space:normal}.fxhint,.fxwatched{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:9px 16px;border:0;border-top:1px solid var(--hk-border);background:none;color:inherit;font:inherit;font-size:calc(13px*var(--hk-fs,1));text-align:left;cursor:pointer}.fxhint:first-child{border-top:0}.fxhint span{flex:1;min-width:0}.fxhint ha-icon{flex:none;color:var(--hk-muted);--mdc-icon-size:18px}.fxwatched{gap:12px}.fxhint:hover,.fxwatched:hover{background:var(--hk-soft)}:is(.fxhint,.fxwatched):focus-visible{outline:2px solid var(--hk-blue);outline-offset:-2px}
       .fxhead{position:relative;flex-wrap:wrap}.fxhead .listbar{position:relative;flex:0 0 auto;flex-wrap:nowrap;align-items:center;justify-content:flex-end;gap:6px;padding:0;border:0}.fxhead .listbar>input{flex:0 1 200px}.fxpage.table .fxhead .listbar,.fxhead:has(.filterchips) .listbar{flex:1 1 100%;flex-wrap:wrap}.fxhead .filterchips{order:10;flex:1 1 100%}
@@ -4439,7 +4436,7 @@ class FindingsListMixin {
 }
 
 Object.assign(TEXT.de, {
-  pagesSect: "Seiten", pagesHint: "„Neu“ zeigt zuerst, was zu tun ist, und daneben die Einzelheiten. „Klassisch“ bringt die bisherigen Seiten mit Kacheln und Tabellen zurück.", pagesFor: "Gilt für:", fxSet_new: "Neu", fxSet_classic: "Klassisch",
+  pagesSect: "Seiten", fxSet_new: "Neu", fxSet_classic: "Klassisch",
   fxOpen: "{n} offene Punkte", fxOpen1: "1 offener Punkt", fxAllFine: "Alles in Ordnung", fxNewSince: "{n} neu oder schlechter seit {date}", fxPoints: "{n} Punkte, das Wichtigste zuerst", fxPoints1: "1 Punkt", fxNoPoints: "Keine offenen Punkte", fxTodo: "Zu tun", fxNothing: "Nichts zu tun", fxNothingQuiet: "{n} Ausfälle sind noch frisch. Housekeeper wartet noch ab.", fxNothingQuiet1: "1 Ausfall ist noch frisch. Housekeeper wartet noch ab.",
   fxLv_now: "Etwas, das du brauchst, funktioniert nicht", fxLv_soon: "Kaputt, aber im Alltag merkst du wenig", fxLv_whenever: "Stört gerade nicht",
   fxPick: "Auswählen", fxNamesMore: "{names} und {n} weitere", fxBundle: "{n} × {kind}", fxCheckAll: "Gesammelt prüfen", fxCheckAllHint: "Du siehst alle zusammen und entscheidest einmal für alle oder einzeln.", fxDecide: "Behandeln",
@@ -4447,7 +4444,7 @@ Object.assign(TEXT.de, {
   fxDoHint: "Öffnet die Seite „Beheben“. Geändert wird erst, was du dort bestätigst.", fxLaterHint: "30 Tage zurückstellen", fxFallsOut: "Hängt daran ({n})", fxMoreN: "und {n} weitere", fxAll: "Alle Einzelheiten",
 });
 Object.assign(TEXT.en, {
-  pagesSect: "Pages", pagesHint: "“New” shows first what to do, with the details beside it. “Classic” brings back the previous pages with tiles and tables.", pagesFor: "Applies to:", fxSet_new: "New", fxSet_classic: "Classic",
+  pagesSect: "Pages", fxSet_new: "New", fxSet_classic: "Classic",
   fxOpen: "{n} open points", fxOpen1: "1 open point", fxAllFine: "Everything is fine", fxNewSince: "{n} new or worse since {date}", fxPoints: "{n} points, the most important first", fxPoints1: "1 point", fxNoPoints: "No open points", fxTodo: "To do", fxNothing: "Nothing to do", fxNothingQuiet: "{n} outages are still recent. Housekeeper is waiting for now.", fxNothingQuiet1: "1 outage is still recent. Housekeeper is waiting for now.",
   fxLv_now: "Something you need does not work", fxLv_soon: "Broken, but you hardly notice it day to day", fxLv_whenever: "Not in the way right now",
   fxPick: "Select", fxNamesMore: "{names} and {n} more", fxBundle: "{n} × {kind}", fxCheckAll: "Check together", fxCheckAllHint: "You see all of them together and decide once for all or one by one.", fxDecide: "Handle",
@@ -5858,14 +5855,275 @@ Object.assign(TEXT.en, {
   goneGroup_device: "Devices", goneGroup_entity: "Entities", goneGroup_automation: "Automations", goneGroup_statistics: "Statistics", goneGroup_backup: "Backups",
 });
 
-// SettingsMixin: methods of the panel element, mixed into the class in 99-register.js.
-class SettingsMixin {
-  infoText() {
-    const m = this.data?.meta || {};
-    return [`HA Housekeeper ${m.version || "?"}`, `Home Assistant ${m.ha_version || "?"}`, `${this.t("lastScan")}: ${m.scanned_at || "-"}`,
-      `${this.t("objects")}: ${m.object_count ?? "-"}`, `${this.t("findings")}: ${this.data ? this.data.findings.filter(f => !f.ignored).length : "-"}`].join("\n");
+// SettingsPagesMixin: the settings as pages behind a grouped sidebar; on a phone the sidebar is a list and a page stands alone.
+// Mixed into the panel in 99-register.js.
+// Addresses and jumps from before the settings had pages.
+const SETTINGS_OLD_IDS = { info: "help" };
+const SETTINGS_EVENTS = ["critical_finding", "backup_overdue", "quarantine_expired", "followup_regression", "integration_down", "reminder_due"];
+// Options that are no number, with what counts while nothing is saved.
+const OPTION_CHOICES = { outage_scan_mode: "auto", refresh_recorder_views: true, hide_comes_and_goes: true };
+// Which options stand on which page; these pages share one bar to save.
+const OPTION_PAGES = {
+  scan: ["scan_interval_hours", "outage_scan_mode", "watch_hours", "refresh_recorder_views"],
+  limits: [...OUTAGE_OPTION_KEYS, "low_battery_percent", "stale_hours", "mqtt_silent_days", "hide_comes_and_goes", "unused_automation_days", "orphan_stat_days"],
+  data: ["history_days"],
+};
+
+class SettingsPagesMixin {
+  // Choosing a page by any way opens it; only the gear and "‹ Settings" lead to the list a phone starts with.
+  get settingsTab() { return this._settingsTab; }
+
+  set settingsTab(id) { this._settingsTab = SETTINGS_OLD_IDS[id] || id; this.settingsList = false; }
+
+  // The groups of the sidebar. A page is [id, name, line below its title, what is set now, chip, tone of the chip].
+  settingsMenu() {
+    const m = this.data?.meta || {}, p = this.prefs, mcp = m.mcp || {}, t = (key, args) => this.t(key, args);
+    const first = text => text.charAt(0).toUpperCase() + text.slice(1);
+    const limits = OPTION_PAGES.limits, changed = limits.filter(key => String(this.savedOption(key) ?? this.optionDefault(key)) !== String(this.optionDefault(key))).length;
+    const notify = [m.notify_safety, m.notify, m.notify_policies], on = notify.filter(Boolean).length;
+    const bytes = Object.values(m.storage || {}).reduce((sum, file) => sum + (file.bytes || 0), 0);
+    const mode = p.mode || "auto", update = this.housekeeperUpdate();
+    return [
+      [t("navGroupSecurity"), [
+        ["protection", t("setTabProtection"), "", t(`modeBadge_${m.protection || "read_only"}`)],
+        ["mcp", t("setTabMcp"), "", first(mcp.enabled ? t(mcp.write ? "mcpBarWrite" : "mcpBarRead") : t("setOff")), mcp.enabled ? t("setOn") : "", mcp.write ? "warn" : "ok"],
+      ]],
+      [t("setGroupCheck"), [
+        ["scan", t("setTabScan"), t("setHintScan"), first(m.scan_interval_hours ? t("setEveryHours", { n: m.scan_interval_hours }) : t("setManual"))],
+        ["limits", t("setTabLimits"), t("setHintLimits"), changed ? t("setLimitsSum", { n: changed, m: limits.length }) : t("setLimitsStd")],
+      ]],
+      [t("setGroupNotify"), [
+        ["notify", t("notifyTitle"), "", on ? t("setNotifySum", { n: on, m: notify.length }) : first(t("setOff"))],
+        ["events", t("setTabEvents"), "", t("setEventsSum", { n: SETTINGS_EVENTS.length })],
+      ]],
+      [t("setGroupUi"), [
+        ["view", t("setTabView"), t("setHintView"), `${t(`view_${p.view}`)} · ${t("pagesSect")}: ${t(`fxSet_${p.pages === "classic" ? "classic" : "new"}`)}`],
+        ["look", t("setTabLook"), t("setHintLook"), `${t(`scheme${first(p.scheme || "standard")}`)} · ${t(`mode${first(mode)}`)}`],
+        ["behave", t("behavior"), t("setHintBehave"), `${t("startView")}: ${t(p.startView || "overview")}`],
+      ]],
+      ["Housekeeper", [
+        ["data", t("setTabData"), "", bytes ? this.formatBytes(bytes) : ""],
+        ["integration", t("integration"), "", t("setIntegrationSum")],
+        ["help", t("setTabHelp"), "", m.version ? `${t("version")} ${m.version}` : "", update.title === "hkUpdateAvailable" ? t("hkUpdateAvailable") : "", "warn"],
+      ]],
+    ];
   }
 
+  // The pages one can open here, for the search: "Integration" leads to Home Assistant.
+  settingsPages() { return this.settingsMenu().flatMap(([, pages]) => pages).filter(([id]) => id !== "integration"); }
+
+  settingsPage() { return this.settingsPages().some(([id]) => id === this.settingsTab) ? this.settingsTab : "protection"; }
+
+  settingsView() {
+    const id = this.settingsPage(), menu = this.settingsMenu(), [, title, sub] = menu.flatMap(([, pages]) => pages).find(p => p[0] === id);
+    const item = ([page, name, , now, chip, tone]) => {
+      const out = page === "integration", inner = `<span class="n">${this.esc(name)}<small>${this.esc(now)}</small></span>${chip ? `<span class="pill ${tone}">${this.esc(chip)}</span>` : ""}`;
+      return out ? `<button type="button" class="spitem" role="link" data-ha-path="/config/integrations/integration/ha_housekeeper">${inner}<ha-icon icon="mdi:open-in-new"></ha-icon></button>`
+        : `<button type="button" class="spitem" data-set-tab="${page}"${page === id ? ' aria-current="page"' : ""}>${inner}<ha-icon class="go" icon="mdi:chevron-right"></ha-icon></button>`;
+    };
+    const nav = `<nav class="spnav" aria-label="${this.esc(this.t("settings"))}">${menu.map(([name, pages]) => `<div class="spgrp"><h2>${this.esc(name)}</h2>${pages.map(item).join("")}</div>`).join("")}</nav>`;
+    const own = ["protection", "mcp", "notify", "events"].includes(id); // one card that carries the title itself
+    const head = own ? "" : `<div class="sptitle"><h2>${this.esc(title)}</h2>${sub ? `<p>${sub}</p>` : ""}</div>`;
+    return `<div class="setpage${this.settingsList ? "" : " open"}">${nav}<div class="spbody"><button type="button" class="spback" data-set-back>‹ ${this.t("settings")}</button>${head}${this.settingsPageBody(id)}</div></div>`;
+  }
+
+  settingsPageBody(id) {
+    if (OPTION_PAGES[id] && !this.data) return `${this.optionsMessage ? `<p class="factnote" role="status">${this.esc(this.optionsMessage)}</p>` : ""}${this.skeleton("loading")}`;
+    const body = {
+      protection: () => this.protectionCard(), mcp: () => this.mcpCard(), scan: () => this.scanPage(), limits: () => this.limitsPage(), notify: () => this.notifyCard(), events: () => this.eventsCard(),
+      view: () => this.viewCard() + this.pagesCard(), look: () => `${this.schemeCard()}<div class="sppair">${this.readabilityCard()}<div class="stack">${this.modeCard()}${this.languageCard()}</div></div>`,
+      behave: () => this.behaviorCard() + this.sidebarCard(), data: () => this.dataPage(), help: () => this.helpPage(),
+    }[id]();
+    return body + (OPTION_PAGES[id] ? this.optionBar() : "");
+  }
+
+  settingsCard(title, body, sub = "") { return `<section class="panel"><div class="panelhead"><div><h2>${title}</h2>${sub ? `<p>${sub}</p>` : ""}</div></div>${body}</section>`; }
+
+  // A part that repeats or explains: closed, and it stays as the person left it.
+  settingsFold(id, label, body, open = false) { return `<details class="spfold"${this.foldOpen(id, open) ? " open" : ""}><summary data-set-fold="${id}">${label}</summary>${body}</details>`; }
+
+  optionDefault(key) { return key in OPTION_CHOICES ? OPTION_CHOICES[key] : OPTION_FIELDS.find(f => f[0] === key)?.[4]; }
+
+  savedOption(key) { return this.data?.meta?.[key] ?? OPTION_CHOICES[key]; }
+
+  // What is on screen: typed or chosen but not saved yet, else what is saved.
+  optionValue(key) { return this.optDraft?.[key] ?? this.savedOption(key); }
+
+  setOption(key, value) {
+    const draft = { ...this.optDraft }, same = OPTION_LIMITS[key] && value !== "" ? Number(value) === Number(this.savedOption(key)) : value === this.savedOption(key);
+    if (same) delete draft[key]; else draft[key] = value;
+    this.optDraft = draft; this.optionsMessage = "";
+  }
+
+  optionRow(key) {
+    const [, title, hint, unit, standard] = OPTION_FIELDS.find(f => f[0] === key), [min, max] = OPTION_LIMITS[key], value = this.optionValue(key) ?? "";
+    return `<div class="oprow"><div><strong><label for="opt-${key}">${this.t(title)}</label></strong><small id="opt-${key}-hint">${this.t(hint)}</small></div>
+      <div class="opctl"><input id="opt-${key}" type="number" data-opt="${key}" min="${min}" max="${max}" step="1" value="${this.esc(value)}" aria-describedby="opt-${key}-hint"><span>${this.t(unit)}</span></div>
+      <div class="opstd"><em data-conv="${key}">${this.optConversion(unit, value)}</em><span>${this.t("optDefault", { n: this.formatNumber(standard), min: this.formatNumber(min), max: this.formatNumber(max) })}</span><button type="button" data-opt-reset="${key}" ${String(value) === String(standard) ? "hidden" : ""}>${this.t("optToDefault")}</button></div></div>`;
+  }
+
+  optionSwitch(key, title, hint) {
+    return `<div class="oprow sw"><div><strong>${this.t(title)}</strong><small>${this.t(hint)}</small></div><input class="policyswitch" type="checkbox" role="switch" aria-label="${this.esc(this.t(title))}" data-opt-switch="${key}" ${this.optionValue(key) ? "checked" : ""}></div>`;
+  }
+
+  scanPage() {
+    const mode = this.optionValue("outage_scan_mode"), modes = ["auto", "interval", "off"].map(k => `<option value="${k}" ${mode === k ? "selected" : ""}>${this.t(`outageScan_${k}`)}</option>`).join("");
+    const after = `<div class="oprow"><div><strong><label for="opt-outage-scan">${this.t("outageScanTitle")}</label></strong><small>${this.t("outageScanHint")}</small></div><select id="opt-outage-scan" data-opt-select="outage_scan_mode">${modes}</select></div>`;
+    return this.settingsCard(this.t("setWhen"), this.optionRow("scan_interval_hours") + after + this.optionRow("watch_hours"))
+      + this.settingsCard(this.t("loadGroupTitle"), this.optionSwitch("refresh_recorder_views", "refreshViewsTitle", "refreshViewsHint")) + this.scanCoverageCard() + this.scanTimingCard();
+  }
+
+  limitsPage() {
+    const rows = (...keys) => keys.map(key => this.optionRow(key)).join("");
+    return this.settingsCard(this.t("optGroupOutage"), `<div class="opsteps" data-opt-steps>${this.outageStrip()}</div>${rows(...OUTAGE_OPTION_KEYS)}`, this.t("optGroupOutageHint"))
+      + this.settingsCard(this.t("setDevices"), rows("low_battery_percent", "stale_hours", "mqtt_silent_days") + this.optionSwitch("hide_comes_and_goes", "comesGoesTitle", "comesGoesHint"))
+      + this.settingsCard(this.t("setCleanup"), rows("unused_automation_days", "orphan_stat_days"));
+  }
+
+  // The four times of an outage in a row, each in the largest unit that reads well.
+  outageStrip() {
+    const say = hours => { const [n, unit] = hours >= 48 ? [hours / 24, "unitDays"] : hours >= 1 ? [hours, "unitHours"] : [hours * 60, "unitMinutes"]; return `${this.formatNumber(Math.round(n * 10) / 10)} ${this.t(unit)}`; };
+    return OUTAGE_OPTION_KEYS.map((key, i) => {
+      const raw = this.optionValue(key), hours = Number(raw) / (i ? 1 : 60);
+      return `<span style="--c:var(--hk-${["gray", "amber", "amber", "red"][i]})"><b>${raw === "" || !Number.isFinite(hours) ? "–" : say(hours)}</b>${this.t(OPTION_FIELDS.find(f => f[0] === key)[1])}</span>`;
+    }).join("");
+  }
+
+  dataPage() {
+    return this.settingsCard(this.t("setKeep"), this.optionRow("history_days"))
+      + this.settingsCard(this.t("setKeptTitle"), `${this.storedFiles(this.data?.meta || {})}<p class="factnote">${this.t("setPrivacy")}</p>`, `${this.t("setKeptHint")} ${this.t("storeHintBytes")}`);
+  }
+
+  optionBarText() { const n = Object.keys(this.optDraft || {}).length; return this.t(n === 1 ? "setUnsaved1" : "setUnsaved", { n }); }
+
+  // One bar for the pages with options: it stays in view while something is not saved, also on the next of these pages.
+  optionBar() {
+    const busy = this.optSaving ? "disabled" : "";
+    return `<div class="spsave" data-opt-bar ${Object.keys(this.optDraft || {}).length ? "" : "hidden"}><span role="status"><strong data-opt-count>${this.optionBarText()}</strong><small data-opt-note${this.optionsMessage ? ' class="bad"' : ""}>${this.esc(this.optionsMessage || this.t("setReloadNote"))}</small></span><button type="button" class="btn quiet" data-opts-drop ${busy}>${this.t("setDiscard")}</button><button type="button" class="btn primary" data-opts-save ${busy}>${this.t("saveOptions")}</button></div>`;
+  }
+
+  // "168 h" read as "= 7 days": only where the unit is minutes or hours and the number is large enough to say more.
+  optConversion(unit, value) {
+    const n = Number(value);
+    if (!Number.isFinite(n)) return "";
+    const round = x => this.formatNumber(Math.round(x * 10) / 10);
+    if (unit === "unitMinutes" && n >= 60) return this.t("optConvHours", { n: round(n / 60) });
+    if (unit === "unitHours" && n >= 24) return n === 24 ? this.t("optConvDay") : this.t("optConvDays", { n: round(n / 24) });
+    return "";
+  }
+
+  async saveOptions() {
+    const draft = this.optDraft || {}, changes = {}, stop = text => { this.optionsMessage = text; this.render(); };
+    if (this.optSaving || !Object.keys(draft).length) return;
+    for (const [key, value] of Object.entries(draft)) {
+      if (!OPTION_LIMITS[key]) { changes[key] = value; continue; }
+      const [min, max] = OPTION_LIMITS[key], n = Number(value);
+      // The value may stand on another of the pages: say which one it is.
+      if (value === "" || !Number.isInteger(n) || n < min || n > max) return stop(`${this.t(OPTION_FIELDS.find(f => f[0] === key)[1])}: ${this.t("optionsInvalid")}`);
+      changes[key] = n;
+    }
+    const steps = OUTAGE_OPTION_KEYS.map((key, i) => Number(this.optionValue(key) ?? NaN) / (i ? 1 : 60));
+    if (OUTAGE_OPTION_KEYS.some(key => key in changes) && steps.every(Number.isFinite) && !steps.every((x, i) => i === 0 || steps[i - 1] < x)) return stop(this.t("optionsOrder"));
+    this.optSaving = true; this.render();
+    try {
+      await this._hass.callWS({ type: "ha_housekeeper/set_options", ...changes });
+      this.optSaving = false; this.optDraft = {}; this.optionsMessage = this.t("optionsSaved");
+      this.data = null; // the integration reloads; fetch again once it is back
+      this.render();
+      setTimeout(() => this.reloadAfterOptions(), 4000);
+    } catch (err) { this.optSaving = false; stop(err?.code === "busy" ? this.t("optionsBusy") : err?.code === "thresholds_order" ? this.t("optionsOrder") : this.errText(err)); }
+  }
+
+  helpPage() {
+    const m = this.data?.meta || {}, update = this.housekeeperUpdate(), doc = name => `${REPO_URL}/blob/main/${name}${this.lang === "de" ? ".de" : ""}.md`;
+    const facts = [m.version ? `${this.t("version")} ${this.esc(m.version)}` : "", m.ha_version ? `Home Assistant ${this.esc(m.ha_version)}` : "", m.object_count === undefined ? "" : `${this.formatNumber(m.object_count)} ${this.t("objects")}`, m.scanned_at ? `${this.t("lastScan")}: ${this.formatDate(m.scanned_at)}` : ""].filter(Boolean).join(" · ");
+    const link = (icon, href, label) => `<a class="row" href="${href}" target="_blank" rel="noopener noreferrer"><span class="tile mute"><ha-icon icon="mdi:${icon}"></ha-icon></span><span class="row-text"><strong>${label}</strong></span><ha-icon icon="mdi:open-in-new"></ha-icon></a>`;
+    const act = (attr, icon, label, hint) => `<button type="button" class="row" ${attr}><span class="tile mute"><ha-icon icon="mdi:${icon}"></ha-icon></span><span class="row-text"><strong>${this.t(label)}</strong><small>${this.t(hint)}</small></span></button>`;
+    const give = (icon, href, label) => `<a class="btn" href="${href}" target="_blank" rel="noopener noreferrer"><ha-icon icon="mdi:${icon}"></ha-icon>${label}</a>`;
+    return `<section class="panel"><div class="sphead"><span class="logo"><ha-icon icon="mdi:broom"></ha-icon></span><div><h2>Housekeeper</h2><p>${facts}</p><p>${this.t("aboutIntroSafe")}</p></div>${this.data && update.tone === "ok" ? `<span class="pill ok" title="${this.esc(this.t(update.hint))}">${this.t(update.title)}</span>` : ""}</div>${this.data && update.tone !== "ok" ? this.housekeeperUpdateRows() : ""}</section>
+      <div class="sppair">${this.settingsCard(this.t("setHelpTitle"), link("book-open-outline", doc("docs/USER-GUIDE"), this.t("setGuide")) + link("format-list-bulleted", doc("CHANGELOG"), this.t("changelog")) + link("bug-outline", `${REPO_URL}/issues`, this.t("reportIssue")) + act("data-diag-copy", "content-copy", "diagCopy", "diagCopyHint") + act("data-diagnostics", "download", "diagDownload", "diagHint"))}
+      ${this.settingsCard(this.t("supportTitle"), `<p class="sptext">${this.t("supportText")}</p><div class="spgive">${give("star-outline", REPO_URL, this.t("supportStar"))}${give("coffee-outline", "https://buymeacoffee.com/bertel2020", "Buy Me a Coffee")}${give("heart-outline", "https://ko-fi.com/bertel2020", "Ko-fi")}${give("credit-card-outline", "https://paypal.me/RobertoMartins", "PayPal")}</div>`)}</div>`;
+  }
+
+  openSettingsPage(id) {
+    this.settingsTab = id; this.optionsMessage = "";
+    this.render();
+    this.scrollIntoView?.({ block: "start" });
+    // On a phone the list is gone and the way back has the focus, else the entry keeps it.
+    for (const at of [`[data-set-tab="${id}"]`, "[data-set-back]"]) this.shadowRoot?.querySelector?.(at)?.focus?.({ preventScroll: true });
+  }
+
+  bindSettings(root) {
+    const all = (selector, bind) => root.querySelectorAll(selector).forEach(bind);
+    // The sidebar sticks below the bar at the top, however high that is.
+    root.querySelector(".setpage")?.style?.setProperty?.("--fx-top", `${(root.querySelector(".stickyhead")?.offsetHeight || 0) + 12}px`);
+    all("[data-set-tab]", el => {
+      el.onclick = () => this.openSettingsPage(el.dataset.setTab);
+      el.onkeydown = ev => {
+        const items = [...root.querySelectorAll(".spitem")], at = items.indexOf(el);
+        const next = { ArrowDown: items[(at + 1) % items.length], ArrowUp: items[(at - 1 + items.length) % items.length], Home: items[0], End: items[items.length - 1] }[ev.key];
+        if (next) { ev.preventDefault(); next.focus(); }
+      };
+    });
+    all("[data-set-back]", el => el.onclick = () => {
+      const from = this.settingsPage();
+      this.settingsTab = "protection"; this.settingsList = true; this.optionsMessage = "";
+      this.render();
+      this.scrollIntoView?.({ block: "start" });
+      this.shadowRoot?.querySelector?.(`[data-set-tab="${from}"]`)?.focus?.({ preventScroll: true });
+    });
+    all("[data-set-fold]", el => el.onclick = () => { this.folds = { ...this.folds, [el.dataset.setFold]: !el.parentElement.open }; });
+    // Typing must not rebuild the page: only what follows from the number is written anew.
+    all("[data-opt]", el => el.oninput = () => {
+      const key = el.dataset.opt, field = OPTION_FIELDS.find(f => f[0] === key), one = (selector, write) => { const node = root.querySelector(selector); if (node) write(node); };
+      this.setOption(key, el.value);
+      one(`[data-conv="${key}"]`, node => { node.textContent = this.optConversion(field[3], el.value); });
+      one(`[data-opt-reset="${key}"]`, node => { node.hidden = String(el.value) === String(field[4]); });
+      one("[data-opt-steps]", node => { node.innerHTML = this.outageStrip(); });
+      one("[data-opt-bar]", node => { node.hidden = !Object.keys(this.optDraft).length; });
+      one("[data-opt-count]", node => { node.textContent = this.optionBarText(); });
+      one("[data-opt-note]", node => { node.textContent = this.t("setReloadNote"); node.className = ""; });
+    });
+    all("[data-opt-switch]", el => el.onchange = () => { this.setOption(el.dataset.optSwitch, el.checked); this.render(); });
+    all("[data-opt-select]", el => el.onchange = () => { this.setOption(el.dataset.optSelect, el.value); this.render(); });
+    all("[data-opt-reset]", el => el.onclick = () => {
+      const input = root.querySelector(`[data-opt="${el.dataset.optReset}"]`);
+      if (input) { input.value = this.optionDefault(el.dataset.optReset); input.oninput(); input.focus(); }
+    });
+    all("[data-opts-save]", el => el.onclick = () => this.saveOptions());
+    all("[data-opts-drop]", el => el.onclick = () => { this.optDraft = {}; this.optionsMessage = ""; this.render(); });
+    all("[data-sidebar-switch]", el => el.onchange = () => { this.sidebarDraft = el.checked; this.optionsMessage = ""; this.render(); });
+    all("[data-sidebar-save]", el => el.onclick = () => this.saveSidebar());
+  }
+}
+
+Object.assign(TEXT.de, {
+  setTabProtection: "Schutzmodus", setTabMcp: "KI-Zugriff", setTabScan: "Scan", setTabLimits: "Grenzwerte", setTabEvents: "Ereignisse", setTabLook: "Darstellung", setTabData: "Gespeicherte Daten", setTabHelp: "Hilfe und Info",
+  setGroupCheck: "Prüfen", setGroupNotify: "Melden", setGroupUi: "Oberfläche",
+  setHintScan: "Wann Housekeeper prüft und wie sehr er dein System dabei belastet.", setHintLimits: "Ab wann etwas ein Befund wird. Gilt für alle Nutzer.",
+  setHintView: "Wie viel du siehst und wie die Seiten aufgebaut sind. Gilt für dein Benutzerprofil.", setHintLook: "Farben, Schrift und Sprache. Gilt für dein Benutzerprofil.", setHintBehave: "Womit das Panel startet und wo es erscheint.",
+  setLimitsSum: "{n} von {m} geändert", setLimitsStd: "Alles auf Standard", setNotifySum: "{n} von {m} an", setEventsSum: "{n} Ereignisse für Automationen", setIntegrationSum: "Öffnet Home Assistant",
+  setWhen: "Wann geprüft wird", setDevices: "Sensoren und Geräte", setCleanup: "Aufräumen", setKeep: "Aufbewahren", setStartLists: "Start und Listen",
+  setUnsaved: "{n} Änderungen noch nicht gespeichert", setUnsaved1: "1 Änderung noch nicht gespeichert", setReloadNote: "Housekeeper lädt nach dem Speichern kurz neu.", setDiscard: "Verwerfen",
+  setHelpTitle: "Hilfe", setGuide: "Anleitung", supportTitle: "Unterstützen", supportText: "Housekeeper ist ein kostenloses Hobbyprojekt. Wenn es dir hilft, freue ich mich über einen Stern oder einen Kaffee.", supportStar: "Stern auf GitHub",
+  viewScope: "Umfang", pagesTitle: "Aufbau der Seiten", pagesSub: "Unabhängig von „Einfach“ und „Vollständig“.", pagesNewText: "Zeigt zuerst, was zu tun ist, und daneben die Einzelheiten.", pagesClassicText: "Die bisherigen Seiten mit Kacheln und Tabellen.", pagesCount: "Gilt für {n} Seiten",
+  mcpLimits: "Grenzen", mcpLimitsHint: "Was eine KI höchstens darf und wann der Zugriff endet.",
+});
+Object.assign(TEXT.en, {
+  setTabProtection: "Protection mode", setTabMcp: "AI access", setTabScan: "Scan", setTabLimits: "Limits", setTabEvents: "Events", setTabLook: "Appearance", setTabData: "Stored data", setTabHelp: "Help and info",
+  setGroupCheck: "Checking", setGroupNotify: "Messages", setGroupUi: "Interface",
+  setHintScan: "When Housekeeper checks and how much load it puts on your system.", setHintLimits: "From when something becomes a finding. Applies to all users.",
+  setHintView: "How much you see and how the pages are laid out. Applies to your user profile.", setHintLook: "Colors, font and language. Applies to your user profile.", setHintBehave: "What the panel starts with and where it appears.",
+  setLimitsSum: "{n} of {m} changed", setLimitsStd: "All at their defaults", setNotifySum: "{n} of {m} on", setEventsSum: "{n} events for automations", setIntegrationSum: "Opens Home Assistant",
+  setWhen: "When it checks", setDevices: "Sensors and devices", setCleanup: "Cleanup", setKeep: "Retention", setStartLists: "Start and lists",
+  setUnsaved: "{n} changes not saved yet", setUnsaved1: "1 change not saved yet", setReloadNote: "Housekeeper reloads briefly after saving.", setDiscard: "Discard",
+  setHelpTitle: "Help", setGuide: "User guide", supportTitle: "Support", supportText: "Housekeeper is a free hobby project. If it helps you, I am happy about a star or a coffee.", supportStar: "Star on GitHub",
+  viewScope: "Scope", pagesTitle: "Page layout", pagesSub: "Independent of “Simple” and “Full”.", pagesNewText: "Shows first what to do, with the details beside it.", pagesClassicText: "The previous pages with tiles and tables.", pagesCount: "Applies to {n} pages",
+  mcpLimits: "Limits", mcpLimitsHint: "What an AI may do at most and when the access ends.",
+});
+
+// SettingsMixin: methods of the panel element, mixed into the class in 99-register.js.
+class SettingsMixin {
   segment(pref, options) {
     return `<div class="seg">${options.map(([value, label, dot]) => `<button class="chip ${String(this.prefs[pref]) === String(value) ? "active" : ""}" data-pref="${pref}|${value}" aria-pressed="${String(this.prefs[pref]) === String(value)}">${dot ? `<span class="swatch" style="background:${dot}"></span>` : ""}${label}</button>`).join("")}</div>`;
   }
@@ -5930,58 +6188,48 @@ class SettingsMixin {
     const shows = { simple, full: ["viewAllPages", "viewAllColumns", "viewAllMenus"] }, hides = { simple: left, full: [] };
     const options = VIEWS.map(v => `<label class="modeopt${v === this.prefs.view ? " on" : ""}"><input type="radio" name="hk-view" value="${v}" data-view-radio ${v === this.prefs.view ? "checked" : ""}><span class="tile ${v === this.prefs.view ? "ok" : "mute"}"><ha-icon icon="${icons[v]}"></ha-icon></span><span class="row-text"><strong>${this.t(`view_${v}`)}</strong><small>${this.t(`viewText_${v}`)}</small><span class="modelbl">${this.t("viewShows")}</span>${chips(shows[v], "okchip")}<span class="modelbl">${this.t("viewHidden")}</span>${chips(hides[v], "nochip")}${v === "simple" ? `<small>${this.t("viewReach")}</small>` : ""}</span></label>`).join("");
     const row = key => `<tr><td>${this.t(`viewCmp_${key}`)}</td><td>${this.t(`viewCmpS_${key}`, { n: simple.length, g: SIMPLE_NAV_GROUPS.length })}</td><td>${this.t(`viewCmpF_${key}`, { n: all.length, g: NAV_GROUPS.length })}</td></tr>`;
-    return `<section class="panel modepanel"><div class="panelhead"><div><h2>${this.t("viewTitle")}</h2><p>${this.t("viewHint")}</p></div><span class="pill mute">${this.t(`view_${this.prefs.view}`)}</span></div>
+    return `<section class="panel modepanel"><div class="panelhead"><div><h2>${this.t("viewScope")}</h2><p>${this.t("viewHint")}</p></div><span class="pill mute">${this.t(`view_${this.prefs.view}`)}</span></div>
       <div class="modeopts" role="radiogroup" aria-label="${this.esc(this.t("viewLabel"))}">${options}</div>
       <p class="sect">${this.t("detailsSect")}</p>
       <label class="optswitch viewdet"><input class="policyswitch" type="checkbox" role="switch" data-pref-switch="details" ${this.prefs.details ? "checked" : ""}><span><strong>${this.t("detailsTitle")}</strong><small>${this.t("detailsHint")}</small></span></label>
-      <p class="sect">${this.t("pagesSect")}</p>
-      <div class="fxset"><p>${this.t("pagesHint")}<br>${this.t("pagesFor")} ${["overview", ...REBUILT_VIEWS].map(v => this.esc(this.t(v))).join(", ")}</p>${this.segment("pages", [["new", this.t("fxSet_new")], ["classic", this.t("fxSet_classic")]])}</div>
-      <p class="sect">${this.t("viewCmpTitle")}</p>
-      <div class="tablewrap lt viewcmp" tabindex="0" role="group" aria-label="${this.esc(`${this.t("view_simple")} / ${this.t("view_full")}`)}"><table><thead><tr><th scope="col"></th><th scope="col">${this.t("view_simple")}</th><th scope="col">${this.t("view_full")}</th></tr></thead><tbody>${["bar", "overview", "findings", "menu", "detail"].map(row).join("")}</tbody></table></div>
+      ${this.settingsFold("viewcmp", this.t("viewCmpTitle"), `<div class="tablewrap lt viewcmp" tabindex="0" role="group" aria-label="${this.esc(`${this.t("view_simple")} / ${this.t("view_full")}`)}"><table><thead><tr><th scope="col"></th><th scope="col">${this.t("view_simple")}</th><th scope="col">${this.t("view_full")}</th></tr></thead><tbody>${["bar", "overview", "findings", "menu", "detail"].map(row).join("")}</tbody></table></div>`)}
       <p class="modefoot"><ha-icon icon="mdi:information-outline"></ha-icon><span>${this.t("viewFoot")}</span></p></section>`;
   }
 
-  // The tab ids of the settings page, in display order.
-  // Each group has a tile with its state; the tile opens only that group's settings.
-  settingsTabs() {
-    const m = this.data?.meta || {};
-    const mcp = m.mcp || {};
-    return [
-      ["protection", "mdi:shield-lock-outline", "setTabProtection", "setHintProtection", this.t(`modeBadge_${m.protection || "read_only"}`), (m.protection || "read_only") === "full" ? "ok" : "warn"],
-      ["view", "mdi:eye-settings-outline", "setTabView", "setHintView", this.t(`view_${this.prefs.view}`), "mute"],
-      ["scan", "mdi:radar", "setTabScan", "setHintScan", m.scan_interval_hours ? this.t("setEveryHours", { n: m.scan_interval_hours }) : this.t("setManual"), "mute"],
-      ["mcp", "mdi:robot-outline", "setTabMcp", "setHintMcp", !mcp.enabled ? this.t("setOff") : this.t(mcp.write ? "mcpFilterWrite" : "mcpFilterRead"), !mcp.enabled ? "mute" : mcp.write ? "warn" : "ok"],
-      ["look", "mdi:palette-outline", "setTabLook", "setHintLook", this.t(`scheme${(this.prefs.scheme || "standard").replace(/^./, c => c.toUpperCase())}`), "mute"],
-      ["info", "mdi:information-outline", "setTabInfo", "setHintInfo", m.version ? `v${m.version}` : "–", "mute"],
-    ];
-  }
-
-  // One line with what runs and how fresh the data is, plus the one button for support questions.
-  settingsBand() {
-    const m = this.data?.meta || {};
-    const bit = (label, value) => `<span class="bandbit"><small>${label}</small><b>${value}</b></span>`;
-    return `<div class="panel setband">${bit("Housekeeper", this.esc(m.version || "–"))}${bit("Home Assistant", this.esc(m.ha_version || "–"))}${bit(this.t("objects"), this.formatNumber(m.object_count ?? 0))}
-      <span class="grow"></span><button class="btn" data-copy-info><ha-icon icon="mdi:content-copy"></ha-icon>${this.t(this.copied ? "copied" : "copyInfo")}</button></div>`;
+  // How the rebuilt pages look: the new form or the previous one, for all of them together.
+  pagesCard() {
+    const now = this.prefs.pages === "classic" ? "classic" : "new", views = ["overview", ...REBUILT_VIEWS];
+    const option = (id, icon, text) => `<button type="button" class="modeopt${id === now ? " on" : ""}" data-pref="pages|${id}" aria-pressed="${id === now}"><span class="tile ${id === now ? "ok" : "mute"}"><ha-icon icon="${icon}"></ha-icon></span><span class="row-text"><strong>${this.t(`fxSet_${id}`)}</strong><small>${this.t(text)}</small></span></button>`;
+    return `<section class="panel"><div class="panelhead"><div><h2>${this.t("pagesTitle")}</h2><p>${this.t("pagesSub")}</p></div><span class="pill mute">${this.t(`fxSet_${now}`)}</span></div>
+      <div class="modeopts" role="group" aria-label="${this.esc(this.t("pagesTitle"))}">${option("new", "mdi:file-document-outline", "pagesNewText")}${option("classic", "mdi:view-dashboard-outline", "pagesClassicText")}</div>
+      ${this.settingsFold("pagesfor", this.t("pagesCount", { n: views.length }), `<span class="viewchips">${views.map(v => `<i>${this.esc(this.t(v))}</i>`).join("")}</span>`)}</section>`;
   }
 
   // Scheme and mode as tiles: the scheme tile shows its own colors in the mode that is on screen.
-  lookCard() {
-    const p = this.prefs, dark = this.isDark();
-    const tile = (pref, value, label, inner) => `<button class="tilebtn" data-pref="${pref}|${value}" aria-pressed="${String(p[pref]) === String(value)}">${inner}<span>${label}</span></button>`;
+  lookTile(pref, value, label, inner) {
+    return `<button class="tilebtn" data-pref="${pref}|${value}" aria-pressed="${String(this.prefs[pref]) === String(value)}">${inner}<span>${label}</span></button>`;
+  }
+
+  schemeCard() {
+    const dark = this.isDark();
     const mini = scheme => {
       const c = SCHEMES[scheme][dark ? "dark" : "light"], bar = (w, col) => `<i style="width:${w}%;background:${col}"></i>`;
       return `<span class="schemeprev" aria-hidden="true" style="background:${c.bg};border-color:${c.border}"><span class="sp-card" style="background:${c.surface};border-color:${c.border}"><b style="background:${c.accent}"></b>${bar(60, c.text)}${bar(35, c.muted)}</span><span class="sp-row"><em style="background:${c.positive}"></em><em style="background:${c.warning}"></em><em style="background:${c.danger}"></em><u style="background:${c.accent}"></u></span></span>`;
     };
-    const schemes = [["standard", "schemeStandard"], ["housekeeper", "schemeHousekeeper"], ["modern", "schemeModern"], ["aurora", "schemeAurora"], ["honey", "schemeHoney"], ["lagoon", "schemeLagoon"], ["emerald", "schemeEmerald"], ["frost", "schemeFrost"], ["midnight", "schemeMidnight"], ["olive", "schemeOlive"]].map(([id, key]) => tile("scheme", id, this.t(key), mini(id))).join("");
-    const modes = [["auto", "modeAuto", "mdi:theme-light-dark"], ["light", "modeLight", "mdi:white-balance-sunny"], ["dark", "modeDark", "mdi:weather-night"]].map(([id, key, icon]) => tile("mode", id, this.t(key), `<ha-icon icon="${icon}"></ha-icon>`)).join("");
-    const row = (label, hint, control) => `<div class="setrow"><div>${label}${hint ? `<small>${hint}</small>` : ""}</div>${control}</div>`;
-    return `<section class="panel"><div class="panelhead"><div><h2>${this.t("setLanguage")}</h2><p>${this.t("setLanguageHint")}</p></div></div>
-      ${row(this.t("setLanguage"), "", this.languageSelect())}
-      <div class="panelhead"><h2>${this.t("colorScheme")}</h2></div><div class="tiles schemetiles">${schemes}</div>
-      <div class="panelhead"><div><h2>${this.t("colorMode")}</h2><p>${this.t("colorModeHint")}</p></div></div><div class="tiles">${modes}</div></section>`;
+    const schemes = [["standard", "schemeStandard"], ["housekeeper", "schemeHousekeeper"], ["modern", "schemeModern"], ["aurora", "schemeAurora"], ["honey", "schemeHoney"], ["lagoon", "schemeLagoon"], ["emerald", "schemeEmerald"], ["frost", "schemeFrost"], ["midnight", "schemeMidnight"], ["olive", "schemeOlive"]].map(([id, key]) => this.lookTile("scheme", id, this.t(key), mini(id))).join("");
+    return this.settingsCard(this.t("colorScheme"), `<div class="tiles schemetiles">${schemes}</div>`);
   }
 
-  // Font size, density and motion; sits in the right column of the look tab, above the behavior card.
+  modeCard() {
+    const modes = [["auto", "modeAuto", "mdi:theme-light-dark"], ["light", "modeLight", "mdi:white-balance-sunny"], ["dark", "modeDark", "mdi:weather-night"]].map(([id, key, icon]) => this.lookTile("mode", id, this.t(key), `<ha-icon icon="${icon}"></ha-icon>`)).join("");
+    return this.settingsCard(this.t("colorMode"), `<div class="tiles">${modes}</div>`, this.t("colorModeHint"));
+  }
+
+  languageCard() {
+    return this.settingsCard(this.t("setLanguage"), `<div class="setrow"><div>${this.t("setLanguage")}</div>${this.languageSelect()}</div>`, this.t("setLanguageHint"));
+  }
+
+  // Font size, density and motion; sits beside the mode and the language.
   readabilityCard() {
     const row = (label, hint, control) => `<div class="setrow stackrow"><div>${label}${hint ? `<small>${hint}</small>` : ""}</div>${control}</div>`;
     return `<section class="panel"><div class="panelhead"><h2>${this.t("setReadability")}</h2></div>
@@ -6022,78 +6270,10 @@ class SettingsMixin {
     const p = this.prefs;
     const row = (label, control) => `<div class="setrow"><div>${label}</div>${control}</div>`;
     const select = (key, options) => `<select data-pref-select="${key}" aria-label="${this.esc(this.t(key === "startView" ? "startView" : "pageSizeSetting"))}">${options.map(([v, l]) => `<option value="${v}" ${String(p[key]) === String(v) ? "selected" : ""}>${l}</option>`).join("")}</select>`;
-    return `<section class="panel"><div class="panelhead"><h2>${this.t("behavior")}</h2></div>
+    return `<section class="panel"><div class="panelhead"><h2>${this.t("setStartLists")}</h2></div>
       ${row(this.t("startView"), select("startView", START_VIEWS.map(v => [v, this.t(v)])))}
       ${row(this.t("pageSizeSetting"), select("pageSize", PAGE_SIZES.map(n => [n, n])))}
       <div class="setrow quietreset"><small>${this.t("prefsNote")}</small><button class="btn quiet" data-pref-reset>${this.t("resetPrefs")}</button></div></section>`;
-  }
-
-  // The five thresholds as cards with their unit and default; saving stays off until a value differs.
-  scanCard() {
-    const m = this.data?.meta || {};
-    if (!this.data) return `${this.skeleton("loading")}`;
-    const draft = this.optDraft || {};  // typed but not saved yet: it survives every render
-    const shown = key => draft[key] ?? m[key];
-    const card = ([key, title, hint, unit, standard]) => {
-      const [min, max] = OPTION_LIMITS[key];
-      return `<div class="optcard"><label for="opt-${key}"><strong>${this.t(title)}</strong></label><p>${this.t(hint)}</p>
-        <div class="unitrow"><input id="opt-${key}" type="number" data-opt="${key}" data-saved="${this.esc(m[key] ?? "")}" min="${min}" max="${max}" step="1" value="${this.esc(shown(key) ?? "")}"><span>${this.t(unit)}</span><em data-conv="${key}">${this.optConversion(unit, shown(key))}</em></div>
-        <div class="optfoot"><span>${this.t("optDefault", { n: standard, min, max })}</span><button class="optreset" data-opt-reset="${key}" ${String(shown(key)) === String(standard) ? "hidden" : ""}>${this.t("optToDefault")}</button></div></div>`;
-    };
-    const outage = OPTION_FIELDS.filter(f => OUTAGE_OPTION_KEYS.includes(f[0])).map(card).join("");
-    const other = OPTION_FIELDS.filter(f => !OUTAGE_OPTION_KEYS.includes(f[0])).map(card).join("");
-    const cards = `<div class="optgroup"><h3>${this.t("optGroupOutage")}</h3><p>${this.t("optGroupOutageHint")}</p></div><div class="optgrid optgrid4">${outage}</div><div class="optgroup"><h3>${this.t("optGroupOther")}</h3></div><div class="optgrid">${other}</div>`;
-    return `<section class="panel"><div class="panelhead"><div><h2>${this.t("scanSettings")}</h2><p>${this.t("scanSettingsHint")}</p></div></div>${cards}
-      <div class="toolbar savebar"><span class="date" role="status">${this.esc(this.optionsMessage || "")}</span><span class="toolgap"></span><button class="btn quiet" data-ha-path="/config/integrations/integration/ha_housekeeper"><ha-icon icon="mdi:cog-outline"></ha-icon>${this.t("openOptions")}</button><button class="btn primary" data-opts-save ${Object.keys(draft).length ? "" : "disabled"}>${this.t("saveOptions")}</button></div></section>`;
-  }
-
-  // Two settings that spare a small device: scans after outages and the background refresh of the slow recorder views.
-  // They save together with their own button; saving reloads the integration, like the sidebar entry.
-  loadCard() {
-    if (!this.data) return "";
-    const m = this.data.meta || {};
-    const savedMode = m.outage_scan_mode || "auto", mode = this.outageModeDraft ?? savedMode;
-    const savedViews = m.refresh_recorder_views !== false, views = this.refreshViewsDraft ?? savedViews;
-    const dirty = mode !== savedMode || views !== savedViews;
-    const modes = ["auto", "interval", "off"].map(k => `<option value="${k}" ${mode === k ? "selected" : ""}>${this.t(`outageScan_${k}`)}</option>`).join("");
-    return `<section class="panel"><div class="panelhead"><h2>${this.t("loadGroupTitle")}</h2></div>
-      <div class="row"><span class="tile ${mode === "auto" ? "mute" : "ok"}"><ha-icon icon="mdi:radar"></ha-icon></span><span class="row-text"><strong><label for="hk-outage-scan">${this.t("outageScanTitle")}</label></strong><small>${this.t("outageScanShort")}</small></span><select id="hk-outage-scan" data-outage-scan>${modes}</select></div>
-      <div class="row"><span class="tile ${views ? "mute" : "ok"}"><ha-icon icon="mdi:database-refresh-outline"></ha-icon></span><span class="row-text"><strong>${this.t("refreshViewsTitle")}</strong><small>${this.t("refreshViewsShort")}</small></span><input class="policyswitch" type="checkbox" role="switch" aria-label="${this.esc(this.t("refreshViewsTitle"))}" data-refresh-views ${views ? "checked" : ""}></div>
-      <p class="factnote">${this.t("outageScanHint")}</p><p class="factnote">${this.t("refreshViewsHint")}</p>
-      ${dirty ? `<div class="setrow"><small>${this.esc(this.optionsMessage || "")}</small><button class="btn primary" data-load-save>${this.t("saveOptions")}</button></div>` : ""}</section>`;
-  }
-
-  // Sensors that come and go ("online since" / "last online") are known, not findings: on by default, saved with its own button.
-  comesGoesCard() {
-    if (!this.data) return "";
-    const saved = this.data.meta?.hide_comes_and_goes !== false, on = this.comesGoesDraft ?? saved;
-    return `<section class="panel"><div class="panelhead"><h2>${this.t("comesGoesGroup")}</h2></div>
-      <div class="row"><span class="tile ${on ? "mute" : "ok"}"><ha-icon icon="mdi:swap-horizontal"></ha-icon></span><span class="row-text"><strong>${this.t("comesGoesTitle")}</strong><small>${this.t("comesGoesShort")}</small></span><input class="policyswitch" type="checkbox" role="switch" aria-label="${this.esc(this.t("comesGoesTitle"))}" data-comes-switch ${on ? "checked" : ""}></div>
-      <p class="factnote">${this.t("comesGoesHint")}</p>
-      ${on !== saved ? `<div class="setrow"><small>${this.esc(this.optionsMessage || "")}</small><button class="btn primary" data-comes-save>${this.t("saveOptions")}</button></div>` : ""}</section>`;
-  }
-
-  async saveComesGoes() {
-    try {
-      await this._hass.callWS({ type: "ha_housekeeper/set_options", hide_comes_and_goes: this.comesGoesDraft });
-      this.comesGoesDraft = undefined; this.optionsMessage = this.t("optionsSaved");
-      this.data = null; // the integration reloads; fetch again once it is back
-      this.render();
-      setTimeout(() => this.reloadAfterOptions(), 4000);
-    } catch (err) { this.optionsMessage = err?.code === "busy" ? this.t("optionsBusy") : this.errText(err); this.render(); }
-  }
-
-  async saveLoad() {
-    const changes = {};
-    if (this.outageModeDraft !== undefined) changes.outage_scan_mode = this.outageModeDraft;
-    if (this.refreshViewsDraft !== undefined) changes.refresh_recorder_views = this.refreshViewsDraft;
-    try {
-      await this._hass.callWS({ type: "ha_housekeeper/set_options", ...changes });
-      this.outageModeDraft = this.refreshViewsDraft = undefined; this.optionsMessage = this.t("optionsSaved");
-      this.data = null; // the integration reloads; fetch again once it is back
-      this.render();
-      setTimeout(() => this.reloadAfterOptions(), 4000);
-    } catch (err) { this.optionsMessage = err?.code === "busy" ? this.t("optionsBusy") : this.errText(err); this.render(); }
   }
 
   // The decisions about findings that are away right now: they rest and hold again when the finding comes back. Each one
@@ -6314,9 +6494,9 @@ class SettingsMixin {
     return facts + table;
   }
 
-  housekeeperUpdateCard() {
+  // The state of this installation as HACS knows it: { tone, title, hint }, the last two as text keys.
+  housekeeperUpdate() {
     const m = this.data?.meta || {}, h = m.hacs_housekeeper;
-    const fact = (label, value) => `<div class="fact"><span>${this.t(label)}</span><b>${this.esc(value || "–")}</b></div>`;
     const sameVersion = (left, right) => Boolean(left && right && String(left).replace(/^v/i, "") === String(right).replace(/^v/i, ""));
     const newerVersion = (candidate, current) => {
       const parts = value => /^v?(\d+)\.(\d+)\.(\d+)(?:[-+].*)?$/i.exec(String(value || ""))?.slice(1, 4).map(Number);
@@ -6332,24 +6512,16 @@ class SettingsMixin {
     else if (h.pending_update || newerVersion(h.available_version, m.version)) [tone, title, hint] = ["warn", "hkUpdateAvailable", "hkUpdateAvailableHint"];
     else if (m.version && h.installed_version && !sameVersion(m.version, h.installed_version)) [tone, title, hint] = ["warn", "hkUpdateMismatch", "hkUpdateMismatchHint"];
     else if (sameVersion(m.version, h.available_version)) [tone, title, hint] = ["ok", "hkUpdateCurrent", "hkUpdateCurrentHint"];
-    const facts = [fact("hkUpdateLoaded", m.version), h ? fact("hkUpdateHacsInstalled", h.installed_version) : "", h ? fact("hkUpdateLatest", h.available_version) : "", h?.last_fetched ? fact("hkUpdateChecked", this.formatDate(h.last_fetched)) : ""].join("");
-    const open = h?.id ? `<button class="btn" data-ha-path="${this.esc(`/hacs/repository/${encodeURIComponent(h.id)}`)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${this.t("intHacsOpen")}</button>` : "";
-    return `<section class="panel"><div class="panelhead"><div><h2>${this.t("hkUpdateTitle")}</h2><p>${this.t("hkUpdateHint")}</p></div>${open}</div><div class="facts">${facts}</div><div class="row"><span class="tile ${tone}"><ha-icon icon="${tone === "ok" ? "mdi:check-circle-outline" : tone === "warn" ? "mdi:alert-outline" : "mdi:information-outline"}"></ha-icon></span><span class="row-text"><strong>${this.t(title)}</strong><small>${this.t(hint)}</small></span></div></section>`;
+    return { tone, title, hint };
   }
 
-  infoCard() {
-    const m = this.data?.meta || {};
-    const fact = (k, v) => `<div class="fact"><span>${k}</span><b>${v}</b></div>`;
-    const facts = [fact(this.t("version"), this.esc(m.version || "–")), fact(this.t("haVersion"), this.esc(m.ha_version || "–")),
-      fact(this.t("lastScan"), m.scanned_at ? this.formatDate(m.scanned_at) : "–"), fact(this.t("objects"), this.formatNumber(m.object_count ?? 0))].join("");
-    const link = (icon, href, label, hint) => `<a class="row" href="${href}" target="_blank" rel="noopener noreferrer"><span class="tile mute"><ha-icon icon="${icon}"></ha-icon></span><span class="row-text"><strong>${label}</strong>${hint ? `<small>${hint}</small>` : ""}</span><ha-icon icon="mdi:open-in-new"></ha-icon></a>`;
-    const kept = this.storedFiles(m);
-    return `<div class="stack"><section class="panel"><div class="panelhead"><h2>${this.t("about")}</h2></div><div class="aboutintro"><p>${this.t("aboutIntro")}</p><p><strong>${this.t("aboutIntroSafe")}</strong> ${this.t("aboutIntroPlan")}</p></div><div class="facts">${facts}</div></section>${this.housekeeperUpdateCard()}
-      ${this.scanCoverageCard()}${this.scanTimingCard()}
-      <section class="panel"><div class="panelhead"><div><h2>${this.t("setKeptTitle")}</h2><p>${this.t("setKeptHint")} ${this.t("storeHintBytes")}</p></div></div>${kept}<p class="factnote">${this.t("setPrivacy")}</p></section>
-      <section class="panel"><div class="panelhead"><h2>${this.t("setLinks")}</h2></div>${link("mdi:github", REPO_URL, this.t("repository"), "")}${link("mdi:bug-outline", `${REPO_URL}/issues`, this.t("reportIssue"), "")}${link("mdi:history", `${REPO_URL}/blob/main/CHANGELOG.md`, this.t("changelog"), "")}
-        <button class="row" data-diagnostics><span class="tile mute"><ha-icon icon="mdi:stethoscope"></ha-icon></span><span class="row-text"><strong>${this.t("diagDownload")}</strong><small>${this.t("diagHint")}</small></span><ha-icon icon="mdi:download"></ha-icon></button>
-        <button class="row" data-diag-copy><span class="tile mute"><ha-icon icon="mdi:content-copy"></ha-icon></span><span class="row-text"><strong>${this.t("diagCopy")}</strong><small>${this.t("diagCopyHint")}</small></span></button></section></div>`;
+  // Shown under the head of "Help and info" unless everything agrees: what is known, and what to do.
+  housekeeperUpdateRows() {
+    const m = this.data?.meta || {}, h = m.hacs_housekeeper, { tone, title, hint } = this.housekeeperUpdate();
+    const fact = (label, value) => `<div class="fact"><span>${this.t(label)}</span><b>${this.esc(value || "–")}</b></div>`;
+    const facts = [fact("hkUpdateLoaded", m.version), h ? fact("hkUpdateHacsInstalled", h.installed_version) : "", h ? fact("hkUpdateLatest", h.available_version) : "", h?.last_fetched ? fact("hkUpdateChecked", this.formatDate(h.last_fetched)) : ""].join("");
+    const open = h?.id ? `<button class="btn" data-ha-path="${this.esc(`/hacs/repository/${encodeURIComponent(h.id)}`)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${this.t("intHacsOpen")}</button>` : "";
+    return `<div class="row"><span class="tile ${tone}"><ha-icon icon="mdi:${tone === "warn" ? "alert-outline" : "information-outline"}"></ha-icon></span><span class="row-text"><strong>${this.t(title)}</strong><small>${this.t(hint)}</small></span>${open}</div>${h ? `<div class="facts">${facts}</div>` : ""}`;
   }
 
   // The phones are read when the card is shown, once per scan: which ones there are is no matter of the inventory.
@@ -6438,43 +6610,6 @@ class SettingsMixin {
     const row = (about, on, label, detail) => `<div class="row"><span class="tile ${on ? "ok" : "mute"}"><ha-icon icon="mdi:bell-outline"></ha-icon></span><span class="row-text"><strong>${this.t(label)}</strong><small>${this.t(detail)}</small></span><input class="policyswitch" type="checkbox" role="switch" aria-label="${this.esc(this.t(label))}" data-notify="${about}" ${on ? "checked" : ""}></div>`;
     const m = this.data?.meta || {};
     return `<section class="panel"><div class="panelhead"><div><h2>${this.t("notifyTitle")}</h2><p>${this.t("notifyHint")}</p></div></div>${this.safetyNotifyRows()}${row("references", Boolean(m.notify), "notifyLabel", "notifyDetail")}${row("policies", Boolean(m.notify_policies), "notifyPolLabel", "notifyPolDetail")}</section>`;
-  }
-
-  settingsView() {
-    const tabs = this.settingsTabs();
-    const tab = tabs.some(([id]) => id === this.settingsTab) ? this.settingsTab : "protection";
-    const tiles = tabs.map(([id, icon, label, hint, pill, tone]) => `<button class="taskcard t-${[].concat(pill || []).length ? tone || "mute" : "ac"}${id === tab ? " on" : ""}" id="hk-set-${id}" aria-pressed="${id === tab}" aria-controls="hk-setpanel" data-set-tab="${id}"><ha-icon icon="${icon}"></ha-icon><strong>${this.t(label)}</strong><span class="setpill">${[].concat(pill || []).map(p => `<span class="pill ${p.tone || tone || "mute"}">${this.esc(p.text ?? p)}</span>`).join("")}</span><small>${this.t(hint)}</small></button>`).join("");
-    const body = { look: () => `<div class="grid2">${this.lookCard()}<div class="stack">${this.readabilityCard()}${this.behaviorCard()}${this.sidebarCard()}</div></div>`, protection: () => this.protectionCard(), view: () => this.viewCard(), exceptions: () => "", scan: () => `${this.scanCard()}${this.loadCard()}${this.comesGoesCard()}${this.notifyCard()}${this.eventsCard()}`, mcp: () => this.mcpCard(), info: () => this.infoCard() }[tab]();
-    return `${this.settingsBand()}<div class="taskgrid compactgrid setgrid setgrid3" role="group" aria-label="${this.esc(this.t("settings"))}">${tiles}</div><div id="hk-setpanel">${body}</div>`;
-  }
-
-  // "168 h" read as "= 7 days": only where the unit is minutes or hours and the number is large enough to say more.
-  optConversion(unit, value) {
-    const n = Number(value);
-    if (!Number.isFinite(n)) return "";
-    const round = x => this.formatNumber(Math.round(x * 10) / 10);
-    if (unit === "unitMinutes" && n >= 60) return this.t("optConvHours", { n: round(n / 60) });
-    if (unit === "unitHours" && n >= 24) return n === 24 ? this.t("optConvDay") : this.t("optConvDays", { n: round(n / 24) });
-    return "";
-  }
-
-  async saveOptions() {
-    const changes = {};
-    for (const input of this.shadowRoot.querySelectorAll("[data-opt]")) {
-      const [min, max] = OPTION_LIMITS[input.dataset.opt], value = Number(input.value);
-      if (input.value === "" || !Number.isInteger(value) || value < min || value > max) { this.optionsMessage = this.t("optionsInvalid"); this.render(); return; }
-      changes[input.dataset.opt] = value;
-    }
-    const steps = [changes.outage_info_minutes / 60, changes.outage_low_hours, changes.outage_medium_hours, changes.outage_high_hours];
-    if (steps.every(Number.isFinite) && !steps.every((x, i) => i === 0 || steps[i - 1] < x)) { this.optionsMessage = this.t("optionsOrder"); this.render(); return; }
-    try {
-      await this._hass.callWS({ type: "ha_housekeeper/set_options", ...changes });
-      this.optionsMessage = this.t("optionsSaved");
-      this.optDraft = {};
-      this.data = null; // the integration reloads; fetch again once it is back
-      this.render();
-      setTimeout(() => this.reloadAfterOptions(), 4000);
-    } catch (err) { this.optionsMessage = err?.code === "busy" ? this.t("optionsBusy") : err?.code === "thresholds_order" ? this.t("optionsOrder") : this.errText(err); this.render(); }
   }
 }
 
@@ -14143,16 +14278,22 @@ const SEARCH_WORDS = {
   graph: "abhängigkeiten beziehungen netz graph dependencies relations",
   changes: "änderungen vergleich scan-vergleich logbuch changes compare logbook",
   settings: "einstellungen optionen konfiguration settings options preferences",
-  look: "darstellung theme dunkel hell schrift farbe appearance dark light font",
-  view: "ansicht einfach vollständig oberfläche view simple full interface",
-  protection: "schutz schutzmodus sicherheit protection mode",
+  set_look: "darstellung sprache farbschema language color theme dunkel hell schrift farbe appearance dark light font",
+  set_view: "seiten klassisch neu aufbau umfang pages classic new layout ansicht einfach vollständig oberfläche view simple full interface",
+  set_protection: "schutz schutzmodus sicherheit protection mode",
   exceptions: "ausgeblendet ignoriert fehlalarm objekt-notiz notiz vermerk nicht anfassen nicht entfernen nicht löschen geschützt ausnahmen regeln urlaub urlaubsmodus hidden ignored exceptions rules vacation",
-  scan: "scan schwellen intervall tage benachrichtigung meldung ereignisse threshold interval notification message events",
+  set_scan: "scan intervall automatisch belastung prüfung quellen dauer interval load coverage timing sources",
+  set_limits: "schwellen schwellenwerte ausfall ausfälle tage batterie stale mqtt statistik threshold outage days battery statistics",
+  set_notify: "meldung meldungen handy push message phone notification",
+  set_events: "automation auslöser event trigger bus",
+  set_mcp: "ki agent mcp ai assistant",
+  set_behave: "startansicht einträge pro seite seitenleiste zurücksetzen start view page size sidebar reset",
+  set_data: "speicher speichert verlauf aufbewahrung tage storage history retention days kept",
   goals: "ziele wartungsziele grenzen goals",
   backup: "backup backups sicherung wiederherstellung restore emergency kit verschlüsselung ablage protection aufräumen löschen eigene housekeeper tidy delete own",
   updates: "updates aktualisierungen vorab prüfen preflight speicher system apps hacs marketplace firmware check before",
   blueprints: "blueprints vorlagen fehlend defekt ungenutzt missing broken unused",
-  info: "info version speichert daten diagnose prüfung quellen dauer about stored diagnostics coverage timing",
+  set_help: "info über version update diagnose anleitung handbuch fehler idee github spenden support changelog about diagnostics user guide bug donate coffee",
   compare: "scan-vergleich verlauf vergleich scans history compare",
   logbook: "logbuch notizen logbook notes",
 };
@@ -14171,7 +14312,7 @@ class SearchPagesMixin {
       for (const view of views) pages.push({ view, label: this.t(view), path: group === NAV_GROUPS[0][0] ? "" : this.t(group), words: SEARCH_WORDS[view] || "" });
     }
     pages.push({ view: "settings", label: this.t("settings"), path: "", words: SEARCH_WORDS.settings });
-    for (const [id, , labelKey] of this.settingsTabs()) pages.push({ view: "settings", settingsTab: id, label: this.t(labelKey), path: this.t("settings"), words: SEARCH_WORDS[id] || "" });
+    for (const [id, label] of this.settingsPages()) pages.push({ view: "settings", settingsTab: id, label, path: this.t("settings"), words: SEARCH_WORDS[`set_${id}`] || "" });
     for (const [id, label] of [["backup", "backupsTab"], ["updates", "updatesTab"], ["blueprints", "bpTab"]]) pages.push({ view: "maintenance", viewTab: id, label: this.t(label), path: this.t("maintenance"), words: SEARCH_WORDS[id] });
     pages.push({ view: "policies", viewTab: "goals", label: this.t("goalsTitle"), path: this.t("policies"), words: SEARCH_WORDS.goals });
     pages.push({ view: "journal", viewTab: "devices", label: this.t("lifeRemovedTab"), path: this.t("journal"), words: SEARCH_WORDS.removedDevices });
@@ -16963,7 +17104,7 @@ class CausesMixin {
     const owner = this.markOwner(f);
     return f.ignored_by === "mark" && owner ? [e(FSEL_ICONS.mark, "hiddenMarkOpen", `data-object="${this.esc(owner)}"`), MARK_TYPES.includes(owner.split(":")[0]) ? e("mdi:bookmark-remove-outline", "fselMarkClear", `data-mark-clear="${this.esc(owner)}"`) : null].filter(Boolean)
       : f.ignored_by === "rule" && f.ignore_rule?.id ? [e(FSEL_ICONS.exc, "hiddenRuleOpen", `data-exc-goto="${this.esc(f.ignore_rule.id)}"`)]
-      : f.ignored_by === "pattern" ? [e("mdi:cog-outline", "hiddenSettingOpen", 'data-jump="settings" data-jump-tab="scan"')]
+      : f.ignored_by === "pattern" ? [e("mdi:cog-outline", "hiddenSettingOpen", 'data-jump="settings" data-jump-tab="limits"')]
       : f.ignored_by === "label" ? [{ ...e("mdi:open-in-new", "hiddenObjectOpen", `data-object="${this.esc(this.findingKey(f))}"`), sub: this.t("hiddenLabelHow") }]
       : [e("mdi:eye-outline", "showFinding", `data-ignore="${key}" data-ignore-value="0"`), e(FSEL_ICONS.status, "fselStatusChange", `data-decide-open="${key}" data-decide-preset="${f.ignore_info?.kind || "ignore"}"`)];
   }
@@ -18628,7 +18769,6 @@ class SafetyMixin {
     catch (_) { return String(value); }
   }
 
-  // Settings > Scan: the protection mode, which the server enforces, and the events Housekeeper fires.
   // The protection mode: one card per step with what it allows and what it blocks, then a table of the same by kind of change.
   protectionCard() {
     const mode = this.data?.meta?.protection || "read_only";
@@ -18640,12 +18780,12 @@ class SafetyMixin {
     return `<section class="panel modepanel"><div class="panelhead"><div><h2>${this.t("modeTitle")}</h2><p>${this.t("modeHint")}</p></div><span class="pill ${mode === "full" ? "ok" : "warn"}">${this.t(`modeBadge_${mode}`)}</span></div>
       ${this.data?.meta?.protection_migrated ? `<p class="factnote" role="status">${this.t("modeMigrated")}</p>` : ""}
       <div class="modeopts" role="radiogroup" aria-label="${this.esc(this.t("modeLabel"))}">${options}</div>
-      <p class="sect">${this.t("modeTableTitle")}</p>${table}
+      ${this.settingsFold("modetable", this.t("modeTableTitle"), table)}
       <p class="modefoot"><ha-icon icon="mdi:information-outline"></ha-icon><span>${this.t("modeFoot")}</span></p></section>`;
   }
 
   eventsCard() {
-    const rows = ["critical_finding", "backup_overdue", "quarantine_expired", "followup_regression", "integration_down", "reminder_due"].map(e => `<tr><td><code>ha_housekeeper_${e}</code></td><td>${this.t(`event_${e}`)}</td><td class="evcopy"><button class="iconbtn" data-copy-event="ha_housekeeper_${e}" title="${this.esc(this.t("eventCopy"))}" aria-label="${this.esc(this.t("eventCopy"))}"><ha-icon icon="${this.copiedEvent === e ? "mdi:check" : "mdi:content-copy"}"></ha-icon></button></td></tr>`).join("");
+    const rows = SETTINGS_EVENTS.map(e => `<tr><td><code>ha_housekeeper_${e}</code></td><td>${this.t(`event_${e}`)}</td><td class="evcopy"><button class="iconbtn" data-copy-event="ha_housekeeper_${e}" title="${this.esc(this.t("eventCopy"))}" aria-label="${this.esc(this.t("eventCopy"))}"><ha-icon icon="${this.copiedEvent === e ? "mdi:check" : "mdi:content-copy"}"></ha-icon></button></td></tr>`).join("");
     return `<section class="panel"><div class="panelhead"><div><h2>${this.t("eventsTitle")}</h2><p>${this.t("eventsHint")}</p></div></div><div class="tablewrap"><table class="evtable"><thead><tr><th>${this.t("eventColName")}</th><th>${this.t("eventColWhen")}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
   }
 
@@ -18684,7 +18824,7 @@ Object.assign(TEXT.de, {
   modeTitle: "Schutzmodus", modeHint: "Legt auf dem Server fest, was Pläne ändern dürfen. Das gilt für Bestätigen, Starten und Rückgängig, nicht nur für Knöpfe im Panel. Pläne anlegen und alle Seiten ansehen bleibt immer erlaubt. Ausnahmeregeln, Notizen und der KI-Zugriff haben eigene Schalter.", modeLabel: "Was Housekeeper ändern darf",
   mode_read_only: "Beobachten", mode_confirmed: "Ändern", mode_full: "Alles",
   modeText_read_only: "Housekeeper schaut nur. Für den Einstieg und für alle, die nichts ändern lassen wollen.", modeText_confirmed: "Ändern mit Einzelbestätigung und Backup. Der Alltag für die meisten.", modeText_full: "Auch Endgültiges. Nur wenn du weißt, was es kostet.",
-  modeAllowed: "Erlaubt", modeBlockedLbl: "Gesperrt", modeNothing: "nichts", modeYes: "erlaubt", modeLocked: "gesperrt", modeTableTitle: "Was bei welcher Stufe geht",
+  modeAllowed: "Erlaubt", modeBlockedLbl: "Gesperrt", modeNothing: "nichts", modeYes: "erlaubt", modeLocked: "gesperrt", modeTableTitle: "Alle Stufen im Vergleich",
   modeA_view: "Alle Seiten ansehen", modeA_plan: "Pläne anlegen und prüfen", modeA_notes: "Ausnahmeregeln und Notizen", modeA_disable: "Deaktivieren und Entfernen", modeA_rebuild: "Umbauen, Ersetzen, Tauschen", modeA_undo: "Rückgängig", modeA_backup: "Backup vor jedem Plan", modeA_same: "Alles aus „Ändern“",
   modeB_run: "Plan bestätigen und starten", modeB_undo: "Rückgängig", modeB_purge: "Statistik löschen", modeB_trim: "Verlauf kürzen", modeB_backups: "Backups löschen", modeB_recorder: "Recorder-Reparaturen",
   modeR_view: "Seiten ansehen, Pläne anlegen und prüfen", modeR_run: "Plan bestätigen und starten (deaktivieren, entfernen, umbauen)", modeR_undo: "Rückgängig", modeR_final: "Statistik löschen, Verlauf kürzen, Backups löschen", modeR_recorder: "Recorder-Reparaturen (Zähler, Bereich)",
@@ -18704,7 +18844,7 @@ Object.assign(TEXT.en, {
   modeTitle: "Protection mode", modeHint: "Sets on the server what plans may change. It holds for confirming, starting and undoing, not only for buttons in the panel. Making plans and looking at every page stay allowed. Exception rules, notes and AI access have their own switches.", modeLabel: "What Housekeeper may change",
   mode_read_only: "Watch", mode_confirmed: "Change", mode_full: "Everything",
   modeText_read_only: "Housekeeper only looks. For getting started and for anyone who wants nothing changed.", modeText_confirmed: "Changes with one-by-one confirmation and a backup. Everyday use for most.", modeText_full: "Including what cannot be undone. Only if you know what it costs.",
-  modeAllowed: "Allowed", modeBlockedLbl: "Blocked", modeNothing: "nothing", modeYes: "allowed", modeLocked: "blocked", modeTableTitle: "What each step can do",
+  modeAllowed: "Allowed", modeBlockedLbl: "Blocked", modeNothing: "nothing", modeYes: "allowed", modeLocked: "blocked", modeTableTitle: "All levels compared",
   modeA_view: "Look at every page", modeA_plan: "Make and check plans", modeA_notes: "Exception rules and notes", modeA_disable: "Disable and remove", modeA_rebuild: "Rebuild, replace, swap", modeA_undo: "Undo", modeA_backup: "Backup before every plan", modeA_same: "Everything from \"Change\"",
   modeB_run: "Confirm and start a plan", modeB_undo: "Undo", modeB_purge: "Delete statistics", modeB_trim: "Trim history", modeB_backups: "Delete backups", modeB_recorder: "Recorder repairs",
   modeR_view: "Look at pages, make and check plans", modeR_run: "Confirm and start a plan (disable, remove, rebuild)", modeR_undo: "Undo", modeR_final: "Delete statistics, trim history, delete backups", modeR_recorder: "Recorder repairs (counter, range)",
@@ -20512,7 +20652,7 @@ Object.assign(TEXT.de, {
   counterNotChecked: "Noch nicht geprüft", counterNotCheckedSub: "Housekeeper sucht falsche Werte in Zählern und Messwerten. Starte die Prüfung mit „Sensoren prüfen“.",
   stepSetup: "Einrichten",
   langCommunity: "Community", setLanguage: "Sprache", setLanguageHint: "Gilt für dieses Panel und wird in deinem Benutzerprofil gespeichert. Automatisch folgt der Sprache von Home Assistant.", langAuto: "Automatisch",
-  setTabProtection: "Schutzmodus", navCount_findingsNav_now: "{n} offen, {now} davon jetzt ansehen", navCount_findingsNav_calm: "{n} offen, nichts dringend", navCount_batteries: "{n} schwache Batterien", navCount_batteriesNow: "{n} Batterien jetzt ansehen", navCount_reminders: "{n} fällige Erinnerungen", navCount_cleanup: "{n} in Quarantäne bereit zum Entfernen", navCount_repair: "{n} Sensorfehler zum Bereinigen", navCount_policies: "{n} Verstöße gegen Regeln oder verfehlte Ziele", navCount_other: "{n} Punkte zum Ansehen", setHintLook: "Sprache, Dichte und Darstellung.", setHintProtection: "Was Aufräumpläne ändern dürfen.", setHintScan: "Wann geprüft wird, Grenzwerte und Meldungen.", setHintInfo: "Version, Diagnose und Support.",
+  navCount_findingsNav_now: "{n} offen, {now} davon jetzt ansehen", navCount_findingsNav_calm: "{n} offen, nichts dringend", navCount_batteries: "{n} schwache Batterien", navCount_batteriesNow: "{n} Batterien jetzt ansehen", navCount_reminders: "{n} fällige Erinnerungen", navCount_cleanup: "{n} in Quarantäne bereit zum Entfernen", navCount_repair: "{n} Sensorfehler zum Bereinigen", navCount_policies: "{n} Verstöße gegen Regeln oder verfehlte Ziele", navCount_other: "{n} Punkte zum Ansehen",
   setEveryHours: "alle {n} h", setManual: "von Hand", setOn: "an", setOff: "aus",
   maintHintBackup: "Backups prüfen, schützen und aufräumen.", maintHintUpdates: "Offene Updates und was vorher zu prüfen ist.", maintHintBlueprints: "Blueprints, die fehlen oder defekt sind.", maintHintGoals: "Eigene Grenzen für „in Ordnung“.",
   actRepairValues: "Werte reparieren", actHintRepair: "Falsche Werte im Verlauf und in der Statistik ersetzen.", actMeter: "Zähler wechseln", actHintMeter: "Die Statistik bei einem neuen Zähler fortführen.", actExchange: "Gerät austauschen", actHintExchange: "Durch ein neues Gerät ersetzen und alles übernehmen.",
@@ -20566,7 +20706,7 @@ Object.assign(TEXT.en, {
   counterNotChecked: "Not checked yet", counterNotCheckedSub: "Housekeeper looks for wrong values in counters and measurements. Start the check with “Check sensors”.",
   stepSetup: "Set up",
   langCommunity: "Community", setLanguage: "Language", setLanguageHint: "Applies to this panel and is saved in your user profile. Automatic follows the language of Home Assistant.", langAuto: "Automatic",
-  setTabProtection: "Protection mode", navCount_findingsNav_now: "{n} open, {now} of them to look at now", navCount_findingsNav_calm: "{n} open, nothing urgent", navCount_batteries: "{n} low batteries", navCount_batteriesNow: "{n} batteries to look at now", navCount_reminders: "{n} reminders due", navCount_cleanup: "{n} in quarantine ready for removal", navCount_repair: "{n} sensor errors to repair", navCount_policies: "{n} rule violations or goals missed", navCount_other: "{n} items to look at", setHintLook: "Language, density and appearance.", setHintProtection: "What cleanup plans may change.", setHintScan: "When it checks, limits and messages.", setHintInfo: "Version, diagnostics and support.",
+  navCount_findingsNav_now: "{n} open, {now} of them to look at now", navCount_findingsNav_calm: "{n} open, nothing urgent", navCount_batteries: "{n} low batteries", navCount_batteriesNow: "{n} batteries to look at now", navCount_reminders: "{n} reminders due", navCount_cleanup: "{n} in quarantine ready for removal", navCount_repair: "{n} sensor errors to repair", navCount_policies: "{n} rule violations or goals missed", navCount_other: "{n} items to look at",
   setEveryHours: "every {n} h", setManual: "manual", setOn: "on", setOff: "off",
   maintHintBackup: "Check, protect and tidy up backups.", maintHintUpdates: "Open updates and what to check first.", maintHintBlueprints: "Blueprints that are missing or broken.", maintHintGoals: "Your own limits for what in order means.",
   actRepairValues: "Repair values", actHintRepair: "Replace wrong values in the history and the statistics.", actMeter: "Replace the meter", actHintMeter: "Carry the statistics on with a new meter.", actExchange: "Exchange the device", actHintExchange: "Replace it with a new device and carry everything over.",
@@ -22214,7 +22354,7 @@ class ScanCoverageMixin {
     return `<div class="panel u-mb14" data-coverage><div class="row"><span class="tile ${gaps.length ? "warn" : "mute"}"><ha-icon icon="${gaps.length ? "mdi:shield-alert-outline" : "mdi:shield-check-outline"}"></ha-icon></span><span class="row-text"><strong>${this.esc(text)}</strong>${gaps.length ? `<small>${this.esc(this.t("covGaps", { list }))}${this.data?.meta?.coverage_retry_minutes ? ` ${this.esc(this.t("covRetry", { n: this.data.meta.coverage_retry_minutes }))}` : ""}</small>` : ""}</span><button class="btn" data-cov-details>${this.t("covDetails")}</button></div></div>`;
   }
 
-  // The list in Settings > Info: every source with its state, the reason and the time of the scan; gaps first.
+  // The list in Settings > Scan: every source with its state, the reason and the time of the scan; gaps first.
   scanCoverageCard() {
     const items = this.scanCoverageItems();
     if (!items.length) return "";
@@ -22235,7 +22375,7 @@ class ScanCoverageMixin {
   }
 }
 
-// How long the last scan took, phase by phase (Settings > Info): the first place to look when a scan is slow.
+// How long the last scan took, phase by phase (Settings > Scan): the first place to look when a scan is slow.
 // Mixed into the panel in 99-register.js.
 Object.assign(TEXT.de, {
   timingTitle: "Dauer des letzten Scans", timingHint: "Gesamt {total} s. Die längste Phase steht oben; bei einer großen Installation ist sie der erste Kandidat, wenn ein Scan langsam wird.",
@@ -24993,7 +25133,6 @@ class NotesMixin {
 
 // AI access (MCP): the two switches, how to connect and the log of calls; mixed into the panel in 99-register.js.
 Object.assign(TEXT.de, {
-  setTabMcp: "KI-Zugriff", setHintMcp: "Programme und KI-Agenten Housekeeper lesen lassen",
   mcpTitle: "KI-Zugriff (MCP)",
   mcpHint: "Ein Programm oder KI-Agent, das Home-Assistant-Aktionen aufrufen kann (zum Beispiel ha-mcp), kann Housekeeper dann wie das Panel nutzen: Befunde ansehen, prüfen, ignorieren und markieren. Housekeeper startet dafür keinen Server und öffnet keinen Port.",
   mcpEnable: "KI-Zugriff aktivieren", mcpEnableDetail: "Nur lesend: Status, Befunde, Objekte und das Protokoll. Aus, solange du es nicht einschaltest.",
@@ -25022,7 +25161,6 @@ Object.assign(TEXT.de, {
   viaMcp: "über KI-Zugriff", noteSrcAgent: "Von KI-Zugriff geschrieben",
 });
 Object.assign(TEXT.en, {
-  setTabMcp: "AI access", setHintMcp: "Let programs and AI agents read Housekeeper",
   mcpTitle: "AI access (MCP)",
   mcpHint: "A program or AI agent that can call Home Assistant actions (for example ha-mcp) can then use Housekeeper like the panel: look at findings, check them, ignore and mark them. Housekeeper starts no server and opens no port for this.",
   mcpEnable: "Switch on AI access", mcpEnableDetail: "Read-only: status, findings, objects and the log. Off until you switch it on.",
@@ -25158,13 +25296,16 @@ class McpMixin {
     const state = !on ? ["mute", "mcpStateOff"] : write ? ["", "mcpStateWrite"] : ["ok", "mcpStateRead"];
     const calls = on && this.mcp ? ` <span class="mcpcalls">${this.t("mcpLogCalls", { n: this.formatNumber(this.mcp.calls_24h || 0) })}</span>` : "";
     const privacy = `<div class="mcpnote"><ha-icon icon="mdi:shield-lock-outline"></ha-icon><span>${this.t("mcpPrivacy")}</span></div>`;
-    const how = `<details class="howto mcphow"><summary>${this.t("mcpHowTitle")}</summary><ol class="mcpsteps"><li>${this.t("mcpHow1")}</li><li>${this.t("mcpHow2")} ${chips(["status", "summary", "findings", "object", "finding_fix_options", "audit"])}<br>${this.t("mcpHowWrite")} ${chips(["finding_decide", "mark", "note_set", "undo", "finding_fix_plan"])}</li><li>${this.t("mcpHow3")}</li></ol><p class="factnote">${this.t("mcpHowNote")}</p><button class="btn small" data-mcp-prompt><ha-icon icon="mdi:content-copy"></ha-icon>${this.t("mcpPromptButton")}</button></details>`;
-    const main = `<section class="panel"><div class="panelhead"><div><h2>${this.t("mcpTitle")} <span class="pill ${state[0]}">${this.t(state[1])}</span>${calls}</h2><p>${this.t("mcpHint")}</p></div></div>${switches}${hide}${timer}${limits}${privacy}${how}</section>`;
-    if (!this.mcp) { this.loadMcp(); return `${main}<section class="panel"><div class="panelhead"><h2>${this.t("mcpLogTitle")}</h2></div><div class="pad"><p class="factnote">${this.t("mcpLogLoading")}</p></div></section>`; }
+    const how = `<section class="panel">${this.settingsFold("mcphow", this.t("mcpHowTitle"), `<ol class="mcpsteps"><li>${this.t("mcpHow1")}</li><li>${this.t("mcpHow2")} ${chips(["status", "summary", "findings", "object", "finding_fix_options", "audit"])}<br>${this.t("mcpHowWrite")} ${chips(["finding_decide", "mark", "note_set", "undo", "finding_fix_plan"])}</li><li>${this.t("mcpHow3")}</li></ol><p class="factnote">${this.t("mcpHowNote")}</p><button class="btn small" data-mcp-prompt><ha-icon icon="mdi:content-copy"></ha-icon>${this.t("mcpPromptButton")}</button>`, !on)}</section>`;
+    const main = `<section class="panel"><div class="panelhead"><div><h2>${this.t("mcpTitle")} <span class="pill ${state[0]}">${this.t(state[1])}</span>${calls}</h2><p>${this.t("mcpHint")}</p></div></div>${switches}</section>`;
+    // While the access is off there is nothing to limit and nothing to read back: only how it works.
+    if (!on) return main + how;
+    const bounds = this.settingsCard(this.t("mcpLimits"), hide + timer + limits + privacy, this.t("mcpLimitsHint"));
+    if (!this.mcp) { this.loadMcp(); return `${main}${bounds}<section class="panel"><div class="panelhead"><h2>${this.t("mcpLogTitle")}</h2></div><div class="pad"><p class="factnote">${this.t("mcpLogLoading")}</p></div></section>${how}`; }
     const multi = new Set(this.mcp.entries.map(x => x.user)).size > 1;
     const standing = this.mcp.entries.some(e => e.undoable && !e.undone);
     const bulk = standing ? `<div class="pad toolbar mcpbulk"><span>${this.t("mcpUndoAllHint")}</span><select data-mcp-undoall-hours aria-label="${this.esc(this.t("mcpUndoAllHint"))}"><option value="1">${this.t("mcpUndoHour")}</option><option value="24">${this.t("mcpUndoDay")}</option><option value="">${this.t("mcpUndoEverything")}</option></select><button class="btn small" data-mcp-undoall><ha-icon icon="mdi:undo"></ha-icon>${this.t("mcpUndoAll")}</button></div>` : "";
-    return `${main}<section class="panel"><div class="panelhead"><div><h2>${this.t("mcpLogTitle")}</h2><p>${this.t("mcpLogHint")} ${this.t("mcpLogCalls", { n: this.formatNumber(this.mcp.calls_24h || 0) })}.</p><p class="factnote">${this.t("mcpLogHint2")}</p></div></div>${bulk}${this.mcpLogTable(this.mcp.entries, multi)}</section>`;
+    return `${main}${bounds}<section class="panel"><div class="panelhead"><div><h2>${this.t("mcpLogTitle")}</h2><p>${this.t("mcpLogHint")} ${this.t("mcpLogCalls", { n: this.formatNumber(this.mcp.calls_24h || 0) })}.</p><p class="factnote">${this.t("mcpLogHint2")}</p></div></div>${bulk}${this.mcpLogTable(this.mcp.entries, multi)}</section>${how}`;
   }
 
   async mcpUndoAll(hours) {
@@ -27894,18 +28035,16 @@ Object.assign(TEXT.en, {
 
 // Texts for the choice between the simple and the full view; merged into TEXT.
 Object.assign(TEXT.de, {
-  setTabView: "Ansicht", setHintView: "Einfach oder vollständig", view_simple: "Einfach", view_full: "Vollständig",
-  viewTitle: "Ansicht", viewHint: "Wie viel von Housekeeper du siehst. Gilt für dein Benutzerprofil. Die Ansicht ändert nur, was du siehst: Schutzmodus, Bestätigungen, Backups und Prüfungen bleiben gleich.", viewLabel: "Ansicht wählen",
+  setTabView: "Ansicht", view_simple: "Einfach", view_full: "Vollständig",
+  viewTitle: "Ansicht", viewHint: "Ändert nur, was du siehst: Schutzmodus, Bestätigungen, Backups und Prüfungen bleiben gleich.", viewLabel: "Ansicht wählen",
   viewText_simple: "Das Wichtigste: was zu tun ist und was zu warten ist.",
   viewText_full: "Die ganze Oberfläche, wie bisher.",
-  
 });
 Object.assign(TEXT.en, {
-  setTabView: "View", setHintView: "Simple or full", view_simple: "Simple", view_full: "Full",
-  viewTitle: "View", viewHint: "How much of Housekeeper you see. Applies to your user profile. The view only changes what you see: the protection mode, confirmations, backups and checks stay the same.", viewLabel: "Choose a view",
+  setTabView: "View", view_simple: "Simple", view_full: "Full",
+  viewTitle: "View", viewHint: "Only changes what you see: the protection mode, confirmations, backups and checks stay the same.", viewLabel: "Choose a view",
   viewText_simple: "The essentials: what to do and what to maintain.",
   viewText_full: "The whole interface, as before.",
-  
 });
 Object.assign(TEXT.de, {
   detailsTitle: "Technische Details anzeigen",
@@ -27934,9 +28073,8 @@ Object.assign(TEXT.en, {
   viewMoreTitle: "You often show more.", viewMoreText: "The full view always shows it.", viewMoreNever: "Do not ask again",
 });
 Object.assign(TEXT.de, {
-  detailsSect: "Technische Details", viewCmpTitle: "Was sich ändert",
+  detailsSect: "Technische Details", viewCmpTitle: "Einfach und Vollständig im Vergleich",
   viewAllPages: "alle Seiten", viewAllColumns: "alle Spalten", viewAllMenus: "alle Menüpunkte",
-  
   viewCmp_bar: "Leiste", viewCmpS_bar: "{n} Seiten in {g} Gruppen", viewCmpF_bar: "{n} Seiten in {g} Gruppen",
   viewCmp_overview: "Übersicht", viewCmpS_overview: "Status, To-do, Backup und „Weitere Hinweise“ aus ausgeblendeten Seiten", viewCmpF_overview: "zusätzlich Aufräumen, Verlauf, Inventar, System, Datenbank",
   viewCmp_findings: "Befunde-Tabelle", viewCmpS_findings: "Name, Thema, Wirkung, seit", viewCmpF_findings: "zusätzlich Gewissheit, Objekt-ID, Regel-ID",
@@ -27944,9 +28082,8 @@ Object.assign(TEXT.de, {
   viewCmp_detail: "Export, Detailseite", viewCmpS_detail: "CSV, Markdown; Übersicht, Aktionen", viewCmpF_detail: "zusätzlich JSON, Beziehungen, Diagnose, Technisch",
 });
 Object.assign(TEXT.en, {
-  detailsSect: "Technical details", viewCmpTitle: "What changes",
+  detailsSect: "Technical details", viewCmpTitle: "Simple and Full compared",
   viewAllPages: "all pages", viewAllColumns: "all columns", viewAllMenus: "all menu entries",
-  
   viewCmp_bar: "Bar", viewCmpS_bar: "{n} pages in {g} groups", viewCmpF_bar: "{n} pages in {g} groups",
   viewCmp_overview: "Overview", viewCmpS_overview: "Status, to-do, backup and \"More notes\" from hidden pages", viewCmpF_overview: "plus cleanup, history, inventory, system, database",
   viewCmp_findings: "Findings table", viewCmpS_findings: "Name, topic, impact, since", viewCmpF_findings: "plus certainty, object ID, rule ID",
@@ -38844,6 +38981,7 @@ class HAHousekeeperPanel extends HTMLElement {
     this.selected = null;
     this.detailTab = "overview";
     this.settingsTab = "protection";
+    this.settingsList = true; // no page chosen yet: a phone starts with the list
     this.trail = [];
     this.compare = null;
     this.compareBaseline = "previous";
@@ -39408,7 +39546,7 @@ class HAHousekeeperPanel extends HTMLElement {
       if (plan.status === "backup" || this.planProgress?.phase === "backup") return this.t("backupRunning");
       return `${this.t("running")} ${this.planProgress ? this.t("progressOf", { done: this.planProgress.done, total: this.planProgress.total }) : ""}`.trim();
     }
-    if (this.view === "settings" && this.settingsTab === "scan" && this.safetyNotifyFailed) return this.t(this.safetyRetrying ? "snLoading" : "snLoadFailed");
+    if (this.view === "settings" && this.settingsTab === "notify" && this.safetyNotifyFailed) return this.t(this.safetyRetrying ? "snLoading" : "snLoadFailed");
     return "";
   }
 
@@ -39705,7 +39843,8 @@ class HAHousekeeperPanel extends HTMLElement {
     }
     else {
       if (this.view !== "overview") params.set("view", this.view);
-      if (this.viewTab?.[this.view]) params.set("tab", this.viewTab[this.view]);
+      if (this.view === "settings") { if (!this.settingsList || this.settingsTab !== "protection") params.set("tab", this.settingsTab); }
+      else if (this.viewTab?.[this.view]) params.set("tab", this.viewTab[this.view]);
       if (this.view === "findingsNav" && this.findingFilter) params.set("filter", this.findingFilter);
       if (this.fxOn() && this.findOpen) params.set("finding", this.findOpen);
       if (this.wlOn() && this.wlOpen) params.set("item", this.wlOpen);
@@ -39918,7 +40057,7 @@ class HAHousekeeperPanel extends HTMLElement {
     // The overview opens with its verdict, which holds the title and the scan button.
     if (this.view === "overview" && !this.isClassic() && this.data && !this.selected && !this.fcWizOn()) return `${back}${this.warmupBanner()}${this.healthBanner()}`;
     return `${back}<div class="heading${this.fcWizOn() ? " fcheading" : ""}"><div>${this.eyebrowFor(this.view) ? `<p class="eyebrow">${this.eyebrowFor(this.view)}</p>` : ""}<h1>${title}${this.view === "findingsNav" && !this.fcWizOn() ? `<button type="button" class="infotip${this.foldOpen("findings_help", false) ? " on" : ""}" data-fold="findings_help" aria-expanded="${this.foldOpen("findings_help", false)}" aria-label="${this.esc(this.t("helpOpen"))}" title="${this.esc(this.t("helpOpen"))}"><ha-icon icon="mdi:information-outline"></ha-icon></button>` : ""}${INFO_SUB_VIEWS.includes(this.view) ? this.infoTip(sub) : ""}${["cleanup", "repair", "journal"].includes(this.view) ? this.infoTip(this.t("cleanupDryRun"), true) : ""}</h1>${this.wlOn() && this.data ? this.wlHeadLine() : this.fxOn() && this.data ? this.fxHeadLine() : VIEW_HINT[this.view] ? `<span class="sub">${this.t(VIEW_HINT[this.view])}</span>` : INFO_SUB_VIEWS.includes(this.view) ? "" : `<span class="sub">${sub}</span>`}</div>
-      ${this.wlOn() && this.data ? this.wlHeadActions() : this.fxOn() && this.data ? this.headActions("", "") : this.headActions(ago)}</div>${this.warmupBanner()}${this.healthBanner()}`;
+      ${this.wlOn() && this.data ? this.wlHeadActions() : this.fxOn() && this.data ? this.headActions("", "") : this.view === "settings" ? "" : this.headActions(ago)}</div>${this.warmupBanner()}${this.healthBanner()}`;
   }
 
   // A failed reload keeps the page and its data: the error stands above it, with a way to try again.
@@ -39977,7 +40116,7 @@ class HAHousekeeperPanel extends HTMLElement {
 
   bind() {
     const root = this.shadowRoot;
-    root.querySelectorAll("[data-view]").forEach(el => el.onclick = () => { this.findOpen = this.wlOpen = ""; const wasFindings = this.view === "findingsNav"; this.fcWizEnd(); this.fixFormsClose(); this.menuOpen = null; this.navOpen = false; this.view = el.dataset.view; this.vacOpen = false; if (this.phoneSwap) this.phoneSwapClose(); this.personLeaves = null; if (this.view === "findingsNav" && !wasFindings) { this.findingStatus = this.defaultFindingStatus(); this.findingLevel = ""; } this.pages = {}; this.findingOutages = false; this.findingHeld = false; this.findingStage = 0; this.findingCause = ""; this.findingCorr = ""; this.selected = null; this.trail = []; this.viewTrail = []; this.graphTrail = []; this.graphOrigin = null; this.render(); if (this.view === "changes" && !this.compare) this.loadCompare(); });
+    root.querySelectorAll("[data-view]").forEach(el => el.onclick = () => { this.findOpen = this.wlOpen = ""; const wasFindings = this.view === "findingsNav"; this.fcWizEnd(); this.fixFormsClose(); this.menuOpen = null; this.navOpen = false; this.view = el.dataset.view; if (this.view === "settings") this.settingsList = true; this.vacOpen = false; if (this.phoneSwap) this.phoneSwapClose(); this.personLeaves = null; if (this.view === "findingsNav" && !wasFindings) { this.findingStatus = this.defaultFindingStatus(); this.findingLevel = ""; } this.pages = {}; this.findingOutages = false; this.findingHeld = false; this.findingStage = 0; this.findingCause = ""; this.findingCorr = ""; this.selected = null; this.trail = []; this.viewTrail = []; this.graphTrail = []; this.graphOrigin = null; this.render(); if (this.view === "changes" && !this.compare) this.loadCompare(); });
     root.querySelectorAll("[data-menu]").forEach(el => el.onclick = () => { this.menuOpen = this.menuOpen === el.dataset.menu ? null : el.dataset.menu; this.render(); });
     this.bindQuick(root);
     root.querySelector("[data-navtoggle]")?.addEventListener("click", () => { this.navOpen = !this.navOpen; this.render(); });
@@ -40089,12 +40228,12 @@ class HAHousekeeperPanel extends HTMLElement {
     root.querySelectorAll("[data-safe]").forEach(el => el.onclick = () => {
       if (el.dataset.safeKey === "mode") this.settingsTab = "protection";
       if (el.dataset.safeKey === "view") this.settingsTab = "view";
-      if (el.dataset.safeKey === "coverage") this.settingsTab = "info";
+      if (el.dataset.safeKey === "coverage") this.settingsTab = "scan";
       if (el.dataset.safeKey === "ai") this.settingsTab = "mcp";
       this.noteJump(el.dataset.safe); this.view = el.dataset.safe; this.pages = {}; this.selected = null;
       this.render();
     });
-    root.querySelectorAll("[data-cov-details]").forEach(el => el.onclick = () => { this.settingsTab = "info"; this.noteJump?.("settings"); this.view = "settings"; this.pages = {}; this.render(); });
+    root.querySelectorAll("[data-cov-details]").forEach(el => el.onclick = () => { this.settingsTab = "scan"; this.noteJump?.("settings"); this.view = "settings"; this.pages = {}; this.render(); });
     root.querySelectorAll("[data-jump]").forEach(el => el.onclick = ev => {
       ev?.stopPropagation(); // a jump inside a row that opens something else leaves that row alone
       this.noteJump(el.dataset.jump);
@@ -40448,7 +40587,7 @@ class HAHousekeeperPanel extends HTMLElement {
       this.loadBackup({ type: "ha_housekeeper/backup_attest", kind, ...(date ? { date } : {}) });
     });
     root.querySelector("[data-levels-ok]")?.addEventListener("click", () => { try { globalThis.localStorage?.setItem("ha_housekeeper.levels_hint_urgency", "1"); } catch (_) { /* no storage */ } this.render(); });
-    root.querySelector("[data-levels-go]")?.addEventListener("click", () => { try { globalThis.localStorage?.setItem("ha_housekeeper.levels_hint_urgency", "1"); } catch (_) { /* no storage */ } this.noteJump("settings"); this.settingsTab = "scan"; this.view = "settings"; this.selected = null; this.pages = {}; this.render(); });
+    root.querySelector("[data-levels-go]")?.addEventListener("click", () => { try { globalThis.localStorage?.setItem("ha_housekeeper.levels_hint_urgency", "1"); } catch (_) { /* no storage */ } this.noteJump("settings"); this.settingsTab = "limits"; this.view = "settings"; this.selected = null; this.pages = {}; this.render(); });
     this.bindOften(root);
     root.querySelectorAll("[data-why-level]").forEach(el => el.onclick = () => { this.noteJump("findingsNav"); this.view = "findingsNav"; this.pages = {}; this.clearFindingFilters(); this.findingStatus = el.dataset.whyLevel === "watch" ? "quiet" : ""; this._impactOnce = el.dataset.whyLevel === "watch" ? "" : el.dataset.whyLevel; this.render(); });
     root.querySelectorAll("[data-watch-mark]").forEach(el => el.onclick = async ev => { ev.stopPropagation(); await this.openMarkHere(el.dataset.watchMark); });
@@ -40528,42 +40667,7 @@ class HAHousekeeperPanel extends HTMLElement {
     root.querySelectorAll("[data-plan-renew]").forEach(el => el.onclick = ev => { ev.stopPropagation(); this.renewPlan(el.dataset.planRenew); });
     root.querySelectorAll("[data-followup-done]").forEach(el => el.onclick = () => this.followupDone(el.dataset.followupDone));
     root.querySelectorAll("[data-plan-delete]").forEach(el => el.onclick = () => { const id = el.dataset.planDelete, plan = (this.journal || []).find(p => p.plan_id === id) || this.plan; this.confirmAsk(this.t("confirmPlanDelete", { date: this.formatDate(plan?.created_at) }), () => this.deletePlan(id)); });
-    root.querySelector("[data-opts-save]")?.addEventListener("click", () => this.saveOptions());
-    // Saving stays off until a threshold differs from the saved one; typing must not rebuild the page.
-    const optInputs = [...root.querySelectorAll("[data-opt]")];
-    optInputs.forEach(el => el.oninput = () => {
-      const conv = root.querySelector(`[data-conv="${el.dataset.opt}"]`), field = OPTION_FIELDS.find(f => f[0] === el.dataset.opt);
-      if (conv && field) conv.textContent = this.optConversion(field[3], el.value);
-      const reset = root.querySelector(`[data-opt-reset="${el.dataset.opt}"]`);
-      if (reset && field) reset.hidden = String(el.value) === String(field[4]);
-      this.optDraft = this.optDraft || {};
-      if (el.value === el.dataset.saved) delete this.optDraft[el.dataset.opt]; else this.optDraft[el.dataset.opt] = el.value;
-      const save = root.querySelector("[data-opts-save]");
-      if (save) save.disabled = !optInputs.some(input => input.value !== input.dataset.saved);
-    });
-    root.querySelector("[data-sidebar-switch]")?.addEventListener("change", ev => { this.sidebarDraft = ev.target.checked; this.optionsMessage = ""; this.render(); });
-    root.querySelector("[data-sidebar-save]")?.addEventListener("click", () => this.saveSidebar());
-    root.querySelector("[data-outage-scan]")?.addEventListener("change", ev => { this.outageModeDraft = ev.target.value; this.optionsMessage = ""; this.render(); });
-    root.querySelector("[data-refresh-views]")?.addEventListener("change", ev => { this.refreshViewsDraft = ev.target.checked; this.optionsMessage = ""; this.render(); });
-    root.querySelector("[data-load-save]")?.addEventListener("click", () => this.saveLoad());
-    root.querySelector("[data-comes-switch]")?.addEventListener("change", ev => { this.comesGoesDraft = ev.target.checked; this.optionsMessage = ""; this.render(); });
-    root.querySelector("[data-comes-save]")?.addEventListener("click", () => this.saveComesGoes());
-    root.querySelectorAll("[data-opt-reset]").forEach(el => el.onclick = () => {
-      const input = root.querySelector(`[data-opt="${el.dataset.optReset}"]`), field = OPTION_FIELDS.find(f => f[0] === el.dataset.optReset);
-      if (input && field) { input.value = field[4]; input.dispatchEvent(new Event("input")); }
-    });
-    root.querySelectorAll("[data-set-tab]").forEach(el => {
-      el.onclick = () => { this.settingsTab = el.dataset.setTab; this.optionsMessage = ""; this.render(); };
-      el.onkeydown = ev => {
-        const ids = [...root.querySelectorAll("[data-set-tab]")].map(b => b.dataset.setTab), at = ids.indexOf(el.dataset.setTab);
-        const next = { ArrowRight: ids[(at + 1) % ids.length], ArrowLeft: ids[(at - 1 + ids.length) % ids.length], Home: ids[0], End: ids[ids.length - 1] }[ev.key];
-        if (!next) return;
-        ev.preventDefault();
-        this.settingsTab = next;
-        this.render();
-        this.shadowRoot.querySelector(`[data-set-tab="${next}"]`)?.focus();
-      };
-    });
+    this.bindSettings(root);
     root.querySelector("[data-pref-reset]")?.addEventListener("click", () => this.confirmAsk(this.t("confirmPrefsReset"), () => { this.prefs = { ...DEFAULT_PREFS }; this.pageSize = DEFAULT_PREFS.pageSize; this.pages = {}; this.savePrefs(); this.render(); }, { danger: false }));
     root.querySelectorAll("[data-copy-id]").forEach(el => el.onclick = async ev => {
       ev.stopPropagation();
@@ -40574,11 +40678,6 @@ class HAHousekeeperPanel extends HTMLElement {
       try { await this.copyText(el.dataset.copyEvent); this.copiedEvent = el.dataset.copyEvent.replace("ha_housekeeper_", ""); } catch (_) { this.copiedEvent = ""; }
       this.render();
       setTimeout(() => { this.copiedEvent = ""; this.render(); }, 1500);
-    });
-    root.querySelector("[data-copy-info]")?.addEventListener("click", async () => {
-      try { await this.copyText(this.infoText()); this.copied = true; } catch (_) { this.copied = false; }
-      this.render();
-      setTimeout(() => { this.copied = false; this.render(); }, 1500);
     });
     root.querySelectorAll("[data-lq]").forEach(input => input.oninput = () => {
       this.lv[input.dataset.lq].q = input.value; this.pages = {};
@@ -40643,7 +40742,7 @@ class HAHousekeeperPanel extends HTMLElement {
 }
 
 // Mix the grouped methods into the panel element and register it.
-for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewClassicMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, FindingsListMixin, FindingsSideMixin, ChangesMixin, SettingsMixin, CleanupMixin, CleanupNewMixin, JournalNewMixin, ExceptionsNewMixin, InventoryMixin, InventoryNewMixin, GraphMixin, GraphNewMixin, UnusedMixin, DiagnosisMixin, ObjectPageMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, MaintenanceNewMixin, MaintenanceTabsMixin, ReliabilityMixin, ReliabilityNewMixin, RunsMixin, RunsNewMixin, StormsMixin, RecorderNewMixin, DbHealthMixin, DbHealthNewMixin, ExposureMixin, PoliciesMixin, PoliciesNewMixin, SearchMixin, SearchPagesMixin, LayoutMixin, WorklistMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, BatteriesNewMixin, ExposureNewMixin, DataflowNewMixin, SecretsNewMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, RepairNewMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntitySpaceNewMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, ComponentsNewMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PersonsNewMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, MonitorNewMixin, AutoPauseNewMixin, RemindersNewMixin, CheckLogNewMixin, StorageNewMixin, ChangesNewMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin, TourMixin, TourAlikeMixin, TourCardsMixin, TourPagesMixin]) {
+for (const mixin of [ThemeMixin, StylesMixin, ListsMixin, OverviewMixin, OverviewClassicMixin, OverviewCardsMixin, OverviewChartsMixin, FindingsMixin, FindingsListMixin, FindingsSideMixin, ChangesMixin, SettingsMixin, SettingsPagesMixin, CleanupMixin, CleanupNewMixin, JournalNewMixin, ExceptionsNewMixin, InventoryMixin, InventoryNewMixin, GraphMixin, GraphNewMixin, UnusedMixin, DiagnosisMixin, ObjectPageMixin, PropertiesMixin, MaintenanceMixin, BackupMixin, MaintenanceNewMixin, MaintenanceTabsMixin, ReliabilityMixin, ReliabilityNewMixin, RunsMixin, RunsNewMixin, StormsMixin, RecorderNewMixin, DbHealthMixin, DbHealthNewMixin, ExposureMixin, PoliciesMixin, PoliciesNewMixin, SearchMixin, SearchPagesMixin, LayoutMixin, WorklistMixin, FlowMixin, CorrelationMixin, WatchMixin, LifecycleMixin, BlueprintsMixin, MarksMixin, ExceptionsMixin, McpMixin, AiProposalsMixin, OftenMixin, CausesMixin, GoalsMixin, ExchangeMixin, ReplaceWizardMixin, ReplaceCsvMixin, DiagnosticsMixin, TraceDiagMixin, DryRunMixin, RefactorMixin, SafetyMixin, BatteryCareMixin, BatteryTypeMixin, BatteryKindMixin, BatteryTableMixin, BatteriesNewMixin, ExposureNewMixin, DataflowNewMixin, SecretsNewMixin, PolicyRowMixin, HistoryTabMixin, ConfirmMixin, CriteriaHistoryMixin, BackupCleanupMixin, AreaAssignMixin, EntityStateMixin, HelperIoMixin, DetailEditMixin, FindingStatusMixin, DetailActionsMixin, CounterMixin, SensorErrorsMixin, RepairNewMixin, PickerMixin, StaleMixin, EntityRecorderMixin, EntitySpaceMixin, EntitySpaceNewMixin, EntityTrimMixin, ExcludeMixin, PlanWizardMixin, ExportMixin, NotesMixin, KnownMixin, ScanPointsMixin, ScanCoverageMixin, ScanTimingMixin, SparklineMixin, BrokenCardsMixin, CardSourcesMixin, DeadChoicesMixin, LooseReferencesMixin, CardResourcesMixin, SystemMixin, StartsMixin, AutoPauseMixin, CheckLogMixin, ComponentsMixin, ComponentsNewMixin, IntegrationPageMixin, UsageMixin, PersonsMixin, PersonsNewMixin, PhoneSwapMixin, PersonLeavesMixin, RemovalMixin, ArchivedMixin, MonitorMixin, MonitorNewMixin, AutoPauseNewMixin, RemindersNewMixin, CheckLogNewMixin, StorageNewMixin, ChangesNewMixin, ObjectGroupsMixin, FixMixin, RoundMixin, ActivityMixin, FcInfoMixin, FcRecommendMixin, FcQueueMixin, FcRoundMixin, FirstCleanupMixin, TourMixin, TourAlikeMixin, TourCardsMixin, TourPagesMixin]) {
   for (const name of Object.getOwnPropertyNames(mixin.prototype)) {
     if (name !== "constructor") Object.defineProperty(HAHousekeeperPanel.prototype, name, Object.getOwnPropertyDescriptor(mixin.prototype, name));
   }

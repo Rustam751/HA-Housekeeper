@@ -1,8 +1,7 @@
 // Texts for the settings page; merged into TEXT.
 Object.assign(TEXT.de, {
-  setTabLook: "Darstellung", setTabScan: "Scan und Meldungen", setTabInfo: "Info",
   setReadability: "Lesbarkeit",
-  unitDays: "Tage", unitHours: "Std.", unitPercent: "%", optDefault: "Standard {n} · {min}–{max}", optToDefault: "Standard", optGroupOutage: "Ausfälle", optGroupOutageHint: "Wann ein Ausfall ein Befund wird, wie lange Housekeeper ihn beobachtet und ab wann er als dauerhaft aus gilt. Die Schwellen müssen aufsteigen; bei Ausfällen scannt Housekeeper zusätzlich, damit sie zur Zeit greifen.", optGroupOther: "Weitere Schwellen", optGroupSidebar: "Seitenleiste", optSidebarTitle: "Eintrag in der Seitenleiste anzeigen", optSidebarHint: "Aus: Housekeeper verschwindet aus der Seitenleiste aller Nutzer und bleibt über die Integrationsseite erreichbar. Beim Speichern lädt die Seite neu.", optConvDay: "= 1 Tag",
+  unitDays: "Tage", unitHours: "Std.", unitPercent: "%", optDefault: "Standard {n}, möglich {min} bis {max}", optToDefault: "Auf Standard setzen", optGroupOutage: "Ausfälle", optGroupOutageHint: "Die vier Zeiten müssen aufsteigen. Bei Ausfällen scannt Housekeeper zusätzlich, damit sie rechtzeitig greifen.", optGroupSidebar: "Seitenleiste", optSidebarTitle: "Eintrag in der Seitenleiste anzeigen", optSidebarHint: "Aus: Housekeeper verschwindet aus der Seitenleiste aller Nutzer und bleibt über die Integrationsseite erreichbar. Beim Speichern lädt die Seite neu.", optConvDay: "= 1 Tag",
   optOutageInfoTitle: "Melden nach", optOutageInfoHint: "Ab so vielen Minuten ohne Zustand wird ein Ausfall ein Befund. Davor ist er keiner.",
   optOutageLowTitle: "Abwarten bei aktiver Nutzung", optOutageLowHint: "So viele Stunden beobachtet Housekeeper einen Ausfall, den eine eingeschaltete Automation oder ein Skript verwendet, bevor er unter „Jetzt ansehen“ kommt.",
   optOutageMediumTitle: "Abwarten sonst", optOutageMediumHint: "So viele Stunden beobachtet Housekeeper alle anderen Ausfälle, bevor er sie einordnet.",
@@ -18,8 +17,6 @@ Object.assign(TEXT.de, {
   exclLine: "Nicht mitgezählt: {list}.", exclIgnored: "{n} ausgeblendet", exclDisabled: "{n} deaktiviert", exclPermanent: "{n} dauerhaft ausgefallen",
   setKeptTitle: "Was Housekeeper speichert", setKeptHint: "Alles liegt im Speicher von Home Assistant (.storage) und verlässt deine Instanz nicht.",
   setPrivacy: "Housekeeper sendet nichts nach außen, außer der Meldung aufs Handy, wenn du sie einschaltest. Die Auswertung der Datenbank liest nur und merkt sich keine Zustandswerte.",
-  setLinks: "Links",
-  hkUpdateTitle: "Housekeeper-Update", hkUpdateHint: "Die tatsächlich geladene Version und der Stand, den HACS über diese Installation gespeichert hat.",
   hkUpdateLoaded: "Geladen", hkUpdateHacsInstalled: "Von HACS installiert", hkUpdateLatest: "Bei HACS verfügbar", hkUpdateChecked: "HACS zuletzt geprüft",
   hkUpdateCurrent: "Aktuell", hkUpdateCurrentHint: "HACS und die geladene Housekeeper-Version stimmen überein.",
   hkUpdateAvailable: "Update verfügbar", hkUpdateAvailableHint: "HACS kennt eine neuere Housekeeper-Version.",
@@ -31,9 +28,8 @@ Object.assign(TEXT.de, {
   hkUpdateBlocked: "Update derzeit nicht installierbar", hkUpdateBlockedHint: "HACS kennt ein Update, kann es aber mit dieser Home-Assistant-Version nicht installieren.",
 });
 Object.assign(TEXT.en, {
-  setTabLook: "Appearance", setTabScan: "Scan and messages", setTabInfo: "Info",
   setReadability: "Readability",
-  unitDays: "days", unitHours: "h", unitPercent: "%", optDefault: "Default {n} · {min}–{max}", optToDefault: "Default", optGroupOutage: "Outages", optGroupOutageHint: "When an outage becomes a finding, how long Housekeeper watches it and from when it counts as off for good. The thresholds must rise; during outages Housekeeper scans extra so that they apply on time.", optGroupOther: "Further thresholds", optGroupSidebar: "Sidebar", optSidebarTitle: "Show entry in the sidebar", optSidebarHint: "Off: Housekeeper disappears from every user's sidebar and stays reachable from the integration page. The page reloads when you save.", optConvDay: "= 1 day",
+  unitDays: "days", unitHours: "h", unitPercent: "%", optDefault: "Default {n}, allowed {min} to {max}", optToDefault: "Set to default", optGroupOutage: "Outages", optGroupOutageHint: "The four times must rise. During outages Housekeeper scans extra so that they apply on time.", optGroupSidebar: "Sidebar", optSidebarTitle: "Show entry in the sidebar", optSidebarHint: "Off: Housekeeper disappears from every user's sidebar and stays reachable from the integration page. The page reloads when you save.", optConvDay: "= 1 day",
   optOutageInfoTitle: "Report after", optOutageInfoHint: "After so many minutes without a state an outage becomes a finding. Before that it is none.",
   optOutageLowTitle: "Wait when in active use", optOutageLowHint: "For so many hours Housekeeper watches an outage that an automation or script that is on uses, before it goes under “Look now”.",
   optOutageMediumTitle: "Wait otherwise", optOutageMediumHint: "For so many hours Housekeeper watches every other outage before rating it.",
@@ -49,8 +45,6 @@ Object.assign(TEXT.en, {
   exclLine: "Not counted: {list}.", exclIgnored: "{n} hidden", exclDisabled: "{n} disabled", exclPermanent: "{n} down all the time",
   setKeptTitle: "What Housekeeper stores", setKeptHint: "Everything lives in Home Assistant's storage (.storage) and does not leave your instance.",
   setPrivacy: "Housekeeper sends nothing out, except the message to your phone if you switch it on. The database evaluation only reads and does not remember state values.",
-  setLinks: "Links",
-  hkUpdateTitle: "Housekeeper update", hkUpdateHint: "The version actually loaded and the information HACS has stored about this installation.",
   hkUpdateLoaded: "Loaded", hkUpdateHacsInstalled: "Installed by HACS", hkUpdateLatest: "Available in HACS", hkUpdateChecked: "Last checked by HACS",
   hkUpdateCurrent: "Up to date", hkUpdateCurrentHint: "HACS and the loaded Housekeeper version agree.",
   hkUpdateAvailable: "Update available", hkUpdateAvailableHint: "HACS knows a newer Housekeeper version.",
@@ -62,26 +56,24 @@ Object.assign(TEXT.en, {
   hkUpdateBlocked: "Update cannot currently be installed", hkUpdateBlockedHint: "HACS knows an update but cannot install it with this Home Assistant version.",
 });
 Object.assign(TEXT.de, {
-  outageScanShort: "Wie oft ein Ausfall einen zusätzlichen Scan auslöst.", refreshViewsShort: "Hält langsame Datenbank-Ansichten im Hintergrund aktuell.",
   loadGroupTitle: "Belastung kleiner Geräte",
   outageScanTitle: "Scan nach Ausfällen",
   outageScanHint: "Wie oft ein Ausfall einen zusätzlichen Scan auslösen darf. Automatisch: bald nach Erreichen der ersten Stufe, bei langsamen Scans mit größerem Abstand. Höchstens einmal je Scan-Intervall: für langsame Geräte; Ausfälle erscheinen erst mit dem nächsten Scan als Befund. Aus: Ausfälle lösen keinen eigenen Scan aus.",
   outageScan_auto: "Automatisch",
   outageScan_interval: "Höchstens einmal je Scan-Intervall",
   outageScan_off: "Aus",
-  comesGoesGroup: "Sensoren, die kommen und gehen", comesGoesTitle: "Nicht melden, wenn ein Sensor von selbst kommt und geht", comesGoesShort: "Etwa „Online seit“ und „Zuletzt online“, die sich abwechseln.", comesGoesHint: "Ein Sensor ohne Wert, der schon mehrfach wieder einen Wert hatte, ist kein Befund, sondern steht unter „Bekannt“. Aus: Er wird wie jeder andere Sensor ohne Wert gemeldet. Sicherheitsrelevantes wie Wassermelder wird immer gemeldet.",
+  comesGoesTitle: "Nicht melden, wenn ein Sensor von selbst kommt und geht", comesGoesHint: "Ein Sensor ohne Wert, der schon mehrfach wieder einen Wert hatte, ist kein Befund, sondern steht unter „Bekannt“. Aus: Er wird wie jeder andere Sensor ohne Wert gemeldet. Sicherheitsrelevantes wie Wassermelder wird immer gemeldet.",
   refreshViewsTitle: "Langsame Ansichten im Hintergrund erneuern",
   refreshViewsHint: "Hält Zuverlässigkeit, Störungen, Datenbank-Gesundheit und Kosten aktuell, indem die Datenbank im Hintergrund abgefragt wird (alle 30 Minuten bis einmal am Tag), sobald die Ansicht einmal geöffnet wurde. Aus: Sie werden beim Öffnen erneuert, was auf einem kleinen Gerät einige Sekunden dauern kann.",
 });
 Object.assign(TEXT.en, {
-  outageScanShort: "How often an outage starts an extra scan.", refreshViewsShort: "Keeps the slow database views current in the background.",
   loadGroupTitle: "Load on small devices",
   outageScanTitle: "Scan after outages",
   outageScanHint: "How often an outage may start an extra scan. Automatic: soon after the first level is reached, spaced further apart where a scan is slow. At most once per scan interval: for slow devices; outages show up as findings with the next scan. Off: outages start no scan of their own.",
   outageScan_auto: "Automatic",
   outageScan_interval: "At most once per scan interval",
   outageScan_off: "Off",
-  comesGoesGroup: "Sensors that come and go", comesGoesTitle: "Do not report a sensor that comes and goes by itself", comesGoesShort: "Such as “online since” and “last online” that take turns.", comesGoesHint: "A sensor without a value that has had one again several times is no finding but is listed under “Known”. Off: it is reported like any other sensor without a value. What matters for safety, such as leak sensors, is always reported.",
+  comesGoesTitle: "Do not report a sensor that comes and goes by itself", comesGoesHint: "A sensor without a value that has had one again several times is no finding but is listed under “Known”. Off: it is reported like any other sensor without a value. What matters for safety, such as leak sensors, is always reported.",
   refreshViewsTitle: "Refresh slow views in the background",
   refreshViewsHint: "Keeps reliability, storms, database health and costs current by querying the database in the background (every 30 minutes to once a day), once the view has been opened. Off: they refresh when you open them, which can take a few seconds on a small device.",
 });

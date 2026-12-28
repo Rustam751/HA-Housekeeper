@@ -54,10 +54,10 @@ const SIZES = { small: 1, normal: 1.1, large: 1.25 };
 // The dependency graph shows this many nodes per side at first; "more" adds another step.
 const GRAPH_NODE_STEP = 40;
 const GRAPH_GROUP_MIN = 5; // leaf nodes of one type on one node from which the graph folds them into one
-// Scan thresholds as cards: option key, title, explanation, unit and default (the defaults of const.py).
+// Scan thresholds, one row each: option key, title, explanation, unit and default (the defaults of const.py).
 const OPTION_FIELDS = [
   ["outage_info_minutes", "optOutageInfoTitle", "optOutageInfoHint", "unitMinutes", 15],
-  ["outage_low_hours", "optOutageLowTitle", "optOutageLowHint", "unitHours", 1],
+  ["outage_low_hours", "optOutageLowTitle", "optOutageLowHint", "unitHours", 4],
   ["outage_medium_hours", "optOutageMediumTitle", "optOutageMediumHint", "unitHours", 24],
   ["outage_high_hours", "optOutageHighTitle", "optOutageHighHint", "unitHours", 168],
   ["unused_automation_days", "optUnusedAutomationTitle", "optUnusedAutomationHint", "unitDays", 90],

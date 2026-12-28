@@ -1070,22 +1070,29 @@ test("scan settings are validated and sent to the options command", async () => 
   el.data = { ...DATA, meta: { ...DATA.meta, min_unavailable_days: 7, unused_automation_days: 90, scan_interval_hours: 24, low_battery_percent: 20 } };
   el.view = "settings"; el.settingsTab = "scan";
   el.render();
-  assert.ok(shadow.innerHTML.includes('data-opt="scan_interval_hours"') && shadow.innerHTML.includes('value="24"'));
-  el.optDraft = { scan_interval_hours: "25" };
-  el.render();
-  assert.ok(shadow.innerHTML.includes('id="opt-scan_interval_hours" type="number" data-opt="scan_interval_hours" data-saved="24"') && shadow.innerHTML.includes('value="25"') && !/data-opts-save disabled/.test(shadow.innerHTML));
+  assert.ok(shadow.innerHTML.includes('data-opt="scan_interval_hours"') && shadow.innerHTML.includes('value="24"') && /data-opt-bar hidden/.test(shadow.innerHTML));
+  el.setOption("scan_interval_hours", "25");
+  for (const page of ["scan", "limits", "data"]) { el.settingsTab = page; el.render(); assert.ok(/data-opt-bar >/.test(shadow.innerHTML) && shadow.innerHTML.includes("1 change not saved yet"), `${page}: one bar for all pages with options`); }
+  assert.ok(!shadow.innerHTML.includes('data-opt="scan_interval_hours"'), "each option stands on one page");
+  el.settingsTab = "scan"; el.render();
+  assert.ok(shadow.innerHTML.includes('value="25"'));
+  el.setOption("scan_interval_hours", "24"); assert.equal(Object.keys(el.optDraft).length, 0, "back at the saved value nothing is left to save");
   el.optDraft = {};
   el._btRequested = el._runsRequested = true;
   for (const name of ["dataflow", "secrets", "persons"]) el.sysState(name).requested = true;
   el.forgetScanViews();
   assert.ok(!el._btRequested && !el._runsRequested);
   for (const name of ["dataflow", "secrets", "persons"]) assert.ok(!el.sysState(name).requested, name);
-  const input = (key, value) => ({ dataset: { opt: key }, value });
-  el.shadowRoot.querySelectorAll = selector => (selector === "[data-opt]" ? [input("scan_interval_hours", "6"), input("low_battery_percent", "500")] : []);
+  el.setOption("scan_interval_hours", "6"); el.setOption("low_battery_percent", "500");
   await el.saveOptions();
   assert.equal(sent.length, 0);
-  assert.ok(el.optionsMessage.includes("allowed range"));
-  el.shadowRoot.querySelectorAll = selector => (selector === "[data-opt]" ? [input("scan_interval_hours", "6"), input("low_battery_percent", "15")] : []);
+  assert.ok(el.optionsMessage.includes("Low battery") && el.optionsMessage.includes("allowed range"), "the message names the option, which may stand on another page");
+  // The four times must rise, against the saved ones too.
+  Object.assign(el.data.meta, { outage_info_minutes: 15, outage_low_hours: 4, outage_medium_hours: 24, outage_high_hours: 168 });
+  el.setOption("low_battery_percent", "15"); el.setOption("outage_low_hours", "30");
+  await el.saveOptions();
+  assert.equal(sent.length, 0); assert.ok(el.optionsMessage.includes("must rise"));
+  el.setOption("outage_low_hours", "4");
   await el.saveOptions();
   assert.equal(JSON.stringify(sent[0]), JSON.stringify({ type: "ha_housekeeper/set_options", scan_interval_hours: 6, low_battery_percent: 15 }));
   assert.ok(el.optionsMessage.includes("Saved"));
@@ -2494,7 +2501,7 @@ test("blueprints tab, notification switch, diagnostics without names and the wee
   el.viewTab.blueprint = "technical"; el.render();
   assert.ok(shadow.innerHTML.includes("2024.10.0"));
   el.bpOpen = "";
-  el.view = "settings"; el.settingsTab = "scan";
+  el.view = "settings"; el.settingsTab = "notify";
   el.data = { ...DATA, meta: { ...DATA.meta, notify: true } };
   el.render();
   assert.ok(/data-notify="references" checked/.test(shadow.innerHTML));
@@ -5228,9 +5235,13 @@ test("detail, maintenance and settings offer their options as tiles that open on
   el.view = "maintenance"; el.render();
   for (const id of ["backup", "updates", "blueprints"]) assert.ok(shadow.innerHTML.includes(`data-view-tab="maintenance|${id}"`), id);
   el.view = "settings"; el.settingsTab = "protection"; el.render();
-  for (const id of ["look", "protection", "scan", "info"]) assert.ok(shadow.innerHTML.includes(`data-set-tab="${id}"`), id);
+  for (const id of ["protection", "mcp", "scan", "limits", "notify", "events", "view", "look", "behave", "data", "help"]) assert.ok(shadow.innerHTML.includes(`data-set-tab="${id}"`), id);
   assert.ok(!shadow.innerHTML.includes('data-set-tab="exceptions"'), "the exceptions have their page under Monitoring only");
   assert.ok(shadow.innerHTML.includes("data-protection") && !shadow.innerHTML.includes("data-notify"));
+  el.settingsTab = "info"; el.render();
+  assert.ok(/data-set-tab="help" aria-current="page"/.test(shadow.innerHTML) && shadow.innerHTML.includes("data-diag-copy") && shadow.innerHTML.includes("https://ko-fi.com/bertel2020"), "an address from before opens the page that took over");
+  assert.ok(shadow.innerHTML.includes('class="setpage open"')); el.settingsList = true; el.render();
+  assert.ok(shadow.innerHTML.includes('class="setpage"'), "a phone shows the list until a page is chosen");
 });
 
 test("the language can be set by hand, saved with the preferences, and falls back to Home Assistant", () => {
@@ -7417,23 +7428,23 @@ test("the info page lists the phases of the last scan, longest first, and the re
 test("the info page explains Housekeeper's own HACS update state and links to its repository", () => {
   const { el } = panel("en");
   el.data = { ...DATA, meta: { ...DATA.meta, version: "1.5.1", hacs_available: true, hacs_housekeeper: { id: "123", installed_version: "33ccdad", installed_kind: "commit", available_version: "1.6.0", pending_update: false, last_fetched: "2026-10-14T10:30:00+00:00" } } };
-  let html = el.housekeeperUpdateCard();
+  let html = el.helpPage();
   assert.ok(html.includes("HACS is still tracking a commit") && html.includes("Redownload") && html.includes('data-ha-path="/hacs/repository/123"'));
   assert.ok(html.includes("33ccdad") && html.includes("1.6.0"));
 
   el.data.meta.hacs_housekeeper = { id: "123", installed_version: "v1.6.0", installed_kind: "release", available_version: "v1.6.0", pending_update: false };
   el.data.meta.version = "1.6.0";
-  html = el.housekeeperUpdateCard();
-  assert.ok(html.includes("Up to date") && html.includes('class="tile ok"'));
+  html = el.helpPage();
+  assert.ok(/<span class="pill ok"[^>]*>Up to date</.test(html) && !html.includes("Installed by HACS"));
 
   el.data.meta.version = "1.5.1";
   el.data.meta.hacs_housekeeper = { id: "123", installed_version: "1.5.1", installed_kind: "release", available_version: "v1.6.0", pending_update: false };
-  assert.ok(el.housekeeperUpdateCard().includes("Update available"), "the versions reveal an update even when HACS did not set its pending flag");
+  assert.ok(el.helpPage().includes("Update available"), "the versions reveal an update even when HACS did not set its pending flag");
 
   el.data.meta.hacs_housekeeper = null;
-  assert.ok(el.housekeeperUpdateCard().includes("Not managed by HACS"));
+  assert.ok(el.helpPage().includes("Not managed by HACS"));
   el.data.meta.hacs_available = false;
-  assert.ok(el.housekeeperUpdateCard().includes("HACS not available"));
+  assert.ok(el.helpPage().includes("HACS not available"));
 });
 
 test("the open menu list of a narrow window scrolls instead of outgrowing the sticky bar", () => {
@@ -9240,13 +9251,13 @@ test("the settings have a switch for sensors that come and go; saving sends the 
   const { el } = panel("en");
   el.render = () => {};
   el.data = { ...DATA, meta: { ...(DATA.meta || {}), hide_comes_and_goes: true } };
-  assert.match(el.comesGoesCard(), /data-comes-switch checked/);
+  assert.match(el.limitsPage(), /data-opt-switch="hide_comes_and_goes" checked/);
   el.data = { ...DATA, meta: { ...(DATA.meta || {}), hide_comes_and_goes: false } };
-  el.comesGoesDraft = true;
-  assert.ok(el.comesGoesCard().includes("data-comes-save"), "a changed switch can be saved");
+  el.setOption("hide_comes_and_goes", true);
+  assert.ok(!/data-opt-bar hidden/.test(el.optionBar()), "a changed switch can be saved");
   const sent = [];
   el._hass = { language: "en", callWS: async msg => { sent.push(msg); return {}; } };
-  await el.saveComesGoes();
+  await el.saveOptions();
   assert.equal(JSON.stringify(sent[0]), JSON.stringify({ type: "ha_housekeeper/set_options", hide_comes_and_goes: true }));
 });
 
@@ -10372,7 +10383,7 @@ test("the simple view lists fewer pages, the full view all, and an open page is 
     assert.ok(listed().includes(view), `${view} stays in the bar while it is open`);
     assert.equal(el.navGroups()[0][0], "navGroupActions");
   }
-  assert.ok(el.settingsTabs().some(([id]) => id === "view"));
+  assert.ok(el.settingsPages().some(([id]) => id === "view"));
   el.view = "settings"; el.settingsTab = "view";
   const card = el.settingsView();
   assert.ok(card.includes('value="full"') && card.includes("data-view-radio") && card.includes("data-pref-switch=\"details\""));
@@ -10469,7 +10480,7 @@ test("the protection card lists what each step allows and blocks, and a table th
   const card = el.protectionCard();
   assert.equal((card.match(/class="okchip"/g) || []).length, 4 + 3 + 5);
   assert.equal((card.match(/class="nochip"/g) || []).length, 2 + 4);
-  assert.ok(card.includes("Was bei welcher Stufe geht") && card.includes("Schutzmodus"));
+  assert.ok(card.includes("Alle Stufen im Vergleich") && card.includes("Schutzmodus"));
   const rows = card.match(/<tr><td>[^<]*<\/td>(<td class="(yes|no)"[^>]*>[^<]*<\/td>){3}<\/tr>/g) || [];
   assert.equal(rows.length, 5);
   assert.ok(rows[1].match(/class="no"/g).length === 1 && rows[3].match(/class="no"/g).length === 2);
@@ -12278,7 +12289,7 @@ test("one setting switches all rebuilt pages", () => {
   el.setPref("pages", "classic");
   assert.ok(!el.findOpen && el.view === "findingsNav", "the page stays, the open point closes");
   assert.ok(el.findingsView().includes('class="findsum topics"') && !el.findingsView().includes("fxpage"));
-  assert.equal(el.viewCard().split('data-pref="pages|classic"').length, 2);
+  assert.equal(el.pagesCard().split('data-pref="pages|classic"').length, 2);
 });
 
 test("the new findings page groups the points by level and bundles leftovers", () => {
@@ -12896,7 +12907,7 @@ test("an answer of a scan does not undo a tap that still waits, and a failure af
   assert.equal(now.join(), "b");
   fail = true; el.data.meta.scanned_at = "3"; el.render(); await next();
   assert.ok(el.notifyCard().includes("data-safety-retry") && el.notifyCard().includes('data-safety-phone="b"'));
-  el.view = "settings"; el.settingsTab = "scan";
+  el.view = "settings"; el.settingsTab = "notify";
   assert.equal(el.liveStatus(), el.t("snLoadFailed"));
 });
 
@@ -14894,7 +14905,7 @@ test("the overview has its classic form back", () => {
   const classic = el.content();
   for (const key of ["actTitle", "hintsTitle", "trendTitle", "inventoryStatus", "sysOvTitle", "dbOvTitle", "sysByStarts"]) assert.ok(classic.includes(`<h2>${el.t(key)}</h2>`) || classic.includes(`>${el.t(key)}</h2>`), key);
   assert.ok(classic.includes("statushead") && classic.includes('class="kpis"') && !classic.includes("ovverdict") && !/undefined|NaN/.test(classic));
-  assert.ok(el.viewCard().includes(`${el.t("pagesFor")} ${TEXT.de.overview}`), "the setting names it");
+  assert.ok(el.pagesCard().includes(`<i>${TEXT.de.overview}</i>`), "the setting names it");
   el.prefs.pages = "new"; assert.ok(el.content().includes("ovverdict"));
 });
 

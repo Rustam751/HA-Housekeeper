@@ -288,7 +288,7 @@ class FindingsListMixin {
 }
 
 Object.assign(TEXT.de, {
-  pagesSect: "Seiten", pagesHint: "„Neu“ zeigt zuerst, was zu tun ist, und daneben die Einzelheiten. „Klassisch“ bringt die bisherigen Seiten mit Kacheln und Tabellen zurück.", pagesFor: "Gilt für:", fxSet_new: "Neu", fxSet_classic: "Klassisch",
+  pagesSect: "Seiten", fxSet_new: "Neu", fxSet_classic: "Klassisch",
   fxOpen: "{n} offene Punkte", fxOpen1: "1 offener Punkt", fxAllFine: "Alles in Ordnung", fxNewSince: "{n} neu oder schlechter seit {date}", fxPoints: "{n} Punkte, das Wichtigste zuerst", fxPoints1: "1 Punkt", fxNoPoints: "Keine offenen Punkte", fxTodo: "Zu tun", fxNothing: "Nichts zu tun", fxNothingQuiet: "{n} Ausfälle sind noch frisch. Housekeeper wartet noch ab.", fxNothingQuiet1: "1 Ausfall ist noch frisch. Housekeeper wartet noch ab.",
   fxLv_now: "Etwas, das du brauchst, funktioniert nicht", fxLv_soon: "Kaputt, aber im Alltag merkst du wenig", fxLv_whenever: "Stört gerade nicht",
   fxPick: "Auswählen", fxNamesMore: "{names} und {n} weitere", fxBundle: "{n} × {kind}", fxCheckAll: "Gesammelt prüfen", fxCheckAllHint: "Du siehst alle zusammen und entscheidest einmal für alle oder einzeln.", fxDecide: "Behandeln",
@@ -296,7 +296,7 @@ Object.assign(TEXT.de, {
   fxDoHint: "Öffnet die Seite „Beheben“. Geändert wird erst, was du dort bestätigst.", fxLaterHint: "30 Tage zurückstellen", fxFallsOut: "Hängt daran ({n})", fxMoreN: "und {n} weitere", fxAll: "Alle Einzelheiten",
 });
 Object.assign(TEXT.en, {
-  pagesSect: "Pages", pagesHint: "“New” shows first what to do, with the details beside it. “Classic” brings back the previous pages with tiles and tables.", pagesFor: "Applies to:", fxSet_new: "New", fxSet_classic: "Classic",
+  pagesSect: "Pages", fxSet_new: "New", fxSet_classic: "Classic",
   fxOpen: "{n} open points", fxOpen1: "1 open point", fxAllFine: "Everything is fine", fxNewSince: "{n} new or worse since {date}", fxPoints: "{n} points, the most important first", fxPoints1: "1 point", fxNoPoints: "No open points", fxTodo: "To do", fxNothing: "Nothing to do", fxNothingQuiet: "{n} outages are still recent. Housekeeper is waiting for now.", fxNothingQuiet1: "1 outage is still recent. Housekeeper is waiting for now.",
   fxLv_now: "Something you need does not work", fxLv_soon: "Broken, but you hardly notice it day to day", fxLv_whenever: "Not in the way right now",
   fxPick: "Select", fxNamesMore: "{names} and {n} more", fxBundle: "{n} × {kind}", fxCheckAll: "Check together", fxCheckAllHint: "You see all of them together and decide once for all or one by one.", fxDecide: "Handle",

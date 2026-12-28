@@ -49,7 +49,6 @@ class SafetyMixin {
     catch (_) { return String(value); }
   }
 
-  // Settings > Scan: the protection mode, which the server enforces, and the events Housekeeper fires.
   // The protection mode: one card per step with what it allows and what it blocks, then a table of the same by kind of change.
   protectionCard() {
     const mode = this.data?.meta?.protection || "read_only";
@@ -61,12 +60,12 @@ class SafetyMixin {
     return `<section class="panel modepanel"><div class="panelhead"><div><h2>${this.t("modeTitle")}</h2><p>${this.t("modeHint")}</p></div><span class="pill ${mode === "full" ? "ok" : "warn"}">${this.t(`modeBadge_${mode}`)}</span></div>
       ${this.data?.meta?.protection_migrated ? `<p class="factnote" role="status">${this.t("modeMigrated")}</p>` : ""}
       <div class="modeopts" role="radiogroup" aria-label="${this.esc(this.t("modeLabel"))}">${options}</div>
-      <p class="sect">${this.t("modeTableTitle")}</p>${table}
+      ${this.settingsFold("modetable", this.t("modeTableTitle"), table)}
       <p class="modefoot"><ha-icon icon="mdi:information-outline"></ha-icon><span>${this.t("modeFoot")}</span></p></section>`;
   }
 
   eventsCard() {
-    const rows = ["critical_finding", "backup_overdue", "quarantine_expired", "followup_regression", "integration_down", "reminder_due"].map(e => `<tr><td><code>ha_housekeeper_${e}</code></td><td>${this.t(`event_${e}`)}</td><td class="evcopy"><button class="iconbtn" data-copy-event="ha_housekeeper_${e}" title="${this.esc(this.t("eventCopy"))}" aria-label="${this.esc(this.t("eventCopy"))}"><ha-icon icon="${this.copiedEvent === e ? "mdi:check" : "mdi:content-copy"}"></ha-icon></button></td></tr>`).join("");
+    const rows = SETTINGS_EVENTS.map(e => `<tr><td><code>ha_housekeeper_${e}</code></td><td>${this.t(`event_${e}`)}</td><td class="evcopy"><button class="iconbtn" data-copy-event="ha_housekeeper_${e}" title="${this.esc(this.t("eventCopy"))}" aria-label="${this.esc(this.t("eventCopy"))}"><ha-icon icon="${this.copiedEvent === e ? "mdi:check" : "mdi:content-copy"}"></ha-icon></button></td></tr>`).join("");
     return `<section class="panel"><div class="panelhead"><div><h2>${this.t("eventsTitle")}</h2><p>${this.t("eventsHint")}</p></div></div><div class="tablewrap"><table class="evtable"><thead><tr><th>${this.t("eventColName")}</th><th>${this.t("eventColWhen")}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
   }
 
@@ -105,7 +104,7 @@ Object.assign(TEXT.de, {
   modeTitle: "Schutzmodus", modeHint: "Legt auf dem Server fest, was Pläne ändern dürfen. Das gilt für Bestätigen, Starten und Rückgängig, nicht nur für Knöpfe im Panel. Pläne anlegen und alle Seiten ansehen bleibt immer erlaubt. Ausnahmeregeln, Notizen und der KI-Zugriff haben eigene Schalter.", modeLabel: "Was Housekeeper ändern darf",
   mode_read_only: "Beobachten", mode_confirmed: "Ändern", mode_full: "Alles",
   modeText_read_only: "Housekeeper schaut nur. Für den Einstieg und für alle, die nichts ändern lassen wollen.", modeText_confirmed: "Ändern mit Einzelbestätigung und Backup. Der Alltag für die meisten.", modeText_full: "Auch Endgültiges. Nur wenn du weißt, was es kostet.",
-  modeAllowed: "Erlaubt", modeBlockedLbl: "Gesperrt", modeNothing: "nichts", modeYes: "erlaubt", modeLocked: "gesperrt", modeTableTitle: "Was bei welcher Stufe geht",
+  modeAllowed: "Erlaubt", modeBlockedLbl: "Gesperrt", modeNothing: "nichts", modeYes: "erlaubt", modeLocked: "gesperrt", modeTableTitle: "Alle Stufen im Vergleich",
   modeA_view: "Alle Seiten ansehen", modeA_plan: "Pläne anlegen und prüfen", modeA_notes: "Ausnahmeregeln und Notizen", modeA_disable: "Deaktivieren und Entfernen", modeA_rebuild: "Umbauen, Ersetzen, Tauschen", modeA_undo: "Rückgängig", modeA_backup: "Backup vor jedem Plan", modeA_same: "Alles aus „Ändern“",
   modeB_run: "Plan bestätigen und starten", modeB_undo: "Rückgängig", modeB_purge: "Statistik löschen", modeB_trim: "Verlauf kürzen", modeB_backups: "Backups löschen", modeB_recorder: "Recorder-Reparaturen",
   modeR_view: "Seiten ansehen, Pläne anlegen und prüfen", modeR_run: "Plan bestätigen und starten (deaktivieren, entfernen, umbauen)", modeR_undo: "Rückgängig", modeR_final: "Statistik löschen, Verlauf kürzen, Backups löschen", modeR_recorder: "Recorder-Reparaturen (Zähler, Bereich)",
@@ -125,7 +124,7 @@ Object.assign(TEXT.en, {
   modeTitle: "Protection mode", modeHint: "Sets on the server what plans may change. It holds for confirming, starting and undoing, not only for buttons in the panel. Making plans and looking at every page stay allowed. Exception rules, notes and AI access have their own switches.", modeLabel: "What Housekeeper may change",
   mode_read_only: "Watch", mode_confirmed: "Change", mode_full: "Everything",
   modeText_read_only: "Housekeeper only looks. For getting started and for anyone who wants nothing changed.", modeText_confirmed: "Changes with one-by-one confirmation and a backup. Everyday use for most.", modeText_full: "Including what cannot be undone. Only if you know what it costs.",
-  modeAllowed: "Allowed", modeBlockedLbl: "Blocked", modeNothing: "nothing", modeYes: "allowed", modeLocked: "blocked", modeTableTitle: "What each step can do",
+  modeAllowed: "Allowed", modeBlockedLbl: "Blocked", modeNothing: "nothing", modeYes: "allowed", modeLocked: "blocked", modeTableTitle: "All levels compared",
   modeA_view: "Look at every page", modeA_plan: "Make and check plans", modeA_notes: "Exception rules and notes", modeA_disable: "Disable and remove", modeA_rebuild: "Rebuild, replace, swap", modeA_undo: "Undo", modeA_backup: "Backup before every plan", modeA_same: "Everything from \"Change\"",
   modeB_run: "Confirm and start a plan", modeB_undo: "Undo", modeB_purge: "Delete statistics", modeB_trim: "Trim history", modeB_backups: "Delete backups", modeB_recorder: "Recorder repairs",
   modeR_view: "Look at pages, make and check plans", modeR_run: "Confirm and start a plan (disable, remove, rebuild)", modeR_undo: "Undo", modeR_final: "Delete statistics, trim history, delete backups", modeR_recorder: "Recorder repairs (counter, range)",

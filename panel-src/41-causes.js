@@ -218,7 +218,7 @@ class CausesMixin {
     const owner = this.markOwner(f);
     return f.ignored_by === "mark" && owner ? [e(FSEL_ICONS.mark, "hiddenMarkOpen", `data-object="${this.esc(owner)}"`), MARK_TYPES.includes(owner.split(":")[0]) ? e("mdi:bookmark-remove-outline", "fselMarkClear", `data-mark-clear="${this.esc(owner)}"`) : null].filter(Boolean)
       : f.ignored_by === "rule" && f.ignore_rule?.id ? [e(FSEL_ICONS.exc, "hiddenRuleOpen", `data-exc-goto="${this.esc(f.ignore_rule.id)}"`)]
-      : f.ignored_by === "pattern" ? [e("mdi:cog-outline", "hiddenSettingOpen", 'data-jump="settings" data-jump-tab="scan"')]
+      : f.ignored_by === "pattern" ? [e("mdi:cog-outline", "hiddenSettingOpen", 'data-jump="settings" data-jump-tab="limits"')]
       : f.ignored_by === "label" ? [{ ...e("mdi:open-in-new", "hiddenObjectOpen", `data-object="${this.esc(this.findingKey(f))}"`), sub: this.t("hiddenLabelHow") }]
       : [e("mdi:eye-outline", "showFinding", `data-ignore="${key}" data-ignore-value="0"`), e(FSEL_ICONS.status, "fselStatusChange", `data-decide-open="${key}" data-decide-preset="${f.ignore_info?.kind || "ignore"}"`)];
   }

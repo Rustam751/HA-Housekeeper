@@ -1,4 +1,4 @@
-// How long the last scan took, phase by phase (Settings > Info): the first place to look when a scan is slow.
+// How long the last scan took, phase by phase (Settings > Scan): the first place to look when a scan is slow.
 // Mixed into the panel in 99-register.js.
 Object.assign(TEXT.de, {
   timingTitle: "Dauer des letzten Scans", timingHint: "Gesamt {total} s. Die längste Phase steht oben; bei einer großen Installation ist sie der erste Kandidat, wenn ein Scan langsam wird.",

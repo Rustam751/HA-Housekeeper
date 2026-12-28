@@ -29,16 +29,22 @@ const SEARCH_WORDS = {
   graph: "abhängigkeiten beziehungen netz graph dependencies relations",
   changes: "änderungen vergleich scan-vergleich logbuch changes compare logbook",
   settings: "einstellungen optionen konfiguration settings options preferences",
-  look: "darstellung theme dunkel hell schrift farbe appearance dark light font",
-  view: "ansicht einfach vollständig oberfläche view simple full interface",
-  protection: "schutz schutzmodus sicherheit protection mode",
+  set_look: "darstellung sprache farbschema language color theme dunkel hell schrift farbe appearance dark light font",
+  set_view: "seiten klassisch neu aufbau umfang pages classic new layout ansicht einfach vollständig oberfläche view simple full interface",
+  set_protection: "schutz schutzmodus sicherheit protection mode",
   exceptions: "ausgeblendet ignoriert fehlalarm objekt-notiz notiz vermerk nicht anfassen nicht entfernen nicht löschen geschützt ausnahmen regeln urlaub urlaubsmodus hidden ignored exceptions rules vacation",
-  scan: "scan schwellen intervall tage benachrichtigung meldung ereignisse threshold interval notification message events",
+  set_scan: "scan intervall automatisch belastung prüfung quellen dauer interval load coverage timing sources",
+  set_limits: "schwellen schwellenwerte ausfall ausfälle tage batterie stale mqtt statistik threshold outage days battery statistics",
+  set_notify: "meldung meldungen handy push message phone notification",
+  set_events: "automation auslöser event trigger bus",
+  set_mcp: "ki agent mcp ai assistant",
+  set_behave: "startansicht einträge pro seite seitenleiste zurücksetzen start view page size sidebar reset",
+  set_data: "speicher speichert verlauf aufbewahrung tage storage history retention days kept",
   goals: "ziele wartungsziele grenzen goals",
   backup: "backup backups sicherung wiederherstellung restore emergency kit verschlüsselung ablage protection aufräumen löschen eigene housekeeper tidy delete own",
   updates: "updates aktualisierungen vorab prüfen preflight speicher system apps hacs marketplace firmware check before",
   blueprints: "blueprints vorlagen fehlend defekt ungenutzt missing broken unused",
-  info: "info version speichert daten diagnose prüfung quellen dauer about stored diagnostics coverage timing",
+  set_help: "info über version update diagnose anleitung handbuch fehler idee github spenden support changelog about diagnostics user guide bug donate coffee",
   compare: "scan-vergleich verlauf vergleich scans history compare",
   logbook: "logbuch notizen logbook notes",
 };
@@ -57,7 +63,7 @@ class SearchPagesMixin {
       for (const view of views) pages.push({ view, label: this.t(view), path: group === NAV_GROUPS[0][0] ? "" : this.t(group), words: SEARCH_WORDS[view] || "" });
     }
     pages.push({ view: "settings", label: this.t("settings"), path: "", words: SEARCH_WORDS.settings });
-    for (const [id, , labelKey] of this.settingsTabs()) pages.push({ view: "settings", settingsTab: id, label: this.t(labelKey), path: this.t("settings"), words: SEARCH_WORDS[id] || "" });
+    for (const [id, label] of this.settingsPages()) pages.push({ view: "settings", settingsTab: id, label, path: this.t("settings"), words: SEARCH_WORDS[`set_${id}`] || "" });
     for (const [id, label] of [["backup", "backupsTab"], ["updates", "updatesTab"], ["blueprints", "bpTab"]]) pages.push({ view: "maintenance", viewTab: id, label: this.t(label), path: this.t("maintenance"), words: SEARCH_WORDS[id] });
     pages.push({ view: "policies", viewTab: "goals", label: this.t("goalsTitle"), path: this.t("policies"), words: SEARCH_WORDS.goals });
     pages.push({ view: "journal", viewTab: "devices", label: this.t("lifeRemovedTab"), path: this.t("journal"), words: SEARCH_WORDS.removedDevices });
