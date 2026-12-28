@@ -14614,6 +14614,38 @@ test("the space is honest about a measurement that is missing, running or cut sh
   assert.ok(!html.includes("wllist"), "nothing is claimed while the measurement is not known");
 });
 
+test("the space goes by what the measurement says now, not by an older ranking", async () => {
+  const { el, calls, result, ent } = spacePanel(), kind = id => el.spacePoints().find(x => x.id === `sensor.${id}`)?.kind;
+  el.costs.entities.push({ ...el.costs.entities[1], entity_id: "sensor.idle" }, { ...el.costs.entities[1], entity_id: "sensor.idle2" });
+  result.entities[2].excluded = true; result.entities[3].used = 1; result.entities[3].suggest_exclude = false;
+  assert.equal([kind("idle"), kind("idle2"), kind("late")].join(), "out,rest,drop");
+  // A finished measurement brings the ranking up to date, too.
+  el.space = { ...el.space, running: true }; await el.loadSpace(); await settle();
+  assert.equal(calls.filter(c => c.type.endsWith("/recorder_costs")).length, 1);
+  // Nothing measured in a group: no sum of nothing. An entity that is gone is not "used nowhere".
+  const fresh = spacePanel(); fresh.result.entities = [ent("gone", 3, 0, { known: false })];
+  let html = fresh.el.recorderView();
+  assert.ok(!/data-wl-filter="kind\|drop"[^>]*>(?:(?!<\/button>).)*0 B/.test(html) && fresh.el.spacePoints().find(x => x.id === "sensor.gone").use === "–");
+  // An entity a link asked for leaves the list once it is closed.
+  fresh.el.spaceWant = fresh.el.wlOpen = "sensor.asked"; assert.ok(spaceRows(fresh.el.recorderView()).includes("asked"));
+  fresh.el.wlOpen = ""; assert.ok(!spaceRows(fresh.el.recorderView()).includes("asked"));
+  // What was folded out stays so when the page is drawn again.
+  const fold = { dataset: { spaceFold: "stats" }, open: true };
+  fresh.el.bindSpace({ querySelector: () => null, querySelectorAll: sel => (sel === "[data-space-fold]" ? [fold] : []) }); fold.ontoggle();
+  assert.ok(/<details[^>]*data-space-fold="stats" open>/.test(fresh.el.recorderView()));
+});
+
+test("the space can be asked again after an error and stopped while the rest still waits", async () => {
+  const { el, calls } = spacePanel();
+  el.space = null; el.spaceError = "Boom"; el.recorderView();
+  assert.ok(el.wlHeadActions().includes("data-space-load"));
+  const again = {}; el.bindSpace({ querySelector: () => null, querySelectorAll: sel => (sel === "[data-space-load]" ? [again] : []) });
+  again.onclick(); await settle();
+  assert.ok(calls.some(c => c.type.endsWith("/entity_space") && !c.start) && !el.spaceError);
+  el.space = { available: true, running: true, result: null, progress: { share: 0, stopping: false }, interim: { entities: [] } }; el.costs = { available: true, busy: true };
+  assert.ok(el.recorderView().includes("data-space-stop"));
+});
+
 test("extra data is read only for an entity somebody opened", async () => {
   const { el, calls } = spacePanel(), read = () => calls.filter(c => c.type.endsWith("/entity_attributes")).map(c => c.entity_id).join();
   el._fxMode = "wide"; el.lvState("wl_recorder_costs", "rank", "asc").f = { kind: ["attrs"] };
@@ -14689,6 +14721,11 @@ test("the database says what it is made of and what is wrong with it", () => {
   el.dbHealth = { ...r, dialect: "mysql", estimated: true, wal_bytes: null, auto_purge: false, findings: [] }; html = el.recorderView();
   assert.ok(html.includes(el.t("dbAbout", { size: el.formatBytes(3000 * MB) })) && !html.includes("WAL)") && html.includes("MariaDB") && html.includes(el.t("dbOvPurgeOff")));
   assert.ok(!html.includes("data-db-check") && !dbRows(html).includes("integrity"));
+  // Only what was looked at can be fine; and after a purge the tables, measured once a day, may be larger than the database.
+  assert.ok(!html.includes(el.t("fxAllFine")));
+  el.dbHealth = { ...r, findings: [], checked: [...r.checked, "corrupt_files"] }; assert.ok(el.recorderView().includes(el.t("fxAllFine")));
+  assert.ok(el.recorderView().includes(el.formatBytes(2200 * MB)));
+  el.dbHealth = { ...r, db_bytes: 1000 * MB }; assert.ok(!el.recorderView().includes(el.formatBytes(2200 * MB)));
   el.dbHealth = { ...r, db_bytes: null, supported: false, tables: [], growth: { known: false } }; html = el.recorderView();
   assert.ok(html.includes("not measurable") && !/NaN|undefined|null/.test(html));
 });

@@ -2217,7 +2217,7 @@ class StylesMixin {
       .cptiles{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:12px}.cptile{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:12px 16px 14px;border:1px solid var(--hk-edge);border-radius:14px;background:var(--hk-surface);color:inherit;font:inherit;text-align:left;cursor:pointer;box-shadow:var(--hk-sh1)}.cptile:hover{border-color:var(--hk-blue)}.cptile:focus-visible,.cpback:focus-visible{outline:2px solid var(--hk-blue);outline-offset:2px}.cptile[aria-pressed=true]{border-color:var(--hk-blue);box-shadow:0 0 0 1px var(--hk-blue);background:color-mix(in srgb,var(--hk-blue) 9%,var(--hk-surface))}
       .cptile>.tile{grid-row:1/span 2}.cptile strong{font-size:calc(15px*var(--hk-fs,1));min-width:0;overflow-wrap:anywhere}.cptile>b{grid-row:1/span 2;grid-column:3;font-size:calc(22px*var(--hk-fs,1));font-variant-numeric:tabular-nums}.cptile small{grid-column:2;color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1));min-height:1.3em}.cptile em{font-style:normal;font-weight:600;color:var(--hk-red)}.cpseg{grid-column:1/-1;display:flex;gap:2px;height:6px;margin-top:9px}.cpseg i{min-width:5px;border-radius:3px;background:var(--hk-gray)}.cpseg .red{background:var(--hk-red)}.cpseg .warn{background:var(--hk-amber)}.cpseg .ok{background:var(--hk-green)}.cpseg .mute{opacity:.45}
       .cpback{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 6px;border:0;border-radius:8px;background:none;color:var(--hk-blue-text);font:inherit;font-weight:600;cursor:pointer}.cpback:hover{background:var(--hk-soft)}.cpback ha-icon{--mdc-icon-size:18px}.cpfine{display:flex;gap:12px;align-items:center;padding:14px 16px;border-top:1px solid var(--hk-border)}.cpfine p{margin:2px 0 0;color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1))}.cpfine>ha-icon{flex:none;width:38px;text-align:center;color:var(--hk-green);--mdc-icon-size:24px}.cpfine>ha-icon.mute{color:var(--hk-muted)}
-      @media(max-width:1100px){.cptiles{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.cptiles{gap:8px}.cptile{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:1fr auto auto;padding:10px 12px 12px;align-items:start}.cptile>.tile{display:none}.cptile>b{grid-column:2;grid-row:1}.cptile small{grid-column:1/-1}}@media(forced-colors:active){.cpseg i{background:CanvasText;forced-color-adjust:none}.cptile[aria-pressed=true]{outline:2px solid Highlight}}
+      @media(max-width:1100px){.cptiles{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.cptiles{gap:8px}.cptile{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:1fr auto auto;gap:2px 6px;padding:10px 10px 12px;align-items:start}.cptile strong{font-size:calc(14px*var(--hk-fs,1))}.cptile>.tile{display:none}.cptile>b{grid-column:2;grid-row:1}.cptile small{grid-column:1/-1}}@media(forced-colors:active){.cpseg i{background:CanvasText;forced-color-adjust:none}.cptile[aria-pressed=true]{outline:2px solid Highlight}}
       .wlsplit{display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden}.wlsplit i{flex:0 1 0;min-width:0;height:100%}.wlsplit .p1,.wlkeys .p1{background:var(--hk-blue)}.wlsplit .p2,.wlkeys .p2{background:var(--hk-amber)}.fxq .wlby{padding-inline:0}.fxq>.wlby:first-of-type{border-top:0}.wlkeys.pad{margin:0;padding:10px 16px}.wlmeasure{padding:12px 16px;border-bottom:1px solid var(--hk-border)}.wlmeasure .factnote{padding-inline:0}.wlmeasure .wzprog{margin-inline:0}.fxq p.wlkeys{margin:8px 0 0;font-size:calc(12px*var(--hk-fs,1))}.wlmeasure .spacehead{padding-inline:0}
       .dptop{display:grid;grid-template-columns:minmax(200px,1fr) minmax(0,3fr);gap:14px 28px;align-items:center;padding:16px}.dptop>:only-child{grid-column:1/-1}.dptop>.factnote{margin:0;padding:0}.dpbar{display:flex;gap:2px;height:18px;border-radius:5px;overflow:hidden}.dpbar i{flex:0 1 0;min-width:3px}.dp-states{background:var(--hk-blue)}.dp-attrs{background:var(--hk-amber)}.dp-stats{background:var(--hk-violet)}.dp-events{background:var(--hk-gray)}.dp-rest{background:color-mix(in srgb,var(--hk-gray) 40%,var(--hk-surface))}
       .dpkeys{display:flex;flex-wrap:wrap;gap:4px 8px;margin:8px 0 0 -8px}.dpkeys>*{display:grid;grid-template-columns:10px auto;gap:1px 7px;align-items:center;padding:5px 8px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;font-size:calc(13px*var(--hk-fs,1));text-align:left}.dpkeys i{width:10px;height:10px;border-radius:3px}.dpkeys strong{font-weight:600}.dpkeys small{grid-column:2;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1));font-variant-numeric:tabular-nums}.dpkeys button{cursor:pointer}.dpkeys button strong{color:var(--hk-blue-text);text-decoration:underline;text-underline-offset:3px}.dpkeys button:hover{background:var(--hk-soft)}.dpcard button:focus-visible{outline:2px solid var(--hk-blue);outline-offset:-2px}
@@ -12779,6 +12779,7 @@ class DbHealthNewMixin {
     return this.worklist({
       ...page, items, exportId: "recdb", title: this.t("rcTitle"), hint: this.t("dnHint"), empty: this.t("dbNone"),
       sub: [this.dbSized(r), n ? this.tCount("dnFound", n) : ""].filter(Boolean).join(", "),
+      calm: DB_FINE.every(kind => (r.checked || []).includes(kind)), // a server does not look at everything
       levels: { now: this.t("dnNow"), soon: this.t("dnSoon"), good: this.t("dnGood") },
       top: `${error ? `<div class="panel">${error}</div>` : ""}${this.dbMadeCard(r)}`, side: this.recGrowthCard(true),
       foot: `${r.restart_gaps ? `<p class="factnote">${this.t("dbRestartGaps", { n: this.formatNumber(r.restart_gaps) })}</p>` : ""}${this.howCounted("dnHow", { gap: th.state_gap_minutes ?? 10, gapDays: th.state_gap_window_days ?? 7, missing: th.gap_min_hours ?? 6, missingDays: th.gap_window_days ?? 30 })}`,
@@ -12803,10 +12804,10 @@ class DbHealthNewMixin {
 
   dbMadeCard(r) {
     const size = v => this.formatBytes(v), n = v => this.formatNumber(v), parts = this.dbParts(r), total = parts.reduce((sum, p) => sum + p.bytes, 0), sized = this.dbSized(r);
-    const pct = v => { const p = (100 * v) / total; return `${p < 1 ? "< 1" : n(Math.round(p))} %`; }, history = parts.filter(p => p.id === "states" || p.id === "attrs").reduce((sum, p) => sum + p.bytes, 0);
+    const pct = v => { const p = (100 * v) / total; return `${p < 1 ? "< 1" : n(Math.round(p))} %`; }, history = parts.filter(p => p.id === "states" || p.id === "attrs").reduce((sum, p) => sum + p.bytes, 0), fits = history && history <= r.db_bytes; // tables measured before a purge do not fit
     const key = p => { const inner = `<i class="dp-${p.id}"></i><strong>${this.t(`dnPart_${p.id}`)}</strong><small>${size(p.bytes)} · ${pct(p.bytes)}</small>`; return p.id === "states" || p.id === "attrs" ? `<button type="button" data-space-goto="costs" title="${this.esc(this.t("dnToSpace"))}">${inner}</button>` : `<div>${inner}</div>`; };
     const bar = parts.length ? `<div><div class="dpbar" aria-hidden="true">${parts.map(p => `<i class="dp-${p.id}" style="flex-grow:${p.bytes}"></i>`).join("")}</div><div class="dpkeys">${parts.map(key).join("")}</div></div>` : "";
-    const figure = sized ? this.ovFigure(sized, history ? this.t(r.keep_days ? "dnHistoryDays" : "dnHistory", { size: size(history), days: n(r.keep_days) }) : "") : `<p class="factnote">${this.t("dbNoSize", { dialect: this.esc(this.dbDialect(r.dialect)) })}</p>`;
+    const figure = sized ? this.ovFigure(sized, fits ? this.t(r.keep_days ? "dnHistoryDays" : "dnHistory", { size: size(history), days: n(r.keep_days) }) : "") : `<p class="factnote">${this.t("dbNoSize", { dialect: this.esc(this.dbDialect(r.dialect)) })}</p>`;
     return `<section class="panel dpcard" aria-label="${this.esc(this.t("dnMade"))}"><div class="dptop">${figure}${bar}</div>${this.dbFactCells(r)}${this.dbMeasured(r)}</section>`;
   }
 
@@ -14439,7 +14440,7 @@ class WorklistMixin {
   }
 
   wlList(p, { id, st, sorts, shown, pg, current, ranked, narrowed, foldable, unfolded }) {
-    const calm = Boolean(p.levels) && !p.items.some(item => item.level !== "good"), picking = Boolean(p.bulk !== undefined && (this.wlPick || p.picking));
+    const calm = Boolean(p.levels) && p.calm !== false && !p.items.some(item => item.level !== "good"), picking = Boolean(p.bulk !== undefined && (this.wlPick || p.picking));
     const title = this.wlLevel && p.levels ? this.wlLevelName(this.wlLevel) : calm ? this.t("fxAllFine") : p.title;
     const menu = {
       rows: p.bulk !== undefined ? [this.menuItem("data-wl-pick", this.t("fxPick"), picking)] : [],
@@ -21747,8 +21748,10 @@ class EntitySpaceNewMixin {
     const { result, list, whole } = this.spaceKnown(), ready = this.costs?.available && !this.costs.busy, costs = new Map((ready ? this.costs.entities : []).map(e => [e.entity_id, e]));
     const measured = new Map((list?.entities || []).map(e => [e.entity_id, e])), drop = c => c.suggest_exclude && !c.excluded;
     const ids = [...measured.keys(), ...[...costs.values()].filter(c => !measured.has(c.entity_id) && (!result || drop(c))).map(c => c.entity_id)];
-    if (this.spaceWant && !ids.includes(this.spaceWant)) ids.push(this.spaceWant);
-    const rows = ids.map(id => { const e = measured.get(id), c = costs.get(id); return { ...e, ...c, id, bytes: e?.bytes ?? null, rows: c?.states ?? e?.rows ?? null, day: c?.states_24h ?? e?.rows_24h ?? null, states_bytes: e?.states_bytes ?? 0, attrs_bytes: e?.attrs_bytes ?? 0 }; });
+    if (this.spaceWant && this.spaceWant === this.wlOpen && !ids.includes(this.spaceWant)) ids.push(this.spaceWant); // only while it is open
+    // The server works out anew with every reply of the measurement what is used and excluded; the ranking may be older.
+    const now = (e, c) => (e?.known === undefined ? {} : { used: e.used, has_statistics: e.has_statistics, known: e.known, excluded: e.excluded, suggest_exclude: Boolean((e.suggest_exclude || c?.suggest_exclude) && e.known && !e.used && !e.has_statistics) });
+    const rows = ids.map(id => { const e = measured.get(id), c = costs.get(id); return { ...e, ...c, ...now(e, c), id, bytes: e?.bytes ?? null, rows: c?.states ?? e?.rows ?? null, day: c?.states_24h ?? e?.rows_24h ?? null, states_bytes: e?.states_bytes ?? 0, attrs_bytes: e?.attrs_bytes ?? 0 }; });
     const sized = Boolean(list), max = Math.max(1, ...rows.map(x => (sized ? x.bytes : x.rows) || 0)), sum = whole && result.scaled ? (result.states_table || 0) + (result.attrs_table || 0) : 0;
     const rank = x => SPACE_KINDS.indexOf(x.kind);
     return rows.map(x => this.spacePoint(x, { sized, whole, max, sum })).sort((a, b) => rank(a) - rank(b) || (sized ? (b.bytes ?? -1) - (a.bytes ?? -1) : 0) || (b.rows || 0) - (a.rows || 0) || a.name.localeCompare(b.name, this.lang));
@@ -21762,7 +21765,7 @@ class EntitySpaceNewMixin {
   spacePoint(x, { sized, whole, max, sum }) {
     const n = v => this.formatNumber(v), size = v => this.formatBytes(v), id = x.id, object = this.findObject(`entity:${id}`), entry = object?.config_entry_id ? this.findObject(`config_entry:${object.config_entry_id}`) : null;
     const heavy = whole && x.attrs_bytes > x.states_bytes && x.attrs_bytes >= SPACE_EXTRA_BYTES, kind = x.excluded ? "out" : x.suggest_exclude ? "drop" : heavy ? "attrs" : "rest";
-    const known = x.used !== undefined, uses = x.used || 0, use = !known ? "–" : uses ? this.t(uses === 1 ? "spPlace" : "spPlaces", { n: n(uses) }) : x.has_statistics ? this.t("spOnlyStats") : this.t("spNowhere");
+    const known = x.used !== undefined && (x.known !== false || x.used > 0), uses = x.used || 0, use = !known ? "–" : uses ? this.t(uses === 1 ? "spPlace" : "spPlaces", { n: n(uses) }) : x.has_statistics ? this.t("spOnlyStats") : this.t("spNowhere");
     const missing = sized && x.bytes === null, day = x.day === null ? "–" : n(x.day), share = sum && x.bytes !== null ? `${n(Math.round((1000 * x.bytes) / sum) / 10)} %` : "", name = object?.name || x.name || id;
     const cols = this.wlCols([["", () => (missing ? null : whole ? this.spaceSplitBar(x, max) : this.wlBar((100 * ((sized ? x.bytes : x.rows) || 0)) / max))], ["", () => day], ["", () => this.esc(use)]]);
     return {
@@ -21827,10 +21830,10 @@ class EntitySpaceNewMixin {
     if (s || this.spaceError) this.ensureCosts();
     if (c || this.costsError) this.ensureStorms();
     if ((c || this.costsError) && (this.storms || this.stormsError)) this.ensureDbHealth();
-    Object.assign(page, { at: r ? this.isoOf(r.computed_at) : this.isoOf(c?.computed_at), loading: Boolean(s?.running) || (!r && this.costsLoading), refresh: r ? "data-space-start" : "data-costs-load data-refresh", refreshHint: r ? this.t("spRefreshHint") : "" });
+    Object.assign(page, { at: r ? this.isoOf(r.computed_at) : this.isoOf(c?.computed_at), loading: Boolean(s?.running) || (!r && this.costsLoading), refresh: r ? "data-space-start" : s ? "data-costs-load data-refresh" : "data-space-load", refreshHint: r ? this.t("spRefreshHint") : "" });
     const off = s?.available === false || c?.available === false, waiting = !(s || this.spaceError) || (!list && !c && !this.costsError);
     const state = off ? `<div class="emptymsg"><ha-icon icon="mdi:database-off-outline"></ha-icon>${this.t("recorderUnavailable")}</div>` : waiting ? this.skeleton("recorderLoading") : list || ready ? "" : c?.busy ? `<p class="factnote">${this.t("relBusy")}</p>` : `${[this.spaceError, this.costsError].filter(Boolean).map(e => this.notice("err", e)).join("")}`;
-    if (state) return this.worklist({ ...page, state, items: [] });
+    if (state) return this.worklist({ ...page, state: `${!off && s?.running ? this.spaceState() : ""}${state}`, items: [] });
     const n = v => this.formatNumber(v), size = v => this.formatBytes(v), items = this.spacePoints(), of = kind => items.filter(x => x.kind === kind), sum = l => l.reduce((t, x) => t + (x.bytes || 0), 0), space = whole ? size(sum(of("drop"))) : "";
     const total = r?.scaled ? (r.states_table || 0) + (r.attrs_table || 0) : 0, has = id => this.t(`spKind_${id}`), kinds = SPACE_KINDS.filter(k => k !== "attrs" || whole);
     const entries = this.spaceEntries(items, Boolean(list)), all = [...new Set(items.map(x => x.entry).filter(Boolean))].map(id => [id, this.findObject(`config_entry:${id}`)?.name || id]).sort((a, b) => a[1].localeCompare(b[1], this.lang));
@@ -21838,7 +21841,7 @@ class EntitySpaceNewMixin {
     return this.worklist({
       ...page, items, title: this.t("spTitle"), hint: this.t(list ? "spHint" : "spHintRows"), groupLabel: "sortImpact", groupTone: Object.fromEntries(SPACE_KINDS.map(k => [has(k), SPACE_TONE[k]])), exportId: "reccost",
       sub: !list ? this.t("spSubRows", { n: n(c.total_states || 0) }) : total && whole && sum(of("drop")) ? this.t("spSubDrop", { size: size(total), drop: space }) : total ? this.t("spSub", { size: size(total) }) : "",
-      cells: kinds.map(k => ({ n: of(k).length, name: has(k), sub: !whole ? this.t(`spSub_${k}`) : this.t(k === "out" ? "spStill" : "spTogether", { size: size(sum(of(k))) }), tone: SPACE_TONE[k], filter: `kind|${k}` })),
+      cells: kinds.map(k => ({ n: of(k).length, name: has(k), sub: !whole || (of(k).length && of(k).every(x => x.bytes === null)) ? this.t(`spSub_${k}`) : this.t(k === "out" ? "spStill" : "spTogether", { size: size(sum(of(k))) }), tone: SPACE_TONE[k], filter: `kind|${k}` })),
       axis: this.wlCols([[this.t(list ? "spaceColSize" : "spStored")], [this.t("spDay")], [this.t("spUsed")]]).axis,
       sorts: [...(list ? [{ key: "bytes", label: "spaceColSize", dir: "desc", get: x => x.bytes }] : []), { key: "rows", label: "spStored", dir: "desc", get: x => x.rows }, { key: "day", label: "spDay", dir: "desc", get: x => x.day }],
       filters: [{ name: "kind", label: "recorderColMark", all: this.t("recorderFilterAll"), options: kinds.filter(k => of(k).length).map(k => [k, has(k)]) }, { name: "entry", label: "rcEntry", all: this.t("rcAllEntries"), options: all }],
@@ -21874,7 +21877,7 @@ class EntitySpaceNewMixin {
     ].filter(Boolean).map(x => `<p class="factnote">${this.esc(x)}</p>`).join("");
     const keys = list && whole ? `<p class="wlkeys pad"><span><i class="p1"></i>${this.t("spStates")}</span><span><i class="p2"></i>${this.t("spAttrs")}</span></p>` : "";
     const more = r && r.entities_total > r.entities.length ? `<p class="factnote">${this.esc(this.t("spaceMore", { shown: n(r.entities.length), total: n(r.entities_total) }))}</p>` : "";
-    return `${keys}${more}${stats ? `<details class="howto"${this.lv.recorder_stats?.q ? " open" : ""}><summary>${this.t("spAllStats")}</summary>${stats}</details>` : ""}<details class="howto"><summary>${this.t("rcHow")}</summary>${how}</details>`;
+    return `${keys}${more}${stats ? `<details class="howto" data-space-fold="stats"${this.lv.recorder_stats?.q || this.foldOpen("space_stats", false) ? " open" : ""}><summary>${this.t("spAllStats")}</summary>${stats}</details>` : ""}<details class="howto" data-space-fold="how"${this.foldOpen("space_how", false) ? " open" : ""}><summary>${this.t("rcHow")}</summary>${how}</details>`;
   }
 
   spaceExporter(items) {
@@ -21977,13 +21980,14 @@ const SPACE_TABLES = ["states", "state_attributes"];
 class EntitySpaceMixin {
   // mode: "" only looks, "start" or "stop" also starts or stops the measurement. While one runs, look again every two seconds.
   async loadSpace(mode = "") {
-    this._spaceRequested = true;
+    const ran = this.space?.running; this._spaceRequested = true;
     try { this.space = await this._hass.callWS({ type: "ha_housekeeper/entity_space", ...(mode ? { [mode]: true } : {}) }); this.spaceError = ""; }
     catch (err) { this.spaceError = this.errText(err); }
     if (this._gone) return;
     this.render();
     globalThis.clearTimeout?.(this._spaceTimer);
     if (this.space?.running) this._spaceTimer = setTimeout(() => this.loadSpace(), 2000);
+    else if (ran && !this.isClassic()) this.loadCosts(); // the ranking beside the new sizes is as old as the page
   }
 
   ensureSpace() {
@@ -22152,6 +22156,8 @@ class EntitySpaceMixin {
 
   bindSpace(root) {
     root.querySelectorAll("[data-space-start]").forEach(el => el.onclick = () => this.loadSpace("start"));
+    root.querySelectorAll("[data-space-load]").forEach(el => el.onclick = () => this.loadSpace());
+    root.querySelectorAll("[data-space-fold]").forEach(el => el.ontoggle = () => { this.folds = { ...this.folds, [`space_${el.dataset.spaceFold}`]: el.open }; });
     root.querySelectorAll("[data-space-stop]").forEach(el => el.onclick = () => this.loadSpace("stop"));
     root.querySelectorAll("[data-space-toggle]").forEach(el => el.onclick = () => {
       this.spaceOpen = this.spaceOpen === el.dataset.spaceToggle ? "" : el.dataset.spaceToggle;

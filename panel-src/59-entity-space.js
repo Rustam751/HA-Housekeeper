@@ -49,13 +49,14 @@ const SPACE_TABLES = ["states", "state_attributes"];
 class EntitySpaceMixin {
   // mode: "" only looks, "start" or "stop" also starts or stops the measurement. While one runs, look again every two seconds.
   async loadSpace(mode = "") {
-    this._spaceRequested = true;
+    const ran = this.space?.running; this._spaceRequested = true;
     try { this.space = await this._hass.callWS({ type: "ha_housekeeper/entity_space", ...(mode ? { [mode]: true } : {}) }); this.spaceError = ""; }
     catch (err) { this.spaceError = this.errText(err); }
     if (this._gone) return;
     this.render();
     globalThis.clearTimeout?.(this._spaceTimer);
     if (this.space?.running) this._spaceTimer = setTimeout(() => this.loadSpace(), 2000);
+    else if (ran && !this.isClassic()) this.loadCosts(); // the ranking beside the new sizes is as old as the page
   }
 
   ensureSpace() {
@@ -224,6 +225,8 @@ class EntitySpaceMixin {
 
   bindSpace(root) {
     root.querySelectorAll("[data-space-start]").forEach(el => el.onclick = () => this.loadSpace("start"));
+    root.querySelectorAll("[data-space-load]").forEach(el => el.onclick = () => this.loadSpace());
+    root.querySelectorAll("[data-space-fold]").forEach(el => el.ontoggle = () => { this.folds = { ...this.folds, [`space_${el.dataset.spaceFold}`]: el.open }; });
     root.querySelectorAll("[data-space-stop]").forEach(el => el.onclick = () => this.loadSpace("stop"));
     root.querySelectorAll("[data-space-toggle]").forEach(el => el.onclick = () => {
       this.spaceOpen = this.spaceOpen === el.dataset.spaceToggle ? "" : el.dataset.spaceToggle;

@@ -114,7 +114,7 @@ class WorklistMixin {
   }
 
   wlList(p, { id, st, sorts, shown, pg, current, ranked, narrowed, foldable, unfolded }) {
-    const calm = Boolean(p.levels) && !p.items.some(item => item.level !== "good"), picking = Boolean(p.bulk !== undefined && (this.wlPick || p.picking));
+    const calm = Boolean(p.levels) && p.calm !== false && !p.items.some(item => item.level !== "good"), picking = Boolean(p.bulk !== undefined && (this.wlPick || p.picking));
     const title = this.wlLevel && p.levels ? this.wlLevelName(this.wlLevel) : calm ? this.t("fxAllFine") : p.title;
     const menu = {
       rows: p.bulk !== undefined ? [this.menuItem("data-wl-pick", this.t("fxPick"), picking)] : [],

@@ -135,6 +135,10 @@ async def test_the_commands_answer(hass: HomeAssistant, hass_ws_client) -> None:
 
     for message in READS:
         assert (await send(message))["success"], message
+    # A measurement is still stored, but the recorder is not there.
+    scanner.replies.replies["entity_space"] = {"entities": [], "computed_at": 1.0}
+    reply = await send({"type": D + "entity_space"})
+    assert reply["success"] and reply["result"]["available"] is False, reply
     rejected = []
     for message in WRITES:
         reply = await send(message)

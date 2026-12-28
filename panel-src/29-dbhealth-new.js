@@ -20,6 +20,7 @@ class DbHealthNewMixin {
     return this.worklist({
       ...page, items, exportId: "recdb", title: this.t("rcTitle"), hint: this.t("dnHint"), empty: this.t("dbNone"),
       sub: [this.dbSized(r), n ? this.tCount("dnFound", n) : ""].filter(Boolean).join(", "),
+      calm: DB_FINE.every(kind => (r.checked || []).includes(kind)), // a server does not look at everything
       levels: { now: this.t("dnNow"), soon: this.t("dnSoon"), good: this.t("dnGood") },
       top: `${error ? `<div class="panel">${error}</div>` : ""}${this.dbMadeCard(r)}`, side: this.recGrowthCard(true),
       foot: `${r.restart_gaps ? `<p class="factnote">${this.t("dbRestartGaps", { n: this.formatNumber(r.restart_gaps) })}</p>` : ""}${this.howCounted("dnHow", { gap: th.state_gap_minutes ?? 10, gapDays: th.state_gap_window_days ?? 7, missing: th.gap_min_hours ?? 6, missingDays: th.gap_window_days ?? 30 })}`,
@@ -44,10 +45,10 @@ class DbHealthNewMixin {
 
   dbMadeCard(r) {
     const size = v => this.formatBytes(v), n = v => this.formatNumber(v), parts = this.dbParts(r), total = parts.reduce((sum, p) => sum + p.bytes, 0), sized = this.dbSized(r);
-    const pct = v => { const p = (100 * v) / total; return `${p < 1 ? "< 1" : n(Math.round(p))} %`; }, history = parts.filter(p => p.id === "states" || p.id === "attrs").reduce((sum, p) => sum + p.bytes, 0);
+    const pct = v => { const p = (100 * v) / total; return `${p < 1 ? "< 1" : n(Math.round(p))} %`; }, history = parts.filter(p => p.id === "states" || p.id === "attrs").reduce((sum, p) => sum + p.bytes, 0), fits = history && history <= r.db_bytes; // tables measured before a purge do not fit
     const key = p => { const inner = `<i class="dp-${p.id}"></i><strong>${this.t(`dnPart_${p.id}`)}</strong><small>${size(p.bytes)} · ${pct(p.bytes)}</small>`; return p.id === "states" || p.id === "attrs" ? `<button type="button" data-space-goto="costs" title="${this.esc(this.t("dnToSpace"))}">${inner}</button>` : `<div>${inner}</div>`; };
     const bar = parts.length ? `<div><div class="dpbar" aria-hidden="true">${parts.map(p => `<i class="dp-${p.id}" style="flex-grow:${p.bytes}"></i>`).join("")}</div><div class="dpkeys">${parts.map(key).join("")}</div></div>` : "";
-    const figure = sized ? this.ovFigure(sized, history ? this.t(r.keep_days ? "dnHistoryDays" : "dnHistory", { size: size(history), days: n(r.keep_days) }) : "") : `<p class="factnote">${this.t("dbNoSize", { dialect: this.esc(this.dbDialect(r.dialect)) })}</p>`;
+    const figure = sized ? this.ovFigure(sized, fits ? this.t(r.keep_days ? "dnHistoryDays" : "dnHistory", { size: size(history), days: n(r.keep_days) }) : "") : `<p class="factnote">${this.t("dbNoSize", { dialect: this.esc(this.dbDialect(r.dialect)) })}</p>`;
     return `<section class="panel dpcard" aria-label="${this.esc(this.t("dnMade"))}"><div class="dptop">${figure}${bar}</div>${this.dbFactCells(r)}${this.dbMeasured(r)}</section>`;
   }
 

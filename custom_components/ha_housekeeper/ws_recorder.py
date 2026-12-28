@@ -298,7 +298,7 @@ async def websocket_entity_space(
         elif msg["start"]:
             await entity_space.start(hass, scanner.replies)
         result = entity_space.status(hass, scanner.replies)
-        if result["result"]:
+        if result["available"] and result["result"]:
             from homeassistant.components.recorder import get_instance
 
             recorded = getattr(get_instance(hass), "entity_filter", None)
