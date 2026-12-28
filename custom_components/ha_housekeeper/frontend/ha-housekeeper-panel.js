@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"2b21597dab"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"80967102c6"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"0168daf423"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"85174d8058"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"e0865c917b"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"2611b1eea8"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"8c53fefda6"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"88ef192119"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"e48f336b84"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"c02aec0e56"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"fa276ea4e5"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"3c901a2c59"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"d005bee2e5"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"d78b9c39bc"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"d97a55ffd6"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"e3297ca75c"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"88a0ba6b2c"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"1378b2b528"}];
 
 const TEXT = {
   de: {
@@ -18318,7 +18318,7 @@ class DiagnosticsMixin {
 
   dimReason(reason) {
     const key = `dr_${reason.key}`;
-    return TEXT[this.lang][key] ? this.t(key, reason) : reason.key;
+    return TEXT[this.lang][key] ? this.tCount(key, reason.count, reason) : reason.key;
   }
 
   dimDot(dim) {
@@ -29142,7 +29142,7 @@ class BrokenCardsMixin {
   // The diagnosis row of a card: one line for all its broken references instead of one each.
   brokenGroupRow(g) {
     const p = g.members[0].evidence[0].place;
-    return this.check(this.t("brokenCardLabel"), "red", [...this.placeParts(p), this.t("brokenCount", { n: g.members.length })].join(" · "), this.t("missing"));
+    return this.check(this.t("brokenCardLabel"), "red", [...this.placeParts(p), this.tCount("brokenCount", g.members.length)].join(" · "), this.t("missing"));
   }
 }
 
@@ -30248,9 +30248,11 @@ Object.assign(TEXT.en, {
 // More singular forms: "1 Objekt" instead of "1 Objekte".
 Object.assign(TEXT.de, {
   monitorHistObjects1: "1 Objekt", relEntities1: "1 Entität", deviceEntities1: "1 Entität", propChildrenCount1: "1 Gerät", markEffHides1: "1 Befund ausgeblendet",
+  dr_broken1: "1 defekte Referenz", dr_stale_targets1: "1 Ziel ist deaktiviert oder nicht verfügbar", dr_runs1: "1 Lauf ohne Auffälligkeit", dr_conflict1: "1 möglicher Konflikt", brokenCount1: "1 defekte Referenz",
 });
 Object.assign(TEXT.en, {
   monitorHistObjects1: "1 object", relEntities1: "1 entity", deviceEntities1: "1 entity", propChildrenCount1: "1 device", markEffHides1: "1 finding hidden",
+  dr_broken1: "1 broken reference", dr_stale_targets1: "1 target is disabled or unavailable", dr_runs1: "1 run without anything unusual", dr_conflict1: "1 possible conflict", brokenCount1: "1 broken reference",
 });
 
 // Singular forms of counts seen every day: "1 Entität wird deaktiviert", "1 Verstoß", "1 Tag".
@@ -32641,7 +32643,7 @@ class ObjectGroupsMixin {
     const f = g.members[0], p = f.evidence[0].place, keys = g.members.map(m => m.key), id = `bg:${g.group}`, open = this.foldOpen(id, false);
     (this._findGroups ||= {})[id] = keys;
     const title = [...this.placeParts(p)].join(" › ") || f.object_id;
-    const sub = [this.t("brokenCount", { n: keys.length }), this.isOrphan(p) ? this.t("brokenOrphanShort") : ""].filter(Boolean).join(" · ");
+    const sub = [this.tCount("brokenCount", keys.length), this.isOrphan(p) ? this.t("brokenOrphanShort") : ""].filter(Boolean).join(" · ");
     const fold = `<button type="button" class="finding-fold" data-fold="${this.esc(id)}" aria-expanded="${open}" aria-label="${this.esc(this.t(open ? "foldGroupClose" : "foldGroupOpen", { name: title }))}"><ha-icon class="foldarrow" icon="mdi:chevron-${open ? "down" : "right"}"></ha-icon></button>`;
     const head = `<tr class="finding-data finding-cause og lvl${Math.min(depth, 3)}"><td class="selcol"><input type="checkbox" class="selbox" data-fsel-group="${this.esc(id)}" ${keys.every(k => this.findSel.has(k)) ? "checked" : ""} aria-label="${this.esc(title)}"></td><td><div class="finding-link-group">${fold}<button type="button" class="finding-link" data-fold="${this.esc(id)}">${this.tile("dashboard", this.levelTone(this.levelOf(f), "red"))}<span class="finding-name"><strong>${this.esc(title)}</strong><small>${this.esc(sub)}</small></span></button></div></td><td class="tech" data-label="${this.t("sortTopic")}">${this.esc(this.t(`topic_${this.findingTopic(f)}`))}</td><td data-label="${this.t("sortImpact")}">${this.impactChip(this.levelOf(f)) || "–"}</td><td class="tech" data-label="${this.t("sortCertainty")}">${f.confidence == null ? "–" : `${Math.round(f.confidence * 100)} %`}</td><td data-label="${this.t("sortSince")}">${this.ageCell(f.first_detected_at)}</td><td class="tech" data-label="${this.t("sortRuleGrouped")}"><span class="finding-label" title="${this.esc(f.rule_id)}">${this.esc(this.reasonLabel(this.findingReason(f)))}</span></td><td class="finding-action"></td></tr>`;
     const hint = open && this.isOrphan(p) ? `<tr class="finding-detail"><td colspan="8"><div class="hintbox"><ha-icon icon="mdi:lightbulb-on-outline"></ha-icon><div><p>${this.esc(this.t("brokenOrphan", { missing: p.card_missing, total: p.card_refs }))}</p></div></div></td></tr>` : "";

@@ -9983,5 +9983,10 @@
 "acAutoSub": "无需你操作，不在列表中",
 "acAutoShow": "在列表中显示",
 "acLifted": "情况恶化，再次出现",
-"actCount1": "1 个发现项"
+"actCount1": "1 个发现项",
+"dr_broken1": "1 个失效引用",
+"dr_stale_targets1": "1 个目标已禁用或不可用",
+"dr_runs1": "1 次运行无异常",
+"dr_conflict1": "1 个可能的冲突",
+"brokenCount1": "1 个失效引用"
 }

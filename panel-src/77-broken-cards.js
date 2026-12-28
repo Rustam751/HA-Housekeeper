@@ -235,6 +235,6 @@ class BrokenCardsMixin {
   // The diagnosis row of a card: one line for all its broken references instead of one each.
   brokenGroupRow(g) {
     const p = g.members[0].evidence[0].place;
-    return this.check(this.t("brokenCardLabel"), "red", [...this.placeParts(p), this.t("brokenCount", { n: g.members.length })].join(" · "), this.t("missing"));
+    return this.check(this.t("brokenCardLabel"), "red", [...this.placeParts(p), this.tCount("brokenCount", g.members.length)].join(" · "), this.t("missing"));
   }
 }

@@ -9986,5 +9986,10 @@
 "acAutoSub": "Sem a tua intervenção, fora da lista",
 "acAutoShow": "Mostrar na lista",
 "acLifted": "De volta porque piorou",
-"actCount1": "1 ocorrência"
+"actCount1": "1 ocorrência",
+"dr_broken1": "1 referência quebrada",
+"dr_stale_targets1": "1 destino está desativado ou indisponível",
+"dr_runs1": "1 execução sem nada de invulgar",
+"dr_conflict1": "1 possível conflito",
+"brokenCount1": "1 referência quebrada"
 }

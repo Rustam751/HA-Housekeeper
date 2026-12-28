@@ -9986,5 +9986,10 @@
 "acAutoSub": "Sans toi, absent de la liste",
 "acAutoShow": "Afficher dans la liste",
 "acLifted": "De retour, car la situation a empiré",
-"actCount1": "1 constat"
+"actCount1": "1 constat",
+"dr_broken1": "1 référence cassée",
+"dr_stale_targets1": "1 cible est désactivée ou indisponible",
+"dr_runs1": "1 exécution sans rien d’inhabituel",
+"dr_conflict1": "1 conflit possible",
+"brokenCount1": "1 référence cassée"
 }

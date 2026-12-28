@@ -10006,7 +10006,12 @@
 "acAutoSub": "db01d70e",
 "acLifted": "bc9e51f3",
 "actCount1": "29cfd33f",
-"acAutoShow": "b3f0068c"
+"acAutoShow": "b3f0068c",
+"dr_broken1": "ed92a7fd",
+"dr_stale_targets1": "f8929b21",
+"dr_runs1": "d1359538",
+"dr_conflict1": "0c0f6af5",
+"brokenCount1": "ed92a7fd"
 },
 "setup": {
 "title": "644c2647",

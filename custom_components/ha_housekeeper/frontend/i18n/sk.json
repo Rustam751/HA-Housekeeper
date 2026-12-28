@@ -10647,5 +10647,10 @@
 "acAutoSub": "Bez tvojho zásahu, nie je v zozname",
 "acAutoShow": "Zobraziť v zozname",
 "acLifted": "Späť, lebo sa to zhoršilo",
-"actCount1": "Nálezy: 1"
+"actCount1": "Nálezy: 1",
+"dr_broken1": "Neplatné odkazy: 1",
+"dr_stale_targets1": "Vypnuté alebo nedostupné ciele: 1",
+"dr_runs1": "Spustenia bez neobvyklých javov: 1",
+"dr_conflict1": "Možné konflikty: 1",
+"brokenCount1": "1 neplatný odkaz"
 }

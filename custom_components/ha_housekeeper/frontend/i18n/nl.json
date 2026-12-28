@@ -9983,5 +9983,10 @@
 "acAutoSub": "Zonder jouw toedoen, niet in de lijst",
 "acAutoShow": "In de lijst tonen",
 "acLifted": "Terug omdat het erger werd",
-"actCount1": "1 bevinding"
+"actCount1": "1 bevinding",
+"dr_broken1": "1 kapotte verwijzing",
+"dr_stale_targets1": "1 doel is uitgeschakeld of niet beschikbaar",
+"dr_runs1": "1 uitvoering zonder iets ongewoons",
+"dr_conflict1": "1 mogelijk conflict",
+"brokenCount1": "1 kapotte verwijzing"
 }

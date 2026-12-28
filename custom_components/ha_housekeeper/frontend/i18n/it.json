@@ -9986,5 +9986,10 @@
 "acAutoSub": "Senza il tuo intervento, non in elenco",
 "acAutoShow": "Mostra nell'elenco",
 "acLifted": "Di nuovo qui perché è peggiorato",
-"actCount1": "1 rilevamento"
+"actCount1": "1 rilevamento",
+"dr_broken1": "1 riferimento interrotto",
+"dr_stale_targets1": "1 destinazione è disattivata o non disponibile",
+"dr_runs1": "1 esecuzione senza nulla di insolito",
+"dr_conflict1": "1 possibile conflitto",
+"brokenCount1": "1 riferimento rotto"
 }

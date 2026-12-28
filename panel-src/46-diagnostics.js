@@ -68,7 +68,7 @@ class DiagnosticsMixin {
 
   dimReason(reason) {
     const key = `dr_${reason.key}`;
-    return TEXT[this.lang][key] ? this.t(key, reason) : reason.key;
+    return TEXT[this.lang][key] ? this.tCount(key, reason.count, reason) : reason.key;
   }
 
   dimDot(dim) {
