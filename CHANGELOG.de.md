@@ -95,7 +95,7 @@
 - **Oberfläche:** Korrekturen an Tooltips, Anzeige und Bedienung.
   - Tooltips bleiben nicht mehr stehen, wenn du einen Eintrag öffnest oder die Seite wechselst. Auf Touchscreens erscheinen sie nur bei langem Drücken oder beim Tippen auf (i).
   - Recorder: Eine angehaltene Messung rechnet die Größen nicht mehr zu hoch, und bei MariaDB und PostgreSQL steht nicht mehr „In Ordnung“ für eine Prüfung, die es nur für SQLite gibt.
-  - Weitere kleine Korrekturen an Lesbarkeit, Farben und Darstellung am Handy.
+  - Weitere kleine Korrekturen an Lesbarkeit, Farben und Darstellung in schmalen Fenstern und am Handy.
 
 ## 2.6.0 - 2026-12-16
 

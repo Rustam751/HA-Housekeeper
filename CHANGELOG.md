@@ -95,7 +95,7 @@
 - **Interface:** corrections to tooltips, display and handling.
   - Tooltips no longer stay on the screen after you open an entry or change the page. On touch screens they only appear on a long press or a tap on (i).
   - Recorder: a stopped measurement no longer shows sizes that are too large, and with MariaDB and PostgreSQL it no longer says “In order” for a check that exists for SQLite only.
-  - More small corrections to readability, colours and the display on a phone.
+  - More small corrections to readability, colours and the display in narrow windows and on a phone.
 
 ## 2.6.0 - 2026-12-16
 
