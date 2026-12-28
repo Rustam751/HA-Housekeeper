@@ -55,7 +55,7 @@
   - Cleanup: one list with the next step, from disabling through quarantine to removal.
   - Repair: what was found, each with the right tool.
   - Journal: in words what a plan did, with what waits for you first.
-  - Exception rules: rules, decisions and object notes in one list, first what you wanted to check.
+  - Exception rules: rules, decisions and object notes in one list, first what you wanted to check; the rules for the vacation are also at the vacation mode.
 - **Inventory, apps & integrations, dependencies:** rebuilt in the same way.
   - Inventory: ring, table of types and list stay. A row opens beside them and says where an object comes from and who uses it. New is the filter by area.
   - Apps & integrations: the four tiles stay. Below them stands first what does not run, with the reason and the next step.
