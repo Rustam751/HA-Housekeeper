@@ -403,7 +403,7 @@ Jede Beziehung besitzt eine Vertrauensstufe. Explizite Registry- und Konfigurati
 - **Bereinigen** zeigt in einer Liste, was jetzt weg kann, was du zuerst deaktivierst und was noch in der Quarantäne wartet. Ein geöffneter Eintrag zeigt, wo er auf diesem Weg steht. Wählst du mehrere aus, gibt es für Deaktivieren und Entfernen getrennte Knöpfe, ein Plan mischt beides nie.
 - **Reparieren** beginnt mit dem, was gefunden wurde: falsche Werte, fehlende Verweise und Geräte, die sich nicht mehr melden. Der Hauptknopf öffnet das passende Werkzeug. Die Werkzeuge kannst du auch ohne Fund starten.
 - **Journal** sagt in Worten, was ein Plan getan hat, zum Beispiel „2 Entitäten deaktiviert“. Vorne steht, was auf dich wartet: Vorschauen, Vorschläge einer KI und Pläne, nach denen etwas ausgefallen ist. Rückgängig machst du einen Plan in seiner eigenen Ansicht. Pläne aus früheren Versionen stehen mit Datum und Zahlen da.
-- **Ausnahmeregeln** führt Regeln, Entscheidungen und Objekt-Notizen in einer Liste: was du prüfen wolltest, was gerade nichts zurückhält, was wirkt und was nur im Urlaub gilt. Ein Befund zählt oben nur einmal, auch wenn mehrere Regeln auf ihn passen. Der Urlaubsmodus steht in einer Karte daneben.
+- **Ausnahmeregeln** führt Regeln, Entscheidungen und Objekt-Notizen in einer Liste: was du prüfen wolltest, was gerade nichts zurückhält, was wirkt und was nur im Urlaub gilt. Ein Befund zählt oben nur einmal, auch wenn mehrere Regeln auf ihn passen. Der Urlaubsmodus steht in einer Karte daneben; hinter „Einstellen“ findest du seinen Schalter und darunter die Regeln, die nur im Urlaub gelten.
 
 #### Aufräumen
 

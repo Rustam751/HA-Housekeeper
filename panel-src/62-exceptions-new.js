@@ -79,11 +79,12 @@ class ExceptionsNewMixin {
       if (!this._excLoadError) this.loadExceptions();
       return this.worklist({ ...page, state: this._excLoadError ? `<div class="pad">${this.notice("err", this.t("actionFailed", { detail: this._excLoadError }))}<button type="button" class="btn" data-exc-reload>${this.t("actRetry")}</button></div>` : this.skeleton("loading") });
     }
-    // The ways in name the tabs of the classic page. A form that is open goes first, and leaves the whole list behind.
+    // The ways in name the tabs of the classic page. A form that is open goes first, and leaves the whole list behind;
+    // a rule for the vacation that was opened on the page of the vacation mode leads back there.
     const from = this.viewTab?.exceptions;
-    if (this.excForm) { this.vacOpen = false; (this.viewTab ||= {}).exceptions = "list"; return `<section class="panel excgroup"><div class="panelhead"><div><h2>${this.t(this.excForm.scope === "vacation" ? "excGroupVacation" : "excTitle")}</h2><p>${this.t(this.excForm.scope === "vacation" ? "excScopeHint" : "excHint")}</p></div></div>${this.excFormHtml(this.excForm)}</section>`; }
+    if (this.excForm) { this.vacOpen = Boolean(this.vacOpen) && this.excForm.scope === "vacation"; (this.viewTab ||= {}).exceptions = "list"; return `<section class="panel excgroup"><div class="panelhead"><div><h2>${this.t(this.excForm.scope === "vacation" ? "excGroupVacation" : "excTitle")}</h2><p>${this.t(this.excForm.scope === "vacation" ? "excScopeHint" : "excHint")}</p></div></div>${this.excFormHtml(this.excForm)}</section>`; }
     if (from === "vacation") { this.jumpInto("exceptions"); this.vacOpen = true; } else if (EXC_TAB_KIND[from]) { this.vacOpen = false; this.jumpInto("exceptions", { kind: EXC_TAB_KIND[from] }); }
-    if (this.vacOpen) return `<div class="stack"><div><button type="button" class="btn" data-vac-close><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("exceptions")}</button></div><section class="panel"><div class="panelhead"><div><h2>${this.t("vacTitle")} ${this.excVacPill()}</h2><p>${this.t("vacHint")}</p></div></div>${this.vacationHtml()}</section></div>`;
+    if (this.vacOpen) return `<div class="stack"><div><button type="button" class="btn" data-vac-close><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("exceptions")}</button></div><section class="panel"><div class="panelhead"><div><h2>${this.t("vacTitle")} ${this.excVacPill()}</h2><p>${this.t("vacHint")}</p></div></div>${this.vacationHtml()}</section>${this.excRulesCard("vacation")}</div>`;
     const items = this.exceptionPoints(), n = step => items.filter(p => p.step === step).length, held = this.excHeld(), now = this.excVacOn();
     const alive = kind => new Set(items.filter(p => p.kind === kind).map(p => p.id.slice(kind.length + 1)));
     for (const [kind, sel] of [["rule", (this.excSel ||= new Set())], ["decision", (this.decSel ||= new Set())], ["mark", (this.markSel ||= new Set())]]) { const ids = alive(kind); for (const id of [...sel]) if (!ids.has(id)) sel.delete(id); }

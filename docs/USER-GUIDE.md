@@ -402,7 +402,7 @@ Each relationship includes a confidence level. Explicit registry and configurati
 - **Cleanup** shows in one list what can go now, what you disable first and what still waits in quarantine. An open entry shows where it stands on that way. If you pick several, disabling and removing have separate buttons; a plan never mixes the two.
 - **Repair** begins with what was found: wrong values, missing references and devices that no longer report. The main button opens the right tool. You can also start the tools without a find.
 - **Journal** says in words what a plan did, for example “2 entities disabled”. What waits for you stands first: previews, proposals of an AI and plans after which something failed. You undo a plan in its own view. Plans of earlier versions stand there with their date and figures.
-- **Exception rules** holds rules, decisions and object notes in one list: what you wanted to check, what holds nothing back right now, what works and what only applies on vacation. A finding counts once at the top, even if several rules fit it. The vacation mode is in a card beside it.
+- **Exception rules** holds rules, decisions and object notes in one list: what you wanted to check, what holds nothing back right now, what works and what only applies on vacation. A finding counts once at the top, even if several rules fit it. The vacation mode is in a card beside it; “Set up” opens its switch and, below it, the rules that only apply on vacation.
 
 #### Tidying up
 
