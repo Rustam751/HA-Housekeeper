@@ -1,5 +1,5 @@
 // MaintenanceNewMixin: Maintenance in the shared frame (33-worklist.js). The backups come as points, one for each cause;
-// updates and blueprints keep what they show. The former page is in 24-maintenance.js and 25-backup.js.
+// the updates and the blueprints are in 25-maintenance-tabs-new.js. The former page is in 24-maintenance.js and 25-backup.js.
 const BH_ICONS = { setup: "mdi:calendar-clock", newest: "mdi:backup-restore", last_run: "mdi:timeline-clock-outline", targets: "mdi:harddisk", remote_age: "mdi:cloud-outline", content: "mdi:archive-outline", size: "mdi:chart-bar", retention: "mdi:archive-clock-outline", space: "mdi:harddisk", encryption: "mdi:key-variant", emergency_kit: "mdi:lifebuoy", restore_test: "mdi:clipboard-check-outline", plan_backups: "mdi:broom", own_backups: "mdi:broom", external: "mdi:export" };
 const BH_LEVEL = { problem: "now", note: "soon" };
 const BH_ATTEST = { targets: "bhAttestTargets", encryption: "bhAttestEnc", emergency_kit: "mtKitMark", restore_test: "bhAttestMark" };
@@ -8,10 +8,11 @@ const BH_DAYS = 14;
 class MaintenanceNewMixin {
   maintenanceViewNew(tabs, goals) {
     const tab = this.viewTabOf("maintenance", tabs, "backup"), b = this.backup, points = b?.available ? this.bhPoints(b) : [];
-    // The backups count the points to look at, not the checks behind them.
-    const open = t => (t.id === "backup" ? points.filter(item => item.level !== "good").length : t.open);
-    const page = { id: "maintenance", tab, tabs: tabs.map(t => ({ id: t.id, label: t.label, count: open(t), tone: open(t) ? t.tone : "" })) };
-    if (tab !== "backup") return this.worklist({ ...page, body: `<div class="stack">${goals}${tab === "updates" ? this.updatesCard() : this.blueprintsCard()}</div>` });
+    const updates = this.preflight ? this.mtuPoints(this.preflight) : [], blueprints = this.blueprints?.domains ? this.mtbPoints() : [];
+    // Each tab counts the points to look at, not what is behind them.
+    const lists = { backup: points, updates, blueprints }, open = t => lists[t.id].filter(item => item.level !== "good").length, tone = t => (lists[t.id].some(item => item.level === "now") ? "red" : "warn");
+    const page = { id: "maintenance", tab, tabs: tabs.map(t => ({ id: t.id, label: t.label, count: open(t), tone: open(t) ? tone(t) : "" })) };
+    if (tab !== "backup") return tab === "updates" ? this.mtUpdates(page, goals, updates) : this.mtBlueprints(page, goals, blueprints);
     const state = this.backupError ? this.notice("err", this.backupError) : !b ? this.skeleton("backupLoading") : !b.available ? `<div class="emptymsg">${this.t("backupUnavailable")}</div>` : "";
     const items = state ? [] : points, first = items.find(item => item.level !== "good");
     return this.worklist({

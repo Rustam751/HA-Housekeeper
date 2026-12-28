@@ -12651,6 +12651,30 @@ test("maintenance shows one point for one cause", () => {
   assert.equal(strip(3, 6), "++++---", "nothing is said about days before the oldest one listed");
 });
 
+test("updates and blueprints come as points like the backups", () => {
+  const { el, shadow } = panel("en");
+  el.prefs = { ...el.prefs, pages: "new" }; el._fxMode = "split"; el.render = () => {};
+  el.data = { ...DATA, findings: [] }; el.view = "maintenance"; el._bkcRequested = el._blueprintsRequested = true; el.backup = { available: true, checks: [], backups: [] };
+  const up = (name, group, x = {}) => ({ entity_id: `update.${name}`, name, installed: "1", latest: "2", group, ...x }), check = (id, level, count) => ({ check: id, level, count });
+  const state = { backup: { available: true, level: "ok", age_hours: 9 }, disk: { free: 9e9 }, repairs: [], failed_entries: [{ entry_id: "x", title: "Hub <b>" }], broken: [{ key: "k|1", object_id: "automation.a", name: "A" }], updates: [up("core", "system"), up("card <b>", "hacs", { blocked: true })], config_files: [] };
+  el.preflight = { state, checks: [check("backup", "ok"), check("disk", "ok"), check("failed_entries", "red", 1), check("broken", "warn", 1)], verdict: "stop", watch: { hours: 24, active: null } };
+  el.blueprints = { available: true, unused: 1, missing: 1, broken: 1, domains: [{ domain: "automation", total: 5, unused: [{ path: "a/idle.yaml", name: "Idle" }], missing: [{ path: "a/gone.yaml", users: [{ id: "automation.c", name: "C <b>" }], count: 1 }], broken: [{ path: "a/bad.yaml", users: [], count: 0 }] }] };
+  const show = (tab, open = "") => { el.viewTab = { maintenance: tab }; el._wlFor = `maintenance|${tab}`; el.wlOpen = open; return el.maintenanceView(); }, ids = list => list.map(p => `${p.id} ${p.level}`).join();
+  assert.equal(ids(el.mtuPoints(el.preflight)), "check:failed_entries now,check:broken soon,update:update.core soon,update:update.card <b> soon,current:app good,current:device good");
+  let html = show("updates");
+  assert.ok(html.includes('data-wl-show="check:broken"') && html.includes("data-config-check") && !html.includes("<b>&lt;") && !/Hub <b>|card <b>/.test(html));
+  assert.ok(el.wlHeadActions().includes("data-pf-refresh") && el.wlHeadLine().includes("2 open, look at 2 points first"));
+  assert.match(show("updates", "check:broken"), /class="btn primary" data-fix-open="k\|1"/); assert.match(show("updates", "update:update.card <b>"), /data-ha-path="\/hacs"/);
+  // Without an update nothing has to be cleared first; an invalid configuration still counts.
+  el.preflight.state = { ...state, updates: [] }; assert.ok(el.mtuPoints(el.preflight).every(p => p.level === "good")); assert.ok(show("updates").includes('data-fix-open="k|1"'), "the card still leads there");
+  el.configCheck = { valid: false, errors: "bad <i>", at: "2026-12-01T00:00:00+00:00" }; assert.equal(el.mtuPoints(el.preflight)[0].id, "check:config"); assert.ok(show("updates", "check:config").includes("bad &lt;i&gt;"));
+  // A blueprint nobody uses is no task; the ones in use are only a number.
+  assert.equal(ids(el.mtbPoints()), "blueprint:automation/a/gone.yaml now,blueprint:automation/a/bad.yaml soon,blueprint:automation/a/idle.yaml good");
+  html = show("blueprints", "blueprint:automation/a/gone.yaml");
+  assert.ok(html.includes('data-bp-open="automation/a/gone.yaml"') && html.includes("C &lt;b&gt;") && html.includes(el.t("wlMore", { n: 3 })) && el.wlHeadActions().includes("data-bp-refresh"));
+  el.blueprints = null; assert.ok(!show("blueprints").includes("fxlv"), "while it loads there is no 0");
+});
+
 test("reliability shows when each integration was away", () => {
   const { el } = panel("en");
   el.prefs = { ...el.prefs, pages: "new" }; el._fxMode = "split"; el.render = () => {};

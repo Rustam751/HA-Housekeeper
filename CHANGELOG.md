@@ -34,6 +34,7 @@
 - **Maintenance, Reliability, Automations, Recorder, Rules & goals:** rebuilt like the findings.
   - Every page shows first what to do. An entry opens beside the list.
   - Maintenance: what to do about the backups, and the course of the last backups with their size.
+  - Maintenance, "Updates" and "Blueprints": built the same way. What to clear before an update is in the list too.
   - Reliability: when an integration was away, and what went down at the same time.
   - Automations: runs, errors and checks in one list, with the last 14 days of each automation.
   - Recorder: who writes most, and how the database grows. “Storage space” shows the space per entity, first what you can leave out; “Database” shows what it is made of and what stands out.
