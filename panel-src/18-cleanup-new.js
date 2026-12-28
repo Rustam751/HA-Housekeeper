@@ -1,28 +1,36 @@
-// CleanupNewMixin: the cleanup in the shared frame (33-worklist.js): one list of what can go, what is switched off first and what still waits.
-// The former page, the recorder data and the making of a plan are in 18-cleanup.js.
+// CleanupNewMixin: the cleanup in the shared frame (33-worklist.js): a tile for each job, below it the list of that job.
+// The former page, the recorder data and the making of a plan are in 18-cleanup.js; the tiles carry the names of its tabs.
 const CLEANUP_STEPS = ["remove", "disable", "wait"], CLEANUP_TONE = { remove: "ok", disable: "warn", wait: "mute" };
-// Where the tabs of the former page are now: links, the address and the search still name them.
-const CLEANUP_WAYS = { entities: { step: "disable" }, devices: { step: "disable", type: "device" }, quarantine: { reason: "held" }, provided: { reason: "not_provided" } };
 
 class CleanupNewMixin {
-  // A link into the cleanup, given by a former tab; ``ready`` narrows the quarantine to what is over.
+  // A link into the cleanup, given by a tile; ``ready`` narrows the quarantine to what is over.
   cleanupInto(tab, ready = false) {
-    if (["stats", "unused"].includes(tab)) return this.jumpInto("cleanup", { tab });
-    const way = { ...CLEANUP_WAYS[tab], ...(ready && { step: "remove" }) };
-    // A part with nothing in it shows the page as it is instead of an empty list.
-    const any = this.data && this.cleanupPoints().some(item => Object.entries(way).every(([name, value]) => item[name] === value));
-    this.jumpInto("cleanup", any ? way : {});
+    this.jumpInto("cleanup", { tab, ...(ready && this.cleanupPoints().some(item => item.reason === "held" && item.step === "remove") && { step: "remove" }) });
+  }
+
+  // The job a point belongs to.
+  cleanupTask(item) { return item.reason === "held" ? "quarantine" : item.reason === "not_provided" ? "provided" : item.type === "device" ? "devices" : "entities"; }
+
+  cleanupTilesNew(all) {
+    const n = v => this.formatNumber(v), of = id => all.filter(item => this.cleanupTask(item) === id).length, held = of("quarantine"), ready = all.filter(item => item.reason === "held" && item.step === "remove").length;
+    const unused = this.unreferencedRows(), kept = this.data.meta.recorder_available ? unused.filter(o => o.has_statistics).length : 0, days = this.data.meta.quarantine_days ?? 14;
+    return [
+      { id: "entities", icon: "mdi:shape-outline", label: this.t("cleanupTabEntities"), text: this.t("cleanupTileEntitiesHint"), n: of("entities"), tone: "warn" },
+      { id: "devices", icon: "mdi:devices", label: this.t("cleanupTabDevices"), text: this.t("cleanupTileDevicesHint"), n: of("devices"), tone: "warn" },
+      { id: "quarantine", icon: "mdi:archive-clock-outline", label: this.t("cleanupTabQuarantine"), text: held ? [ready ? this.t("cuReady", { n: n(ready) }) : "", held - ready ? this.tCount("cuWaits", held - ready) : ""].filter(Boolean).join(", ") : this.t("cleanupTileQuarantineHint", { days: n(days) }), n: held, tone: ready ? "ok" : "mute", seg: [["ok", ready], ["mute", held - ready]] },
+      { id: "provided", icon: "mdi:package-variant-closed-remove", label: this.t("cleanupTabProvided"), text: this.t("cuProvidedSub"), n: of("provided"), tone: "warn" },
+      { id: "stats", icon: "mdi:database-remove-outline", label: this.t("orphanStats"), text: this.t("cleanupTileStatsHint"), n: (this.data.orphaned_statistics || []).length, tone: "mute" },
+      { id: "unused", icon: "mdi:link-variant-off", label: this.t("unreferenced"), text: kept ? this.t("cuUnusedStats", { n: n(kept) }) : this.t("cuUnusedSub"), n: unused.length, tone: "mute" },
+    ];
   }
 
   cleanupViewNew() {
     this.ensureJournal();
-    // An address that names a former tab.
-    if (CLEANUP_WAYS[this.viewTab?.cleanup]) this.cleanupInto(this.viewTab.cleanup);
-    const all = this.cleanupPoints(), n = step => all.filter(item => item.step === step).length, num = v => this.formatNumber(v), limit = this.data.meta.quarantine_days ?? 14;
-    const stats = (this.data.orphaned_statistics || []).length, unused = this.unreferencedRows().length, purges = this.purges || [];
-    const tabs = [{ id: "way", label: this.t("cunTab"), count: n("remove") + n("disable"), tone: "warn" }, { id: "stats", label: this.t("orphanStats"), count: stats, tone: "mute" }, { id: "unused", label: this.t("unreferenced"), count: unused, tone: "mute" }];
-    const tab = this.viewTabOf("cleanup", tabs, "way"), head = `${this.planHeader()}${tab === "way" && this.releaseMessage ? this.notice("info", this.releaseMessage) : ""}`, page = { id: "cleanup", tab, tabs, scan: true, top: head, alert: head };
-    if (tab !== "way") {
+    const all = this.cleanupPoints(), num = v => this.formatNumber(v), tiles = this.cleanupTilesNew(all), asked = !this._wlFor && this.wlOpen ? all.find(item => item.id === this.wlOpen) : null;
+    const tab = this.wlTileOf("cleanup", tiles, asked ? this.cleanupTask(asked) : ""), tile = tiles.find(t => t.id === tab), embed = ["stats", "unused"].includes(tab), n = step => all.filter(item => item.step === step).length;
+    const head = `${this.planHeader()}${!embed && this.releaseMessage ? this.notice("info", this.releaseMessage) : ""}`, page = { id: "cleanup", tab, tiles, scan: true, top: head, alert: head, sub: this.t("cunSub", { a: num(n("remove")), b: num(n("disable")) }) };
+    if (embed) {
+      const purges = this.purges || [];
       this.unrefTab = tab === "stats" ? "statistics" : "entities";
       this._embedUnref = true;
       const body = this.unreferencedView();
@@ -33,18 +41,45 @@ class CleanupNewMixin {
     // What waits, or is gone since, cannot stay picked.
     const free = new Set(all.filter(item => item.step !== "wait").map(item => item.oid));
     for (const id of [...this.cleanupSel]) if (!free.has(id)) this.cleanupSel.delete(id);
-    const picked = this.cleanupSel.size, items = this.selOnlyOn("cleanup", picked) ? all.filter(item => this.cleanupSel.has(item.oid)) : all;
-    const options = (get, label) => [...new Set(all.map(get))].sort().map(x => [x, label(x)]), types = options(item => item.type, x => this.t(x)), integs = options(item => item.integ, x => x);
+    // What another page picked stands here whatever job it belongs to.
+    const mine = all.filter(item => this.cleanupTask(item) === tab || this.cleanupSel.has(item.oid)), picked = this.cleanupSel.size, held = tab === "quarantine";
+    const kept = this.selOnlyOn("cleanup", picked) ? mine.filter(item => this.cleanupSel.has(item.oid)) : mine, items = tab === "provided" ? this.cleanupByDevice(kept) : tab === "entities" ? kept.map(item => ({ ...item, group: this.cleanupReason(item.reason) })).sort((a, b) => a.group.localeCompare(b.group, this.lang)) : kept;
+    const options = (get, label) => { const list = [...new Set(mine.map(get))].sort().map(x => [x, label(x)]); return list.length > 1 ? list : []; };
+    this._wlId = `wl_cleanup_${tab}`; // the bars show the filter of this list, which is drawn after them
     return this.worklist({
-      ...page, items, title: this.t("cunTitle"), hint: this.t("cunHint"), empty: this.t("cleanupNone"), groupLabel: "cunStep",
-      sub: this.t("cunSub", { a: num(n("remove")), b: num(n("disable")) }),
-      cells: CLEANUP_STEPS.map(step => ({ n: n(step), name: this.t(`cun_${step}`), sub: this.t(`cunSub_${step}`, { days: num(limit) }), tone: CLEANUP_TONE[step], filter: `step|${step}` })),
-      filters: [{ name: "integ", label: "sortIntegration", all: this.t("allIntegrations"), options: integs.length > 1 ? integs : [] }, { name: "type", label: "sortType", all: this.t("allTypes"), options: types.length > 1 ? types : [] }, { name: "reason", label: "cleanupColReason", all: this.t("cleanupAllClasses"), options: options(item => item.reason, x => this.cleanupReason(x)) }],
+      ...page, items, title: tile.label, hint: this.t({ entities: "cleanupTileEntitiesHint", devices: "cleanupTileDevicesHint", quarantine: "cleanupTileQuarantineHint", provided: "cleanupTileProvidedHint" }[tab], { days: num(this.data.meta.quarantine_days ?? 14) }), empty: this.t("cuEmpty"),
+      flat: tab === "devices" || tab === "provided", groupLabel: { entities: "cleanupColReason", quarantine: "cunStep" }[tab] || "sortSince", groupTone: { [this.t("cun_remove")]: "ok", [this.t("cun_wait")]: "mute" }, say: held ? { [this.t("cun_remove")]: this.t("cunHoldOver") } : {},
+      filters: [{ name: "integ", label: "sortIntegration", all: this.t("allIntegrations"), options: options(item => item.integ, x => x) }, ...(held ? [{ name: "type", label: "sortType", all: this.t("allTypes"), options: options(item => item.type, x => this.t(x)) }, { name: "step", label: "cunStep", all: this.t("cleanupAllReadiness"), options: options(item => item.step, x => this.t(`cun_${x}`)) }] : []), ...(tab === "entities" ? [{ name: "reason", label: "cleanupColReason", all: this.t("cleanupAllClasses"), options: options(item => item.reason, x => this.cleanupReason(x)) }] : [])],
       filterFns: { step: (item, v) => item.step === v, integ: (item, v) => item.integ === v, type: (item, v) => item.type === v, reason: (item, v) => item.reason === v },
       sorts: [{ key: "since", label: "sortSince", dir: "desc", get: item => item.since }, { key: "certainty", label: "sortCertainty", dir: "desc", get: item => item.sure }],
-      picking: picked > 0, bulk: free.size > 1 || picked ? shown => this.cleanupBar(all, shown) : undefined,
-      side: `${this.cleanupFromCard(all)}${this.cleanupSoonCard(all)}${this.cleanupBackCard()}`,
+      always: true, picking: mine.some(item => item.box), bulk: mine.some(item => item.box) ? shown => this.cleanupBar(all, shown) : undefined, // the job here is to choose, so the boxes stand there at once
+      side: `${this.cleanupFromCard(mine)}${held ? this.cleanupSoonCard(mine) : ""}${tab === "devices" ? this.cleanupBackCard() : ""}`,
     });
+  }
+
+  // Several entities of one device stand in one row, which picks them together.
+  cleanupByDevice(points) {
+    const by = new Map();
+    this._devPicks = {};
+    for (const item of points) { const o = item.type === "entity" && this.findObject(item.id), dev = o?.device_id && this.findObject(`device:${o.device_id}`); if (dev) by.set(dev, [...(by.get(dev) || []), item]); }
+    const rows = new Map(points.map(item => [item, item]));
+    for (const [dev, items] of by) if (items.length > 1) {
+      const key = this.objectKey(dev), [first, ...rest] = items, ids = items.map(item => item.oid), id = `all:${dev.object_id}`; // the device itself may be a point, too
+      this._devPicks[key] = ids;
+      rest.forEach(item => rows.delete(item));
+      rows.set(first, {
+        ...first, id, members: items, name: dev.name || dev.object_id, icon: "mdi:devices", object: key, search: [dev.name, dev.manufacturer, dev.model, ...items.map(item => item.search)].filter(Boolean).join(" "),
+        line: this.esc([first.integ === "–" ? "" : first.integ, this.tCount("deviceEntities", items.length)].filter(Boolean).join(" · ")), box: this.deviceRowBox(key),
+        menu: () => this.rowMenuHtml([["mdi:open-in-new", "hiddenObjectOpen", `data-object="${this.esc(key)}"`]]),
+        detail: () => ({
+          what: this.t("cuDeviceGone", { n: this.formatNumber(items.length) }), means: this.t("cunMeansRemove"),
+          action: `<button type="button" class="btn primary" data-cu-do="${this.esc(id)}" ${this.cleanupBusy ? "disabled" : ""}>${this.t("cuRemoveAll", { n: this.formatNumber(items.length) })}</button><p>${this.t("cunLook")}</p>`,
+          facts: [[this.t("sortIntegration"), this.esc(first.integ)], [this.t("sortSince"), first.since ? this.esc(this.formatDate(first.since)) : ""]],
+          extra: `<div class="fxq"><h3>${this.t("cunMembers")}</h3>${items.map(item => `<div class="wlline"><label class="cupick">${item.box}<span><b>${this.esc(item.name)}</b><small>${this.esc(item.oid)}</small></span></label></div>`).join("")}</div>`,
+        }),
+      });
+    }
+    return [...rows.values()];
   }
 
   cleanupReason(reason) { return this.t({ held: "cunInHold", not_provided: "cleanupTabProvided", lifeless: "cunLifeless", asked: "cunAsked" }[reason] || reason); }
@@ -118,14 +153,18 @@ class CleanupNewMixin {
   // The bar of the picks: one button for each step, so that switching off and removing never end up in one plan.
   cleanupBar(all, shown) {
     const n = this.cleanupSel.size, of = step => all.filter(item => item.step === step && this.cleanupSel.has(item.oid)), off = of("disable"), gone = of("remove"), num = v => this.formatNumber(v);
-    const free = shown.filter(item => item.step !== "wait").map(item => item.oid), max = Math.max(off.length, gone.length);
+    const each = list => list.flatMap(item => item.members || [item]).filter(item => item.step !== "wait").map(item => item.oid), free = each(shown), leave = gone.filter(item => item.kind === "remove_device"), max = Math.max(off.length, gone.length);
     this._cleanupAll = free;
-    this._cleanupVisible = (this._wlRows || []).filter(item => item.step !== "wait").map(item => item.oid);
+    this._cleanupVisible = each(this._wlRows || []);
     const button = (step, list, tone) => (list.length ? `<button type="button" class="btn ${tone}" data-cu-make="${step}" ${this.cleanupBusy ? "disabled" : ""}>${this.t(step === "remove" ? "cunRemoveN" : "cunDisableN", { n: num(list.length) })}</button>` : "");
-    return `<div class="toolbar${n ? "" : " nosel"}">${this.selTools("cleanup", n, "data-sel-clear", free.every(id => this.cleanupSel.has(id)) ? null : { attr: "data-sel-all", label: this.t("selAllOfList", { count: num(free.length) }) }, max > MAX_PLAN_ACTIONS ? { label: this.t("selOverMax", { n: num(max), max: MAX_PLAN_ACTIONS }), over: true } : {})}<span class="toolgap"></span>${gone.length ? this.recorderChoice(true, gone.some(item => item.type === "entity")) : ""}${button("disable", off, "primary")}${button("remove", gone, "dangersoft")}</div>`;
+    return `<div class="toolbar${n ? "" : " nosel"}">${this.selTools("cleanup", n, "data-sel-clear", free.length < 2 || free.every(id => this.cleanupSel.has(id)) ? null : { attr: "data-sel-all", label: this.t("selAllOfList", { count: num(free.length) }) }, max > MAX_PLAN_ACTIONS ? { label: this.t("selOverMax", { n: num(max), max: MAX_PLAN_ACTIONS }), over: true } : {})}<span class="toolgap"></span>${gone.length ? this.recorderChoice(true, gone.some(item => item.type === "entity")) : ""}${button("disable", off, "primary")}${leave.length ? `<button type="button" class="btn" data-cu-make="forget" ${this.cleanupBusy ? "disabled" : ""}>${this.t("cuForgetN", { n: num(leave.length) })}</button>` : ""}${button("remove", gone, "dangersoft")}</div>`;
   }
 
-  cleanupMake(step) { return this.createPlan(this.cleanupPoints().filter(item => item.step === step && this.cleanupSel.has(item.oid))); }
+  // forget: only the devices of the choice, which stay known to their integration.
+  cleanupMake(step) {
+    const picked = this.cleanupPoints().filter(item => this.cleanupSel.has(item.oid));
+    return this.createPlan(step === "forget" ? picked.filter(item => item.step === "remove" && item.kind === "remove_device").map(item => ({ ...item, kind: "forget_device" })) : picked.filter(item => item.step === step));
+  }
 
   cleanupFromCard(all) {
     const by = new Map();
@@ -145,14 +184,15 @@ class CleanupNewMixin {
   }
 
   bindCleanupNew(root) {
-    root.querySelectorAll("[data-cu-do]").forEach(el => el.onclick = () => { const [id, kind] = el.dataset.cuDo.split("|"), item = this.cleanupPoints().find(x => x.id === id); if (item) this.createPlan([{ ...item, kind: kind || item.kind }]); });
+    root.querySelectorAll("[data-cu-do]").forEach(el => el.onclick = () => { const [id, kind] = el.dataset.cuDo.split("|"), all = this.cleanupPoints(), item = all.find(x => x.id === id), many = id.startsWith("all:") && this._devPicks?.[`device:${id.slice(4)}`]; if (many) this.createPlan(all.filter(x => many.includes(x.oid))); else if (item) this.createPlan([{ ...item, kind: kind || item.kind }]); });
     root.querySelectorAll("[data-cu-make]").forEach(el => el.onclick = () => this.cleanupMake(el.dataset.cuMake));
   }
 }
 
 Object.assign(TEXT.de, {
-  cunTab: "Aufräumen", cunTitle: "Was du nicht mehr brauchst", cunHint: "Erst deaktivieren, dann entfernen", cunSub: "{a} können jetzt weg, {b} zuerst deaktivieren.", cunStep: "Nächster Schritt",
-  cun_remove: "Kann jetzt weg", cun_disable: "Zuerst deaktivieren", cun_wait: "Wartet in Quarantäne", cunSub_remove: "Quarantäne vorbei oder nicht mehr geliefert", cunSub_disable: "Verwaist oder ohne Lebenszeichen", cunSub_wait: "Frist: {days} Tage",
+  cuEmpty: "Hier ist nichts zu tun.", cuReady: "{n} bereit", cuWaits: "{n} warten noch", cuWaits1: "1 wartet noch", cuProvidedSub: "Die Integration kennt sie nicht mehr", cuUnusedSub: "Nur ein Hinweis", cuUnusedStats: "Nur ein Hinweis, {n} mit Statistik", cuForgetN: "{n} vergessen …", cuRemoveAll: "Alle {n} entfernen …", cuDeviceGone: "{n} Entitäten dieses Geräts liefert ihre Integration nicht mehr.",
+  cunSub: "{a} können jetzt weg, {b} zuerst deaktivieren.", cunStep: "Nächster Schritt",
+  cun_remove: "Kann jetzt weg", cun_disable: "Zuerst deaktivieren", cun_wait: "Wartet in Quarantäne",
   cunInHold: "In Quarantäne", cunHoldOver: "Quarantäne vorbei", cunLeft: "noch {n} Tage", cunLeft1: "noch 1 Tag", cunLifeless: "Keine Entität arbeitet", cunAsked: "Von dir ausgewählt", cunLifelessWhat: "Keine Entität dieses Geräts arbeitet noch.", cunAskedWhat: "Du hast das auf einer anderen Seite zum Deaktivieren ausgewählt.", cunHeld: "Seit {n} Tagen deaktiviert.", cunHeld1: "Seit 1 Tag deaktiviert.",
   cunMeansWait: "Entfernen geht in {n} Tagen. Fehlt dir bis dahin etwas, holst du es zurück.", cunMeansWait1: "Entfernen geht morgen. Fehlt dir bis dahin etwas, holst du es zurück.", cunMeansRemove: "Es verschwindet aus Home Assistant. Ob es ein Zurück gibt, sagt dir die Vorschau.", cunMeansOff: "Deaktivieren löscht nichts. Fehlt nach {n} Tagen nichts, kannst du es entfernen.", cunMeansOff1: "Deaktivieren löscht nichts. Fehlt nach 1 Tag nichts, kannst du es entfernen.", cunMeansOff0: "Deaktivieren löscht nichts. Danach kannst du es entfernen.",
   cunDisable: "Deaktivieren …", cunRemove: "Entfernen …", cunForget: "Gerät vergessen …", cunDisableN: "{n} deaktivieren …", cunRemoveN: "{n} entfernen …", cunLook: "Du siehst zuerst eine Vorschau. Geändert wird erst nach deiner Bestätigung.", cunFreeHint: "Danach ist es wieder aktiv wie vorher.",
@@ -160,8 +200,9 @@ Object.assign(TEXT.de, {
   cunFrom: "Woher es kommt", cunFromSub: "Ein Klick zeigt nur diese Integration", cunSoon: "Bald frei", cunSoonSub: "Danach kannst du es entfernen", cunBackSub: "Vergessen und wieder aufgetaucht: vermutlich ist es in der Integration noch eingerichtet",
 });
 Object.assign(TEXT.en, {
-  cunTab: "Clean up", cunTitle: "What you no longer need", cunHint: "Disable first, then remove", cunSub: "{a} can go now, {b} to disable first.", cunStep: "Next step",
-  cun_remove: "Can go now", cun_disable: "Disable first", cun_wait: "Waits in quarantine", cunSub_remove: "Quarantine over or no longer provided", cunSub_disable: "Orphaned or without a sign of life", cunSub_wait: "Period: {days} days",
+  cuEmpty: "Nothing to do here.", cuReady: "{n} ready", cuWaits: "{n} still wait", cuWaits1: "1 still waits", cuProvidedSub: "The integration no longer knows them", cuUnusedSub: "A hint only", cuUnusedStats: "A hint only, {n} with statistics", cuForgetN: "Forget {n} …", cuRemoveAll: "Remove all {n} …", cuDeviceGone: "The integration no longer provides {n} entities of this device.",
+  cunSub: "{a} can go now, {b} to disable first.", cunStep: "Next step",
+  cun_remove: "Can go now", cun_disable: "Disable first", cun_wait: "Waits in quarantine",
   cunInHold: "In quarantine", cunHoldOver: "Quarantine over", cunLeft: "{n} days to go", cunLeft1: "1 day to go", cunLifeless: "No entity works", cunAsked: "Picked by you", cunLifelessWhat: "No entity of this device works any more.", cunAskedWhat: "You picked this on another page to be disabled.", cunHeld: "Disabled for {n} days.", cunHeld1: "Disabled for 1 day.",
   cunMeansWait: "It can be removed in {n} days. If you miss anything until then, you take it back.", cunMeansWait1: "It can be removed tomorrow. If you miss anything until then, you take it back.", cunMeansRemove: "It disappears from Home Assistant. The preview tells you whether there is a way back.", cunMeansOff: "Disabling deletes nothing. If nothing is missing after {n} days, you can remove it.", cunMeansOff1: "Disabling deletes nothing. If nothing is missing after 1 day, you can remove it.", cunMeansOff0: "Disabling deletes nothing. After that you can remove it.",
   cunDisable: "Disable …", cunRemove: "Remove …", cunForget: "Forget device …", cunDisableN: "Disable {n} …", cunRemoveN: "Remove {n} …", cunLook: "You see a preview first. Nothing changes before you confirm.", cunFreeHint: "After that it is active again as before.",

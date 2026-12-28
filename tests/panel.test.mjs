@@ -2163,7 +2163,7 @@ const TREND = {
 };
 
 test("the overview starts with what needs doing, most urgent first", () => {
-  const { el, shadow } = panel("en");
+  const { el, shadow } = panel("en"); el.prefs.pages = "new";
   const now = new Date().toISOString();
   el.data = {
     ...DATA,
@@ -4653,7 +4653,7 @@ test("automation diagnostics: quality dimensions, criteria, coverage, comparison
 });
 
 test("the health card names the score and the count; the safety line shows backup, last change, undo and follow-ups; a cause folds its follow-ups", () => {
-  const { el, shadow } = panel("en");
+  const { el, shadow } = panel("en"); el.prefs.pages = "new";
   el.view = "overview";
   el.backup = { available: true, checks: [{ id: "newest", level: "ok", values: { age_hours: 5 } }] };
   el.journal = [
@@ -5747,7 +5747,7 @@ test("the mark is a row of the Actions tab and stands in the band above the page
 });
 
 test("the status is a state in points: each object once by its worst level, weighed 5, 2, 1 and a half; the colour comes from what is open; the ring explains it", () => {
-  const { el, shadow } = panel("en");
+  const { el, shadow } = panel("en"); el.prefs.pages = "new";
   const U = { high: "now", medium: "soon", low: "whenever", info: "whenever" };
   const f = (id, impact, extra = {}) => ({ rule_id: "entity.state_missing", object_id: id, classification: "orphaned", confidence: 0.9, evidence: [], impact, urgency: U[impact], watching: impact === "info", key: id, ...extra });
   const objects = Array.from({ length: 20 }, (_, i) => ({ object_type: "entity", object_id: `x.${i}`, name: `x.${i}`, status: "active" }));
@@ -8555,7 +8555,7 @@ test("a topic tile filters the list to its topic, and the note names it", () => 
 });
 
 test("the areas of the overview say their state in a word, count like the findings page and open in place", () => {
-  const { el, shadow } = panel("en");
+  const { el, shadow } = panel("en"); el.prefs.pages = "new";
   const f = (key, topic, urgency, extra = {}) => ({ key, rule_id: "entity.x", object_id: `sensor.${key}`, classification: "unavailable", topic, confidence: 0.9, ignored: false, impact: "high", urgency, ...extra });
   el.data = { ...DATA, causes: [], findings: [f("a", "down", "now"), f("b", "down", "whenever"), f("c", "unneeded", "whenever"), f("d", "unneeded", "whenever", { resurfaced: true })] };
   el._seriesFor = el.data; el.view = "overview"; el.prefs.view = "full"; el.render();
@@ -9600,7 +9600,7 @@ test("the history of the cleanup is kept on the server, and stage 2 can take its
 });
 
 test("the task list of the overview counts the outages without the missing targets, which have a row of their own", () => {
-  const { el, shadow } = panel("en");
+  const { el, shadow } = panel("en"); el.prefs.pages = "new";
   const device = { id: "device_down:d", kind: "device_down", object_type: "device", object_id: "d", name: "Lamp", follower_count: 1, total_followers: 1, child_ids: [], consumers: {}, impact: "high", parent_id: null, virtual: false, finding_key: "own" };
   const missing = { id: "entity_missing:sensor.gone", kind: "entity_missing", object_type: "entity", object_id: "sensor.gone", name: "sensor.gone", follower_count: 3, total_followers: 3, child_ids: [], consumers: {}, impact: "medium", parent_id: null, virtual: true };
   el.data = { ...DATA, objects: [], causes: [device, missing], findings: [{ key: "own", rule_id: "device.down", object_id: "d", classification: "unavailable", topic: "down", impact: "high", ignored: false, cause_id: device.id }] };
@@ -13954,19 +13954,24 @@ test("an answer for several cards is counted as such, and a limit is taken back 
 });
 
 test("a jump opens the new list at its part and leaves nothing from before", () => {
-  const { el } = panel("en"), id = "wl_cleanup_way", filters = () => JSON.stringify(el.lv[id].f);
+  const { el } = panel("en"), id = "wl_cleanup_quarantine", filters = () => JSON.stringify(el.lv[id].f);
   el.prefs.pages = "new"; el.render = () => {};
   const st = el.lvState(id, "rank", "asc"); st.q = "old"; st.f = { integ: ["mqtt"] }; el.wlOpen = "entity:x"; el.wlPick = true;
-  el.jumpInto("cleanup", { step: "remove" });
-  assert.equal(`${el.lv[id].q}|${filters()}|${el.wlOpen}|${el.wlPick}|${el.viewTab.cleanup}`, '|{"step":["remove"]}||false|way');
+  el.jumpInto("cleanup", { tab: "quarantine", step: "remove" });
+  assert.equal(`${el.lv[id].q}|${filters()}|${el.wlOpen}|${el.wlPick}|${el.viewTab.cleanup}`, '|{"step":["remove"]}||false|quarantine');
   el.jumpInto("cleanup", { tab: "stats" });
-  assert.equal(`${filters()}|${el.viewTab.cleanup}`, '{"step":["remove"]}|stats', "another tab leaves the list alone");
+  assert.equal(`${filters()}|${el.viewTab.cleanup}`, '{"step":["remove"]}|stats', "another part leaves the list alone");
+  el.jumpInto("cleanup"); assert.equal(el.viewTab.cleanup, "", "the page itself opens at its first part with something to do");
   el.jumpInto("exceptions", { kind: "rule" });
   assert.equal(JSON.stringify(el.lvState("wl_exceptions_list", "rank", "asc").f), '{"kind":["rule"]}', "a list not drawn yet takes the filter when it is");
   el.prefs.pages = "classic"; st.q = "kept"; el.viewTab = {};
   el.jumpInto("cleanup", { step: "wait" });
   assert.equal(`${st.q}|${filters()}|${el.viewTab.cleanup}`, 'kept|{"step":["remove"]}|undefined', "the classic page knows nothing of it");
 });
+
+// The tiles of a page as "id number", and the open one.
+const tileCounts = (html, page) => [...html.matchAll(new RegExp(`aria-pressed="\\w+" data-view-tab="${page}\\|(\\w+)"[\\s\\S]*?<b[^>]*>([^<]+)`, "g"))].map(m => `${m[1]} ${m[2]}`).join();
+const tileOpen = (html, page) => new RegExp(`aria-pressed="true" data-view-tab="${page}\\|(\\w+)"`).exec(html)?.[1];
 
 // The rebuilt cleanup: a house with something in each of its three parts.
 function cleanupPanel(over = {}) {
@@ -13981,36 +13986,56 @@ function cleanupPanel(over = {}) {
     quarantine: [["s.q13", 13], ["s.q14", 14], ["s.q20", 20]].map(([object_id, n]) => ({ object_type: "entity", object_id, plan_id: "p", since: ago(n) })), ...over };
   el._hass = { language: "en", callWS: async msg => { sent.push(msg); return msg.type.endsWith("plan_create") ? { plan_id: "n", created_at: ago(0), status: "dry_run", summary: {}, actions: msg.actions.map(a => ({ ...a })) } : { plans: [] }; } };
   el.journal = []; el.view = "cleanup"; el.prefs.pages = "new"; el._fxMode = "split"; el.render = () => {};
-  const rows = html => [...html.matchAll(/data-wl-row="([^"]+)"/g)].map(m => m[1].split(":")[1]).join(), cells = html => [...html.matchAll(/data-wl-filter="step\|(\w+)" aria-pressed="\w+"><b>([\d,]+)/g)].map(m => `${m[1]} ${m[2]}`).join();
-  return { ...env, sent, ago, entity, device, finding, rows, cells };
+  const rows = html => [...html.matchAll(/data-wl-row="([^"]+)"/g)].map(m => m[1].split(":")[1]).join(), tiles = html => tileCounts(html, "cleanup");
+  return { ...env, tiles, sent, ago, entity, device, finding, rows };
 }
 
-test("cleanup shows in one list what can go, what is switched off first and what waits", () => {
-  const { el, rows, cells, entity, finding } = cleanupPanel();
+test("cleanup has a tile for each job, with what it holds", () => {
+  const { el, rows, tiles, entity, finding } = cleanupPanel(), go = tab => { el.pickViewTab(`cleanup|${tab}`); return el.cleanupView(); };
   let html = el.cleanupView();
-  assert.equal(cells(html), "remove 3,disable 3,wait 1");
-  assert.equal(rows(html), "s.gone,s.q20,s.q14,s.a,s.b,dead,s.q13", "what is still needed is no leftover, the entities of a dead device stand with it");
-  assert.ok(html.includes("1 day to go") && !html.includes("data-sel=\"s.q13\""));
-  assert.match(html, /Came back/); assert.match(html, /data-wl-filter="integ\|hue"/);
+  assert.match(tiles(html), /^entities 2,devices 1,quarantine 3,provided 1,stats 0,unused \d+$/); assert.equal(tileOpen(html, "cleanup"), "entities");
+  assert.ok(!html.includes("wltabs") && !html.includes("wlcells"));
+  assert.equal(rows(html), "s.a,s.b", "the entities of a dead device stand with it"); assert.match(html, /data-wl-pick|data-sel="s\.a"/); assert.match(html, /wllist sel/, "the job is to choose, so the boxes stand there at once");
+  html = go("quarantine"); assert.equal(rows(html), "s.q20,s.q14,s.q13");
+  assert.match(html, /2 ready, 1 still waits/); assert.match(html, /class="ok" style="flex:2"><\/i><i class="mute" style="flex:1"/);
+  assert.ok(html.includes("1 day to go") && !html.includes("data-sel=\"s.q13\"")); assert.match(html, /data-wl-filter="integ\|hue"/);
+  assert.equal(rows(go("provided")), "s.gone", "what is still needed is no leftover");
+  html = go("devices"); assert.match(html, /Came back/);
   el.wlOpen = "device:dead"; html = el.cleanupView();
   assert.equal((html.match(/data-object="entity:s\.d\d"/g) || []).length, 5);
   assert.match(html, /class="stepper"/); assert.match(html, /data-cu-do="device:dead"/);
-  el.wlOpen = "entity:s.q13"; html = el.cleanupView();
+  go("quarantine"); el.wlOpen = "entity:s.q13"; html = el.cleanupView();
   assert.match(html, /data-release="entity:s\.q13"/); assert.ok(!html.includes('data-cu-do="entity:s.q13"'));
   el.releaseConfirm = "entity:s.q13"; assert.match(el.cleanupView(), /data-release-yes="entity:s\.q13"/); el.releaseConfirm = null;
   delete el.data.quarantine[0].plan_id; assert.ok(el.cleanupView().includes(el.t("releaseByHand")));
   el.wlOpen = "entity:s.q20"; assert.match(el.cleanupView(), /data-rec-own="s\.q20\|states"/);
-  el.cleanupSel = new Set(["s.d3", "s.needed"]); html = el.cleanupView();
+  go("provided"); el.cleanupSel = new Set(["s.d3", "s.needed"]); html = el.cleanupView();
   assert.ok(rows(html).includes("s.d3") && rows(html).includes("s.needed") && !rows(html).includes("s.d2"), "what is picked always has a row of its own");
-  el.data.meta.quarantine_days = 0; el.cleanupSel = new Set(); el.wlOpen = "entity:s.a";
+  el.data.meta.quarantine_days = 0; go("entities"); assert.equal(el.cleanupSel.size, 0); el.wlOpen = "entity:s.a";
   assert.equal((el.cleanupView().match(/class="st /g) || []).length, 3, "without a quarantine there is no waiting on the way");
   el.data.meta.quarantine_days = 14; el.wlOpen = "";
   const many = Array.from({ length: 1200 }, (_, i) => `s.m${i}`);
   el.data = { ...el.data, objects: many.map(id => entity(id)), findings: many.map(id => finding(id)), quarantine: [] };
   html = el.cleanupView();
-  assert.equal(cells(html), "remove 0,disable 1,200,wait 0"); assert.equal(rows(html).split(",").length, 20);
+  assert.match(tiles(html), /^entities 1,200,devices 0,quarantine 0,/); assert.equal(rows(html).split(",").length, 20);
   el.data = { ...el.data, objects: [], findings: [], recurring_devices: [] };
-  assert.ok(el.cleanupView().includes(el.t("cleanupNone")));
+  html = el.cleanupView(); assert.ok(html.includes(el.t("cuEmpty"))); assert.equal(tileOpen(html, "cleanup"), "entities", "who works through a part stays there");
+});
+
+test("cleanup takes the entities of one device, and several devices, in one go", async () => {
+  const { el, sent, entity, device, finding, rows, ago } = cleanupPanel(), gone = id => finding(id, { rule_id: "entity.not_provided" });
+  el.data = { ...el.data, objects: [...el.data.objects, device("hub"), device("d1", { status: "disabled" }), device("d2", { status: "disabled" }), ...["s.h1", "s.h2", "s.h3"].map(id => entity(id, { reason: "not_provided", device_id: "hub" }))], findings: [...el.data.findings, ...["s.h1", "s.h2", "s.h3"].map(gone)],
+    quarantine: [...el.data.quarantine, ...["d1", "d2"].map(id => ({ object_type: "device", object_id: id, plan_id: "p", since: ago(30) }))] };
+  el.pickViewTab("cleanup|provided"); let html = el.cleanupView();
+  assert.equal(rows(html), "s.gone,hub", "one row for the device"); assert.match(html, /data-sel-dev="device:hub"/); assert.match(html, /data-sel-all[^>]*>[^<]*4/);
+  assert.deepEqual([...el._devPicks["device:hub"]], ["s.h1", "s.h2", "s.h3"]);
+  el.wlOpen = "all:hub"; html = el.cleanupView(); assert.equal((html.match(/data-sel="s\.h\d"/g) || []).length, 3, "each one can still be left out");
+  const plans = () => sent.filter(m => m.type.endsWith("plan_create")).map(m => m.actions.map(a => `${a.kind} ${a.object_id}`).join());
+  const button = { dataset: { cuDo: "all:hub" } }; el.bindCleanupNew({ querySelectorAll: q => (q === "[data-cu-do]" ? [button] : []) }); button.onclick(); await new Promise(r => setImmediate(r));
+  assert.equal(plans()[0], "remove_entity s.h1,remove_entity s.h2,remove_entity s.h3");
+  el.plan = null; el.cleanupBusy = false; el.pickViewTab("cleanup|quarantine"); el.cleanupSel = new Set(["d1", "d2", "s.q20"]);
+  assert.match(el.cleanupView(), /data-cu-make="forget"[^>]*>Forget 2/); await el.cleanupMake("forget");
+  assert.equal(plans()[1].split(",").sort().join(), "forget_device d1,forget_device d2");
 });
 
 test("a mixed choice in cleanup makes one plan for each step", async () => {
@@ -14039,23 +14064,24 @@ test("a mixed choice in cleanup makes one plan for each step", async () => {
 });
 
 test("every way into cleanup lands at its part", () => {
-  const { el, shadow, rows } = cleanupPanel();
-  const go = data => { const a = { dataset: { jump: "cleanup", ...data } }; shadow.querySelectorAll = s => (s === "[data-jump]" ? [a] : []); el.bind(); el.view = "overview"; a.onclick(); return rows(el.cleanupView()); };
-  assert.equal(go({ jumpTab: "entities" }), "s.a,s.b,dead");
+  const { el, shadow, rows } = cleanupPanel(); let html = "";
+  const go = data => { const a = { dataset: { jump: "cleanup", ...data } }; shadow.querySelectorAll = s => (s === "[data-jump]" ? [a] : []); el.bind(); el.view = "overview"; a.onclick(); html = el.cleanupView(); return rows(html); };
+  assert.equal(go({ jumpTab: "entities" }), "s.a,s.b");
   assert.equal(go({ jumpTab: "devices" }), "dead");
   assert.equal(go({ jumpTab: "quarantine", jumpClear: "cleanup" }), "s.q20,s.q14,s.q13");
   assert.equal(go({ jumpTab: "quarantine", jumpLf: "cleanup|readiness|ready" }), "s.q20,s.q14");
   assert.equal(go({ jumpTab: "provided" }), "s.gone");
-  assert.equal(go({}).split(",").length, 7, "the page itself shows all of it");
-  go({ jumpTab: "unused", jumpClear: "unreferenced" }); assert.equal(`${el.viewTab.cleanup}|${el.unrefTab}`, "unused|entities");
+  go({}); assert.equal(tileOpen(html, "cleanup"), "entities", "the page itself opens at the first part with something to do");
+  go({ jumpTab: "unused", jumpClear: "unreferenced" }); assert.equal(`${tileOpen(html, "cleanup")}|${el.unrefTab}`, "unused|entities");
   el.viewTab = { cleanup: "stats" }; el.cleanupView(); assert.equal(el.unrefTab, "statistics", "as the repair hint of Home Assistant opens it");
+  el.viewTab = {}; el._wlFor = ""; el.lv.wl_cleanup_quarantine.f = {}; el.wlOpen = "entity:s.q13"; assert.match(el.cleanupView(), /fxdet[\s\S]*data-release="entity:s\.q13"/, "an address with an entry opens the part it stands in");
   el.startCleanup("disable_entity", () => el.cleanupSel.add("s.d2"));
-  const html = el.cleanupView();
+  html = el.cleanupView();
   assert.ok(rows(html).includes("s.d2") && /fxselbar[\s\S]*data-cu-make="disable"/.test(html));
   el.data = { ...el.data, objects: [...el.data.objects, { object_type: "device", object_id: "live", name: "Still works", status: "active" }, { object_type: "entity", object_id: "s.live", name: "s.live", status: "active", device_id: "live" }] };
   el.startCleanup("disable_device", () => el.cleanupSel.add("live"));
   assert.ok(rows(el.cleanupView()).split(",").includes("live") && el.cleanupSel.has("live"), "a device picked elsewhere is listed although it still works");
-  el.setListFilter("wl_cleanup_way", "step", "disable"); el.cleanupView();
+  el.pickViewTab("cleanup|quarantine"); el.cleanupView(); el.setListFilter("wl_cleanup_quarantine", "step", "remove"); el.cleanupView();
   const soon = { dataset: { wlShow: "entity:s.q13" } }; el.bindWorklist({ querySelectorAll: q => (q === "[data-wl-show]" ? [soon] : []), querySelector: () => null }); soon.onclick();
   assert.match(el.cleanupView(), /fxdet[\s\S]*data-release="entity:s\.q13"/, "a card opens its entry also past a filter");
 });
@@ -14071,25 +14097,28 @@ test("repair lists wrong values, missing references and silent devices with the 
     findings: [miss("automation.a"), miss("automation.b", { suggestions: ["sensor.rain_2"] }), miss("automation.c"), miss("automation.a", { key: "gone", affected_object: "sensor.hidden", ignored: true }), down("dev"), down("hid", { ignored: true }), down("wat", { watching: true, urgency: "none" })] };
   el._hass = { language: "en", callWS: async msg => (msg.type.endsWith("counter_scan") ? { items: el.counterScan.items, checked: 9 } : {}) };
   el.journal = []; el.view = "repair"; el.prefs.pages = "new"; el._fxMode = "split"; el.render = () => {}; el.defer = () => {};
-  const rows = html => [...html.matchAll(/data-wl-row="([^"]+)"/g)].map(m => m[1]).join(), cells = html => [...html.matchAll(/data-wl-filter="kind\|(\w+)" aria-pressed="\w+"><b>([^<]+)/g)].map(m => `${m[1]} ${m[2]}`).join();
+  const rows = html => [...html.matchAll(/data-wl-row="([^"]+)"/g)].map(m => m[1]).join(), cells = html => tileCounts(html, "repair"), tile = id => { el.pickViewTab(`repair|${id}`); return el.repairView(); };
   el.sensorWatch = { available: true, enabled: true, last: null, running: null, new: 0, hidden: [] };
   let html = el.repairView();
   assert.equal(cells(html), "values –,refs 1,devices 1", "never checked is not the same as nothing found");
-  assert.match(html, /data-counter-scan/); assert.equal(rows(html), "m:sensor.rain,d:dev", "what is hidden or watched is missing");
+  assert.equal(tileOpen(html, "repair"), "refs", "the first part with something in it"); assert.equal(rows(html), "m:sensor.rain", "what is hidden or watched is missing"); assert.match(html, /data-repair-task="replace_wizard"/);
+  html = tile("devices"); assert.equal(rows(html), "d:dev"); assert.match(html, /data-repair-task="exchange_device"/);
+  html = tile("values"); assert.match(html, /data-counter-scan/); assert.match(html, /serrother/); assert.equal(rows(html), "");
   const item = (id, findings, x = {}) => ({ statistic_id: id, name: `N ${id}`, unit: "kWh", findings, ...x });
   el.counterScan = { available: true, checked: 9, items: [item("sensor.t", [spike], { unit: "°C", kind: "measurement" }), item("sensor.less", [jump(T, 3, 10, 0.2)]), item("sensor.same", [jump(T, 5, 5, 0.1)]), item("sensor.many", [jump(T, 6, 5, 0.3), jump(T + 7200, 90, 5, 0.9), jump(T + 9000, 7, 5, 0.4)])] };
   el.sensorWatch = { ...el.sensorWatch, new: 2, new_names: ["x"] };
   html = el.repairView();
-  assert.equal(cells(html), "values 4,refs 1,devices 1"); assert.equal(rows(html), "s:sensor.many,s:sensor.less,s:sensor.same,s:sensor.t,m:sensor.rain,d:dev");
+  assert.equal(cells(html), "values 4,refs 1,devices 1"); assert.equal(rows(html), "s:sensor.many,s:sensor.less,s:sensor.same,s:sensor.t");
   assert.equal(el.sensorWatch.new, 0, "the list was shown");
   const row = id => html.split(`data-wl-row="${id}"`)[1].split('data-wl-row="')[0];
   assert.match(row("s:sensor.many"), /2 more/); assert.match(row("s:sensor.many"), /85 kWh too much/);
   assert.match(row("s:sensor.less"), /7 kWh too little/); assert.match(row("s:sensor.t"), /38 °C too low/); assert.doesNotMatch(row("s:sensor.same"), /too much/);
-  assert.match(row("m:sensor.rain"), /3 places/);
+  el.setListFilter("wl_repair_values", "type", "spike"); assert.equal(rows(el.repairView()), "s:sensor.t", "one kind of error alone"); el.lv.wl_repair_values.f = {};
+  html = tile("refs"); assert.match(row("m:sensor.rain"), /3 places/);
   el.wlOpen = "m:sensor.rain"; html = el.repairView();
   assert.match(html, /data-act-replace="sensor\.rain" data-repl-new="sensor\.rain_2"/); assert.equal((html.match(/class="wlline" data-object="automation:automation\.[abc]"/g) || []).length, 3);
-  el.wlOpen = "d:dev"; html = el.repairView(); assert.match(html, /class="btn primary" data-act-exchange="dev"/); assert.ok(html.includes(el.t("rwSamePoint")));
-  el.wlOpen = "s:sensor.many"; html = el.repairView(); assert.match(html, /class="btn primary" data-serr-open="sensor\.many"/); assert.match(html, /data-serr-ignore="sensor\.many"/);
+  tile("devices"); el.wlOpen = "d:dev"; html = el.repairView(); assert.match(html, /class="btn primary" data-act-exchange="dev"/); assert.ok(html.includes(el.t("rwSamePoint")));
+  tile("values"); el.wlOpen = "s:sensor.many"; html = el.repairView(); assert.match(html, /class="btn primary" data-serr-open="sensor\.many"/); assert.match(html, /data-serr-ignore="sensor\.many"/);
   // The sensor opens its own page; the way back leads to its entry, not to the former table.
   await el.openSensor("sensor.many"); assert.equal(el.repairTask, "repair_counter"); assert.ok(!el.wlOn()); assert.match(el.repairView(), /data-serr-close/);
   el.closeSensor(); assert.equal(el.repairTask, null); assert.equal(el.wlOpen, "s:sensor.many"); assert.ok(el.wlOn()); assert.match(el.repairView(), /data-wl-row="s:sensor\.many"/);
@@ -14097,8 +14126,8 @@ test("repair lists wrong values, missing references and silent devices with the 
   el.repairTask = "exchange_device"; html = el.repairView(); assert.match(html, /data-repair-task="exchange_device"/); assert.ok(!html.includes("taskcard"));
   const jumpTo = { dataset: { jump: "repair", jumpTask: "repair_counter" } }; env.shadow.querySelectorAll = q => (q === "[data-jump]" ? [jumpTo] : []); el.bind(); jumpTo.onclick();
   html = el.repairView(); assert.equal(el.repairTask, null); assert.equal(rows(html), "s:sensor.many,s:sensor.less,s:sensor.same,s:sensor.t");
-  el.counterScan = { available: false, items: [] }; el.lv.wl_repair_list.f = {}; html = el.repairView();
-  assert.ok(html.includes(el.t("counterNoRecorder"))); assert.match(html, /<b>–<\/b>/); assert.ok(!html.includes("data-counter-scan"));
+  el.counterScan = { available: false, items: [] }; html = el.repairView();
+  assert.ok(html.includes(el.t("counterNoRecorder"))); assert.match(cells(html), /^values –/); assert.ok(!html.includes("data-counter-scan"));
 });
 
 test("a choice in cleanup means the rows a person sees and ends with the page it was made on", () => {
@@ -14616,8 +14645,8 @@ test("the space lists first what can be left out", () => {
   const { el } = spacePanel();
   let html = el.recorderView();
   assert.equal(spaceRows(html), "idle,idle2,late,extra,used,small,out");
-  const cells = [...html.matchAll(/data-wl-filter="kind\|(\w+)"[^>]*><b>(\d+)<\/b><strong>[^<]*<\/strong><small>([^<]*)</g)].map(m => [m[1], Number(m[2]), m[3]]);
-  assert.equal(cells.map(c => `${c[0]}:${c[1]}`).join(), "drop:3,attrs:1,rest:2,out:1");
+  const cells = [...html.matchAll(/class="foldhd todogrp[^>]*>[^<]*<span class="pill \w+">(\d+)<\/span><small class="wlsay">([^<]*)</g)].map(m => [m[1], Number(m[1]), m[2]]);
+  assert.equal(cells.map(c => c[0]).join(), "3,1,2,1"); assert.match(html, /data-view-tab="recorder\|costs"[\s\S]*?<small>42 MB unused<\/small><b class="say">/, "the tile says how much nobody uses");
   assert.ok(cells[0][2].includes("42 MB") && cells[1][2].includes("62 MB") && cells[2][2].includes("97 MB") && cells[3][2].includes("20 MB"));
   assert.ok(html.split('data-wl-row="sensor.late"')[1].split("data-wl-row")[0].includes(el.t("spNotMeasured")));
   assert.ok(html.includes('data-wl-filter="entry|hub"') && html.includes("wlfields") && html.includes("700"));
@@ -14649,7 +14678,7 @@ test("the space is honest about a measurement that is missing, running or cut sh
   el.excludeSel.clear();
   el.space = { available: true, running: false, result: { ...result, state: "stopped", read_share: 0.3 } };
   html = el.recorderView();
-  assert.ok(html.includes("30 %") && !html.includes("42 MB") && !html.includes('data-wl-filter="kind|attrs"'));
+  assert.ok(html.includes("30 %") && !html.includes("42 MB") && !html.includes(`>${el.t("spKind_attrs")} <span`));
   assert.ok(!/ %<\/small>/.test(html.split("fxrows")[1]) && !html.includes("wlsplit"), "no share and no parts of sizes that are not complete");
   el.space = { available: true, running: false, result: { ...result, scaled: false, states_table: null, attrs_table: null } };
   html = el.recorderView();
@@ -14657,7 +14686,7 @@ test("the space is honest about a measurement that is missing, running or cut sh
   const old = result.entities.map(({ rows_24h, used, has_statistics, known, excluded, suggest_exclude, ...rest }) => rest);
   el.space = { available: true, running: false, result: { ...result, entities: old } };
   html = el.recorderView();
-  assert.ok(html.includes("–") && !/NaN|undefined/.test(html) && html.includes('data-wl-filter="kind|drop"'));
+  assert.ok(html.includes("–") && !/NaN|undefined/.test(html) && html.includes(`>${el.t("spKind_drop")} <span`));
   el.costs = null; el.costsError = "Boom"; el.space = null;
   html = el.recorderView();
   assert.ok(!html.includes("wllist"), "nothing is claimed while the measurement is not known");
@@ -14748,7 +14777,7 @@ test("the database says what it is made of and what is wrong with it", () => {
   const { el, r, MB } = dbPanel();
   let html = el.recorderView();
   assert.equal(dbRows(html), "recorder_gap,missing_hours,growth,brand_new,duplicates,statistics_issues,disk_low,wal_large,integrity");
-  assert.ok(/data-view-tab="recorder\|db"[^>]*>Database <em>4<\/em>/.test(html), "the tab counts the findings");
+  assert.ok(/data-view-tab="recorder\|db"[\s\S]*?<strong>[^<]*<\/strong><small>[\s\S]*?<\/small><b>4<\/b>/.test(html), "the tile counts the findings");
   assert.equal(el.dbParts(r).map(p => `${p.id}:${p.bytes / MB}`).join(), "states:1400,attrs:800,stats:600,events:50,rest:150");
   assert.ok((html.match(/flex-grow:/g) || []).length === 5 && (html.match(/data-space-goto="costs"/g) || []).length === 2 && html.includes(el.formatBytes(3000 * MB)) && html.includes("38 MB") && !html.includes("statistics_short_term"));
   assert.ok(html.includes('data-fold="db_tables"'));

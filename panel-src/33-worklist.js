@@ -6,7 +6,7 @@ const WL_CELL = { red: "now", warn: "soon", ok: "fine", mute: "whenever" };
 // The pages whose forms stand in the place of the list: what is open there.
 const WL_FORMS = { persons: ["phoneSwap", "personLeaves"], monitor: ["monitorForm", "monitorSelected"], reminders: ["remDraft"], changes: ["noteDraft"], repair: ["repairTask"], exceptions: ["excForm", "vacOpen"] };
 // The tab with the list on the pages that others lead to by its parts.
-const WL_HOME = { cleanup: "way", journal: "plans", repair: "list", exceptions: "list" };
+const WL_HOME = { journal: "plans", exceptions: "list" }; // the pages with tiles open the first one that holds something
 
 class WorklistMixin {
   // A page in the new form is on screen: not the classic one, not the page of an object, not an assistant over the full width.
@@ -14,10 +14,10 @@ class WorklistMixin {
   // Leads to one part of such a list. What was looked for there before is taken away: it would hide what the jump speaks of.
   jumpInto(view, { tab = "", ...parts } = {}) {
     if (this.isClassic()) return;
-    const home = WL_HOME[view], open = tab || home, id = `wl_${view}_${open}`, f = Object.fromEntries(Object.entries(parts).filter(([, value]) => value).map(([name, value]) => [name, [value]]));
+    const home = WL_HOME[view], open = tab || home || "", id = `wl_${view}_${open}`, f = Object.fromEntries(Object.entries(parts).filter(([, value]) => value).map(([name, value]) => [name, [value]]));
     (this.viewTab ||= {})[view] = open;
     this.wlOpen = this._wlFor = this.wlLevel = ""; this.wlPick = false; this.pages = {};
-    if (open !== home) return;
+    if (!open || (home && open !== home)) return;
     if (this.lv[id]) { Object.assign(this.lv[id], { q: "", f }); this.persistLv(id); } else (this._lfPending ||= {})[id] = f;
   }
   wlAlone() { return Boolean(this.wlOpen) && Boolean(this.data) && this.wlOn() && this.fxMode() === "single"; }
@@ -29,6 +29,8 @@ class WorklistMixin {
      body: ready HTML instead of a list (a tab that keeps its content), with `side` beside its cards. state: HTML while there is nothing to list (loading, an error).
      items: [{ id, level now|soon|good, icon, name, line, viz, value, unit, what, means, action, menu, chart, facts [[label, value, bad]],
        extra, group, box, search, plus what the filters read }], already in the order of their weight. more: how many the server left out.
+     tiles: the tiles of the page instead of its tabs (wlTiles). They count and lead, so there is no row of levels or figures; what these said
+     stands in the heads of the groups (`levels`, or `say` { group: sentence }). always: the boxes stand there at once. flat: no heads.
      levels: a sentence for each level; without them the rows are grouped by `group` (groupTone: { group: tone } for its number). goodName: what the third level is called here.
      title, hint, listHint, axis, sorts, filters, filterFns, exporter, picking, bulk, pending (its data is not there yet), menuRows, windows, top, side, below, foot, alert (also over an entry that stands alone): optional HTML and options of the list. */
   worklist(p) {
@@ -39,8 +41,9 @@ class WorklistMixin {
     this.wlHeadOf(p);
     if (!p.picking && this.selOnly?.[p.id]) this.selOnly[p.id] = false; // with nothing picked "only the picked" ends, so the next pick does not narrow the list
     this._wlNav = []; this._wlFull = false; this._wlGoodName = p.goodName || ""; this._wlPicking = Boolean(p.picking);
-    const tabs = p.tabs.length ? `<div class="wltabs">${this.viewTabBar(p.id, p.tabs.map(t => ({ ...t, count: t.count || undefined })), p.tab)}${p.windows && !p.body ? `<div class="wlwin">${p.windows}</div>` : ""}</div>` : "";
-    const frame = (inner, cls = "") => `<div class="fxpage wlpage${cls}">${tabs}${inner}</div>`;
+    const tabs = p.tabs?.length ? `<div class="wltabs">${this.viewTabBar(p.id, p.tabs.map(t => ({ ...t, count: t.count || undefined })), p.tab)}${p.windows && !p.body ? `<div class="wlwin">${p.windows}</div>` : ""}</div>` : "";
+    const tiles = p.tiles ? `${this.wlTiles(p.id, p.tiles, p.tab)}${p.windows && !p.body ? `<div class="wlwin">${p.windows}</div>` : ""}` : "";
+    const frame = (inner, cls = "") => `<div class="fxpage wlpage${cls}">${tabs}${tiles}${inner}</div>`;
     if (p.body) return p.side ? frame(`${p.top || ""}<div class="fxcols"><div class="fxmain">${p.body}</div><div class="fxside">${p.side}</div></div>`, this.fxMode() === "single" ? " single" : " split") : frame(`${p.top || ""}${p.body}`);
     if (p.state) return frame(`${p.top || ""}<div class="panel">${p.state}</div>`);
     const mode = this.fxMode(), id = `wl_${p.id}_${p.tab}`, st = this.lvState(id, "rank", "asc"), at = new Map(p.items.map((item, i) => [item, i]));
@@ -63,13 +66,13 @@ class WorklistMixin {
     const list = this.wlList(p, { id, st, sorts, shown, pg, current, ranked, narrowed, foldable, unfolded });
     const side = p.side || "", detail = current ? this.wlDetail(p, current, nav) : "", wide = mode === "wide" && (detail || side), bare = !detail && !side;
     const cols = mode === "single" || bare ? "single" : wide && detail && side ? "wide" : "split";
-    return frame(`${p.top || ""}${p.levels ? this.wlLevels(p) : p.cells ? this.wlCells(p.cells, st) : ""}<div class="fxcols"><div class="fxmain">${list}${p.below || ""}</div>${detail}${side && (!detail || cols === "wide") ? `<div class="fxside">${side}</div>` : ""}</div>`, ` ${cols}`);
+    return frame(`${p.top || ""}${p.tiles ? "" : p.levels ? this.wlLevels(p) : p.cells ? this.wlCells(p.cells, st) : ""}<div class="fxcols"><div class="fxmain">${list}${p.below || ""}</div>${detail}${side && (!detail || cols === "wide") ? `<div class="fxside">${side}</div>` : ""}</div>`, ` ${cols}`);
   }
 
   // The list turns to the page the open entry stands on.
   wlTurn(list, ids) { const at = this.wlOpen ? ids.indexOf(this.wlOpen) : -1; if (at >= 0) this.pages[list] = Math.floor(at / this.pageSize) + 1; }
 
-  wlHeadOf(p) { this._wlHead = { sub: p.state || (p.body && !p.side) ? "" : p.sub || "", at: p.at || null, loading: Boolean(p.loading), refresh: p.refresh || "", hint: p.refreshHint || "", exportId: p.state ? "" : p.exportId || "", scan: Boolean(p.scan), extra: p.headExtra || "" }; }
+  wlHeadOf(p) { this._wlHead = { sub: p.state || (p.body && !p.side && !p.tiles) ? "" : p.sub || "", at: p.at || null, loading: Boolean(p.loading), refresh: p.refresh || "", hint: p.refreshHint || "", exportId: p.state ? "" : p.exportId || "", scan: Boolean(p.scan), extra: p.headExtra || "" }; }
 
   /* A page that keeps its own table: a row opens beside it instead of on another page.
      list (the id of its list state), rows (all that the filters leave, in their order), idOf(row), point(row): the entry as in `items` above,
@@ -103,6 +106,29 @@ class WorklistMixin {
     return `<div class="panel fxlv wlcells${cells.length === 4 ? " four" : ""}" style="--n:${cells.length}"${cells.some(c => c.filter) ? ` role="group" aria-label="${this.esc(this.t("wlFigures"))}"` : ""}>${cells.map(cell).join("")}</div>`;
   }
 
+  /* The parts of a page as tiles: { id, icon, label, text (ready HTML), n, tone, value (words instead of the number), known (false: no number), seg [[tone, share]], title }.
+     The number, the sentence and the bar say how each part stands; one is open. */
+  wlTiles(page, tiles, open) {
+    const four = tiles.length === 4, bar = t => (t.seg || [[t.tone, t.n]]).filter(([, share]) => share).map(([tone, share]) => `<i class="${tone}" style="flex:${share}"></i>`).join("") || (t.known === false ? "" : `<i class="${t.value ? "mute" : "ok"}" style="flex:1"></i>`);
+    const tile = t => `<button type="button" class="cptile" aria-pressed="${open === t.id}" data-view-tab="${page}|${t.id}"${t.title ? ` title="${this.esc(t.title)}"` : ""}><span class="tile ${t.icontone || (t.n ? t.tone : t.value ? "mute" : "ok")}"><ha-icon icon="${t.icon}"></ha-icon></span><strong>${this.esc(t.label)}</strong><small>${t.text || ""}</small>${t.known === false ? "" : `<b${t.value ? ' class="say"' : ""}>${t.value ? this.esc(t.value) : this.formatNumber(t.n)}</b>`}<span class="cpseg" aria-hidden="true">${bar(t)}</span></button>`;
+    return `<div class="cptiles${four ? " four" : ""}" style="--n:${four ? 4 : 3}" role="group" aria-label="${this.esc(this.t(page))}">${tiles.map(tile).join("")}</div>`;
+  }
+
+  // The tile of a list of points. points: null while they are not known, `why` then says so. more: how many in order the list leaves out.
+  wlPointTile(tab, points, { why = "sysReading", more = 0 } = {}) {
+    if (!points) return { ...tab, n: 0, tone: "mute", value: "–", text: this.t(why) };
+    const of = level => points.filter(x => x.level === level).length, now = of("now"), soon = of("soon"), say = (n, key) => (n ? this.t(key, { n: this.formatNumber(n) }) : "");
+    return { ...tab, n: now + soon, tone: now ? "red" : "warn", seg: [["red", now], ["warn", soon], ["ok", of("good") + more]], text: now + soon ? [now ? `<em>${say(now, "wlTileNow")}</em>` : "", say(soon, "wlTileSoon")].filter(Boolean).join(" · ") : this.t("wlTileFine") };
+  }
+
+  // The open tile: on the way in the one that holds what was asked for, then the chosen one, else the first with something in it.
+  // Who works through one tile stays there, also when it runs empty.
+  wlTileOf(view, tiles, asked = "") {
+    const [seen, at] = (this._wlFor || "").split("|"), here = seen === view && tiles.some(t => t.id === at);
+    if (asked && !here) { (this.viewTab ||= {})[view] = asked; this._wlFor = ""; }
+    return this.viewTabOf(view, tiles, here ? at : (tiles.find(t => t.n) || tiles[0]).id);
+  }
+
   // The open point; one that is gone makes room for the one now in its place. Three columns never leave the middle empty.
   wlCurrent(items, first) {
     let at = this.wlOpen ? items.findIndex(item => item.id === this.wlOpen) : -1;
@@ -117,7 +143,7 @@ class WorklistMixin {
     const calm = Boolean(p.levels) && p.calm !== false && !p.items.some(item => item.level !== "good"), picking = Boolean(p.bulk !== undefined && (this.wlPick || p.picking));
     const title = this.wlLevel && p.levels ? this.wlLevelName(this.wlLevel) : calm ? this.t("fxAllFine") : p.title;
     const menu = {
-      rows: p.bulk !== undefined ? [this.menuItem("data-wl-pick", this.t("fxPick"), picking)] : [],
+      rows: p.bulk !== undefined && !p.always ? [this.menuItem("data-wl-pick", this.t("fxPick"), picking)] : [],
       groups: [[`<div class="menuhead">${this.t("sortBy")}</div>`, ...sorts.map(s => this.menuItem(`data-lsort="${id}|${s.key}|${s.dir}"`, this.t(s.label), st.sort === s.key))], ...(p.menuRows?.length ? [p.menuRows] : [])],
     };
     const bar = p.items.length > 5 || narrowed ? this.listBar(id, { table: true, dense: true, sorts: [], filters: (p.filters || []).filter(f => f.options.length), hits: shown.length, menu }) : "", small = !bar && p.items.length ? this.viewMenu(id, { dense: true, ...menu }) : ""; // a short list needs no search, but its menu
@@ -131,11 +157,12 @@ class WorklistMixin {
   }
 
   wlGroupHead(p, key, shown, foldable) {
+    if (p.flat) return "";
     const n = p.levels ? (this.lv[this._wlId]?.q || Object.keys(this.lv[this._wlId]?.f || {}).length ? shown.filter(item => item.level === key).length : this.wlCount(p, key)) : shown.filter(item => item.group === key).length;
-    const name = p.levels ? this.wlLevelName(key) : key, tone = p.levels ? WL_TONE[key] : p.groupTone?.[key] || (p.cells ? "mute" : "warn"), inner = `${this.esc(name)} <span class="pill ${tone}">${this.formatNumber(n)}</span>`;
-    if (key !== "good" || !foldable) return `<h3 class="foldhd todogrp${key === "now" || (!p.levels && tone === "red") ? " red" : ""}">${inner}</h3>`;
+    const name = p.levels ? this.wlLevelName(key) : key, tone = p.levels ? WL_TONE[key] : p.groupTone?.[key] || (p.cells ? "mute" : "warn"), said = p.tiles && (p.say || p.levels)?.[key], say = said ? `<small class="wlsay">${this.esc(said)}</small>` : "", inner = `${this.esc(name)} <span class="pill ${tone}">${this.formatNumber(n)}</span>`;
+    if (key !== "good" || !foldable) return `<h3 class="foldhd todogrp${key === "now" || (!p.levels && tone === "red") ? " red" : ""}">${inner}${say}</h3>`;
     const open = this.foldOpen("wl_good", this.fxMode() !== "single");
-    return `<h3 class="foldhd todogrp wlfold"><button type="button" data-fold="wl_good" aria-expanded="${open}">${inner}<ha-icon icon="mdi:chevron-${open ? "up" : "down"}"></ha-icon></button></h3>`;
+    return `<h3 class="foldhd todogrp wlfold"><button type="button" data-fold="wl_good" aria-expanded="${open}">${inner}${say}<ha-icon icon="mdi:chevron-${open ? "up" : "down"}"></ha-icon></button></h3>`;
   }
 
   // What only the visible rows need (menu, bars) may come as a function; so may the details of a point (`detail`).
@@ -258,5 +285,5 @@ class WorklistMixin {
   wlCard(title, sub, body) { return `<section class="panel ovchart wlcard"><div class="panelhead"><div><h2>${this.esc(title)}</h2>${sub ? `<p>${this.esc(sub)}</p>` : ""}</div></div>${body}</section>`; }
 }
 
-Object.assign(TEXT.de, { wlGood: "In Ordnung", wlFacts: "Einzelheiten", wlPrev: "Vorheriger Eintrag", wlNext: "Nächster Eintrag", wlMore: "{n} weitere, hier nicht einzeln gezeigt", wlNothing: "Hier ist nichts.", wlFigures: "Zahlen zum Filtern", quickCtrl: "Strg K" });
-Object.assign(TEXT.en, { wlGood: "In order", wlFacts: "Details", wlPrev: "Previous entry", wlNext: "Next entry", wlMore: "{n} more, not listed one by one here", wlNothing: "Nothing here.", wlFigures: "Figures to filter by", quickCtrl: "Ctrl K" });
+Object.assign(TEXT.de, { wlGood: "In Ordnung", wlFacts: "Einzelheiten", wlPrev: "Vorheriger Eintrag", wlNext: "Nächster Eintrag", wlMore: "{n} weitere, hier nicht einzeln gezeigt", wlNothing: "Hier ist nichts.", wlFigures: "Zahlen zum Filtern", quickCtrl: "Strg K", wlTileNow: "{n} jetzt", wlTileSoon: "{n} bei Gelegenheit", wlTileFine: "Nichts zu tun", wlTileFails: "Lässt sich nicht lesen" });
+Object.assign(TEXT.en, { wlGood: "In order", wlFacts: "Details", wlPrev: "Previous entry", wlNext: "Next entry", wlMore: "{n} more, not listed one by one here", wlNothing: "Nothing here.", wlFigures: "Figures to filter by", quickCtrl: "Ctrl K", wlTileNow: "{n} now", wlTileSoon: "{n} when you get to it", wlTileFine: "Nothing to do", wlTileFails: "Cannot be read" });

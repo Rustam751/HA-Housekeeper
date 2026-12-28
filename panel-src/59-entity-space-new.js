@@ -91,12 +91,7 @@ class EntitySpaceNewMixin {
   }
 
   spaceViewNew(page) {
-    // One query of the recorder after the other: this tab first, then the numbers of the other tabs.
-    this.ensureSpace();
     const s = this.space, c = this.costs, ready = Boolean(c?.available && !c.busy), { result: r, list, whole } = this.spaceKnown();
-    if (s || this.spaceError) this.ensureCosts();
-    if (c || this.costsError) this.ensureStorms();
-    if ((c || this.costsError) && (this.storms || this.stormsError)) this.ensureDbHealth();
     Object.assign(page, { at: r ? this.isoOf(r.computed_at) : this.isoOf(c?.computed_at), loading: Boolean(s?.running) || (!r && this.costsLoading), refresh: r ? "data-space-start" : s ? "data-costs-load data-refresh" : "data-space-load", refreshHint: r ? this.t("spRefreshHint") : "" });
     const off = s?.available === false || c?.available === false, waiting = !(s || this.spaceError) || (!list && !c && !this.costsError);
     const state = off ? `<div class="emptymsg"><ha-icon icon="mdi:database-off-outline"></ha-icon>${this.t("recorderUnavailable")}</div>` : waiting ? this.skeleton("recorderLoading") : list || ready ? "" : c?.busy ? `<p class="factnote">${this.t("relBusy")}</p>` : `${[this.spaceError, this.costsError].filter(Boolean).map(e => this.notice("err", e)).join("")}`;
@@ -108,7 +103,7 @@ class EntitySpaceNewMixin {
     return this.worklist({
       ...page, items, title: this.t("spTitle"), hint: this.t(list ? "spHint" : "spHintRows"), groupLabel: "sortImpact", groupTone: Object.fromEntries(SPACE_KINDS.map(k => [has(k), SPACE_TONE[k]])), exportId: "reccost",
       sub: !list ? this.t("spSubRows", { n: n(c.total_states || 0) }) : total && whole && sum(of("drop")) ? this.t("spSubDrop", { size: size(total), drop: space }) : total ? this.t("spSub", { size: size(total) }) : "",
-      cells: kinds.map(k => ({ n: of(k).length, name: has(k), sub: !whole || (of(k).length && of(k).every(x => x.bytes === null)) ? this.t(`spSub_${k}`) : this.t(k === "out" ? "spStill" : "spTogether", { size: size(sum(of(k))) }), tone: SPACE_TONE[k], filter: `kind|${k}` })),
+      say: Object.fromEntries(kinds.map(k => [has(k), !whole || (of(k).length && of(k).every(x => x.bytes === null)) ? this.t(`spSub_${k}`) : this.t(k === "out" ? "spStill" : "spTogether", { size: size(sum(of(k))) })])),
       axis: this.wlCols([[this.t(list ? "spaceColSize" : "spStored")], [this.t("spDay")], [this.t("spUsed")]]).axis,
       sorts: [...(list ? [{ key: "bytes", label: "spaceColSize", dir: "desc", get: x => x.bytes }] : []), { key: "rows", label: "spStored", dir: "desc", get: x => x.rows }, { key: "day", label: "spDay", dir: "desc", get: x => x.day }],
       filters: [{ name: "kind", label: "recorderColMark", all: this.t("recorderFilterAll"), options: kinds.filter(k => of(k).length).map(k => [k, has(k)]) }, { name: "entry", label: "rcEntry", all: this.t("rcAllEntries"), options: all }],

@@ -5,20 +5,13 @@ const REC_DAYS = 14, REC_MIN_DAYS = 3;
 
 class RecorderNewMixin {
   recorderViewNew() {
-    const r = this.storms, ready = Boolean(r?.available && !r.busy && !this.stormsError), db = this.dbHealth?.available && !this.dbHealth.busy ? this.dbHealth : null;
-    const items = ready ? this.recPoints(r) : [], todo = items.filter(item => item.level !== "good"), bursts = ready ? r.findings.filter(f => f.kind === "event_burst") : [], dbFound = db?.findings || [];
-    const tabs = [
-      { id: "load", label: this.t("rcTabLoad"), count: todo.length, tone: todo.some(item => item.level === "now") ? "red" : todo.length ? "warn" : "" },
-      { id: "costs", label: this.t("rcTabSpace") },
-      { id: "db", label: this.t("dbTitle"), count: dbFound.length, tone: dbFound.some(f => f.level === "problem") ? "red" : dbFound.length ? "warn" : "" },
-      { id: "events", label: this.t("stormTabEvents"), count: bursts.length, tone: bursts.length ? "warn" : "" },
-    ];
-    const tab = this.viewTabOf("recorder", tabs, "load"), page = { id: "recorder", tab, tabs };
-    // The two queries of the recorder run one after the other: the one of the open tab first.
+    const r = this.storms, ready = Boolean(r?.available && !r.busy && !this.stormsError);
+    const items = ready ? this.recPoints(r) : [], todo = items.filter(item => item.level !== "good"), bursts = ready ? r.findings.filter(f => f.kind === "event_burst") : [];
+    const tab = this.viewTabOf("recorder", ["load", "costs", "db", "events"].map(id => ({ id })), "load");
+    this.recEnsure(tab);
+    const page = { id: "recorder", tab, tiles: this.recTiles(ready ? items : null, todo.length, bursts) };
     if (tab === "db") return this.dbViewNew(page);
     if (tab === "costs") return this.spaceViewNew(page);
-    this.ensureStorms();
-    if (r || this.stormsError) this.ensureDbHealth();
     const windows = [[1, "relWindow1"], [7, "relWindow7"], [30, "relWindow30"]].map(([days, key]) => `<button type="button" class="chip ${this.stormsWindow === days ? "active" : ""}" data-storm-window="${days}" aria-pressed="${this.stormsWindow === days}">${this.t(key)}</button>`).join("");
     const state = this.stormsError ? this.notice("err", this.stormsError) : !r ? this.skeleton("stormLoading") : !r.available ? `<p class="factnote">${this.t("relNoRecorder")}</p>` : r.busy ? this.busyLines() : "";
     Object.assign(page, { windows, state, at: this.isoOf(r?.computed_at) || this.loadedAt("storms"), loading: this.stormsLoading, refresh: "data-storm-refresh" });
@@ -50,6 +43,39 @@ class RecorderNewMixin {
       foot: `${this.keepNote(r)}<details class="howto"><summary>${this.t("rcHow")}</summary><p class="factnote">${this.t("rcHowText", { peak: n(th.storm_peak_rows ?? 3600), day: n(th.storm_rows_per_day ?? 50000), noNew: n(Math.round((th.no_new_state_share ?? 0.8) * 100)), kb: n(Math.round((th.flood_attr_bytes ?? 4096) / 1024)), share: n(th.share_percent ?? 25) })}</p></details>${this.recLeftOut(r)}`,
       exporter: { name: "recorder", header: [this.t("utName"), "ID", this.t("rcPerDay"), this.t("rcPeak"), `${this.t("rcNoNewCol")} (%)`], rows: list => list.map(item => [item.name, item.type === "entity" ? item.id : "", item.perDay ?? "", item.peak ?? "", item.noNew ?? ""]) },
     });
+  }
+
+  // The queries of the recorder run one after the other: what the open tile shows first, then the numbers of the others.
+  recEnsure(tab) {
+    const steps = {
+      load: [this.storms || this.stormsError, () => this.ensureStorms()], space: [this.space || this.spaceError, () => this.ensureSpace()],
+      costs: [this.costs || this.costsError, () => this.ensureCosts()], db: [this.dbHealth || this.dbError, () => this.ensureDbHealth()],
+    };
+    for (const id of { costs: ["space", "costs", "load", "db"], db: ["db", "load", "space", "costs"] }[tab] || ["load", "db", "space", "costs"]) {
+      const [there, ask] = steps[id];
+      ask(); // asks only once; an answer that is there stays
+      if (!there) return;
+    }
+  }
+
+  recTiles(items, todo, bursts) {
+    const why = (reply, error) => (error ? "wlTileFails" : reply?.available === false ? "rpnNoRecorder" : "sysReading"), r = this.storms, db = this.dbHealth?.available && !this.dbHealth.busy ? this.dbPoints(this.dbHealth) : null;
+    return [
+      this.wlPointTile({ id: "load", icon: "mdi:pencil-outline", label: this.t("rcTabLoad") }, items, { why: why(r, this.stormsError), more: items ? Math.max(0, (r.entity_count || 0) - items.filter(item => item.type === "entity").length) : 0 }),
+      this.recSpaceTile({ id: "costs", icon: "mdi:harddisk", label: this.t("rcTabSpace") }),
+      this.wlPointTile({ id: "db", icon: "mdi:database-outline", label: this.t("dbTitle") }, db, { why: why(this.dbHealth, this.dbError) }),
+      this.wlPointTile({ id: "events", icon: "mdi:flash-outline", label: this.t("stormTabEvents") }, items ? bursts.map(() => ({ level: "soon" })) : null, { why: why(r, this.stormsError) }),
+    ];
+  }
+
+  // The storage space is no task: its tile says how large the history is and how much of it nobody uses.
+  recSpaceTile(tab) {
+    const s = this.space, { result, whole } = this.spaceKnown(), total = result?.scaled ? (result.states_table || 0) + (result.attrs_table || 0) : 0;
+    if (!total) return { ...tab, n: 0, tone: "mute", value: "–", text: this.t(this.spaceError ? "wlTileFails" : !s ? "sysReading" : s.available === false ? "rpnNoRecorder" : "spNotMeasured") };
+    const seen = this._recDrop; // worked out over all entities, so only once for each answer
+    const drop = seen && seen.s === s && seen.c === this.costs && seen.data === this.data ? seen.drop : whole ? this.spacePoints().filter(x => x.kind === "drop").reduce((sum, x) => sum + (x.bytes || 0), 0) : 0;
+    this._recDrop = { s, c: this.costs, data: this.data, drop };
+    return { ...tab, n: 0, tone: "mute", value: this.formatBytes(total), text: this.t(drop ? "rcSpaceDrop" : "rcSpaceAll", { size: this.formatBytes(drop) }), seg: [["warn", drop], ["mute", Math.max(0, total - drop)]] };
   }
 
   recEntry(r) { const [id, more] = this.lfList(this.lv.wl_recorder_load?.f?.entry); return (id && !more && r.integrations.find(g => g.entry_id === id)) || null; }
@@ -170,7 +196,7 @@ class RecorderNewMixin {
 }
 
 Object.assign(TEXT.de, {
-  rcFigure: "{n} Einträge am Tag", rcTabLoad: "Was schreibt", rcTabSpace: "Speicherplatz", rcTitle: "Was fällt auf?", rcHint: "Neue Einträge pro Tag", rcSub: "{n} neue Einträge in 24 Stunden", rcSubDays: "{n} neue Einträge in {days} Tagen", rcSubTop: "eine Entität allein schreibt {share} %",
+  rcFigure: "{n} Einträge am Tag", rcSpaceDrop: "{size} ungenutzt", rcSpaceAll: "Verlauf aller Entitäten", rcTabLoad: "Was schreibt", rcTabSpace: "Speicherplatz", rcTitle: "Was fällt auf?", rcHint: "Neue Einträge pro Tag", rcSub: "{n} neue Einträge in 24 Stunden", rcSubDays: "{n} neue Einträge in {days} Tagen", rcSubTop: "eine Entität allein schreibt {share} %",
   rcNow: "Ab {day} Einträgen am Tag oder {hour} in einer Stunde", rcSoon: "Ohne neuen Wert oder großer Anteil", rcGood: "Hier ist nichts zu tun",
   rcPerDay: "Einträge pro Tag", rcPeak: "Stärkste Stunde", rcNoNewCol: "Ohne neuen Wert", rcEntry: "Integration", rcAllEntries: "Alle Integrationen", rcAllHints: "Alle Hinweise", rcExtra: "Zusatzdaten je Eintrag", rcUsedIn: "Verwendet in", rcState: "Verlauf", rcEntries: "{n} Einträge",
   rcOnlyEntry: "Nur {title}: {shown} von {total} Entitäten. Gezeigt werden die, die am meisten schreiben.",
@@ -184,7 +210,7 @@ Object.assign(TEXT.de, {
   rcHow: "Wie wird das gezählt?", rcHowText: "Ein Eintrag entsteht, wenn sich der Wert oder die Zusatzdaten (Attribute) einer Entität ändern. „Jetzt ansehen“ gilt ab {day} Einträgen am Tag oder {peak} in einer Stunde. „Bei Gelegenheit“ gilt, wenn mindestens {noNew} % ohne neuen Wert sind, jeder Eintrag im Mittel {kb} KB Zusatzdaten hat oder eine Integration mindestens {share} % der Last ausmacht.",
 });
 Object.assign(TEXT.en, {
-  rcFigure: "{n} entries a day", rcTabLoad: "What writes", rcTabSpace: "Storage space", rcTitle: "What stands out?", rcHint: "New entries a day", rcSub: "{n} new entries in 24 hours", rcSubDays: "{n} new entries in {days} days", rcSubTop: "one entity alone writes {share} %",
+  rcFigure: "{n} entries a day", rcSpaceDrop: "{size} unused", rcSpaceAll: "History of all entities", rcTabLoad: "What writes", rcTabSpace: "Storage space", rcTitle: "What stands out?", rcHint: "New entries a day", rcSub: "{n} new entries in 24 hours", rcSubDays: "{n} new entries in {days} days", rcSubTop: "one entity alone writes {share} %",
   rcNow: "From {day} entries a day or {hour} in one hour", rcSoon: "Without a new value, or a large share", rcGood: "Nothing to do here",
   rcPerDay: "Entries a day", rcPeak: "Busiest hour", rcNoNewCol: "Without a new value", rcEntry: "Integration", rcAllEntries: "All integrations", rcAllHints: "All hints", rcExtra: "Extra data per entry", rcUsedIn: "Used in", rcState: "History", rcEntries: "{n} entries",
   rcOnlyEntry: "Only {title}: {shown} of {total} entities. Listed are the ones that write the most.",

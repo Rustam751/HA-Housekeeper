@@ -63,16 +63,14 @@ class ComponentsNewMixin {
 
   // The four kinds with the numbers of the classic tiles: how many, how they stand, and what of it wants something.
   compTilesNew(tabs, points, open) {
-    const n = v => this.formatNumber(v);
     const tile = tab => {
       const list = points[tab.id], by = this.compTally(list), known = tab.count !== null, off = by.off ? this.tCount("cpnSayOff", by.off) : "", state = tab.id === "hacs" ? this.sysState("hacs") : null;
       // What does not run and has an update counts for both, as before; in the list it stands once.
       const say = this.compSay({ ...by, update: list.filter(x => x.pending).length }).map(([step, text]) => (step === "bad" ? `<em>${text}</em>` : text));
       const text = !known ? this.t(state?.error ? "cpnHacsFails" : "sysReading") : !list.length ? "" : say.length ? say.join(" · ") : by.open ? this.tCount("cpnSayOpen", by.open) : off || (by.end ? this.tCount("cpnSayEnd", by.end) : this.t(tab.id === "hacs" ? "cpnAllNew" : "cpnAllRuns"));
-      const bar = COMP_STEPS.filter(step => by[step]).map(step => `<i class="${COMP_SEG[step] || "mute"}" style="flex:${by[step]}"></i>`).join("");
-      return `<button type="button" class="cptile" aria-pressed="${open === tab.id}" data-view-tab="components|${tab.id}" title="${this.esc(tab.hint)}"><span class="tile ${by.bad ? "red" : "mute"}"><ha-icon icon="${tab.icon}"></ha-icon></span><strong>${this.esc(tab.label)}</strong><small>${text}</small>${known ? `<b>${n(tab.count)}</b>` : ""}<span class="cpseg" aria-hidden="true">${bar}</span></button>`;
+      return { id: tab.id, icon: tab.icon, label: tab.label, title: tab.hint, text, n: tab.count || 0, known, icontone: by.bad ? "red" : "mute", seg: COMP_STEPS.filter(step => by[step]).map(step => [COMP_SEG[step] || "mute", by[step]]) };
     };
-    return `<div class="cptiles" style="--n:${tabs.length}" role="group" aria-label="${this.esc(this.t("components"))}">${tabs.map(tile).join("")}</div>`;
+    return this.wlTiles("components", tabs.map(tile), open);
   }
 
   // The start: what is to do, and below it how much there is besides.
