@@ -153,7 +153,7 @@ class HAHousekeeperPanel extends HTMLElement {
   // The browser's back button steps back inside the panel. One history entry is kept in front of
   // the panel's own back steps while there is somewhere to go back to.
   canGoBack() {
-    return Boolean(this.selected ? true : this.view === "graph" ? this.graphTrail?.length || this.graphOrigin || (this.graphSelected && !this.isClassic()) : this.bpOpen || this.fxAlone() || this.wlAlone() || this.viewTrail?.length);
+    return Boolean(this.selected ? true : this.view === "graph" ? this.graphTrail?.length || this.graphOrigin || (this.graphSelected && !this.isClassic()) : this.bpOpen || this.fxAlone() || this.wlAlone() || this.viewTrail?.length || this.settingsAlone());
   }
 
   onPopState() {
@@ -166,7 +166,8 @@ class HAHousekeeperPanel extends HTMLElement {
     else if (this.bpOpen) { this.bpOpen = ""; this.render(); }
     else if (this.fxAlone()) this.fxClose();
     else if (this.wlAlone()) this.wlClose();
-    else this.viewBack();
+    else if (this.viewTrail?.length) this.viewBack();
+    else this.settingsBack();
   }
 
   syncGuard() {
@@ -597,6 +598,8 @@ class HAHousekeeperPanel extends HTMLElement {
   renderProgress() {
     const root = this.shadowRoot, button = root?.querySelector?.("[data-action='scan']");
     const live = root?.querySelector?.("[data-live]");
+    // The settings have no scan button: building them anew would disturb a number being typed.
+    if (live && !button && this.view === "settings" && !this.selected) { live.textContent = this.liveStatus(); return; }
     if (!button || !live) { this.render(); return; }
     button.innerHTML = this.scanButtonInner();
     button.disabled = Boolean(this.busy || this.cleanupRunning());
@@ -878,7 +881,7 @@ class HAHousekeeperPanel extends HTMLElement {
     }
     else {
       if (this.view !== "overview") params.set("view", this.view);
-      if (this.view === "settings") { if (!this.settingsList || this.settingsTab !== "protection") params.set("tab", this.settingsTab); }
+      if (this.view === "settings") { if (!this.settingsList || (this.settingsTab !== "protection" && !this.settingsPhone())) params.set("tab", this.settingsTab); }
       else if (this.viewTab?.[this.view]) params.set("tab", this.viewTab[this.view]);
       if (this.view === "findingsNav" && this.findingFilter) params.set("filter", this.findingFilter);
       if (this.fxOn() && this.findOpen) params.set("finding", this.findOpen);

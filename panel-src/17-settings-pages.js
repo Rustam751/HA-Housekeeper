@@ -196,25 +196,46 @@ class SettingsPagesMixin {
     for (const at of [`[data-set-tab="${id}"]`, "[data-set-back]"]) this.shadowRoot?.querySelector?.(at)?.focus?.({ preventScroll: true });
   }
 
+  // On a phone the list and an open page take turns; the width is the one of the styles.
+  settingsPhone() { return Boolean(globalThis.matchMedia?.("(max-width:870px)")?.matches); }
+
+  settingsAlone() { return this.view === "settings" && !this.selected && !this.settingsList && this.settingsPhone(); }
+
+  settingsBack() {
+    const from = this.settingsPage();
+    this.settingsTab = "protection"; this.settingsList = true; this.optionsMessage = "";
+    this.render();
+    this.scrollIntoView?.({ block: "start" });
+    this.shadowRoot?.querySelector?.(`[data-set-tab="${from}"]`)?.focus?.({ preventScroll: true });
+  }
+
+  // The sidebar stays where it was scrolled to; a page opened anew brings its entry into view.
+  keepSidebar(nav) {
+    if (!nav) return;
+    nav.scrollTop = this._spTop || 0;
+    const id = this.settingsPage(), at = nav.querySelector?.("[aria-current]");
+    if (this._spShown !== id && at?.getBoundingClientRect && nav.scrollHeight > nav.clientHeight) {
+      const box = nav.getBoundingClientRect(), entry = at.getBoundingClientRect();
+      nav.scrollTop += entry.bottom > box.bottom ? entry.bottom - box.bottom : Math.min(0, entry.top - box.top);
+    }
+    this._spShown = id; this._spTop = nav.scrollTop;
+    nav.onscroll = () => { this._spTop = nav.scrollTop; };
+  }
+
   bindSettings(root) {
     const all = (selector, bind) => root.querySelectorAll(selector).forEach(bind);
     // The sidebar sticks below the bar at the top, however high that is.
     root.querySelector(".setpage")?.style?.setProperty?.("--fx-top", `${(root.querySelector(".stickyhead")?.offsetHeight || 0) + 12}px`);
-    all("[data-set-tab]", el => {
-      el.onclick = () => this.openSettingsPage(el.dataset.setTab);
+    this.keepSidebar(root.querySelector(".spnav"));
+    all("[data-set-tab]", el => el.onclick = () => this.openSettingsPage(el.dataset.setTab));
+    all(".spitem", el => {
       el.onkeydown = ev => {
         const items = [...root.querySelectorAll(".spitem")], at = items.indexOf(el);
         const next = { ArrowDown: items[(at + 1) % items.length], ArrowUp: items[(at - 1 + items.length) % items.length], Home: items[0], End: items[items.length - 1] }[ev.key];
         if (next) { ev.preventDefault(); next.focus(); }
       };
     });
-    all("[data-set-back]", el => el.onclick = () => {
-      const from = this.settingsPage();
-      this.settingsTab = "protection"; this.settingsList = true; this.optionsMessage = "";
-      this.render();
-      this.scrollIntoView?.({ block: "start" });
-      this.shadowRoot?.querySelector?.(`[data-set-tab="${from}"]`)?.focus?.({ preventScroll: true });
-    });
+    all("[data-set-back]", el => el.onclick = () => this.settingsBack());
     all("[data-set-fold]", el => el.onclick = () => { this.folds = { ...this.folds, [el.dataset.setFold]: !el.parentElement.open }; });
     // Typing must not rebuild the page: only what follows from the number is written anew.
     all("[data-opt]", el => el.oninput = () => {

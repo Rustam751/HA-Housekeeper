@@ -165,9 +165,10 @@ class McpMixin {
     const privacy = `<div class="mcpnote"><ha-icon icon="mdi:shield-lock-outline"></ha-icon><span>${this.t("mcpPrivacy")}</span></div>`;
     const how = `<section class="panel">${this.settingsFold("mcphow", this.t("mcpHowTitle"), `<ol class="mcpsteps"><li>${this.t("mcpHow1")}</li><li>${this.t("mcpHow2")} ${chips(["status", "summary", "findings", "object", "finding_fix_options", "audit"])}<br>${this.t("mcpHowWrite")} ${chips(["finding_decide", "mark", "note_set", "undo", "finding_fix_plan"])}</li><li>${this.t("mcpHow3")}</li></ol><p class="factnote">${this.t("mcpHowNote")}</p><button class="btn small" data-mcp-prompt><ha-icon icon="mdi:content-copy"></ha-icon>${this.t("mcpPromptButton")}</button>`, !on)}</section>`;
     const main = `<section class="panel"><div class="panelhead"><div><h2>${this.t("mcpTitle")} <span class="pill ${state[0]}">${this.t(state[1])}</span>${calls}</h2><p>${this.t("mcpHint")}</p></div></div>${switches}</section>`;
-    // While the access is off there is nothing to limit and nothing to read back: only how it works.
-    if (!on) return main + how;
-    const bounds = this.settingsCard(this.t("mcpLimits"), hide + timer + limits + privacy, this.t("mcpLimitsHint"));
+    // While the access is off there is nothing to limit, but what was changed can still be read and taken back.
+    if (!on && !this.mcp) this.loadMcp();
+    if (!on && !this.mcp?.entries?.length) return main + how;
+    const bounds = !on ? "" : this.settingsCard(this.t("mcpLimits"), hide + timer + limits + privacy, this.t("mcpLimitsHint"));
     if (!this.mcp) { this.loadMcp(); return `${main}${bounds}<section class="panel"><div class="panelhead"><h2>${this.t("mcpLogTitle")}</h2></div><div class="pad"><p class="factnote">${this.t("mcpLogLoading")}</p></div></section>${how}`; }
     const multi = new Set(this.mcp.entries.map(x => x.user)).size > 1;
     const standing = this.mcp.entries.some(e => e.undoable && !e.undone);

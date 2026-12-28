@@ -6053,25 +6053,46 @@ class SettingsPagesMixin {
     for (const at of [`[data-set-tab="${id}"]`, "[data-set-back]"]) this.shadowRoot?.querySelector?.(at)?.focus?.({ preventScroll: true });
   }
 
+  // On a phone the list and an open page take turns; the width is the one of the styles.
+  settingsPhone() { return Boolean(globalThis.matchMedia?.("(max-width:870px)")?.matches); }
+
+  settingsAlone() { return this.view === "settings" && !this.selected && !this.settingsList && this.settingsPhone(); }
+
+  settingsBack() {
+    const from = this.settingsPage();
+    this.settingsTab = "protection"; this.settingsList = true; this.optionsMessage = "";
+    this.render();
+    this.scrollIntoView?.({ block: "start" });
+    this.shadowRoot?.querySelector?.(`[data-set-tab="${from}"]`)?.focus?.({ preventScroll: true });
+  }
+
+  // The sidebar stays where it was scrolled to; a page opened anew brings its entry into view.
+  keepSidebar(nav) {
+    if (!nav) return;
+    nav.scrollTop = this._spTop || 0;
+    const id = this.settingsPage(), at = nav.querySelector?.("[aria-current]");
+    if (this._spShown !== id && at?.getBoundingClientRect && nav.scrollHeight > nav.clientHeight) {
+      const box = nav.getBoundingClientRect(), entry = at.getBoundingClientRect();
+      nav.scrollTop += entry.bottom > box.bottom ? entry.bottom - box.bottom : Math.min(0, entry.top - box.top);
+    }
+    this._spShown = id; this._spTop = nav.scrollTop;
+    nav.onscroll = () => { this._spTop = nav.scrollTop; };
+  }
+
   bindSettings(root) {
     const all = (selector, bind) => root.querySelectorAll(selector).forEach(bind);
     // The sidebar sticks below the bar at the top, however high that is.
     root.querySelector(".setpage")?.style?.setProperty?.("--fx-top", `${(root.querySelector(".stickyhead")?.offsetHeight || 0) + 12}px`);
-    all("[data-set-tab]", el => {
-      el.onclick = () => this.openSettingsPage(el.dataset.setTab);
+    this.keepSidebar(root.querySelector(".spnav"));
+    all("[data-set-tab]", el => el.onclick = () => this.openSettingsPage(el.dataset.setTab));
+    all(".spitem", el => {
       el.onkeydown = ev => {
         const items = [...root.querySelectorAll(".spitem")], at = items.indexOf(el);
         const next = { ArrowDown: items[(at + 1) % items.length], ArrowUp: items[(at - 1 + items.length) % items.length], Home: items[0], End: items[items.length - 1] }[ev.key];
         if (next) { ev.preventDefault(); next.focus(); }
       };
     });
-    all("[data-set-back]", el => el.onclick = () => {
-      const from = this.settingsPage();
-      this.settingsTab = "protection"; this.settingsList = true; this.optionsMessage = "";
-      this.render();
-      this.scrollIntoView?.({ block: "start" });
-      this.shadowRoot?.querySelector?.(`[data-set-tab="${from}"]`)?.focus?.({ preventScroll: true });
-    });
+    all("[data-set-back]", el => el.onclick = () => this.settingsBack());
     all("[data-set-fold]", el => el.onclick = () => { this.folds = { ...this.folds, [el.dataset.setFold]: !el.parentElement.open }; });
     // Typing must not rebuild the page: only what follows from the number is written anew.
     all("[data-opt]", el => el.oninput = () => {
@@ -25298,9 +25319,10 @@ class McpMixin {
     const privacy = `<div class="mcpnote"><ha-icon icon="mdi:shield-lock-outline"></ha-icon><span>${this.t("mcpPrivacy")}</span></div>`;
     const how = `<section class="panel">${this.settingsFold("mcphow", this.t("mcpHowTitle"), `<ol class="mcpsteps"><li>${this.t("mcpHow1")}</li><li>${this.t("mcpHow2")} ${chips(["status", "summary", "findings", "object", "finding_fix_options", "audit"])}<br>${this.t("mcpHowWrite")} ${chips(["finding_decide", "mark", "note_set", "undo", "finding_fix_plan"])}</li><li>${this.t("mcpHow3")}</li></ol><p class="factnote">${this.t("mcpHowNote")}</p><button class="btn small" data-mcp-prompt><ha-icon icon="mdi:content-copy"></ha-icon>${this.t("mcpPromptButton")}</button>`, !on)}</section>`;
     const main = `<section class="panel"><div class="panelhead"><div><h2>${this.t("mcpTitle")} <span class="pill ${state[0]}">${this.t(state[1])}</span>${calls}</h2><p>${this.t("mcpHint")}</p></div></div>${switches}</section>`;
-    // While the access is off there is nothing to limit and nothing to read back: only how it works.
-    if (!on) return main + how;
-    const bounds = this.settingsCard(this.t("mcpLimits"), hide + timer + limits + privacy, this.t("mcpLimitsHint"));
+    // While the access is off there is nothing to limit, but what was changed can still be read and taken back.
+    if (!on && !this.mcp) this.loadMcp();
+    if (!on && !this.mcp?.entries?.length) return main + how;
+    const bounds = !on ? "" : this.settingsCard(this.t("mcpLimits"), hide + timer + limits + privacy, this.t("mcpLimitsHint"));
     if (!this.mcp) { this.loadMcp(); return `${main}${bounds}<section class="panel"><div class="panelhead"><h2>${this.t("mcpLogTitle")}</h2></div><div class="pad"><p class="factnote">${this.t("mcpLogLoading")}</p></div></section>${how}`; }
     const multi = new Set(this.mcp.entries.map(x => x.user)).size > 1;
     const standing = this.mcp.entries.some(e => e.undoable && !e.undone);
@@ -39118,7 +39140,7 @@ class HAHousekeeperPanel extends HTMLElement {
   // The browser's back button steps back inside the panel. One history entry is kept in front of
   // the panel's own back steps while there is somewhere to go back to.
   canGoBack() {
-    return Boolean(this.selected ? true : this.view === "graph" ? this.graphTrail?.length || this.graphOrigin || (this.graphSelected && !this.isClassic()) : this.bpOpen || this.fxAlone() || this.wlAlone() || this.viewTrail?.length);
+    return Boolean(this.selected ? true : this.view === "graph" ? this.graphTrail?.length || this.graphOrigin || (this.graphSelected && !this.isClassic()) : this.bpOpen || this.fxAlone() || this.wlAlone() || this.viewTrail?.length || this.settingsAlone());
   }
 
   onPopState() {
@@ -39131,7 +39153,8 @@ class HAHousekeeperPanel extends HTMLElement {
     else if (this.bpOpen) { this.bpOpen = ""; this.render(); }
     else if (this.fxAlone()) this.fxClose();
     else if (this.wlAlone()) this.wlClose();
-    else this.viewBack();
+    else if (this.viewTrail?.length) this.viewBack();
+    else this.settingsBack();
   }
 
   syncGuard() {
@@ -39562,6 +39585,8 @@ class HAHousekeeperPanel extends HTMLElement {
   renderProgress() {
     const root = this.shadowRoot, button = root?.querySelector?.("[data-action='scan']");
     const live = root?.querySelector?.("[data-live]");
+    // The settings have no scan button: building them anew would disturb a number being typed.
+    if (live && !button && this.view === "settings" && !this.selected) { live.textContent = this.liveStatus(); return; }
     if (!button || !live) { this.render(); return; }
     button.innerHTML = this.scanButtonInner();
     button.disabled = Boolean(this.busy || this.cleanupRunning());
@@ -39843,7 +39868,7 @@ class HAHousekeeperPanel extends HTMLElement {
     }
     else {
       if (this.view !== "overview") params.set("view", this.view);
-      if (this.view === "settings") { if (!this.settingsList || this.settingsTab !== "protection") params.set("tab", this.settingsTab); }
+      if (this.view === "settings") { if (!this.settingsList || (this.settingsTab !== "protection" && !this.settingsPhone())) params.set("tab", this.settingsTab); }
       else if (this.viewTab?.[this.view]) params.set("tab", this.viewTab[this.view]);
       if (this.view === "findingsNav" && this.findingFilter) params.set("filter", this.findingFilter);
       if (this.fxOn() && this.findOpen) params.set("finding", this.findOpen);
