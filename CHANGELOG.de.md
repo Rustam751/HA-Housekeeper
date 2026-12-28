@@ -82,6 +82,7 @@
   - Oben steht, was fehlt, warum und was du tun kannst, mit dem passenden Knopf. Ist nichts zu tun, reicht eine grüne Zeile.
   - Darunter siehst du, wo das Objekt verwendet wird oder was dazugehört, mit der genauen Stelle.
   - Ein Gerät listet seine Entitäten mit aktuellem Wert und Verwendung, mit Suche und Filter.
+  - Standorte von Personen und Zugangsschlüssel zeigt Housekeeper auf diesen Seiten nicht mehr an.
   - „Aktionen“ zeigt je Aktion eine Zeile; Formulare öffnen sich erst nach dem Klick.
   - Der Ablauf einer Automation hat nummerierte Schritte, der fehlerhafte trägt den Knopf zum Ersetzen.
   - „Verlauf“ ist eine Liste aus Logbuch, Plänen und Bemerktem, zum Filtern.

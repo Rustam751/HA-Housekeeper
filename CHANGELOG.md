@@ -82,6 +82,7 @@
   - On top you see what is missing, why, and what you can do, with the right button. With nothing to do, one green line is enough.
   - Below you see where the object is used or what belongs to it, with the exact place.
   - A device lists its entities with their current value and use, with search and filter.
+  - Housekeeper no longer shows where people are, nor access tokens, on these pages.
   - “Actions” shows one line per action; forms open only after the click.
   - The flow of an automation has numbered steps, the faulty one carries the button to replace.
   - “History” is one list of logbook, plans and what was noticed, with filters.

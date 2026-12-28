@@ -1,19 +1,39 @@
 // ObjectPageMixin: the overview of an object. One statement says how it stands (with its cause, the next step and the
 // buttons), below it what uses it or what it holds, beside it the details. Mixed into the panel in 99-register.js.
 Object.assign(TEXT.de, {
-  opValue: "Wert",
+  opValue: "Wert", opPlaceHidden: "Standort, wird nicht gezeigt",
+  opAttrsHidden: "{n} Attribute sind verborgen, weil sie einen Standort oder Zugangsdaten enthalten können.", opAttrsHidden1: "1 Attribut ist verborgen, weil es einen Standort oder Zugangsdaten enthalten kann.",
   opFine: "Alles in Ordnung", opGone: "{id} gibt es nicht mehr", opNoIntegration: "Kein Zustand, weil die Integration nicht läuft", opWaits: "Wartet auf die Integration", opMeans: "Was heißt das?", opDo: "Was tun?",
   opAffected: "Betroffen", opVia: "über {names}", opInArea: "In diesem Bereich", opAreaDirect: "Ohne die Geräte und Entitäten darin", opShowEntry: "Integration ansehen", opCard: "Karte {n}", opAttrs: "Attribute", opCopyJson: "Als JSON kopieren", opDiagram: "Als Diagramm", opRemoveHa: "In Home Assistant löschen", opOffFirst: "Zuerst deaktivieren und abwarten", opOffFirstX: "So siehst du, ob doch etwas fehlt.", opAreaStay: "Sie haben danach keinen Bereich mehr.", opHistAll: "Alle", opHistNoticed: "Bemerkt", opHistPlans: "Pläne",
 });
 Object.assign(TEXT.en, {
-  opValue: "Value",
+  opValue: "Value", opPlaceHidden: "Location, not shown",
+  opAttrsHidden: "{n} attributes are hidden because they may hold a location or credentials.", opAttrsHidden1: "1 attribute is hidden because it may hold a location or credentials.",
   opFine: "Everything is fine", opGone: "{id} no longer exists", opNoIntegration: "No state, because the integration is not running", opWaits: "Waiting for the integration", opMeans: "What does it mean?", opDo: "What to do?",
   opAffected: "Affected", opVia: "through {names}", opInArea: "In this area", opAreaDirect: "Without the devices and entities in it", opShowEntry: "Show integration", opCard: "Card {n}", opAttrs: "Attributes", opCopyJson: "Copy as JSON", opDiagram: "As a diagram", opRemoveHa: "Delete it in Home Assistant", opOffFirst: "Disable it first and wait", opOffFirstX: "This shows whether something is missing after all.", opAreaStay: "They have no area afterwards.", opHistAll: "All", opHistNoticed: "Noticed", opHistPlans: "Plans",
 });
 
 const OP_ICON = { ok: "mdi:check", warn: "mdi:alert-circle", red: "mdi:alert-outline", mute: "mdi:minus-circle", violet: "mdi:help-circle" };
 
+// Where somebody is stays out of the panel, and so do tokens: the entities whose state is a place, and the attributes that carry one.
+const PLACE_ENTITY = /^(person|device_tracker|zone|geo_location)\.|geocoded|_gps(_|$)|(^|[._])(latitude|longitude|geolocation|breitengrad|laengengrad)(_|$)|_(location|standort|adresse|street_address|home_address)$/;
+const PLACE_ATTR = /latitude|longitude|altitude|gps|location|geocod|coordinate|^(?!.*(ip|mac)_?address).*address|^(in_)?zones?$/i;
+const TOKEN_ATTR = /token|passw|secret|credential|api_?key|access_?key|private_?key|auth_?sig/i;
+const TOKEN_VALUE = /[?&](access_)?(token|authsig|api_?key)=/i;
+const PLACE_SAFE_ATTRS = new Set(["friendly_name", "icon", "device_class", "state_class", "unit_of_measurement", "source_type", "battery", "battery_level", "supported_features", "restored", "editable"]); // all that is shown of an entity that is a place
+
 class ObjectPageMixin {
+  isPlace(o) { return PLACE_ENTITY.test(o.object_id) || o.platform === "proximity" || ["latitude", "longitude"].some(k => k in (o.attributes || {})); }
+
+  // The state as it may be shown: of a place only that it is away or unknown.
+  shownState(o) { return this.isPlace(o) && !["unavailable", "unknown", null, undefined, ""].includes(o.state) ? this.t("opPlaceHidden") : o.state; }
+
+  // The attributes as they may be shown, also inside of nested ones.
+  shownAttributes(o) {
+    const place = this.isPlace(o), secret = (k, v) => PLACE_ATTR.test(k) || TOKEN_ATTR.test(k) || (typeof v === "string" ? TOKEN_VALUE.test(v) : v !== null && typeof v === "object" && Object.entries(v).some(([key, value]) => secret(key, value)));
+    return Object.fromEntries(Object.entries(o.attributes || {}).filter(([k, v]) => (!place || PLACE_SAFE_ATTRS.has(k)) && !secret(k, v)));
+  }
+
   // "actions[0].target" as "Action 1", a place in a dashboard as "Card 2"; anything else as it is written.
   spotName(location) {
     const text = String(location || "");
@@ -128,17 +148,17 @@ class ObjectPageMixin {
 
   // The entities of a device with what they say right now; from six on with search, filter and sort.
   deviceEntities(id) {
-    const list = this.data.objects.filter(o => o.object_type === "entity" && o.device_id === id), said = o => (["unavailable", "unknown", null, undefined, ""].includes(o.state) ? "" : `${o.state}${o.unit ? ` ${o.unit}` : ""}`);
+    const list = this.data.objects.filter(o => o.object_type === "entity" && o.device_id === id), said = o => (["unavailable", "unknown", null, undefined, ""].includes(o.state) || this.isPlace(o) ? "" : `${o.state}${o.unit ? ` ${o.unit}` : ""}`);
     if (!list.length) return "";
     const rows = list.map(o => ({ key: `entity:${o.object_id}`, type: "entity", name: o.name || o.object_id, sub: o.object_id, tone: this.tone(o.status), state: o.status, stateLabel: this.statusLabel(o.status), pill: this.pill(o.status), value: said(o), used: this.usedNote(`entity:${o.object_id}`) }));
     const extras = [{ key: "value", label: "opValue", get: r => r.value, cell: r => (r.value ? this.esc(r.value) : '<span class="muted novalue">–</span>') }, { key: "used", label: "usageCol", get: r => r.used, cell: r => `<span class="muted">${this.esc(r.used)}</span>` }];
     return `<section class="panel duse dents"><div class="panelhead"><h2>${this.t("propEntities")} (${this.formatNumber(list.length)})</h2></div>${this.objectTable(`members-${id}`, rows, { extras, menu: true, stripe: true, sort: "status" })}</section>`;
   }
 
-  // Without the technical details the attributes stand folded at the end. Never where somebody is.
+  // Without the technical details the attributes stand folded at the end.
   plainAttributes(item) {
-    if (this.showTech() || !Object.keys(item.attributes || {}).length || /^(person|device_tracker|zone)\./.test(item.object_id)) return "";
-    return `<section class="panel">${this.fold("op_attrs", { title: this.t("opAttrs"), count: this.formatNumber(Object.keys(item.attributes).length) }, this.attributesList(item), false)}</section>`;
+    if (this.showTech() || !Object.keys(this.shownAttributes(item)).length) return "";
+    return `<section class="panel">${this.fold("op_attrs", { title: this.t("opAttrs"), count: this.formatNumber(Object.keys(this.shownAttributes(item)).length) }, this.attributesList(item), false)}</section>`;
   }
 
   // The lists below the statement: what a device, an integration or an area holds, and what uses the object.
@@ -165,13 +185,14 @@ class ObjectPageMixin {
 
   // The attributes as a table; the JSON goes to the clipboard.
   attributesCard(item) {
-    const n = Object.keys(item.attributes || {}).length;
-    if (!n) return "";
-    return `<section class="panel dside"><div class="panelhead"><h2>${this.t("opAttrs")} (${this.formatNumber(n)})</h2><button type="button" class="btn" data-copy-id="${this.esc(JSON.stringify(item.attributes, null, 2))}"><ha-icon icon="mdi:content-copy"></ha-icon>${this.t("opCopyJson")}</button></div>${this.attributesList(item)}</section>`;
+    if (!Object.keys(item.attributes || {}).length) return "";
+    const shown = this.shownAttributes(item), n = Object.keys(shown).length;
+    return `<section class="panel dside"><div class="panelhead"><h2>${this.t("opAttrs")} (${this.formatNumber(n)})</h2><button type="button" class="btn" data-copy-id="${this.esc(JSON.stringify(shown, null, 2))}"><ha-icon icon="mdi:content-copy"></ha-icon>${this.t("opCopyJson")}</button></div>${this.attributesList(item)}</section>`;
   }
   attributesList(item) {
     const show = v => (v !== null && typeof v === "object" ? JSON.stringify(v) : String(v));
-    return `<dl class="wlfacts">${Object.entries(item.attributes || {}).map(([k, v]) => `<dt>${this.esc(k)}</dt><dd><code>${this.esc(show(v))}</code></dd>`).join("")}</dl>`;
+    const shown = Object.entries(this.shownAttributes(item)), hidden = Object.keys(item.attributes || {}).length - shown.length;
+    return `<dl class="wlfacts">${shown.map(([k, v]) => `<dt>${this.esc(k)}</dt><dd><code>${this.esc(show(v))}</code></dd>`).join("")}</dl>${hidden ? `<p class="factnote">${this.tCount("opAttrsHidden", hidden)}</p>` : ""}`;
   }
 
   overviewPanel(item, key) {

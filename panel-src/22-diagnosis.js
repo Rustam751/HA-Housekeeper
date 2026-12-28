@@ -43,7 +43,7 @@ class DiagnosisMixin {
         rows.push(this.check(t("runtimeState"), item.disabled_by ? "mute" : "red", t("noState"), item.disabled_by ? t("notExpected") : t("missing")));
       } else if (state === "unavailable") rows.push(this.check(t("runtimeState"), "red", state, t("unavailable")));
       else if (state === "unknown") rows.push(this.check(t("runtimeState"), "violet", state, t("unknown")));
-      else rows.push(this.check(t("runtimeState"), "ok", item.unit ? `${state} ${item.unit}` : state, t("available")));
+      else rows.push(this.check(t("runtimeState"), "ok", item.unit && !this.isPlace(item) ? `${state} ${item.unit}` : this.shownState(item), t("available")));
 
       const stable = this.stabilityOf(item);
       if (stable?.info) {

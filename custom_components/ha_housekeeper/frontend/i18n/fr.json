@@ -9929,5 +9929,8 @@
 "dnPurgeHint": "Tu peux y lancer « recorder.purge » tout de suite. Housekeeper ne supprime rien ici.",
 "dnGrowPurge": "Depuis le {date}, l’ancien historique n’est plus supprimé. C’est probablement pourquoi la base de données grandit plus vite.",
 "dnGrowPurgeLine": "Probablement parce que l’ancien historique n’est pas supprimé",
-"cunSub1": "{a} à supprimer dès maintenant, {b} à désactiver d’abord."
+"cunSub1": "{a} à supprimer dès maintenant, {b} à désactiver d’abord.",
+"opPlaceHidden": "Position, non affichée",
+"opAttrsHidden": "{n} attributs sont masqués, car ils peuvent contenir une position ou des identifiants.",
+"opAttrsHidden1": "1 attribut est masqué, car il peut contenir une position ou des identifiants."
 }

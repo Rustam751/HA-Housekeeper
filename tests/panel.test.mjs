@@ -14038,11 +14038,11 @@ test("cleanup takes the entities of one device, and several devices, in one go",
   el.data = { ...el.data, objects: [...el.data.objects, device("hub"), device("d1", { status: "disabled" }), device("d2", { status: "disabled" }), ...["s.h1", "s.h2", "s.h3"].map(id => entity(id, { reason: "not_provided", device_id: "hub" }))], findings: [...el.data.findings, ...["s.h1", "s.h2", "s.h3"].map(gone)],
     quarantine: [...el.data.quarantine, ...["d1", "d2"].map(id => ({ object_type: "device", object_id: id, plan_id: "p", since: ago(30) }))] };
   el.pickViewTab("cleanup|provided"); let html = el.cleanupView();
-  assert.equal(rows(html), "s.gone,hub", "one row for the device"); assert.match(html, /data-sel-dev="device:hub"/); assert.match(html, /data-sel-all[^>]*>[^<]*4/);
-  assert.deepEqual([...el._devPicks["device:hub"]], ["s.h1", "s.h2", "s.h3"]);
-  el.wlOpen = "all:hub"; html = el.cleanupView(); assert.equal((html.match(/data-sel="s\.h\d"/g) || []).length, 3, "each one can still be left out");
+  assert.ok(html.includes("all:hue:hub") && html.includes("s.gone"), "one row for the device"); assert.match(html, /data-sel-dev="hue:hub"/); assert.match(html, /data-sel-all[^>]*>[^<]*4/);
+  assert.deepEqual([...el._devPicks["hue:hub"]], ["s.h1", "s.h2", "s.h3"]);
+  el.wlOpen = "all:hue:hub"; html = el.cleanupView(); assert.equal((html.match(/data-sel="s\.h\d"/g) || []).length, 3, "each one can still be left out");
   const plans = () => sent.filter(m => m.type.endsWith("plan_create")).map(m => m.actions.map(a => `${a.kind} ${a.object_id}`).join());
-  const button = { dataset: { cuDo: "all:hub" } }; el.bindCleanupNew({ querySelectorAll: q => (q === "[data-cu-do]" ? [button] : []) }); button.onclick(); await new Promise(r => setImmediate(r));
+  const button = { dataset: { cuDo: "all:hue:hub" } }; el.bindCleanupNew({ querySelectorAll: q => (q === "[data-cu-do]" ? [button] : []) }); button.onclick(); await new Promise(r => setImmediate(r));
   assert.equal(plans()[0], "remove_entity s.h1,remove_entity s.h2,remove_entity s.h3");
   el.plan = null; el.cleanupBusy = false; el.pickViewTab("cleanup|quarantine"); el.cleanupSel = new Set(["d1", "d2", "s.q20"]);
   assert.match(el.cleanupView(), /data-cu-make="forget"[^>]*>Forget 2/); await el.cleanupMake("forget");
@@ -14947,4 +14947,35 @@ test("the line under cleanup speaks of one thing in the singular", () => {
   const line = steps => { let sub = ""; el.cleanupPoints = () => steps.map((step, i) => ({ id: `p${i}`, step, name: `P${i}`, reason: "unavailable" })); el.worklist = page => { sub = page.sub; return ""; }; el.cleanupViewNew(); return sub; };
   assert.equal(line(["remove", "disable", "disable"]), "1 kann jetzt weg, 2 zuerst deaktivieren.");
   assert.equal(line(["remove", "remove"]), "2 können jetzt weg, 0 zuerst deaktivieren.");
+});
+
+test("no page of an object says where somebody is or shows a token", () => {
+  const { el } = panel("en"); el.lv = {}; el.foldOpen = () => true;
+  const e = (id, state, extra = {}) => ({ object_type: "entity", object_id: id, name: id, device_id: "phone", status: "active", state, ...extra });
+  const placed = [e("device_tracker.p", "PLACE"), e("person.a", "PLACE"), e("sensor.p_geocoded_location", "PLACE"), e("sensor.p_near", "PLACE", { platform: "proximity" }), e("sensor.p_x", "PLACE", { attributes: { latitude: 1 } })], fine = e("sensor.p_battery", "87", { unit: "%" });
+  el.data = { ...DATA, findings: [], objects: [{ object_type: "device", object_id: "phone", name: "Phone", status: "active" }, ...placed, fine] };
+  const list = el.contentCards(el.data.objects[0], "device:phone"); assert.ok(!list.includes("PLACE") && list.includes("87 %"));
+  for (const o of placed) for (const html of [el.knownEntity(o, `entity:${o.object_id}`).toString(), JSON.stringify(el.diagnose(o) || ""), JSON.stringify(el.fcInfoRows({ key: "k", rule_id: "x" }, `entity:${o.object_id}`, o))]) assert.ok(!html.includes("PLACE"), o.object_id);
+  assert.equal(el.shownState(e("device_tracker.p", "unavailable")), "unavailable", "that it is away is no place");
+  const attributes = { Location: ["SECRET"], gps_accuracy: "SECRET", access_token: "SECRET", entity_picture: "/api/x?token=SECRET", nested: { latitude: "SECRET" }, mode: "eco", ip_address: "10.0.0.7" };
+  for (const details of [true, false]) for (const o of [e("camera.x", "idle", { attributes }), e("device_tracker.p", "home", { attributes: { ...attributes, Locality: "SECRET", mode: "SECRET", source_type: "gps" } })]) {
+    el.prefs.details = details; const html = details ? el.attributesCard(o) : el.plainAttributes(o);
+    assert.ok(!html.includes("SECRET"), o.object_id); assert.ok(html.includes(o.object_id === "camera.x" ? "10.0.0.7" : "source_type")); assert.match(html, /hidden/);
+  }
+});
+
+test("a row of cleanup holds the entities of one device and one integration", () => {
+  const { el } = panel("en"); el.lv = {};
+  const objects = [1, 2, 3, 4].map(n => ({ object_type: "entity", object_id: `s.${n}`, device_id: "d" })); el.data = { ...DATA, objects: [{ object_type: "device", object_id: "d", name: "D" }, ...objects] };
+  const point = (n, integ, reason = "not_provided") => ({ id: `entity:s.${n}`, oid: `s.${n}`, type: "entity", name: `S${n}`, integ, reason });
+  const rows = el.cleanupByDevice([point(1, "hue"), point(2, "hue"), point(3, "mqtt"), point(4, "hue", "unavailable")]);
+  assert.equal(JSON.stringify(rows.map(r => [r.integ, r.members?.length || 1])), '[["hue",2],["mqtt",1],["hue",1]]');
+  assert.equal(JSON.stringify(el._devPicks), '{"hue:d":["s.1","s.2"]}');
+});
+
+test("a part of an entry without a text has no heading", () => {
+  const { el } = panel("en"); el.prefs.pages = "new"; el.lv = {}; el.data = { ...DATA };
+  const html = means => { el.wlOpen = "a"; return el.worklist({ id: "persons", title: "T", items: [{ id: "a", level: "good", name: "A", icon: "", line: "", detail: () => ({ what: "fine", means }) }] }); };
+  const count = means => (html(means).match(/class="fxq"/g) || []).length;
+  assert.equal(count(["", ""]), count("")); assert.equal(count(["", "x"]), count("") + 1);
 });

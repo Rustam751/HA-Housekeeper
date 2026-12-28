@@ -69,7 +69,7 @@ class FcInfoMixin {
     let state = "";
     if (cause?.kind === "integration_down") state = [cause.state ? this.t("causeState", { state: cause.state }) : "", cause.error || "", this.logLine(cause.log)].filter(Boolean).join(" · ");
     else if (this.oftenFor(f)) { const w = this.oftenWindow(this.oftenFor(f).info); state = w ? this.t("oftenChipAt", w) : this.t("oftenChip"); }
-    else if (obj?.object_type === "entity" && typeof obj.state === "string") state = obj.state;
+    else if (obj?.object_type === "entity" && typeof obj.state === "string") state = this.shownState(obj);
     // What hangs on it: the follow-ups and what uses it; nothing is an answer as well.
     const followers = cause ? this.causeTotal(cause) : 0, uses = ["automation", "script", "dashboard"].filter(k => cause?.consumers?.[k]).map(k => this.tCount(`causeUses_${k}`, cause.consumers[k]));
     // Only real use counts: that a device or an integration provides an entity is not somebody using it.

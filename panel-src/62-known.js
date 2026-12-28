@@ -51,7 +51,7 @@ class KnownMixin {
     const finding = this.data.findings.find(f => this.findingKey(f) === key);
     this.ensureExposure();
     const out = [];
-    if (item.state !== null && item.state !== undefined) out.push(this.knownLine("mute", t("knownRunning"), this.esc(item.unit ? `${item.state} ${item.unit}` : item.state)));
+    if (item.state !== null && item.state !== undefined) out.push(this.knownLine("mute", t("knownRunning"), this.esc(item.unit && !this.isPlace(item) ? `${item.state} ${item.unit}` : this.shownState(item))));
     out.push(this.knownWhen("propLastChanged", item.last_changed), this.knownWhen("propLastReported", item.last_changed ? item.last_reported || item.last_updated : ""), this.knownWhen("since", item.status_since));
     const expo = this.exposure;
     if (expo && !this.exposureError) {

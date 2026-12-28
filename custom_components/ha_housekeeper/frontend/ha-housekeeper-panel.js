@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"6ed2690a1b"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"e34f073c9b"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"de78a28d70"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"c12d2d9d67"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"f4efe53781"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"975be3c04a"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"87e2218a6e"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"0650d35125"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"962bf833c5"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"f1af709a77"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"52372ebdf1"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"54bee64d78"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"934e24e66a"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"40380bd4ee"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"848032fc88"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"f9d8036617"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"7611206fb5"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"9561e5bf58"}];
 
 const TEXT = {
   de: {
@@ -6537,19 +6537,19 @@ class CleanupNewMixin {
     });
   }
 
-  // Several entities of one device stand in one row, which picks them together.
+  // Several entities of one device and one integration stand in one row, which picks them together: a filter by integration then holds.
   cleanupByDevice(points) {
     const by = new Map();
     this._devPicks = {};
-    for (const item of points) { const o = item.type === "entity" && this.findObject(item.id), dev = o?.device_id && this.findObject(`device:${o.device_id}`); if (dev) by.set(dev, [...(by.get(dev) || []), item]); }
+    for (const item of points) { const o = item.type === "entity" && item.reason === "not_provided" && this.findObject(item.id), dev = o?.device_id && this.findObject(`device:${o.device_id}`); if (dev) { const key = `${item.integ}:${dev.object_id}`; (by.get(key) || by.set(key, { dev, items: [] }).get(key)).items.push(item); } }
     const rows = new Map(points.map(item => [item, item]));
-    for (const [dev, items] of by) if (items.length > 1) {
-      const key = this.objectKey(dev), [first, ...rest] = items, ids = items.map(item => item.oid), id = `all:${dev.object_id}`; // the device itself may be a point, too
-      this._devPicks[key] = ids;
+    for (const [pick, { dev, items }] of by) if (items.length > 1) {
+      const key = this.objectKey(dev), [first, ...rest] = items, ids = items.map(item => item.oid), id = `all:${pick}`; // the device itself may be a point, too
+      this._devPicks[pick] = ids;
       rest.forEach(item => rows.delete(item));
       rows.set(first, {
         ...first, id, members: items, name: dev.name || dev.object_id, icon: "mdi:devices", object: key, search: [dev.name, dev.manufacturer, dev.model, ...items.map(item => item.search)].filter(Boolean).join(" "),
-        line: this.esc([first.integ === "–" ? "" : first.integ, this.tCount("deviceEntities", items.length)].filter(Boolean).join(" · ")), box: this.deviceRowBox(key),
+        line: this.esc([first.integ === "–" ? "" : first.integ, this.tCount("deviceEntities", items.length)].filter(Boolean).join(" · ")), box: this.deviceRowBox(pick),
         menu: () => this.rowMenuHtml([["mdi:open-in-new", "hiddenObjectOpen", `data-object="${this.esc(key)}"`]]),
         detail: () => ({
           what: this.t("cuDeviceGone", { n: this.formatNumber(items.length) }), means: this.t("cunMeansRemove"),
@@ -6664,7 +6664,7 @@ class CleanupNewMixin {
   }
 
   bindCleanupNew(root) {
-    root.querySelectorAll("[data-cu-do]").forEach(el => el.onclick = () => { const [id, kind] = el.dataset.cuDo.split("|"), all = this.cleanupPoints(), item = all.find(x => x.id === id), many = id.startsWith("all:") && this._devPicks?.[`device:${id.slice(4)}`]; if (many) this.createPlan(all.filter(x => many.includes(x.oid))); else if (item) this.createPlan([{ ...item, kind: kind || item.kind }]); });
+    root.querySelectorAll("[data-cu-do]").forEach(el => el.onclick = () => { const [id, kind] = el.dataset.cuDo.split("|"), all = this.cleanupPoints(), item = all.find(x => x.id === id), many = id.startsWith("all:") && this._devPicks?.[id.slice(4)]; if (many) this.createPlan(all.filter(x => many.includes(x.oid))); else if (item) this.createPlan([{ ...item, kind: kind || item.kind }]); });
     root.querySelectorAll("[data-cu-make]").forEach(el => el.onclick = () => this.cleanupMake(el.dataset.cuMake));
   }
 }
@@ -9705,7 +9705,7 @@ class DiagnosisMixin {
         rows.push(this.check(t("runtimeState"), item.disabled_by ? "mute" : "red", t("noState"), item.disabled_by ? t("notExpected") : t("missing")));
       } else if (state === "unavailable") rows.push(this.check(t("runtimeState"), "red", state, t("unavailable")));
       else if (state === "unknown") rows.push(this.check(t("runtimeState"), "violet", state, t("unknown")));
-      else rows.push(this.check(t("runtimeState"), "ok", item.unit ? `${state} ${item.unit}` : state, t("available")));
+      else rows.push(this.check(t("runtimeState"), "ok", item.unit && !this.isPlace(item) ? `${state} ${item.unit}` : this.shownState(item), t("available")));
 
       const stable = this.stabilityOf(item);
       if (stable?.info) {
@@ -10075,19 +10075,39 @@ Object.assign(TEXT.en, { helperSource: "Source of the helper" });
 // ObjectPageMixin: the overview of an object. One statement says how it stands (with its cause, the next step and the
 // buttons), below it what uses it or what it holds, beside it the details. Mixed into the panel in 99-register.js.
 Object.assign(TEXT.de, {
-  opValue: "Wert",
+  opValue: "Wert", opPlaceHidden: "Standort, wird nicht gezeigt",
+  opAttrsHidden: "{n} Attribute sind verborgen, weil sie einen Standort oder Zugangsdaten enthalten können.", opAttrsHidden1: "1 Attribut ist verborgen, weil es einen Standort oder Zugangsdaten enthalten kann.",
   opFine: "Alles in Ordnung", opGone: "{id} gibt es nicht mehr", opNoIntegration: "Kein Zustand, weil die Integration nicht läuft", opWaits: "Wartet auf die Integration", opMeans: "Was heißt das?", opDo: "Was tun?",
   opAffected: "Betroffen", opVia: "über {names}", opInArea: "In diesem Bereich", opAreaDirect: "Ohne die Geräte und Entitäten darin", opShowEntry: "Integration ansehen", opCard: "Karte {n}", opAttrs: "Attribute", opCopyJson: "Als JSON kopieren", opDiagram: "Als Diagramm", opRemoveHa: "In Home Assistant löschen", opOffFirst: "Zuerst deaktivieren und abwarten", opOffFirstX: "So siehst du, ob doch etwas fehlt.", opAreaStay: "Sie haben danach keinen Bereich mehr.", opHistAll: "Alle", opHistNoticed: "Bemerkt", opHistPlans: "Pläne",
 });
 Object.assign(TEXT.en, {
-  opValue: "Value",
+  opValue: "Value", opPlaceHidden: "Location, not shown",
+  opAttrsHidden: "{n} attributes are hidden because they may hold a location or credentials.", opAttrsHidden1: "1 attribute is hidden because it may hold a location or credentials.",
   opFine: "Everything is fine", opGone: "{id} no longer exists", opNoIntegration: "No state, because the integration is not running", opWaits: "Waiting for the integration", opMeans: "What does it mean?", opDo: "What to do?",
   opAffected: "Affected", opVia: "through {names}", opInArea: "In this area", opAreaDirect: "Without the devices and entities in it", opShowEntry: "Show integration", opCard: "Card {n}", opAttrs: "Attributes", opCopyJson: "Copy as JSON", opDiagram: "As a diagram", opRemoveHa: "Delete it in Home Assistant", opOffFirst: "Disable it first and wait", opOffFirstX: "This shows whether something is missing after all.", opAreaStay: "They have no area afterwards.", opHistAll: "All", opHistNoticed: "Noticed", opHistPlans: "Plans",
 });
 
 const OP_ICON = { ok: "mdi:check", warn: "mdi:alert-circle", red: "mdi:alert-outline", mute: "mdi:minus-circle", violet: "mdi:help-circle" };
 
+// Where somebody is stays out of the panel, and so do tokens: the entities whose state is a place, and the attributes that carry one.
+const PLACE_ENTITY = /^(person|device_tracker|zone|geo_location)\.|geocoded|_gps(_|$)|(^|[._])(latitude|longitude|geolocation|breitengrad|laengengrad)(_|$)|_(location|standort|adresse|street_address|home_address)$/;
+const PLACE_ATTR = /latitude|longitude|altitude|gps|location|geocod|coordinate|^(?!.*(ip|mac)_?address).*address|^(in_)?zones?$/i;
+const TOKEN_ATTR = /token|passw|secret|credential|api_?key|access_?key|private_?key|auth_?sig/i;
+const TOKEN_VALUE = /[?&](access_)?(token|authsig|api_?key)=/i;
+const PLACE_SAFE_ATTRS = new Set(["friendly_name", "icon", "device_class", "state_class", "unit_of_measurement", "source_type", "battery", "battery_level", "supported_features", "restored", "editable"]); // all that is shown of an entity that is a place
+
 class ObjectPageMixin {
+  isPlace(o) { return PLACE_ENTITY.test(o.object_id) || o.platform === "proximity" || ["latitude", "longitude"].some(k => k in (o.attributes || {})); }
+
+  // The state as it may be shown: of a place only that it is away or unknown.
+  shownState(o) { return this.isPlace(o) && !["unavailable", "unknown", null, undefined, ""].includes(o.state) ? this.t("opPlaceHidden") : o.state; }
+
+  // The attributes as they may be shown, also inside of nested ones.
+  shownAttributes(o) {
+    const place = this.isPlace(o), secret = (k, v) => PLACE_ATTR.test(k) || TOKEN_ATTR.test(k) || (typeof v === "string" ? TOKEN_VALUE.test(v) : v !== null && typeof v === "object" && Object.entries(v).some(([key, value]) => secret(key, value)));
+    return Object.fromEntries(Object.entries(o.attributes || {}).filter(([k, v]) => (!place || PLACE_SAFE_ATTRS.has(k)) && !secret(k, v)));
+  }
+
   // "actions[0].target" as "Action 1", a place in a dashboard as "Card 2"; anything else as it is written.
   spotName(location) {
     const text = String(location || "");
@@ -10202,17 +10222,17 @@ class ObjectPageMixin {
 
   // The entities of a device with what they say right now; from six on with search, filter and sort.
   deviceEntities(id) {
-    const list = this.data.objects.filter(o => o.object_type === "entity" && o.device_id === id), said = o => (["unavailable", "unknown", null, undefined, ""].includes(o.state) ? "" : `${o.state}${o.unit ? ` ${o.unit}` : ""}`);
+    const list = this.data.objects.filter(o => o.object_type === "entity" && o.device_id === id), said = o => (["unavailable", "unknown", null, undefined, ""].includes(o.state) || this.isPlace(o) ? "" : `${o.state}${o.unit ? ` ${o.unit}` : ""}`);
     if (!list.length) return "";
     const rows = list.map(o => ({ key: `entity:${o.object_id}`, type: "entity", name: o.name || o.object_id, sub: o.object_id, tone: this.tone(o.status), state: o.status, stateLabel: this.statusLabel(o.status), pill: this.pill(o.status), value: said(o), used: this.usedNote(`entity:${o.object_id}`) }));
     const extras = [{ key: "value", label: "opValue", get: r => r.value, cell: r => (r.value ? this.esc(r.value) : '<span class="muted novalue">–</span>') }, { key: "used", label: "usageCol", get: r => r.used, cell: r => `<span class="muted">${this.esc(r.used)}</span>` }];
     return `<section class="panel duse dents"><div class="panelhead"><h2>${this.t("propEntities")} (${this.formatNumber(list.length)})</h2></div>${this.objectTable(`members-${id}`, rows, { extras, menu: true, stripe: true, sort: "status" })}</section>`;
   }
 
-  // Without the technical details the attributes stand folded at the end. Never where somebody is.
+  // Without the technical details the attributes stand folded at the end.
   plainAttributes(item) {
-    if (this.showTech() || !Object.keys(item.attributes || {}).length || /^(person|device_tracker|zone)\./.test(item.object_id)) return "";
-    return `<section class="panel">${this.fold("op_attrs", { title: this.t("opAttrs"), count: this.formatNumber(Object.keys(item.attributes).length) }, this.attributesList(item), false)}</section>`;
+    if (this.showTech() || !Object.keys(this.shownAttributes(item)).length) return "";
+    return `<section class="panel">${this.fold("op_attrs", { title: this.t("opAttrs"), count: this.formatNumber(Object.keys(this.shownAttributes(item)).length) }, this.attributesList(item), false)}</section>`;
   }
 
   // The lists below the statement: what a device, an integration or an area holds, and what uses the object.
@@ -10239,13 +10259,14 @@ class ObjectPageMixin {
 
   // The attributes as a table; the JSON goes to the clipboard.
   attributesCard(item) {
-    const n = Object.keys(item.attributes || {}).length;
-    if (!n) return "";
-    return `<section class="panel dside"><div class="panelhead"><h2>${this.t("opAttrs")} (${this.formatNumber(n)})</h2><button type="button" class="btn" data-copy-id="${this.esc(JSON.stringify(item.attributes, null, 2))}"><ha-icon icon="mdi:content-copy"></ha-icon>${this.t("opCopyJson")}</button></div>${this.attributesList(item)}</section>`;
+    if (!Object.keys(item.attributes || {}).length) return "";
+    const shown = this.shownAttributes(item), n = Object.keys(shown).length;
+    return `<section class="panel dside"><div class="panelhead"><h2>${this.t("opAttrs")} (${this.formatNumber(n)})</h2><button type="button" class="btn" data-copy-id="${this.esc(JSON.stringify(shown, null, 2))}"><ha-icon icon="mdi:content-copy"></ha-icon>${this.t("opCopyJson")}</button></div>${this.attributesList(item)}</section>`;
   }
   attributesList(item) {
     const show = v => (v !== null && typeof v === "object" ? JSON.stringify(v) : String(v));
-    return `<dl class="wlfacts">${Object.entries(item.attributes || {}).map(([k, v]) => `<dt>${this.esc(k)}</dt><dd><code>${this.esc(show(v))}</code></dd>`).join("")}</dl>`;
+    const shown = Object.entries(this.shownAttributes(item)), hidden = Object.keys(item.attributes || {}).length - shown.length;
+    return `<dl class="wlfacts">${shown.map(([k, v]) => `<dt>${this.esc(k)}</dt><dd><code>${this.esc(show(v))}</code></dd>`).join("")}</dl>${hidden ? `<p class="factnote">${this.tCount("opAttrsHidden", hidden)}</p>` : ""}`;
   }
 
   overviewPanel(item, key) {
@@ -15198,7 +15219,7 @@ class WorklistMixin {
     const close = mode === "split" ? `<button type="button" class="iconbtn" data-wl-close aria-label="${this.esc(this.t("close"))}" title="${this.esc(this.t("close"))}"><ha-icon icon="mdi:close"></ha-icon></button>` : "";
     const back = mode === "single" ? `<button type="button" class="btn" data-wl-close><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t(p.id)}</button>` : "";
     const head = `<div class="fxdh">${back}<span>${this.t("fxPos", { n: this.formatNumber(at + 1), m: this.formatNumber(items.length) })}</span><span class="fxnav">${nav(-1, "mdi:chevron-up", "wlPrev", at <= 0)}${nav(1, "mdi:chevron-down", "wlNext", at >= items.length - 1)}${this.wlMade(item.menu)}${close}</span></div>`;
-    const sect = (label, text) => (text ? `<div class="fxq"><h3>${this.t(label)}</h3>${[].concat(text).filter(Boolean).map(x => `<p>${x}</p>`).join("")}</div>` : "");
+    const sect = (label, text) => ([].concat(text).some(Boolean) ? `<div class="fxq"><h3>${this.t(label)}</h3>${[].concat(text).filter(Boolean).map(x => `<p>${x}</p>`).join("")}</div>` : "");
     const facts = (item.facts || []).filter(f => f && f[1] !== "" && f[1] !== null && f[1] !== undefined);
     const list = facts.length ? `<div class="fxq"><h3>${this.t("wlFacts")}</h3><dl class="wlfacts">${facts.map(([a, b, bad]) => `<dt>${this.esc(a)}</dt><dd${bad ? ' class="bad"' : ""}>${b}</dd>`).join("")}</dl></div>` : "";
     const figure = item.figure ?? [item.value, item.unit].filter(Boolean).join(" ");
@@ -24652,7 +24673,7 @@ class KnownMixin {
     const finding = this.data.findings.find(f => this.findingKey(f) === key);
     this.ensureExposure();
     const out = [];
-    if (item.state !== null && item.state !== undefined) out.push(this.knownLine("mute", t("knownRunning"), this.esc(item.unit ? `${item.state} ${item.unit}` : item.state)));
+    if (item.state !== null && item.state !== undefined) out.push(this.knownLine("mute", t("knownRunning"), this.esc(item.unit && !this.isPlace(item) ? `${item.state} ${item.unit}` : this.shownState(item))));
     out.push(this.knownWhen("propLastChanged", item.last_changed), this.knownWhen("propLastReported", item.last_changed ? item.last_reported || item.last_updated : ""), this.knownWhen("since", item.status_since));
     const expo = this.exposure;
     if (expo && !this.exposureError) {
@@ -37013,7 +37034,7 @@ class FcInfoMixin {
     let state = "";
     if (cause?.kind === "integration_down") state = [cause.state ? this.t("causeState", { state: cause.state }) : "", cause.error || "", this.logLine(cause.log)].filter(Boolean).join(" · ");
     else if (this.oftenFor(f)) { const w = this.oftenWindow(this.oftenFor(f).info); state = w ? this.t("oftenChipAt", w) : this.t("oftenChip"); }
-    else if (obj?.object_type === "entity" && typeof obj.state === "string") state = obj.state;
+    else if (obj?.object_type === "entity" && typeof obj.state === "string") state = this.shownState(obj);
     // What hangs on it: the follow-ups and what uses it; nothing is an answer as well.
     const followers = cause ? this.causeTotal(cause) : 0, uses = ["automation", "script", "dashboard"].filter(k => cause?.consumers?.[k]).map(k => this.tCount(`causeUses_${k}`, cause.consumers[k]));
     // Only real use counts: that a device or an integration provides an entity is not somebody using it.

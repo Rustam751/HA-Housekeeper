@@ -10593,5 +10593,8 @@
 "dnPurgeHint": "Tam môžeš hneď spustiť „recorder.purge“. Housekeeper tu nič nemaže.",
 "dnGrowPurge": "Od {date} sa stará história nemaže. Databáza preto pravdepodobne rastie rýchlejšie.",
 "dnGrowPurgeLine": "Pravdepodobne preto, že sa stará história nemaže",
-"cunSub1": "Preč môže ísť hneď: {a}, najprv vypnúť: {b}."
+"cunSub1": "Preč môže ísť hneď: {a}, najprv vypnúť: {b}.",
+"opPlaceHidden": "Poloha, nezobrazuje sa",
+"opAttrsHidden": "Skryté atribúty, ktoré môžu obsahovať polohu alebo prihlasovacie údaje: {n}.",
+"opAttrsHidden1": "1 atribút je skrytý, pretože môže obsahovať polohu alebo prihlasovacie údaje."
 }

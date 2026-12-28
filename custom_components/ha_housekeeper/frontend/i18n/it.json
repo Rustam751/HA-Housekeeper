@@ -9929,5 +9929,8 @@
 "dnPurgeHint": "Lì puoi avviare subito “recorder.purge”. Housekeeper qui non elimina nulla.",
 "dnGrowPurge": "Dal {date} la cronologia vecchia non viene eliminata. Probabilmente per questo il database cresce più in fretta.",
 "dnGrowPurgeLine": "Probabilmente perché la cronologia vecchia non viene eliminata",
-"cunSub1": "{a} da rimuovere già ora, {b} da disattivare prima."
+"cunSub1": "{a} da rimuovere già ora, {b} da disattivare prima.",
+"opPlaceHidden": "Posizione, non mostrata",
+"opAttrsHidden": "{n} attributi sono nascosti perché possono contenere una posizione o credenziali.",
+"opAttrsHidden1": "1 attributo è nascosto perché può contenere una posizione o credenziali."
 }

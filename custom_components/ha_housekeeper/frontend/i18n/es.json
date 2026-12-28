@@ -9929,5 +9929,8 @@
 "dnPurgeHint": "Allí puedes iniciar «recorder.purge» de inmediato. Housekeeper no borra nada aquí.",
 "dnGrowPurge": "Desde el {date} no se borra el historial antiguo. Probablemente por eso la base de datos crece más rápido.",
 "dnGrowPurgeLine": "Probablemente porque no se borra el historial antiguo",
-"cunSub1": "{a} para eliminar ya, {b} para desactivar primero."
+"cunSub1": "{a} para eliminar ya, {b} para desactivar primero.",
+"opPlaceHidden": "Ubicación, no se muestra",
+"opAttrsHidden": "{n} atributos están ocultos porque pueden contener una ubicación o credenciales.",
+"opAttrsHidden1": "1 atributo está oculto porque puede contener una ubicación o credenciales."
 }

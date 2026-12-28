@@ -57,19 +57,19 @@ class CleanupNewMixin {
     });
   }
 
-  // Several entities of one device stand in one row, which picks them together.
+  // Several entities of one device and one integration stand in one row, which picks them together: a filter by integration then holds.
   cleanupByDevice(points) {
     const by = new Map();
     this._devPicks = {};
-    for (const item of points) { const o = item.type === "entity" && this.findObject(item.id), dev = o?.device_id && this.findObject(`device:${o.device_id}`); if (dev) by.set(dev, [...(by.get(dev) || []), item]); }
+    for (const item of points) { const o = item.type === "entity" && item.reason === "not_provided" && this.findObject(item.id), dev = o?.device_id && this.findObject(`device:${o.device_id}`); if (dev) { const key = `${item.integ}:${dev.object_id}`; (by.get(key) || by.set(key, { dev, items: [] }).get(key)).items.push(item); } }
     const rows = new Map(points.map(item => [item, item]));
-    for (const [dev, items] of by) if (items.length > 1) {
-      const key = this.objectKey(dev), [first, ...rest] = items, ids = items.map(item => item.oid), id = `all:${dev.object_id}`; // the device itself may be a point, too
-      this._devPicks[key] = ids;
+    for (const [pick, { dev, items }] of by) if (items.length > 1) {
+      const key = this.objectKey(dev), [first, ...rest] = items, ids = items.map(item => item.oid), id = `all:${pick}`; // the device itself may be a point, too
+      this._devPicks[pick] = ids;
       rest.forEach(item => rows.delete(item));
       rows.set(first, {
         ...first, id, members: items, name: dev.name || dev.object_id, icon: "mdi:devices", object: key, search: [dev.name, dev.manufacturer, dev.model, ...items.map(item => item.search)].filter(Boolean).join(" "),
-        line: this.esc([first.integ === "–" ? "" : first.integ, this.tCount("deviceEntities", items.length)].filter(Boolean).join(" · ")), box: this.deviceRowBox(key),
+        line: this.esc([first.integ === "–" ? "" : first.integ, this.tCount("deviceEntities", items.length)].filter(Boolean).join(" · ")), box: this.deviceRowBox(pick),
         menu: () => this.rowMenuHtml([["mdi:open-in-new", "hiddenObjectOpen", `data-object="${this.esc(key)}"`]]),
         detail: () => ({
           what: this.t("cuDeviceGone", { n: this.formatNumber(items.length) }), means: this.t("cunMeansRemove"),
@@ -184,7 +184,7 @@ class CleanupNewMixin {
   }
 
   bindCleanupNew(root) {
-    root.querySelectorAll("[data-cu-do]").forEach(el => el.onclick = () => { const [id, kind] = el.dataset.cuDo.split("|"), all = this.cleanupPoints(), item = all.find(x => x.id === id), many = id.startsWith("all:") && this._devPicks?.[`device:${id.slice(4)}`]; if (many) this.createPlan(all.filter(x => many.includes(x.oid))); else if (item) this.createPlan([{ ...item, kind: kind || item.kind }]); });
+    root.querySelectorAll("[data-cu-do]").forEach(el => el.onclick = () => { const [id, kind] = el.dataset.cuDo.split("|"), all = this.cleanupPoints(), item = all.find(x => x.id === id), many = id.startsWith("all:") && this._devPicks?.[id.slice(4)]; if (many) this.createPlan(all.filter(x => many.includes(x.oid))); else if (item) this.createPlan([{ ...item, kind: kind || item.kind }]); });
     root.querySelectorAll("[data-cu-make]").forEach(el => el.onclick = () => this.cleanupMake(el.dataset.cuMake));
   }
 }

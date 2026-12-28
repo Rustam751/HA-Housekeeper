@@ -188,7 +188,7 @@ class WorklistMixin {
     const close = mode === "split" ? `<button type="button" class="iconbtn" data-wl-close aria-label="${this.esc(this.t("close"))}" title="${this.esc(this.t("close"))}"><ha-icon icon="mdi:close"></ha-icon></button>` : "";
     const back = mode === "single" ? `<button type="button" class="btn" data-wl-close><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t(p.id)}</button>` : "";
     const head = `<div class="fxdh">${back}<span>${this.t("fxPos", { n: this.formatNumber(at + 1), m: this.formatNumber(items.length) })}</span><span class="fxnav">${nav(-1, "mdi:chevron-up", "wlPrev", at <= 0)}${nav(1, "mdi:chevron-down", "wlNext", at >= items.length - 1)}${this.wlMade(item.menu)}${close}</span></div>`;
-    const sect = (label, text) => (text ? `<div class="fxq"><h3>${this.t(label)}</h3>${[].concat(text).filter(Boolean).map(x => `<p>${x}</p>`).join("")}</div>` : "");
+    const sect = (label, text) => ([].concat(text).some(Boolean) ? `<div class="fxq"><h3>${this.t(label)}</h3>${[].concat(text).filter(Boolean).map(x => `<p>${x}</p>`).join("")}</div>` : "");
     const facts = (item.facts || []).filter(f => f && f[1] !== "" && f[1] !== null && f[1] !== undefined);
     const list = facts.length ? `<div class="fxq"><h3>${this.t("wlFacts")}</h3><dl class="wlfacts">${facts.map(([a, b, bad]) => `<dt>${this.esc(a)}</dt><dd${bad ? ' class="bad"' : ""}>${b}</dd>`).join("")}</dl></div>` : "";
     const figure = item.figure ?? [item.value, item.unit].filter(Boolean).join(" ");
