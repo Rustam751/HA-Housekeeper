@@ -14941,3 +14941,10 @@ test("the rebuilt pages keep the details the classic ones had", () => {
   assert.match(el.graphNode(node, "uses"), /Trigger 1, Action 2/);
   const off = el.secPoints({ entries: [{ entry_id: "a", domain: "x", title: "X", disabled: true, fields: [{ kind: "password", key: "password", set: false }] }] })[0]; assert.ok(off.level === "good" && off.line.startsWith("Switched off"));
 });
+
+test("the line under cleanup speaks of one thing in the singular", () => {
+  const { el } = panel("de"); el.prefs.pages = "new"; el.lv = {}; el.data = { ...DATA };
+  const line = steps => { let sub = ""; el.cleanupPoints = () => steps.map((step, i) => ({ id: `p${i}`, step, name: `P${i}`, reason: "unavailable" })); el.worklist = page => { sub = page.sub; return ""; }; el.cleanupViewNew(); return sub; };
+  assert.equal(line(["remove", "disable", "disable"]), "1 kann jetzt weg, 2 zuerst deaktivieren.");
+  assert.equal(line(["remove", "remove"]), "2 können jetzt weg, 0 zuerst deaktivieren.");
+});

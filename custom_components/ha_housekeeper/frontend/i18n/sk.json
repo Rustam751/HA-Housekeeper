@@ -10592,5 +10592,6 @@
 "dnPurgeOpen": "Otvoriť akcie v Home Assistante",
 "dnPurgeHint": "Tam môžeš hneď spustiť „recorder.purge“. Housekeeper tu nič nemaže.",
 "dnGrowPurge": "Od {date} sa stará história nemaže. Databáza preto pravdepodobne rastie rýchlejšie.",
-"dnGrowPurgeLine": "Pravdepodobne preto, že sa stará história nemaže"
+"dnGrowPurgeLine": "Pravdepodobne preto, že sa stará história nemaže",
+"cunSub1": "Preč môže ísť hneď: {a}, najprv vypnúť: {b}."
 }

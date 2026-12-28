@@ -9928,5 +9928,6 @@
 "dnPurgeOpen": "在 Home Assistant 中打开动作",
 "dnPurgeHint": "你可以在那里立即启动“recorder.purge”。Housekeeper 不会在这里删除任何内容。",
 "dnGrowPurge": "自 {date} 起，旧历史没有被删除。数据库可能因此增长得更快。",
-"dnGrowPurgeLine": "可能是因为旧历史没有被删除"
+"dnGrowPurgeLine": "可能是因为旧历史没有被删除",
+"cunSub1": "{a} 个现在可以移除，{b} 个需先禁用。"
 }

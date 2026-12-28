@@ -9928,5 +9928,6 @@
 "dnPurgeOpen": "Apri le azioni in Home Assistant",
 "dnPurgeHint": "Lì puoi avviare subito “recorder.purge”. Housekeeper qui non elimina nulla.",
 "dnGrowPurge": "Dal {date} la cronologia vecchia non viene eliminata. Probabilmente per questo il database cresce più in fretta.",
-"dnGrowPurgeLine": "Probabilmente perché la cronologia vecchia non viene eliminata"
+"dnGrowPurgeLine": "Probabilmente perché la cronologia vecchia non viene eliminata",
+"cunSub1": "{a} da rimuovere già ora, {b} da disattivare prima."
 }

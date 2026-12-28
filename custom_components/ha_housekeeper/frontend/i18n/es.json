@@ -9928,5 +9928,6 @@
 "dnPurgeOpen": "Abrir las acciones en Home Assistant",
 "dnPurgeHint": "Allí puedes iniciar «recorder.purge» de inmediato. Housekeeper no borra nada aquí.",
 "dnGrowPurge": "Desde el {date} no se borra el historial antiguo. Probablemente por eso la base de datos crece más rápido.",
-"dnGrowPurgeLine": "Probablemente porque no se borra el historial antiguo"
+"dnGrowPurgeLine": "Probablemente porque no se borra el historial antiguo",
+"cunSub1": "{a} para eliminar ya, {b} para desactivar primero."
 }
