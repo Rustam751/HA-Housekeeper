@@ -55,7 +55,7 @@
   - Bereinigen: eine Liste mit dem nächsten Schritt, vom Deaktivieren über die Quarantäne bis zum Entfernen.
   - Reparieren: was gefunden wurde, jeweils mit dem passenden Werkzeug.
   - Journal: in Worten, was ein Plan getan hat, und vorn, was auf dich wartet.
-  - Ausnahmeregeln: Regeln, Entscheidungen und Objekt-Notizen in einer Liste, zuerst was du prüfen wolltest.
+  - Ausnahmeregeln: Regeln, Entscheidungen und Objekt-Notizen in einer Liste, zuerst was du prüfen wolltest; die Regeln für den Urlaub stehen auch beim Urlaubsmodus.
 - **Inventar, Apps & Integrationen, Abhängigkeiten:** ebenso neu aufgebaut.
   - Inventar: Ring, Typentabelle und Liste bleiben. Eine Zeile öffnet sich daneben und sagt, woher ein Objekt kommt und wer es nutzt. Neu ist der Filter nach Bereich.
   - Apps & Integrationen: „Zu tun“ sammelt aus allen vier Arten, was nicht läuft, einen Blick braucht oder ein Update hat. Eine Kachel öffnet ihre Liste, mit Spalten für Version, Geräte und Größe.

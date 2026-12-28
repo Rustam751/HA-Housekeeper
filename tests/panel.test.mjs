@@ -14215,6 +14215,9 @@ test("every way into the exceptions lands at its part and keeps what was typed",
   const go = tab => { el.vacOpen = false; el.viewTab = { exceptions: tab }; return el.exceptionsView(); }, kinds = html => [...new Set(rows(html).map(id => id.split(":")[0]))].join();
   assert.equal(kinds(go("rules")), "rule"); assert.equal(kinds(go("findings")), "decision"); assert.equal(kinds(go("objects")), "mark");
   assert.match(go("vacation"), /data-vac-form/); assert.equal(el.vacOpen, true); assert.equal(el.wlOn(), false);
+  // Its rules stand below, with a way to a new one; the form leads back here.
+  assert.match(el.exceptionsView(), /data-exc-edit="trip"/); assert.match(el.exceptionsView(), /data-exc-new="vacation"/);
+  el.openException("", "vacation"); assert.match(el.exceptionsView(), /data-exc-form/); el.excForm = null; assert.match(el.exceptionsView(), /data-vac-form/);
   // New data arrive while something is typed.
   el.vacForm.entity = "switch.typed"; el.data = { ...el.data }; el._rev++; assert.match(el.exceptionsView(), /value="switch\.typed"/);
   const close = { dataset: {} }; shadow.querySelectorAll = q => (q === "[data-vac-close]" ? [close] : []); el.bindExceptions(shadow); close.onclick(); assert.ok(rows(el.exceptionsView()).length > 5, "the whole list is back"); assert.equal(el.vacForm, null);
