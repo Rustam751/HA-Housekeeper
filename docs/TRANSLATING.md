@@ -10,11 +10,11 @@ German and English are the source languages and live in the code. Every other la
 | Notifications, logbook, audit report | `custom_components/ha_housekeeper/locales/<code>.json` | the `en` entries of the text tables in the Python files |
 | The list of languages | `custom_components/ha_housekeeper/languages.json` | |
 
-A text that is missing shows in English, so a translation can start small and grow.
+A text that is missing shows in English, so a translation can start small and grow. `translations/<code>.json` alone is a valid start, as with Turkish: setup, entities and services are translated, the panel stays in English, and the language needs no entry in `languages.json` yet.
 
 ## Rules
 
-- **Address the user informally** ("du" in German): tu in French, Italian and Portuguese, tú in Spanish, ty in Slovak, je in Dutch, ты in Russian, 你 in Chinese. Imperatives follow ("Verifica", "Нажми"). Texts about an object ("its triggers") stay in the third person.
+- **Address the user informally** ("du" in German): tu in French, Italian and Portuguese, tú in Spanish, ty in Slovak, je in Dutch, ты in Russian, εσύ in Greek, sen in Turkish, 你 in Chinese. Imperatives follow ("Verifica", "Нажми"). Texts about an object ("its triggers") stay in the third person.
 - Keep every `{placeholder}`, markdown link, `` `code` `` and symbol exactly. A translation may use fewer placeholders than English, never others.
 - Do not translate product and technical names (Housekeeper, Home Assistant, HACS, Recorder, entity IDs, service names).
 - Texts of a counted noun come as a pair, such as `x_1` and `x_n`. A language with more plural forms writes the `_n` text as an object `{"one": "…", "few": "…", "many": "…", "other": "…"}`; the number that picks the form is `count`, else `n`. `other` is required.

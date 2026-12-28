@@ -73,7 +73,7 @@ Housekeeper combines registry data and the live Home Assistant runtime to provid
 - **Replace references**: one assistant moves references, statistics and IDs from old entities to new ones, helpers included, and moves calls of an action (say, after a new phone) to another one.
 - **Dependencies**: see what an entity, device or automation is connected to, and what would break if you removed it.
 - **Guided cleanup**: preview, explicit confirmation, backup, verification and undo, step by step. Nothing runs on its own.
-- **Maintenance views**: batteries (also in volts), reliability of integrations, recorder load and database, orphaned statistics (with a move to a successor), backup protection, automation runs, start times of Home Assistant and more.
+- **Maintenance views**: batteries (also in volts), reliability of integrations, recorder load and database (also when old history is not deleted), orphaned statistics (with a move to a successor), backup protection, automation runs, start times of Home Assistant and more.
 - **Repair sensor errors**: find wrong values in the statistics (jumps in consumption, meters that dropped for a while, single wrong temperatures), compare the course as it is now and corrected, and repair it with preview, backup and undo.
 - **Persons & accounts**: which account, phones and trackers belong to whom, without the location, with an assistant for a new phone and a checklist for when a person leaves.
 - **Rules & goals**: rules of your own for order, each switched on by itself, with violations over time and goals.
@@ -82,6 +82,7 @@ Housekeeper combines registry data and the live Home Assistant runtime to provid
 - **Exception rules and vacation mode**: leave out objects by area, label, integration or type, or only while a vacation entity or calendar says you are away, so that expected outages stay quiet.
 - **AI access**: programs and AI agents that can call Home Assistant services (for example ha-mcp) read the findings and, if you allow it, mark them in Housekeeper's own list, never in Home Assistant. With one more switch they can prepare plans (to fix a finding, or to replace many entities after a change of integration) that an administrator confirms and runs in the panel. Off by default, with limits, an automatic switch-off, a log of every call and an undo.
 - **Dashboard cards**: ten cards for your own dashboards: house health, batteries with a forecast and a shopping list, home functions, paused integrations, what changed after an update, start time, database, backup, vacation mode, and an overview in tabs. Everybody sees the numbers; the actions are for administrators. A ready-made view is in the [User Guide](docs/USER-GUIDE.md#dashboard-cards).
+- **Message to your phone about safety**: tells you when a smoke detector, leak sensor or lock goes down, or an automation that watches over them does not work, and when it is back. Off by default; it does not replace an alarm.
 - **Changes since the last scan**, sensors, repair hints, a scan button and the service `ha_housekeeper.scan` for your own dashboards and automations and a watch after updates: what stopped working after an update or restart.
 
 ## Quick start
