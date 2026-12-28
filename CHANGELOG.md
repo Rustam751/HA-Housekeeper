@@ -56,6 +56,8 @@
   - Cleanup: six tiles, from disabling through quarantine to removal. Each says how much is waiting and opens its list.
   - Repair: three tiles for wrong values, missing references and silent devices, each with the right tool.
   - Journal: in words what a plan did, with what waits for you first.
+  - Journal, “Removed and deleted”: what can come back and what is gone for good, by month.
+  - Journal, “Activity”: by day, the object first. Beside it stands what runs out soon and what happened by itself.
   - Exception rules: rules, decisions and object notes in one list, first what you wanted to check; the rules for the vacation are also at the vacation mode.
 - **Inventory, apps & integrations, dependencies:** rebuilt in the same way.
   - Inventory: ring, table of types and list stay. A row opens beside them and says where an object comes from and who uses it. New is the filter by area.
@@ -159,6 +161,7 @@
   - The type of a battery is also shown without a recorder, and every file of Housekeeper has a readable name.
   - The yellow number in the menu is easier to read in light mode.
   - Bars for outages and the coloured areas are calmer.
+  - Journal, “Removed and deleted”: the logbook entry can be opened and edited again.
 - **Rating of findings:** what matters is no longer rated too low or hidden.
   - Missing locks, detectors and entities still in use no longer count as unneeded.
   - Leak sensors are no longer hidden for coming and going, and switched-off automations no longer call for “Look now”.

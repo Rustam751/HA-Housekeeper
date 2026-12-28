@@ -56,6 +56,8 @@
   - Bereinigen: sechs Kacheln, vom Deaktivieren über die Quarantäne bis zum Entfernen. Jede sagt, wie viel ansteht, und öffnet ihre Liste.
   - Reparieren: drei Kacheln für falsche Werte, fehlende Verweise und stumme Geräte, jeweils mit dem passenden Werkzeug.
   - Journal: in Worten, was ein Plan getan hat, und vorn, was auf dich wartet.
+  - Journal, „Entfernt und gelöscht“: was sich zurückholen lässt und was endgültig weg ist, nach Monaten.
+  - Journal, „Aktivität“: nach Tagen, zuerst das Objekt. Daneben steht, was bald abläuft und was von selbst passiert ist.
   - Ausnahmeregeln: Regeln, Entscheidungen und Objekt-Notizen in einer Liste, zuerst was du prüfen wolltest; die Regeln für den Urlaub stehen auch beim Urlaubsmodus.
 - **Inventar, Apps & Integrationen, Abhängigkeiten:** ebenso neu aufgebaut.
   - Inventar: Ring, Typentabelle und Liste bleiben. Eine Zeile öffnet sich daneben und sagt, woher ein Objekt kommt und wer es nutzt. Neu ist der Filter nach Bereich.
@@ -159,6 +161,7 @@
   - Der Typ einer Batterie steht auch ohne Recorder da, und jede Datei von Housekeeper hat einen lesbaren Namen.
   - Die gelbe Zahl im Menü ist im hellen Modus besser lesbar.
   - Balken für Ausfälle und die farbigen Flächen sind dezenter.
+  - Journal, „Entfernt und gelöscht“: Der Logbuch-Eintrag lässt sich wieder öffnen und bearbeiten.
 - **Einstufung der Befunde:** Wichtiges wird nicht mehr zu niedrig eingestuft oder versteckt.
   - Fehlende Schlösser, Melder und noch genutzte Entitäten gelten nicht mehr als Überflüssiges.
   - Wassermelder werden nicht mehr ausgeblendet, weil sie kommen und gehen, und ausgeschaltete Automationen rufen nicht mehr „Jetzt ansehen“.
