@@ -34,6 +34,8 @@ Das Ziel ist keine aggressive automatische Bereinigung. Housekeeper hilft zunäc
 
 > **Neu in 2.6:** die Seite „Personen & Konten“ mit einem Assistenten für ein neues Handy, Befunde für Dashboard-Karten, die nicht angezeigt werden können, und für fehlende YAML-Dateien, eine Spalte, die zeigt, wo Integrationen und Karten verwendet werden, und überarbeitete Regeln mit Verstößen über die Zeit. Die Einzelheiten stehen im [Änderungsprotokoll](CHANGELOG.de.md); mach vor dem Update von 1.x ein Backup.
 
+> **Überarbeitete Oberfläche (ab der nächsten Version):** Fast alle Seiten sind neu aufgebaut und zeigen zuerst, was dich braucht. Wenn dir die bisherigen Seiten lieber sind, bringt sie **Einstellungen → Ansicht → Aufbau der Seiten → Klassisch** im Panel zurück. Die Bilder unten zeigen noch die bisherigen Seiten.
+
 ## Einblicke
 
 <p align="center">

@@ -6,6 +6,10 @@
 
 ### New
 
+- **Reworked interface:** nearly all pages are rebuilt and show first what needs you.
+  - An entry opens beside the list and says what is wrong and what you can do.
+  - **You prefer the previous pages?** Settings → View → Page layout → “Classic” brings them all back, the overview and the findings included.
+  - The settings and the detail pages of objects only come in the new form.
 - **Repair sensor errors:** jumps in consumption are now found.
   - Concerns counters whose reading is right, but where Home Assistant counted all of it as new consumption, mostly after a gap.
   - A single wrong temperature or air pressure value (85 °C, for example) is now found too.
@@ -68,7 +72,6 @@
   - The “Database” tab shows how far back the history really goes, and names the likely reason and what you can do.
   - If that makes the database grow faster, the chart says so.
 - **Tiles instead of tabs:** Maintenance, recorder, access & data flow, cleanup and repair show at a glance where something is waiting.
-- **Classic pages:** Under Settings → View, “Classic” brings back all previous pages, the overview and the findings included.
 - **Dutch:** community translation by the-cyberspace.
 - **Turkish:** community translation by aktastarik, for now of the setup, the entities and the services. The panel stays in English.
 - **Rejected automations:** a finding of their own.

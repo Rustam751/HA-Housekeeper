@@ -36,6 +36,8 @@ The goal is not aggressive automatic cleanup. Housekeeper helps you understand w
 
 > **New in 2.6:** the page “Persons & accounts” with an assistant for a new phone, findings for dashboard cards that cannot be shown and for missing YAML files, a column that shows where integrations and cards are used, and reworked rules that show violations over time. See the [changelog](CHANGELOG.md) for details; make a backup before you update from 1.x.
 
+> **Reworked interface (from the next release):** nearly all pages are rebuilt and show first what needs you. If you prefer the previous pages, **Settings → View → Page layout → Classic** in the panel brings them back. The screenshots below still show the previous pages.
+
 ## Screenshots
 
 <p align="center">

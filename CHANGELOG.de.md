@@ -6,6 +6,10 @@
 
 ### Neu
 
+- **Überarbeitete Oberfläche:** Fast alle Seiten sind neu aufgebaut und zeigen zuerst, was dich braucht.
+  - Ein Eintrag öffnet sich neben der Liste und sagt, was los ist und was du tun kannst.
+  - **Lieber die bisherigen Seiten?** Einstellungen → Ansicht → Aufbau der Seiten → „Klassisch“ bringt sie alle zurück, auch die Übersicht und die Befunde.
+  - Die Einstellungen und die Detailseiten der Objekte gibt es nur in der neuen Form.
 - **Sensorfehler bereinigen:** Sprünge im Verbrauch werden jetzt gefunden.
   - Betrifft Zähler, deren Stand stimmt, bei denen Home Assistant aber den ganzen Stand als neuen Verbrauch gezählt hat, meist nach einer Lücke.
   - Ein einzelner falscher Temperatur- oder Luftdruckwert (etwa 85 °C) wird jetzt ebenfalls gefunden.
@@ -68,7 +72,6 @@
   - Der Reiter „Datenbank“ zeigt, wie weit der Verlauf wirklich zurückreicht, nennt den wahrscheinlichen Grund und was du tun kannst.
   - Wächst die Datenbank deshalb schneller, steht das beim Diagramm dabei.
 - **Kacheln statt Reiter:** Wartung, Recorder, Zugriffe & Datenfluss, Bereinigen und Reparieren zeigen auf einen Blick, wo etwas ansteht.
-- **Klassische Seiten:** Unter Einstellungen → Ansicht bringt „Klassisch“ alle bisherigen Seiten zurück, auch die Übersicht und die Befunde.
 - **Niederländisch:** Übersetzung aus der Community von the-cyberspace.
 - **Türkisch:** Übersetzung aus der Community von aktastarik, vorerst für Einrichtung, Entitäten und Dienste. Das Panel bleibt auf Englisch.
 - **Abgelehnte Automationen:** eigener Befund.
