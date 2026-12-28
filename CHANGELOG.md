@@ -13,16 +13,30 @@
 
 ### New
 
+- **Message to your phone about safety:** Housekeeper tells you when a smoke detector, leak sensor or lock goes down.
+  - Also when an automation that watches over them does not work. “Back again” is told as well.
+  - Switch it on and choose the phones under Settings → Notifications, with a test message. Off by default.
+  - The message contains the names of the devices and can go through a server outside your home. It does not replace an alarm.
+- **Rejected automations:** a finding of their own.
+  - If Home Assistant cannot load an automation or script, it now shows at once under “Look now”.
 - **Repair sensor errors:** jumps in consumption are now found.
   - Concerns counters whose reading is right, but where Home Assistant counted all of it as new consumption, mostly after a gap.
   - A single wrong temperature or air pressure value (85 °C, for example) is now found too.
   - Housekeeper checks once a week by itself, which can be switched off. New findings appear in the overview under Maintenance.
+- **Recorder:** Housekeeper notices when Home Assistant does not delete old history.
+  - The “Database” tab shows how far back the history really goes, and names the likely reason and what you can do.
+  - If that makes the database grow faster, the chart says so.
+- **Languages:** two community translations.
+  - **Dutch** by the-cyberspace.
+  - **Turkish** by aktastarik, for now of the setup, the entities and the services. The panel stays in English.
+
+### Changed
+
 - **Overview:** rebuilt.
   - At the very top one sentence says whether something needs you, with the ring, the names and the button for the first task.
   - “To do” shows urgent findings one by one instead of only as a number. “Coming up” names the next dates.
   - Six areas say how they are doing and unfold their details, among them the new sensor values and batteries.
   - Four charts: objects with a finding, starts, load and size of the database.
-  - Wide screens are used in full.
 - **Findings:** page rebuilt.
   - The list is sorted by “Look now”, “When you get to it” and “Can wait”; every row names the next step. Equal leftovers share one row.
   - A finding opens beside the list: what is wrong, what it means for you, what to do. The arrows go to the next one.
@@ -30,7 +44,6 @@
   - “By kind” and “Are you getting ahead?” show how the open points develop. Both start counting with this update.
   - The step-by-step cleanup, suggestions for object notes and incidents after updates stand in one card at the top right.
   - With nothing open, it shows what Housekeeper is watching.
-  - Wide screens are used in full.
 - **Step-by-step cleanup:** new form.
   - The cards on the left, sorted by finding, beside them what is the matter and right below it the answers. One click or a number key is enough, and answers can be taken back in the list.
   - One answer can hold for all cards that are alike: the same finding, the same integration. Single ones can be left out.
@@ -70,22 +83,7 @@
   - Inventory: ring, table of types and list stay. A row opens beside them and says where an object comes from and who uses it. New is the filter by area.
   - Apps & integrations: “To do” gathers from all four kinds what does not run, needs a look or has an update. A tile opens its list, with columns for version, devices and size.
   - Dependencies: the start shows what most depends on and which device takes the most down with it. An object reads from left to right, with the way back.
-  - Scripts: whatever calls a script directly as an action (`action: script.name`) now counts as a use.
-- **Recorder:** Housekeeper notices when Home Assistant does not delete old history.
-  - The “Database” tab shows how far back the history really goes, and names the likely reason and what you can do.
-  - If that makes the database grow faster, the chart says so.
 - **Tiles instead of tabs:** Maintenance, recorder, access & data flow, cleanup and repair show at a glance where something is waiting.
-- **Dutch:** community translation by the-cyberspace.
-- **Turkish:** community translation by aktastarik, for now of the setup, the entities and the services. The panel stays in English.
-- **Rejected automations:** a finding of their own.
-  - If Home Assistant cannot load an automation or script, it now shows at once under “Look now”.
-- **Message to your phone about safety:** Housekeeper tells you when a smoke detector, leak sensor or lock goes down.
-  - Also when an automation that watches over them does not work. “Back again” is told as well.
-  - Switch it on and choose the phones under Settings → Notifications, with a test message. Off by default.
-  - The message contains the names of the devices and can go through a server outside your home. It does not replace an alarm.
-
-### Changed
-
 - **Detail pages:** entity, device, integration, automation and area say at a glance what is going on.
   - On top you see what is missing, why, and what you can do, with the right button. With nothing to do, one green line is enough.
   - Below you see where the object is used or what belongs to it, with the exact place.
@@ -104,6 +102,15 @@
 - **Colours and surfaces:** all pages are easier to take in.
   - Cards stand out more clearly from the background, and the most important card of a page has a coloured head.
   - Levels, groups and areas carry their colour as a filled field: red, yellow or green.
+  - The overview and the findings use wide screens in full.
+- **Rating of findings:** what matters is rated earlier and higher, what is not used lower.
+  - Silent MQTT devices are reported sooner, important ones after 2 days.
+  - Alarms that never had to fire, such as a water alarm, no longer count as unused.
+  - For safety and what is in use Housekeeper advises a look instead of an object note, and deleting is never preselected.
+  - Use through helpers, groups, scenes, areas, devices and labels counts now, one level weaker for just one of several members.
+  - Whatever calls a script directly as an action (`action: script.name`) now counts as a use.
+  - A mere default exposure to Assist no longer counts without a voice device; what is picked one by one for HomeKit and settings of other integrations count.
+  - After the update many findings change their level once, up and down, and with them the state of the house.
 - **Carrying out a plan:** you see what is happening.
   - Every step has its own line with its duration: preparation, check of the database, backup, changes, check of the result.
   - The backup no longer shows as done while the database is still being checked.
@@ -124,21 +131,17 @@
   - It says what is still missing for a preview, which findings are repaired together, and which are older than the list.
   - On the phone a tap on the chart only points at a value; ‹ › take you to the exact day or hour, and a large button opens or picks it.
   - The chart can be used with the keyboard and read without telling red from green.
-- **Findings:** what matters is rated earlier and higher, what is not used lower.
-  - Silent MQTT devices are reported sooner, important ones after 2 days.
-  - Alarms that never had to fire, such as a water alarm, no longer count as unused.
-  - For safety and what is in use Housekeeper advises a look instead of an object note, and deleting is never preselected.
-  - Use through helpers, groups, scenes, areas, devices and labels counts now, one level weaker for just one of several members.
-  - A mere default exposure to Assist no longer counts without a voice device; what is picked one by one for HomeKit and settings of other integrations count.
-  - After the update many findings change their level once, up and down, and with them the state of the house.
 
 ### Fixed
 
-- **Repair sensor errors:** fewer false findings.
+- **Rating of findings:** what matters is no longer rated too low or hidden.
+  - Missing locks, detectors and entities still in use no longer count as unneeded.
+  - Leak sensors are no longer hidden for coming and going, and switched-off automations no longer call for “Look now”.
+  - The duration of an outage no longer starts anew when “unavailable” turns into “unknown”, and blocked automations that concern safety show at once.
+- **Repair sensor errors:** fewer false findings, and more reliable when undoing.
   - Daily and hourly meters that regularly start again at zero were sometimes reported as errors.
   - So were numbers that go up and down, counters after a restart and jumps that Home Assistant takes back itself.
   - Outliers are now only looked for in temperature and air pressure, no longer in power and the like.
-- **Repairing sensor errors and undoing it:** more reliable.
   - New values that arrive during the repair no longer stop the plan.
   - Several repairs of one counter can be undone in any order, also after renaming the entity and when raw values are already deleted.
   - Known fault values (0 °C, 85 °C, −127 °C) are also found when they come often or the sensor varies a lot.
@@ -150,17 +153,14 @@
   - Undoing also works when you have already enabled the entity or device again yourself and changed nothing else about it.
   - The status line, the journal and an opened plan show the current state after a scan, without reloading.
   - The journal no longer stays empty after you take something out of quarantine.
-- **Renaming scripts:** direct calls keep working.
-  - When you rename the entity of a script, `action: script.name` stays as it is, because Home Assistant keeps that name. The same goes for `notify`.
 - **Reloading an integration:** the plan runs to its end.
   - It no longer hangs at the check of the result.
   - The follow-up also watches the entities of the integration.
   - Undo is no longer offered, because a reload cannot be taken back.
+- **Renaming scripts:** direct calls keep working.
+  - When you rename the entity of a script, `action: script.name` stays as it is, because Home Assistant keeps that name. The same goes for `notify`.
 - **Interface:** tooltips and small corrections.
   - Trimming the history on a phone: the choice of days is no longer cut off.
-  - Recorder, “Storage space”: the last numbers stay visible while they are read again.
-  - Recorder, “Storage space”: a stopped measurement no longer shows sizes that are too large.
-  - Recorder, “Database”: with MariaDB and PostgreSQL it no longer says “In order” for a check for damage that exists for SQLite only.
   - Tooltips with name and ID no longer stay on the screen after you open an entry or change the page.
   - On touch screens they only appear on a long press or a tap on (i).
   - Letting go after a long press no longer opens the entry.
@@ -168,10 +168,9 @@
   - The yellow number in the menu is easier to read in light mode.
   - Bars for outages and the coloured areas are calmer.
   - Journal, “Removed and deleted”: the logbook entry can be opened and edited again.
-- **Rating of findings:** what matters is no longer rated too low or hidden.
-  - Missing locks, detectors and entities still in use no longer count as unneeded.
-  - Leak sensors are no longer hidden for coming and going, and switched-off automations no longer call for “Look now”.
-  - The duration of an outage no longer starts anew when “unavailable” turns into “unknown”, and blocked automations that concern safety show at once.
+  - Recorder, “Storage space”: the last numbers stay visible while they are read again.
+  - Recorder, “Storage space”: a stopped measurement no longer shows sizes that are too large.
+  - Recorder, “Database”: with MariaDB and PostgreSQL it no longer says “In order” for a check for damage that exists for SQLite only.
 
 ## 2.6.0 - 2026-12-16
 

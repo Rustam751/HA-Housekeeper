@@ -13,16 +13,30 @@
 
 ### Neu
 
+- **Meldung aufs Handy bei Sicherheit:** Housekeeper sagt dir, wenn ein Rauchmelder, Wassermelder oder Schloss ausfällt.
+  - Auch, wenn eine Automation nicht funktioniert, die darüber wacht. „Wieder da“ wird ebenfalls gemeldet.
+  - Einschalten und Handys wählen unter Einstellungen → Benachrichtigungen, mit Testmeldung. Standardmäßig aus.
+  - Die Nachricht nennt die Namen der Geräte und kann über einen Server außerhalb deines Hauses laufen. Sie ersetzt keinen Alarm.
+- **Abgelehnte Automationen:** eigener Befund.
+  - Kann Home Assistant eine Automation oder ein Skript nicht laden, steht das jetzt sofort unter „Jetzt ansehen“.
 - **Sensorfehler bereinigen:** Sprünge im Verbrauch werden jetzt gefunden.
   - Betrifft Zähler, deren Stand stimmt, bei denen Home Assistant aber den ganzen Stand als neuen Verbrauch gezählt hat, meist nach einer Lücke.
   - Ein einzelner falscher Temperatur- oder Luftdruckwert (etwa 85 °C) wird jetzt ebenfalls gefunden.
   - Housekeeper prüft einmal pro Woche von selbst, abschaltbar. Neue Funde stehen in der Übersicht unter Wartung.
+- **Recorder:** Housekeeper merkt, wenn Home Assistant alten Verlauf nicht löscht.
+  - Der Reiter „Datenbank“ zeigt, wie weit der Verlauf wirklich zurückreicht, nennt den wahrscheinlichen Grund und was du tun kannst.
+  - Wächst die Datenbank deshalb schneller, steht das beim Diagramm dabei.
+- **Sprachen:** zwei Übersetzungen aus der Community.
+  - **Niederländisch** von the-cyberspace.
+  - **Türkisch** von aktastarik, vorerst für Einrichtung, Entitäten und Dienste. Das Panel bleibt auf Englisch.
+
+### Geändert
+
 - **Übersicht:** neu aufgebaut.
   - Ganz oben steht in einem Satz, ob dich etwas braucht, mit Ring, den Namen und dem Knopf zur ersten Aufgabe.
   - „Zu tun“ zeigt dringende Befunde einzeln statt nur als Zahl. „Demnächst“ nennt die nächsten Termine.
   - Sechs Bereiche sagen, wie es steht, und klappen die Einzelheiten auf, darunter neu Sensorwerte und Batterien.
   - Vier Diagramme: Objekte mit Befund, Starts, Auslastung und Größe der Datenbank.
-  - Breite Bildschirme werden ausgenutzt.
 - **Befunde:** Seite neu aufgebaut.
   - Die Liste ist nach „Jetzt ansehen“, „Bei Gelegenheit“ und „Kann warten“ geordnet; jede Zeile nennt den nächsten Schritt. Gleiche Reste stehen in einer Zeile.
   - Ein Befund öffnet sich neben der Liste: was los ist, was das für dich heißt, was zu tun ist. Mit den Pfeilen geht es weiter.
@@ -30,7 +44,6 @@
   - „Nach Art“ und „Kommst du voran?“ zeigen, wie sich die offenen Punkte entwickeln. Beide zählen ab diesem Update.
   - Das Aufräumen Schritt für Schritt, Vorschläge für Objekt-Notizen und Vorfälle nach Updates stehen in einer Karte rechts oben.
   - Ist nichts offen, steht dort, was Housekeeper gerade beobachtet.
-  - Breite Bildschirme werden ausgenutzt.
 - **Schritt für Schritt aufräumen:** neue Form.
   - Links die Karten, nach Befund geordnet, daneben was los ist und direkt darunter die Antworten. Ein Klick oder eine Zahlentaste genügt, und Antworten lassen sich in der Liste zurücknehmen.
   - Eine Antwort kann für alle ähnlichen Karten gelten: derselbe Befund, dieselbe Integration. Einzelne lassen sich abwählen.
@@ -70,22 +83,7 @@
   - Inventar: Ring, Typentabelle und Liste bleiben. Eine Zeile öffnet sich daneben und sagt, woher ein Objekt kommt und wer es nutzt. Neu ist der Filter nach Bereich.
   - Apps & Integrationen: „Zu tun“ sammelt aus allen vier Arten, was nicht läuft, einen Blick braucht oder ein Update hat. Eine Kachel öffnet ihre Liste, mit Spalten für Version, Geräte und Größe.
   - Abhängigkeiten: Der Start zeigt, woran am meisten hängt und welches Gerät am meisten mitreißt. Ein Objekt liest sich von links nach rechts, mit dem Weg zurück.
-  - Skripte: Wer ein Skript direkt als Aktion aufruft (`action: script.name`), zählt jetzt als Verwendung.
-- **Recorder:** Housekeeper merkt, wenn Home Assistant alten Verlauf nicht löscht.
-  - Der Reiter „Datenbank“ zeigt, wie weit der Verlauf wirklich zurückreicht, nennt den wahrscheinlichen Grund und was du tun kannst.
-  - Wächst die Datenbank deshalb schneller, steht das beim Diagramm dabei.
 - **Kacheln statt Reiter:** Wartung, Recorder, Zugriffe & Datenfluss, Bereinigen und Reparieren zeigen auf einen Blick, wo etwas ansteht.
-- **Niederländisch:** Übersetzung aus der Community von the-cyberspace.
-- **Türkisch:** Übersetzung aus der Community von aktastarik, vorerst für Einrichtung, Entitäten und Dienste. Das Panel bleibt auf Englisch.
-- **Abgelehnte Automationen:** eigener Befund.
-  - Kann Home Assistant eine Automation oder ein Skript nicht laden, steht das jetzt sofort unter „Jetzt ansehen“.
-- **Meldung aufs Handy bei Sicherheit:** Housekeeper sagt dir, wenn ein Rauchmelder, Wassermelder oder Schloss ausfällt.
-  - Auch, wenn eine Automation nicht funktioniert, die darüber wacht. „Wieder da“ wird ebenfalls gemeldet.
-  - Einschalten und Handys wählen unter Einstellungen → Benachrichtigungen, mit Testmeldung. Standardmäßig aus.
-  - Die Nachricht nennt die Namen der Geräte und kann über einen Server außerhalb deines Hauses laufen. Sie ersetzt keinen Alarm.
-
-### Geändert
-
 - **Detailseiten:** Entität, Gerät, Integration, Automation und Bereich sagen auf einen Blick, was los ist.
   - Oben steht, was fehlt, warum und was du tun kannst, mit dem passenden Knopf. Ist nichts zu tun, reicht eine grüne Zeile.
   - Darunter siehst du, wo das Objekt verwendet wird oder was dazugehört, mit der genauen Stelle.
@@ -104,6 +102,15 @@
 - **Farben und Flächen:** Alle Seiten sind leichter zu überblicken.
   - Karten heben sich klarer vom Hintergrund ab, die wichtigste Karte einer Seite hat einen farbigen Kopf.
   - Stufen, Gruppen und Bereiche tragen ihre Farbe als Fläche: rot, gelb oder grün.
+  - Übersicht und Befunde nutzen breite Bildschirme aus.
+- **Einstufung der Befunde:** Wichtiges wird früher und höher eingestuft, Ungenutztes niedriger.
+  - Stille MQTT-Geräte werden früher gemeldet, wichtige schon nach 2 Tagen.
+  - Alarme, die nie anspringen mussten, etwa ein Wasseralarm, gelten nicht mehr als ungenutzt.
+  - Bei Sicherheitsrelevantem und Genutztem rät Housekeeper zum Nachsehen statt zur Objekt-Notiz, und Löschen ist nie vorausgewählt.
+  - Auch Nutzung über Helfer, Gruppen, Szenen, Bereiche, Geräte und Labels zählt jetzt, bei nur einem von mehreren Mitgliedern eine Stufe schwächer.
+  - Wer ein Skript direkt als Aktion aufruft (`action: script.name`), zählt jetzt als Verwendung.
+  - Eine bloße Standardfreigabe für Assist zählt ohne Sprachgerät nicht mehr; einzeln für HomeKit Ausgewähltes und Einstellungen anderer Integrationen zählen.
+  - Nach dem Update ändern viele Befunde einmalig ihre Stufe, nach oben und nach unten, und damit auch der Zustand des Hauses.
 - **Plan ausführen:** Du siehst, was gerade passiert.
   - Jeder Schritt steht einzeln da, mit seiner Dauer: Vorbereitung, Prüfung der Datenbank, Backup, Änderungen, Prüfung des Ergebnisses.
   - Das Backup steht nicht mehr als erledigt da, während noch die Datenbank geprüft wird.
@@ -124,21 +131,17 @@
   - Es steht da, was für eine Vorschau noch fehlt, welche Funde zusammen bereinigt werden und welche älter sind als die Liste.
   - Am Handy wählt ein Tippen ins Diagramm nur an; mit ‹ › gehst du genau zum Tag oder zur Stunde, ein großer Knopf öffnet oder wählt.
   - Das Diagramm lässt sich mit der Tastatur bedienen und auch ohne Rot und Grün zu unterscheiden lesen.
-- **Befunde:** Wichtiges wird früher und höher eingestuft, Ungenutztes niedriger.
-  - Stille MQTT-Geräte werden früher gemeldet, wichtige schon nach 2 Tagen.
-  - Alarme, die nie anspringen mussten, etwa ein Wasseralarm, gelten nicht mehr als ungenutzt.
-  - Bei Sicherheitsrelevantem und Genutztem rät Housekeeper zum Nachsehen statt zur Objekt-Notiz, und Löschen ist nie vorausgewählt.
-  - Auch Nutzung über Helfer, Gruppen, Szenen, Bereiche, Geräte und Labels zählt jetzt, bei nur einem von mehreren Mitgliedern eine Stufe schwächer.
-  - Eine bloße Standardfreigabe für Assist zählt ohne Sprachgerät nicht mehr; einzeln für HomeKit Ausgewähltes und Einstellungen anderer Integrationen zählen.
-  - Nach dem Update ändern viele Befunde einmalig ihre Stufe, nach oben und nach unten, und damit auch der Zustand des Hauses.
 
 ### Behoben
 
-- **Sensorfehler bereinigen:** weniger falsche Funde.
+- **Einstufung der Befunde:** Wichtiges wird nicht mehr zu niedrig eingestuft oder versteckt.
+  - Fehlende Schlösser, Melder und noch genutzte Entitäten gelten nicht mehr als Überflüssiges.
+  - Wassermelder werden nicht mehr ausgeblendet, weil sie kommen und gehen, und ausgeschaltete Automationen rufen nicht mehr „Jetzt ansehen“.
+  - Die Dauer eines Ausfalls beginnt nicht mehr neu, wenn aus „nicht verfügbar“ „unbekannt“ wird, und blockierte Automationen mit Sicherheitsbezug erscheinen sofort.
+- **Sensorfehler bereinigen:** weniger falsche Funde und zuverlässiger beim Rückgängigmachen.
   - Tages- und Stundenzähler, die regelmäßig bei null beginnen, wurden teils als Fehler gemeldet.
   - Ebenso Anzahlen, die auf und ab gehen, Zähler nach einem Neustart und Sprünge, die Home Assistant selbst zurücknimmt.
   - Ausreißer werden nur noch bei Temperatur und Luftdruck gesucht, nicht mehr bei Leistung und Ähnlichem.
-- **Sensorfehler bereinigen und rückgängig machen:** zuverlässiger.
   - Kommen während des Bereinigens neue Werte dazu, bricht der Plan nicht mehr ab.
   - Mehrere Reparaturen eines Zählers lassen sich in beliebiger Reihenfolge rückgängig machen, auch nach dem Umbenennen der Entität und wenn Rohwerte schon gelöscht sind.
   - Bekannte Fehlwerte (0 °C, 85 °C, −127 °C) werden auch gefunden, wenn sie oft vorkommen oder der Sensor stark schwankt.
@@ -150,17 +153,14 @@
   - Rückgängig geht auch, wenn du die Entität oder das Gerät schon selbst wieder aktiviert und sonst nichts daran geändert hast.
   - Statusleiste, Journal und ein geöffneter Plan zeigen nach einem Scan den aktuellen Stand, ohne neu zu laden.
   - Das Journal bleibt nicht mehr leer, wenn du etwas aus der Quarantäne holst.
-- **Umbenennen von Skripten:** Direkte Aufrufe laufen weiter.
-  - Benennst du die Entität eines Skripts um, bleibt `action: script.name` unverändert. Home Assistant behält diesen Namen. Dasselbe gilt für `notify`.
 - **Integration neu laden:** Der Plan läuft bis zum Ende durch.
   - Er bleibt nicht mehr bei der Prüfung des Ergebnisses hängen.
   - Die Nachkontrolle beobachtet auch die Entitäten der Integration.
   - Rückgängig wird nicht mehr angeboten, weil sich ein Neuladen nicht zurücknehmen lässt.
+- **Umbenennen von Skripten:** Direkte Aufrufe laufen weiter.
+  - Benennst du die Entität eines Skripts um, bleibt `action: script.name` unverändert. Home Assistant behält diesen Namen. Dasselbe gilt für `notify`.
 - **Oberfläche:** Tooltips und kleine Korrekturen.
   - Verlauf kürzen am Handy: Die Auswahl der Tage ist nicht mehr abgeschnitten.
-  - Recorder, „Speicherplatz“: Die letzten Zahlen bleiben sichtbar, während neu gelesen wird.
-  - Recorder, „Speicherplatz“: Eine angehaltene Messung rechnet die Größen nicht mehr zu hoch.
-  - Recorder, „Datenbank“: Bei MariaDB und PostgreSQL steht nicht mehr „In Ordnung“ für eine Prüfung auf Schäden, die es nur für SQLite gibt.
   - Tooltips mit Name und ID bleiben nicht mehr stehen, wenn du einen Eintrag öffnest oder die Seite wechselst.
   - Auf Touchscreens erscheinen sie nur noch bei langem Drücken oder beim Tippen auf (i).
   - Loslassen nach langem Drücken öffnet den Eintrag nicht mehr.
@@ -168,10 +168,9 @@
   - Die gelbe Zahl im Menü ist im hellen Modus besser lesbar.
   - Balken für Ausfälle und die farbigen Flächen sind dezenter.
   - Journal, „Entfernt und gelöscht“: Der Logbuch-Eintrag lässt sich wieder öffnen und bearbeiten.
-- **Einstufung der Befunde:** Wichtiges wird nicht mehr zu niedrig eingestuft oder versteckt.
-  - Fehlende Schlösser, Melder und noch genutzte Entitäten gelten nicht mehr als Überflüssiges.
-  - Wassermelder werden nicht mehr ausgeblendet, weil sie kommen und gehen, und ausgeschaltete Automationen rufen nicht mehr „Jetzt ansehen“.
-  - Die Dauer eines Ausfalls beginnt nicht mehr neu, wenn aus „nicht verfügbar“ „unbekannt“ wird, und blockierte Automationen mit Sicherheitsbezug erscheinen sofort.
+  - Recorder, „Speicherplatz“: Die letzten Zahlen bleiben sichtbar, während neu gelesen wird.
+  - Recorder, „Speicherplatz“: Eine angehaltene Messung rechnet die Größen nicht mehr zu hoch.
+  - Recorder, „Datenbank“: Bei MariaDB und PostgreSQL steht nicht mehr „In Ordnung“ für eine Prüfung auf Schäden, die es nur für SQLite gibt.
 
 ## 2.6.0 - 2026-12-16
 
