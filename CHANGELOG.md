@@ -33,76 +33,21 @@
 ### Changed
 
 - **Overview:** rebuilt.
-  - At the very top one sentence says whether something needs you, with the ring, the names and the button for the first task.
-  - “To do” shows urgent findings one by one instead of only as a number. “Coming up” names the next dates.
-  - Six areas say how they are doing and unfold their details, among them the new sensor values and batteries.
-  - Four charts: objects with a finding, starts, load and size of the database.
-- **Findings:** page rebuilt.
-  - The list is sorted by “Look now”, “When you get to it” and “Can wait”; every row names the next step. Equal leftovers share one row.
-  - A finding opens beside the list: what is wrong, what it means for you, what to do. The arrows go to the next one.
-  - Charts in the finding: availability, runs of an automation or course of the battery.
-  - “By kind” and “Are you getting ahead?” show how the open points develop. Both start counting with this update.
-  - The step-by-step cleanup, suggestions for object notes and incidents after updates stand in one card at the top right.
-  - With nothing open, it shows what Housekeeper is watching.
-- **Step-by-step cleanup:** new form.
-  - The cards on the left, sorted by finding, beside them what is the matter and right below it the answers. One click or a number key is enough, and answers can be taken back in the list.
-  - One answer can hold for all cards that are alike: the same finding, the same integration. Single ones can be left out.
-  - Silent sensors show their last report, limit and longest pause. The fitting limit is one click, and that can be taken back too.
-  - Devices whose outages are normal can be confirmed together. The rest can be put off by kind.
-  - After “Log in again” Housekeeper looks by itself as soon as you are back, and ticks the card off.
-  - The start shows what comes first, the end what you decided and when something comes back.
-- **Maintenance, Reliability, Automations, Recorder, Rules & goals:** rebuilt like the findings.
-  - Every page shows first what to do. An entry opens beside the list.
-  - Maintenance: what to do about the backups, and the course of the last backups with their size.
-  - Maintenance, "Updates" and "Blueprints": built the same way. What to clear before an update is in the list too.
-  - Reliability: when an integration was away, and what went down at the same time.
-  - Automations: runs, errors and checks in one list, with the last 14 days of each automation.
-  - Recorder: who writes most, and how the database grows. “Storage space” shows the space per entity, first what you can leave out; “Database” shows what it is made of and what stands out.
-  - Rules & goals: violations sorted by rule; area or name can be set right beside them.
-- **Batteries, Exposure, Access & data flow, Credentials, Persons & accounts:** rebuilt the same way.
-  - Batteries: which one is due now, when the others follow, and the course of each.
-  - Exposure: what stands out, and a table of which assistant reaches what. Single entities can be marked as meant to be so.
-  - Access & data flow: what is new or got more rights comes first, now for apps too.
-  - Credentials and Persons & accounts: each entry stands once, with everything that does not fit.
-  - The numbers in the menu count what needs a look there.
-- **Home functions, Auto-pause, Reminders, History, Storage & system, Changes:** rebuilt the same way.
-  - Home functions: since when something is impaired, and what several functions depend on.
-  - Auto-pause: what will not come back by itself stands first.
-  - Reminders: what is due, and what comes in the next six months.
-  - History: sorted by day, with what stands out beside it.
-  - Storage & system: how fast the disk fills and how long it will last.
-  - Changes: each object stands once, with everything that changed.
-- **Cleanup, Repair, Journal, Exception rules:** rebuilt the same way.
-  - Cleanup: six tiles, from disabling through quarantine to removal. Each says how much is waiting and opens its list.
-  - Repair: three tiles for wrong values, missing references and silent devices, each with the right tool.
-  - Journal: in words what a plan did, with what waits for you first.
-  - Journal, “Removed and deleted”: what can come back and what is gone for good, by month.
-  - Journal, “Activity”: by day, the object first. Beside it stands what runs out soon and what happened by itself.
-  - Exception rules: rules, decisions and object notes in one list, first what you wanted to check; the rules for the vacation are also at the vacation mode.
-- **Inventory, apps & integrations, dependencies:** rebuilt in the same way.
-  - Inventory: ring, table of types and list stay. A row opens beside them and says where an object comes from and who uses it. New is the filter by area.
-  - Apps & integrations: “To do” gathers from all four kinds what does not run, needs a look or has an update. A tile opens its list, with columns for version, devices and size.
-  - Dependencies: the start shows what most depends on and which device takes the most down with it. An object reads from left to right, with the way back.
-- **Tiles instead of tabs:** Maintenance, recorder, access & data flow, cleanup and repair show at a glance where something is waiting.
-- **Detail pages:** entity, device, integration, automation and area say at a glance what is going on.
-  - On top you see what is missing, why, and what you can do, with the right button. With nothing to do, one green line is enough.
-  - Below you see where the object is used or what belongs to it, with the exact place.
-  - A device lists its entities with their current value and use, with search and filter.
-  - Housekeeper no longer shows where people are, nor access tokens, on these pages. The export leaves locations out, too.
-  - “Actions” shows one line per action; forms open only after the click.
-  - The flow of an automation has numbered steps, the faulty one carries the button to replace.
-  - “History” is one list of logbook, plans and what was noticed, with filters.
+  - At the very top you see whether something needs you, with the button for the first task. Below it are “To do”, the next dates and how each area is doing.
+  - Charts show findings, starts, load and the size of the database.
+- **Findings and step-by-step cleanup:** rebuilt.
+  - The list is sorted by urgency. A finding opens beside it, with an explanation, the next step and its course.
+  - In the cleanup one click per card is enough. An answer can hold for all cards that are alike and can be taken back.
+- **All other pages:** rebuilt the same way.
+  - What to do comes first. Tiles and the numbers in the menu show where something is waiting.
+  - Many pages also show a course or a forecast, for batteries, backups, reminders and storage space, for example.
+  - Cards, levels and colours are clearer, and wide screens are put to better use.
+- **Detail pages:** at the top you see what is going on, why, and what you can do.
+  - Below you see where an object is used, and under “History” what has happened so far.
   - “What happens when you remove it?” now also exists for entities, devices, integration entries and areas.
-- **Settings:** rearranged.
-  - The pages are listed in groups on the left, on a phone as a list with the current state.
-  - Scan, limits, notifications and events each have a page of their own.
-  - Below each value are its default and the allowed range, and one click sets it back.
-  - A bar at the bottom collects your changes and saves them together.
-  - “Info” is now called “Help and info”.
-- **Colours and surfaces:** all pages are easier to take in.
-  - Cards stand out more clearly from the background, and the most important card of a page has a coloured head.
-  - Levels, groups and areas carry their colour as a filled field: red, yellow or green.
-  - The overview and the findings use wide screens in full.
+  - Where people are and access tokens are no longer shown there. The export leaves locations out, too.
+- **Settings:** arranged in groups, on a phone as a list.
+  - Every value shows its default and the allowed range, and one bar saves all changes together.
 - **Rating of findings:** what matters is rated earlier and higher, what is not used lower.
   - Silent MQTT devices are reported sooner, important ones after 2 days.
   - Alarms that never had to fire, such as a water alarm, no longer count as unused.
@@ -111,26 +56,14 @@
   - Whatever calls a script directly as an action (`action: script.name`) now counts as a use.
   - A mere default exposure to Assist no longer counts without a voice device; what is picked one by one for HomeKit and settings of other integrations count.
   - After the update many findings change their level once, up and down, and with them the state of the house.
-- **Carrying out a plan:** you see what is happening.
-  - Every step has its own line with its duration: preparation, check of the database, backup, changes, check of the result.
-  - The backup no longer shows as done while the database is still being checked.
+- **Carrying out a plan:** every step has its own line with its duration.
   - If the check of a very large database takes too long, the next plan no longer waits 5 minutes for it. It runs in the background afterwards.
   - “Cancel” also ends the wait for the check.
 - **Repair sensor errors:** page reworked.
-  - The findings are a list that says how far off a value is (“21.4 °C too low”), with the wrong and the right value. Consumption comes first, then measurements by deviation.
-  - Search, filter and “Another sensor” share one row; when the last check ran is shown beside the title.
-  - A sensor shows its course as a line, as it is now (red) and as it looks corrected (green). Bars are still there.
-  - The view starts in the affected period. Several findings are numbered, and you click down to the hour; the sliders are gone.
-  - Opening a sensor checks its whole recording, not just the last year.
-  - The sensor view and the preview show what changes for the month and the year.
-  - The check runs in the background with its progress, covers all sensors, and its result is kept.
-  - At the top you see what kind of sensor it is: device, area, integration, state and use. If it is disabled or deleted, it says so, and under which ID the same device goes on.
-  - “Details of the data” show the usual range, days without values, the values around the error and what is corrected in long-term, short-term and raw values.
-  - “Not an error” in the row menu hides a finding for good.
-  - After a repair you return to the list, and the repaired finding is gone.
-  - It says what is still missing for a preview, which findings are repaired together, and which are older than the list.
-  - On the phone a tap on the chart only points at a value; ‹ › take you to the exact day or hour, and a large button opens or picks it.
-  - The chart can be used with the keyboard and read without telling red from green.
+  - The list says how far off a value is, and names the wrong and the right value.
+  - A chart compares the course as it is now and corrected, usable on a phone and with the keyboard too. Beside it stands what changes for the month and the year.
+  - All sensors are checked over their whole recording, in the background.
+  - “Not an error” hides a finding for good.
 
 ### Fixed
 
@@ -159,18 +92,10 @@
   - Undo is no longer offered, because a reload cannot be taken back.
 - **Renaming scripts:** direct calls keep working.
   - When you rename the entity of a script, `action: script.name` stays as it is, because Home Assistant keeps that name. The same goes for `notify`.
-- **Interface:** tooltips and small corrections.
-  - Trimming the history on a phone: the choice of days is no longer cut off.
-  - Tooltips with name and ID no longer stay on the screen after you open an entry or change the page.
-  - On touch screens they only appear on a long press or a tap on (i).
-  - Letting go after a long press no longer opens the entry.
-  - The type of a battery is also shown without a recorder, and every file of Housekeeper has a readable name.
-  - The yellow number in the menu is easier to read in light mode.
-  - Bars for outages and the coloured areas are calmer.
-  - Journal, “Removed and deleted”: the logbook entry can be opened and edited again.
-  - Recorder, “Storage space”: the last numbers stay visible while they are read again.
-  - Recorder, “Storage space”: a stopped measurement no longer shows sizes that are too large.
-  - Recorder, “Database”: with MariaDB and PostgreSQL it no longer says “In order” for a check for damage that exists for SQLite only.
+- **Interface:** corrections to tooltips, display and handling.
+  - Tooltips no longer stay on the screen after you open an entry or change the page. On touch screens they only appear on a long press or a tap on (i).
+  - Recorder: a stopped measurement no longer shows sizes that are too large, and with MariaDB and PostgreSQL it no longer says “In order” for a check that exists for SQLite only.
+  - More small corrections to readability, colours and the display on a phone.
 
 ## 2.6.0 - 2026-12-16
 

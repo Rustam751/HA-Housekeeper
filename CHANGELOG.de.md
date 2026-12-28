@@ -33,76 +33,21 @@
 ### Geändert
 
 - **Übersicht:** neu aufgebaut.
-  - Ganz oben steht in einem Satz, ob dich etwas braucht, mit Ring, den Namen und dem Knopf zur ersten Aufgabe.
-  - „Zu tun“ zeigt dringende Befunde einzeln statt nur als Zahl. „Demnächst“ nennt die nächsten Termine.
-  - Sechs Bereiche sagen, wie es steht, und klappen die Einzelheiten auf, darunter neu Sensorwerte und Batterien.
-  - Vier Diagramme: Objekte mit Befund, Starts, Auslastung und Größe der Datenbank.
-- **Befunde:** Seite neu aufgebaut.
-  - Die Liste ist nach „Jetzt ansehen“, „Bei Gelegenheit“ und „Kann warten“ geordnet; jede Zeile nennt den nächsten Schritt. Gleiche Reste stehen in einer Zeile.
-  - Ein Befund öffnet sich neben der Liste: was los ist, was das für dich heißt, was zu tun ist. Mit den Pfeilen geht es weiter.
-  - Diagramme im Befund: Erreichbarkeit, Läufe einer Automation oder Verlauf der Batterie.
-  - „Nach Art“ und „Kommst du voran?“ zeigen, wie sich die offenen Punkte entwickeln. Beide zählen ab diesem Update.
-  - Das Aufräumen Schritt für Schritt, Vorschläge für Objekt-Notizen und Vorfälle nach Updates stehen in einer Karte rechts oben.
-  - Ist nichts offen, steht dort, was Housekeeper gerade beobachtet.
-- **Schritt für Schritt aufräumen:** neue Form.
-  - Links die Karten, nach Befund geordnet, daneben was los ist und direkt darunter die Antworten. Ein Klick oder eine Zahlentaste genügt, und Antworten lassen sich in der Liste zurücknehmen.
-  - Eine Antwort kann für alle ähnlichen Karten gelten: derselbe Befund, dieselbe Integration. Einzelne lassen sich abwählen.
-  - Stille Sensoren zeigen letzte Meldung, Limit und längste Pause. Das passende Limit setzt du mit einem Klick, auch das lässt sich zurücknehmen.
-  - Geräte, bei denen ein Ausfall normal ist, lassen sich gemeinsam bestätigen. Der Rest lässt sich nach Art weglegen.
-  - Nach „Neu anmelden“ sieht Housekeeper selbst nach, sobald du zurück bist, und hakt die Karte ab.
-  - Der Start zeigt, was zuerst kommt, das Ende, was du entschieden hast und wann etwas wiederkommt.
-- **Wartung, Zuverlässigkeit, Automationen, Recorder, Regeln & Ziele:** nach dem Muster der Befunde neu aufgebaut.
-  - Jede Seite zeigt zuerst, was zu tun ist. Ein Eintrag öffnet sich neben der Liste.
-  - Wartung: was bei den Backups zu tun ist, und der Verlauf der letzten Backups mit Größe.
-  - Wartung, „Updates“ und „Blueprints“: gleicher Aufbau. Was du vor einem Update klären solltest, steht mit in der Liste.
-  - Zuverlässigkeit: wann eine Integration weg war, und was gleichzeitig ausgefallen ist.
-  - Automationen: Läufe, Fehler und Prüfungen in einer Liste, mit den letzten 14 Tagen je Automation.
-  - Recorder: wer am meisten schreibt, und wie die Datenbank wächst. „Speicherplatz“ zeigt je Entität den Platz, zuerst was du weglassen kannst; „Datenbank“ zeigt, woraus sie besteht und was auffällt.
-  - Regeln & Ziele: Verstöße nach Regel geordnet, Bereich oder Name lassen sich gleich daneben setzen.
-- **Batterien, Freigaben, Zugriffe & Datenfluss, Zugangsdaten, Personen & Konten:** ebenso neu aufgebaut.
-  - Batterien: welche jetzt dran ist, wann die anderen folgen, und der Verlauf jeder einzelnen.
-  - Freigaben: was auffällt, und eine Tabelle, welcher Assistent was erreicht. Auch einzelne Entitäten lassen sich als gewollt markieren.
-  - Zugriffe & Datenfluss: Neues und mehr Rechte stehen vorn, jetzt auch bei Apps.
-  - Zugangsdaten und Personen & Konten: Jeder Eintrag steht einmal da, mit allem, was nicht passt.
-  - Die Zahlen im Menü zählen, was dort einen Blick braucht.
-- **Hausfunktionen, Auto-Pause, Erinnerungen, Verlauf, Speicher & System, Änderungen:** ebenso neu aufgebaut.
-  - Hausfunktionen: seit wann etwas beeinträchtigt ist, und woran mehrere Funktionen hängen.
-  - Auto-Pause: vorn steht, was von selbst nicht wiederkommt.
-  - Erinnerungen: was fällig ist, und was in den nächsten sechs Monaten kommt.
-  - Verlauf: nach Tagen geordnet, daneben was auffällt.
-  - Speicher & System: wie schnell sich der Datenträger füllt und wie lange er noch reicht.
-  - Änderungen: Jedes Objekt steht einmal da, mit allem, was sich geändert hat.
-- **Bereinigen, Reparieren, Journal, Ausnahmeregeln:** ebenso neu aufgebaut.
-  - Bereinigen: sechs Kacheln, vom Deaktivieren über die Quarantäne bis zum Entfernen. Jede sagt, wie viel ansteht, und öffnet ihre Liste.
-  - Reparieren: drei Kacheln für falsche Werte, fehlende Verweise und stumme Geräte, jeweils mit dem passenden Werkzeug.
-  - Journal: in Worten, was ein Plan getan hat, und vorn, was auf dich wartet.
-  - Journal, „Entfernt und gelöscht“: was sich zurückholen lässt und was endgültig weg ist, nach Monaten.
-  - Journal, „Aktivität“: nach Tagen, zuerst das Objekt. Daneben steht, was bald abläuft und was von selbst passiert ist.
-  - Ausnahmeregeln: Regeln, Entscheidungen und Objekt-Notizen in einer Liste, zuerst was du prüfen wolltest; die Regeln für den Urlaub stehen auch beim Urlaubsmodus.
-- **Inventar, Apps & Integrationen, Abhängigkeiten:** ebenso neu aufgebaut.
-  - Inventar: Ring, Typentabelle und Liste bleiben. Eine Zeile öffnet sich daneben und sagt, woher ein Objekt kommt und wer es nutzt. Neu ist der Filter nach Bereich.
-  - Apps & Integrationen: „Zu tun“ sammelt aus allen vier Arten, was nicht läuft, einen Blick braucht oder ein Update hat. Eine Kachel öffnet ihre Liste, mit Spalten für Version, Geräte und Größe.
-  - Abhängigkeiten: Der Start zeigt, woran am meisten hängt und welches Gerät am meisten mitreißt. Ein Objekt liest sich von links nach rechts, mit dem Weg zurück.
-- **Kacheln statt Reiter:** Wartung, Recorder, Zugriffe & Datenfluss, Bereinigen und Reparieren zeigen auf einen Blick, wo etwas ansteht.
-- **Detailseiten:** Entität, Gerät, Integration, Automation und Bereich sagen auf einen Blick, was los ist.
-  - Oben steht, was fehlt, warum und was du tun kannst, mit dem passenden Knopf. Ist nichts zu tun, reicht eine grüne Zeile.
-  - Darunter siehst du, wo das Objekt verwendet wird oder was dazugehört, mit der genauen Stelle.
-  - Ein Gerät listet seine Entitäten mit aktuellem Wert und Verwendung, mit Suche und Filter.
-  - Standorte von Personen und Zugangsschlüssel zeigt Housekeeper auf diesen Seiten nicht mehr an. Auch der Export lässt Standorte weg.
-  - „Aktionen“ zeigt je Aktion eine Zeile; Formulare öffnen sich erst nach dem Klick.
-  - Der Ablauf einer Automation hat nummerierte Schritte, der fehlerhafte trägt den Knopf zum Ersetzen.
-  - „Verlauf“ ist eine Liste aus Logbuch, Plänen und Bemerktem, zum Filtern.
+  - Ganz oben steht, ob dich etwas braucht, mit dem Knopf zur ersten Aufgabe. Darunter folgen „Zu tun“, die nächsten Termine und der Stand der einzelnen Bereiche.
+  - Diagramme zeigen Befunde, Starts, Auslastung und Größe der Datenbank.
+- **Befunde und Aufräumen Schritt für Schritt:** neu aufgebaut.
+  - Die Liste ist nach Dringlichkeit geordnet. Ein Befund öffnet sich daneben, mit Erklärung, nächstem Schritt und Verlauf.
+  - Beim Aufräumen genügt ein Klick je Karte. Eine Antwort kann für alle ähnlichen Karten gelten und lässt sich zurücknehmen.
+- **Alle weiteren Seiten:** nach demselben Muster neu aufgebaut.
+  - Zuerst steht, was zu tun ist. Kacheln und die Zahlen im Menü zeigen, wo etwas ansteht.
+  - Viele Seiten zeigen dazu einen Verlauf oder eine Vorschau, etwa für Batterien, Backups, Erinnerungen und Speicherplatz.
+  - Karten, Stufen und Farben sind klarer, breite Bildschirme werden besser genutzt.
+- **Detailseiten:** Oben steht, was los ist, warum und was du tun kannst.
+  - Darunter siehst du, wo ein Objekt verwendet wird, und unter „Verlauf“, was bisher geschah.
   - „Was passiert beim Entfernen?“ gibt es jetzt auch für Entitäten, Geräte, Integrationseinträge und Bereiche.
-- **Einstellungen:** neu geordnet.
-  - Links stehen die Seiten in Gruppen, am Handy als Liste mit dem aktuellen Stand.
-  - Scan, Grenzwerte, Benachrichtigungen und Ereignisse haben je eine eigene Seite.
-  - Unter jedem Wert stehen der Standard und der erlaubte Bereich, zurücksetzen geht mit einem Klick.
-  - Eine Leiste unten sammelt deine Änderungen und speichert sie zusammen.
-  - „Info“ heißt jetzt „Hilfe und Info“.
-- **Farben und Flächen:** Alle Seiten sind leichter zu überblicken.
-  - Karten heben sich klarer vom Hintergrund ab, die wichtigste Karte einer Seite hat einen farbigen Kopf.
-  - Stufen, Gruppen und Bereiche tragen ihre Farbe als Fläche: rot, gelb oder grün.
-  - Übersicht und Befunde nutzen breite Bildschirme aus.
+  - Standorte von Personen und Zugangsschlüssel werden dort nicht mehr angezeigt. Auch der Export lässt Standorte weg.
+- **Einstellungen:** in Gruppen geordnet, am Handy als Liste.
+  - Jeder Wert zeigt Standard und erlaubten Bereich, und eine Leiste speichert alle Änderungen zusammen.
 - **Einstufung der Befunde:** Wichtiges wird früher und höher eingestuft, Ungenutztes niedriger.
   - Stille MQTT-Geräte werden früher gemeldet, wichtige schon nach 2 Tagen.
   - Alarme, die nie anspringen mussten, etwa ein Wasseralarm, gelten nicht mehr als ungenutzt.
@@ -111,26 +56,14 @@
   - Wer ein Skript direkt als Aktion aufruft (`action: script.name`), zählt jetzt als Verwendung.
   - Eine bloße Standardfreigabe für Assist zählt ohne Sprachgerät nicht mehr; einzeln für HomeKit Ausgewähltes und Einstellungen anderer Integrationen zählen.
   - Nach dem Update ändern viele Befunde einmalig ihre Stufe, nach oben und nach unten, und damit auch der Zustand des Hauses.
-- **Plan ausführen:** Du siehst, was gerade passiert.
-  - Jeder Schritt steht einzeln da, mit seiner Dauer: Vorbereitung, Prüfung der Datenbank, Backup, Änderungen, Prüfung des Ergebnisses.
-  - Das Backup steht nicht mehr als erledigt da, während noch die Datenbank geprüft wird.
+- **Plan ausführen:** Jeder Schritt steht einzeln da, mit seiner Dauer.
   - Dauert die Prüfung einer sehr großen Datenbank zu lange, wartet der nächste Plan nicht mehr 5 Minuten darauf. Sie läuft danach im Hintergrund.
   - „Abbrechen“ beendet auch das Warten auf die Prüfung.
 - **Sensorfehler bereinigen:** Seite überarbeitet.
-  - Die Funde stehen als Liste, die sagt, wie weit ein Wert daneben liegt („21,4 °C zu niedrig“), mit falschem und richtigem Wert. Verbrauch steht zuerst, dann Messwerte nach Abweichung.
-  - Suche, Filter und „Anderer Sensor“ stehen in einer Zeile; wann zuletzt geprüft wurde, steht beim Titel.
-  - Ein Sensor zeigt den Verlauf als Linie, wie er jetzt ist (rot) und wie er korrigiert aussieht (grün). Balken gibt es weiterhin.
-  - Die Ansicht startet im betroffenen Zeitraum. Mehrere Funde sind nummeriert, und du klickst dich bis zur Stunde durch; die Schieberegler entfallen.
-  - Beim Öffnen wird die ganze Aufzeichnung des Sensors geprüft, nicht nur das letzte Jahr.
-  - Sensoransicht und Vorschau zeigen, was sich für Monat und Jahr ändert.
-  - Die Prüfung läuft im Hintergrund mit Fortschritt, umfasst alle Sensoren, und ihr Ergebnis bleibt gespeichert.
-  - Oben steht, was für ein Sensor das ist: Gerät, Bereich, Integration, Zustand und Verwendung. Ist er deaktiviert oder gelöscht, steht das dabei, und unter welcher ID dasselbe Gerät weiterläuft.
-  - „Details zum Datensatz“ zeigen üblichen Bereich, Tage ohne Werte, die Werte rund um den Fehler und was in Langzeit-, Kurzzeit- und Rohwerten korrigiert wird.
-  - „Kein Fehler“ im Zeilenmenü blendet einen Fund dauerhaft aus.
-  - Nach dem Bereinigen geht es zurück zur Liste, und der bereinigte Fund ist weg.
-  - Es steht da, was für eine Vorschau noch fehlt, welche Funde zusammen bereinigt werden und welche älter sind als die Liste.
-  - Am Handy wählt ein Tippen ins Diagramm nur an; mit ‹ › gehst du genau zum Tag oder zur Stunde, ein großer Knopf öffnet oder wählt.
-  - Das Diagramm lässt sich mit der Tastatur bedienen und auch ohne Rot und Grün zu unterscheiden lesen.
+  - Die Liste sagt, wie weit ein Wert daneben liegt, und nennt den falschen und den richtigen Wert.
+  - Ein Diagramm vergleicht den Verlauf jetzt und korrigiert, auch am Handy und mit der Tastatur bedienbar. Dazu steht, was sich für Monat und Jahr ändert.
+  - Geprüft werden alle Sensoren über ihre ganze Aufzeichnung, im Hintergrund.
+  - „Kein Fehler“ blendet einen Fund dauerhaft aus.
 
 ### Behoben
 
@@ -159,18 +92,10 @@
   - Rückgängig wird nicht mehr angeboten, weil sich ein Neuladen nicht zurücknehmen lässt.
 - **Umbenennen von Skripten:** Direkte Aufrufe laufen weiter.
   - Benennst du die Entität eines Skripts um, bleibt `action: script.name` unverändert. Home Assistant behält diesen Namen. Dasselbe gilt für `notify`.
-- **Oberfläche:** Tooltips und kleine Korrekturen.
-  - Verlauf kürzen am Handy: Die Auswahl der Tage ist nicht mehr abgeschnitten.
-  - Tooltips mit Name und ID bleiben nicht mehr stehen, wenn du einen Eintrag öffnest oder die Seite wechselst.
-  - Auf Touchscreens erscheinen sie nur noch bei langem Drücken oder beim Tippen auf (i).
-  - Loslassen nach langem Drücken öffnet den Eintrag nicht mehr.
-  - Der Typ einer Batterie steht auch ohne Recorder da, und jede Datei von Housekeeper hat einen lesbaren Namen.
-  - Die gelbe Zahl im Menü ist im hellen Modus besser lesbar.
-  - Balken für Ausfälle und die farbigen Flächen sind dezenter.
-  - Journal, „Entfernt und gelöscht“: Der Logbuch-Eintrag lässt sich wieder öffnen und bearbeiten.
-  - Recorder, „Speicherplatz“: Die letzten Zahlen bleiben sichtbar, während neu gelesen wird.
-  - Recorder, „Speicherplatz“: Eine angehaltene Messung rechnet die Größen nicht mehr zu hoch.
-  - Recorder, „Datenbank“: Bei MariaDB und PostgreSQL steht nicht mehr „In Ordnung“ für eine Prüfung auf Schäden, die es nur für SQLite gibt.
+- **Oberfläche:** Korrekturen an Tooltips, Anzeige und Bedienung.
+  - Tooltips bleiben nicht mehr stehen, wenn du einen Eintrag öffnest oder die Seite wechselst. Auf Touchscreens erscheinen sie nur bei langem Drücken oder beim Tippen auf (i).
+  - Recorder: Eine angehaltene Messung rechnet die Größen nicht mehr zu hoch, und bei MariaDB und PostgreSQL steht nicht mehr „In Ordnung“ für eine Prüfung, die es nur für SQLite gibt.
+  - Weitere kleine Korrekturen an Lesbarkeit, Farben und Darstellung am Handy.
 
 ## 2.6.0 - 2026-12-16
 
