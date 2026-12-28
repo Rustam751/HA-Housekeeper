@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+## 2.7.0 - 2026-12-28
+
 ### ⚠️ Wichtig
 
 - **Überarbeitete Oberfläche:** Fast alle Seiten sind neu aufgebaut und zeigen zuerst, was dich braucht.

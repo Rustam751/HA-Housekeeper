@@ -32,9 +32,9 @@ Das Ziel ist keine aggressive automatische Bereinigung. Housekeeper hilft zunäc
 
 > Housekeeper liest und analysiert zunächst. Änderungen gibt es ausschließlich nach ausdrücklicher Bestätigung eines Plans. Pläne umfassen Quarantäne und Entfernen, das Neuladen einer Integration, Reparaturen, das Ersetzen von Verweisen, das Umbenennen von Entitäten, das Zuweisen von Bereichen, das Löschen ungenutzter Automationen, das Kürzen des Recorder-Verlaufs und weitere Wartungsaufgaben. Je nach Aktion verlangt Housekeeper eine Quarantänezeit, eine zusätzliche Bestätigung und ein erfolgreiches Backup. Umkehrbare Änderungen lassen sich zurücksetzen, solange ihre Ziele unverändert sind; endgültige Recorder- und Backup-Löschungen werden deutlich gekennzeichnet. Integrationen und Hubs werden nie umkonfiguriert (das Neuladen einer Integration ist ein bestätigter Plan wie jeder andere), und Housekeeper ändert nur, was ein bestätigter Plan nennt.
 
-> **Neu in 2.6:** die Seite „Personen & Konten“ mit einem Assistenten für ein neues Handy, Befunde für Dashboard-Karten, die nicht angezeigt werden können, und für fehlende YAML-Dateien, eine Spalte, die zeigt, wo Integrationen und Karten verwendet werden, und überarbeitete Regeln mit Verstößen über die Zeit. Die Einzelheiten stehen im [Änderungsprotokoll](CHANGELOG.de.md); mach vor dem Update von 1.x ein Backup.
+> **Neu in 2.7:** eine Nachricht aufs Handy, wenn ein Rauchmelder, Wassermelder oder Schloss ausfällt, ein Befund für Automationen, die Home Assistant ablehnt, das Bereinigen von Sprüngen im Verbrauch, ein Hinweis, wenn alter Verlauf nicht gelöscht wird, und Niederländisch und Türkisch aus der Community. Die Einzelheiten stehen im [Änderungsprotokoll](CHANGELOG.de.md); mach vor dem Update von 1.x ein Backup.
 
-> **Überarbeitete Oberfläche (ab der nächsten Version):** Fast alle Seiten sind neu aufgebaut und zeigen zuerst, was dich braucht. Wenn dir die bisherigen Seiten lieber sind, bringt sie **Einstellungen → Ansicht → Aufbau der Seiten → Klassisch** im Panel zurück.
+> **Überarbeitete Oberfläche (seit 2.7):** Fast alle Seiten sind neu aufgebaut und zeigen zuerst, was dich braucht. Wenn dir die bisherigen Seiten lieber sind, bringt sie **Einstellungen → Ansicht → Aufbau der Seiten → Klassisch** im Panel zurück.
 
 ## Einblicke
 

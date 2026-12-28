@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+## 2.7.0 - 2026-12-28
+
 ### ⚠️ Important
 
 - **Reworked interface:** nearly all pages are rebuilt and show first what needs you.

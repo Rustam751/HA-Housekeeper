@@ -34,9 +34,9 @@ The goal is not aggressive automatic cleanup. Housekeeper helps you understand w
 
 > Housekeeper reads and analyzes first. It changes something only after you explicitly confirm a plan. Plans cover quarantine and removal, loading an integration anew, repairs, replacing references, renaming entities, assigning areas, deleting unused automations, trimming recorder history and other maintenance tasks. Depending on the action, Housekeeper requires a quarantine period, an additional confirmation and a successful backup. Reversible changes can be undone while their targets remain unchanged; irreversible recorder and backup deletions are clearly marked. Integrations and hubs are never reconfigured (loading an integration anew is a confirmed plan like any other), and Housekeeper changes only what a confirmed plan names.
 
-> **New in 2.6:** the page “Persons & accounts” with an assistant for a new phone, findings for dashboard cards that cannot be shown and for missing YAML files, a column that shows where integrations and cards are used, and reworked rules that show violations over time. See the [changelog](CHANGELOG.md) for details; make a backup before you update from 1.x.
+> **New in 2.7:** a message to your phone when a smoke detector, leak sensor or lock goes down, a finding for automations that Home Assistant rejects, a repair for jumps in consumption, a notice when old history is not deleted, and Dutch and Turkish from the community. See the [changelog](CHANGELOG.md) for details; make a backup before you update from 1.x.
 
-> **Reworked interface (from the next release):** nearly all pages are rebuilt and show first what needs you. If you prefer the previous pages, **Settings → View → Page layout → Classic** in the panel brings them back.
+> **Reworked interface (since 2.7):** nearly all pages are rebuilt and show first what needs you. If you prefer the previous pages, **Settings → View → Page layout → Classic** in the panel brings them back.
 
 ## Screenshots
 
