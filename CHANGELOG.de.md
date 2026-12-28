@@ -34,6 +34,7 @@
 - **Wartung, Zuverlässigkeit, Automationen, Recorder, Regeln & Ziele:** nach dem Muster der Befunde neu aufgebaut.
   - Jede Seite zeigt zuerst, was zu tun ist. Ein Eintrag öffnet sich neben der Liste.
   - Wartung: was bei den Backups zu tun ist, und der Verlauf der letzten Backups mit Größe.
+  - Wartung, „Updates“ und „Blueprints“: gleicher Aufbau. Was du vor einem Update klären solltest, steht mit in der Liste.
   - Zuverlässigkeit: wann eine Integration weg war, und was gleichzeitig ausgefallen ist.
   - Automationen: Läufe, Fehler und Prüfungen in einer Liste, mit den letzten 14 Tagen je Automation.
   - Recorder: wer am meisten schreibt, und wie die Datenbank wächst.
