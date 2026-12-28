@@ -9900,7 +9900,7 @@
 "cpnRunning": "{n} actief",
 "persColKind": "Soort",
 "persAllKinds": "Personen en accounts",
-"persOrigin": "Aangemaakt in",
+"persOrigin": "Herkomst",
 "persMeansGoneYaml": "Bij de volgende start laadt Home Assistant deze persoon niet meer zolang het verwijderde account in het YAML-bestand staat.",
 "stSwapName": "Swap"
 }

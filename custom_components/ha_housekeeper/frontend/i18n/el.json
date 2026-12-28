@@ -9933,7 +9933,7 @@
 "cpnRunning": "{n} σε λειτουργία",
 "persColKind": "Είδος",
 "persAllKinds": "Άτομα και λογαριασμοί",
-"persOrigin": "Δημιουργήθηκε σε",
+"persOrigin": "Προέλευση",
 "persMeansGoneYaml": "Στην επόμενη εκκίνηση το Home Assistant δεν θα φορτώσει πια αυτό το άτομο, όσο το αρχείο YAML αναφέρει τον διαγραμμένο λογαριασμό.",
 "stSwapName": "Εναλλαγή"
 }

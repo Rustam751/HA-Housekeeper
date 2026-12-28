@@ -9900,7 +9900,7 @@
 "cpnRunning": "{n} 个运行中",
 "persColKind": "类型",
 "persAllKinds": "人员和账户",
-"persOrigin": "创建方式",
+"persOrigin": "来源",
 "persMeansGoneYaml": "只要 YAML 文件中仍是已删除的账户，Home Assistant 下次启动时就不再加载此人员。",
 "stSwapName": "交换空间"
 }

@@ -10564,7 +10564,7 @@
 "cpnRunning": "Spustené: {n}",
 "persColKind": "Druh",
 "persAllKinds": "Osoby a účty",
-"persOrigin": "Vytvorené v",
+"persOrigin": "Pôvod",
 "persMeansGoneYaml": "Pri ďalšom spustení Home Assistant túto osobu už nenačíta, kým je v súbore YAML odstránený účet.",
 "stSwapName": "Swap"
 }

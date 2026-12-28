@@ -9900,7 +9900,7 @@
 "cpnRunning": "{n} en marche",
 "persColKind": "Type",
 "persAllKinds": "Personnes et comptes",
-"persOrigin": "Créée dans",
+"persOrigin": "Origine",
 "persMeansGoneYaml": "Au prochain démarrage, Home Assistant ne chargera plus cette personne tant que le fichier YAML indique le compte supprimé.",
 "stSwapName": "Swap"
 }

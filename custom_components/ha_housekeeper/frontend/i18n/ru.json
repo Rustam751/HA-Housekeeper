@@ -11290,7 +11290,7 @@
 "cpnRunning": "Работает: {n}",
 "persColKind": "Вид",
 "persAllKinds": "Люди и учётные записи",
-"persOrigin": "Где создан",
+"persOrigin": "Источник",
 "persMeansGoneYaml": "При следующем запуске Home Assistant не загрузит этого человека, пока в файле YAML указана удалённая учётная запись.",
 "stSwapName": "Подкачка"
 }
