@@ -14819,6 +14819,24 @@ test("the database says what it is made of and what is wrong with it", () => {
   assert.ok(html.includes("not measurable") && !/NaN|undefined|null/.test(html));
 });
 
+test("history that is not deleted names what should be, what is and why", () => {
+  const { el, r } = dbPanel(), D = 86400, now = r.computed_at;
+  const stuck = (cause, x = {}) => ({ ...r, checked: [...r.checked, "purge_stuck"], findings: [{ kind: "purge_stuck", level: "problem", keep_days: 10, oldest: now - 17 * D, since: now - 7 * D, rows: 2880000, cause, ...x }, ...r.findings] });
+  const note = el.t("dnGrowPurge", { date: el.shortDate(el.isoOf(now - 7 * D)) });
+  el.dbHealth = stuck("offline"); let html = el.recorderView();
+  assert.ok(dbRows(html).startsWith("purge_stuck,recorder_gap") && html.includes(el.t("dnPurgeLate")) && html.includes(el.t("dnPurgeCause_offline")) && !html.includes(note));
+  let open = dbOpen(el, "purge_stuck");
+  assert.ok(open.includes("17 days") && open.includes("10 days") && open.includes(el.formatNumber(2880000)) && open.includes(el.t("dnPurgeDo_offline")) && open.includes('data-ha-path="/config/tools/action"'));
+  el.dbHealth = stuck("damaged"); assert.ok(!dbOpen(el, "purge_stuck").includes("data-ha-path"), "a damaged database comes first");
+  el.dbHealth = stuck("brand_new", { rows: null }); open = dbOpen(el, "purge_stuck");
+  assert.ok(open.includes(el.t("dnPurgeDo_unknown")) && !/NaN|undefined|null|brand_new/.test(open));
+  // The growth names it only when the backend says that both belong together.
+  el.wlOpen = ""; const both = stuck("offline"); both.findings = both.findings.map(f => (f.kind === "growth" ? { ...f, purge_since: now - 7 * D } : f)); el.dbHealth = both;
+  assert.ok(el.recorderView().includes(note) && el.recorderView().includes(el.t("dnGrowPurgeLine")));
+  el.dbHealth = { ...r, checked: [...r.checked, "purge_stuck"] }; html = el.recorderView();
+  assert.ok(html.includes(el.t("dnFine_purge_stuck")) && !html.includes(el.t("dnPurgeLate")));
+});
+
 test("the check of the database runs from its own line", async t => {
   const { el, calls, r } = dbPanel(); t.after(() => { el._gone = true; });
   const reply = integrity => { el._hass.callWS = async msg => { calls.push(msg); return { ...r, ...integrity }; }; };

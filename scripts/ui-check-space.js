@@ -1,5 +1,5 @@
 // Example data for scripts/ui-check.mjs: the recorder (address with demo=space): who writes, what the database is made of, who takes the space.
-// `space`: never, running or stopped measurement; `dbkind`: server (MariaDB), checking (the full check runs), damaged (the other kinds of findings) or fine (none).
+// `space`: never, running or stopped measurement; `dbkind`: server (MariaDB), checking (the full check runs), damaged (the other kinds of findings), purge (old history stays; `cause` says why) or fine (none).
 (() => {
   const MB = 1048576, GB = 1024 * MB, now = Date.now() / 1000, q = new URLSearchParams(location.search), H = 3600, D = 24 * H;
   const ENTRIES = [["e_shelly", "shelly", "Shelly"], ["e_met", "met", "Met.no"], ["e_fritz", "fritz", "FRITZ!Box 7590"], ["e_mqtt", "mqtt", "MQTT"], ["e_sonos", "sonos", "Sonos"], ["e_zha", "zha", "Zigbee"]];
@@ -29,10 +29,12 @@
     if (t.endsWith("/entity_attributes")) return { available: true, busy: false, entity_id: msg.entity_id, found: true, total: 8800, read: 2000, chars: 4.1e7, keys: [["forecast", 0.878, 1990], ["source_list", 0.076, 0], ["media_title", 0.029, 1200], ["friendly_name", 0.01, 0]].map(([key, share, changes]) => ({ key, chars: share * 4.1e7, share, rows: 2000, changes, alone: 0, driver: changes > 1000 })), rest: { keys: 6, chars: 3e5 } };
     if (t.endsWith("/db_health")) return {
       available: true, busy: false, cached: false, took_ms: 3200, computed_at: now - 300, age_seconds: 300, stale: false, supported: true, dialect: server ? "mysql" : "sqlite", estimated: server, db_bytes: 3.4 * GB, wal_bytes: server ? null : 38 * MB, keep_days: 10, auto_purge: !server, restart_gaps: 3,
-      checked: [...(server ? [] : ["disk_low", "wal_large", "corrupt_files"]), "growth", "duplicates", "missing_hours", "recorder_gap", "statistics_issues"], thresholds: { state_gap_minutes: 10, state_gap_window_days: 7, gap_min_hours: 6, gap_window_days: 30 },
+      checked: [...(server ? [] : ["disk_low", "wal_large", "corrupt_files"]), "purge_stuck", "growth", "duplicates", "missing_hours", "recorder_gap", "statistics_issues"], thresholds: { state_gap_minutes: 10, state_gap_window_days: 7, gap_min_hours: 6, gap_window_days: 30 },
       growth: { known: true, samples: 40, per_day: 77 * MB, recent_bytes: 539 * MB, base_bytes: 161 * MB, base_per_day: 23 * MB }, size_days: Array.from({ length: 15 }, (_, i) => ({ day: new Date(Date.now() - (14 - i) * 864e5).toISOString().slice(0, 10), bytes: 3.4 * GB - (560 - [0, 12, 25, 40, 67, 90, 112, 130, 215, 279, 320, 404, 440, 523, 560][i]) * MB })),
       integrity: q.get("dbkind") === "checking" ? { running: true } : q.get("dbkind") === "damaged" ? { state: "damaged", at: new Date(Date.now() - 36e5).toISOString(), running: false } : { state: "ok", at: new Date(Date.now() - 6 * 864e5).toISOString(), running: false },
-      findings: q.get("dbkind") === "fine" ? [] : q.get("dbkind") === "damaged" ? [
+      findings: q.get("dbkind") === "fine" ? [] : q.get("dbkind") === "purge" ? [
+        { kind: "purge_stuck", level: "problem", keep_days: 10, oldest: now - 17 * 24 * H, since: now - 7 * 24 * H, rows: 2880000, cause: q.get("cause") || "offline" },
+        { kind: "growth", level: "hint", recent_bytes: 539 * MB, base_bytes: 161 * MB, purge_since: now - 7 * 24 * H }] : q.get("dbkind") === "damaged" ? [
         { kind: "integrity", level: "problem", at: new Date(Date.now() - 36e5).toISOString(), lines: ["row 4711 missing from index ix_states_metadata_id_last_updated_ts", "wrong # of entries in index ix_states_old_state_id"], unclean_starts: 2 },
         { kind: "disk_low", level: "problem", free_bytes: 700 * MB, total_bytes: 58 * GB },
         { kind: "statistics_issues", level: "problem", series_total: 9, series: [["sensor.gas", "Gas", ["units_changed"]], ["sensor.bad_temperatur", "Bad Temperatur", ["state_class_removed", "mean_type_changed"]], ["sensor.frueher", null, ["unsupported_unit"]]].map(([statistic_id, name, types]) => ({ statistic_id, name, types })) },

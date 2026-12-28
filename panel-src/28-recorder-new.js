@@ -178,8 +178,9 @@ class RecorderNewMixin {
     const most = Math.max(1, base || 0, ...known.map(d => d.more)), peak = known.reduce((a, b) => (b.more > a.more ? b : a)), hot = db.findings.some(f => f.kind === "growth") ? 7 : 0;
     const name = d => `${this.shortDate(`${d.day}T12:00:00`)}: ${d.more === null ? this.t("rcNoSize") : this.dbGrowthSize(d.more, true)}`;
     const cols = days.map((d, i) => `<span title="${this.esc(name(d))}">${d.more === null ? "" : `${d === peak && d.more > 0 ? `<em>${this.esc(this.formatBytes(d.more))}</em>` : ""}<i class="${i >= days.length - hot ? "hot" : ""}" style="height:${((82 * Math.max(0, d.more)) / most).toFixed(1)}%"></i>`}</span>`).join("");
+    const late = db.findings.find(f => f.kind === "growth" && f.purge_since), why = late ? `<p class="factnote">${this.dbGrowPurge(late)}</p>` : "";
     const line = base ? `<b class="wlbase" style="bottom:${((82 * base) / most).toFixed(1)}%"></b>` : "", ends = `<p class="wlends"><span>${this.esc(this.shortDate(`${days[0].day}T12:00:00`))}</span><span>${this.esc(this.shortDate(`${days[days.length - 1].day}T12:00:00`))}</span></p>`;
-    return this.wlCard(this.t("rcGrowth"), this.t("rcGrowthSub"), `<div class="ovcbody">${figure}<div class="wlgrow" role="img" aria-label="${this.esc(days.map(name).join("; "))}">${cols}${line}</div>${ends}${base ? `<p class="wlkeys"><span><b class="wlbasekey"></b>${this.t("rcBefore")}</span></p>` : ""}</div>`);
+    return this.wlCard(this.t("rcGrowth"), this.t("rcGrowthSub"), `<div class="ovcbody">${figure}<div class="wlgrow" role="img" aria-label="${this.esc(days.map(name).join("; "))}">${cols}${line}</div>${ends}${base ? `<p class="wlkeys"><span><b class="wlbasekey"></b>${this.t("rcBefore")}</span></p>` : ""}</div>${why}`);
   }
 
   recShareCard(r) {

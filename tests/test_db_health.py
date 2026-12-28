@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
@@ -16,6 +16,7 @@ from pytest_homeassistant_custom_component.components.recorder.common import (  
 
 from custom_components.ha_housekeeper import db_health as module  # noqa: E402
 from custom_components.ha_housekeeper.db_health import (  # noqa: E402
+    DAY,
     db_health,
     down_periods,
     evaluate,
@@ -228,6 +229,62 @@ def test_another_database_than_sqlite_has_no_sizes_but_is_still_judged() -> None
     assert result["db_bytes"] is None and kinds(result) == ["duplicates"]
 
 
+# --- old history that is not deleted ---------------------------------------------------------
+
+
+def kept(age: float, **fields) -> dict:
+    """Ten days are kept, the oldest state is ``age`` days old."""
+    return raw(
+        **{
+            "keep_days": 10,
+            "auto_purge": True,
+            "retention_since": NOW - 9 * DAY,
+            "oldest_state": NOW - age * DAY,
+            "overdue_rows": 500,
+            "purge_nights": [NOW - 1.2 * DAY, NOW - 0.2 * DAY],
+            **fields,
+        }
+    )
+
+
+def test_old_history_that_is_not_deleted_is_a_problem_after_two_nights() -> None:
+    late = run(kept(12.5))
+    assert kinds(late) == ["purge_stuck"]
+    found = late["findings"][0]
+    assert found["level"] == "problem" and found["cause"] == "unknown" and found["rows"] == 500
+    assert found["since"] == NOW - 2.5 * DAY and found["keep_days"] == 10
+    one_night = run(kept(11.5))
+    assert kinds(one_night) == [] and "purge_stuck" in one_night["checked"]
+    # The retention was shortened yesterday: the next nights may still catch up.
+    assert kinds(run(kept(34, retention_since=NOW - DAY))) == []
+    by_hand = run(kept(34, auto_purge=False))
+    assert kinds(by_hand) == [] and "purge_stuck" not in by_hand["checked"]
+    # The growth names it only when both began about the same time.
+    sizes = {day(n): 10 * GB - n * 5 * MB - min(n, 7) * 60 * MB for n in range(60)}
+    grown = [
+        next(f for f in run(kept(age), sizes=sizes)["findings"] if f["kind"] == "growth")
+        for age in (17, 40, 10)
+    ]
+    assert [f.get("purge_since") for f in grown] == [NOW - 7 * DAY, None, None]
+
+
+def test_the_reason_why_history_is_not_deleted() -> None:
+    def cause(down_hours: float, **fields) -> str:
+        end = NOW - 0.1 * DAY
+        start = {
+            "kind": "start",
+            "at": datetime.fromtimestamp(end, UTC).isoformat(),
+            "down_seconds": int(down_hours * 3600),
+        }
+        result = run(kept(17, **fields), events=[start])
+        return next(f["cause"] for f in result["findings"] if f["kind"] == "purge_stuck")
+
+    assert cause(48) == "offline"
+    assert cause(5) == "unknown", "one of the two nights was enough to catch up"
+    assert cause(5, integrity="damaged") == "damaged"
+    assert cause(5, disk_free=GB // 2, disk_total=100 * GB) == "disk"
+
+
 # --- the recorder ---------------------------------------------------------------------------
 
 
@@ -238,6 +295,9 @@ class FakeEvents:
 
     def record_size(self, day: str, size: int) -> None:
         self.sizes[day] = size
+
+    def record_retention(self, days: int, now: datetime) -> str:
+        return (now - timedelta(days=9)).isoformat()
 
     def observe_findings(self, *args, **kwargs) -> None:
         pass
@@ -295,6 +355,23 @@ async def test_the_recorder_gives_statistics_duplicates_holes_and_gaps(
     assert found["recorder_gap"]["gaps"] >= 1
     assert result["cached"] is False and isinstance(result["took_ms"], int)
     assert (await db_health(hass, snapshot, events))["cached"] is True
+
+
+async def test_the_recorder_tells_how_old_its_oldest_state_is(
+    recorder_mock, hass: HomeAssistant, freezer
+) -> None:
+    from homeassistant.util import dt as dt_util
+
+    now = dt_util.utcnow()
+    freezer.move_to(now - timedelta(days=17))
+    hass.states.async_set("sensor.old", "1")
+    freezer.move_to(now)
+    hass.states.async_set("sensor.new", "1")
+    await async_wait_recording_done(hass)
+    recorder_mock.keep_days, recorder_mock.auto_purge = 10, True
+    result = await db_health(hass, {"objects": []}, FakeEvents(), refresh=True)
+    found = next(f for f in result["findings"] if f["kind"] == "purge_stuck")
+    assert found["rows"] == 1 and found["oldest"] == pytest.approx(now.timestamp() - 17 * DAY)
 
 
 async def test_a_unique_statistics_index_spares_the_duplicate_search(

@@ -300,6 +300,9 @@ async def test_the_event_log_survives_a_reload_and_stays_bounded(
     now = datetime.now(UTC)
     log.record_start(now)
     log.record_size("2026-10-08", 1234)
+    assert log.record_retention(10, now) == log.record_retention(10, now + timedelta(days=1))
+    changed = (now + timedelta(days=2)).isoformat()
+    assert log.record_retention(7, now + timedelta(days=2)) == changed
     log.observe("2026.9.4", {"demo": "1.0"}, now)
     log.observe("2026.10.0", {"demo": "1.1"}, now + timedelta(days=1))
     await log._store.async_save(log._data())  # its delayed save waits five minutes
@@ -307,6 +310,7 @@ async def test_the_event_log_survives_a_reload_and_stays_bounded(
     await again.async_load()
     assert [e["kind"] for e in again.events] == ["start", "ha_version", "entry_version"]
     assert again.sizes == {"2026-10-08": 1234} and again.heartbeat
+    assert again.record_retention(7, now + timedelta(days=5)) == changed
     assert again.versions == {"ha": "2026.10.0", "entries": {"demo": "1.1"}}
     for n in range(200):
         again.record("plan", now + timedelta(seconds=n), n=n)
