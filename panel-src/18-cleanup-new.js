@@ -141,7 +141,7 @@ class CleanupNewMixin {
 
   cleanupBackCard() {
     const list = this.data.recurring_devices || [];
-    return list.length ? this.wlCard(this.t("recurringTitle"), this.t("cunBackSub"), list.slice(0, 10).map(d => { const key = `device:${d.device_id}`; return this.wlLine(d.name || d.device_id, this.t("recurringSince", { date: this.formatDate(d.forgotten_at), domains: (d.domains || []).join(", ") || "–" }), "", this.findObject(key) ? `data-object="${this.esc(key)}"` : ""); }).join("")) : "";
+    return list.length ? this.wlCard(this.t("recurringTitle"), this.t("cunBackSub"), list.slice(0, this.folds?.cu_back ? undefined : 10).map(d => { const key = `device:${d.device_id}`; return this.wlLine(d.name || d.device_id, this.t("recurringSince", { date: this.formatDate(d.forgotten_at), domains: (d.domains || []).join(", ") || "–" }), "", this.findObject(key) ? `data-object="${this.esc(key)}"` : ""); }).join("") + this.moreFold("cu_back", list.length - 10)) : "";
   }
 
   bindCleanupNew(root) {

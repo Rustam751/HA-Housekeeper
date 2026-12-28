@@ -4018,7 +4018,7 @@ class FindingsListMixin {
     const sect = (label, ...lines) => { const list = lines.filter(Boolean); return list.length ? `<div class="fxq"><h3>${this.t(label)}</h3>${list.map(x => `<p>${x}</p>`).join("")}</div>` : ""; };
     const exact = entry.bundle ? "" : this.findingRowContent(f).subtitle;
     const facts = `${sect("ratingWhat", this.esc(parts.what), exact && this.plainText(exact) !== parts.what ? `<span class="fxexact">${exact}</span>` : "")}${sect("fxMeans", this.esc(this.reachLine(f)), this.esc(parts.may), f.rule_id.endsWith(".rejected") ? this.esc(this.t("cause_invalid_config")) : "")}`;
-    const members = entry.bundle ? `<div class="fxmembers">${entry.bundle.slice(0, 50).map(x => this.findingRow(x, false, false)).join("")}</div>` : "";
+    const members = entry.bundle ? `<div class="fxmembers">${entry.bundle.slice(0, this.folds?.fx_members ? undefined : 50).map(x => this.findingRow(x, false, false)).join("")}${this.moreFold("fx_members", entry.bundle.length - 50)}</div>` : "";
     const follows = entry.bundle ? [] : this.fxFollows(f), shown = follows.slice(0, 20);
     const below = follows.length ? `<details class="fxfl" data-fx-fold ${this.folds?.fx_follows === false ? "" : "open"}><summary>${this.esc(this.t("fxFallsOut", { n: this.formatNumber(follows.length) }))}<ha-icon icon="mdi:chevron-down"></ha-icon></summary>${shown.map(x => { const o = this.findObject(this.findingKey(x)); return `<button type="button" data-object="${this.esc(this.findingKey(x))}"><span>${this.esc(o?.name || x.object_id)}</span><span>${this.esc(o ? this.t(o.object_type) : "")}</span></button>`; }).join("")}${follows.length > shown.length ? `<p>${this.t("fxMoreN", { n: this.formatNumber(follows.length - shown.length) })}</p>` : ""}</details>` : "";
     return `<section class="panel fxdet" aria-label="${this.esc(this.fxTitle(entry))}">${head}<div class="fxdb">${title}${facts}${entry.bundle ? "" : this.fxChart(f)}${this.fxDo(entry, f)}</div>${members}${below}${entry.bundle || !obj ? "" : `<button type="button" class="fxall" data-object="${this.esc(key)}">${this.t("fxAll")}<ha-icon icon="mdi:chevron-right"></ha-icon></button>`}</section>`;
@@ -6237,7 +6237,7 @@ class CleanupNewMixin {
 
   cleanupBackCard() {
     const list = this.data.recurring_devices || [];
-    return list.length ? this.wlCard(this.t("recurringTitle"), this.t("cunBackSub"), list.slice(0, 10).map(d => { const key = `device:${d.device_id}`; return this.wlLine(d.name || d.device_id, this.t("recurringSince", { date: this.formatDate(d.forgotten_at), domains: (d.domains || []).join(", ") || "–" }), "", this.findObject(key) ? `data-object="${this.esc(key)}"` : ""); }).join("")) : "";
+    return list.length ? this.wlCard(this.t("recurringTitle"), this.t("cunBackSub"), list.slice(0, this.folds?.cu_back ? undefined : 10).map(d => { const key = `device:${d.device_id}`; return this.wlLine(d.name || d.device_id, this.t("recurringSince", { date: this.formatDate(d.forgotten_at), domains: (d.domains || []).join(", ") || "–" }), "", this.findObject(key) ? `data-object="${this.esc(key)}"` : ""); }).join("") + this.moreFold("cu_back", list.length - 10)) : "";
   }
 
   bindCleanupNew(root) {
@@ -11126,6 +11126,7 @@ class CheckLogNewMixin {
     const lastStart = Math.max(...rows.filter(r => r.e.kind === "start").map(r => Date.parse(r.e.at))), since = { hour: Date.now() - 36e5, today: new Date().setHours(0, 0, 0, 0), start: lastStart };
     const kinds = [["problem", "clTileProblems"], ["note", "hlNotes"], ["ok", "hlBack"], ["flap", "hlFlap"], ["start", "clTileRestarts"], ["update", "clTileUpdates"]].filter(([k]) => count(k));
     const areas = [...new Set(items.map(item => item.area))].map(a => [a, this.clAreaName(a)]).sort((a, b) => a[1].localeCompare(b[1], this.lang));
+    if ((this.lv.wl_checklog_list?.sort || "rank") !== "rank") for (const item of items) item.value = `${item.group}, ${item.clock}`; // without the heads of the days
     const missing = (log.total || 0) - log.entries.length, [area, check] = (this.clCheck || "/").split("/");
     return this.worklist({
       ...page, items, title: this.t("hlTitle"), hint: this.t("hlHint"), groupLabel: "hlNewest",
@@ -11153,7 +11154,7 @@ class CheckLogNewMixin {
   clPoint(r, id) {
     const e = r.e, change = e.kind === "change", ups = e.updates || [], level = change && !e.dismissed ? e.to : "";
     return {
-      id, at: Date.parse(e.at), area: r.area, check: change ? `${e.area}/${e.check}` : "", group: this.clDayName(e.at), icon: r.icon, tone: r.tone, value: this.clTime(e.at), search: `${r.areaName} ${r.title} ${r.sub}`,
+      id, at: Date.parse(e.at), area: r.area, check: change ? `${e.area}/${e.check}` : "", group: this.clDayName(e.at), icon: r.icon, tone: r.tone, value: this.clTime(e.at), clock: this.clTime(e.at), search: `${r.areaName} ${r.title} ${r.sub}`,
       kinds: [["problem", "note", "ok"].includes(level) ? level : "", change && e.flaps ? "flap" : "", e.kind === "start" ? "start" : "", e.kind === "update" || ups.length ? "update" : ""].filter(Boolean),
       name: change && r.title !== r.areaName ? `${r.areaName}: ${r.title}` : r.title, line: this.esc(r.sub || (change ? this.t("hlBefore", { level: this.t(`clLevel_${e.from}`) }) : "")),
       unit: change ? this.t(e.dismissed ? "hlFalse" : `clLevel_${e.to}`) : "", figure: [this.clTime(e.at), change ? this.t(e.dismissed ? "hlFalse" : `clLevel_${e.to}`) : ""].filter(Boolean).join(" · "), menu: () => this.clMenu(r),
@@ -11173,11 +11174,11 @@ class CheckLogNewMixin {
       };
     }
     const same = this._clAll.filter(item => item.check === `${e.area}/${e.check}`), at = same.findIndex(item => item.id === id), next = same[at - 1], others = same.filter(item => item.id !== id);
-    const line = item => this.wlLine(`${item.group}, ${item.value}`, "", `<span class="pill ${item.tone}">${this.esc(item.unit)}</span>`, `data-cl-open="${this.esc(item.id)}"`);
+    const line = item => this.wlLine(`${item.group}, ${item.clock}`, "", `<span class="pill ${item.tone}">${this.esc(item.unit)}</span>`, `data-cl-open="${this.esc(item.id)}"`);
     return {
       what: `<span class="hlstep">${pill(e.from)}<ha-icon icon="mdi:arrow-right"></ha-icon>${pill(e.to)}</span>${e.dismissed ? ` ${this.esc(this.t("clDismissed", { reason: this.t(`clReason_${e.dismissed}`) }))}` : ""}`,
       action: page && !e.dismissed && ["problem", "note"].includes(e.to) ? `<button type="button" class="btn primary" data-jump="${page}">${this.t("clOpenCheck")}</button><p>${this.t("hlOpenHint")}</p>` : "",
-      facts: [[this.t("hlMeasured"), this.esc(this.clText(e))], [this.t("hlLasted"), typeof e.lasted_seconds === "number" ? this.esc(this.clHours(e.lasted_seconds)) : ""], [this.t("hlFlap"), e.flaps ? this.esc(this.t("clFlaps", { n: e.flaps })) : ""], [this.t("hlNear"), this.esc(r.near || "")], [this.t("hlAfter"), next ? this.esc(`${next.group}, ${next.value}: ${next.unit}`) : ""]],
+      facts: [[this.t("hlMeasured"), this.esc(this.clText(e))], [this.t("hlLasted"), typeof e.lasted_seconds === "number" ? this.esc(this.clHours(e.lasted_seconds)) : ""], [this.t("hlFlap"), e.flaps ? this.esc(this.t("clFlaps", { n: e.flaps })) : ""], [this.t("hlNear"), this.esc(r.near || "")], [this.t("hlAfter"), next ? this.esc(`${next.group}, ${next.clock}: ${next.unit}`) : ""]],
       extra: others.length ? `<div class="fxq"><h3>${this.t("hlSame")}</h3>${others.slice(0, 5).map(line).join("")}</div>` : "",
     };
   }
@@ -12546,7 +12547,7 @@ class RecorderNewMixin {
   recEvents(r, bursts) {
     const said = bursts.map(f => `<p class="factnote"><span class="pill warn">${this.t("stormKind_event_burst")}</span> ${this.esc(this.stormFindingText(f))}</p>`).join("");
     if (!r.events.length) return `<div class="panel"><div class="emptymsg">${this.t("stormNone")}</div></div>`;
-    return `<div class="panel"><div class="panelhead"><div><h2>${this.t("stormEvents")}</h2><p>${this.t("stormEventsHint")}</p></div></div>${said}${this.stormEventsList(r)}<details class="howto"><summary>${this.t("evWhenTitle")}</summary><p class="factnote">${this.t("evWhen")}</p></details><p class="factnote">${this.t("evFoot")}</p></div>`;
+    return `<div class="panel"><div class="panelhead"><div><h2>${this.t("stormEvents")}</h2><p>${this.t("stormEventsHint")}</p></div></div>${said}${this.stormEventsList(r)}<details class="howto"><summary>${this.t("evWhenTitle")}</summary><p class="factnote">${this.t("evWhen")}</p></details><p class="factnote">${this.t("rcEvFoot", { tab: this.t("rcTabLoad") })}</p></div>`;
   }
 
   // What each day added, from the stored sizes. A day without a size, and the day after it, stay unknown.
@@ -12602,7 +12603,7 @@ Object.assign(TEXT.de, {
   rcExclude: "Vom Verlauf ausschließen", rcExcludeHint: "Zeigt dir den Text für die configuration.yaml. Housekeeper ändert die Datei nicht.", rcTrim: "Verlauf kürzen", rcSlower: "Wie oft geschrieben wird, stellst du am Gerät oder in der Integration ein, nicht in Housekeeper.", rcLook: "Zusatzdaten ansehen",
   rcEntryLine: "{n} Entitäten, zusammen {share} % der Last", rcEntryLoad: "{share} % der Last", rcEntryWhat0: "Die Entitäten dieser Integration schreiben zusammen {rows} Einträge am Tag.", rcEntryWhat: "Die {n} Entitäten dieser Integration schreiben zusammen {rows} Einträge am Tag.", rcEntryMeans: "Oft sind es nur wenige Entitäten, die viel schreiben. Sieh dir an, welche es sind.", rcShowEntities: "Entitäten zeigen", rcShowHint: "Zeigt in der Liste nur die Entitäten dieser Integration.",
   rcShareRows: "Anteil an den Einträgen", rcShareLoad: "Mit Zusatzdaten gerechnet", rcFrom: "Auffällig ab",
-  rcGrowth: "So wächst die Datenbank", rcGrowthSub: "Zuwachs pro Tag", rcGrew: "zuletzt {now} mehr am Tag, davor {before}", rcBefore: "vorher üblich", rcNoSize: "keine Größe gespeichert", rcByEntry: "Nach Integration", rcByEntrySub: "Anteil an allen Einträgen, Antippen filtert", rcRest: "Alle übrigen",
+  rcGrowth: "So wächst die Datenbank", rcGrowthSub: "Zuwachs pro Tag", rcGrew: "zuletzt {now} mehr am Tag, davor {before}", rcBefore: "vorher üblich", rcNoSize: "keine Größe gespeichert", rcByEntry: "Nach Integration", rcByEntrySub: "Anteil an allen Einträgen, Antippen filtert", rcRest: "Alle übrigen", rcEvFoot: "Ereignisse kannst du hier nicht ausschließen. Ein Ausschluss wirkt für Entitäten unter „{tab}“.",
   rcHow: "Wie wird das gezählt?", rcHowText: "Ein Eintrag entsteht, wenn sich der Wert oder die Zusatzdaten (Attribute) einer Entität ändern. „Jetzt ansehen“ gilt ab {day} Einträgen am Tag oder {peak} in einer Stunde. „Bei Gelegenheit“ gilt, wenn mindestens {noNew} % ohne neuen Wert sind, jeder Eintrag im Mittel {kb} KB Zusatzdaten hat oder eine Integration mindestens {share} % der Last ausmacht.",
 });
 Object.assign(TEXT.en, {
@@ -12616,7 +12617,7 @@ Object.assign(TEXT.en, {
   rcExclude: "Exclude from the history", rcExcludeHint: "Shows you the text for configuration.yaml. Housekeeper does not change the file.", rcTrim: "Trim the history", rcSlower: "How often it writes is set on the device or in the integration, not in Housekeeper.", rcLook: "Look at the extra data",
   rcEntryLine: "{n} entities, {share} % of the load together", rcEntryLoad: "{share} % of the load", rcEntryWhat0: "The entities of this integration write {rows} entries a day together.", rcEntryWhat: "The {n} entities of this integration write {rows} entries a day together.", rcEntryMeans: "Often only a few entities write a lot. Look at which ones they are.", rcShowEntities: "Show entities", rcShowHint: "Shows only the entities of this integration in the list.",
   rcShareRows: "Share of the entries", rcShareLoad: "Counting the extra data", rcFrom: "Stands out from",
-  rcGrowth: "How the database grows", rcGrowthSub: "Added per day", rcGrew: "lately {now} more a day, {before} before", rcBefore: "usual before", rcNoSize: "no size stored", rcByEntry: "By integration", rcByEntrySub: "Share of all entries, tap to filter", rcRest: "All others",
+  rcGrowth: "How the database grows", rcGrowthSub: "Added per day", rcGrew: "lately {now} more a day, {before} before", rcBefore: "usual before", rcNoSize: "no size stored", rcByEntry: "By integration", rcByEntrySub: "Share of all entries, tap to filter", rcRest: "All others", rcEvFoot: "Events cannot be excluded here. An exclusion works for entities under “{tab}”.",
   rcHow: "How is this counted?", rcHowText: "An entry is written when the value or the extra data (attributes) of an entity change. “Look now” applies from {day} entries a day or {peak} in one hour. “When you get to it” applies when at least {noNew} % are without a new value, each entry carries {kb} KB of extra data on average, or one integration makes up at least {share} % of the load.",
 });
 
@@ -14723,6 +14724,13 @@ class WorklistMixin {
     const row = cells => `<span class="wlfields" style="--c:${cols.length}">${cells.map(c => `<span>${c}</span>`).join("")}</span>`;
     return { axis: row(cols.map(([title]) => this.esc(title))), viz: item => row(cols.map(([, make]) => make(item) ?? "–")) };
   }
+  // The rest of a shortened list: a button that shows it, and folds it away again. rest: how many are left out.
+  moreFold(id, rest) {
+    if (rest <= 0) return "";
+    const open = Boolean(this.folds?.[id]);
+    return `<div class="fxfoot"><button type="button" class="link" data-fold="${id}" aria-expanded="${open}">${open ? this.t("dnLess") : this.t("fxMoreN", { n: this.formatNumber(rest) })}<ha-icon icon="mdi:chevron-${open ? "up" : "down"}"></ha-icon></button></div>`;
+  }
+
   // One line of a card or of the details: a name, a sentence below it and something at its end (ready HTML). With `attr` it is a button.
   wlLine(name, sub, right = "", attr = "") {
     const inner = `<span><b>${this.esc(name)}</b>${sub ? `<small>${this.esc(sub)}</small>` : ""}</span>${right}`;
@@ -18163,6 +18171,7 @@ class BatteryCareMixin {
     try { const reply = await this._hass.callWS({ type: "ha_housekeeper/battery_trend", refresh }); if (epoch === (this._btEpoch || 0)) { this.batteryTrend = reply; this._btRequested = true; } else this._btRequested = false; this.batteryTrendError = ""; this.markLoaded("batteries"); }
     catch (err) { this.batteryTrendError = this.errText(err); }
     this.batteryTrendLoading = false; this.render();
+    this.followUp("batteries", "batteries", this.batteryTrend, r => this.loadBatteryTrend(r), refresh);
   }
 
   ensureBatteryTrend() {
@@ -24864,6 +24873,7 @@ class BatteryTypeMixin {
       this.batteryTrend = { ...this.batteryTrend, replaced: (this.batteryTrend.replaced || []).filter(r => !(r.entity_id === entityId && r.day <= day)) };
       if (this.data) { this.data.notes = reply.notes; this.data.reminders = reply.reminders; }
       this.btMessage = action === "enter" ? (reply.reminders_updated ? this.t("btReplDoneRem", { count: reply.reminders_updated }) : this.t("btReplDone")) : "";
+      this._btDone = this.btMessage; // what worked is told, not reported as an error
     } catch (err) { this.btMessage = this.t("btReplFailed", { detail: this.errText(err) }); }
     this.render();
   }
@@ -26820,7 +26830,7 @@ class BatteriesNewMixin {
       exporter: { name: "batteries", header: [this.t("btColName"), "ID", this.t("btColArea"), this.t("btColType"), this.t("btColLevel"), this.t("btnDaysLeft")], rows: list => list.map(item => [item.name, item.id, item.area, item.row.type ? this.batteryTypeLabel(item.row.type) : "", item.value, item.row.days ?? ""]) },
       picking: sel.size > 0, bulk: typed ? () => this.batSelBar() : undefined,
       top: known && b.replaced?.length ? this.batterySuggestions() : "",
-      note: message ? this.notice("err", message) : "",
+      note: message ? this.notice(message === this._btDone ? "info" : "err", message) : "",
       side: `${typed ? this.batNeedCard(due) : ""}${known ? this.batWhenCard(all) : `<div class="panel">${failed ? this.notice("err", failed) : `<p class="factnote">${this.t("btNoRecorder")}</p>`}</div>`}`,
       foot: `${known && b.unknown ? `<p class="factnote">${this.t("btTableNote", { unknown: n(b.unknown) })}</p>` : ""}${this.voltNote()}`,
     });
@@ -39871,7 +39881,7 @@ class HAHousekeeperPanel extends HTMLElement {
     root.querySelectorAll("[data-bh-clear]").forEach(el => el.onclick = () => this.loadBackup({ type: "ha_housekeeper/backup_attest", kind: el.dataset.bhClear, clear: true }));
     root.querySelectorAll("img[data-fallback-icon]").forEach(img => img.addEventListener("error", () => { const i = document.createElement("ha-icon"); i.setAttribute("icon", img.dataset.fallbackIcon); img.replaceWith(i); }, { once: true }));
     root.querySelector("[data-pf-refresh]")?.addEventListener("click", () => this.loadPreflight());
-    root.querySelector("[data-config-check]")?.addEventListener("click", () => this.runConfigCheck());
+    root.querySelectorAll("[data-config-check]").forEach(el => { el.onclick = () => this.runConfigCheck(); });
     root.querySelectorAll("[data-plan-close]").forEach(el => el.addEventListener("click", () => this.leavePlan()));
     root.querySelectorAll("[data-plan-disable-instead]").forEach(el => el.addEventListener("click", () => this.planDisableMany(el.dataset.planDisableInstead.split(" ").filter(Boolean))));
     root.querySelector("[data-journal-refresh]")?.addEventListener("click", () => this.refreshJournal());

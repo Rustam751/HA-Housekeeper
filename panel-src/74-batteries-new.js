@@ -30,7 +30,7 @@ class BatteriesNewMixin {
       exporter: { name: "batteries", header: [this.t("btColName"), "ID", this.t("btColArea"), this.t("btColType"), this.t("btColLevel"), this.t("btnDaysLeft")], rows: list => list.map(item => [item.name, item.id, item.area, item.row.type ? this.batteryTypeLabel(item.row.type) : "", item.value, item.row.days ?? ""]) },
       picking: sel.size > 0, bulk: typed ? () => this.batSelBar() : undefined,
       top: known && b.replaced?.length ? this.batterySuggestions() : "",
-      note: message ? this.notice("err", message) : "",
+      note: message ? this.notice(message === this._btDone ? "info" : "err", message) : "",
       side: `${typed ? this.batNeedCard(due) : ""}${known ? this.batWhenCard(all) : `<div class="panel">${failed ? this.notice("err", failed) : `<p class="factnote">${this.t("btNoRecorder")}</p>`}</div>`}`,
       foot: `${known && b.unknown ? `<p class="factnote">${this.t("btTableNote", { unknown: n(b.unknown) })}</p>` : ""}${this.voltNote()}`,
     });

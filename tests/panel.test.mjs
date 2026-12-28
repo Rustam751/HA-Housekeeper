@@ -14797,3 +14797,34 @@ test("the check of the database runs from its own line", async t => {
   assert.ok(dbRows(html).startsWith("integrity,recorder_gap") && html.includes("data-db-check") && html.includes(el.formatDate("2026-09-20T08:00:00Z")));
   assert.ok(dbOpen(el, "integrity").includes("row &lt;b&gt;5&lt;/b&gt; missing"));
 });
+
+test("the rebuilt pages keep what their lists cut and say what went well", async () => {
+  // Batteries: what worked is no error, and a busy recorder is asked again.
+  const waits = [], { el } = panel("en", { setTimeout: fn => { waits.push(fn); return 0; }, clearTimeout() {} });
+  el.prefs = { ...el.prefs, pages: "new" }; el._fxMode = "split"; el.render = () => {}; el.view = "batteries"; el._btRequested = true;
+  el.data = { ...DATA, findings: [], objects: [{ object_type: "entity", object_id: "sensor.low", name: "Low", device_class: "battery", unit: "%", status: "active", state: "9" }] };
+  el.batteryTrend = { available: true, busy: false, rows: [], replaced: [], types: {}, custom_types: [] };
+  el._hass.callWS = async () => ({ notes: [], reminders: [] });
+  await el.batterySettleNow("sensor.low", "2026-10-01", "enter");
+  let html = el.batteriesView();
+  assert.ok(html.includes(el.t("btReplDone")) && !html.includes('class="notice err"'));
+  el._hass.callWS = async () => { throw new Error("no"); };
+  await el.batterySettleNow("sensor.low", "2026-10-01", "enter"); assert.ok(el.batteriesView().includes('class="notice err"'));
+  let asked = 0; el._hass.callWS = async () => { asked += 1; return { available: true, busy: asked === 1, rows: [] }; };
+  await el.loadBatteryTrend(); assert.equal(waits.length, 1, "asks again by itself"); await waits[0](); assert.equal(`${asked} ${waits.length}`, "2 1");
+  // Findings: more than fifty of one kind can all be shown.
+  const many = Array.from({ length: 60 }, (_, i) => ({ key: `k${i}`, rule_id: "entity.state_missing", object_id: `sensor.x${i}`, classification: "orphaned", confidence: 0.9 })), entry = { id: "bundle:entity.state_missing", level: "later", bundle: many };
+  el.findingRow = f => `<i data-m="${f.key}"></i>`; const members = () => (el.fxDetail(entry, [entry]).match(/data-m=/g) || []).length;
+  assert.equal(members(), 50); assert.match(el.fxDetail(entry, [entry]), /data-fold="fx_members"[^>]*>and 10 more/); el.folds = { fx_members: true }; assert.equal(members(), 60);
+  // Cleanup: the devices that came back.
+  el.data.recurring_devices = Array.from({ length: 12 }, (_, i) => ({ device_id: `d${i}`, name: `B${i}`, forgotten_at: "2026-10-01T00:00:00Z", domains: [] }));
+  el.folds = {}; assert.match(el.cleanupBackCard(), /data-fold="cu_back"[^>]*>and 2 more/); el.folds = { cu_back: true }; assert.ok(el.cleanupBackCard().includes("B11"));
+  // History: sorted by name each entry still says its day.
+  el.view = "checklog"; el.checkLog = { ...CHECK_LOG, entries: [{ at: "2026-10-05T10:00:00Z", kind: "start", reason: "restart" }] }; el._clRequested = true; el.checkLogView();
+  Object.assign(el.lv.wl_checklog_list, { sort: "name", dir: "asc" }); assert.ok(el.checkLogView().split("wlval")[1].includes(el.clDayName("2026-10-05T10:00:00Z")));
+  // Maintenance: both buttons for the configuration work.
+  let runs = 0; el.runConfigCheck = () => { runs += 1; }; const buttons = [0, 1].map(() => ({ dataset: {}, addEventListener(_, fn) { this.onclick = fn; } }));
+  el.shadowRoot.querySelectorAll = selector => (selector === "[data-config-check]" ? buttons : []); el.bind(); buttons.forEach(b => b.onclick()); assert.equal(runs, 2);
+  // Recorder: the note names a list that is there.
+  assert.ok(el.recEvents({ events: [{ event_type: "a", count: 1, per_day: 1, share: 1 }] }, []).includes(`“${el.t("rcTabLoad")}”`));
+});

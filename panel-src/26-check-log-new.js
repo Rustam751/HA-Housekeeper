@@ -19,6 +19,7 @@ class CheckLogNewMixin {
     const lastStart = Math.max(...rows.filter(r => r.e.kind === "start").map(r => Date.parse(r.e.at))), since = { hour: Date.now() - 36e5, today: new Date().setHours(0, 0, 0, 0), start: lastStart };
     const kinds = [["problem", "clTileProblems"], ["note", "hlNotes"], ["ok", "hlBack"], ["flap", "hlFlap"], ["start", "clTileRestarts"], ["update", "clTileUpdates"]].filter(([k]) => count(k));
     const areas = [...new Set(items.map(item => item.area))].map(a => [a, this.clAreaName(a)]).sort((a, b) => a[1].localeCompare(b[1], this.lang));
+    if ((this.lv.wl_checklog_list?.sort || "rank") !== "rank") for (const item of items) item.value = `${item.group}, ${item.clock}`; // without the heads of the days
     const missing = (log.total || 0) - log.entries.length, [area, check] = (this.clCheck || "/").split("/");
     return this.worklist({
       ...page, items, title: this.t("hlTitle"), hint: this.t("hlHint"), groupLabel: "hlNewest",
@@ -46,7 +47,7 @@ class CheckLogNewMixin {
   clPoint(r, id) {
     const e = r.e, change = e.kind === "change", ups = e.updates || [], level = change && !e.dismissed ? e.to : "";
     return {
-      id, at: Date.parse(e.at), area: r.area, check: change ? `${e.area}/${e.check}` : "", group: this.clDayName(e.at), icon: r.icon, tone: r.tone, value: this.clTime(e.at), search: `${r.areaName} ${r.title} ${r.sub}`,
+      id, at: Date.parse(e.at), area: r.area, check: change ? `${e.area}/${e.check}` : "", group: this.clDayName(e.at), icon: r.icon, tone: r.tone, value: this.clTime(e.at), clock: this.clTime(e.at), search: `${r.areaName} ${r.title} ${r.sub}`,
       kinds: [["problem", "note", "ok"].includes(level) ? level : "", change && e.flaps ? "flap" : "", e.kind === "start" ? "start" : "", e.kind === "update" || ups.length ? "update" : ""].filter(Boolean),
       name: change && r.title !== r.areaName ? `${r.areaName}: ${r.title}` : r.title, line: this.esc(r.sub || (change ? this.t("hlBefore", { level: this.t(`clLevel_${e.from}`) }) : "")),
       unit: change ? this.t(e.dismissed ? "hlFalse" : `clLevel_${e.to}`) : "", figure: [this.clTime(e.at), change ? this.t(e.dismissed ? "hlFalse" : `clLevel_${e.to}`) : ""].filter(Boolean).join(" · "), menu: () => this.clMenu(r),
@@ -66,11 +67,11 @@ class CheckLogNewMixin {
       };
     }
     const same = this._clAll.filter(item => item.check === `${e.area}/${e.check}`), at = same.findIndex(item => item.id === id), next = same[at - 1], others = same.filter(item => item.id !== id);
-    const line = item => this.wlLine(`${item.group}, ${item.value}`, "", `<span class="pill ${item.tone}">${this.esc(item.unit)}</span>`, `data-cl-open="${this.esc(item.id)}"`);
+    const line = item => this.wlLine(`${item.group}, ${item.clock}`, "", `<span class="pill ${item.tone}">${this.esc(item.unit)}</span>`, `data-cl-open="${this.esc(item.id)}"`);
     return {
       what: `<span class="hlstep">${pill(e.from)}<ha-icon icon="mdi:arrow-right"></ha-icon>${pill(e.to)}</span>${e.dismissed ? ` ${this.esc(this.t("clDismissed", { reason: this.t(`clReason_${e.dismissed}`) }))}` : ""}`,
       action: page && !e.dismissed && ["problem", "note"].includes(e.to) ? `<button type="button" class="btn primary" data-jump="${page}">${this.t("clOpenCheck")}</button><p>${this.t("hlOpenHint")}</p>` : "",
-      facts: [[this.t("hlMeasured"), this.esc(this.clText(e))], [this.t("hlLasted"), typeof e.lasted_seconds === "number" ? this.esc(this.clHours(e.lasted_seconds)) : ""], [this.t("hlFlap"), e.flaps ? this.esc(this.t("clFlaps", { n: e.flaps })) : ""], [this.t("hlNear"), this.esc(r.near || "")], [this.t("hlAfter"), next ? this.esc(`${next.group}, ${next.value}: ${next.unit}`) : ""]],
+      facts: [[this.t("hlMeasured"), this.esc(this.clText(e))], [this.t("hlLasted"), typeof e.lasted_seconds === "number" ? this.esc(this.clHours(e.lasted_seconds)) : ""], [this.t("hlFlap"), e.flaps ? this.esc(this.t("clFlaps", { n: e.flaps })) : ""], [this.t("hlNear"), this.esc(r.near || "")], [this.t("hlAfter"), next ? this.esc(`${next.group}, ${next.clock}: ${next.unit}`) : ""]],
       extra: others.length ? `<div class="fxq"><h3>${this.t("hlSame")}</h3>${others.slice(0, 5).map(line).join("")}</div>` : "",
     };
   }

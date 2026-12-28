@@ -243,6 +243,13 @@ class WorklistMixin {
     const row = cells => `<span class="wlfields" style="--c:${cols.length}">${cells.map(c => `<span>${c}</span>`).join("")}</span>`;
     return { axis: row(cols.map(([title]) => this.esc(title))), viz: item => row(cols.map(([, make]) => make(item) ?? "–")) };
   }
+  // The rest of a shortened list: a button that shows it, and folds it away again. rest: how many are left out.
+  moreFold(id, rest) {
+    if (rest <= 0) return "";
+    const open = Boolean(this.folds?.[id]);
+    return `<div class="fxfoot"><button type="button" class="link" data-fold="${id}" aria-expanded="${open}">${open ? this.t("dnLess") : this.t("fxMoreN", { n: this.formatNumber(rest) })}<ha-icon icon="mdi:chevron-${open ? "up" : "down"}"></ha-icon></button></div>`;
+  }
+
   // One line of a card or of the details: a name, a sentence below it and something at its end (ready HTML). With `attr` it is a button.
   wlLine(name, sub, right = "", attr = "") {
     const inner = `<span><b>${this.esc(name)}</b>${sub ? `<small>${this.esc(sub)}</small>` : ""}</span>${right}`;
