@@ -987,6 +987,11 @@ class HAHousekeeperPanel extends HTMLElement {
     return `<div class="skeleton" role="status" aria-live="polite"><span class="sr-only">${this.t(key)}</span><i></i><i></i><i></i></div>`;
   }
 
+  // The same while another calculation holds the recorder; here the sentence itself is visible.
+  busyLines() {
+    return `<div class="skeleton" aria-hidden="true"><i></i><i></i><i></i></div><p class="factnote" role="status">${this.t("relBusy")}</p>`;
+  }
+
   // "Not counted: 2 hidden, 1 disabled": what a view left out, so a short list is not mistaken for a clean bill.
   excludedText(excluded) {
     const e = excluded || {}, parts = [];

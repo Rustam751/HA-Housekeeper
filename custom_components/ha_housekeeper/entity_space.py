@@ -76,8 +76,8 @@ class SpaceRun:
     loose_states: list[int] = field(default_factory=lambda: [0, 0])  # rows without an entity
     loose_attrs: list[int] = field(default_factory=lambda: [0, 0])  # attribute rows no state uses
 
-    def share(self) -> float:
-        """How much is read, 0 to 1: both tables count half."""
+    def read(self) -> tuple[float, float]:
+        """How much of the states and of the attributes is read, each 0 to 1."""
 
         def part(span: tuple[int, int] | None) -> float:
             if span is None or self.cursor > span[1]:
@@ -85,10 +85,14 @@ class SpaceRun:
             return max(0.0, (self.cursor - span[0]) / (span[1] - span[0] + 1))
 
         if self.phase == "states":
-            return part(self.states_range) / 2
+            return part(self.states_range), 0.0
         if self.phase == "attrs":
-            return 0.5 + part(self.attrs_range) / 2
-        return 1.0
+            return 1.0, part(self.attrs_range)
+        return 1.0, 1.0
+
+    def share(self) -> float:
+        """How much is read, 0 to 1: both tables count half."""
+        return sum(self.read()) / 2
 
 
 def _run(hass: HomeAssistant) -> SpaceRun | None:
@@ -206,7 +210,10 @@ def add_attrs(run: SpaceRun, lengths: dict[int, int], users: dict[int, list[int]
 
 
 def build(run: SpaceRun, limit: int) -> dict[str, Any]:
-    """The ranking from what is counted: lengths spread over the reported table sizes."""
+    """The ranking from what is counted: lengths spread over the reported table sizes.
+
+    While a table is read only in part, its rows get only that part of its size.
+    """
     states_weight: dict[int, float] = {
         mid: rows * STATES_ROW_BYTES + chars for mid, (rows, chars, _day) in run.states.items()
     }
@@ -216,13 +223,14 @@ def build(run: SpaceRun, limit: int) -> dict[str, Any]:
     loose_states = run.loose_states[0] * STATES_ROW_BYTES + run.loose_states[1]
     loose_attrs = run.loose_attrs[0] * ATTRS_ROW_BYTES + run.loose_attrs[1]
 
-    def scale(weights: dict[int, float], loose: float, table: str) -> float:
+    def scale(weights: dict[int, float], loose: float, table: str, read: float) -> float:
         total = sum(weights.values()) + loose
         size = run.tables.get(table)
-        return size / total if size and total else 1.0
+        return size * read / total if size and total else 1.0
 
-    to_states = scale(states_weight, loose_states, "states")
-    to_attrs = scale(attrs_weight, loose_attrs, "state_attributes")
+    states_read, attrs_read = run.read()
+    to_states = scale(states_weight, loose_states, "states", states_read)
+    to_attrs = scale(attrs_weight, loose_attrs, "state_attributes", attrs_read)
     entities = []
     for mid in set(run.states) | set(run.attrs):
         states_bytes = round(states_weight.get(mid, 0) * to_states)
@@ -295,8 +303,8 @@ async def _measure(hass: HomeAssistant, run: SpaceRun, store: ReplyStore) -> Non
     except Exception:
         state = "failed"
         _LOGGER.warning("Measuring the space of the entities did not finish", exc_info=True)
-    share = run.share() if state != "done" else 1.0
-    run.phase = "done"
+    if state == "done":
+        run.phase = "done"
     store.keep(
         REPLY_KEY,
         {
@@ -304,7 +312,7 @@ async def _measure(hass: HomeAssistant, run: SpaceRun, store: ReplyStore) -> Non
             "computed_at": time.time(),
             "took_ms": round((time.time() - run.started) * 1000),
             "state": state,
-            "read_share": round(share, 3),
+            "read_share": round(run.share(), 3),
         },
     )
 

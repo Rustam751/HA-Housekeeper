@@ -138,6 +138,8 @@
   - Rückgängig wird nicht mehr angeboten, weil sich ein Neuladen nicht zurücknehmen lässt.
 - **Oberfläche:** Tooltips und kleine Korrekturen.
   - Recorder, „Speicherplatz“: Die letzten Zahlen bleiben sichtbar, während neu gelesen wird.
+  - Recorder, „Speicherplatz“: Eine angehaltene Messung rechnet die Größen nicht mehr zu hoch.
+  - Recorder, „Datenbank“: Bei MariaDB und PostgreSQL steht nicht mehr „In Ordnung“ für eine Prüfung auf Schäden, die es nur für SQLite gibt.
   - Tooltips mit Name und ID bleiben nicht mehr stehen, wenn du einen Eintrag öffnest oder die Seite wechselst.
   - Auf Touchscreens erscheinen sie nur noch bei langem Drücken oder beim Tippen auf (i).
   - Loslassen nach langem Drücken öffnet den Eintrag nicht mehr.

@@ -9,7 +9,7 @@ class ReliabilityNewMixin {
       { id: "unstable", label: this.t("relTabUnstable"), count: ready ? u.total : 0, tone: flapping ? "red" : u.total ? "warn" : "" },
     ];
     const tab = this.viewTabOf("reliability", tabs, "integrations");
-    const state = this.relError ? this.notice("err", this.relError) : !r ? this.skeleton("relLoading") : !r.available ? `<p class="factnote">${this.t("relNoRecorder")}</p>` : r.busy ? `${this.skeleton("relBusy")}<p class="factnote">${this.t("relBusy")}</p>` : !r.entries.length ? `<div class="emptymsg">${this.t("relEmpty")}</div>` : "";
+    const state = this.relError ? this.notice("err", this.relError) : !r ? this.skeleton("relLoading") : !r.available ? `<p class="factnote">${this.t("relNoRecorder")}</p>` : r.busy ? this.busyLines() : !r.entries.length ? `<div class="emptymsg">${this.t("relEmpty")}</div>` : "";
     const windows = [[1, "relWindow1"], [7, "relWindow7"], [30, "relWindow30"]].map(([days, key]) => `<button type="button" class="chip ${this.relWindow === days ? "active" : ""}" data-rel-window="${days}" aria-pressed="${this.relWindow === days}">${this.t(key)}</button>`).join("");
     const page = { id: "reliability", tab, tabs, windows, at: r?.computed_at ? new Date(r.computed_at * 1000).toISOString() : null, loading: this.relLoading, refresh: "data-rel-refresh", state };
     if (state) return this.worklist({ ...page, items: [], top: this.apReliabilityNote() });

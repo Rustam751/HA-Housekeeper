@@ -1781,7 +1781,7 @@ class StylesMixin {
       .recchoice{display:inline-flex;align-items:center;gap:6px;font-size:calc(12px*var(--hk-fs,1));color:var(--hk-muted)}.recwarn{flex:1 1 100%;order:9;color:var(--hk-muted)}
       .selcount{display:inline-flex;align-items:center;min-height:30px;box-sizing:border-box;padding:4px 10px;border:1px solid color-mix(in srgb,var(--hk-blue-solid) 28%,var(--hk-border));border-radius:999px;background:color-mix(in srgb,var(--hk-blue-solid) 10%,var(--hk-surface));color:var(--hk-blue-text);font-size:calc(12px*var(--hk-fs,1));font-weight:700;white-space:nowrap}.selpill{cursor:pointer;gap:6px;font-family:inherit}.selpill ha-icon{--mdc-icon-size:15px}.selpill:hover{border-color:var(--hk-blue-solid)}.selpill[aria-pressed="true"]{background:var(--hk-blue-solid);border-color:var(--hk-blue-solid);color:var(--hk-on,#fff)}.selpill.over{border-color:var(--hk-red,#b3261e);background:color-mix(in srgb,var(--hk-red,#b3261e) 10%,var(--hk-surface));color:var(--hk-red,#b3261e)}.selpill:focus-visible{outline:2px solid var(--hk-blue);outline-offset:2px}
       .rem-editor .remgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:16px}.rem-editor .remfield.wide,.rem-editor .remfield.full{grid-column:1/-1}.rem-editor .remfield input{box-sizing:border-box;width:100%;height:40px;padding:8px 10px;border:1px solid var(--hk-border);border-radius:8px;background:var(--hk-surface);color:var(--hk-text);font:inherit}.rem-editor .remfield:focus-within>span:first-child{color:var(--hk-blue-text)}@media(max-width:700px){.rem-editor .remgrid{grid-template-columns:1fr}}
-      .exbar{border-top:1px solid var(--hk-border)}.exblock{margin:0;max-height:none;border-radius:0}.exsteps{padding:10px 16px 12px;border-bottom:1px solid var(--hk-border);color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1))}.exsteps ol{margin:4px 0 0;padding-left:20px}.exsteps li{margin:2px 0}.exdone{opacity:.6}.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--hk-border)}.toolgap{flex:1}.btn.quiet{box-shadow:none;border-color:transparent;background:none;color:var(--hk-blue-text);padding:8px 10px}.btn.quiet:hover{background:var(--hk-soft)}.btn.quiet[disabled]{color:var(--hk-muted);opacity:.7;cursor:default}
+      .exbar{border-top:1px solid var(--hk-border)}.exblock{margin:0;max-height:none;border-radius:0}.exsteps{padding:10px 16px 12px;border-bottom:1px solid var(--hk-border);color:var(--hk-muted);font-size:calc(12.5px*var(--hk-fs,1))}.exsteps ol{margin:4px 0 0;padding-left:20px}.exsteps li{margin:2px 0}.exdone,.exdone strong{color:var(--hk-muted)}.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--hk-border)}.toolgap{flex:1}.btn.quiet{box-shadow:none;border-color:transparent;background:none;color:var(--hk-blue-text);padding:8px 10px}.btn.quiet:hover{background:var(--hk-soft)}.btn.quiet[disabled]{color:var(--hk-muted);opacity:.7;cursor:default}
       /* Buttons: primary = the one main action; plain = a side action; quiet = a text action; dangersoft starts something destructive, danger confirms it. */
       .btn.primary{border-color:var(--hk-blue-solid);color:var(--hk-on,#fff);background:var(--hk-blue-solid)}.btn.primary:hover{background:#0a8ccf}.btn[disabled],.btn[aria-disabled="true"]{opacity:.6;cursor:not-allowed}.btn[aria-busy="true"]{cursor:wait}
       .summary{display:grid;grid-template-columns:repeat(4,1fr) 1.3fr;gap:12px;margin-bottom:14px}
@@ -11605,7 +11605,7 @@ class ReliabilityNewMixin {
       { id: "unstable", label: this.t("relTabUnstable"), count: ready ? u.total : 0, tone: flapping ? "red" : u.total ? "warn" : "" },
     ];
     const tab = this.viewTabOf("reliability", tabs, "integrations");
-    const state = this.relError ? this.notice("err", this.relError) : !r ? this.skeleton("relLoading") : !r.available ? `<p class="factnote">${this.t("relNoRecorder")}</p>` : r.busy ? `${this.skeleton("relBusy")}<p class="factnote">${this.t("relBusy")}</p>` : !r.entries.length ? `<div class="emptymsg">${this.t("relEmpty")}</div>` : "";
+    const state = this.relError ? this.notice("err", this.relError) : !r ? this.skeleton("relLoading") : !r.available ? `<p class="factnote">${this.t("relNoRecorder")}</p>` : r.busy ? this.busyLines() : !r.entries.length ? `<div class="emptymsg">${this.t("relEmpty")}</div>` : "";
     const windows = [[1, "relWindow1"], [7, "relWindow7"], [30, "relWindow30"]].map(([days, key]) => `<button type="button" class="chip ${this.relWindow === days ? "active" : ""}" data-rel-window="${days}" aria-pressed="${this.relWindow === days}">${this.t(key)}</button>`).join("");
     const page = { id: "reliability", tab, tabs, windows, at: r?.computed_at ? new Date(r.computed_at * 1000).toISOString() : null, loading: this.relLoading, refresh: "data-rel-refresh", state };
     if (state) return this.worklist({ ...page, items: [], top: this.apReliabilityNote() });
@@ -11956,7 +11956,7 @@ class ReliabilityMixin {
     if (this.relError) return alone(`${this.notice("err", this.relError)}`);
     if (!r) return alone(this.skeleton("relLoading"));
     if (!r.available) return alone(`<p class="factnote">${this.t("relNoRecorder")}</p>`);
-    if (r.busy) return alone(`${this.skeleton("relBusy")}<p class="factnote">${this.t("relBusy")}</p>`);
+    if (r.busy) return alone(this.busyLines());
     if (!r.entries.length) return alone(`<div class="emptymsg">${this.t("relEmpty")}</div>`);
     const loading = (this.relLoading ? `<p class="factnote">${this.t("relLoading")}</p>` : "") + this.keepNote(r);
     const th = r.thresholds || {};
@@ -12442,7 +12442,7 @@ class RecorderNewMixin {
     this.ensureStorms();
     if (r || this.stormsError) this.ensureDbHealth();
     const windows = [[1, "relWindow1"], [7, "relWindow7"], [30, "relWindow30"]].map(([days, key]) => `<button type="button" class="chip ${this.stormsWindow === days ? "active" : ""}" data-storm-window="${days}" aria-pressed="${this.stormsWindow === days}">${this.t(key)}</button>`).join("");
-    const state = this.stormsError ? this.notice("err", this.stormsError) : !r ? this.skeleton("stormLoading") : !r.available ? `<p class="factnote">${this.t("relNoRecorder")}</p>` : r.busy ? `${this.skeleton("relBusy")}<p class="factnote">${this.t("relBusy")}</p>` : "";
+    const state = this.stormsError ? this.notice("err", this.stormsError) : !r ? this.skeleton("stormLoading") : !r.available ? `<p class="factnote">${this.t("relNoRecorder")}</p>` : r.busy ? this.busyLines() : "";
     Object.assign(page, { windows, state, at: this.isoOf(r?.computed_at) || this.loadedAt("storms"), loading: this.stormsLoading, refresh: "data-storm-refresh" });
     if (state) return this.worklist({ ...page, items: [] });
     this.stormsExporter(r);
@@ -12870,7 +12870,7 @@ class StormsMixin {
     if (this.stormsError) return `<div class="stack">${head}<div class="panel">${this.notice("err", this.stormsError)}</div></div>`;
     if (!r) return `<div class="stack">${head}<div class="panel">${this.skeleton("stormLoading")}</div></div>`;
     if (!r.available) return `<div class="stack">${head}<div class="panel"><p class="factnote">${this.t("relNoRecorder")}</p></div></div>`;
-    if (r.busy) return `<div class="stack">${head}<div class="panel">${this.skeleton("relBusy")}<p class="factnote">${this.t("relBusy")}</p></div></div>`;
+    if (r.busy) return `<div class="stack">${head}<div class="panel">${this.busyLines()}</div></div>`;
     const loading = (this.stormsLoading ? `<p class="factnote">${this.t("stormLoading")}</p>` : "") + this.keepNote(r);
     const groups = this.stormGroups(r);
     const tiles = groups.length ? this.sumTiles([
@@ -12922,7 +12922,7 @@ class DbHealthNewMixin {
     this.ensureDbHealth();
     if (this.dbHealth || this.dbError) this.ensureStorms();
     const r = this.dbHealth, error = this.dbError ? this.notice("err", this.dbError) : "";
-    const state = !r ? error || this.skeleton("dbLoading") : !r.available ? `<p class="factnote">${this.t("relNoRecorder")}</p>` : r.busy ? `${this.skeleton("relBusy")}<p class="factnote">${this.t("relBusy")}</p>` : "";
+    const state = !r ? error || this.skeleton("dbLoading") : !r.available ? `<p class="factnote">${this.t("relNoRecorder")}</p>` : r.busy ? this.busyLines() : "";
     Object.assign(page, { at: this.isoOf(r?.computed_at), loading: this.dbLoading, refresh: "data-db-refresh" });
     if (state) return this.worklist({ ...page, state, items: [] });
     this.dbExporter(r);
@@ -12969,7 +12969,7 @@ class DbHealthNewMixin {
       r.keep_days ? cell(this.t("dbTileKeep"), this.t("dbTileDays", { n: this.formatNumber(r.keep_days) })) : "",
       typeof r.auto_purge === "boolean" ? cell(this.t("dbTilePurge"), this.t(r.auto_purge ? "dbTileOn" : "dbTileOff"), r.auto_purge ? "" : this.t("dbOvPurgeOff"), r.auto_purge ? "" : "warn") : "",
     ];
-    if (r.dialect !== "sqlite") return `<div class="dpfacts">${cells.join("")}${cell(this.t("dbTitle"), this.dbDialect(r.dialect), this.t("dnNoCheck"))}</div>`;
+    if (!this.dbCanCheck(r)) return `<div class="dpfacts">${cells.join("")}${cell(this.t("dbTitle"), this.dbDialect(r.dialect), this.t("dnNoCheck"))}</div>`;
     if (r.wal_bytes !== null && r.wal_bytes !== undefined) cells.push(cell(this.t("dnWal"), this.formatBytes(r.wal_bytes)));
     const state = ["ok", "damaged", "failed"].includes(c.state) ? c.state : "never", when = c.at && state !== "never" ? this.formatDate(c.at) : "";
     const button = `<button type="button" class="link" data-db-check title="${this.esc(this.t("dbCheckHint"))}" ${this.dbLoading ? "disabled" : ""}>${this.t("dnCheckNow")}</button>`;
@@ -13195,6 +13195,9 @@ class DbHealthMixin {
       : `<div class="row"><span class="tile ${tone}"><ha-icon icon="mdi:database-alert-outline"></ha-icon></span><span class="row-text"><strong>${head.title}</strong>${plain ? `<small>${this.esc(plain)}</small>` : ""}</span><span class="pill ${tone}">${head.pill}</span></div>`;
   }
 
+  // The check for damage is one of SQLite; a server has none, and nothing may look checked there.
+  dbCanCheck(r) { return !r.dialect || r.dialect === "sqlite"; }
+
   // The full integrity check as a tile beside the figures: its result and when; the button sits in the page bar.
   dbCheckTile(r) {
     const c = r.integrity || {};
@@ -13213,9 +13216,9 @@ class DbHealthMixin {
       growthKnown ? { label: this.t("dbTileGrowth"), value: this.dbGrowthSize(r.growth.per_day, true), sub: sizeKnown && r.db_bytes > 0 ? this.t("dbTileGrowthShare", { pct: this.formatNumber(Math.round(Math.abs(r.growth.per_day) / r.db_bytes * 1000) / 10) }) : "", tone: "mute" } : null,
       r.keep_days ? { label: this.t("dbTileKeep"), value: this.t("dbTileDays", { n: this.formatNumber(r.keep_days) }), tone: "mute" } : null,
       r.auto_purge !== undefined && r.auto_purge !== null ? { label: this.t("dbTilePurge"), value: this.t(r.auto_purge === false ? "dbTileOff" : "dbTileOn"), tone: r.auto_purge === false ? "warn" : "ok" } : null,
-      this.dbCheckTile(r),
+      this.dbCanCheck(r) ? this.dbCheckTile(r) : null,
     ].filter(Boolean);
-    const notes = [sizeKnown ? "" : this.t("dbNoSize", { dialect }), growthKnown ? "" : this.t("dbGrowthUnknown"), r.auto_purge === false ? this.t("dbOvPurgeOff") : "", r.restart_gaps ? this.t("dbRestartGaps", { n: this.formatNumber(r.restart_gaps) }) : "", r.integrity?.running ? this.t("dbChecking") : ""].filter(Boolean);
+    const notes = [sizeKnown ? "" : this.t("dbNoSize", { dialect }), growthKnown ? "" : this.t("dbGrowthUnknown"), r.auto_purge === false ? this.t("dbOvPurgeOff") : "", r.restart_gaps ? this.t("dbRestartGaps", { n: this.formatNumber(r.restart_gaps) }) : "", r.integrity?.running ? this.t("dbChecking") : "", this.dbCanCheck(r) ? "" : this.t("dnNoCheck")].filter(Boolean);
     return { tiles, notes };
   }
 
@@ -13236,12 +13239,12 @@ class DbHealthMixin {
     const aged = Boolean(r?.computed_at && (r.stale || r.age_seconds >= 60)), took = aged ? "" : this.tookNote(r).replace(/^ · /, "");
     const ready = Boolean(r?.available && !r.busy);
     if (ready && !this.dbError) this.dbExporter(r);
-    const check = ready && !this.dbError ? `<button class="btn" data-db-check title="${this.esc(this.t("dbCheckHint"))}"${r.integrity?.running ? " disabled" : ""}><ha-icon icon="mdi:database-check-outline"></ha-icon>${this.t("dbCheck")}</button>` : "";
+    const check = ready && !this.dbError && this.dbCanCheck(r) ? `<button class="btn" data-db-check title="${this.esc(this.t("dbCheckHint"))}"${r.integrity?.running ? " disabled" : ""}><ha-icon icon="mdi:database-check-outline"></ha-icon>${this.t("dbCheck")}</button>` : "";
     const head = this.pageBar({ left: took ? `<span>${this.esc(took)}</span>` : "", at: this.isoOf(r?.computed_at), loading: this.dbLoading, attr: "data-db-refresh", exportId: ready && !this.dbError ? "recdb" : "", actions: check });
     if (this.dbError) return `<div class="stack">${head}<div class="panel">${this.notice("err", this.dbError)}</div></div>`;
     if (!r) return `<div class="stack">${head}<div class="panel">${this.skeleton("dbLoading")}</div></div>`;
     if (!r.available) return `<div class="stack">${head}<div class="panel"><p class="factnote">${this.t("relNoRecorder")}</p></div></div>`;
-    if (r.busy) return `<div class="stack">${head}<div class="panel">${this.skeleton("relBusy")}<p class="factnote">${this.t("relBusy")}</p></div></div>`;
+    if (r.busy) return `<div class="stack">${head}<div class="panel">${this.busyLines()}</div></div>`;
     const th = r.thresholds || {};
     const rows = r.findings.length ? r.findings.map(f => this.dbFindingRow(f)).join("") : `<div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.t("dbNone")}</div>`;
     const figures = this.dbFigures(r), tiles = this.sumTiles(figures.tiles), notes = figures.notes;
@@ -22700,7 +22703,7 @@ class PlanWizardMixin {
       if (step.state === "failed") return old.stepBackup.note || "";
       if (step.why === "fresh") return this.t("checkFresh", { date: this.formatDate(step.checked_at) });
       if (step.why === "slow") return this.t("checkSlow", { time: time(step.took) });
-      return { timeout: this.t("checkTimeout"), busy: this.t("checkBusy"), failed: this.t("checkFailed") }[step.why] || "";
+      return { timeout: this.t("checkTimeout"), busy: this.t("checkBusy"), failed: this.t("checkFailed"), unsupported: this.t("dnNoCheck") }[step.why] || "";
     }
     if (step.id === "work") {
       const only = plan.actions.length === 1 ? plan.actions[0].counter?.counts : null;
@@ -29136,6 +29139,17 @@ class ComponentsMixin {
     return `<div class="hacsadvice"><div class="panelhead"><h2>${this.t("hacsWhatTitle")}</h2><div class="actions"><button class="btn" data-ha-path="/config/repairs"><ha-icon icon="mdi:open-in-new"></ha-icon>${this.t("hacsOpenRepairs")}</button></div></div><ol class="factnote">${[1, 2, 3, 4].map(n => `<li>${this.t(`hacsStep${n}`)}</li>`).join("")}</ol></div>`;
   }
 
+  // HACS does not always name the domain of an integration. Its documentation then leads to the repository, or its name
+  // is the same; only a clear match counts, and one that has a repository already is out.
+  compRepos(repos) {
+    const bare = r => r.category === "integration" && !r.domain, installed = this.customInstalled();
+    if (!installed || !repos.some(bare)) return repos;
+    const taken = new Set(repos.map(r => r.domain)), low = v => String(v || "").trim().toLowerCase(), free = [...installed.values()].filter(c => !taken.has(c.domain));
+    const leads = (c, r) => `${low(c.documentation).replace(/[?#].*$/, "")}/`.includes(`github.com/${low(r.full_name)}/`);
+    const only = fits => { const found = free.filter(fits); return found.length === 1 ? found[0].domain : null; };
+    return repos.map(r => (bare(r) ? { ...r, domain: only(c => leads(c, r)) || only(c => low(c.name) && low(c.name) === low(r.name)) } : r));
+  }
+
   hacsPage(r) { return r.category === "integration" && r.domain && this.findObject(`integration:${r.domain}`) ? `integration:${r.domain}` : `repository:${r.id}`; }
 
   // Every row opens a page in the panel: that of the integration, or a small one of the repository.
@@ -29253,7 +29267,7 @@ class ComponentsMixin {
         facts: [fact(bad(custom), "compSumProblem", "red"), fact(custom.filter(g => this.usageOfDomain(g.domain, g.entries).key === "idle").length, "compSumIdle", "warn"), fact(custom.filter(g => g.hacs?.pending_update).length, "compSumUpdates", "warn"), sizeFact(customBytes)] },
     ];
     const hacsSt = this.data?.meta?.hacs_available ? this.sysEnsure("hacs") : null;
-    const repos = hacsSt?.data?.repositories || [];
+    const repos = this.compRepos(hacsSt?.data?.repositories || []);
     if (hacsSt) {
       tabs.push({ id: "hacs", icon: "mdi:store-outline", label: this.t("compTabHacs"), hint: this.t("compTabHacsHint"), count: hacsSt.data ? repos.length : null,
         facts: [fact(repos.filter(r => r.removed && !r.removed.ignored).length, "compSumHacsRemoved", "warn"), fact(repos.filter(r => this.archOpen(r)).length, "compSumArchUsed", "warn"), fact(repos.filter(r => r.pending_update).length, "compSumHacsUpdates", "warn"), fact(repos.filter(r => r.category === "integration" && this.usageOfRepo(r).key === "idle").length, "compSumIdle", "warn")] });
@@ -39156,6 +39170,11 @@ class HAHousekeeperPanel extends HTMLElement {
   // Placeholder lines while a card loads; the text stays for screen readers.
   skeleton(key) {
     return `<div class="skeleton" role="status" aria-live="polite"><span class="sr-only">${this.t(key)}</span><i></i><i></i><i></i></div>`;
+  }
+
+  // The same while another calculation holds the recorder; here the sentence itself is visible.
+  busyLines() {
+    return `<div class="skeleton" aria-hidden="true"><i></i><i></i><i></i></div><p class="factnote" role="status">${this.t("relBusy")}</p>`;
   }
 
   // "Not counted: 2 hidden, 1 disabled": what a view left out, so a short list is not mistaken for a clean bill.

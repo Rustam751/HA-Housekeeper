@@ -1842,6 +1842,22 @@ async def test_a_run_notes_its_steps_and_does_not_wait_again_for_a_check_that_is
         assert started.call_count == 2, "after a damage a plan always waits for a clean check"
 
 
+async def test_a_run_on_a_database_server_skips_the_check_of_sqlite(hass: HomeAssistant) -> None:
+    from unittest.mock import patch
+
+    module = "custom_components.ha_housekeeper.cleanup_exec."
+    scanner = await make_scanner(hass)
+    scanner.events.record_integrity(datetime.now(UTC), "ok", [])  # from before
+    step = {"id": "check", "state": "todo"}
+    plan = {"status": "running", "events": [], "actions": [], "run": {"steps": [step]}}
+    with (
+        patch(module + "recorder_ready", return_value=True),
+        patch(module + "check_possible", return_value=False),
+    ):
+        assert await scanner.cleanup._database_intact(plan) is True
+    assert step["state"] == "skipped" and step["why"] == "unsupported"
+
+
 async def test_a_switch_someone_put_back_already_counts_as_undone(hass: HomeAssistant) -> None:
     entry = orphan(hass, "back")
     registry = er.async_get(hass)

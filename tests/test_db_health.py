@@ -556,6 +556,23 @@ def test_the_full_check_finds_a_real_index_damage_that_the_quick_check_misses(
     assert lines and "missing from index ix_states_entity" in lines[0]
 
 
+def test_a_database_server_is_never_called_sound_by_the_check_of_sqlite(monkeypatch) -> None:
+    from types import SimpleNamespace
+
+    instance = SimpleNamespace(dialect_name="mysql")
+    monkeypatch.setattr("homeassistant.components.recorder.get_instance", lambda hass: instance)
+    monkeypatch.setattr(module, "recorder_ready", lambda hass: True)
+    hass = SimpleNamespace(data={})
+    assert module.start_check(hass, None) is False and "integrity_task" not in hass.data
+
+    # A result kept from before says nothing about the server either.
+    reply = {"available": True, "dialect": "mysql", "findings": []}
+    for state in ("ok", "damaged"):
+        kept = SimpleNamespace(integrity={"at": "2026-12-01T00:00:00+00:00", "state": state})
+        out = module.with_integrity(hass, reply, kept)
+        assert out["integrity"] == {"running": False, "state": None} and out["findings"] == []
+
+
 async def test_a_damaged_file_is_recorded_as_damaged_and_a_sound_one_as_ok(
     hass: HomeAssistant, tmp_path, monkeypatch
 ) -> None:

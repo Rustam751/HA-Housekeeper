@@ -124,6 +124,7 @@ from .const import DOMAIN, MAX_FILE_BACKUP, MAX_PLAN_SNAPSHOTS, SIGNAL_PLAN_ACTI
 from .db_health import (
     BACKUP_SPACE_SHARE,
     DISK_STOP_BYTES,
+    check_possible,
     database_files,
     integrity_fresh,
     integrity_slow,
@@ -980,6 +981,9 @@ class CleanupRunner:
         A check that cannot run (no recorder, another database, timeout) does not stop it.
         """
         if not recorder_ready(self.hass):
+            return True
+        if not check_possible(self.hass):
+            self._step_skipped(plan, "check", "unsupported")
             return True
         events = self.scanner.events
         if integrity_fresh(events, _now()):

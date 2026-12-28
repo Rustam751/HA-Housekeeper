@@ -12,7 +12,7 @@ class DbHealthNewMixin {
     this.ensureDbHealth();
     if (this.dbHealth || this.dbError) this.ensureStorms();
     const r = this.dbHealth, error = this.dbError ? this.notice("err", this.dbError) : "";
-    const state = !r ? error || this.skeleton("dbLoading") : !r.available ? `<p class="factnote">${this.t("relNoRecorder")}</p>` : r.busy ? `${this.skeleton("relBusy")}<p class="factnote">${this.t("relBusy")}</p>` : "";
+    const state = !r ? error || this.skeleton("dbLoading") : !r.available ? `<p class="factnote">${this.t("relNoRecorder")}</p>` : r.busy ? this.busyLines() : "";
     Object.assign(page, { at: this.isoOf(r?.computed_at), loading: this.dbLoading, refresh: "data-db-refresh" });
     if (state) return this.worklist({ ...page, state, items: [] });
     this.dbExporter(r);
@@ -59,7 +59,7 @@ class DbHealthNewMixin {
       r.keep_days ? cell(this.t("dbTileKeep"), this.t("dbTileDays", { n: this.formatNumber(r.keep_days) })) : "",
       typeof r.auto_purge === "boolean" ? cell(this.t("dbTilePurge"), this.t(r.auto_purge ? "dbTileOn" : "dbTileOff"), r.auto_purge ? "" : this.t("dbOvPurgeOff"), r.auto_purge ? "" : "warn") : "",
     ];
-    if (r.dialect !== "sqlite") return `<div class="dpfacts">${cells.join("")}${cell(this.t("dbTitle"), this.dbDialect(r.dialect), this.t("dnNoCheck"))}</div>`;
+    if (!this.dbCanCheck(r)) return `<div class="dpfacts">${cells.join("")}${cell(this.t("dbTitle"), this.dbDialect(r.dialect), this.t("dnNoCheck"))}</div>`;
     if (r.wal_bytes !== null && r.wal_bytes !== undefined) cells.push(cell(this.t("dnWal"), this.formatBytes(r.wal_bytes)));
     const state = ["ok", "damaged", "failed"].includes(c.state) ? c.state : "never", when = c.at && state !== "never" ? this.formatDate(c.at) : "";
     const button = `<button type="button" class="link" data-db-check title="${this.esc(this.t("dbCheckHint"))}" ${this.dbLoading ? "disabled" : ""}>${this.t("dnCheckNow")}</button>`;

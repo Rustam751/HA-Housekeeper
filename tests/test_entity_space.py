@@ -55,6 +55,52 @@ def test_a_shared_attribute_row_is_split_and_an_unused_one_stays_loose() -> None
     assert run.loose_attrs == [1, 40]
 
 
+def test_a_part_of_the_tables_gets_only_its_part_of_their_size() -> None:
+    run = module.SpaceRun(
+        started=0.0,
+        tables={"states": 1000, "state_attributes": 4000},
+        estimated=False,
+        names={1: "sensor.a"},
+        states_range=(1, 100),
+        attrs_range=(1, 100),
+    )
+    module.add_states(run, [(1, 25, 0, 0)])
+    run.cursor = 26  # a quarter of the states is read, nothing of the attributes
+    assert module.build(run, 5)["entities"][0]["bytes"] == 250
+
+    module.add_attrs(run, {10: 100}, {10: [1]})
+    run.phase, run.cursor = "attrs", 51
+    first = module.build(run, 5)["entities"][0]
+    assert first["states_bytes"] == 1000 and first["attrs_bytes"] == 2000
+    run.phase = "done"
+    assert module.build(run, 5)["entities"][0]["bytes"] == 5000
+
+
+async def test_a_stopped_measurement_is_kept_with_the_size_of_what_was_read(
+    hass: HomeAssistant, monkeypatch
+) -> None:
+    run = module.SpaceRun(
+        started=0.0,
+        tables={"states": 1000, "state_attributes": 4000},
+        estimated=False,
+        names={1: "sensor.a"},
+        states_range=(1, 2 * module.STATES_STEP),
+        attrs_range=(1, 10),
+    )
+
+    async def read(hass, run, low, high) -> float:
+        module.add_states(run, [(1, high - low, 0, 0)])
+        run.stop = True
+        return 1.0
+
+    monkeypatch.setattr(module, "PAUSE", 0)
+    monkeypatch.setattr(module, "_read_states", read)
+    store = ReplyStore(hass)
+    await module._measure(hass, run, store)
+    kept = store.replies["entity_space"]
+    assert kept["state"] == "stopped" and kept["entities"][0]["bytes"] == 500
+
+
 def test_the_space_of_an_entity_says_whether_it_can_be_left_out(hass: HomeAssistant) -> None:
     ids = [f"sensor.n{i}" for i in range(60)]
     rows = {ids[41]: 100, ids[42]: 99, ids[43]: 100, ids[44]: 100, ids[45]: 100, ids[46]: None}

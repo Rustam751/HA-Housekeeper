@@ -7878,6 +7878,7 @@ test("the database tab shows size, growth, retention and purge as tiles and keep
   el.dbHealth = { ...DBH, dialect: "mysql", estimated: true, db_bytes: 11 * 1024 ** 3, wal_bytes: null, findings: [] };
   html = el.dbCard();
   assert.ok(html.includes("11 GB") && html.includes("estimated (MariaDB/MySQL)") && !html.includes("WAL"), "a server database has a size but no WAL file");
+  assert.ok(!html.includes("data-db-check") && !html.includes("Integrity") && html.includes(el.t("dnNoCheck")), "the check is one of SQLite, a server says so instead");
   el.dbHealth = { ...el.dbHealth, tables: [{ name: "states", bytes: 8 * 1024 ** 3 }], tables_total: 3 };
   html = el.dbCard();
   assert.ok(html.includes("Largest tables") && html.includes("states") && html.includes("73 %") && html.includes("2 more tables"));
@@ -14403,6 +14404,27 @@ test("apps and integrations begin with what is to do, each thing once", () => {
   for (const [hacs, said] of [[{ ...calm.st(null), requested: true }, t("cpnHacsWaits")], [calm.st(null, "no <answer>"), "no &lt;answer"]]) { b._sys.hacs = hacs; html = b.componentsView(); assert.ok(html.includes(said) && !html.includes(t("cpnAllFine")) && b._wlHead.sub !== t("cpnAllFine"), said); }
   b._sys.hacs = calm.st({ repositories: [] }); b.data = { ...b.data, objects: b.data.objects.map(o => (o.object_id === "files" ? { ...o, state: "startup" } : o)) }; html = b.componentsView(); assert.ok(!html.includes(t("cpnAllFine")) && b._wlHead.sub.includes("unclear"), "an app nobody knows about is not fine");
   b.data = { ...b.data, objects: [] }; assert.ok(!b.componentsView().includes(t("cpnAllFine")));
+});
+
+test("an integration HACS names without its domain stands once in what is to do", () => {
+  const bare = { id: "9", category: "integration", domain: null, installed_version: "1.0", available_version: "1.1", pending_update: true };
+  for (const [repo, own] of [[{ name: "Other", full_name: "me/bad" }, { documentation: "https://github.com/Me/Bad/blob/main/README.md" }], [{ name: "bad ONE", full_name: "me/else" }, { name: "Bad one" }]]) {
+    const { el, st, rows } = compPanel();
+    el._sys.hacs = st({ repositories: [{ ...bare, ...repo }] }); el.data.meta.custom_installed[0] = { ...el.data.meta.custom_installed[0], ...own };
+    const list = rows(el.componentsView()); assert.ok(list.includes("integration:bad_one") && !list.includes("repository:9"), list);
+  }
+  // One that belongs to none of them, or to more than one, keeps its own line.
+  for (const names of [["Bad"], ["Same", "Same"]]) {
+    const { el, st, rows } = compPanel(), found = el.data.meta.custom_installed;
+    names.forEach((name, i) => { found[i] = { ...found[i], name, documentation: "https://github.com/me/bad-one" }; });
+    el._sys.hacs = st({ repositories: [{ ...bare, name: "Same", full_name: "me/bad" }] }); assert.ok(rows(el.componentsView()).includes("repository:9"));
+  }
+});
+
+test("a page that waits for another calculation says it once", () => {
+  const { el } = panel("en"), once = html => assert.equal(html.split(el.t("relBusy")).length, 2);
+  el.data = DATA; el._dbRequested = el._stormsRequested = true; el.render = () => {}; el.dbHealth = el.storms = el.reliability = { available: true, busy: true, findings: [] };
+  for (const pages of ["classic", "new"]) { el.prefs.pages = pages; once(el.reliabilityView()); for (const tab of ["load", "db"]) { (el.viewTab ||= {}).recorder = tab; el.view = "recorder"; once(el.recorderView()); } }
 });
 
 test("a tile opens its list and leads back", () => {

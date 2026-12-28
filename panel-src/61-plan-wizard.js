@@ -59,7 +59,7 @@ class PlanWizardMixin {
       if (step.state === "failed") return old.stepBackup.note || "";
       if (step.why === "fresh") return this.t("checkFresh", { date: this.formatDate(step.checked_at) });
       if (step.why === "slow") return this.t("checkSlow", { time: time(step.took) });
-      return { timeout: this.t("checkTimeout"), busy: this.t("checkBusy"), failed: this.t("checkFailed") }[step.why] || "";
+      return { timeout: this.t("checkTimeout"), busy: this.t("checkBusy"), failed: this.t("checkFailed"), unsupported: this.t("dnNoCheck") }[step.why] || "";
     }
     if (step.id === "work") {
       const only = plan.actions.length === 1 ? plan.actions[0].counter?.counts : null;

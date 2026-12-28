@@ -117,6 +117,11 @@ def table_sizes(hass: HomeAssistant, dialect: str) -> list[dict[str, Any]]:
     return sorted(found, key=lambda t: t["bytes"], reverse=True)
 
 
+def _dialect(instance: Any) -> str:
+    name = getattr(instance, "dialect_name", None)
+    return str(getattr(name, "value", None) or name or "")
+
+
 def database_files(hass: HomeAssistant, server: bool = True) -> dict[str, Any]:
     """Blocking: the size of the database and WAL file (SQLite) or the size the server reports.
 
@@ -126,11 +131,7 @@ def database_files(hass: HomeAssistant, server: bool = True) -> dict[str, Any]:
     from homeassistant.components.recorder import get_instance
 
     instance = get_instance(hass)
-    dialect = str(
-        getattr(getattr(instance, "dialect_name", None), "value", None)
-        or getattr(instance, "dialect_name", "")
-        or ""
-    )
+    dialect = _dialect(instance)
     result: dict[str, Any] = {
         "dialect": dialect,
         "db_bytes": None,
@@ -228,6 +229,19 @@ def integrity_fresh(events: Any, now: datetime) -> bool:
         return False
 
 
+def check_possible(hass: HomeAssistant) -> bool:
+    """Whether the full check says anything here: it is one of SQLite, not of a database server.
+
+    Only a known server counts as impossible: the check guards a plan, so in doubt it runs.
+    """
+    from homeassistant.components.recorder import get_instance
+
+    try:
+        return _dialect(get_instance(hass)) not in SERVER_SIZE
+    except KeyError:
+        return True
+
+
 def check_running(hass: HomeAssistant) -> bool:
     data = hass.data.get(DOMAIN, {})
     task = data.get("integrity_task")
@@ -268,7 +282,7 @@ async def _check(hass: HomeAssistant, events: Any) -> None:
 
 def start_check(hass: HomeAssistant, events: Any) -> bool:
     """Start the full check in the background; False when none can run or one already does."""
-    if not recorder_ready(hass) or check_running(hass):
+    if not recorder_ready(hass) or not check_possible(hass) or check_running(hass):
         return False
     hass.data.setdefault(DOMAIN, {})["integrity_task"] = hass.async_create_background_task(
         _check(hass, events), "ha_housekeeper_integrity_check"
@@ -280,6 +294,9 @@ def with_integrity(hass: HomeAssistant, reply: Any, events: Any) -> Any:
     """The state of the full check on every reply, also a kept one; a damaged result is a finding."""
     if not reply.get("available") or reply.get("busy"):
         return reply
+    if reply.get("dialect") in SERVER_SIZE:
+        # Never checked, whatever an earlier version or an earlier database left behind.
+        return {**reply, "integrity": {"running": False, "state": None}}
     found = getattr(events, "integrity", None)
     running = check_running(hass)
     out = {

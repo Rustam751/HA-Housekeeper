@@ -194,6 +194,17 @@ class ComponentsMixin {
     return `<div class="hacsadvice"><div class="panelhead"><h2>${this.t("hacsWhatTitle")}</h2><div class="actions"><button class="btn" data-ha-path="/config/repairs"><ha-icon icon="mdi:open-in-new"></ha-icon>${this.t("hacsOpenRepairs")}</button></div></div><ol class="factnote">${[1, 2, 3, 4].map(n => `<li>${this.t(`hacsStep${n}`)}</li>`).join("")}</ol></div>`;
   }
 
+  // HACS does not always name the domain of an integration. Its documentation then leads to the repository, or its name
+  // is the same; only a clear match counts, and one that has a repository already is out.
+  compRepos(repos) {
+    const bare = r => r.category === "integration" && !r.domain, installed = this.customInstalled();
+    if (!installed || !repos.some(bare)) return repos;
+    const taken = new Set(repos.map(r => r.domain)), low = v => String(v || "").trim().toLowerCase(), free = [...installed.values()].filter(c => !taken.has(c.domain));
+    const leads = (c, r) => `${low(c.documentation).replace(/[?#].*$/, "")}/`.includes(`github.com/${low(r.full_name)}/`);
+    const only = fits => { const found = free.filter(fits); return found.length === 1 ? found[0].domain : null; };
+    return repos.map(r => (bare(r) ? { ...r, domain: only(c => leads(c, r)) || only(c => low(c.name) && low(c.name) === low(r.name)) } : r));
+  }
+
   hacsPage(r) { return r.category === "integration" && r.domain && this.findObject(`integration:${r.domain}`) ? `integration:${r.domain}` : `repository:${r.id}`; }
 
   // Every row opens a page in the panel: that of the integration, or a small one of the repository.
@@ -311,7 +322,7 @@ class ComponentsMixin {
         facts: [fact(bad(custom), "compSumProblem", "red"), fact(custom.filter(g => this.usageOfDomain(g.domain, g.entries).key === "idle").length, "compSumIdle", "warn"), fact(custom.filter(g => g.hacs?.pending_update).length, "compSumUpdates", "warn"), sizeFact(customBytes)] },
     ];
     const hacsSt = this.data?.meta?.hacs_available ? this.sysEnsure("hacs") : null;
-    const repos = hacsSt?.data?.repositories || [];
+    const repos = this.compRepos(hacsSt?.data?.repositories || []);
     if (hacsSt) {
       tabs.push({ id: "hacs", icon: "mdi:store-outline", label: this.t("compTabHacs"), hint: this.t("compTabHacsHint"), count: hacsSt.data ? repos.length : null,
         facts: [fact(repos.filter(r => r.removed && !r.removed.ignored).length, "compSumHacsRemoved", "warn"), fact(repos.filter(r => this.archOpen(r)).length, "compSumArchUsed", "warn"), fact(repos.filter(r => r.pending_update).length, "compSumHacsUpdates", "warn"), fact(repos.filter(r => r.category === "integration" && this.usageOfRepo(r).key === "idle").length, "compSumIdle", "warn")] });

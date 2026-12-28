@@ -112,6 +112,9 @@ class DbHealthMixin {
       : `<div class="row"><span class="tile ${tone}"><ha-icon icon="mdi:database-alert-outline"></ha-icon></span><span class="row-text"><strong>${head.title}</strong>${plain ? `<small>${this.esc(plain)}</small>` : ""}</span><span class="pill ${tone}">${head.pill}</span></div>`;
   }
 
+  // The check for damage is one of SQLite; a server has none, and nothing may look checked there.
+  dbCanCheck(r) { return !r.dialect || r.dialect === "sqlite"; }
+
   // The full integrity check as a tile beside the figures: its result and when; the button sits in the page bar.
   dbCheckTile(r) {
     const c = r.integrity || {};
@@ -130,9 +133,9 @@ class DbHealthMixin {
       growthKnown ? { label: this.t("dbTileGrowth"), value: this.dbGrowthSize(r.growth.per_day, true), sub: sizeKnown && r.db_bytes > 0 ? this.t("dbTileGrowthShare", { pct: this.formatNumber(Math.round(Math.abs(r.growth.per_day) / r.db_bytes * 1000) / 10) }) : "", tone: "mute" } : null,
       r.keep_days ? { label: this.t("dbTileKeep"), value: this.t("dbTileDays", { n: this.formatNumber(r.keep_days) }), tone: "mute" } : null,
       r.auto_purge !== undefined && r.auto_purge !== null ? { label: this.t("dbTilePurge"), value: this.t(r.auto_purge === false ? "dbTileOff" : "dbTileOn"), tone: r.auto_purge === false ? "warn" : "ok" } : null,
-      this.dbCheckTile(r),
+      this.dbCanCheck(r) ? this.dbCheckTile(r) : null,
     ].filter(Boolean);
-    const notes = [sizeKnown ? "" : this.t("dbNoSize", { dialect }), growthKnown ? "" : this.t("dbGrowthUnknown"), r.auto_purge === false ? this.t("dbOvPurgeOff") : "", r.restart_gaps ? this.t("dbRestartGaps", { n: this.formatNumber(r.restart_gaps) }) : "", r.integrity?.running ? this.t("dbChecking") : ""].filter(Boolean);
+    const notes = [sizeKnown ? "" : this.t("dbNoSize", { dialect }), growthKnown ? "" : this.t("dbGrowthUnknown"), r.auto_purge === false ? this.t("dbOvPurgeOff") : "", r.restart_gaps ? this.t("dbRestartGaps", { n: this.formatNumber(r.restart_gaps) }) : "", r.integrity?.running ? this.t("dbChecking") : "", this.dbCanCheck(r) ? "" : this.t("dnNoCheck")].filter(Boolean);
     return { tiles, notes };
   }
 
@@ -153,12 +156,12 @@ class DbHealthMixin {
     const aged = Boolean(r?.computed_at && (r.stale || r.age_seconds >= 60)), took = aged ? "" : this.tookNote(r).replace(/^ · /, "");
     const ready = Boolean(r?.available && !r.busy);
     if (ready && !this.dbError) this.dbExporter(r);
-    const check = ready && !this.dbError ? `<button class="btn" data-db-check title="${this.esc(this.t("dbCheckHint"))}"${r.integrity?.running ? " disabled" : ""}><ha-icon icon="mdi:database-check-outline"></ha-icon>${this.t("dbCheck")}</button>` : "";
+    const check = ready && !this.dbError && this.dbCanCheck(r) ? `<button class="btn" data-db-check title="${this.esc(this.t("dbCheckHint"))}"${r.integrity?.running ? " disabled" : ""}><ha-icon icon="mdi:database-check-outline"></ha-icon>${this.t("dbCheck")}</button>` : "";
     const head = this.pageBar({ left: took ? `<span>${this.esc(took)}</span>` : "", at: this.isoOf(r?.computed_at), loading: this.dbLoading, attr: "data-db-refresh", exportId: ready && !this.dbError ? "recdb" : "", actions: check });
     if (this.dbError) return `<div class="stack">${head}<div class="panel">${this.notice("err", this.dbError)}</div></div>`;
     if (!r) return `<div class="stack">${head}<div class="panel">${this.skeleton("dbLoading")}</div></div>`;
     if (!r.available) return `<div class="stack">${head}<div class="panel"><p class="factnote">${this.t("relNoRecorder")}</p></div></div>`;
-    if (r.busy) return `<div class="stack">${head}<div class="panel">${this.skeleton("relBusy")}<p class="factnote">${this.t("relBusy")}</p></div></div>`;
+    if (r.busy) return `<div class="stack">${head}<div class="panel">${this.busyLines()}</div></div>`;
     const th = r.thresholds || {};
     const rows = r.findings.length ? r.findings.map(f => this.dbFindingRow(f)).join("") : `<div class="emptymsg"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${this.t("dbNone")}</div>`;
     const figures = this.dbFigures(r), tiles = this.sumTiles(figures.tiles), notes = figures.notes;
