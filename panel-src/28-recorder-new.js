@@ -34,11 +34,12 @@ class RecorderNewMixin {
       ],
       filters: [
         { name: "entry", label: "rcEntry", all: this.t("rcAllEntries"), options: r.integrations.filter(g => g.entry_id).map(g => [g.entry_id, g.title]) },
-        { name: "hint", label: "stormColHint", all: this.t("rcAllHints"), options: items.some(item => item.suggest) ? [["suggest", this.t("exOnlySug")]] : [] },
+        { name: "kind", multi: true, label: "stormColKinds", all: this.t("stormFilterKind"), options: Object.keys(REC_LEVELS).filter(k => items.some(item => item.kinds.includes(k))).map(k => [k, this.t(`stormKind_${k}`)]) },
+        { name: "hint", label: "stormColHint", all: this.t("rcAllHints"), options: [["suggest", this.t("exOnlySug")], ["unused", this.t("rcNotUsed")]].filter(([k]) => items.some(item => item[k])) },
       ],
-      filterFns: { entry: (item, v) => item.entry === v, hint: item => Boolean(item.suggest) },
-      bulk: "", picking: this.excludeSel.size > 0,
-      note: `${entry ? `<p class="factnote">${this.esc(this.t("rcOnlyEntry", { title: entry.title, shown: n(of), total: n(entry.entities) }))}</p>` : ""}${picked ? this.recExcludeCard(items) : ""}`,
+      filterFns: { entry: (item, v) => item.entry === v, kind: (item, v) => item.kinds.includes(v), hint: (item, v) => Boolean(item[v]) },
+      bulk: shown => this.recSelBar(shown), picking: this.excludeSel.size > 0,
+      note: `${entry ? `<p class="factnote">${this.esc(this.t("rcOnlyEntry", { title: entry.title, shown: n(of), total: n(entry.entities) }))}</p>` : ""}${picked || (!this.excludeSel.size && items.some(item => item.suggest)) ? this.recExcludeCard(items) : ""}`,
       side: `${this.recGrowthCard()}${this.recShareCard(r)}`,
       foot: `${this.keepNote(r)}<details class="howto"><summary>${this.t("rcHow")}</summary><p class="factnote">${this.t("rcHowText", { peak: n(th.storm_peak_rows ?? 3600), day: n(th.storm_rows_per_day ?? 50000), noNew: n(Math.round((th.no_new_state_share ?? 0.8) * 100)), kb: n(Math.round((th.flood_attr_bytes ?? 4096) / 1024)), share: n(th.share_percent ?? 25) })}</p></details>${this.recLeftOut(r)}`,
       exporter: { name: "recorder", header: [this.t("utName"), "ID", this.t("rcPerDay"), this.t("rcPeak"), `${this.t("rcNoNewCol")} (%)`], rows: list => list.map(item => [item.name, item.type === "entity" ? item.id : "", item.perDay ?? "", item.peak ?? "", item.noNew ?? ""]) },
@@ -81,6 +82,7 @@ class RecorderNewMixin {
   recEntry(r) { const [id, more] = this.lfList(this.lv.wl_recorder_load?.f?.entry); return (id && !more && r.integrations.find(g => g.entry_id === id)) || null; }
   // The text for configuration.yaml stands with the open point while only this one is picked, or while it is all there is to see.
   recCardInside() { return Boolean(this.wlOpen) && this.excludeSel.has(this.wlOpen) && (this.excludeSel.size === 1 || this.wlAlone()); }
+  recSelBar(shown) { return `<div class="toolbar">${this.selTools("recorder", this.excludeSel.size, "data-ex-clear", this.wlPickAll(shown, item => this.excludeSel.has(item.id), item => this.excludeSel.add(item.id)))}</div>`; }
   recExcludeCard(items) { return this.excludeCard(items.filter(item => item.suggest).map(item => item.id), { only: false, rule: false }); }
 
   recLeftOut(r) {
@@ -109,7 +111,7 @@ class RecorderNewMixin {
     const said = [storm ? this.t("rcLineStorm", { peak: n(peak ?? 0) }) : "", same ? this.t("rcLineNoNew", { share: n(noNew) }) : "", flood ? this.t("rcLineFlood", { kb }) : ""].filter(Boolean);
     const line = this.esc(said.join(", ") || (excluded ? this.t("recorderExcluded") : entry?.title || id)), name = row?.name || items[0]?.name || id;
     return {
-      id, type: "entity", level, icon: "mdi:eye-outline", name, search: `${name} ${id} ${entry?.title || ""}`, line, perDay, peak, noNew, entry: row?.entry_id || "", suggest: info.suggest, box: this.excludeBox(id),
+      id, type: "entity", level, icon: "mdi:eye-outline", name, search: `${name} ${id} ${entry?.title || ""}`, line, perDay, peak, noNew, entry: row?.entry_id || "", suggest: info.suggest, unused: Boolean(row) && !row.used && !items.some(f => f.followers), kinds: items.map(f => f.kind), box: this.excludeBox(id),
       value: n(perDay), unit: this.recShare(r, perDay), viz: () => this.wlBar((100 * perDay) / max, level === "now" ? "red" : level === "soon" ? "warn" : ""),
       object: this.findObject(`entity:${id}`) ? `entity:${id}` : "", menu: () => this.recMenu(id, excluded),
       detail: () => {
@@ -131,7 +133,7 @@ class RecorderNewMixin {
     const n = v => this.formatNumber(v), group = r.integrations.find(g => (f.entry_id ? g.entry_id === f.entry_id : g.title === f.title)), count = group?.entities, object = f.entry_id && this.findObject(`config_entry:${f.entry_id}`) ? `config_entry:${f.entry_id}` : "";
     const filter = f.entry_id ? `data-wl-filter="${this.esc(`entry|${f.entry_id}`)}"` : "";
     return {
-      id: `entry:${f.entry_id || f.title}`, type: "entry", level: "soon", icon: "mdi:puzzle-outline", name: f.title, line: this.esc(count ? this.t("rcEntryLine", { n: n(count), share: n(f.load_share) }) : this.t("rcEntryLoad", { share: n(f.load_share) })), perDay: f.per_day, entry: f.entry_id || "", object,
+      id: `entry:${f.entry_id || f.title}`, type: "entry", level: "soon", kinds: ["integration_share"], icon: "mdi:puzzle-outline", name: f.title, line: this.esc(count ? this.t("rcEntryLine", { n: n(count), share: n(f.load_share) }) : this.t("rcEntryLoad", { share: n(f.load_share) })), perDay: f.per_day, entry: f.entry_id || "", object,
       value: n(f.per_day), unit: this.recShare(r, f.per_day), viz: () => this.wlBar((100 * f.per_day) / max, "warn"),
       menu: () => (filter || object ? this.rowMenuHtml([filter ? ["mdi:format-list-bulleted", "rcShowEntities", filter] : null, object ? ["mdi:information-outline", "decOpenObject", `data-object="${this.esc(object)}"`] : null].filter(Boolean)) : ""),
       detail: () => ({
@@ -144,7 +146,7 @@ class RecorderNewMixin {
 
   recMenu(id, excluded) {
     const key = this.esc(id), object = this.findObject(`entity:${id}`);
-    return this.rowMenuHtml([excluded ? null : ["mdi:database-off-outline", "rcExclude", `data-rec-exclude="${key}"`], ["mdi:content-cut", "rcTrim", `data-rec-trim="${key}"`], object ? ["mdi:information-outline", "decOpenObject", `data-object="entity:${key}"`] : null].filter(Boolean));
+    return this.rowMenuHtml([excluded ? null : ["mdi:database-off-outline", "rcExclude", `data-rec-exclude="${key}"`], ["mdi:content-cut", "rcTrim", `data-rec-trim="${key}"`], ["mdi:information-outline", "openEntity", `data-more-info="${key}"`], object ? ["mdi:open-in-new", "decOpenObject", `data-object="entity:${key}"`] : null].filter(Boolean));
   }
 
   recEvents(r, bursts) {
@@ -196,6 +198,7 @@ class RecorderNewMixin {
 }
 
 Object.assign(TEXT.de, {
+  rcNotUsed: "Wird nirgends verwendet",
   rcFigure: "{n} Einträge am Tag", rcSpaceDrop: "{size} ungenutzt", rcSpaceAll: "Verlauf aller Entitäten", rcTabLoad: "Was schreibt", rcTabSpace: "Speicherplatz", rcTitle: "Was fällt auf?", rcHint: "Neue Einträge pro Tag", rcSub: "{n} neue Einträge in 24 Stunden", rcSubDays: "{n} neue Einträge in {days} Tagen", rcSubTop: "eine Entität allein schreibt {share} %",
   rcNow: "Ab {day} Einträgen am Tag oder {hour} in einer Stunde", rcSoon: "Ohne neuen Wert oder großer Anteil", rcGood: "Hier ist nichts zu tun",
   rcPerDay: "Einträge pro Tag", rcPeak: "Stärkste Stunde", rcNoNewCol: "Ohne neuen Wert", rcEntry: "Integration", rcAllEntries: "Alle Integrationen", rcAllHints: "Alle Hinweise", rcExtra: "Zusatzdaten je Eintrag", rcUsedIn: "Verwendet in", rcState: "Verlauf", rcEntries: "{n} Einträge",
@@ -210,6 +213,7 @@ Object.assign(TEXT.de, {
   rcHow: "Wie wird das gezählt?", rcHowText: "Ein Eintrag entsteht, wenn sich der Wert oder die Zusatzdaten (Attribute) einer Entität ändern. „Jetzt ansehen“ gilt ab {day} Einträgen am Tag oder {peak} in einer Stunde. „Bei Gelegenheit“ gilt, wenn mindestens {noNew} % ohne neuen Wert sind, jeder Eintrag im Mittel {kb} KB Zusatzdaten hat oder eine Integration mindestens {share} % der Last ausmacht.",
 });
 Object.assign(TEXT.en, {
+  rcNotUsed: "Not used anywhere",
   rcFigure: "{n} entries a day", rcSpaceDrop: "{size} unused", rcSpaceAll: "History of all entities", rcTabLoad: "What writes", rcTabSpace: "Storage space", rcTitle: "What stands out?", rcHint: "New entries a day", rcSub: "{n} new entries in 24 hours", rcSubDays: "{n} new entries in {days} days", rcSubTop: "one entity alone writes {share} %",
   rcNow: "From {day} entries a day or {hour} in one hour", rcSoon: "Without a new value, or a large share", rcGood: "Nothing to do here",
   rcPerDay: "Entries a day", rcPeak: "Busiest hour", rcNoNewCol: "Without a new value", rcEntry: "Integration", rcAllEntries: "All integrations", rcAllHints: "All hints", rcExtra: "Extra data per entry", rcUsedIn: "Used in", rcState: "History", rcEntries: "{n} entries",

@@ -166,6 +166,13 @@ class WorklistMixin {
   }
 
   // What only the visible rows need (menu, bars) may come as a function; so may the details of a point (`detail`).
+  // The chip that picks every entry the list shows at the moment (pick: how one is ticked), also those behind a fold.
+  wlPickAll(shown, picked, pick) {
+    const list = (shown || []).filter(item => item.box);
+    this._wlAll = () => list.forEach(pick);
+    return { attr: "data-wl-all", label: this.t("selAllOfList", { count: this.formatNumber(list.length) }), disabled: list.every(picked) };
+  }
+
   wlMade(part, arg) { return (typeof part === "function" ? part(arg) : part) || ""; }
   wlTone(item) { return item.tone || WL_TONE[item.level] || "warn"; }
   wlTile(item) { return `<span class="tile ${this.wlTone(item)}"><ha-icon icon="${item.icon}"></ha-icon></span>`; }
@@ -246,6 +253,7 @@ class WorklistMixin {
       const at = (this._wlNav || []).findIndex(item => item.id === id), page = Math.floor(at / this.pageSize) + 1; // the list turns to the page it stands on
       if (at >= 0 && (this.pages[this._wlId] || 1) !== page) { this.pages[this._wlId] = page; this.render(); }
     });
+    root.querySelectorAll("[data-wl-all]").forEach(el => el.onclick = () => { this._wlAll?.(); this.render(); });
     root.querySelectorAll("[data-wl-close]").forEach(el => el.onclick = () => this.wlClose());
     root.querySelectorAll("[data-wl-level]").forEach(el => el.onclick = () => { const l = el.dataset.wlLevel; this.wlLevel = this.wlLevel === l ? "" : l; this.wlOpen = ""; this.pages = {}; this.render(); });
     root.querySelectorAll("[data-wl-filter]").forEach(el => el.onclick = () => { const [name, value] = el.dataset.wlFilter.split("|"), st = this.lv[this._wlId]; if (!st) return; if (el.closest?.(".fxside")) this.clCheck = ""; const on = this.lfList(st.f[name]).includes(value); if (on) delete st.f[name]; else st.f[name] = [value]; this.persistLv(this._wlId); this.wlOpen = ""; this.wlLevel = ""; this.pages = {}; this.render(); });

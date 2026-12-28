@@ -2926,6 +2926,8 @@ test("the history opens on its days and still finds flapping, updates and one ch
   el.wlOpen = "late"; html = el.checkLogView();
   assert.ok(html.includes('data-jump="maintenance">Open the check') && html.includes('data-cl-open="back"') && html.includes("Today, "));
   el.wlOpen = "back"; assert.ok(!el.checkLogView().includes("btn primary"), "what is good again needs no button");
+  el.wlOpen = "run"; assert.ok(el.checkLogView().includes('data-jump="maintenance"'), "a backup run leads to the maintenance"); el.wlOpen = "";
+  el.lv.wl_checklog_list.sort = "old"; el.lv.wl_checklog_list.dir = "asc"; assert.equal(rows(el.checkLogView())[0], el._clAll.at(-1).id); el.lv.wl_checklog_list.sort = "rank"; el.lv.wl_checklog_list.dir = "asc";
   const st = el.lv.wl_checklog_list; el.wlOpen = "";
   st.f = { kind: ["flap"] }; assert.equal(rows(el.checkLogView()).join(), "flap");
   st.f = { kind: ["update"] }; assert.equal(rows(el.checkLogView()).length, 2);
@@ -12719,6 +12721,11 @@ test("automations show their runs and what fails", () => {
   assert.ok(html.includes("Many errors") && html.includes('data-fix-open="automation.a|run_failing"') && html.includes("data-quick-later") && html.includes("data-decide-open") && html.includes("same point"));
   el.wlOpen = "automation.wait"; html = el.runsView();
   assert.ok(!/data-fix-open|data-quick-later|data-decide-open/.test(html));
+  el.wlOpen = "";
+  const only = f => { el.lv.wl_runs_automations.f = f; return [...el.runsView().matchAll(/data-wl-row="automation\.([^"]+)"/g)].map(m => m[1]).sort().join(); };
+  assert.equal(only({ hint: ["no_description"] }), "a,busy,idle,off,old,wait", "the remark leads to all its automations");
+  assert.ok(el.runsView().includes('data-wl-filter="hint|no_description" aria-pressed="true"'));
+  el.runs.items[3].findings = [{ kind: "never_ok", level: "red", errors: 1, runs: 1 }]; assert.equal(only({ runs: "never_ok" }), "wait"); el.lv.wl_runs_automations.f = {};
   el.runs.since = new Date().toISOString();
   assert.equal(el.runPoints().find(p => p.name === "idle").level, "good", "counting began today: no run says nothing yet");
 });
@@ -12753,8 +12760,12 @@ test("the recorder shows who writes and how the database grows", () => {
   assert.ok(el.wlDetail({ id: "recorder", levels: {} }, points[2], points).includes('class="btn primary" data-rec-exclude="sensor.quiet"'));
   el.wlOpen = ""; el.lv.wl_recorder_load.f = { entry: ["e1"] };
   html = el.recorderView();
+  assert.ok(html.includes("data-ex-suggested"), "what is suggested can be picked at once");
   assert.ok(html.includes("2 of 12 entities") && html.includes('data-wl-row="sensor.quiet"') && !html.includes('data-wl-row="sensor.other"'));
   assert.ok(html.includes('data-wl-filter="entry|e1" aria-pressed="true"'));
+  const only = f => { el.lv.wl_recorder_load.f = f; return [...el.recorderView().matchAll(/data-wl-row="([^"]+)"/g)].map(m => m[1]).join(); };
+  assert.equal(only({ kind: ["no_new_state"] }), "sensor.loud"); assert.equal(only({ kind: ["integration_share"] }), "entry:e1"); assert.equal(only({ hint: ["unused"] }), "sensor.quiet,sensor.other");
+  assert.ok(points[0].menu().includes('data-more-info="sensor.loud"'));
 });
 
 test("violations are grouped by rule and open beside the list", () => {
@@ -14867,4 +14878,24 @@ test("the overview has its classic form back", () => {
   assert.ok(classic.includes("statushead") && classic.includes('class="kpis"') && !classic.includes("ovverdict") && !/undefined|NaN/.test(classic));
   assert.ok(el.viewCard().includes(`${el.t("pagesFor")} ${TEXT.de.overview}`), "the setting names it");
   el.prefs.pages = "new"; assert.ok(el.content().includes("ovverdict"));
+});
+
+test("a list with boxes picks everything it shows, not what a filter hides", () => {
+  const { el } = batteryPage(), all = { dataset: {} }, root = { querySelectorAll: s => (s === "[data-wl-all]" ? [all] : []), querySelector: () => null };
+  el.wlPick = true; el.batteriesView();
+  el.lv.wl_batteries_list.f = { state: ["down"] };
+  assert.match(el.batteriesView(), /data-wl-all >Select all 1</); el.bindWorklist(root); all.onclick();
+  assert.equal([...el.batSel].join(), "sensor.gone", "a battery that cannot be reached is found by its state");
+  el.lv.wl_batteries_list.f = {}; el.batteriesView(); all.onclick(); assert.equal(el.batSel.size, 8);
+  assert.match(el.batteriesView(), /data-wl-all disabled>/);
+  const ex = exceptionsPage().el; ex.wlPick = true; ex.exceptionsView(); ex.lv.wl_exceptions_list.f = { kind: ["mark"] }; ex.exceptionsView(); ex.bindWorklist(root); all.onclick();
+  assert.equal(`${ex.excSel.size} ${ex.decSel.size} ${[...ex.markSel].sort()}`, "0 0 device:m_due,device:m_quiet,device:m_works");
+});
+
+test("the exceptions narrow by decision and note and name the finding decided on", () => {
+  const { el, rows } = exceptionsPage(), only = f => { el.exceptionsView(); el.lv.wl_exceptions_list.f = f; return rows(el.exceptionsView()).sort().join(); };
+  assert.equal(only({ mark: ["seasonal"] }), "mark:device:m_works");
+  assert.equal(only({ state: ["due"] }), "decision:d:due"); assert.equal(only({ step: ["vac"] }), "rule:trip");
+  const point = el.exceptionPoints().find(p => p.id === "decision:d:hides"), title = el.findingTitle(el.data.findings[0]);
+  assert.ok(point.line.includes(el.esc(title)) && point.search.includes(title) && point.finding === title);
 });

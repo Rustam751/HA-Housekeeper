@@ -108,7 +108,7 @@ class EntitySpaceNewMixin {
       sorts: [...(list ? [{ key: "bytes", label: "spaceColSize", dir: "desc", get: x => x.bytes }] : []), { key: "rows", label: "spStored", dir: "desc", get: x => x.rows }, { key: "day", label: "spDay", dir: "desc", get: x => x.day }],
       filters: [{ name: "kind", label: "recorderColMark", all: this.t("recorderFilterAll"), options: kinds.filter(k => of(k).length).map(k => [k, has(k)]) }, { name: "entry", label: "rcEntry", all: this.t("rcAllEntries"), options: all }],
       filterFns: { kind: (x, v) => x.kind === v, entry: (x, v) => x.entry === v },
-      bulk: "", picking: this.excludeSel.size > 0, note: `${this.spaceState()}${this.excludeSel.size && !this.recCardInside() ? this.recExcludeCard(items) : ""}`,
+      bulk: shown => this.recSelBar(shown), picking: this.excludeSel.size > 0, note: `${this.spaceState()}${(this.excludeSel.size ? !this.recCardInside() : of("drop").length) ? this.recExcludeCard(items) : ""}`,
       side: `${entries}${this.spaceStatsCard()}`, foot: this.spaceFoot(list, whole),
     });
   }

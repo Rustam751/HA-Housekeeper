@@ -17,13 +17,13 @@ class RemindersNewMixin {
       levels: { now: this.t("rmNow"), soon: this.t("rmSoon"), good: this.t("rmGood") },
       sorts: [{ key: "every", label: "remColEvery", dir: "asc", get: item => item.every }, { key: "last", label: "remColLast", dir: "desc", get: item => item.last }],
       exporter: { name: "reminders", header: [this.t("remColName"), this.t("remColEvery"), this.t("remColLast"), this.t("remColDue"), this.t("remFNote")], rows: list => list.map(item => [item.name, item.every, item.last, item.due, item.note]) },
-      picking: sel.size > 0, bulk: () => this.remSelBar(), note: failed, alert: failed, side: this.remMonthsCard(all),
+      picking: sel.size > 0, bulk: shown => this.remSelBar(shown), note: failed, alert: failed, side: this.remMonthsCard(all),
     });
   }
 
-  remSelBar() {
+  remSelBar(shown) {
     const n = this.remSel.size;
-    return `<div class="toolbar${n ? "" : " nosel"}">${this.selTools("reminders", n, "data-rem-clear")}<span class="toolgap"></span><button type="button" class="btn" data-rem-done-picked ${n ? "" : "disabled"}><ha-icon icon="mdi:check"></ha-icon>${this.t("remDoneN", { n: this.formatNumber(n) })}</button></div>`;
+    return `<div class="toolbar${n ? "" : " nosel"}">${this.selTools("reminders", n, "data-rem-clear", this.wlPickAll(shown, item => this.remSel.has(item.id), item => this.remSel.add(item.id)))}<span class="toolgap"></span><button type="button" class="btn" data-rem-done-picked ${n ? "" : "disabled"}><ha-icon icon="mdi:check"></ha-icon>${this.t("remDoneN", { n: this.formatNumber(n) })}</button></div>`;
   }
 
   remPoint(r) {

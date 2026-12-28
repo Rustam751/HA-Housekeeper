@@ -11,6 +11,8 @@ class ExceptionsNewMixin {
   // The findings that something in this list holds back, each once: two rules may meet the same one.
   excHeld() { return (this.data?.findings || []).filter(f => f.ignored && ["user", "mark", "rule"].includes(f.ignored_by)).length; }
 
+  excSetOf(p) { return { rule: this.excSel, decision: this.decSel, mark: this.markSel }[p.kind]; }
+
   exceptionPoints() {
     const marks = this.marksNow(), points = [...this.exc.rules.map(r => this.excRulePoint(r)), ...this.decisionList().map(f => this.excDecisionPoint(f)), ...(this.data?.objects || []).filter(o => o.mark).map(o => this.excMarkPoint(o, marks))];
     return points.sort((a, b) => EXC_STEPS.indexOf(a.step) - EXC_STEPS.indexOf(b.step) || b.n - a.n || a.name.localeCompare(b.name, this.lang));
@@ -19,7 +21,7 @@ class ExceptionsNewMixin {
   // What the three kinds share: the group, the colour and the text the search reads.
   excPoint(p) {
     const held = p.n ? this.tCount("excnHeld", p.n) : "";
-    return { group: this.t(p.step === "vac" && this.excVacOn() ? "excn_vacNow" : `excn_${p.step}`), tone: { due: "warn", idle: "mute", works: "ok", vac: this.excVacOn() ? "ok" : "mute" }[p.step], value: p.off ? this.t("excnOff") : held, held, search: [p.name, p.note, p.does, p.objectId].filter(Boolean).join(" "), line: this.esc([this.t(`excnKind_${p.kind}`), p.does, p.note].filter(Boolean).join(" · ")), ...p };
+    return { group: this.t(p.step === "vac" && this.excVacOn() ? "excn_vacNow" : `excn_${p.step}`), tone: { due: "warn", idle: "mute", works: "ok", vac: this.excVacOn() ? "ok" : "mute" }[p.step], value: p.off ? this.t("excnOff") : held, held, search: [p.name, p.note, p.does, p.finding, p.objectId].filter(Boolean).join(" "), line: this.esc([p.finding || this.t(`excnKind_${p.kind}`), p.does, p.note].filter(Boolean).join(" · ")), ...p };
   }
 
   excRulePoint(rule) {
@@ -46,7 +48,7 @@ class ExceptionsNewMixin {
     const now = this.decisionNow(f), key = this.findingKey(f), object = this.findObject(key), info = f.ignore_info || {}, state = this.t(f.ignored ? `state_${this.decidedState(f)}` : "dueLabel"), id = this.esc(f.key), name = object?.name || f.object_id;
     const change = `data-decide-open="${id}" data-decide-preset="${this.esc(info.kind || "keep")}"`, away = `data-ignore="${id}" data-ignore-value="0" data-ignore-ask`, spare = now === "gone" || now === "quiet";
     return this.excPoint({
-      id: `decision:${f.key}`, kind: "decision", step: now === "due" ? "due" : now === "hides" ? "works" : "idle", n: now === "hides" ? 1 : 0, name, note: info.reason, does: state, objectId: f.object_id, until: info.until || "", icon: info.kind === "snooze" ? "mdi:alarm-snooze" : "mdi:checkbox-marked-circle-outline", object: object ? key : "",
+      id: `decision:${f.key}`, kind: "decision", step: now === "due" ? "due" : now === "hides" ? "works" : "idle", n: now === "hides" ? 1 : 0, name, finding: this.findingTitle(f), state: f.ignored ? this.decidedState(f) : "due", note: info.reason, does: state, objectId: f.object_id, until: info.until || "", icon: info.kind === "snooze" ? "mdi:alarm-snooze" : "mdi:checkbox-marked-circle-outline", object: object ? key : "",
       box: `<input type="checkbox" class="selbox" data-dec-sel="${id}" ${this.decSel?.has(f.key) ? "checked" : ""} aria-label="${this.esc(name)}">`,
       menu: () => this.rowMenuHtml([object ? ["mdi:open-in-new", "decOpenObject", `data-object="${this.esc(key)}"`] : null, [FSEL_ICONS.status, f.ignored ? "fselStatusChange" : "fselStatus", change]].filter(Boolean).concat([null, f.ignored && !f.resting ? ["mdi:eye-outline", "showFinding", `data-ignore="${id}" data-ignore-value="0"`] : ["mdi:delete-outline", "decRemove", away]])),
       detail: () => ({
@@ -61,7 +63,7 @@ class ExceptionsNewMixin {
   excMarkPoint(o, marks) {
     const key = this.objectKey(o), n = o.mark_due ? 0 : marks.hides(o), quiet = marks.quiet(o), mark = o.mark, name = o.name || o.object_id, id = this.esc(key), change = `data-watch-mark="${id}"`, clear = `data-mark-clear="${id}"`;
     return this.excPoint({
-      id: `mark:${key}`, kind: "mark", step: o.mark_due ? "due" : quiet !== null ? "idle" : "works", n, name, note: mark.reason, does: this.markName(mark), objectId: o.object_id, until: mark.until || "", icon: "mdi:note-text-outline", object: key,
+      id: `mark:${key}`, kind: "mark", step: o.mark_due ? "due" : quiet !== null ? "idle" : "works", n, name, mark: mark.kind, note: mark.reason, does: this.markName(mark), objectId: o.object_id, until: mark.until || "", icon: "mdi:note-text-outline", object: key,
       box: `<input type="checkbox" class="selbox" data-mark-sel="${id}" ${this.markSel?.has(key) ? "checked" : ""} aria-label="${this.esc(name)}">`,
       menu: () => this.rowMenuHtml([["mdi:open-in-new", "decOpenObject", `data-object="${id}"`], n ? ["mdi:eye-outline", "markShowHidden", `data-mark-hidden="${id}"`] : null, [FSEL_ICONS.mark, "excnMarkChange", change]].filter(Boolean).concat([null, ["mdi:bookmark-remove-outline", "markClear", clear]])),
       detail: () => ({
@@ -88,31 +90,34 @@ class ExceptionsNewMixin {
     const items = this.exceptionPoints(), n = step => items.filter(p => p.step === step).length, held = this.excHeld(), now = this.excVacOn();
     const alive = kind => new Set(items.filter(p => p.kind === kind).map(p => p.id.slice(kind.length + 1)));
     for (const [kind, sel] of [["rule", (this.excSel ||= new Set())], ["decision", (this.decSel ||= new Set())], ["mark", (this.markSel ||= new Set())]]) { const ids = alive(kind); for (const id of [...sel]) if (!ids.has(id)) sel.delete(id); }
-    const picked = this.excSel.size + this.decSel.size + this.markSel.size, chosen = p => ({ rule: this.excSel, decision: this.decSel, mark: this.markSel })[p.kind].has(p.id.slice(p.kind.length + 1));
+    const picked = this.excSel.size + this.decSel.size + this.markSel.size, chosen = p => this.excSetOf(p).has(p.id.slice(p.kind.length + 1));
     const kinds = ["rule", "decision", "mark"].filter(kind => items.some(p => p.kind === kind)), tones = { due: n("due") ? "warn" : "ok", idle: "mute", works: "ok", vac: now ? "ok" : "mute" };
     return this.worklist({
       ...page, items: this.selOnlyOn("exceptions", picked) ? items.filter(chosen) : items, sub: held ? this.tCount("excnSub", held) : this.t("excnSub0"), title: this.t("excnTitle"), hint: this.t("excnHint"), groupLabel: "decColEffect", empty: this.t("excEmptyAlways"),
       headExtra: `<button type="button" class="btn" data-exc-edit="" data-exc-new="always"><ha-icon icon="mdi:plus"></ha-icon>${this.t("excAddShort")}</button><button type="button" class="btn" data-exc-markadd aria-expanded="${Boolean(this.excMarkAdd)}"><ha-icon icon="mdi:bookmark-plus-outline"></ha-icon>${this.t("excnMarkAdd")}</button>`,
       top: this.excMarkAdd ? `<section class="panel ovvis"><div class="pad">${this.pickerBox("markadd", this.t("marksSet"))}</div></section>` : "",
       cells: EXC_STEPS.map(step => ({ n: n(step), name: this.t(step === "vac" && now ? "excn_vacNow" : `excn_${step}`), sub: this.t(step === "vac" ? (now ? "excnSub_vacNow" : "excnSub_vac") : `excnSub_${step}`), tone: tones[step], filter: `step|${step}` })),
-      filters: [{ name: "kind", label: "excKind", all: this.t("excnAllKinds"), multi: true, options: kinds.length > 1 ? kinds.map(kind => [kind, this.t(`excnKind_${kind}`)]) : [] }],
-      filterFns: { step: (p, v) => p.step === v, kind: (p, v) => p.kind === v },
+      filters: [{ name: "kind", label: "excKind", all: this.t("excnAllKinds"), multi: true, options: kinds.length > 1 ? kinds.map(kind => [kind, this.t(`excnKind_${kind}`)]) : [] },
+        { name: "step", label: "decColEffect", all: this.t("decNowAll"), multi: true, options: EXC_STEPS.filter(n).map(step => [step, this.t(step === "vac" && now ? "excn_vacNow" : `excn_${step}`)]) },
+        { name: "state", label: "excnDecision", all: this.t("excnAllDecisions"), multi: true, options: ["known", "snoozed", "hidden", "due"].filter(k => items.some(p => p.state === k)).map(k => [k, this.t(k === "due" ? "dueLabel" : `state_${k}`)]) },
+        { name: "mark", label: "markColKind", all: this.t("decAllMarks"), multi: true, options: ["expected_offline", "seasonal", "spare", "keep", "replaced"].filter(k => items.some(p => p.mark === k)).map(k => [k, this.t(`mark_${k}`)]) }],
+      filterFns: { step: (p, v) => p.step === v, state: (p, v) => p.state === v, mark: (p, v) => p.mark === v, kind: (p, v) => p.kind === v },
       sorts: [{ key: "held", label: "excnSortHeld", dir: "desc", get: p => p.n }, { key: "until", label: "decColUntil", dir: "asc", get: p => p.until || "9999" }],
-      exporter: { name: "exceptions", header: [this.t("excKind"), this.t("sortName"), "ID", this.t("excColAction"), this.t("excnWhy"), this.t("excnUntil"), this.t("decColEffect"), this.t("excnSortHeld")], rows: list => list.map(p => [this.t(`excnKind_${p.kind}`), p.name, p.objectId || "", p.does, p.note || "", p.until ? this.formatDate(p.until) : "", p.off ? this.t("excnOff") : p.group, p.n]) }, exportId: "wl_exceptions_list",
-      picking: picked > 0, bulk: items.length ? () => this.excBulkBar(picked) : undefined, side: `${this.excVacCard(n("vac"))}${this.excTopCard(items)}${this.excLabelCard()}`,
+      exporter: { name: "exceptions", header: [this.t("excKind"), this.t("sortName"), "ID", this.t("hidColFinding"), this.t("excColAction"), this.t("excnWhy"), this.t("excnUntil"), this.t("decColEffect"), this.t("excnSortHeld")], rows: list => list.map(p => [this.t(`excnKind_${p.kind}`), p.name, p.objectId || "", p.finding || "", p.does, p.note || "", p.until ? this.formatDate(p.until) : "", p.off ? this.t("excnOff") : p.group, p.n]) }, exportId: "wl_exceptions_list",
+      picking: picked > 0, bulk: items.length ? shown => this.excBulkBar(picked, shown, chosen) : undefined, side: `${this.excVacCard(n("vac"))}${this.excTopCard(items)}${this.excLabelCard()}`,
       below: [this.exc.rules.length > 1 ? `<p class="factnote pad">${this.t("excWinner")}</p>` : "", this.keptElsewhere()].join(""),
     });
   }
 
   // Actions that fit all of the choice: those of one kind, or for a mixed one only taking them away.
-  excBulkBar(picked) {
+  excBulkBar(picked, shown, chosen) {
     const rules = this.excSel.size, decisions = this.decSel.size, marks = this.markSel.size, num = n => this.formatNumber(n), btn = (attr, label, n, cls = "") => `<button type="button" class="btn${cls}" ${attr}>${this.t(label, { n: num(n) })}</button>`;
     let acts = `<small class="u-dim">${this.t("excnPick")}</small>`;
     if (picked && picked === rules) acts = ["on|excOnN", "off|excOffN", "renew|excRenewN", "delete|excDeleteN"].map(x => x.split("|")).filter(([mode]) => mode !== "renew" || this.exc.rules.some(r => this.excSel.has(r.id) && r.review_at)).map(([mode, label]) => btn(`data-exc-bulk="${mode}" data-exc-scope="all"`, label, rules, mode === "delete" ? " dangersoft" : "")).join("");
     else if (picked && picked === marks) acts = `${btn('data-mark-bulk="review"', "marksReviewN", marks)}${btn('data-mark-bulk="kind"', "marksKindN", marks)}${btn("data-mark-bulk-remove", "marksRemoveN", marks, " dangersoft")}`;
     else if (picked && picked === decisions) acts = btn("data-dec-remove", "decRemoveN", decisions, " dangersoft");
     else if (picked) acts = btn("data-exc-drop", "excnDropN", picked, " dangersoft");
-    return `<div class="toolbar${picked ? "" : " nosel"}">${this.selTools("exceptions", picked, "data-exc-pickclear")}<span class="toolgap"></span>${acts}</div>${picked && picked === marks && this.markBulk ? this.markBulkForm(this.markBulk, marks) : ""}`;
+    return `<div class="toolbar${picked ? "" : " nosel"}">${this.selTools("exceptions", picked, "data-exc-pickclear", this.wlPickAll(shown, chosen, p => this.excSetOf(p).add(p.id.slice(p.kind.length + 1))))}<span class="toolgap"></span>${acts}</div>${picked && picked === marks && this.markBulk ? this.markBulkForm(this.markBulk, marks) : ""}`;
   }
 
   // Takes a mixed choice away. What fails stays picked, so a second try sends only that.
@@ -165,6 +170,7 @@ class ExceptionsNewMixin {
 }
 
 Object.assign(TEXT.de, {
+  excnDecision: "Entscheidung", excnAllDecisions: "Alle Entscheidungen",
   excn_due: "Bitte nachsehen", excn_idle: "Ohne Wirkung", excn_works: "Wirkt gerade", excn_vac: "Nur im Urlaub", excn_vacNow: "Gilt gerade im Urlaub",
   excnSub_due: "Frist abgelaufen", excnSub_idle: "Hält gerade nichts zurück", excnSub_works: "Regeln, Entscheidungen, Notizen", excnSub_vac: "Ruht bis dahin", excnSub_vacNow: "Bis du zurück bist",
   excnKind_rule: "Regel", excnKind_decision: "Entscheidung", excnKind_mark: "Objekt-Notiz", excnAllKinds: "Alle Arten",
@@ -183,6 +189,7 @@ Object.assign(TEXT.de, {
   excnTop: "Hält am meisten zurück", excnTopSub: "Befunde je Regel", excnLabels: "Labels in Home Assistant", excnLabelsSub: "Wirken ohne Regel", excnMore: "Mehr dazu", excnLess: "Weniger",
 });
 Object.assign(TEXT.en, {
+  excnDecision: "Decision", excnAllDecisions: "All decisions",
   excn_due: "Please check", excn_idle: "Without effect", excn_works: "Working now", excn_vac: "Only on vacation", excn_vacNow: "In force on vacation",
   excnSub_due: "The time is up", excnSub_idle: "Holds nothing back right now", excnSub_works: "Rules, decisions, notes", excnSub_vac: "Rests until then", excnSub_vacNow: "Until you are back",
   excnKind_rule: "Rule", excnKind_decision: "Decision", excnKind_mark: "Object note", excnAllKinds: "All kinds",

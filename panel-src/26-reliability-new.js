@@ -25,6 +25,7 @@ class ReliabilityNewMixin {
       sorts: [
         { key: "avail", label: "relSortAvail", dir: "asc", get: item => (item.entry.dead ? -1 : item.entry.availability) },
         { key: "outages", label: "relSortOutages", dir: "desc", get: item => item.entry.shared_outages },
+        { key: "setup", label: "relColSetup", dir: "desc", get: item => item.entry.setup?.count ?? 0 },
         { key: "longest", label: "relColLongest", dir: "desc", get: item => item.entry.longest_outage ?? null },
         { key: "last", label: "relColLast", dir: "desc", get: item => item.entry.last_disruption?.end ?? null },
         ...(r.comparison?.available ? [{ key: "delta", label: "relColDelta", dir: "asc", get: item => item.entry.delta ?? null }] : []),
