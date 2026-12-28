@@ -1,9 +1,10 @@
 // DbHealthNewMixin: the tab "Database" of the recorder in the shared frame (33-worklist.js): what the database is made of, its
 // four key facts, and what stands out. The query, the texts of the findings and the page in the former form are in 29-dbhealth.js.
 const DB_PARTS = [["states", ["states", "states_meta"]], ["attrs", ["state_attributes"]], ["stats", ["statistics", "statistics_short_term", "statistics_meta", "statistics_runs"]], ["events", ["events", "event_data", "event_types"]]];
-const DB_ICONS = { recorder_gap: "timeline-alert-outline", missing_hours: "clock-remove-outline", growth: "trending-up", duplicates: "content-duplicate", statistics_issues: "chart-line", disk_low: "harddisk", corrupt_files: "file-alert-outline", integrity: "database-alert-outline", wal_large: "file-clock-outline" };
+const DB_ICONS = { recorder_gap: "timeline-alert-outline", missing_hours: "clock-remove-outline", growth: "trending-up", duplicates: "content-duplicate", statistics_issues: "chart-line", disk_low: "harddisk", corrupt_files: "file-alert-outline", integrity: "database-alert-outline", wal_large: "file-clock-outline", purge_stuck: "clock-alert-outline" };
 // What can be in order, in this order; only what the reply says it looked at is claimed.
-const DB_FINE = ["recorder_gap", "duplicates", "missing_hours", "statistics_issues", "growth", "disk_low", "wal_large", "corrupt_files"];
+const DB_PURGE_CAUSES = ["offline", "damaged", "disk"]; // why old history stays; anything else is "unknown"
+const DB_FINE = ["purge_stuck", "recorder_gap", "duplicates", "missing_hours", "statistics_issues", "growth", "disk_low", "wal_large", "corrupt_files"];
 const DB_BARS = 6; // bars of one finding on screen, the others fold away
 
 class DbHealthNewMixin {
@@ -20,7 +21,7 @@ class DbHealthNewMixin {
     return this.worklist({
       ...page, items, exportId: "recdb", title: this.t("rcTitle"), hint: this.t("dnHint"), empty: this.t("dbNone"),
       sub: [this.dbSized(r), n ? this.tCount("dnFound", n) : ""].filter(Boolean).join(", "),
-      calm: DB_FINE.every(kind => (r.checked || []).includes(kind)), // a server does not look at everything
+      calm: DB_FINE.every(kind => kind === "purge_stuck" || (r.checked || []).includes(kind)), // a server does not look at everything; without the nightly purge its cell warns
       levels: { now: this.t("dnNow"), soon: this.t("dnSoon"), good: this.t("dnGood") },
       top: `${error ? `<div class="panel">${error}</div>` : ""}${this.dbMadeCard(r)}`, side: this.recGrowthCard(true),
       foot: `${r.restart_gaps ? `<p class="factnote">${this.t("dbRestartGaps", { n: this.formatNumber(r.restart_gaps) })}</p>` : ""}${this.howCounted("dnHow", { gap: th.state_gap_minutes ?? 10, gapDays: th.state_gap_window_days ?? 7, missing: th.gap_min_hours ?? 6, missingDays: th.gap_window_days ?? 30 })}`,
@@ -55,9 +56,10 @@ class DbHealthNewMixin {
   // Retention, purge, WAL and the full check. A server has no WAL file, and the check is one of SQLite: it says so instead.
   dbFactCells(r) {
     const c = r.integrity || {}, cell = (name, value, sub = "", tone = "") => `<div${tone ? ` class="${tone}"` : ""}><span>${this.esc(name)}</span><b>${this.esc(value)}</b>${sub ? `<small>${this.esc(sub)}</small>` : ""}</div>`;
+    const late = r.findings.some(f => f.kind === "purge_stuck");
     const cells = [
       r.keep_days ? cell(this.t("dbTileKeep"), this.t("dbTileDays", { n: this.formatNumber(r.keep_days) })) : "",
-      typeof r.auto_purge === "boolean" ? cell(this.t("dbTilePurge"), this.t(r.auto_purge ? "dbTileOn" : "dbTileOff"), r.auto_purge ? "" : this.t("dbOvPurgeOff"), r.auto_purge ? "" : "warn") : "",
+      typeof r.auto_purge === "boolean" ? cell(this.t("dbTilePurge"), this.t(r.auto_purge ? "dbTileOn" : "dbTileOff"), r.auto_purge ? (late ? this.t("dnPurgeLate") : "") : this.t("dbOvPurgeOff"), r.auto_purge && !late ? "" : "warn") : "",
     ];
     if (!this.dbCanCheck(r)) return `<div class="dpfacts">${cells.join("")}${cell(this.t("dbTitle"), this.dbDialect(r.dialect), this.t("dnNoCheck"))}</div>`;
     if (r.wal_bytes !== null && r.wal_bytes !== undefined) cells.push(cell(this.t("dnWal"), this.formatBytes(r.wal_bytes)));
@@ -102,9 +104,19 @@ class DbHealthNewMixin {
           facts: (f.gaps || []).map(g => [at(g.start), `${this.esc(this.t("dbMissingHours", { n: n(g.hours) }))}, ${this.t(g.cause === "restart" ? "dnRestart" : "dnStopped")}`, g.cause !== "restart"]),
           extra: this.dbSeriesBars(f.series, s => s.missing, s => (s.own && s.shared ? this.t("dnOwn", { n: n(s.missing), own: n(s.own) }) : n(s.missing)), this.t("dnMissTitle"), f.series_total, s => (s.own ? "warn" : "")) }),
       }),
+      purge_stuck: () => {
+        const cause = DB_PURGE_CAUSES.includes(f.cause) ? f.cause : "unknown", why = this.esc(this.t(`dnPurgeCause_${cause}`)), days = this.dbOldestDays(f), span = d => this.t("dbTileDays", { n: n(d) });
+        const open = cause === "damaged" ? "" : `<button type="button" class="btn" data-ha-path="/config/tools/action"><ha-icon icon="mdi:open-in-new"></ha-icon>${this.t("dnPurgeOpen")}</button><p>${this.t("dnPurgeHint")}</p>`;
+        return {
+          line: why, value: span(days), unit: this.esc(this.t("dnPurgeOf", { n: n(f.keep_days) })),
+          detail: () => ({ what: known, means: this.t("dnPurgeMeans"), actionHtml: `<div class="fxdo"><p>${this.t(`dnPurgeDo_${cause}`)}</p>${open}</div>`,
+            chart: `<div class="fxq"><h3>${this.t("dnPurgeReach")}</h3>${this.wlBy(this.t("dnPurgeSet"), span(f.keep_days), (100 * f.keep_days) / days)}${this.wlBy(this.t("dnPurgeReal"), span(days), 100, "warn")}</div>`,
+            facts: [[this.t("dnPurgeWhy"), why, true], ...(f.rows ? [[this.t("dnPurgeRows"), n(f.rows)]] : [])] }),
+        };
+      },
       growth: () => ({
-        line: this.esc(this.t("dnGrowLine", { recent: size(f.recent_bytes), base: size(f.base_bytes) })), value: `+${size(f.recent_bytes)}`, unit: this.t("dnIn7"),
-        detail: () => ({ what: known, means: this.t("dnGrowMeans"), actionHtml: `<div class="fxdo"><button type="button" class="btn primary" data-space-goto="load">${this.t("dnShowWrites")}</button><p>${this.t("dnShowHint")}</p></div>` }),
+        line: this.esc(f.purge_since ? this.t("dnGrowPurgeLine") : this.t("dnGrowLine", { recent: size(f.recent_bytes), base: size(f.base_bytes) })), value: `+${size(f.recent_bytes)}`, unit: this.t("dnIn7"),
+        detail: () => ({ what: known, means: f.purge_since ? this.dbGrowPurge(f) : this.t("dnGrowMeans"), actionHtml: `<div class="fxdo"><button type="button" class="btn primary" data-space-goto="load">${this.t("dnShowWrites")}</button><p>${this.t("dnShowHint")}</p></div>` }),
       }),
       duplicates: () => ({
         line: this.esc(this.t("dnAt", { list: names(f.series) })), value: `${n(f.groups)}${f.capped ? "+" : ""}`, unit: this.tCount("dnTimes", f.groups),
@@ -121,6 +133,11 @@ class DbHealthNewMixin {
     }[f.kind];
     return own ? { ...point, ...own() } : point;
   }
+
+  // How old the oldest state was when the database was read.
+  dbOldestDays(f) { return Math.max(1, Math.floor(((this.dbHealth?.computed_at || Date.now() / 1000) - f.oldest) / 86400)); }
+
+  dbGrowPurge(f) { return this.esc(this.t("dnGrowPurge", { date: this.shortDate(this.isoOf(f.purge_since)) })); }
 
   dbMoreSeries(list, total) { return total > list.length ? `<p class="factnote">${this.t("dnNewest", { shown: this.formatNumber(list.length), total: this.formatNumber(total) })}</p>` : ""; }
 
@@ -154,6 +171,10 @@ Object.assign(TEXT.de, {
   dnGrowLine: "{recent} in 7 Tagen, vorher etwa {base} pro Woche", dnIn7: "in 7 Tagen", dnGrowMeans: "Meist schreibt eine neue oder geänderte Entität sehr oft.", dnShowWrites: "Zeigen, was schreibt", dnShowHint: "Die Liste beginnt mit den Entitäten, die am meisten schreiben. Von dort kannst du sie vom Verlauf ausschließen.",
   dnAt: "Zum Beispiel: {list}", dnTimes: "Zeitpunkte", dnTimes1: "Zeitpunkt", dnDupWhat: "{n} Zeitpunkte stehen doppelt in der Langzeitstatistik.", dnDupMeans: "Diagramme und das Energie-Dashboard können für diese Stunden falsche Summen zeigen.", dnAffected: "Betroffene Reihen",
   dnIssueWhat: "Bei {n} Reihen passt die gespeicherte Statistik nicht mehr zur Entität.", dnIssueMeans: "Solange das so ist, kommen bei diesen Reihen oft keine neuen Werte dazu.", dnFree: "frei", dnChecked: "Prüfung vom {at}", dnMore: "{n} weitere zeigen", dnLess: "Weniger zeigen", dnLastDays: "Die letzten {n} Tage", dnBefore: "vorher {size}", dnCorrupt: "{n} Dateien liegen noch im Konfigurationsordner", dnCorrupt1: "1 Datei liegt noch im Konfigurationsordner",
+  dnFine_purge_stuck: "Alter Verlauf wird gelöscht", dnFineLine_purge_stuck: "Kein Eintrag ist deutlich älter als deine Aufbewahrung", dnPurgeLate: "kommt nicht hinterher", dnPurgeOf: "statt {n}", dnPurgeMeans: "Die Datenbank wächst weiter, auch wenn nicht mehr aufgezeichnet wird als sonst.", dnPurgeReach: "So weit reicht der Verlauf zurück", dnPurgeSet: "Eingestellt", dnPurgeReal: "Tatsächlich", dnPurgeWhy: "Wahrscheinlicher Grund", dnPurgeRows: "Zeilen, die schon weg sein sollten",
+  dnPurgeCause_offline: "Home Assistant war nachts um 4:12 Uhr aus", dnPurgeCause_damaged: "Die Datenbank ist beschädigt", dnPurgeCause_disk: "Der Speicherplatz ist knapp", dnPurgeCause_unknown: "Der Grund ist nicht erkennbar",
+  dnPurgeDo_offline: "Lass Home Assistant nachts ab 4:12 Uhr laufen. Dann löscht es den ganzen Rückstand in der nächsten Nacht selbst.", dnPurgeDo_damaged: "Kümmere dich zuerst um die beschädigte Datenbank, sie hat einen eigenen Punkt in dieser Liste. Vorher kann Home Assistant nicht zuverlässig löschen.", dnPurgeDo_disk: "Schaffe zuerst Platz auf dem Datenträger. Danach löscht Home Assistant den ganzen Rückstand in der nächsten Nacht selbst.", dnPurgeDo_unknown: "Suche im Protokoll von Home Assistant nach Fehlern des Recorders.",
+  dnPurgeOpen: "Aktionen in Home Assistant öffnen", dnPurgeHint: "Dort kannst du „recorder.purge“ sofort starten. Housekeeper löscht hier nichts.", dnGrowPurge: "Seit {date} wird alter Verlauf nicht gelöscht. Wahrscheinlich wächst die Datenbank deshalb schneller.", dnGrowPurgeLine: "Wahrscheinlich, weil alter Verlauf nicht gelöscht wird",
   dnHow: "Housekeeper liest nur, es repariert und löscht hier nichts. Die Größe wird jeden Tag notiert, daraus entsteht das Wachstum. Eine Lücke ist eine Zeit von mindestens {gap} Minuten ohne einen einzigen Eintrag in den letzten {gapDays} Tagen. Stand Home Assistant zu dieser Zeit, gilt sie als Neustart. Fehlende Stunden zählen ab {missing} in den letzten {missingDays} Tagen. „Jetzt prüfen“ lässt SQLite nachsehen, ob Tabellen und Indizes zusammenpassen. Das kann einige Minuten dauern.",
 });
 Object.assign(TEXT.en, {
@@ -168,5 +189,9 @@ Object.assign(TEXT.en, {
   dnGrowLine: "{recent} in 7 days, about {base} a week before", dnIn7: "in 7 days", dnGrowMeans: "Mostly a new or changed entity writes very often.", dnShowWrites: "Show what writes", dnShowHint: "The list starts with the entities that write the most. From there you can exclude them from the history.",
   dnAt: "For example: {list}", dnTimes: "points in time", dnTimes1: "point in time", dnDupWhat: "{n} points in time are twice in the long-term statistics.", dnDupMeans: "Charts and the energy dashboard may show wrong sums for these hours.", dnAffected: "Affected series",
   dnIssueWhat: "For {n} series the stored statistics no longer fit the entity.", dnIssueMeans: "While that is so, these series often get no new values.", dnFree: "free", dnChecked: "Check of {at}", dnMore: "Show {n} more", dnLess: "Show less", dnLastDays: "The last {n} days", dnBefore: "{size} before", dnCorrupt: "{n} files still lie in the configuration folder", dnCorrupt1: "1 file still lies in the configuration folder",
+  dnFine_purge_stuck: "Old history is deleted", dnFineLine_purge_stuck: "No entry is much older than your retention", dnPurgeLate: "falls behind", dnPurgeOf: "instead of {n}", dnPurgeMeans: "The database keeps growing, even when no more is recorded than usual.", dnPurgeReach: "How far back the history goes", dnPurgeSet: "Set", dnPurgeReal: "Actual", dnPurgeWhy: "Likely reason", dnPurgeRows: "Rows that should be gone by now",
+  dnPurgeCause_offline: "Home Assistant was off at 4:12 at night", dnPurgeCause_damaged: "The database is damaged", dnPurgeCause_disk: "Free space is running low", dnPurgeCause_unknown: "The reason cannot be told",
+  dnPurgeDo_offline: "Keep Home Assistant running at night from 4:12. It then deletes the whole backlog by itself the next night.", dnPurgeDo_damaged: "Take care of the damaged database first; it has its own entry in this list. Until then Home Assistant cannot delete reliably.", dnPurgeDo_disk: "Free some space on the disk first. After that Home Assistant deletes the whole backlog by itself the next night.", dnPurgeDo_unknown: "Look for errors of the recorder in the Home Assistant log.",
+  dnPurgeOpen: "Open actions in Home Assistant", dnPurgeHint: "There you can start “recorder.purge” right away. Housekeeper deletes nothing here.", dnGrowPurge: "Since {date} old history has not been deleted. That is probably why the database grows faster.", dnGrowPurgeLine: "Probably because old history is not deleted",
   dnHow: "Housekeeper only reads; it repairs and deletes nothing here. The size is noted every day, and the growth comes from that. A gap is a time of at least {gap} minutes without a single entry in the last {gapDays} days. If Home Assistant was down then, it counts as a restart. Missing hours count from {missing} in the last {missingDays} days. “Check now” lets SQLite see whether tables and indexes match. That can take a few minutes.",
 });
