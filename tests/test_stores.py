@@ -300,9 +300,14 @@ async def test_the_event_log_survives_a_reload_and_stays_bounded(
     now = datetime.now(UTC)
     log.record_start(now)
     log.record_size("2026-10-08", 1234)
-    assert log.record_retention(10, now) == log.record_retention(10, now + timedelta(days=1))
-    changed = (now + timedelta(days=2)).isoformat()
-    assert log.record_retention(7, now + timedelta(days=2)) == changed
+    first = log.record_retention(10, False, now)
+    assert first == log.record_retention(10, False, now + timedelta(hours=1))
+    assert first["since"] == now.isoformat() and first["due_from"] is None, "only seen, not changed"
+    # Switched on and shortened: deleting is due from then on; kept longer: only the wait begins anew.
+    for days, keep in ((1, 10), (2, 7)):
+        changed = (now + timedelta(days=days)).isoformat()
+        found = log.record_retention(keep, True, now + timedelta(days=days))
+        assert found["since"] == found["due_from"] == changed
     log.observe("2026.9.4", {"demo": "1.0"}, now)
     log.observe("2026.10.0", {"demo": "1.1"}, now + timedelta(days=1))
     await log._store.async_save(log._data())  # its delayed save waits five minutes
@@ -310,7 +315,9 @@ async def test_the_event_log_survives_a_reload_and_stays_bounded(
     await again.async_load()
     assert [e["kind"] for e in again.events] == ["start", "ha_version", "entry_version"]
     assert again.sizes == {"2026-10-08": 1234} and again.heartbeat
-    assert again.record_retention(7, now + timedelta(days=5)) == changed
+    assert again.record_retention(7, True, now + timedelta(days=5))["since"] == changed
+    longer = again.record_retention(30, True, now + timedelta(days=6))
+    assert longer["since"] == (now + timedelta(days=6)).isoformat() and longer["due_from"] is None
     assert again.versions == {"ha": "2026.10.0", "entries": {"demo": "1.1"}}
     for n in range(200):
         again.record("plan", now + timedelta(seconds=n), n=n)

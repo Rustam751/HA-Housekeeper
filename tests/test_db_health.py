@@ -21,6 +21,7 @@ from custom_components.ha_housekeeper.db_health import (  # noqa: E402
     down_periods,
     evaluate,
     growth,
+    purge_nights,
     state_gaps,
 )
 
@@ -256,7 +257,11 @@ def test_old_history_that_is_not_deleted_is_a_problem_after_two_nights() -> None
     one_night = run(kept(11.5))
     assert kinds(one_night) == [] and "purge_stuck" in one_night["checked"]
     # The retention was shortened yesterday: the next nights may still catch up.
-    assert kinds(run(kept(34, retention_since=NOW - DAY))) == []
+    waits = run(kept(34, retention_since=NOW - DAY))
+    assert kinds(waits) == [] and "purge_stuck" not in waits["checked"], "not judged yet"
+    # Shortened five days ago: not late for longer than that.
+    shortened = run(kept(35, purge_due_from=NOW - 5 * DAY))
+    assert shortened["findings"][0]["since"] == NOW - 5 * DAY
     by_hand = run(kept(34, auto_purge=False))
     assert kinds(by_hand) == [] and "purge_stuck" not in by_hand["checked"]
     # The growth names it only when both began about the same time.
@@ -269,20 +274,35 @@ def test_old_history_that_is_not_deleted_is_a_problem_after_two_nights() -> None
 
 
 def test_the_reason_why_history_is_not_deleted() -> None:
-    def cause(down_hours: float, **fields) -> str:
-        end = NOW - 0.1 * DAY
-        start = {
-            "kind": "start",
-            "at": datetime.fromtimestamp(end, UTC).isoformat(),
-            "down_seconds": int(down_hours * 3600),
-        }
-        result = run(kept(17, **fields), events=[start])
-        return next(f["cause"] for f in result["findings"] if f["kind"] == "purge_stuck")
+    def cause(*ends: float, hours: float = 5, **fields) -> str | None:
+        starts = [
+            {
+                "kind": "start",
+                "at": datetime.fromtimestamp(NOW - end * DAY, UTC).isoformat(),
+                "down_seconds": int(hours * 3600),
+            }
+            for end in ends
+        ]
+        result = run(kept(17, **fields), events=starts)
+        return next((f["cause"] for f in result["findings"] if f["kind"] == "purge_stuck"), None)
 
-    assert cause(48) == "offline"
-    assert cause(5) == "unknown", "one of the two nights was enough to catch up"
-    assert cause(5, integrity="damaged") == "damaged"
-    assert cause(5, disk_free=GB // 2, disk_total=100 * GB) == "disk"
+    assert cause(1.1, 0.1) == "offline", "off in each of the two nights"
+    assert cause(0.1, hours=21 * 24) is None, "back after weeks: the next night catches up"
+    assert cause(0.1) == "unknown", "one of the two nights was enough to catch up"
+    assert cause(0.1, integrity="damaged") == "damaged"
+    assert cause(0.1, disk_free=GB // 2, disk_total=100 * GB) == "disk"
+
+
+async def test_the_nights_follow_the_local_clock_when_it_changes(hass: HomeAssistant) -> None:
+    await hass.config.async_set_time_zone("Europe/Berlin")
+
+    def nights(*now: int) -> list[str]:
+        found = purge_nights(datetime(*now, tzinfo=UTC).timestamp())
+        return [datetime.fromtimestamp(at, UTC).strftime("%d %H:%M") for at in found]
+
+    assert nights(2026, 10, 25, 5) == ["24 02:12", "25 03:12"], "back to winter time"
+    assert nights(2026, 10, 25, 3) == ["23 02:12", "24 02:12"], "4:12 has not come yet"
+    assert nights(2027, 3, 28, 5) == ["27 03:12", "28 02:12"], "on to summer time"
 
 
 # --- the recorder ---------------------------------------------------------------------------
@@ -296,8 +316,8 @@ class FakeEvents:
     def record_size(self, day: str, size: int) -> None:
         self.sizes[day] = size
 
-    def record_retention(self, days: int, now: datetime) -> str:
-        return (now - timedelta(days=9)).isoformat()
+    def record_retention(self, days: int, auto: bool, now: datetime) -> dict:
+        return {"since": (now - timedelta(days=9)).isoformat(), "due_from": None}
 
     def observe_findings(self, *args, **kwargs) -> None:
         pass
@@ -372,6 +392,37 @@ async def test_the_recorder_tells_how_old_its_oldest_state_is(
     result = await db_health(hass, {"objects": []}, FakeEvents(), refresh=True)
     found = next(f for f in result["findings"] if f["kind"] == "purge_stuck")
     assert found["rows"] == 1 and found["oldest"] == pytest.approx(now.timestamp() - 17 * DAY)
+
+
+async def test_deleting_that_was_just_switched_on_gets_its_nights_first(
+    recorder_mock, hass: HomeAssistant, freezer
+) -> None:
+    from homeassistant.util import dt as dt_util
+
+    from custom_components.ha_housekeeper.events import EventLog
+
+    now = dt_util.utcnow()
+    freezer.move_to(now - timedelta(days=90))
+    hass.states.async_set("sensor.old", "1")
+    await async_wait_recording_done(hass)
+    log = EventLog(hass)
+
+    async def look(days: float, auto: bool) -> dict | None:
+        freezer.move_to(now + timedelta(days=days))
+        recorder_mock.keep_days, recorder_mock.auto_purge = 10, auto
+        result = await db_health(hass, {"objects": []}, log, refresh=True)
+        return next((f for f in result["findings"] if f["kind"] == "purge_stuck"), None)
+
+    assert await look(0, False) is None
+    counted = hass.data[module.DOMAIN]["query_cache"]["db_health"][1]
+    assert "overdue_rows" not in counted, "never late while deleting is off"
+    assert await look(5, True) is None, "switched on just now"
+    found = await look(8, True)
+    assert found["rows"] == 1 and found["since"] == (now + timedelta(days=5)).timestamp()
+    assert log.levels["database/purge_stuck"] == "problem"
+    # Switched off again: nothing was deleted, so the log must not say that it is fine.
+    assert await look(9, False) is None
+    assert log.levels["database/purge_stuck"] == "problem"
 
 
 async def test_a_unique_statistics_index_spares_the_duplicate_search(

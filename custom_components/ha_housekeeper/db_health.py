@@ -355,7 +355,8 @@ def query_db(hass: HomeAssistant, now: float) -> dict[str, Any]:
 
     started = time.monotonic()
     result: dict[str, Any] = {"now": now, **database_files(hass)}
-    keep = recorder_retention(hass)["keep_days"]
+    retention = recorder_retention(hass)
+    keep = retention["keep_days"] if retention["auto_purge"] else None
     with session_scope(hass=hass, read_only=True) as session:
         oldest = session.execute(select(func.min(States.last_updated_ts))).scalar()
         result["oldest_state"] = float(oldest) if oldest is not None else None
@@ -554,22 +555,34 @@ def purge_known(raw: dict[str, Any]) -> bool:
     return bool(raw.get("auto_purge") and raw.get("keep_days") and raw.get("oldest_state"))
 
 
+def purge_overdue(raw: dict[str, Any]) -> bool:
+    """One night deletes the whole backlog: states two days over mean two nights without a purge."""
+    return purge_known(raw) and raw["oldest_state"] < (
+        raw["now"] - (raw["keep_days"] + PURGE_LATE_DAYS) * DAY
+    )
+
+
+def purge_waits(raw: dict[str, Any], down: list[tuple[float, float]]) -> bool:
+    """Whether old states are there, but the recorder has not had its nights to delete them.
+
+    After a change of its settings, or when Home Assistant is back from one long absence. Off in each
+    night on its own is something else: that does not end by itself.
+    """
+    if not purge_overdue(raw):
+        return False
+    known_since, nights = raw.get("retention_since"), raw.get("purge_nights") or []
+    if known_since is None or known_since > raw["now"] - PURGE_LATE_DAYS * DAY:
+        return True
+    return bool(nights) and any(start <= nights[0] and nights[-1] <= end for start, end in down)
+
+
 def purge_stuck(
     raw: dict[str, Any], down: list[tuple[float, float]], disk_low: bool
 ) -> dict[str, Any] | None:
-    """States older than the recorder keeps them, and the likely reason.
-
-    One night deletes the whole backlog, so states two days over mean two nights without a purge.
-    A retention that changed within these days has not had its nights yet.
-    """
-    if not purge_known(raw):
+    """States older than the recorder keeps them, and the likely reason."""
+    if not purge_overdue(raw) or purge_waits(raw, down):
         return None
-    now, keep, oldest = raw["now"], raw["keep_days"], raw["oldest_state"]
-    known_since = raw.get("retention_since")
-    if oldest >= now - (keep + PURGE_LATE_DAYS) * DAY:
-        return None
-    if known_since is None or known_since > now - PURGE_LATE_DAYS * DAY:
-        return None
+    keep, oldest = raw["keep_days"], raw["oldest_state"]
     nights = raw.get("purge_nights") or []
     if nights and all(any(start <= at <= end for start, end in down) for at in nights):
         cause = "offline"
@@ -584,7 +597,7 @@ def purge_stuck(
         "level": "problem",
         "keep_days": keep,
         "oldest": oldest,
-        "since": oldest + keep * DAY,
+        "since": max(oldest + keep * DAY, raw.get("purge_due_from") or 0),
         "rows": raw.get("overdue_rows"),
         "cause": cause,
     }
@@ -624,7 +637,8 @@ def evaluate(
         findings.append(
             {"kind": "disk_low", "level": "problem", "free_bytes": free, "total_bytes": total}
         )
-    stuck = purge_stuck(raw, down_periods(events), any(f["kind"] == "disk_low" for f in findings))
+    down = down_periods(events)
+    stuck = purge_stuck(raw, down, any(f["kind"] == "disk_low" for f in findings))
     if stuck:
         recent = raw["now"] - stuck["since"] <= PURGE_GROWTH_DAYS * DAY
         for finding in findings:
@@ -742,7 +756,7 @@ def evaluate(
         "wal_large": bool(db) and wal is not None,
         "corrupt_files": corrupt is not None,
         "growth": grown.get("base_bytes") is not None and grown["base_bytes"] >= 0,
-        "purge_stuck": purge_known(raw),
+        "purge_stuck": purge_known(raw) and not purge_waits(raw, down),
     }
     order = {"problem": 0, "hint": 1}
     findings.sort(key=lambda f: order[f["level"]])
@@ -878,8 +892,12 @@ async def _db_health(
         )
     retention = recorder_retention(hass)
     if retention["keep_days"]:
-        known_since = events.record_retention(retention["keep_days"], datetime.now(UTC))
-        retention["retention_since"] = datetime.fromisoformat(known_since).timestamp()
+        seen = events.record_retention(
+            retention["keep_days"], bool(retention["auto_purge"]), datetime.now(UTC)
+        )
+        retention["retention_since"] = datetime.fromisoformat(seen["since"]).timestamp()
+        if seen["due_from"]:
+            retention["purge_due_from"] = datetime.fromisoformat(seen["due_from"]).timestamp()
     # Not into raw itself: the cache keeps it.
     judged = {
         **raw,
@@ -890,8 +908,10 @@ async def _db_health(
         else None,
     }
     result = evaluate(judged, names, events.sizes, events.events, datetime.now(UTC).date())
+    # What could not be judged is not fine: its last level stays.
+    unjudged = () if "purge_stuck" in result["checked"] else ("purge_stuck",)
     events.observe_findings(
-        "database", result.get("findings") or [], datetime.now(UTC), keep=("integrity",)
+        "database", result.get("findings") or [], datetime.now(UTC), keep=("integrity", *unjudged)
     )
     dialect = str(raw.get("dialect") or "")
     tables = await cached_query(

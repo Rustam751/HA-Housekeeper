@@ -174,9 +174,16 @@ class EventLog:
         if (
             isinstance(retention, dict)
             and isinstance(retention.get("days"), int)
+            and isinstance(retention.get("auto"), bool)
             and _parse(retention.get("since"))
         ):
-            self.retention = {"days": retention["days"], "since": retention["since"]}
+            due_from = retention.get("due_from")
+            self.retention = {
+                "days": retention["days"],
+                "auto": retention["auto"],
+                "since": retention["since"],
+                "due_from": due_from if _parse(due_from) else None,
+            }
         if isinstance(data.get("clean_stop"), bool):
             self.clean_stop = data["clean_stop"]
         levels = data.get("levels")
@@ -239,12 +246,23 @@ class EventLog:
         self._trim_sizes()
         self._save()
 
-    def record_retention(self, days: int, now: datetime) -> str:
-        """Remember how many days the recorder keeps; returns since when this number is known."""
-        if self.retention is None or self.retention["days"] != days:
-            self.retention = {"days": days, "since": now.isoformat()}
+    def record_retention(self, days: int, auto: bool, now: datetime) -> dict[str, Any]:
+        """Remember how many days the recorder keeps and whether it deletes by itself.
+
+        ``since`` is when these settings were first seen. ``due_from`` is set only when a change was
+        seen that makes more states due (switched on, or fewer days): none was late before it.
+        """
+        old = self.retention
+        if old is None or (old["days"], old["auto"]) != (days, auto):
+            more = old is not None and auto and (not old["auto"] or days < old["days"])
+            self.retention = old = {
+                "days": days,
+                "auto": auto,
+                "since": now.isoformat(),
+                "due_from": now.isoformat() if more else None,
+            }
             self._save()
-        return str(self.retention["since"])
+        return dict(old)
 
     def record_integrity(
         self, now: datetime, state: str, lines: list[str], seconds: float | None = None
