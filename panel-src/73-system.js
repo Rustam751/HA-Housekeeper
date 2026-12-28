@@ -765,7 +765,7 @@ class SystemMixin {
       this.appFoldersOpen = open.includes(key) ? open.filter(x => x !== key) : [...open, key];
       this.render();
     }));
-    root.querySelectorAll("[data-sys-refresh]").forEach(el => el.onclick = () => this.sysLoad(el.dataset.sysRefresh, true));
+    root.querySelectorAll("[data-sys-refresh]").forEach(el => el.onclick = () => el.dataset.sysRefresh.split(" ").forEach(name => this.sysLoad(name, true)));
     root.querySelectorAll("[data-sec-known]").forEach(el => el.addEventListener("click", ev => { ev.stopPropagation(); const [id, on] = el.dataset.secKnown.split("|"); this.setSecretKnown(id, on === "1"); }));
     root.querySelectorAll("[data-acc-known]").forEach(el => el.addEventListener("click", ev => { ev.stopPropagation(); const [id, on, kind] = el.dataset.accKnown.split("|"); this.setAccessKnown(id, on === "1", kind); }));
     // A tap on the (i) shows its text for a few seconds, as touch has no hover.

@@ -1222,11 +1222,11 @@ class HAHousekeeperPanel extends HTMLElement {
     root.querySelectorAll("[data-action='load-retry']").forEach(el => el.addEventListener("click", () => this.load(false)));
     root.querySelector("[data-action='back']")?.addEventListener("click", () => this.goBack());
     root.querySelectorAll("[data-view-tab]").forEach(el => {
-      el.onclick = () => this.pickViewTab(el.dataset.viewTab);
+      el.onclick = () => this.pickViewTab(el.dataset.viewTab, true);
       el.onkeydown = ev => {
         const tabs = [...el.parentElement.querySelectorAll("[data-view-tab]")].map(b => b.dataset.viewTab), at = tabs.indexOf(el.dataset.viewTab);
         const next = { ArrowRight: tabs[(at + 1) % tabs.length], ArrowLeft: tabs[(at - 1 + tabs.length) % tabs.length], Home: tabs[0], End: tabs[tabs.length - 1] }[ev.key];
-        if (!next) return;
+        if (!next || tabs.length < 2) return;
         ev.preventDefault();
         this.pickViewTab(next);
         const target = this.shadowRoot.querySelector(`[data-view-tab="${next}"]`);

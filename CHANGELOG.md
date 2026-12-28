@@ -58,7 +58,7 @@
   - Exception rules: rules, decisions and object notes in one list, first what you wanted to check.
 - **Inventory, apps & integrations, dependencies:** rebuilt in the same way.
   - Inventory: ring, table of types and list stay. A row opens beside them and says where an object comes from and who uses it. New is the filter by area.
-  - Apps & integrations: the four tiles stay. Below them stands first what does not run, with the reason and the next step.
+  - Apps & integrations: “To do” gathers from all four kinds what does not run, needs a look or has an update. A tile opens its list, with columns for version, devices and size.
   - Dependencies: the start shows what most depends on and which device takes the most down with it. An object reads from left to right, with the way back.
   - Scripts: whatever calls a script directly as an action (`action: script.name`) now counts as a use.
 - **Classic pages:** Under Settings → View, “Classic” brings back all previous pages with tiles and tables, the findings included.

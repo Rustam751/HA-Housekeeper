@@ -72,9 +72,11 @@ class LayoutMixin {
     return `<div class="tabs" role="tablist" aria-label="${this.esc(this.t("tabsLabel"))}">${list}</div>`;
   }
 
-  pickViewTab(tab) {
-    const [view, id] = String(tab || "").split("|");
+  // `again`: a click, which closes an open tile of the apps and integrations; the arrow keys only go along.
+  pickViewTab(tab, again = false) {
+    let [view, id] = String(tab || "").split("|");
     if (!view || !id) return;
+    if (again && view === "components" && this.viewTab?.components === id && !this.isClassic()) id = "todo";
     (this.viewTab ||= {})[view] = id;
     if (view === "cleanup") { this.dropCleanupLabel(); this.cleanupSel = new Set(); if (this.lv?.cleanup) this.lv.cleanup.f = {}; this.pages = {}; }
     if (view === "unreferenced") { this.unrefTab = id; this.retryOrphanLast(); this.pages = {}; }

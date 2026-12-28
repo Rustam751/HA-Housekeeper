@@ -68,12 +68,21 @@
     repo("6", "plugin", "Button Card", "custom-cards/button-card", "7.0.1", "7.0.1"), repo("7", "plugin", "Mini Graph Card", "kalkih/mini-graph-card", "0.12.1", "0.13.0"), repo("8", "theme", "Mushroom Themes", "piitaya/lovelace-mushroom-themes", "0.0.4", "0.0.4")];
   const FLOWS = [{ kind: "discovered", name: "Samsung TV", domain: "samsungtv", source: "ssdp" }, { kind: "discovered", name: "Drucker Büro", domain: "ipp", source: "zeroconf" }];
   const APPS = [["core_mosquitto", "started", .4, 21 * MB, 2 * MB], ["a0d7b954_vscode", "stopped", null, null, 610 * MB], ["core_samba", "started", .1, 38 * MB, 1 * MB], ["45df7312_zigbee2mqtt", "started", 1.9, 142 * MB, 24 * MB], ["core_whisper", "started", .2, 780 * MB, 1.4 * GB]].map(([slug, state, cpu_percent, memory_usage, size_bytes]) => ({ slug, name: seen.get(`app:${slug}`).name, state, cpu_percent, memory_usage, memory_limit: 7.6 * GB, size_bytes }));
+  // compkind: HACS that is not in yet (waits) or gives no answer (fails), or a home where nothing is to do (fine).
+  const KIND = new URLSearchParams(location.search).get("compkind");
+  if (KIND === "fine") {
+    for (const o of objects) { if (o.status === "problem") Object.assign(o, { status: "active", state: "loaded", reauth: false, error: null }); if (o.hacs) o.hacs = { ...o.hacs, available_version: o.hacs.installed_version, pending_update: false }; if (o.object_type === "app") o.update_available = false; }
+    for (const r of REPOS) Object.assign(r, { available_version: r.installed_version, pending_update: false, removed: null });
+    objects.splice(objects.findIndex(o => o.object_id === "meross_lan"), 1); REPOS.splice(6, 1); REPOS.splice(4, 1); // not set up, and a card on no dashboard
+  }
   window.STOCKDATA = data => {
     Object.assign(data, { objects, findings, edges, quarantine: [], action_calls: {}, orphaned_statistics: [] });
-    const m = data.meta; m.object_count = objects.length; m.hacs_available = true; m.custom_installed = [["alexa_media", "Alexa Media Player", true], ["dreame_vacuum", "Dreame Vacuum", true], ["hacs", "HACS", true], ["awtrix", "AWTRIX", true], ["meross_lan", "Meross LAN", false]].map(([domain, name, loaded]) => ({ domain, name, loaded, version: domain === "meross_lan" ? "5.4.1" : null })); m.status_counts = {}; m.type_counts = {};
+    const m = data.meta; m.object_count = objects.length; m.hacs_available = true; m.custom_installed = [["alexa_media", "Alexa Media Player", true], ["dreame_vacuum", "Dreame Vacuum", true], ["hacs", "HACS", true], ["awtrix", "AWTRIX", true], ["meross_lan", "Meross LAN", false]].filter(([domain]) => KIND !== "fine" || domain !== "meross_lan").map(([domain, name, loaded]) => ({ domain, name, loaded, version: domain === "meross_lan" ? "5.4.1" : null })); m.status_counts = {}; m.type_counts = {};
     for (const o of objects) { m.status_counts[o.status] = (m.status_counts[o.status] || 0) + 1; m.type_counts[o.object_type] = (m.type_counts[o.object_type] || 0) + 1; }
   };
   window.STOCK = t => {
+    if (t.endsWith("/hacs_repositories") && KIND === "waits") return new Promise(() => {});
+    if (t.endsWith("/hacs_repositories") && KIND === "fails") throw { code: "unknown_error", message: "HACS antwortet nicht" };
     if (t.endsWith("/hacs_repositories")) return { available: true, repositories: REPOS };
     if (t.endsWith("/open_flows")) return { flows: FLOWS };
     if (t.endsWith("/system_usage")) return { schema: 1, supervisor: true, cpu: { percent: 9.8, count: 4 }, load: {}, ram: { total: 7.6 * GB, used: 2.4 * GB, percent: 31 }, swap: { total: 0, used: 0, percent: 0 }, disk: { total: 47 * GB, used: 30 * GB, free: 17 * GB, percent: 64 }, categories: { total: 47 * GB, used: 30 * GB, children: [] }, breakdown: [], custom_integrations: [["hacs", 61], ["alexa_media", 12], ["dreame_vacuum", 9], ["meross_lan", 4], ["awtrix", 1]].map(([domain, n]) => ({ domain, bytes: n * MB })), apps: APPS, apps_memory: 981 * MB, cards_total: 2 * MB, cards: [{ id: "1", type: "module", url: "/hacsfiles/button-card/button-card.js", bytes: 1.2 * MB, scope: "folder", elements: ["button-card"] }, { id: "2", type: "module", url: "/hacsfiles/mini-graph-card/mini-graph-card.js", bytes: .4 * MB, scope: "folder", elements: ["mini-graph-card"] }], blueprints: [] };

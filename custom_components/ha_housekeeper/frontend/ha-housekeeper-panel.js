@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"ad75595ede"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"0735e03ca5"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"dd9766c80d"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"a86f1c8bdf"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"52d00d44b0"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"eab59c6588"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"5af0bea614"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"b2e90b5350"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"1475820efa"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"ff960c467b"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"6a4e5a94a7"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"35cf975512"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"fe36d6f394"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"a81e63b0ff"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"cd8e51ff21"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"99349d5bbb"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"eaad8f525b"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"c728d9bfcd"}];
 
 const TEXT = {
   de: {
@@ -2214,6 +2214,10 @@ class StylesMixin {
       .fxdb .bhattest{padding:0}.fxdb .bhguide{padding:0}
       .wlfields{display:grid;grid-template-columns:repeat(var(--c,3),minmax(0,1fr));gap:12px;align-items:center;font-size:calc(13px*var(--hk-fs,1));font-variant-numeric:tabular-nums}.wlfields>span{min-width:0;overflow-wrap:anywhere}.wlfields .wlbar{height:5px;margin-top:4px}.wllist .wlaxis{padding-bottom:8px}.wlaxis .wlfields{color:var(--hk-muted);font-weight:600}.wllist.viz .wlrow:has(.wlfields){grid-template-columns:38px minmax(0,1fr) minmax(0,1.2fr) 92px 34px}.wlnarrow{display:none}
       @container (max-width:640px){.wllist.viz .wlrow:has(.wlfields){grid-template-columns:38px minmax(0,1fr) fit-content(110px) 34px}.wlviz:has(.wlfields),.wlaxis:has(.wlfields){display:none}.wllist .wlnarrow{display:inline}}
+      .cptiles{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:12px}.cptile{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:12px 16px 14px;border:1px solid var(--hk-edge);border-radius:14px;background:var(--hk-surface);color:inherit;font:inherit;text-align:left;cursor:pointer;box-shadow:var(--hk-sh1)}.cptile:hover{border-color:var(--hk-blue)}.cptile:focus-visible,.cpback:focus-visible{outline:2px solid var(--hk-blue);outline-offset:2px}.cptile[aria-pressed=true]{border-color:var(--hk-blue);box-shadow:0 0 0 1px var(--hk-blue);background:color-mix(in srgb,var(--hk-blue) 9%,var(--hk-surface))}
+      .cptile>.tile{grid-row:1/span 2}.cptile strong{font-size:calc(15px*var(--hk-fs,1));min-width:0;overflow-wrap:anywhere}.cptile>b{grid-row:1/span 2;grid-column:3;font-size:calc(22px*var(--hk-fs,1));font-variant-numeric:tabular-nums}.cptile small{grid-column:2;color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1));min-height:1.3em}.cptile em{font-style:normal;font-weight:600;color:var(--hk-red)}.cpseg{grid-column:1/-1;display:flex;gap:2px;height:6px;margin-top:9px}.cpseg i{min-width:5px;border-radius:3px;background:var(--hk-gray)}.cpseg .red{background:var(--hk-red)}.cpseg .warn{background:var(--hk-amber)}.cpseg .ok{background:var(--hk-green)}.cpseg .mute{opacity:.45}
+      .cpback{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 6px;border:0;border-radius:8px;background:none;color:var(--hk-blue-text);font:inherit;font-weight:600;cursor:pointer}.cpback:hover{background:var(--hk-soft)}.cpback ha-icon{--mdc-icon-size:18px}.cpfine{display:flex;gap:12px;align-items:center;padding:14px 16px;border-top:1px solid var(--hk-border)}.cpfine p{margin:2px 0 0;color:var(--hk-muted);font-size:calc(13px*var(--hk-fs,1))}.cpfine>ha-icon{flex:none;width:38px;text-align:center;color:var(--hk-green);--mdc-icon-size:24px}.cpfine>ha-icon.mute{color:var(--hk-muted)}
+      @media(max-width:1100px){.cptiles{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.cptiles{gap:8px}.cptile{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:1fr auto auto;padding:10px 12px 12px;align-items:start}.cptile>.tile{display:none}.cptile>b{grid-column:2;grid-row:1}.cptile small{grid-column:1/-1}}@media(forced-colors:active){.cpseg i{background:CanvasText;forced-color-adjust:none}.cptile[aria-pressed=true]{outline:2px solid Highlight}}
       .wlsplit{display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden}.wlsplit i{flex:0 1 0;min-width:0;height:100%}.wlsplit .p1,.wlkeys .p1{background:var(--hk-blue)}.wlsplit .p2,.wlkeys .p2{background:var(--hk-amber)}.fxq .wlby{padding-inline:0}.fxq>.wlby:first-of-type{border-top:0}.wlkeys.pad{margin:0;padding:10px 16px}.wlmeasure{padding:12px 16px;border-bottom:1px solid var(--hk-border)}.wlmeasure .factnote{padding-inline:0}.wlmeasure .wzprog{margin-inline:0}.fxq p.wlkeys{margin:8px 0 0;font-size:calc(12px*var(--hk-fs,1))}.wlmeasure .spacehead{padding-inline:0}
       .dptop{display:grid;grid-template-columns:minmax(200px,1fr) minmax(0,3fr);gap:14px 28px;align-items:center;padding:16px}.dptop>:only-child{grid-column:1/-1}.dptop>.factnote{margin:0;padding:0}.dpbar{display:flex;gap:2px;height:18px;border-radius:5px;overflow:hidden}.dpbar i{flex:0 1 0;min-width:3px}.dp-states{background:var(--hk-blue)}.dp-attrs{background:var(--hk-amber)}.dp-stats{background:var(--hk-violet)}.dp-events{background:var(--hk-gray)}.dp-rest{background:color-mix(in srgb,var(--hk-gray) 40%,var(--hk-surface))}
       .dpkeys{display:flex;flex-wrap:wrap;gap:4px 8px;margin:8px 0 0 -8px}.dpkeys>*{display:grid;grid-template-columns:10px auto;gap:1px 7px;align-items:center;padding:5px 8px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;font-size:calc(13px*var(--hk-fs,1));text-align:left}.dpkeys i{width:10px;height:10px;border-radius:3px}.dpkeys strong{font-weight:600}.dpkeys small{grid-column:2;color:var(--hk-muted);font-size:calc(12px*var(--hk-fs,1));font-variant-numeric:tabular-nums}.dpkeys button{cursor:pointer}.dpkeys button strong{color:var(--hk-blue-text);text-decoration:underline;text-underline-offset:3px}.dpkeys button:hover{background:var(--hk-soft)}.dpcard button:focus-visible{outline:2px solid var(--hk-blue);outline-offset:-2px}
@@ -14307,9 +14311,11 @@ class LayoutMixin {
     return `<div class="tabs" role="tablist" aria-label="${this.esc(this.t("tabsLabel"))}">${list}</div>`;
   }
 
-  pickViewTab(tab) {
-    const [view, id] = String(tab || "").split("|");
+  // `again`: a click, which closes an open tile of the apps and integrations; the arrow keys only go along.
+  pickViewTab(tab, again = false) {
+    let [view, id] = String(tab || "").split("|");
     if (!view || !id) return;
+    if (again && view === "components" && this.viewTab?.components === id && !this.isClassic()) id = "todo";
     (this.viewTab ||= {})[view] = id;
     if (view === "cleanup") { this.dropCleanupLabel(); this.cleanupSel = new Set(); if (this.lv?.cleanup) this.lv.cleanup.f = {}; this.pages = {}; }
     if (view === "unreferenced") { this.unrefTab = id; this.retryOrphanLast(); this.pages = {}; }
@@ -26606,7 +26612,7 @@ class SystemMixin {
       this.appFoldersOpen = open.includes(key) ? open.filter(x => x !== key) : [...open, key];
       this.render();
     }));
-    root.querySelectorAll("[data-sys-refresh]").forEach(el => el.onclick = () => this.sysLoad(el.dataset.sysRefresh, true));
+    root.querySelectorAll("[data-sys-refresh]").forEach(el => el.onclick = () => el.dataset.sysRefresh.split(" ").forEach(name => this.sysLoad(name, true)));
     root.querySelectorAll("[data-sec-known]").forEach(el => el.addEventListener("click", ev => { ev.stopPropagation(); const [id, on] = el.dataset.secKnown.split("|"); this.setSecretKnown(id, on === "1"); }));
     root.querySelectorAll("[data-acc-known]").forEach(el => el.addEventListener("click", ev => { ev.stopPropagation(); const [id, on, kind] = el.dataset.accKnown.split("|"); this.setAccessKnown(id, on === "1", kind); }));
     // A tap on the (i) shows its text for a few seconds, as touch has no hover.
@@ -28491,26 +28497,29 @@ class LooseReferencesMixin {
   }
 }
 
-// ComponentsNewMixin: apps and integrations with the four tiles as before; below them each tile has a list that begins with
-// what does not run. Numbers, tiles and exports are those of 78-components.js, the frame is the one of 33-worklist.js.
-const COMP_STEPS = ["bad", "look", "update", "open", "ok", "end", "off"], COMP_TONE = { bad: "red", look: "warn", update: "warn", open: "mute", ok: "mute", end: "mute", off: "mute" };
-const COMP_BARS = 6, COMP_ENTRIES = 8;
+// ComponentsNewMixin: apps and integrations. The page begins with what is to do, out of all four kinds and each thing once; a tile
+// opens the list of its kind and closes it again. Numbers and exports are those of 78-components.js, the frame is the one of 33-worklist.js.
+const COMP_STEPS = ["bad", "look", "update", "open", "ok", "end", "off"], COMP_TODO = ["bad", "look", "update"], COMP_TONE = { bad: "red", look: "warn", update: "warn", open: "mute", ok: "mute", end: "mute", off: "mute" };
+const COMP_BARS = 6, COMP_ENTRIES = 8, COMP_SEG = { ok: "ok", bad: "red", look: "warn", update: "warn" };
 
 class ComponentsNewMixin {
-  componentsViewNew({ apps, core, custom, repos, hacsSt, open, html }) {
-    const st = this.sysState(open === "hacs" ? "hacs" : "storage"), pending = list => list.filter(r => r.pending_update).length;
-    const bad = [...core, ...custom].filter(g => g.status === "problem").length, updates = apps.filter(a => a.update_available).length + (hacsSt?.data ? pending(repos) : custom.filter(g => g.hacs?.pending_update).length);
-    const sub = [bad ? this.tCount("cpnSubBad", bad) : core.length + custom.length ? this.t("cpnSubFine") : "", updates ? this.tCount("cpnSubUpdates", updates) : ""].filter(Boolean).join(" · ");
-    const page = { id: "components", tab: open, tabs: [], top: html, sub, at: st.at, loading: st.loading, refresh: `data-sys-refresh="${open === "hacs" ? "hacs" : "storage"}"`, items: [] };
+  componentsViewNew({ apps, core, custom, repos, hacsSt, open, tabs }) {
+    const points = { apps: this.compPoints("apps", { apps, repos }), core: this.compPoints("core", { ints: core, repos }), custom: this.compPoints("custom", { ints: custom, repos }), hacs: this.compPoints("hacs", { repos }) };
+    // Without an answer of HACS nobody knows whether all of it is up to date.
+    const missing = Boolean(hacsSt && (!hacsSt.data || hacsSt.error)), todo = this.compTodo(points), sub = this.compSub(todo, points, missing);
+    const st = this.sysState(open === "hacs" ? "hacs" : "storage"), back = open === "todo" ? "" : `<div><button type="button" class="cpback" data-view-tab="components|todo"><ha-icon icon="mdi:arrow-left"></ha-icon>${this.t("cpnBack", { n: this.formatNumber(todo.length) })}</button></div>`;
+    const page = { id: "components", tab: open, tabs: [], top: `${this.compTilesNew(tabs, points, open)}${back}`, sub, at: st.at, loading: st.loading, refresh: `data-sys-refresh="${open === "hacs" ? "hacs" : "storage"}"`, items: [] };
+    if (open === "todo") return this.compStart(page, { todo, points, hacsSt, missing });
     if (open === "hacs" && !hacsSt.data) return this.worklist({ ...page, state: hacsSt.error ? this.notice("err", hacsSt.error) : this.skeleton("hacsLoading") });
-    const items = this.compPoints(open, { apps, ints: open === "custom" ? custom : core, repos }), use = open === "core" ? null : this.usageParts(items, x => x.use);
+    const items = points[open], use = open === "core" ? null : this.usageParts(items, x => x.use), cols = this.wlCols(this.compColumns(open, items));
+    for (const x of items) x.viz = () => cols.viz(x);
     const flows = open === "core" || open === "custom" ? this.compFlowsCard() : "", wide = this.fxMode() === "wide";
     const exported = open === "apps" ? this.compAppExport(this.usageParts(apps, a => this.usageOfApp(a)), a => items.find(x => x.source === a)?.load || null)
       : open === "hacs" ? this.compHacsExport(this.usageParts(repos, r => this.usageOfRepo(r))) : this.compIntExport(open === "custom" ? this.usageParts(custom, g => this.usageOfDomain(g.domain, g.entries)) : null);
     const steps = COMP_STEPS.filter(step => items.some(x => x.step === step)), kinds = [...new Set(items.map(x => x.kind).filter(Boolean))];
     const by = (key, label, dir = "desc") => (items.some(x => x[key] !== null && x[key] !== undefined && x[key] !== "") ? [{ key, label, dir, get: x => x[key] ?? null }] : []);
     return this.worklist({
-      ...page, items, title: this.t(`cpnTitle_${open}`), hint: this.t(`cpnHint_${open}`), groupLabel: "sysColState", groupTone: Object.fromEntries(COMP_STEPS.map(step => [this.compGroup(step, open), COMP_TONE[step]])),
+      ...page, items, axis: cols.axis, title: this.t(`cpnTitle_${open}`), hint: this.t(`cpnHint_${open}`), groupLabel: "sysColState", groupTone: Object.fromEntries(COMP_STEPS.map(step => [this.compGroup(step, open), COMP_TONE[step]])),
       empty: this.t(open === "apps" ? "compNoApps" : open === "hacs" ? "hacsNone" : "compNoIntegrations"),
       note: st.error ? this.notice("err", st.error) : "", side: `${this.compCards(open, items, repos)}${wide ? flows : ""}`, below: wide ? "" : flows,
       sorts: [...by("ents", "entities"), ...by("devices", "compColDevices"), ...by("version", "compColVersion", "asc"), ...(use ? [use.sort] : []), ...by("avail", "compColAvail", "asc"), ...by("cpu", "sysColCpu"), ...by("ram", "sysColRam"), ...by("bytes", open === "apps" ? "sysColData" : "sysColSize")],
@@ -28528,6 +28537,82 @@ class ComponentsNewMixin {
   }
 
   compGroup(step, tab) { return this.t(step === "ok" && tab === "hacs" ? "hacsStateCurrent" : `cpn_${step}`); }
+
+  // What is to do out of all four kinds, the most important first. An integration from HACS stands among the custom ones already.
+  compTodo(points) {
+    const own = new Set(points.custom.map(x => x.source.domain)), list = [];
+    for (const from of ["core", "custom", "apps", "hacs"]) for (const x of points[from]) {
+      if (!COMP_TODO.includes(x.step) || (from === "hacs" && x.kind === "integration" && own.has(x.source.domain))) continue;
+      const kind = from === "hacs" ? this.hacsKind(x.source) : this.t({ apps: "app", core: "originKindCore", custom: "originKindCustom" }[from]);
+      list.push({ ...x, from, line: this.esc(x.short), mark: ` <span class="pill mute">${this.esc(kind)}</span>` });
+    }
+    return list.sort((a, b) => COMP_TODO.indexOf(a.step) - COMP_TODO.indexOf(b.step));
+  }
+
+  compSay(counts) { return COMP_TODO.filter(step => counts[step]).map(step => [step, this.tCount({ bad: "cpnSayBad", look: "cpnSayLook", update: "cpnSubUpdates" }[step], counts[step])]); }
+  compTally(list) { const by = {}; for (const x of list) by[x.step] = (by[x.step] || 0) + 1; return by; }
+
+  // The line of the head: it promises only what is known.
+  compSub(todo, points, missing) {
+    const all = [...points.apps, ...points.core, ...points.custom, ...points.hacs], open = this.compTally(all).open;
+    if (todo.length) return this.compSay(this.compTally(todo)).map(([, text]) => text).join(" · ");
+    if (open) return this.tCount("cpnSayOpen", open);
+    return !all.length ? "" : missing ? (points.core.length + points.custom.length ? this.t("cpnSubFine") : "") : this.t("cpnAllFine");
+  }
+
+  // The four kinds with the numbers of the classic tiles: how many, how they stand, and what of it wants something.
+  compTilesNew(tabs, points, open) {
+    const n = v => this.formatNumber(v);
+    const tile = tab => {
+      const list = points[tab.id], by = this.compTally(list), known = tab.count !== null, off = by.off ? this.tCount("cpnSayOff", by.off) : "", state = tab.id === "hacs" ? this.sysState("hacs") : null;
+      // What does not run and has an update counts for both, as before; in the list it stands once.
+      const say = this.compSay({ ...by, update: list.filter(x => x.pending).length }).map(([step, text]) => (step === "bad" ? `<em>${text}</em>` : text));
+      const text = !known ? this.t(state?.error ? "cpnHacsFails" : "sysReading") : !list.length ? "" : say.length ? say.join(" · ") : by.open ? this.tCount("cpnSayOpen", by.open) : off || (by.end ? this.tCount("cpnSayEnd", by.end) : this.t(tab.id === "hacs" ? "cpnAllNew" : "cpnAllRuns"));
+      const bar = COMP_STEPS.filter(step => by[step]).map(step => `<i class="${COMP_SEG[step] || "mute"}" style="flex:${by[step]}"></i>`).join("");
+      return `<button type="button" class="cptile" aria-pressed="${open === tab.id}" data-view-tab="components|${tab.id}" title="${this.esc(tab.hint)}"><span class="tile ${by.bad ? "red" : "mute"}"><ha-icon icon="${tab.icon}"></ha-icon></span><strong>${this.esc(tab.label)}</strong><small>${text}</small>${known ? `<b>${n(tab.count)}</b>` : ""}<span class="cpseg" aria-hidden="true">${bar}</span></button>`;
+    };
+    return `<div class="cptiles" style="--n:${tabs.length}" role="group" aria-label="${this.esc(this.t("components"))}">${tabs.map(tile).join("")}</div>`;
+  }
+
+  // The start: what is to do, and below it how much there is besides.
+  compStart(page, { todo, points, hacsSt, missing }) {
+    const st = this.sysState("storage"), wide = this.fxMode() === "wide", flows = this.compFlowsCard(), froms = ["core", "custom", "apps", "hacs"].filter(from => todo.some(x => x.from === from)), label = { core: "compTabCore", custom: "compTabCustom", apps: "compTabApps", hacs: "compTabHacs" };
+    const some = points.apps.length + points.core.length + points.custom.length + points.hacs.length, fine = page.sub === this.t("cpnAllFine");
+    const hacs = !missing ? "" : hacsSt.error ? this.notice("err", `${this.t("cpnHacsFails")}: ${hacsSt.error}`) : this.notice("info", this.t("cpnHacsWaits"));
+    return this.worklist({
+      ...page, items: todo, loading: st.loading || Boolean(hacsSt?.loading), refresh: `data-sys-refresh="storage${hacsSt ? " hacs" : ""}"`, title: this.t("cpnTodo"), hint: this.t("cpnTodoHint"), groupLabel: "sysColState", groupTone: Object.fromEntries(COMP_TODO.map(step => [this.compGroup(step), COMP_TONE[step]])),
+      empty: this.t(fine ? "cpnAllFine" : some ? "cpnNoTodo" : "compNoIntegrations"), note: `${hacs}${st.error ? this.notice("err", st.error) : ""}`, foot: this.compRest(points, todo.length),
+      filters: [{ name: "from", label: "hacsColKind", all: this.t("allKinds"), options: froms.map(from => [from, this.t(label[from])]) }], filterFns: { from: (x, v) => x.from === v },
+      side: `${wide ? flows : ""}${this.compSpaceCard(points)}`, below: wide ? "" : flows,
+    });
+  }
+
+  // What runs without a word, and apart from it what is switched off or does not say: nobody shall take that for running.
+  compRest(points, more) {
+    const lists = [["apps", "compTabApps"], ["core", "compTabCore"], ["custom", "compTabCustom"]], n = v => this.formatNumber(v), count = step => lists.map(([id, label]) => [label, points[id].filter(x => x.step === step).length]).filter(([, k]) => k), sum = list => list.reduce((t, [, k]) => t + k, 0);
+    const ok = count("ok"), off = sum(count("off")), open = sum(count("open"));
+    if (!ok.length && !off && !open) return "";
+    const lines = [ok.length ? `${ok.map(([label, k]) => `${this.t(label)}: ${n(k)}`).join(" · ")}. ${this.t("cpnRestHint")}` : "", [off ? this.t("cpnRestOff", { n: n(off) }) : "", open ? this.t("cpnRestOpen", { n: n(open) }) : ""].filter(Boolean).join(" ")].filter(Boolean);
+    return `<div class="cpfine"><ha-icon icon="${ok.length ? "mdi:check-circle-outline" : "mdi:information-outline"}" class="${ok.length ? "" : "mute"}"></ha-icon><div>${ok.length ? `<strong>${this.tCount(more ? "cpnRest" : "cpnRestAll", sum(ok))}</strong>` : ""}${lines.map(line => `<p>${line}</p>`).join("")}</div></div>`;
+  }
+
+  // The columns of a list: [[title, item => HTML]]; one that nobody can fill is left out.
+  compColumns(tab, items) {
+    const text = v => (v || v === 0 ? this.esc(String(v)) : null), num = v => (v ? this.formatNumber(v) : null), known = key => items.some(x => x[key] !== null && x[key] !== undefined);
+    const bar = key => { const max = Math.max(0, ...items.map(x => x[key] || 0)); return x => (x[key] === null || x[key] === undefined ? null : `${this.esc(this.formatBytes(x[key]))}${this.wlBar((100 * x[key]) / (max || 1))}`); };
+    const version = [this.t("compColVersion"), x => text(x.version)], devices = [this.t("compColDevices"), x => num(x.devices)];
+    if (tab === "apps") return [version, ...(known("ram") ? [[this.t("sysColRam"), bar("ram")]] : []), ...(known("bytes") ? [[this.t("sysColData"), bar("bytes")]] : [])];
+    if (tab === "core") return [[this.t("compColEntries"), x => num(x.source.entries.length)], devices, ...(known("avail") ? [[this.t("compColAvail"), x => this.compShare(x.avail) || null]] : [])];
+    if (tab === "custom") return [version, devices, ...(known("bytes") ? [[this.t("sysColSize"), bar("bytes")]] : [])];
+    return [[this.t("hacsColKind"), x => this.esc(this.hacsKind(x.source))], [this.t("hacsColInstalled"), x => text(x.version)]];
+  }
+  compShare(v) { return v === null || v === undefined ? "" : `${this.formatNumber(Math.round(v * 10) / 10)} %`; }
+
+  // The line of a row; what stands in the columns follows only where a narrow list has none.
+  compLine(said, columns) {
+    const text = list => list.filter(Boolean).join(" · "), more = text(columns), first = text(said);
+    return `${this.esc(first)}${more ? `<span class="wlnarrow">${first ? " · " : ""}${this.esc(more)}</span>` : ""}`;
+  }
 
   // The points of one tile: what does not run first, then by name.
   compPoints(tab, { apps, ints, repos }) {
@@ -28561,11 +28646,11 @@ class ComponentsNewMixin {
     const key = `integration:${g.domain}`, use = g.custom ? this.usageOfDomain(g.domain, g.entries) : null, broken = g.entries.filter(e => e.status === "problem"), look = this.compLook(repo, use), hacs = g.hacs || repo || null;
     const off = g.entries.length > 0 && g.entries.every(e => e.status === "disabled" || e.status === "ignored"), step = broken.length ? "bad" : look ? "look" : hacs?.pending_update ? "update" : off ? "off" : "ok";
     const why = broken.length ? this.problemWhy(broken[0]) : null, since = broken.map(e => e.status_since).filter(Boolean).sort()[0], days = since ? this.daysSince(since) : null, n = v => this.formatNumber(v);
-    const line = why ? [why.text, g.entries.length > 1 ? this.t("cpnOf", { n: n(broken.length), m: n(g.entries.length) }) : ""] : look ? [this.t(`cpnLook_${look}`)]
-      : [off ? this.t(g.status) : "", g.devices ? this.tCount("cpnDevices", g.devices) : "", g.entries.length > 1 ? this.t("compEntries", { n: n(g.entries.length) }) : "", g.custom && g.version ? `${this.t("compColVersion")} ${g.version}` : "", this.compNoted(repo)];
+    const version = g.version ? `${this.t("compColVersion")} ${g.version}` : "", said = why ? [why.text, g.entries.length > 1 ? this.t("cpnOf", { n: n(broken.length), m: n(g.entries.length) }) : ""] : look ? [this.t(`cpnLook_${look}`)] : [off ? this.t(g.status) : "", g.domain === g.name ? "" : g.domain, this.compNoted(repo)];
+    const columns = [g.custom ? version : g.entries.length > 1 ? this.t("compEntries", { n: n(g.entries.length) }) : "", g.devices ? this.tCount("cpnDevices", g.devices) : "", g.custom ? (g.bytes === null ? "" : this.formatBytes(g.bytes)) : g.avail === null ? "" : `${this.t("compColAvail")} ${this.compShare(g.avail)}`];
     return {
       id: key, object: key, source: g, step, use, hacs, name: g.name, icon: g.custom ? "mdi:puzzle-plus-outline" : "mdi:puzzle-outline", search: `${g.name} ${g.domain} ${g.entries.map(e => e.name || "").join(" ")}`,
-      ents: g.entities, devices: g.devices, version: g.version || "", avail: g.avail, bytes: g.bytes, line: this.esc(line.filter(Boolean).join(" · ")),
+      ents: g.entities, devices: g.devices, version: g.version || "", avail: g.avail, bytes: g.bytes, pending: Boolean(hacs?.pending_update), line: this.compLine(said, columns), short: (step === "update" ? [version] : said).filter(Boolean).join(" · "),
       ...(step === "bad" ? (days === null ? {} : !days ? { value: this.t("ovToday"), unit: "" } : { value: n(days), unit: this.t(days === 1 ? "cpnDay" : "cpnDays") }) : step === "update" ? { value: hacs.available_version || "", unit: this.t("cpnNew") } : { value: n(g.entities), unit: this.t(g.entities === 1 ? "entity" : "entities") }),
       menu: () => this.compMenu(key, repo), detail: () => this.compIntDetail(g, { key, repo, use, hacs, broken, why, look, off, step }),
     };
@@ -28579,10 +28664,9 @@ class ComponentsNewMixin {
     const means = why ? [why.app ? this.t("whyAppNote") : this.t(broken.some(e => e.device_count) ? "cpnMeansDevices" : "cpnMeansValues"), hurt.length ? esc(this.t("cpnHurt", { names: this.compNames(hurt) })) : ""] : look ? this.t(look === "idle" ? "usageX_idle" : look === "archived" ? "archRiskInt" : "hacsTodoHint1") : "";
     const action = why ? (why.app ? this.compGo("whyOpenApp", `data-object="${esc(this.objectKey(why.app))}"`, "") : broken[0].reauth && path ? this.compGo("cpnLogin", `data-ha-path="${esc(path)}"`) : this.compGo("whyOpenEntry", `data-object="${esc(this.objectKey(broken[0]))}"`, ""))
       : look === "idle" ? this.compGo("cpnSetUp", 'data-ha-path="/config/integrations/dashboard"') : repo && (look || step === "update") ? this.compGo(look ? "hacsOpenInHacs" : "cpnSeeUpdate", this.compHacsPath(repo)) : "";
-    const share = g.avail === null ? "" : `${this.formatNumber(Math.round(g.avail * 10) / 10)} %`;
     return {
       figure: "", what, means, action, extra: `${this.compEntriesPart(g, key)}${this.compSteps(repo)}${this.compUsers(users, use, key)}`,
-      facts: [[this.t("compColOrigin"), [this.t(g.custom ? "originKindCustom" : "originKindCore"), g.hacs || repo ? "HACS" : ""].filter(Boolean).join(" · ")], [this.t("compColVersion"), esc(this.compFrom(hacs) || g.version || "")], [this.t("entities"), this.formatNumber(g.entities)], [this.t("compColDevices"), g.devices ? this.formatNumber(g.devices) : ""], [this.t("compColAvail"), share],
+      facts: [[this.t("compColOrigin"), [this.t(g.custom ? "originKindCustom" : "originKindCore"), g.hacs || repo ? "HACS" : ""].filter(Boolean).join(" · ")], [this.t("compColVersion"), esc(this.compFrom(hacs) || g.version || "")], [this.t("entities"), this.formatNumber(g.entities)], [this.t("compColDevices"), g.devices ? this.formatNumber(g.devices) : ""], [this.t("compColAvail"), this.compShare(g.avail)],
         [this.t("sysColSize"), g.bytes === null ? "" : esc(this.formatBytes(g.bytes))], [this.t("entryError"), esc([...new Set(broken.map(e => e.error).filter(Boolean))].join("; ")), true], [this.t("hacsColState"), esc(this.compNoted(repo))], ["Domain", `<span class="mono">${esc(g.domain)}</span>`]],
     };
   }
@@ -28612,10 +28696,10 @@ class ComponentsNewMixin {
   compAppPoint(a, load) {
     const key = this.objectKey(a), running = a.state === "started", use = this.usageOfApp(a), said = running ? "cpnAppRuns" : { stopped: "cpnAppStopped", error: "cpnAppFailed", startup: "cpnAppStarting" }[a.state] || "cpnAppUnknown", step = a.state === "error" ? "bad" : a.update_available ? "update" : running ? "ok" : a.state === "stopped" ? "off" : "open", known = v => v !== null && v !== undefined;
     const cpu = known(load?.cpu_percent) ? this.sysAppCpu(load) : "", ram = known(load?.memory_usage) ? this.sysAppRam(load) : "", data = known(load?.size_bytes) ? this.formatBytes(load.size_bytes) : "", path = this.haPath(a);
-    const versions = { installed_version: a.version, available_version: a.update_available ? a.version_latest : "" }, state = this.t(running ? "sysAppRunning" : a.state === "stopped" ? "sysAppStopped" : said);
+    const versions = { installed_version: a.version, available_version: a.update_available ? a.version_latest : "" }, state = this.t(running ? "sysAppRunning" : a.state === "stopped" ? "sysAppStopped" : said), version = a.version ? `${this.t("compColVersion")} ${a.version}` : "";
     return {
       id: key, object: key, source: a, load, step, use, name: a.name || a.object_id, icon: "mdi:apps", search: `${a.name} ${a.object_id}`, version: a.version || "", cpu: load?.cpu_percent, ram: load?.memory_usage, bytes: load?.size_bytes,
-      line: this.esc([state, ram ? `${this.formatBytes(load.memory_usage)} ${this.t("sysColRam")}` : "", data ? `${data} ${this.t("sysColData")}` : ""].filter(Boolean).join(" · ")),
+      pending: Boolean(a.update_available), line: this.compLine([state], [version, ram ? `${this.formatBytes(load.memory_usage)} ${this.t("sysColRam")}` : "", data ? `${data} ${this.t("sysColData")}` : ""]), short: [state, step === "update" ? version : ""].filter(Boolean).join(" · "),
       ...(step === "update" ? { value: a.version_latest || "", unit: this.t("cpnNew") } : running && cpu ? { value: cpu, unit: this.t("sysColCpu") } : {}),
       menu: () => this.compMenu(key),
       detail: () => ({
@@ -28628,10 +28712,11 @@ class ComponentsNewMixin {
 
   compRepoPoint(r) {
     const key = this.hacsPage(r), use = this.usageOfRepo(r), look = this.compLook(r, use), step = look ? "look" : r.pending_update ? "update" : r.removed || r.archived ? "end" : "ok", kind = this.hacsKind(r), name = r.name || r.full_name;
-    const said = look ? this.t(`cpnLook_${look}`) : use?.key === "used" ? this.usageNote(use) : r.full_name;
+    const said = look ? this.t(`cpnLook_${look}`) : use?.key === "used" ? this.usageNote(use) : r.full_name, version = r.installed_version ? `${this.t("compColVersion")} ${r.installed_version}` : "";
     return {
       id: `repository:${r.id}`, object: key, source: r, step, use, kind: r.category, name, icon: { integration: "mdi:puzzle-plus-outline", theme: "mdi:palette-outline", plugin: "mdi:cards-outline" }[r.category] || "mdi:store-outline", search: `${name} ${r.full_name}`, version: r.installed_version || "",
-      line: this.esc([kind, said, look ? "" : this.compNoted(r)].filter(Boolean).join(" · ")), ...(r.pending_update ? { value: r.available_version || "", unit: this.t("cpnNew") } : { value: r.installed_version || "", unit: r.installed_version ? this.t("cpnInstalled") : "" }),
+      pending: Boolean(r.pending_update), line: this.compLine([said, look ? "" : this.compNoted(r)], [kind, version]), short: step === "update" ? version : said,
+      ...(r.pending_update ? { value: r.available_version || "", unit: this.t("cpnNew") } : { value: "", unit: this.t(r.removed || r.archived ? "cpn_end" : "hacsStateCurrent") }),
       menu: () => this.compMenu(key, r),
       detail: () => ({
         figure: "", what: [look ? this.esc(this.t(`cpnWhat_${look}`, { name, reason: r.removed?.reason || "–" })) : r.pending_update ? "" : this.t(r.removed || r.archived ? "cpnRepoEnd" : "cpnRepoFine"), r.pending_update ? this.esc(this.t("cpnWhatUpdate", { name })) : ""],
@@ -28642,14 +28727,15 @@ class ComponentsNewMixin {
     };
   }
 
+  compTop(list, key, title, sub, text) { const top = list.filter(x => x[key] > 0).sort((a, b) => b[key] - a[key]).slice(0, COMP_BARS); return top.length > 1 ? this.wlCard(this.t(title), this.t(sub), top.map(x => this.wlBy(x.name, text(x[key]), (100 * x[key]) / top[0][key])).join("")) : ""; }
+  compSpaceCard(points) { return this.compTop([...points.apps, ...points.custom], "bytes", "cpnSpace", "cpnSpaceSub", v => this.formatBytes(v)); }
+
   compCards(tab, items, repos) {
-    const top = (key, title, sub, text) => { const list = items.filter(x => x[key] > 0).sort((a, b) => b[key] - a[key]).slice(0, COMP_BARS); return list.length > 1 ? this.wlCard(this.t(title), this.t(sub), list.map(x => this.wlBy(x.name, text(x[key]), (100 * x[key]) / list[0][key])).join("")) : ""; };
-    if (tab === "hacs") {
-      const by = new Map(); for (const r of repos) by.set(r.category, (by.get(r.category) || 0) + 1);
-      const list = [...by].sort((a, b) => b[1] - a[1]).slice(0, COMP_BARS);
-      return list.length > 1 ? this.wlCard(this.t("cpnKinds"), this.t("cpnKindsSub"), list.map(([k, n]) => this.wlBy(this.hacsKind({ category: k }), this.formatNumber(n), (100 * n) / list[0][1], "", `kind|${k}`)).join("")) : "";
-    }
-    return `${tab === "apps" ? "" : top("ents", "cpnMost", "cpnMostSub", v => this.formatNumber(v))}${tab === "core" ? "" : top("bytes", "cpnSpace", tab === "apps" ? "cpnSpaceApps" : "cpnSpaceFolders", v => this.formatBytes(v))}`;
+    if (tab === "core") return this.compTop(items, "ents", "cpnMost", "cpnMostSub", v => this.formatNumber(v));
+    if (tab !== "hacs") return "";
+    const by = new Map(); for (const r of repos) by.set(r.category, (by.get(r.category) || 0) + 1);
+    const list = [...by].sort((a, b) => b[1] - a[1]).slice(0, COMP_BARS);
+    return list.length > 1 ? this.wlCard(this.t("cpnKinds"), this.t("cpnKindsSub"), list.map(([k, n]) => this.wlBy(this.hacsKind({ category: k }), this.formatNumber(n), (100 * n) / list[0][1], "", `kind|${k}`)).join("")) : "";
   }
 
   // What Home Assistant still waits for: information, no finding.
@@ -28662,30 +28748,38 @@ class ComponentsNewMixin {
 }
 
 Object.assign(TEXT.de, {
-  cpnSubFine: "Keine Integration meldet ein Problem", cpnSubBad: "{n} Integrationen laufen nicht", cpnSubBad1: "1 Integration läuft nicht", cpnSubUpdates: "{n} Updates", cpnSubUpdates1: "1 Update",
+  cpnSubFine: "Keine Integration meldet ein Problem", cpnSubUpdates: "{n} Updates", cpnSubUpdates1: "1 Update",
   cpn_bad: "Läuft nicht", cpn_look: "Ansehen", cpn_update: "Update da", cpn_open: "Zustand unklar", cpn_ok: "Läuft", cpn_end: "Keine Updates mehr", cpn_off: "Ausgeschaltet",
   cpnTitle_apps: "Deine Apps", cpnHint_apps: "Mit CPU, Arbeitsspeicher und Daten", cpnTitle_core: "Core-Integrationen", cpnHint_core: "Von Home Assistant mitgeliefert", cpnTitle_custom: "Custom-Integrationen", cpnHint_custom: "Selbst installiert, mit eigener Version", cpnTitle_hacs: "Aus HACS installiert", cpnHint_hacs: "Integrationen, Karten und Themes",
-  cpnOf: "{n} von {m} Einträgen", cpnDays: "Tage", cpnDay: "Tag", cpnNew: "neu", cpnInstalled: "installiert", cpnDevices: "{n} Geräte", cpnDevices1: "1 Gerät", cpnEntities: "{n} Entitäten", cpnEntities1: "1 Entität", cpnSource: "Quelle", cpnHangs: "Hängt daran",
+  cpnOf: "{n} von {m} Einträgen", cpnDays: "Tage", cpnDay: "Tag", cpnNew: "neu", cpnDevices: "{n} Geräte", cpnDevices1: "1 Gerät", cpnEntities: "{n} Entitäten", cpnEntities1: "1 Entität", cpnSource: "Quelle", cpnHangs: "Hängt daran",
   cpnLook_removed: "Aus HACS entfernt, bekommt keine Updates mehr", cpnLook_archived: "Wird nicht mehr gepflegt, aber noch benutzt", cpnLook_idle: "Installiert, aber nicht eingerichtet", cpnLook_none: "Auf keinem Dashboard gefunden",
   cpnWhat_removed: "HACS hat {name} aus seiner Liste genommen. Grund: {reason}", cpnWhat_archived: "{name} ist archiviert. Es kommen keine Updates mehr, und du benutzt es noch.", cpnWhat_idle: "{name} ist installiert, läuft aber nicht.", cpnWhat_none: "Kein Dashboard nutzt {name}.",
   cpnWhatUpdate: "Für {name} gibt es eine neuere Version.", cpnWhatOff: "Alle Einträge sind ausgeschaltet.", cpnWhatIdle: "Kein Eintrag ist aktiv, sie sind ignoriert oder ausgeschaltet.", cpnWhatRuns: "Läuft und liefert {n} Entitäten.", cpnWhatRuns1: "Läuft und liefert 1 Entität.", cpnRepoFine: "Installiert und auf dem neuesten Stand.", cpnRepoEnd: "Installiert. Es kommen keine Updates mehr.",
   cpnMeansDevices: "Ihre Geräte reagieren bis dahin womöglich nicht.", cpnMeansValues: "Ihre Werte fehlen bis dahin womöglich.", cpnHurt: "Daran hängen: {names}.", cpnCardNone: "Housekeeper erkennt nicht jede Verwendung. Prüf es kurz, bevor du etwas entfernst.",
   hacsTodoHint1: "Es läuft weiter, bekommt aber keine Updates mehr.", cpnAppRuns: "Die App läuft.", cpnAppStopped: "Die App ist gestoppt.", cpnAppFailed: "Die App wurde mit einem Fehler beendet.", cpnAppFailedHint: "Das Protokoll der App in Home Assistant nennt meist den Grund.", cpnAppStarting: "Die App startet gerade.", cpnAppUnknown: "Home Assistant meldet nicht, ob die App läuft.", cpnAppLater: "Der Stand kann sich gleich ändern. Aktualisiere die Seite in ein paar Minuten.", cpnAppOnDemand: "Das ist in Ordnung, wenn du sie nur bei Bedarf startest.", cpnAppNeeded: "Eine Integration, die vermutlich an ihr hängt, läuft gerade nicht.",
   cpnLogin: "Neu anmelden", cpnSetUp: "Einrichten", cpnSeeUpdate: "Update ansehen", cpnGoHint: "Öffnet Home Assistant. Housekeeper ändert hier nichts.",
-  cpnMost: "Liefert am meisten", cpnMostSub: "Entitäten je Integration", cpnSpace: "Am meisten Platz", cpnSpaceApps: "Daten der Apps", cpnSpaceFolders: "Ordner auf der Platte", cpnKinds: "Nach Art", cpnKindsSub: "Ein Klick zeigt nur diese Art",
+  cpnMost: "Liefert am meisten", cpnMostSub: "Entitäten je Integration", cpnSpace: "Am meisten Platz", cpnSpaceSub: "Apps und Custom-Integrationen zusammen", cpnKinds: "Nach Art", cpnKindsSub: "Ein Klick zeigt nur diese Art",
+  cpnTodo: "Zu tun", cpnTodoHint: "Aus allen vier Arten, jedes nur einmal, das Wichtigste zuerst", cpnBack: "Zurück zu „Zu tun“ ({n})", cpnAllFine: "Alles läuft und ist aktuell", cpnNoTodo: "Hier ist gerade nichts zu tun.",
+  cpnSayBad: "{n} laufen nicht", cpnSayBad1: "1 läuft nicht", cpnSayLook: "{n} zum Ansehen", cpnSayLook1: "1 zum Ansehen", cpnSayOpen: "{n} mit unklarem Zustand", cpnSayOpen1: "1 mit unklarem Zustand", cpnSayOff: "{n} ausgeschaltet", cpnSayOff1: "1 ausgeschaltet", cpnSayEnd: "{n} ohne weitere Updates", cpnSayEnd1: "1 ohne weitere Updates", cpnAllRuns: "Alles läuft", cpnAllNew: "Alles aktuell",
+  cpnRest: "{n} weitere laufen ohne Auffälligkeit", cpnRest1: "1 weitere läuft ohne Auffälligkeit", cpnRestAll: "{n} laufen ohne Auffälligkeit", cpnRestAll1: "1 läuft ohne Auffälligkeit", cpnRestHint: "Die Kacheln oben zeigen sie alle.", cpnRestOff: "Ausgeschaltet: {n}.", cpnRestOpen: "Zustand unklar: {n}.",
+  cpnHacsWaits: "HACS wird noch gelesen. Was von dort kommt, fehlt hier noch.", cpnHacsFails: "HACS lässt sich nicht lesen",
 });
 Object.assign(TEXT.en, {
-  cpnSubFine: "No integration reports a problem", cpnSubBad: "{n} integrations do not run", cpnSubBad1: "1 integration does not run", cpnSubUpdates: "{n} updates", cpnSubUpdates1: "1 update",
+  cpnSubFine: "No integration reports a problem", cpnSubUpdates: "{n} updates", cpnSubUpdates1: "1 update",
   cpn_bad: "Does not run", cpn_look: "Have a look", cpn_update: "Update available", cpn_open: "State unclear", cpn_ok: "Runs", cpn_end: "No more updates", cpn_off: "Switched off",
   cpnTitle_apps: "Your apps", cpnHint_apps: "With CPU, memory and data", cpnTitle_core: "Core integrations", cpnHint_core: "Part of Home Assistant", cpnTitle_custom: "Custom integrations", cpnHint_custom: "Installed by you, with a version of their own", cpnTitle_hacs: "Installed from HACS", cpnHint_hacs: "Integrations, cards and themes",
-  cpnOf: "{n} of {m} entries", cpnDays: "days", cpnDay: "day", cpnNew: "new", cpnInstalled: "installed", cpnDevices: "{n} devices", cpnDevices1: "1 device", cpnEntities: "{n} entities", cpnEntities1: "1 entity", cpnSource: "Source", cpnHangs: "Depends on it",
+  cpnOf: "{n} of {m} entries", cpnDays: "days", cpnDay: "day", cpnNew: "new", cpnDevices: "{n} devices", cpnDevices1: "1 device", cpnEntities: "{n} entities", cpnEntities1: "1 entity", cpnSource: "Source", cpnHangs: "Depends on it",
   cpnLook_removed: "Removed from HACS, gets no more updates", cpnLook_archived: "No longer maintained, but still in use", cpnLook_idle: "Installed, but not set up", cpnLook_none: "Found on no dashboard",
   cpnWhat_removed: "HACS took {name} out of its list. Reason: {reason}", cpnWhat_archived: "{name} is archived. There are no more updates, and you still use it.", cpnWhat_idle: "{name} is installed but does not run.", cpnWhat_none: "No dashboard uses {name}.",
   cpnWhatUpdate: "There is a newer version of {name}.", cpnWhatOff: "All entries are switched off.", cpnWhatIdle: "No entry is active, they are ignored or switched off.", cpnWhatRuns: "Runs and provides {n} entities.", cpnWhatRuns1: "Runs and provides 1 entity.", cpnRepoFine: "Installed and up to date.", cpnRepoEnd: "Installed. There are no more updates.",
   cpnMeansDevices: "Its devices may not respond until then.", cpnMeansValues: "Its values may be missing until then.", cpnHurt: "These depend on it: {names}.", cpnCardNone: "Housekeeper does not recognise every use. Have a quick look before you remove anything.",
   hacsTodoHint1: "It keeps running but gets no more updates.", cpnAppRuns: "The app is running.", cpnAppStopped: "The app is stopped.", cpnAppFailed: "The app ended with an error.", cpnAppFailedHint: "The log of the app in Home Assistant usually names the reason.", cpnAppStarting: "The app is starting.", cpnAppUnknown: "Home Assistant does not report whether the app runs.", cpnAppLater: "This may change soon. Refresh the page in a few minutes.", cpnAppOnDemand: "That is fine if you only start it when you need it.", cpnAppNeeded: "An integration that probably depends on it does not run at the moment.",
   cpnLogin: "Sign in again", cpnSetUp: "Set up", cpnSeeUpdate: "Look at the update", cpnGoHint: "Opens Home Assistant. Housekeeper changes nothing here.",
-  cpnMost: "Provides the most", cpnMostSub: "Entities per integration", cpnSpace: "Takes the most space", cpnSpaceApps: "Data of the apps", cpnSpaceFolders: "Folders on the disk", cpnKinds: "By kind", cpnKindsSub: "A click shows only this kind",
+  cpnMost: "Provides the most", cpnMostSub: "Entities per integration", cpnSpace: "Takes the most space", cpnSpaceSub: "Apps and custom integrations together", cpnKinds: "By kind", cpnKindsSub: "A click shows only this kind",
+  cpnTodo: "To do", cpnTodoHint: "From all four kinds, each only once, the most important first", cpnBack: "Back to “To do” ({n})", cpnAllFine: "Everything runs and is up to date", cpnNoTodo: "There is nothing to do here right now.",
+  cpnSayBad: "{n} do not run", cpnSayBad1: "1 does not run", cpnSayLook: "{n} to look at", cpnSayLook1: "1 to look at", cpnSayOpen: "{n} in an unclear state", cpnSayOpen1: "1 in an unclear state", cpnSayOff: "{n} switched off", cpnSayOff1: "1 switched off", cpnSayEnd: "{n} without further updates", cpnSayEnd1: "1 without further updates", cpnAllRuns: "Everything runs", cpnAllNew: "All up to date",
+  cpnRest: "{n} more run without anything to note", cpnRest1: "1 more runs without anything to note", cpnRestAll: "{n} run without anything to note", cpnRestAll1: "1 runs without anything to note", cpnRestHint: "The tiles above show them all.", cpnRestOff: "Switched off: {n}.", cpnRestOpen: "State unclear: {n}.",
+  cpnHacsWaits: "HACS is still being read. What comes from there is missing here for now.", cpnHacsFails: "HACS cannot be read",
 });
 
 // "Apps & integrations": the installed apps and the integrations by domain in one place. It only gathers what the scan, the
@@ -29007,15 +29101,15 @@ class ComponentsMixin {
         facts: [fact(repos.filter(r => r.removed && !r.removed.ignored).length, "compSumHacsRemoved", "warn"), fact(repos.filter(r => this.archOpen(r)).length, "compSumArchUsed", "warn"), fact(repos.filter(r => r.pending_update).length, "compSumHacsUpdates", "warn"), fact(repos.filter(r => r.category === "integration" && this.usageOfRepo(r).key === "idle").length, "compSumIdle", "warn")] });
     }
     tabs.forEach((t, i) => { tabs[i] = { ...t, facts: t.facts.filter(Boolean), tone: t.facts.some(f => f?.tone === "red") ? "red" : "mute" }; });
-    const open = this.viewTabOf("components", tabs, "core");
+    const classic = this.isClassic(), open = this.viewTabOf("components", classic ? tabs : [...tabs, { id: "todo" }], classic ? "core" : "todo"); // the new page begins with what is to do
     if (apps.length || custom.length || repos.length) this.sysEnsure("storage"); // CPU, RAM and data of the apps, folder sizes of custom integrations, the files of the cards
     this.sysEnsure("flows");
-    return { apps, core, custom, repos, hacsSt, open, html: this.navTiles("components", tabs, open, this.t("components"), true) };
+    return { apps, core, custom, repos, hacsSt, open, tabs, html: classic ? this.navTiles("components", tabs, open, this.t("components"), true) : "" };
   }
 
   componentsView() {
-    const { apps, core, custom, repos, hacsSt, open, html } = this.compTiles();
-    if (!this.isClassic()) return this.componentsViewNew({ apps, core, custom, repos, hacsSt, open, html });
+    const { apps, core, custom, repos, hacsSt, open, tabs, html } = this.compTiles();
+    if (!this.isClassic()) return this.componentsViewNew({ apps, core, custom, repos, hacsSt, open, tabs });
     const hacsBody = !hacsSt?.data ? (hacsSt?.error ? `${this.notice("err", hacsSt.error)}` : this.skeleton("hacsLoading")) : `${this.hacsAdvice(repos)}${this.archHint(repos)}${this.compHacsList(repos)}`;
     const body = open === "apps" ? this.compAppsList(apps) : open === "hacs" ? hacsBody : this.compIntegrationsList(open === "custom" ? custom : core, open);
     const st = this.sysState(open === "hacs" ? "hacs" : "storage");
@@ -39141,11 +39235,11 @@ class HAHousekeeperPanel extends HTMLElement {
     root.querySelectorAll("[data-action='load-retry']").forEach(el => el.addEventListener("click", () => this.load(false)));
     root.querySelector("[data-action='back']")?.addEventListener("click", () => this.goBack());
     root.querySelectorAll("[data-view-tab]").forEach(el => {
-      el.onclick = () => this.pickViewTab(el.dataset.viewTab);
+      el.onclick = () => this.pickViewTab(el.dataset.viewTab, true);
       el.onkeydown = ev => {
         const tabs = [...el.parentElement.querySelectorAll("[data-view-tab]")].map(b => b.dataset.viewTab), at = tabs.indexOf(el.dataset.viewTab);
         const next = { ArrowRight: tabs[(at + 1) % tabs.length], ArrowLeft: tabs[(at - 1 + tabs.length) % tabs.length], Home: tabs[0], End: tabs[tabs.length - 1] }[ev.key];
-        if (!next) return;
+        if (!next || tabs.length < 2) return;
         ev.preventDefault();
         this.pickViewTab(next);
         const target = this.shadowRoot.querySelector(`[data-view-tab="${next}"]`);

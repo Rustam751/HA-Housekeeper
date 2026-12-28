@@ -317,15 +317,15 @@ class ComponentsMixin {
         facts: [fact(repos.filter(r => r.removed && !r.removed.ignored).length, "compSumHacsRemoved", "warn"), fact(repos.filter(r => this.archOpen(r)).length, "compSumArchUsed", "warn"), fact(repos.filter(r => r.pending_update).length, "compSumHacsUpdates", "warn"), fact(repos.filter(r => r.category === "integration" && this.usageOfRepo(r).key === "idle").length, "compSumIdle", "warn")] });
     }
     tabs.forEach((t, i) => { tabs[i] = { ...t, facts: t.facts.filter(Boolean), tone: t.facts.some(f => f?.tone === "red") ? "red" : "mute" }; });
-    const open = this.viewTabOf("components", tabs, "core");
+    const classic = this.isClassic(), open = this.viewTabOf("components", classic ? tabs : [...tabs, { id: "todo" }], classic ? "core" : "todo"); // the new page begins with what is to do
     if (apps.length || custom.length || repos.length) this.sysEnsure("storage"); // CPU, RAM and data of the apps, folder sizes of custom integrations, the files of the cards
     this.sysEnsure("flows");
-    return { apps, core, custom, repos, hacsSt, open, html: this.navTiles("components", tabs, open, this.t("components"), true) };
+    return { apps, core, custom, repos, hacsSt, open, tabs, html: classic ? this.navTiles("components", tabs, open, this.t("components"), true) : "" };
   }
 
   componentsView() {
-    const { apps, core, custom, repos, hacsSt, open, html } = this.compTiles();
-    if (!this.isClassic()) return this.componentsViewNew({ apps, core, custom, repos, hacsSt, open, html });
+    const { apps, core, custom, repos, hacsSt, open, tabs, html } = this.compTiles();
+    if (!this.isClassic()) return this.componentsViewNew({ apps, core, custom, repos, hacsSt, open, tabs });
     const hacsBody = !hacsSt?.data ? (hacsSt?.error ? `${this.notice("err", hacsSt.error)}` : this.skeleton("hacsLoading")) : `${this.hacsAdvice(repos)}${this.archHint(repos)}${this.compHacsList(repos)}`;
     const body = open === "apps" ? this.compAppsList(apps) : open === "hacs" ? hacsBody : this.compIntegrationsList(open === "custom" ? custom : core, open);
     const st = this.sysState(open === "hacs" ? "hacs" : "storage");

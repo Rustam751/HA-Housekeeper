@@ -14341,11 +14341,13 @@ const compPanel = (extra = {}) => {
   el._sys = { storage: st({ apps: [{ slug: "files", cpu_percent: 1.5, memory_usage: 1048576, size_bytes: 2097152 }], custom_integrations: [{ domain: "own", bytes: 1048576 }], cards: [{ url: "/hacsfiles/lonely/x.js", elements: ["lonely-card"], used_by: [], status: "unused" }] }), hacs: st({ repositories: HACS_ROWS }), flows: st({ flows: [{ kind: "discovered", name: "<i>TV</i>", source: "ssdp" }] }) };
   return { ...env, st, rows: html => [...html.matchAll(/data-wl-row="([^"]+)"/g)].map(m => m[1]).join(), show: (tab, open = "") => { (el.viewTab ||= {}).components = tab; el.componentsView(); el.wlOpen = open; return el.componentsView(); } };
 };
+// The number of each tile, in both forms of the page.
+const compCounts = html => ["apps", "core", "custom", "hacs"].map(id => /<b>(\d+)<\/b>|class="pill \w+">(\d+)</.exec(html.split(`data-view-tab="components|${id}"`)[1].split("</button>")[0])?.slice(1).find(Boolean)).join();
 
 test("apps and integrations keep their four tiles and list first what does not run", () => {
-  const { el, rows, show } = compPanel(), tiles = html => /<div class="taskgrid.*?<\/div>/s.exec(html)[0];
+  const { el, rows, show } = compPanel();
   const row = (html, id) => html.split(`data-wl-row="${id}"`)[1].split("data-wl-row=")[0], detail = html => html.split("fxdet")[1];
-  for (const tab of ["apps", "core", "custom", "hacs"]) { const now = tiles(show(tab)); el.prefs.pages = "classic"; assert.equal(tiles(el.componentsView()), now, tab); el.prefs.pages = "new"; }
+  for (const tab of ["apps", "core", "custom", "hacs"]) { const now = compCounts(show(tab)); el.prefs.pages = "classic"; assert.equal(compCounts(el.componentsView()), now, tab); el.prefs.pages = "new"; }
   let html = show("core", "integration:hue");
   assert.equal(rows(html), "integration:hue,integration:mqtt,integration:sun,integration:waste"); assert.match(row(html, "integration:hue"), /1 of 2 entries/); assert.match(row(html, "integration:hue"), /<b>3<\/b>/);
   let box = detail(html); assert.ok(box.includes('data-object="config_entry:h1"') && box.includes('data-object="config_entry:h2"') && box.includes("Evening")); assert.ok(html.includes("&lt;script&gt;") && !html.includes("<script>"));
@@ -14359,6 +14361,37 @@ test("apps and integrations keep their four tiles and list first what does not r
   for (const [tab, id, classic] of [["apps", "apps", "compapps"], ["custom", "custom", "compint_custom"], ["hacs", "hacs", "hacsrepos"]]) { show(tab); const x = el._exporters[`wl_components_${id}`]; el.prefs.pages = "classic"; el.componentsView(); const y = el._exporters[classic]; assert.equal(JSON.stringify([x.header, x.rows().length]), JSON.stringify([y.header, y.rows().length])); el.prefs.pages = "new"; }
 });
 
+test("apps and integrations begin with what is to do, each thing once", () => {
+  const { el, st, rows, show } = compPanel(), start = () => { el.viewTab = {}; return el.componentsView(); }, t = (k, x) => el.t(k, x);
+  el._sys.hacs = st({ repositories: [...HACS_ROWS, { id: "8", name: "New card", full_name: "me/new", category: "plugin", installed_version: "1", available_version: "2", pending_update: true, used_by: ["dashboard:home"] }] });
+  let html = start();
+  assert.equal(rows(html), "integration:hue,integration:mqtt,integration:bad_one,integration:never,repository:2,repository:7,repository:5,app:zigbee,repository:8");
+  assert.equal(el._wlHead.sub, "3 do not run · 4 to look at · 2 updates"); assert.ok(show("core").includes("(9)"), "the way back names as many as the list has");
+  const fine = html.split('class="cpfine"')[1]; assert.ok(fine.includes(t("cpnRest", { n: 3 })) && fine.includes(t("cpnRestOff", { n: 2 })), "what is switched off does not run");
+  assert.match(html.split('data-wl-row="repository:8"')[1].split("data-wl-row=")[0], /class="pill mute">Card/i, "a row carries its kind");
+  assert.ok(html.includes("&lt;i&gt;TV") && html.includes(t("cpnSpace")) && !show("apps").includes(t("cpnSpace")) && !show("custom").includes(t("cpnSpace")));
+  // Nothing to do, and what is only not known.
+  const calm = compPanel(), b = calm.el; b.data = { ...b.data, edges: [], objects: b.data.objects.filter(o => ["s1", "o1", "files"].includes(o.object_id)), meta: { ...b.data.meta, custom_installed: [] } }; b._sys.hacs = calm.st({ repositories: [HACS_ROWS[2]] });
+  html = b.componentsView(); assert.equal(rows(html), ""); assert.equal(b._wlHead.sub, t("cpnAllFine")); assert.ok(html.includes(t("cpnAllFine")));
+  for (const [hacs, said] of [[{ ...calm.st(null), requested: true }, t("cpnHacsWaits")], [calm.st(null, "no <answer>"), "no &lt;answer"]]) { b._sys.hacs = hacs; html = b.componentsView(); assert.ok(html.includes(said) && !html.includes(t("cpnAllFine")) && b._wlHead.sub !== t("cpnAllFine"), said); }
+  b._sys.hacs = calm.st({ repositories: [] }); b.data = { ...b.data, objects: b.data.objects.map(o => (o.object_id === "files" ? { ...o, state: "startup" } : o)) }; html = b.componentsView(); assert.ok(!html.includes(t("cpnAllFine")) && b._wlHead.sub.includes("unclear"), "an app nobody knows about is not fine");
+  b.data = { ...b.data, objects: [] }; assert.ok(!b.componentsView().includes(t("cpnAllFine")));
+});
+
+test("a tile opens its list and leads back", () => {
+  const { el, rows } = compPanel(), at = () => el.viewTab.components || "todo", pressed = html => [...html.matchAll(/class="cptile" aria-pressed="true" data-view-tab="components\|(\w+)"/g)].map(m => m[1]).join();
+  const click = (id, html = el.componentsView()) => { assert.ok(html.includes(`data-view-tab="components|${id}"`), id); const b = { dataset: { viewTab: `components|${id}` } }; el.shadowRoot.querySelectorAll = q => (q === "[data-view-tab]" ? [b] : []); el.bind(); b.onclick(); return el.componentsView(); };
+  el.viewTab = {}; assert.equal(pressed(el.componentsView()), "");
+  assert.equal(pressed(click("custom")), "custom"); click("custom"); assert.equal(at(), "todo"); click("apps"); assert.equal(at(), "apps"); assert.equal(pressed(click("todo")), "");
+  el.wlOpen = "integration:mqtt"; el.componentsView(); el.componentsView(); assert.equal(el.wlOpen, "integration:mqtt", "an open entry stays open");
+  el.prefs.pages = "classic"; assert.match(el.componentsView(), /aria-pressed="true" data-view-tab="components\|core"/); el.viewTab.components = "custom"; click("custom"); assert.equal(at(), "custom", "a classic tile does not close"); el.prefs.pages = "new";
+  const { el: b } = compPanel({ window: { location: { search: "?view=components&tab=hacs" } } }); b.applyUrl(); assert.equal(pressed(b.componentsView()), "hacs");
+  // What a column says does not stand in the line; without columns (a phone) it does.
+  el.viewTab.components = "apps"; const row = el.componentsView().split('data-wl-row="app:files"')[1].split("data-wl-row=")[0];
+  assert.match(row, /class="wlfields"[^]*>3<[^]*wlbar/); assert.match(row, /<small>running<span class="wlnarrow">[^<]*RAM/); assert.ok(rows(el.componentsView()));
+  el.viewTab.components = "hacs"; const hacs = el.componentsView(); for (const [id, unit] of [["3", "hacsStateCurrent"], ["2", "cpn_end"], ["1", "cpnNew"]]) assert.ok(hacs.split(`data-wl-row="repository:${id}"`)[1].split("data-wl-row=")[0].includes(`<small>${el.t(unit)}</small>`), id);
+});
+
 test("the lists of the components say nothing they do not know", () => {
   const { el, st, rows, show } = compPanel(), row = (html, id) => html.split(`data-wl-row="${id}"`)[1].split("data-wl-row=")[0];
   assert.match(row(show("apps"), "app:files"), /1\.5 %/);
@@ -14370,7 +14403,7 @@ test("the lists of the components say nothing they do not know", () => {
   assert.ok(s("hacs", "repository:7").split("fxdet")[1].includes(b.t("usageX_card").slice(0, 30)));
   b._sys.hacs = { ...s2(null), loading: true }; html = s("hacs"); assert.ok(html.includes("skeleton") && html.includes("components|core")); assert.ok(s("core").includes("integration:hue"));
   b._sys.hacs = s2(null, "no answer"); html = s("hacs"); assert.ok(html.includes("no answer")); assert.match(b.wlHeadActions(), /data-sys-refresh="hacs"/);
-  b.data.meta = { ...b.data.meta, hacs_available: false }; html = s("core"); assert.equal((html.match(/data-view-tab="components\|/g) || []).length, 3);
+  b.data.meta = { ...b.data.meta, hacs_available: false }; html = s("core"); assert.equal((html.match(/class="cptile"/g) || []).length, 3);
   b.data = { ...b.data, objects: b.data.objects.filter(o => o.object_type !== "app") }; assert.ok(s("apps").includes(b.t("compNoApps"))); assert.equal(rows(s("apps")), "");
 });
 

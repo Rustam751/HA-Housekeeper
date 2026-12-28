@@ -103,6 +103,8 @@ Object.assign(VIEWS, { inventory_new: "view=inventory&demo=stock", inventory_ope
 for (const [tab, id] of [["apps", "app:45df7312_zigbee2mqtt"], ["core", "integration:shelly"], ["custom", "integration:awtrix"], ["hacs", "repository:4"]]) {
   Object.assign(VIEWS, { [`components_${tab}`]: `view=components&demo=stock&vtab=${tab}`, [`components_${tab}_open`]: `view=components&demo=stock&vtab=${tab}&wid=${encodeURIComponent(id)}`, [`components_${tab}_classic`]: `view=components&demo=stock&vtab=${tab}&fpage=classic` });
 }
+// The start of the apps and integrations: what is to do, a point of it open, HACS not in yet or without an answer, and nothing to do.
+Object.assign(VIEWS, { components_todo: "view=components&demo=stock", components_todo_open: "view=components&demo=stock&wid=integration%3Atuya", ...Object.fromEntries(["waits", "fails", "fine"].map(kind => [`components_todo_${kind}`, `view=components&demo=stock&compkind=${kind}`])) });
 for (const tab of ["folder", "misc", "starts"]) VIEWS[`storage_${tab}`] = `view=storage&demo=1&vtab=${tab}`;
 // The recorder: the text for the exclusion inside the open entry while something excluded is still stored.
 Object.assign(VIEWS, { recorder_yaml: "view=recorder&demo=space&wexclude=sensor.fritz_download" });
