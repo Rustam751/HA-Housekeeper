@@ -544,7 +544,7 @@ What Housekeeper checks or does by itself once you have set it up. In the menu e
 
 #### Languages
 
-The panel, the configuration flow and the messages come in German and English, and as community translations in French, Spanish, Portuguese, Italian, Slovak, Russian, Greek, Dutch and Simplified Chinese; what is not translated yet shows in English. By default the active Home Assistant language decides (Brazilian Portuguese and Latin American Spanish use the Portuguese and Spanish texts); under **Settings → Appearance** you can set the language by hand. Every language addresses you informally. This guide exists in German and English only. How to add or improve a translation is in [TRANSLATING.md](TRANSLATING.md).
+The panel, the configuration flow and the messages come in German and English, and as community translations in French, Spanish, Portuguese, Italian, Slovak, Russian, Greek, Dutch and Simplified Chinese; what is not translated yet shows in English. Turkish so far covers only the setup, the entities and the services; the panel stays in English, and the language selection does not list it yet. By default the active Home Assistant language decides (Brazilian Portuguese and Latin American Spanish use the Portuguese and Spanish texts); under **Settings → Appearance** you can set the language by hand. Every language addresses you informally. This guide exists in German and English only. How to add or improve a translation is in [TRANSLATING.md](TRANSLATING.md).
 
 #### Settings, sensors and connections
 
