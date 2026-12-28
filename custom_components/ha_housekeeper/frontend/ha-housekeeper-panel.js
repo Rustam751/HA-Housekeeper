@@ -1,6 +1,6 @@
 // GENERATED FILE - do not edit. Edit panel-src/*.js and run: node scripts/build_panel.mjs
 
-const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"4aa95411a0"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"a3c59e794d"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"81afd92f74"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"c40b3c73c2"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"017e814ba9"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"8d29404f31"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"3b3615c3a5"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"e6b511fc0e"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"fea623e470"}];
+const LANGUAGES = [{"code":"de","name":"Deutsch","patterns":["de"],"quotes":["„","“"],"lowerKind":false},{"code":"en","name":"English","patterns":["en"],"quotes":["“","”"],"lowerKind":true},{"code":"fr","name":"Français","patterns":["fr"],"quotes":["« "," »"],"lowerKind":true,"status":"community","v":"c4cabb1e16"},{"code":"es","name":"Español","patterns":["es"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"f644f2688a"},{"code":"pt","name":"Português","patterns":["pt","pt-pt","pt-br"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"14badc8593"},{"code":"it","name":"Italiano","patterns":["it"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"9ed3862fa2"},{"code":"sk","name":"Slovenčina","patterns":["sk"],"quotes":["„","“"],"lowerKind":false,"status":"community","v":"e62a199eb2"},{"code":"ru","name":"Русский","patterns":["ru"],"quotes":["«","»"],"lowerKind":false,"status":"community","v":"cfbf4b3c77"},{"code":"zh-Hans","name":"简体中文","patterns":["zh-hans","zh-cn","zh-sg"],"quotes":["“","”"],"lowerKind":false,"status":"community","v":"04c24d1dff"},{"code":"el","name":"Ελληνικά","patterns":["el","el-gr"],"quotes":["«","»"],"lowerKind":true,"status":"community","v":"65aadaf2db"},{"code":"nl","name":"Nederlands","patterns":["nl","nl-nl","nl-be"],"quotes":["“","”"],"lowerKind":true,"status":"community","v":"bd4f6dd97f"}];
 
 const TEXT = {
   de: {
@@ -26544,7 +26544,7 @@ class StorageNewMixin {
     return [
       load ? line("stLoadAvg", this.t("stLoadAvgSub"), [load["1m"], load["5m"], load["15m"]].map(n).join(" / ")) : "",
       peak ? line("stCpuPeak", this.t("stCpuPeakSub"), this.sysPercent(peak)) : "",
-      swap.total ? line("sysSwapLabel", this.t("sysOf", { used: this.formatBytes(swap.used), total: this.formatBytes(swap.total) }), this.sysPercent(swap.percent)) : "",
+      swap.total ? line("stSwapName", this.t("sysOf", { used: this.formatBytes(swap.used), total: this.formatBytes(swap.total) }), this.sysPercent(swap.percent)) : "",
       r.apps_memory ? line("stAppsRam", this.t("stAppsRamSub"), this.formatBytes(r.apps_memory)) : "",
     ].join("");
   }
@@ -26560,13 +26560,13 @@ class StorageNewMixin {
 }
 
 Object.assign(TEXT.de, {
-  stLoadAvg: "Systemlast", stLoadAvgSub: "Mittel über 1, 5 und 15 Minuten", stCpuPeak: "CPU-Spitze", stCpuPeakSub: "Höchster Wert im gezeigten Zeitraum", stAppsRam: "Arbeitsspeicher der Apps", stAppsRamSub: "Alle Apps zusammen",
+  stSwapName: "Auslagerung", stLoadAvg: "Systemlast", stLoadAvgSub: "Mittel über 1, 5 und 15 Minuten", stCpuPeak: "CPU-Spitze", stCpuPeakSub: "Höchster Wert im gezeigten Zeitraum", stAppsRam: "Arbeitsspeicher der Apps", stAppsRamSub: "Alle Apps zusammen",
   stDisk: "Datenträger", stFreeOf: "{free} frei von {total}", stSwap: "Auslagerung {pct}", stUsual: "Sonst im Schnitt {x}", stUsed: "{n} belegt", stFolderHint: "Was in /config liegt", stMisc: "Karten, Blueprints und weitere Dateien", stMiscHint: "Was in keinem der bekannten Ordner liegt",
   stMeasuring: "Die Zunahme wird noch gemessen", stFlat: "Kaum verändert", stJump: "Zuletzt auf einmal mehr", stJumpSub: "noch kein Trend", stPerDay: "+{n} am Tag", stLasts: "reicht so noch etwa {n} Tage", stLasts1: "reicht so noch etwa 1 Tag", stFar: "reicht so noch länger als ein Jahr",
   stClean: "Lässt sich aufräumen", stCleanSub: "Karten, für die Housekeeper keine Verwendung findet", stMissing: "Karte eingetragen, Datei fehlt", stDouble: "Karte doppelt eingetragen", stUnused: "Kein Dashboard nutzt sie",
 });
 Object.assign(TEXT.en, {
-  stLoadAvg: "System load", stLoadAvgSub: "Average over 1, 5 and 15 minutes", stCpuPeak: "CPU peak", stCpuPeakSub: "Highest value in the period shown", stAppsRam: "Memory of the apps", stAppsRamSub: "All apps together",
+  stSwapName: "Swap", stLoadAvg: "System load", stLoadAvgSub: "Average over 1, 5 and 15 minutes", stCpuPeak: "CPU peak", stCpuPeakSub: "Highest value in the period shown", stAppsRam: "Memory of the apps", stAppsRamSub: "All apps together",
   stDisk: "Disk", stFreeOf: "{free} free of {total}", stSwap: "Swap {pct}", stUsual: "On average {x} otherwise", stUsed: "{n} in use", stFolderHint: "What is in /config", stMisc: "Cards, blueprints and other files", stMiscHint: "What is in none of the known folders",
   stMeasuring: "The growth is still being measured", stFlat: "Hardly changed", stJump: "More all at once lately", stJumpSub: "no trend yet", stPerDay: "+{n} a day", stLasts: "lasts about {n} more days that way", stLasts1: "lasts about 1 more day that way", stFar: "lasts more than a year that way",
   stClean: "Can be cleaned up", stCleanSub: "Cards Housekeeper finds no use for", stMissing: "Card registered, file missing", stDouble: "Card registered twice", stUnused: "No dashboard uses it",

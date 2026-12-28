@@ -53,8 +53,8 @@
   - Storage & system: how fast the disk fills and how long it will last.
   - Changes: each object stands once, with everything that changed.
 - **Cleanup, Repair, Journal, Exception rules:** rebuilt the same way.
-  - Cleanup: one list with the next step, from disabling through quarantine to removal.
-  - Repair: what was found, each with the right tool.
+  - Cleanup: six tiles, from disabling through quarantine to removal. Each says how much is waiting and opens its list.
+  - Repair: three tiles for wrong values, missing references and silent devices, each with the right tool.
   - Journal: in words what a plan did, with what waits for you first.
   - Exception rules: rules, decisions and object notes in one list, first what you wanted to check; the rules for the vacation are also at the vacation mode.
 - **Inventory, apps & integrations, dependencies:** rebuilt in the same way.
@@ -62,7 +62,8 @@
   - Apps & integrations: “To do” gathers from all four kinds what does not run, needs a look or has an update. A tile opens its list, with columns for version, devices and size.
   - Dependencies: the start shows what most depends on and which device takes the most down with it. An object reads from left to right, with the way back.
   - Scripts: whatever calls a script directly as an action (`action: script.name`) now counts as a use.
-- **Classic pages:** Under Settings → View, “Classic” brings back all previous pages with tiles and tables, the findings included.
+- **Tiles instead of tabs:** Maintenance, recorder, access & data flow, cleanup and repair show at a glance where something is waiting.
+- **Classic pages:** Under Settings → View, “Classic” brings back all previous pages, the overview and the findings included.
 - **Dutch:** community translation by the-cyberspace.
 - **Turkish:** community translation by aktastarik, for now of the setup, the entities and the services. The panel stays in English.
 - **Rejected automations:** a finding of their own.
@@ -77,6 +78,7 @@
 - **Detail pages:** entity, device, integration, automation and area say at a glance what is going on.
   - On top you see what is missing, why, and what you can do, with the right button. With nothing to do, one green line is enough.
   - Below you see where the object is used or what belongs to it, with the exact place.
+  - A device lists its entities with their current value and use, with search and filter.
   - “Actions” shows one line per action; forms open only after the click.
   - The flow of an automation has numbered steps, the faulty one carries the button to replace.
   - “History” is one list of logbook, plans and what was noticed, with filters.
