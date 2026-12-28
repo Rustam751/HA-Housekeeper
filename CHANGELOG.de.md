@@ -53,8 +53,8 @@
   - Speicher & System: wie schnell sich der Datenträger füllt und wie lange er noch reicht.
   - Änderungen: Jedes Objekt steht einmal da, mit allem, was sich geändert hat.
 - **Bereinigen, Reparieren, Journal, Ausnahmeregeln:** ebenso neu aufgebaut.
-  - Bereinigen: eine Liste mit dem nächsten Schritt, vom Deaktivieren über die Quarantäne bis zum Entfernen.
-  - Reparieren: was gefunden wurde, jeweils mit dem passenden Werkzeug.
+  - Bereinigen: sechs Kacheln, vom Deaktivieren über die Quarantäne bis zum Entfernen. Jede sagt, wie viel ansteht, und öffnet ihre Liste.
+  - Reparieren: drei Kacheln für falsche Werte, fehlende Verweise und stumme Geräte, jeweils mit dem passenden Werkzeug.
   - Journal: in Worten, was ein Plan getan hat, und vorn, was auf dich wartet.
   - Ausnahmeregeln: Regeln, Entscheidungen und Objekt-Notizen in einer Liste, zuerst was du prüfen wolltest; die Regeln für den Urlaub stehen auch beim Urlaubsmodus.
 - **Inventar, Apps & Integrationen, Abhängigkeiten:** ebenso neu aufgebaut.
@@ -65,7 +65,8 @@
 - **Recorder:** Housekeeper merkt, wenn Home Assistant alten Verlauf nicht löscht.
   - Der Reiter „Datenbank“ zeigt, wie weit der Verlauf wirklich zurückreicht, nennt den wahrscheinlichen Grund und was du tun kannst.
   - Wächst die Datenbank deshalb schneller, steht das beim Diagramm dabei.
-- **Klassische Seiten:** Unter Einstellungen → Ansicht bringt „Klassisch“ alle bisherigen Seiten mit Kacheln und Tabellen zurück, auch die Befunde.
+- **Kacheln statt Reiter:** Wartung, Recorder, Zugriffe & Datenfluss, Bereinigen und Reparieren zeigen auf einen Blick, wo etwas ansteht.
+- **Klassische Seiten:** Unter Einstellungen → Ansicht bringt „Klassisch“ alle bisherigen Seiten zurück, auch die Übersicht und die Befunde.
 - **Niederländisch:** Übersetzung aus der Community von the-cyberspace.
 - **Türkisch:** Übersetzung aus der Community von aktastarik, vorerst für Einrichtung, Entitäten und Dienste. Das Panel bleibt auf Englisch.
 - **Abgelehnte Automationen:** eigener Befund.
@@ -80,6 +81,7 @@
 - **Detailseiten:** Entität, Gerät, Integration, Automation und Bereich sagen auf einen Blick, was los ist.
   - Oben steht, was fehlt, warum und was du tun kannst, mit dem passenden Knopf. Ist nichts zu tun, reicht eine grüne Zeile.
   - Darunter siehst du, wo das Objekt verwendet wird oder was dazugehört, mit der genauen Stelle.
+  - Ein Gerät listet seine Entitäten mit aktuellem Wert und Verwendung, mit Suche und Filter.
   - „Aktionen“ zeigt je Aktion eine Zeile; Formulare öffnen sich erst nach dem Klick.
   - Der Ablauf einer Automation hat nummerierte Schritte, der fehlerhafte trägt den Knopf zum Ersetzen.
   - „Verlauf“ ist eine Liste aus Logbuch, Plänen und Bemerktem, zum Filtern.

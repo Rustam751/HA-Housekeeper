@@ -19,9 +19,11 @@ class CheckLogNewMixin {
     const lastStart = Math.max(...rows.filter(r => r.e.kind === "start").map(r => Date.parse(r.e.at))), since = { hour: Date.now() - 36e5, today: new Date().setHours(0, 0, 0, 0), start: lastStart };
     const kinds = [["problem", "clTileProblems"], ["note", "hlNotes"], ["ok", "hlBack"], ["flap", "hlFlap"], ["start", "clTileRestarts"], ["update", "clTileUpdates"]].filter(([k]) => count(k));
     const areas = [...new Set(items.map(item => item.area))].map(a => [a, this.clAreaName(a)]).sort((a, b) => a[1].localeCompare(b[1], this.lang));
+    if ((this.lv.wl_checklog_list?.sort || "rank") !== "rank") for (const item of items) item.value = `${item.group}, ${item.clock}`; // without the heads of the days
     const missing = (log.total || 0) - log.entries.length, [area, check] = (this.clCheck || "/").split("/");
     return this.worklist({
       ...page, items, title: this.t("hlTitle"), hint: this.t("hlHint"), groupLabel: "hlNewest",
+      sorts: [{ key: "old", label: "hlOldest", dir: "asc", get: item => item.at }, { key: "area", label: "clColArea", dir: "asc", get: item => this.clAreaName(item.area) }],
       empty: `${this.t("clEmpty")} ${this.t("clEmptyNext", { days: log.retention_days, max: this.formatNumber(log.max_events) })}`,
       sub: this.tCount("hlSub", items.length, { days: log.days }),
       cells: [
@@ -46,7 +48,7 @@ class CheckLogNewMixin {
   clPoint(r, id) {
     const e = r.e, change = e.kind === "change", ups = e.updates || [], level = change && !e.dismissed ? e.to : "";
     return {
-      id, at: Date.parse(e.at), area: r.area, check: change ? `${e.area}/${e.check}` : "", group: this.clDayName(e.at), icon: r.icon, tone: r.tone, value: this.clTime(e.at), search: `${r.areaName} ${r.title} ${r.sub}`,
+      id, at: Date.parse(e.at), area: r.area, check: change ? `${e.area}/${e.check}` : "", group: this.clDayName(e.at), icon: r.icon, tone: r.tone, value: this.clTime(e.at), clock: this.clTime(e.at), search: `${r.areaName} ${r.title} ${r.sub}`,
       kinds: [["problem", "note", "ok"].includes(level) ? level : "", change && e.flaps ? "flap" : "", e.kind === "start" ? "start" : "", e.kind === "update" || ups.length ? "update" : ""].filter(Boolean),
       name: change && r.title !== r.areaName ? `${r.areaName}: ${r.title}` : r.title, line: this.esc(r.sub || (change ? this.t("hlBefore", { level: this.t(`clLevel_${e.from}`) }) : "")),
       unit: change ? this.t(e.dismissed ? "hlFalse" : `clLevel_${e.to}`) : "", figure: [this.clTime(e.at), change ? this.t(e.dismissed ? "hlFalse" : `clLevel_${e.to}`) : ""].filter(Boolean).join(" · "), menu: () => this.clMenu(r),
@@ -57,20 +59,22 @@ class CheckLogNewMixin {
   clPointDetail(r, id) {
     const e = r.e, change = e.kind === "change", page = CL_AREA_PAGE[e.area], pill = level => `<span class="pill ${CL_LEVEL_PILL[level] || "mute"}">${this.esc(this.t(`clLevel_${level}`))}</span>`;
     if (!change) {
+      const run = e.kind === "backup_run" ? CL_AREA_PAGE.backup : "";
       const ups = e.kind === "start" ? e.updates || [] : e.kind === "update" ? [e] : [], start = e.kind === "start" && !e.gap;
       return {
         what: this.esc(e.gap ? this.clText(e) : e.kind === "config" ? this.t("hlConfig", { name: r.sub }) : start && !ups.length && e.reason !== "crash" ? this.t(`clWhy_${e.reason || "restart"}`) : e.kind === "backup_run" ? r.sub : r.title),
         facts: start ? [[this.t("hlDown"), e.down_seconds > 0 ? this.esc(this.clSpan(e.down_seconds)) : ""], [this.t("hlFirst"), typeof e.first_check_seconds === "number" ? this.esc(this.clSpan(e.first_check_seconds)) : ""], [this.t("hlAfter"), ["problem", "note"].filter(l => e.after?.[l]).map(l => `${this.formatNumber(e.after[l])}× ${this.esc(this.t(`clLevel_${l}`))}`).join(", ")]] : [],
         extra: ups.length ? `<div class="fxq"><h3>${this.t("clTileUpdates")}</h3>${ups.map(u => this.wlLine(this.t(`clUpdName_${u.what}`, { domain: u.domain || "" }), this.clText(u), "", this.clUpdateLink(u))).join("")}</div>` : "",
+        action: run ? `<button type="button" class="btn" data-jump="${run}">${this.t("hlOpenBackups")}</button>` : "",
         object: r.object || "",
       };
     }
     const same = this._clAll.filter(item => item.check === `${e.area}/${e.check}`), at = same.findIndex(item => item.id === id), next = same[at - 1], others = same.filter(item => item.id !== id);
-    const line = item => this.wlLine(`${item.group}, ${item.value}`, "", `<span class="pill ${item.tone}">${this.esc(item.unit)}</span>`, `data-cl-open="${this.esc(item.id)}"`);
+    const line = item => this.wlLine(`${item.group}, ${item.clock}`, "", `<span class="pill ${item.tone}">${this.esc(item.unit)}</span>`, `data-cl-open="${this.esc(item.id)}"`);
     return {
       what: `<span class="hlstep">${pill(e.from)}<ha-icon icon="mdi:arrow-right"></ha-icon>${pill(e.to)}</span>${e.dismissed ? ` ${this.esc(this.t("clDismissed", { reason: this.t(`clReason_${e.dismissed}`) }))}` : ""}`,
       action: page && !e.dismissed && ["problem", "note"].includes(e.to) ? `<button type="button" class="btn primary" data-jump="${page}">${this.t("clOpenCheck")}</button><p>${this.t("hlOpenHint")}</p>` : "",
-      facts: [[this.t("hlMeasured"), this.esc(this.clText(e))], [this.t("hlLasted"), typeof e.lasted_seconds === "number" ? this.esc(this.clHours(e.lasted_seconds)) : ""], [this.t("hlFlap"), e.flaps ? this.esc(this.t("clFlaps", { n: e.flaps })) : ""], [this.t("hlNear"), this.esc(r.near || "")], [this.t("hlAfter"), next ? this.esc(`${next.group}, ${next.value}: ${next.unit}`) : ""]],
+      facts: [[this.t("hlMeasured"), this.esc(this.clText(e))], [this.t("hlLasted"), typeof e.lasted_seconds === "number" ? this.esc(this.clHours(e.lasted_seconds)) : ""], [this.t("hlFlap"), e.flaps ? this.esc(this.t("clFlaps", { n: e.flaps })) : ""], [this.t("hlNear"), this.esc(r.near || "")], [this.t("hlAfter"), next ? this.esc(`${next.group}, ${next.clock}: ${next.unit}`) : ""]],
       extra: others.length ? `<div class="fxq"><h3>${this.t("hlSame")}</h3>${others.slice(0, 5).map(line).join("")}</div>` : "",
     };
   }
@@ -100,11 +104,11 @@ Object.assign(TEXT.de, {
   hlTitle: "Was sich verändert hat", hlHint: "Das Neueste zuerst", hlNewest: "Neueste", hlSpan: "Zeitraum", hlSub: "{n} Einträge in {days} Tagen", hlSub1: "1 Eintrag in {days} Tagen", hlAllKinds: "Alle Arten",
   hlProblemsSub: "Prüfungen, die schlechter wurden", hlNotes: "Hinweise", hlNotesSub: "Im Auge behalten", hlBack: "Wieder gut", hlBackSub: "Von selbst oder durch dich", hlStartsSub: "Auch nach Updates", hlFlap: "Wechselt oft", hlFalse: "Fehlalarm", hlBefore: "Vorher: {level}",
   hlMissing: "{n} ältere Einträge sind hier nicht enthalten.", hlMissing1: "1 älterer Eintrag ist hier nicht enthalten.", hlConfig: "Geändert wurde: {name}", hlDown: "War aus", hlFirst: "Erste Prüfung nach", hlAfter: "Danach", hlMeasured: "Gemessen", hlLasted: "Dauer bis hierher", hlNear: "Zusammenhang",
-  hlOpenHint: "Dort steht, was zu tun ist.", hlSame: "Dieselbe Prüfung im Zeitraum", hlNotable: "Fällt auf", hlAgain: "Diese Woche immer wieder zum Problem geworden", hlLongest: "Längste Störung",
+  hlOpenHint: "Dort steht, was zu tun ist.", hlSame: "Dieselbe Prüfung im Zeitraum", hlNotable: "Fällt auf", hlAgain: "Diese Woche immer wieder zum Problem geworden", hlLongest: "Längste Störung", hlOldest: "Älteste", hlOpenBackups: "Zu den Backups",
 });
 Object.assign(TEXT.en, {
   hlTitle: "What has changed", hlHint: "The newest first", hlNewest: "Newest", hlSpan: "Period", hlSub: "{n} entries in {days} days", hlSub1: "1 entry in {days} days", hlAllKinds: "All kinds",
   hlProblemsSub: "Checks that got worse", hlNotes: "Notes", hlNotesSub: "Keep an eye on them", hlBack: "Good again", hlBackSub: "By itself or thanks to you", hlStartsSub: "Also after updates", hlFlap: "Changes often", hlFalse: "False alarm", hlBefore: "Before: {level}",
   hlMissing: "{n} older entries are not included here.", hlMissing1: "1 older entry is not included here.", hlConfig: "Changed: {name}", hlDown: "Was off", hlFirst: "First check after", hlAfter: "Afterwards", hlMeasured: "Measured", hlLasted: "Lasted until then", hlNear: "Context",
-  hlOpenHint: "It says there what to do.", hlSame: "The same check in this period", hlNotable: "Stands out", hlAgain: "Became a problem again and again this week", hlLongest: "Longest problem",
+  hlOpenHint: "It says there what to do.", hlSame: "The same check in this period", hlNotable: "Stands out", hlAgain: "Became a problem again and again this week", hlLongest: "Longest problem", hlOldest: "Oldest", hlOpenBackups: "Go to the backups",
 });

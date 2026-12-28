@@ -1,24 +1,17 @@
 // RecorderNewMixin: the recorder in the shared frame (33-worklist.js): who writes the most, and how the database grows.
 // The former page is in 28-storms.js; the tabs of the storage space and the database are in 59-entity-space-new.js and 29-dbhealth-new.js.
 const REC_LEVELS = { storm: "now", integration_share: "soon", no_new_state: "soon", attribute_flood: "soon" };
-const REC_DAYS = 14, REC_MIN_DAYS = 3;
+const REC_DAYS = 14, REC_MIN_DAYS = 3, REC_ENTRIES = 5;
 
 class RecorderNewMixin {
   recorderViewNew() {
-    const r = this.storms, ready = Boolean(r?.available && !r.busy && !this.stormsError), db = this.dbHealth?.available && !this.dbHealth.busy ? this.dbHealth : null;
-    const items = ready ? this.recPoints(r) : [], todo = items.filter(item => item.level !== "good"), bursts = ready ? r.findings.filter(f => f.kind === "event_burst") : [], dbFound = db?.findings || [];
-    const tabs = [
-      { id: "load", label: this.t("rcTabLoad"), count: todo.length, tone: todo.some(item => item.level === "now") ? "red" : todo.length ? "warn" : "" },
-      { id: "costs", label: this.t("rcTabSpace") },
-      { id: "db", label: this.t("dbTitle"), count: dbFound.length, tone: dbFound.some(f => f.level === "problem") ? "red" : dbFound.length ? "warn" : "" },
-      { id: "events", label: this.t("stormTabEvents"), count: bursts.length, tone: bursts.length ? "warn" : "" },
-    ];
-    const tab = this.viewTabOf("recorder", tabs, "load"), page = { id: "recorder", tab, tabs };
-    // The two queries of the recorder run one after the other: the one of the open tab first.
+    const r = this.storms, ready = Boolean(r?.available && !r.busy && !this.stormsError);
+    const items = ready ? this.recPoints(r) : [], todo = items.filter(item => item.level !== "good"), bursts = ready ? r.findings.filter(f => f.kind === "event_burst") : [];
+    const tab = this.viewTabOf("recorder", ["load", "costs", "db", "events"].map(id => ({ id })), "load");
+    this.recEnsure(tab);
+    const page = { id: "recorder", tab, tiles: this.recTiles(ready ? items : null, todo.length, bursts) };
     if (tab === "db") return this.dbViewNew(page);
     if (tab === "costs") return this.spaceViewNew(page);
-    this.ensureStorms();
-    if (r || this.stormsError) this.ensureDbHealth();
     const windows = [[1, "relWindow1"], [7, "relWindow7"], [30, "relWindow30"]].map(([days, key]) => `<button type="button" class="chip ${this.stormsWindow === days ? "active" : ""}" data-storm-window="${days}" aria-pressed="${this.stormsWindow === days}">${this.t(key)}</button>`).join("");
     const state = this.stormsError ? this.notice("err", this.stormsError) : !r ? this.skeleton("stormLoading") : !r.available ? `<p class="factnote">${this.t("relNoRecorder")}</p>` : r.busy ? this.busyLines() : "";
     Object.assign(page, { windows, state, at: this.isoOf(r?.computed_at) || this.loadedAt("storms"), loading: this.stormsLoading, refresh: "data-storm-refresh" });
@@ -41,20 +34,55 @@ class RecorderNewMixin {
       ],
       filters: [
         { name: "entry", label: "rcEntry", all: this.t("rcAllEntries"), options: r.integrations.filter(g => g.entry_id).map(g => [g.entry_id, g.title]) },
-        { name: "hint", label: "stormColHint", all: this.t("rcAllHints"), options: items.some(item => item.suggest) ? [["suggest", this.t("exOnlySug")]] : [] },
+        { name: "kind", multi: true, label: "stormColKinds", all: this.t("stormFilterKind"), options: Object.keys(REC_LEVELS).filter(k => items.some(item => item.kinds.includes(k))).map(k => [k, this.t(`stormKind_${k}`)]) },
+        { name: "hint", label: "stormColHint", all: this.t("rcAllHints"), options: [["suggest", this.t("exOnlySug")], ["unused", this.t("rcNotUsed")]].filter(([k]) => items.some(item => item[k])) },
       ],
-      filterFns: { entry: (item, v) => item.entry === v, hint: item => Boolean(item.suggest) },
-      bulk: "", picking: this.excludeSel.size > 0,
-      note: `${entry ? `<p class="factnote">${this.esc(this.t("rcOnlyEntry", { title: entry.title, shown: n(of), total: n(entry.entities) }))}</p>` : ""}${picked ? this.recExcludeCard(items) : ""}`,
+      filterFns: { entry: (item, v) => item.entry === v, kind: (item, v) => item.kinds.includes(v), hint: (item, v) => Boolean(item[v]) },
+      bulk: shown => this.recSelBar(shown), picking: this.excludeSel.size > 0,
+      note: `${entry ? `<p class="factnote">${this.esc(this.t("rcOnlyEntry", { title: entry.title, shown: n(of), total: n(entry.entities) }))}</p>` : ""}${picked || (!this.excludeSel.size && items.some(item => item.suggest)) ? this.recExcludeCard(items) : ""}`,
       side: `${this.recGrowthCard()}${this.recShareCard(r)}`,
       foot: `${this.keepNote(r)}<details class="howto"><summary>${this.t("rcHow")}</summary><p class="factnote">${this.t("rcHowText", { peak: n(th.storm_peak_rows ?? 3600), day: n(th.storm_rows_per_day ?? 50000), noNew: n(Math.round((th.no_new_state_share ?? 0.8) * 100)), kb: n(Math.round((th.flood_attr_bytes ?? 4096) / 1024)), share: n(th.share_percent ?? 25) })}</p></details>${this.recLeftOut(r)}`,
       exporter: { name: "recorder", header: [this.t("utName"), "ID", this.t("rcPerDay"), this.t("rcPeak"), `${this.t("rcNoNewCol")} (%)`], rows: list => list.map(item => [item.name, item.type === "entity" ? item.id : "", item.perDay ?? "", item.peak ?? "", item.noNew ?? ""]) },
     });
   }
 
+  // The queries of the recorder run one after the other: what the open tile shows first, then the numbers of the others.
+  recEnsure(tab) {
+    const steps = {
+      load: [this.storms || this.stormsError, () => this.ensureStorms()], space: [this.space || this.spaceError, () => this.ensureSpace()],
+      costs: [this.costs || this.costsError, () => this.ensureCosts()], db: [this.dbHealth || this.dbError, () => this.ensureDbHealth()],
+    };
+    for (const id of { costs: ["space", "costs", "load", "db"], db: ["db", "load", "space", "costs"] }[tab] || ["load", "db", "space", "costs"]) {
+      const [there, ask] = steps[id];
+      ask(); // asks only once; an answer that is there stays
+      if (!there) return;
+    }
+  }
+
+  recTiles(items, todo, bursts) {
+    const why = (reply, error) => (error ? "wlTileFails" : reply?.available === false ? "rpnNoRecorder" : "sysReading"), r = this.storms, db = this.dbHealth?.available && !this.dbHealth.busy ? this.dbPoints(this.dbHealth) : null;
+    return [
+      this.wlPointTile({ id: "load", icon: "mdi:pencil-outline", label: this.t("rcTabLoad") }, items, { why: why(r, this.stormsError), more: items ? Math.max(0, (r.entity_count || 0) - items.filter(item => item.type === "entity").length) : 0 }),
+      this.recSpaceTile({ id: "costs", icon: "mdi:harddisk", label: this.t("rcTabSpace") }),
+      this.wlPointTile({ id: "db", icon: "mdi:database-outline", label: this.t("dbTitle") }, db, { why: why(this.dbHealth, this.dbError) }),
+      this.wlPointTile({ id: "events", icon: "mdi:flash-outline", label: this.t("stormTabEvents") }, items ? bursts.map(() => ({ level: "soon" })) : null, { why: why(r, this.stormsError) }),
+    ];
+  }
+
+  // The storage space is no task: its tile says how large the history is and how much of it nobody uses.
+  recSpaceTile(tab) {
+    const s = this.space, { result, whole } = this.spaceKnown(), total = result?.scaled ? (result.states_table || 0) + (result.attrs_table || 0) : 0;
+    if (!total) return { ...tab, n: 0, tone: "mute", value: "–", text: this.t(this.spaceError ? "wlTileFails" : !s ? "sysReading" : s.available === false ? "rpnNoRecorder" : "spNotMeasured") };
+    const seen = this._recDrop; // worked out over all entities, so only once for each answer
+    const drop = seen && seen.s === s && seen.c === this.costs && seen.data === this.data ? seen.drop : whole ? this.spacePoints().filter(x => x.kind === "drop").reduce((sum, x) => sum + (x.bytes || 0), 0) : 0;
+    this._recDrop = { s, c: this.costs, data: this.data, drop };
+    return { ...tab, n: 0, tone: "mute", value: this.formatBytes(total), text: this.t(drop ? "rcSpaceDrop" : "rcSpaceAll", { size: this.formatBytes(drop) }), seg: [["warn", drop], ["mute", Math.max(0, total - drop)]] };
+  }
+
   recEntry(r) { const [id, more] = this.lfList(this.lv.wl_recorder_load?.f?.entry); return (id && !more && r.integrations.find(g => g.entry_id === id)) || null; }
   // The text for configuration.yaml stands with the open point while only this one is picked, or while it is all there is to see.
   recCardInside() { return Boolean(this.wlOpen) && this.excludeSel.has(this.wlOpen) && (this.excludeSel.size === 1 || this.wlAlone()); }
+  recSelBar(shown) { return `<div class="toolbar">${this.selTools("recorder", this.excludeSel.size, "data-ex-clear", this.wlPickAll(shown, item => this.excludeSel.has(item.id), item => this.excludeSel.add(item.id)))}</div>`; }
   recExcludeCard(items) { return this.excludeCard(items.filter(item => item.suggest).map(item => item.id), { only: false, rule: false }); }
 
   recLeftOut(r) {
@@ -83,7 +111,7 @@ class RecorderNewMixin {
     const said = [storm ? this.t("rcLineStorm", { peak: n(peak ?? 0) }) : "", same ? this.t("rcLineNoNew", { share: n(noNew) }) : "", flood ? this.t("rcLineFlood", { kb }) : ""].filter(Boolean);
     const line = this.esc(said.join(", ") || (excluded ? this.t("recorderExcluded") : entry?.title || id)), name = row?.name || items[0]?.name || id;
     return {
-      id, type: "entity", level, icon: "mdi:eye-outline", name, search: `${name} ${id} ${entry?.title || ""}`, line, perDay, peak, noNew, entry: row?.entry_id || "", suggest: info.suggest, box: this.excludeBox(id),
+      id, type: "entity", level, icon: "mdi:eye-outline", name, search: `${name} ${id} ${entry?.title || ""}`, line, perDay, peak, noNew, entry: row?.entry_id || "", suggest: info.suggest, unused: Boolean(row) && !row.used && !items.some(f => f.followers), kinds: items.map(f => f.kind), box: this.excludeBox(id),
       value: n(perDay), unit: this.recShare(r, perDay), viz: () => this.wlBar((100 * perDay) / max, level === "now" ? "red" : level === "soon" ? "warn" : ""),
       object: this.findObject(`entity:${id}`) ? `entity:${id}` : "", menu: () => this.recMenu(id, excluded),
       detail: () => {
@@ -105,7 +133,7 @@ class RecorderNewMixin {
     const n = v => this.formatNumber(v), group = r.integrations.find(g => (f.entry_id ? g.entry_id === f.entry_id : g.title === f.title)), count = group?.entities, object = f.entry_id && this.findObject(`config_entry:${f.entry_id}`) ? `config_entry:${f.entry_id}` : "";
     const filter = f.entry_id ? `data-wl-filter="${this.esc(`entry|${f.entry_id}`)}"` : "";
     return {
-      id: `entry:${f.entry_id || f.title}`, type: "entry", level: "soon", icon: "mdi:puzzle-outline", name: f.title, line: this.esc(count ? this.t("rcEntryLine", { n: n(count), share: n(f.load_share) }) : this.t("rcEntryLoad", { share: n(f.load_share) })), perDay: f.per_day, entry: f.entry_id || "", object,
+      id: `entry:${f.entry_id || f.title}`, type: "entry", level: "soon", kinds: ["integration_share"], icon: "mdi:puzzle-outline", name: f.title, line: this.esc(count ? this.t("rcEntryLine", { n: n(count), share: n(f.load_share) }) : this.t("rcEntryLoad", { share: n(f.load_share) })), perDay: f.per_day, entry: f.entry_id || "", object,
       value: n(f.per_day), unit: this.recShare(r, f.per_day), viz: () => this.wlBar((100 * f.per_day) / max, "warn"),
       menu: () => (filter || object ? this.rowMenuHtml([filter ? ["mdi:format-list-bulleted", "rcShowEntities", filter] : null, object ? ["mdi:information-outline", "decOpenObject", `data-object="${this.esc(object)}"`] : null].filter(Boolean)) : ""),
       detail: () => ({
@@ -118,13 +146,13 @@ class RecorderNewMixin {
 
   recMenu(id, excluded) {
     const key = this.esc(id), object = this.findObject(`entity:${id}`);
-    return this.rowMenuHtml([excluded ? null : ["mdi:database-off-outline", "rcExclude", `data-rec-exclude="${key}"`], ["mdi:content-cut", "rcTrim", `data-rec-trim="${key}"`], object ? ["mdi:information-outline", "decOpenObject", `data-object="entity:${key}"`] : null].filter(Boolean));
+    return this.rowMenuHtml([excluded ? null : ["mdi:database-off-outline", "rcExclude", `data-rec-exclude="${key}"`], ["mdi:content-cut", "rcTrim", `data-rec-trim="${key}"`], ["mdi:information-outline", "openEntity", `data-more-info="${key}"`], object ? ["mdi:open-in-new", "decOpenObject", `data-object="entity:${key}"`] : null].filter(Boolean));
   }
 
   recEvents(r, bursts) {
     const said = bursts.map(f => `<p class="factnote"><span class="pill warn">${this.t("stormKind_event_burst")}</span> ${this.esc(this.stormFindingText(f))}</p>`).join("");
     if (!r.events.length) return `<div class="panel"><div class="emptymsg">${this.t("stormNone")}</div></div>`;
-    return `<div class="panel"><div class="panelhead"><div><h2>${this.t("stormEvents")}</h2><p>${this.t("stormEventsHint")}</p></div></div>${said}${this.stormEventsList(r)}<details class="howto"><summary>${this.t("evWhenTitle")}</summary><p class="factnote">${this.t("evWhen")}</p></details><p class="factnote">${this.t("evFoot")}</p></div>`;
+    return `<div class="panel"><div class="panelhead"><div><h2>${this.t("stormEvents")}</h2><p>${this.t("stormEventsHint")}</p></div></div>${said}${this.stormEventsList(r)}<details class="howto"><summary>${this.t("evWhenTitle")}</summary><p class="factnote">${this.t("evWhen")}</p></details><p class="factnote">${this.t("rcEvFoot", { tab: this.t("rcTabLoad") })}</p></div>`;
   }
 
   // What each day added, from the stored sizes. A day without a size, and the day after it, stay unknown.
@@ -156,11 +184,12 @@ class RecorderNewMixin {
   }
 
   recShareCard(r) {
-    const list = [...r.integrations].sort((a, b) => b.row_share - a.row_share), top = list.slice(0, 5), rest = Math.round(10 * (100 - top.reduce((n, g) => n + g.row_share, 0))) / 10, loud = new Set(r.findings.filter(f => f.kind === "integration_share").map(f => f.entry_id || f.title));
-    if (!top.length) return "";
-    const most = Math.max(top[0].row_share, rest, 0.1), pct = v => `${this.formatNumber(v)} %`;
+    const all = [...r.integrations].sort((a, b) => b.row_share - a.row_share), loud = new Set(r.findings.filter(f => f.kind === "integration_share").map(f => f.entry_id || f.title));
+    if (!all.length) return "";
+    const n = v => this.formatNumber(v), most = Math.max(all[0].row_share, 0.1), list = this.recAllEntries ? all : all.slice(0, REC_ENTRIES);
     this._wlId = "wl_recorder_load"; // the bars show the filter of this list, which is drawn after them
-    return this.wlCard(this.t("rcByEntry"), this.t("rcByEntrySub"), `${top.map(g => this.wlBy(g.title, pct(g.row_share), (100 * g.row_share) / most, loud.has(g.entry_id || g.title) ? "warn" : "", g.entry_id ? `entry|${g.entry_id}` : "")).join("")}${rest >= 0.1 ? this.wlBy(this.t("rcRest"), pct(rest), (100 * rest) / most) : ""}`);
+    const row = g => this.wlBy(g.title, `${n(g.row_share)} %`, (100 * g.row_share) / most, loud.has(g.entry_id || g.title) ? "warn" : "", g.entry_id ? `entry|${g.entry_id}` : "", this.t("rcEntrySays", { n: n(g.entities), day: n(g.per_day), load: n(g.load_share) }));
+    return this.wlCard(this.t("rcByEntry"), this.t("rcByEntrySub"), `${list.map(row).join("")}${this.wlMoreButton("recAllEntries", all.length, REC_ENTRIES)}`);
   }
 
   bindRecorderNew(root) {
@@ -171,7 +200,9 @@ class RecorderNewMixin {
 }
 
 Object.assign(TEXT.de, {
-  rcFigure: "{n} Einträge am Tag", rcTabLoad: "Was schreibt", rcTabSpace: "Speicherplatz", rcTitle: "Was fällt auf?", rcHint: "Neue Einträge pro Tag", rcSub: "{n} neue Einträge in 24 Stunden", rcSubDays: "{n} neue Einträge in {days} Tagen", rcSubTop: "eine Entität allein schreibt {share} %",
+  rcEntrySays: "{n} Entitäten · {day} Einträge am Tag · Last {load} %",
+  rcNotUsed: "Wird nirgends verwendet",
+  rcFigure: "{n} Einträge am Tag", rcSpaceDrop: "{size} ungenutzt", rcSpaceAll: "Verlauf aller Entitäten", rcTabLoad: "Was schreibt", rcTabSpace: "Speicherplatz", rcTitle: "Was fällt auf?", rcHint: "Neue Einträge pro Tag", rcSub: "{n} neue Einträge in 24 Stunden", rcSubDays: "{n} neue Einträge in {days} Tagen", rcSubTop: "eine Entität allein schreibt {share} %",
   rcNow: "Ab {day} Einträgen am Tag oder {hour} in einer Stunde", rcSoon: "Ohne neuen Wert oder großer Anteil", rcGood: "Hier ist nichts zu tun",
   rcPerDay: "Einträge pro Tag", rcPeak: "Stärkste Stunde", rcNoNewCol: "Ohne neuen Wert", rcEntry: "Integration", rcAllEntries: "Alle Integrationen", rcAllHints: "Alle Hinweise", rcExtra: "Zusatzdaten je Eintrag", rcUsedIn: "Verwendet in", rcState: "Verlauf", rcEntries: "{n} Einträge",
   rcOnlyEntry: "Nur {title}: {shown} von {total} Entitäten. Gezeigt werden die, die am meisten schreiben.",
@@ -181,11 +212,13 @@ Object.assign(TEXT.de, {
   rcExclude: "Vom Verlauf ausschließen", rcExcludeHint: "Zeigt dir den Text für die configuration.yaml. Housekeeper ändert die Datei nicht.", rcTrim: "Verlauf kürzen", rcSlower: "Wie oft geschrieben wird, stellst du am Gerät oder in der Integration ein, nicht in Housekeeper.", rcLook: "Zusatzdaten ansehen",
   rcEntryLine: "{n} Entitäten, zusammen {share} % der Last", rcEntryLoad: "{share} % der Last", rcEntryWhat0: "Die Entitäten dieser Integration schreiben zusammen {rows} Einträge am Tag.", rcEntryWhat: "Die {n} Entitäten dieser Integration schreiben zusammen {rows} Einträge am Tag.", rcEntryMeans: "Oft sind es nur wenige Entitäten, die viel schreiben. Sieh dir an, welche es sind.", rcShowEntities: "Entitäten zeigen", rcShowHint: "Zeigt in der Liste nur die Entitäten dieser Integration.",
   rcShareRows: "Anteil an den Einträgen", rcShareLoad: "Mit Zusatzdaten gerechnet", rcFrom: "Auffällig ab",
-  rcGrowth: "So wächst die Datenbank", rcGrowthSub: "Zuwachs pro Tag", rcGrew: "zuletzt {now} mehr am Tag, davor {before}", rcBefore: "vorher üblich", rcNoSize: "keine Größe gespeichert", rcByEntry: "Nach Integration", rcByEntrySub: "Anteil an allen Einträgen, Antippen filtert", rcRest: "Alle übrigen",
+  rcGrowth: "So wächst die Datenbank", rcGrowthSub: "Zuwachs pro Tag", rcGrew: "zuletzt {now} mehr am Tag, davor {before}", rcBefore: "vorher üblich", rcNoSize: "keine Größe gespeichert", rcByEntry: "Nach Integration", rcByEntrySub: "Anteil an allen Einträgen, Antippen filtert", rcRest: "Alle übrigen", rcEvFoot: "Ereignisse kannst du hier nicht ausschließen. Ein Ausschluss wirkt für Entitäten unter „{tab}“.",
   rcHow: "Wie wird das gezählt?", rcHowText: "Ein Eintrag entsteht, wenn sich der Wert oder die Zusatzdaten (Attribute) einer Entität ändern. „Jetzt ansehen“ gilt ab {day} Einträgen am Tag oder {peak} in einer Stunde. „Bei Gelegenheit“ gilt, wenn mindestens {noNew} % ohne neuen Wert sind, jeder Eintrag im Mittel {kb} KB Zusatzdaten hat oder eine Integration mindestens {share} % der Last ausmacht.",
 });
 Object.assign(TEXT.en, {
-  rcFigure: "{n} entries a day", rcTabLoad: "What writes", rcTabSpace: "Storage space", rcTitle: "What stands out?", rcHint: "New entries a day", rcSub: "{n} new entries in 24 hours", rcSubDays: "{n} new entries in {days} days", rcSubTop: "one entity alone writes {share} %",
+  rcEntrySays: "{n} entities · {day} entries a day · load {load} %",
+  rcNotUsed: "Not used anywhere",
+  rcFigure: "{n} entries a day", rcSpaceDrop: "{size} unused", rcSpaceAll: "History of all entities", rcTabLoad: "What writes", rcTabSpace: "Storage space", rcTitle: "What stands out?", rcHint: "New entries a day", rcSub: "{n} new entries in 24 hours", rcSubDays: "{n} new entries in {days} days", rcSubTop: "one entity alone writes {share} %",
   rcNow: "From {day} entries a day or {hour} in one hour", rcSoon: "Without a new value, or a large share", rcGood: "Nothing to do here",
   rcPerDay: "Entries a day", rcPeak: "Busiest hour", rcNoNewCol: "Without a new value", rcEntry: "Integration", rcAllEntries: "All integrations", rcAllHints: "All hints", rcExtra: "Extra data per entry", rcUsedIn: "Used in", rcState: "History", rcEntries: "{n} entries",
   rcOnlyEntry: "Only {title}: {shown} of {total} entities. Listed are the ones that write the most.",
@@ -195,6 +228,6 @@ Object.assign(TEXT.en, {
   rcExclude: "Exclude from the history", rcExcludeHint: "Shows you the text for configuration.yaml. Housekeeper does not change the file.", rcTrim: "Trim the history", rcSlower: "How often it writes is set on the device or in the integration, not in Housekeeper.", rcLook: "Look at the extra data",
   rcEntryLine: "{n} entities, {share} % of the load together", rcEntryLoad: "{share} % of the load", rcEntryWhat0: "The entities of this integration write {rows} entries a day together.", rcEntryWhat: "The {n} entities of this integration write {rows} entries a day together.", rcEntryMeans: "Often only a few entities write a lot. Look at which ones they are.", rcShowEntities: "Show entities", rcShowHint: "Shows only the entities of this integration in the list.",
   rcShareRows: "Share of the entries", rcShareLoad: "Counting the extra data", rcFrom: "Stands out from",
-  rcGrowth: "How the database grows", rcGrowthSub: "Added per day", rcGrew: "lately {now} more a day, {before} before", rcBefore: "usual before", rcNoSize: "no size stored", rcByEntry: "By integration", rcByEntrySub: "Share of all entries, tap to filter", rcRest: "All others",
+  rcGrowth: "How the database grows", rcGrowthSub: "Added per day", rcGrew: "lately {now} more a day, {before} before", rcBefore: "usual before", rcNoSize: "no size stored", rcByEntry: "By integration", rcByEntrySub: "Share of all entries, tap to filter", rcRest: "All others", rcEvFoot: "Events cannot be excluded here. An exclusion works for entities under “{tab}”.",
   rcHow: "How is this counted?", rcHowText: "An entry is written when the value or the extra data (attributes) of an entity change. “Look now” applies from {day} entries a day or {peak} in one hour. “When you get to it” applies when at least {noNew} % are without a new value, each entry carries {kb} KB of extra data on average, or one integration makes up at least {share} % of the load.",
 });

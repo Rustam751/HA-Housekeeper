@@ -143,6 +143,7 @@ class BatteryTypeMixin {
       this.batteryTrend = { ...this.batteryTrend, replaced: (this.batteryTrend.replaced || []).filter(r => !(r.entity_id === entityId && r.day <= day)) };
       if (this.data) { this.data.notes = reply.notes; this.data.reminders = reply.reminders; }
       this.btMessage = action === "enter" ? (reply.reminders_updated ? this.t("btReplDoneRem", { count: reply.reminders_updated }) : this.t("btReplDone")) : "";
+      this._btDone = this.btMessage; // what worked is told, not reported as an error
     } catch (err) { this.btMessage = this.t("btReplFailed", { detail: this.errText(err) }); }
     this.render();
   }

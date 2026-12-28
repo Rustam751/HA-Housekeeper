@@ -25,15 +25,18 @@ class RunsNewMixin {
         { key: "runs", label: "runsColRuns", dir: "desc", get: item => item.row.runs },
         { key: "errors", label: "runsColErrors", dir: "desc", get: item => item.row.errors },
         { key: "duration", label: "runsColDuration", dir: "desc", get: item => item.run?.mean_ms ?? null },
+        { key: "conditions", label: "runsColConditions", dir: "desc", get: item => item.run?.conditions ?? null },
+        { key: "quality", label: "rwQuality", dir: "desc", get: item => item.poor },
       ],
       filters: [
         { name: "state", label: "sysColState", all: this.t("ovFilterState"), options: [["on", this.t("ovStateOn")], ["off", this.t("ovStateOff")]] },
-        { name: "runs", label: "runsColRuns", all: this.t("ovFilterRuns"), options: [["errors", this.t("ovRunsErrors")], ["never", this.t("rwNone")]] },
+        { name: "runs", label: "runsColRuns", all: this.t("ovFilterRuns"), options: [["errors", this.t("ovRunsErrors")], ["never_ok", this.t("dr_never_ok")], ["never", this.t("rwNone")]] },
+        { name: "hint", multi: true, label: "rwBetter", all: this.t("rwAllHints"), options: this.runHints(items).map(([key]) => [key, this.runHintName(key)]) },
       ],
-      filterFns: { state: (item, v) => on(item) === (v === "on"), runs: (item, v) => (v === "errors" ? item.row.errors > 0 : item.row.runs === 0) },
-      exporter: { name: "automations", header: [this.t("utName"), "ID", this.t("sysColState"), this.t("runsColRuns"), this.t("runsColErrors"), ...DIM_ORDER.map(id => this.t(`dim_${id}`))], rows: list => list.map(({ row: o }) => [o.name, o.entity_id, o.status || "", o.runs ?? "", o.errors ?? "", ...DIM_ORDER.map(id => this.t(`ql_${o.dimensions[id].level}`))]) },
+      filterFns: { state: (item, v) => on(item) === (v === "on"), runs: (item, v) => (v === "errors" ? item.row.errors > 0 : v === "never_ok" ? item.neverOk : item.row.runs === 0), hint: (item, v) => item.hints.includes(v) },
+      exporter: { name: "automations", header: [this.t("utName"), "ID", this.t("sysColState"), this.t("runsColRuns"), this.t("runsColErrors"), this.t("runsColConditions"), `${this.t("runsColDuration")} (ms)`, ...DIM_ORDER.map(id => this.t(`dim_${id}`)), this.t("rwBetter")], rows: list => list.map(({ row: o, run, hints }) => [o.name, o.entity_id, o.status || "", o.runs ?? "", o.errors ?? "", run?.conditions ?? "", run?.mean_ms ?? "", ...DIM_ORDER.map(id => this.t(`ql_${o.dimensions[id].level}`)), hints.map(key => this.runHintName(key)).join("; ")]) },
       side: state ? "" : `${this.runErrorCard(items)}${this.runImproveCard(items)}`,
-      foot: state ? "" : `<p class="factnote">${this.esc(`${this.t("runsSince", { date: this.formatDate(r.since) })} ${this.excludedText(r.excluded)}`.trim())}</p>${this.howCounted("runsFootnote", this.runsLimits(r))}`,
+      foot: state ? "" : `${items.some(item => item.run?.lower_bound) ? `<p class="factnote">${this.t("rwPlus")}</p>` : ""}<p class="factnote">${this.esc(`${this.t("runsSince", { date: this.formatDate(r.since) })} ${this.excludedText(r.excluded)}`.trim())}</p>${this.howCounted("runsFootnote", this.runsLimits(r))}`,
       below: state ? "" : this.conflictsPanel(r),
     });
   }
@@ -59,6 +62,8 @@ class RunsNewMixin {
     const reason = badDim ? this.esc(row.dimensions[badDim].reasons.map(x => this.dimReason(x)).join(" · ")) : "", n = v => this.formatNumber(v);
     const line = off ? this.t("rwOff") : finding ? this.runFindingText(finding) : badDim ? reason : idle ? this.t("rwIdle") : row.runs === null ? this.t("rwRunsUnknown") : !row.runs ? this.t("rwNoneYet") : row.errors ? this.t("rwSomeErrors", { n: n(row.errors), m: n(row.runs) }) : this.t("rwAllFine");
     return {
+      hints: [...dims.filter(id => row.dimensions[id].level === "info").flatMap(id => row.dimensions[id].reasons.map(x => x.key)), ...(run?.findings || []).filter(f => f.level === "info").map(f => f.kind)], neverOk: (run?.findings || []).some(f => f.kind === "never_ok"),
+      poor: dims.reduce((sum, id) => sum + ({ red: 100, warn: 10, info: 1 }[row.dimensions[id].level] || 0), 0),
       id: row.entity_id, row, run, level, icon: "mdi:robot-outline", name: row.name, search: `${row.name} ${row.entity_id}`, line, ...(off ? { pill: this.t("ovStateOff"), tone: "mute" } : {}),
       value: row.runs === null ? "–" : row.errors ? this.t("rwOf", { n: n(row.errors), m: `${n(row.runs)}${run?.lower_bound ? "+" : ""}` }) : `${n(row.runs)}${run?.lower_bound ? "+" : ""}`, unit: row.errors ? this.t("rwWithError") : this.t(row.runs === 1 ? "rwRun" : "rwRuns"),
       viz: () => this.runBoxes(row, run), menu: () => this.runMenu(row), object: `automation:${row.entity_id}`, detail: () => this.runDetail({ row, run, level, off, found, badDim, idle, line, reason }),
@@ -72,13 +77,14 @@ class RunsNewMixin {
     const means = !bad ? "" : found.length ? found.map(x => this.t(`rfHint_${x.kind}`)) : badDim ? this.t(`rwMeans_${badDim}`) : idle ? this.t("rwMeansIdle") : "";
     const words = dim => (dim.reasons.length ? dim.reasons.map(x => this.dimReason(x)).join(" · ") : this.t(`ql_${dim.level}`));
     const checks = DIM_ORDER.filter(id => row.dimensions[id]).map(id => { const dim = row.dimensions[id], poor = dim.level === "red" || dim.level === "warn"; return `<dt>${this.t(`dim_${id}`)}</dt><dd${poor ? ' class="bad"' : ""}>${this.esc(words(dim))}</dd>`; }).join("");
+    const notes = (run?.findings || []).filter(x => x.level === "info").map(x => this.runFindingText(x)).filter(Boolean), lower = run?.lower_bound;
     const days = run?.errors_per_day && run.runs ? this.runDayRows(run) : null, chart = days ? this.fxRuns({ days }) : null;
     return {
       what, means, figure: [row.errors ? this.t("fxRunsSum", { n: this.formatNumber(row.errors), m: this.formatNumber(row.runs) }) : row.runs === null ? "" : `${this.formatNumber(row.runs)} ${this.t(row.runs === 1 ? "rwRun" : "rwRuns")}`].join(""),
       actionHtml: f ? `${this.fxDo({}, f)}<p class="factnote">${this.t("rwSamePoint")}</p>` : bad && path ? `<div class="fxdo"><button type="button" class="btn primary" data-ha-path="${this.esc(path)}">${this.t("rwOpen")}</button><p>${this.t("rwOpenHint")}</p></div>` : "",
       chart: chart ? `<div class="fxev"><h3>${chart[0]}</h3><p>${this.esc(chart[1])}</p>${chart[2]}</div>` : "",
-      facts: run ? [[this.t("runsColConditions"), run.conditions ? this.formatNumber(run.conditions) : ""], [this.t("runsColDuration"), run.mean_ms ? `${this.runsDuration(run.mean_ms)} / ${this.runsDuration(run.max_ms)}` : ""]] : [],
-      extra: `<div class="fxq"><h3>${this.t("rwChecks")}</h3><dl class="wlfacts">${checks}</dl></div>`,
+      facts: run ? [[this.t("runsColRuns"), lower ? `${this.formatNumber(run.runs)}+, ${this.t("runsLowerBound")}` : ""], [this.t("runsColConditions"), run.conditions ? this.formatNumber(run.conditions) : ""], [this.t("runsColDuration"), run.mean_ms ? `${this.runsDuration(run.mean_ms)} / ${this.runsDuration(run.max_ms)}` : ""]] : [],
+      extra: `${notes.length ? `<div class="fxq"><h3>${this.t("rwNotes")}</h3>${notes.map(text => `<p>${text}</p>`).join("")}</div>` : ""}<div class="fxq"><h3>${this.t("rwChecks")}</h3><dl class="wlfacts">${checks}</dl></div>`,
     };
   }
 
@@ -116,17 +122,25 @@ class RunsNewMixin {
     return this.wlCard(this.t("rwPerDayTitle"), "", `<div class="ovcbody">${figure}<div class="wlcols" role="img" aria-label="${this.esc(label)}">${cols}</div><p class="wlkeys">${parts.map(p => `<span><i class="${p.cls}"></i>${this.esc(p.name)}</span>`).join("")}</p></div>`);
   }
 
-  // Remarks that do not disturb: each with the automations it is about.
-  runImproveCard(items) {
+  // Remarks that do not disturb: each with the automations it is about, the most frequent first.
+  runHints(items) {
     const counts = new Map();
-    for (const { row } of items) for (const id of DIM_ORDER) if (row.dimensions[id]?.level === "info") for (const x of row.dimensions[id].reasons) counts.set(x.key, [...(counts.get(x.key) || []), row.name]);
-    const list = [...counts].filter(([key]) => TEXT.en[`dr_${key}`] && !/\{/.test(TEXT.en[`dr_${key}`])).sort((a, b) => b[1].length - a[1].length).slice(0, 4);
+    for (const item of items) for (const key of new Set(item.hints)) counts.set(key, (counts.get(key) || 0) + 1);
+    return [...counts].filter(([key]) => TEXT.en[`dr_${key}`] || RUN_FINDINGS[key]).sort((a, b) => b[1] - a[1]);
+  }
+  runHintName(key) { return TEXT.en[`dr_${key}`] ? this.t(`dr_${key}`).replace(/\{[^}]*\}\s*/g, "").trim() : this.t(RUN_FINDINGS[key][0]); }
+
+  // A tap narrows the list to the automations of one remark.
+  runImproveCard(items) {
+    const list = this.runHints(items);
     if (!list.length) return "";
-    return this.wlCard(this.t("rwBetter"), this.t("rwBetterSub"), list.map(([key, names]) => `<div class="wlhint"><strong>${this.t(`dr_${key}`)}: ${this.formatNumber(names.length)}</strong><small>${this.esc(names.slice(0, 3).join(", "))}${names.length > 3 ? ", …" : ""}</small></div>`).join(""));
+    this._wlId = "wl_runs_automations"; // the bars show the filter of this list, which is drawn after them
+    return this.wlCard(this.t("rwBetter"), this.t("rwBetterSub"), list.map(([key, n]) => this.wlBy(this.runHintName(key), this.formatNumber(n), (100 * n) / list[0][1], "", `hint|${key}`)).join(""));
   }
 }
 
 Object.assign(TEXT.de, {
+  rwNotes: "Gut zu wissen", rwPlus: "„+“ heißt mindestens: Der Speicher für die Ablaufverfolgung war voll, Läufe können fehlen.",
   rwTitle: "Wie laufen sie?", rwHint: "Letzte 7 Tage. Jedes Kästchen ist ein Lauf, × heißt Fehler", rwRefreshHint: "Startet einen neuen Scan und zählt danach die Läufe neu, damit diese Seite und die Befunde zusammenpassen.",
   rwSub: "{n} Automationen", rwSub1: "1 Automation", rwSubBad: "{n} davon brauchen dich jetzt", rwSubBad1: "eine davon braucht dich jetzt", rwSubFine: "keine braucht dich jetzt",
   rwNow: "Scheitert oder zeigt ins Leere", rwSoon: "Kein Lauf oder ein Schwachpunkt", rwGood: "Hier ist nichts zu tun", rwNone: "Kein Lauf in 7 Tagen",
@@ -134,9 +148,10 @@ Object.assign(TEXT.de, {
   rwSamePoint: "Das ist derselbe Punkt wie unter „Befunde“. Was du hier entscheidest, gilt auch dort.", rwOpen: "In Home Assistant öffnen", rwOpenHint: "Öffnet die Automation in Home Assistant. Housekeeper ändert nichts.", rwChecks: "Sieben Prüfungen",
   rwMeansIdle: "Kaputt geht dadurch nichts. Vielleicht läuft sie nur selten oder nur zu einer Jahreszeit. Wenn nicht, sieh dir den Auslöser an.",
   rwMeans_integrity: "Ein Teil der Automation zeigt auf etwas, das fehlt oder gerade nicht erreichbar ist. Dieser Teil bewirkt nichts.", rwMeans_reliability: "Die Automation tut nicht immer, was sie soll.", rwMeans_effectiveness: "Sie läuft, erreicht aber dein Ziel nicht jedes Mal.", rwMeans_maintainability: "Sie funktioniert, ist später aber schwer zu ändern.", rwMeans_restart_safety: "Startet Home Assistant mitten im Lauf neu, wird der Rest nicht mehr ausgeführt.", rwMeans_efficiency: "Sie startet oft, ohne etwas zu bewirken.", rwMeans_conflicts: "Eine andere Automation schaltet vielleicht dasselbe Gerät anders. Einzelheiten stehen unter der Liste.",
-  rwPerDayTitle: "Fehler pro Tag", rwErrors: "{n} Fehler", rwErrors1: "1 Fehler", rwOfRuns: "bei {n} Läufen in 7 Tagen", rwRest: "Übrige", rwBetter: "Ließe sich verbessern", rwBetterSub: "Stört den Betrieb nicht",
+  rwPerDayTitle: "Fehler pro Tag", rwErrors: "{n} Fehler", rwErrors1: "1 Fehler", rwOfRuns: "bei {n} Läufen in 7 Tagen", rwRest: "Übrige", rwBetter: "Ließe sich verbessern", rwBetterSub: "Stört den Betrieb nicht. Antippen zeigt die Automationen", rwAllHints: "Alle Hinweise", rwQuality: "Schwachpunkte",
 });
 Object.assign(TEXT.en, {
+  rwNotes: "Good to know", rwPlus: "“+” means at least: the storage for traces was full, runs may be missing.",
   rwTitle: "How do they run?", rwHint: "Last 7 days. Each box is a run, × means an error", rwRefreshHint: "Starts a new scan and counts the runs again afterwards, so this page and the findings match.",
   rwSub: "{n} automations", rwSub1: "1 automation", rwSubBad: "{n} of them need you now", rwSubBad1: "one of them needs you now", rwSubFine: "none needs you now",
   rwNow: "Fails or points to nothing", rwSoon: "No run or a weak spot", rwGood: "Nothing to do here", rwNone: "No run in 7 days",
@@ -144,5 +159,5 @@ Object.assign(TEXT.en, {
   rwSamePoint: "This is the same point as under “Findings”. What you decide here counts there too.", rwOpen: "Open in Home Assistant", rwOpenHint: "Opens the automation in Home Assistant. Housekeeper changes nothing.", rwChecks: "Seven checks",
   rwMeansIdle: "Nothing breaks because of this. Maybe it runs only rarely or only in one season. If not, look at its trigger.",
   rwMeans_integrity: "A part of the automation points to something that is missing or cannot be reached. That part has no effect.", rwMeans_reliability: "The automation does not always do what it should.", rwMeans_effectiveness: "It runs, but does not reach your goal every time.", rwMeans_maintainability: "It works, but will be hard to change later.", rwMeans_restart_safety: "If Home Assistant restarts in the middle of a run, the rest is not carried out.", rwMeans_efficiency: "It starts often without any effect.", rwMeans_conflicts: "Another automation may switch the same device differently. The details are below the list.",
-  rwPerDayTitle: "Errors per day", rwErrors: "{n} errors", rwErrors1: "1 error", rwOfRuns: "in {n} runs in 7 days", rwRest: "Others", rwBetter: "Could be improved", rwBetterSub: "Does not disturb",
+  rwPerDayTitle: "Errors per day", rwErrors: "{n} errors", rwErrors1: "1 error", rwOfRuns: "in {n} runs in 7 days", rwRest: "Others", rwBetter: "Could be improved", rwBetterSub: "Does not disturb. Tap to see the automations", rwAllHints: "All remarks", rwQuality: "Weak spots",
 });

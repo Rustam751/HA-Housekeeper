@@ -9,9 +9,6 @@ const DB_BARS = 6; // bars of one finding on screen, the others fold away
 
 class DbHealthNewMixin {
   dbViewNew(page) {
-    // One query of the recorder after the other: this tab first, then the numbers of the first tab.
-    this.ensureDbHealth();
-    if (this.dbHealth || this.dbError) this.ensureStorms();
     const r = this.dbHealth, error = this.dbError ? this.notice("err", this.dbError) : "";
     const state = !r ? error || this.skeleton("dbLoading") : !r.available ? `<p class="factnote">${this.t("relNoRecorder")}</p>` : r.busy ? this.busyLines() : "";
     Object.assign(page, { at: this.isoOf(r?.computed_at), loading: this.dbLoading, refresh: "data-db-refresh" });

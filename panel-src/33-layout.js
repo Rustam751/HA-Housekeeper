@@ -78,7 +78,8 @@ class LayoutMixin {
     if (!view || !id) return;
     if (again && view === "components" && this.viewTab?.components === id && !this.isClassic()) id = "todo";
     (this.viewTab ||= {})[view] = id;
-    if (view === "cleanup") { this.dropCleanupLabel(); this.cleanupSel = new Set(); if (this.lv?.cleanup) this.lv.cleanup.f = {}; this.pages = {}; }
+    if (view === "cleanup") { this.wlOpen = ""; this.dropCleanupLabel(); this.cleanupSel = new Set(); this.cleanupAsked = new Set(); if (this.lv?.cleanup) this.lv.cleanup.f = {}; this.pages = {}; }
+    if (view === "repair") this.wlOpen = "";
     if (view === "unreferenced") { this.unrefTab = id; this.retryOrphanLast(); this.pages = {}; }
     this.render();
   }

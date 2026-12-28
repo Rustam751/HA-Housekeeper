@@ -7,13 +7,13 @@ class DataflowNewMixin {
     const st = this.sysEnsure("dataflow"), r = st.data, page = { id: "dataflow", at: st.at, loading: st.loading, refresh: 'data-sys-refresh="dataflow"' };
     this.accOldTabs();
     const names = { sys: "accTabSys", apps: "accAppsTitle", inbound: "accInTitle" };
-    if (st.error || !r) return this.worklist({ ...page, tabs: [{ id: "sys", label: this.t(names.sys) }], tab: "sys", items: [], state: st.error ? this.notice("err", st.error) : this.skeleton("accLoading") });
-    const lists = { sys: this.accEntryPoints(r), ...(r.apps_available ? { apps: this.accAppPoints(r) } : {}), inbound: this.accWayPoints(r) };
-    const tabs = Object.entries(lists).map(([id, items]) => { const due = items.filter(item => item.level !== "good"); return { id, label: this.t(names[id]), count: due.length, tone: due.some(item => item.level === "now") ? "red" : due.length ? "warn" : "" }; });
+    const icons = { sys: "mdi:puzzle-outline", apps: "mdi:apps", inbound: "mdi:web" }, tiles = (lists, why) => Object.entries(lists).map(([id, items]) => this.wlPointTile({ id, icon: icons[id], label: this.t(names[id]) }, items, { why }));
+    if (st.error || !r) { const none = { sys: null, apps: null, inbound: null }; return this.worklist({ ...page, tiles: tiles(none, st.error ? "wlTileFails" : "sysReading"), tab: this.viewTabOf("dataflow", Object.keys(none).map(id => ({ id })), "sys"), items: [], state: st.error ? this.notice("err", st.error) : this.skeleton("accLoading") }); }
+    const lists = { sys: this.accEntryPoints(r), ...(r.apps_available ? { apps: this.accAppPoints(r) } : {}), inbound: this.accWayPoints(r) }, tabs = tiles(lists);
     const tab = this.viewTabOf("dataflow", tabs, "sys"), items = lists[tab], inbound = tab === "inbound";
     this._wlId = `wl_dataflow_${tab}`; // the bars show the filter of this list, which is drawn after them
     return this.worklist({
-      ...page, tabs, tab, items, sub: this.t("accSub", { n: this.formatNumber(lists.sys.length), out: this.formatNumber(lists.sys.filter(item => item.out).length) }),
+      ...page, tiles: tabs, tab, items, sub: this.t("accSub", { n: this.formatNumber(lists.sys.length), out: this.formatNumber(lists.sys.filter(item => item.out).length) }),
       title: this.t(inbound ? "accWaysTitle" : "accChanged"), hint: this.t(inbound ? "accWaysHint" : tab === "apps" ? "accAppsHint" : "accEntriesHint"), empty: this.t(inbound ? "accInNone" : tab === "apps" ? "accNoneApps" : "wlNothing"),
       levels: inbound ? { now: this.t("accLvUnsafe"), soon: this.t("accLvOpen"), good: this.t("accLvSetUp") } : { now: this.t("accLvNow"), soon: this.t(tab === "apps" ? "accLvSoonApp" : "accLvSoon"), good: this.t("accLvGood") },
       ...this[{ sys: "accSysOptions", apps: "accAppOptions", inbound: "accWayOptions" }[tab]](items, r),

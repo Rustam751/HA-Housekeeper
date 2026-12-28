@@ -1,6 +1,7 @@
 // EntitySpaceNewMixin: the tab "Storage space" of the recorder in the shared frame (33-worklist.js): who takes the space of the
 // history, and what can be left out. The measurement itself and its page in the former form are in 59-entity-space.js.
 const SPACE_KINDS = ["drop", "attrs", "rest", "out"], SPACE_TONE = { drop: "warn", attrs: "mute", rest: "mute", out: "ok" };
+const SPACE_KEYS = 5;
 const SPACE_EXTRA_BYTES = 20 * 1048576; // from here on extra data is worth a look of its own
 
 class EntitySpaceNewMixin {
@@ -73,9 +74,9 @@ class EntitySpaceNewMixin {
     if (st.loading) return frame(`<p>${this.t("spaceAttrsLoading")}</p>`);
     if (!d) return frame(`<p>${this.esc(st.message || "")}</p><p><button type="button" class="link" data-space-attrs="${this.esc(x.id)}">${this.t("spAgain")}</button></p>`);
     if (!d.found || !d.read) return frame(`<p>${this.t("spaceAttrsNone")}</p>`);
-    const top = d.keys.slice(0, 5), pct = v => `${this.formatNumber(Math.round(v * 1000) / 10)} %`, scale = split ? x.attrs_bytes : 0;
+    const top = this.spaceAllKeys ? d.keys : d.keys.slice(0, SPACE_KEYS), rest = d.rest?.keys && d.rest.chars && top.length === d.keys.length ? d.rest : null, pct = v => `${this.formatNumber(Math.round(v * 1000) / 10)} %`, scale = split ? x.attrs_bytes : 0;
     const bars = top.map(k => this.wlBy(k.key, `${scale ? this.formatBytes(Math.round(k.share * scale)) : pct(k.share)}${k.driver ? ` · ${this.t("spChanging")}` : ""}`, 100 * k.share, k.driver ? "warn" : "")).join("");
-    return frame(`${bars}${d.read < d.total ? `<p class="factnote">${this.esc(this.t("spaceAttrsNewest", { read: this.formatNumber(d.read), total: this.formatNumber(d.total) }))}</p>` : ""}${top.some(k => k.driver) ? `<p class="factnote">${this.t("spChangingHint")}</p>` : ""}`);
+    return frame(`${bars}${this.wlMoreButton("spaceAllKeys", d.keys.length, SPACE_KEYS)}${rest ? `<p class="factnote">${this.t("spaceAttrsRest", { n: this.formatNumber(rest.keys), pct: this.formatNumber(Math.round((1000 * rest.chars) / (d.chars || 1)) / 10) })}</p>` : ""}${d.read < d.total ? `<p class="factnote">${this.esc(this.t("spaceAttrsNewest", { read: this.formatNumber(d.read), total: this.formatNumber(d.total) }))}</p>` : ""}${top.some(k => k.driver) ? `<p class="factnote">${this.t("spChangingHint")}</p>` : ""}`);
   }
 
   // Over the list: how the measurement stands, and the button that starts it.
@@ -91,12 +92,7 @@ class EntitySpaceNewMixin {
   }
 
   spaceViewNew(page) {
-    // One query of the recorder after the other: this tab first, then the numbers of the other tabs.
-    this.ensureSpace();
     const s = this.space, c = this.costs, ready = Boolean(c?.available && !c.busy), { result: r, list, whole } = this.spaceKnown();
-    if (s || this.spaceError) this.ensureCosts();
-    if (c || this.costsError) this.ensureStorms();
-    if ((c || this.costsError) && (this.storms || this.stormsError)) this.ensureDbHealth();
     Object.assign(page, { at: r ? this.isoOf(r.computed_at) : this.isoOf(c?.computed_at), loading: Boolean(s?.running) || (!r && this.costsLoading), refresh: r ? "data-space-start" : s ? "data-costs-load data-refresh" : "data-space-load", refreshHint: r ? this.t("spRefreshHint") : "" });
     const off = s?.available === false || c?.available === false, waiting = !(s || this.spaceError) || (!list && !c && !this.costsError);
     const state = off ? `<div class="emptymsg"><ha-icon icon="mdi:database-off-outline"></ha-icon>${this.t("recorderUnavailable")}</div>` : waiting ? this.skeleton("recorderLoading") : list || ready ? "" : c?.busy ? `<p class="factnote">${this.t("relBusy")}</p>` : `${[this.spaceError, this.costsError].filter(Boolean).map(e => this.notice("err", e)).join("")}`;
@@ -108,12 +104,12 @@ class EntitySpaceNewMixin {
     return this.worklist({
       ...page, items, title: this.t("spTitle"), hint: this.t(list ? "spHint" : "spHintRows"), groupLabel: "sortImpact", groupTone: Object.fromEntries(SPACE_KINDS.map(k => [has(k), SPACE_TONE[k]])), exportId: "reccost",
       sub: !list ? this.t("spSubRows", { n: n(c.total_states || 0) }) : total && whole && sum(of("drop")) ? this.t("spSubDrop", { size: size(total), drop: space }) : total ? this.t("spSub", { size: size(total) }) : "",
-      cells: kinds.map(k => ({ n: of(k).length, name: has(k), sub: !whole || (of(k).length && of(k).every(x => x.bytes === null)) ? this.t(`spSub_${k}`) : this.t(k === "out" ? "spStill" : "spTogether", { size: size(sum(of(k))) }), tone: SPACE_TONE[k], filter: `kind|${k}` })),
+      say: Object.fromEntries(kinds.map(k => [has(k), !whole || (of(k).length && of(k).every(x => x.bytes === null)) ? this.t(`spSub_${k}`) : this.t(k === "out" ? "spStill" : "spTogether", { size: size(sum(of(k))) })])),
       axis: this.wlCols([[this.t(list ? "spaceColSize" : "spStored")], [this.t("spDay")], [this.t("spUsed")]]).axis,
       sorts: [...(list ? [{ key: "bytes", label: "spaceColSize", dir: "desc", get: x => x.bytes }] : []), { key: "rows", label: "spStored", dir: "desc", get: x => x.rows }, { key: "day", label: "spDay", dir: "desc", get: x => x.day }],
       filters: [{ name: "kind", label: "recorderColMark", all: this.t("recorderFilterAll"), options: kinds.filter(k => of(k).length).map(k => [k, has(k)]) }, { name: "entry", label: "rcEntry", all: this.t("rcAllEntries"), options: all }],
       filterFns: { kind: (x, v) => x.kind === v, entry: (x, v) => x.entry === v },
-      bulk: "", picking: this.excludeSel.size > 0, note: `${this.spaceState()}${this.excludeSel.size && !this.recCardInside() ? this.recExcludeCard(items) : ""}`,
+      bulk: shown => this.recSelBar(shown), picking: this.excludeSel.size > 0, note: `${this.spaceState()}${(this.excludeSel.size ? !this.recCardInside() : of("drop").length) ? this.recExcludeCard(items) : ""}`,
       side: `${entries}${this.spaceStatsCard()}`, foot: this.spaceFoot(list, whole),
     });
   }

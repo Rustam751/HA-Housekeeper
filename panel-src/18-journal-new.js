@@ -57,12 +57,12 @@ class JournalNewMixin {
       ],
       filterFns: { step: (item, v) => item.step === v, kind: (item, v) => item.kinds.includes(v), status: (item, v) => item.status === v, follow: (item, v) => item.follow === v, origin: (item, v) => (v === "panel" ? item.plan.via !== "mcp" : v === "ai" ? item.plan.via === "mcp" : this.aiProposal(item.plan)) },
       sorts: [{ key: "date", label: "journalColDate", dir: "desc", get: item => item.date }, { key: "count", label: "jrnCount", dir: "desc", get: item => item.count }],
-      picking: picked > 0, bulk: free.size ? () => this.planBar(picked, num) : undefined,
+      picking: picked > 0, bulk: free.size ? shown => this.planBar(picked, num, shown) : undefined,
     });
   }
 
-  planBar(picked, num) {
-    const all = this.selTools("journal", picked, "data-merge-clear");
+  planBar(picked, num, shown) {
+    const all = this.selTools("journal", picked, "data-merge-clear", this.wlPickAll(shown, item => this.mergeSel?.has(item.id), item => (this.mergeSel ||= new Set()).add(item.id)));
     return `<div class="toolbar${picked ? "" : " nosel"}">${all}<span class="toolgap"></span>${picked ? `<button type="button" class="btn" data-merge ${picked >= 2 && picked <= 10 && !this.cleanupBusy ? "" : "disabled"}${picked > 10 ? ` title="${this.esc(this.t("mergeTooMany"))}"` : ""}>${this.t("mergeButton", { count: num(picked) })}</button><button type="button" class="btn dangersoft" data-merge-delete ${this.cleanupBusy ? "disabled" : ""}>${this.t("deleteSelectedPlans", { count: num(picked) })}</button>` : `<small class="u-dim">${this.t("jrnPick")}</small>`}</div>`;
   }
 

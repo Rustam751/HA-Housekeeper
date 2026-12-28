@@ -9,9 +9,9 @@ class MaintenanceNewMixin {
   maintenanceViewNew(tabs, goals) {
     const tab = this.viewTabOf("maintenance", tabs, "backup"), b = this.backup, points = b?.available ? this.bhPoints(b) : [];
     const updates = this.preflight ? this.mtuPoints(this.preflight) : [], blueprints = this.blueprints?.domains ? this.mtbPoints() : [];
-    // Each tab counts the points to look at, not what is behind them.
-    const lists = { backup: points, updates, blueprints }, open = t => lists[t.id].filter(item => item.level !== "good").length, tone = t => (lists[t.id].some(item => item.level === "now") ? "red" : "warn");
-    const page = { id: "maintenance", tab, tabs: tabs.map(t => ({ id: t.id, label: t.label, count: open(t), tone: open(t) ? tone(t) : "" })) };
+    // Each tile counts the points to look at, not what is behind them.
+    const lists = { backup: b?.available ? points : null, updates: this.preflight ? updates : null, blueprints: this.blueprints?.domains ? blueprints : null }, fails = { backup: this.backupError || b?.available === false, updates: this.preflightError, blueprints: this.blueprintsError };
+    const page = { id: "maintenance", tab, tiles: tabs.map(t => this.wlPointTile({ id: t.id, icon: t.icon, label: t.label }, lists[t.id], { why: fails[t.id] ? "wlTileFails" : "sysReading", more: t.id === "blueprints" && this.blueprints?.domains ? this.mtbMore(blueprints) : 0 })) };
     if (tab !== "backup") return tab === "updates" ? this.mtUpdates(page, goals, updates) : this.mtBlueprints(page, goals, blueprints);
     const state = this.backupError ? this.notice("err", this.backupError) : !b ? this.skeleton("backupLoading") : !b.available ? `<div class="emptymsg">${this.t("backupUnavailable")}</div>` : "";
     const items = state ? [] : points, first = items.find(item => item.level !== "good");
@@ -57,7 +57,7 @@ class MaintenanceNewMixin {
       value: c.id === "newest" && Number.isFinite(v.age_hours) ? this.bhAge(v.age_hours) : "",
       ...(unknown || outside ? { pill: this.t(unknown ? "mtUnknown" : "bhExternalPill"), tone: "mute" } : {}),
       what: checks.map(x => this.bhText(x)), means: bad ? this.t(`mtMeans_${c.id}`) : "", action: bad ? this.bhAction(c) : "", facts: this.bhFacts(c, others),
-      extra: `${open ? this.bhFormHtml(open) : ""}${guide}`, menu: this.rowMenuHtml(entries), forms: [...forms.map(x => x.id), ...(offersExternal ? ["external"] : [])],
+      extra: `${open ? this.bhFormHtml(open) : ""}${offersExternal && open?.id !== "external" ? `<div class="fxq"><p>${this.t("bhExternalAsk")}</p><p><button type="button" class="link" data-bh-open="external">${this.t("bhExternalOpen")}</button></p></div>` : ""}${guide}`, menu: this.rowMenuHtml(entries), forms: [...forms.map(x => x.id), ...(offersExternal ? ["external"] : [])],
     };
   }
 

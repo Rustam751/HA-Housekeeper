@@ -6,6 +6,7 @@ class BatteryCareMixin {
     try { const reply = await this._hass.callWS({ type: "ha_housekeeper/battery_trend", refresh }); if (epoch === (this._btEpoch || 0)) { this.batteryTrend = reply; this._btRequested = true; } else this._btRequested = false; this.batteryTrendError = ""; this.markLoaded("batteries"); }
     catch (err) { this.batteryTrendError = this.errText(err); }
     this.batteryTrendLoading = false; this.render();
+    this.followUp("batteries", "batteries", this.batteryTrend, r => this.loadBatteryTrend(r), refresh);
   }
 
   ensureBatteryTrend() {

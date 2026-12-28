@@ -46,11 +46,12 @@ class ChangesNewMixin {
     return [...found.values()].map(p => {
       const kinds = CHANGE_KINDS.filter(([k]) => has(p, k)), [first, label, tone, icon] = kinds[0], worse = p.status ? this.changeRank(p.status.to) - this.changeRank(p.status.from) : 0, name = p.name || p.oid;
       const state = p.status ? `${this.t(p.status.from)} → ${this.t(p.status.to)}` : "", titles = list => [...new Set(list.map(f => this.findingTitle(f)))].join(", "), why = f => (f.reason === "unchecked" ? this.endedSourceLabel(f) : this.t({ object_removed: "endedObjectRemoved", rules_changed: "endedRules" }[f.reason] || "endedUnknown"));
-      const line = [titles(p.new), state, p.done.length ? this.t("chDoneOf", { what: titles(p.done) }) : "", p.ended.length ? `${titles(p.ended)} (${[...new Set(p.ended.map(why))].join(", ")})` : "", first === "add" || first === "gone" ? p.oid : ""].filter(Boolean).join(" · ");
+      const now = p.add && !p.status ? this.findObject(p.key)?.status || p.add.status : ""; // how a new object stands today
+      const line = [titles(p.new), state, p.done.length ? this.t("chDoneOf", { what: titles(p.done) }) : "", p.ended.length ? `${titles(p.ended)} (${[...new Set(p.ended.map(why))].join(", ")})` : "", now ? this.statusLabel(now) : "", first === "add" || first === "gone" ? p.oid : ""].filter(Boolean).join(" · ");
       return {
         id: p.key, type: p.type, kinds: kinds.map(([k]) => k), group: this.t(label), order: CHANGE_KINDS.findIndex(([k]) => k === first), worse, name, icon, line: this.esc(line), unit: this.t(p.type), search: `${name} ${p.oid} ${line}`,
         tone: first === "status" ? (worse > 0 ? "red" : worse < 0 ? "ok" : "mute") : tone, ...(first === "status" && worse ? { pill: this.t(worse > 0 ? "worsened" : "improved") } : {}),
-        menu: () => this.rowMenuHtml(this.findObject(p.key) ? this.objectRowMenu({ key: p.key }) : []), detail: () => this.changeDetail(p, state, why),
+        menu: () => this.rowMenuHtml(this.findObject(p.key) ? this.objectRowMenu({ key: p.key }) : []), detail: () => this.changeDetail(p, state || (now ? this.statusLabel(now) : ""), why),
       };
     }).sort((a, b) => a.order - b.order || b.worse - a.worse || a.name.localeCompare(b.name, this.lang));
   }

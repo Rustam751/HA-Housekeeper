@@ -15,6 +15,7 @@ class BatteriesNewMixin {
     if (!ready) return this.worklist({ ...page, items: [], state: b?.busy ? `<p class="factnote">${this.t("relBusy")}</p>` : this.skeleton("btLoading") });
     const items = this.selOnlyOn("batteries", sel.size) ? all.filter(item => sel.has(item.id)) : all, limit = this.data.meta.low_battery_percent ?? 20, known = !failed && b.available, typed = Boolean(b?.types); // without an answer nobody knows the types
     const areas = [...new Set(all.map(item => item.area).filter(Boolean))].sort((x, y) => x.localeCompare(y)), cells = [...new Set(all.map(item => item.cell))].sort((x, y) => this.batCellName(x).localeCompare(this.batCellName(y)));
+    const stateOf = item => (item.row.unavailable ? "down" : item.row.low ? "low" : "ok");
     const message = this.btMessage && !b?.replaced?.length ? this.btMessage : this.bkMessage;
     return this.worklist({
       ...page, items, empty: this.t("noBatteries"), title: this.t("btnTitle"), hint: this.t(known ? "btnHint" : "btnHintLevel"),
@@ -25,12 +26,12 @@ class BatteriesNewMixin {
         { key: "slope", label: "btColSlope", dir: "asc", get: item => item.row.fc?.slope ?? null },
         { key: "area", label: "btColArea", dir: "asc", get: item => item.area || "~" },
       ],
-      filters: [{ name: "area", label: "btColArea", all: this.t("allAreas"), options: areas.map(a => [a, a]) }, typed && { name: "cell", label: "btColType", all: this.t("btAllTypes"), options: cells.map(c => [c, this.batCellName(c)]) }].filter(Boolean),
-      filterFns: { area: (item, v) => item.area === v, cell: (item, v) => item.cell === v },
+      filters: [{ name: "state", label: "btnState", all: this.t("btnAllStates"), options: ["low", "down", "ok"].filter(k => all.some(item => stateOf(item) === k)).map(k => [k, this.t(`btnState_${k}`)]) }, { name: "area", label: "btColArea", all: this.t("allAreas"), options: areas.map(a => [a, a]) }, typed && { name: "cell", label: "btColType", all: this.t("btAllTypes"), options: cells.map(c => [c, this.batCellName(c)]) }].filter(Boolean),
+      filterFns: { state: (item, v) => stateOf(item) === v, area: (item, v) => item.area === v, cell: (item, v) => item.cell === v },
       exporter: { name: "batteries", header: [this.t("btColName"), "ID", this.t("btColArea"), this.t("btColType"), this.t("btColLevel"), this.t("btnDaysLeft")], rows: list => list.map(item => [item.name, item.id, item.area, item.row.type ? this.batteryTypeLabel(item.row.type) : "", item.value, item.row.days ?? ""]) },
-      picking: sel.size > 0, bulk: typed ? () => this.batSelBar() : undefined,
+      picking: sel.size > 0, bulk: typed ? shown => this.batSelBar(shown) : undefined,
       top: known && b.replaced?.length ? this.batterySuggestions() : "",
-      note: message ? this.notice("err", message) : "",
+      note: message ? this.notice(message === this._btDone ? "info" : "err", message) : "",
       side: `${typed ? this.batNeedCard(due) : ""}${known ? this.batWhenCard(all) : `<div class="panel">${failed ? this.notice("err", failed) : `<p class="factnote">${this.t("btNoRecorder")}</p>`}</div>`}`,
       foot: `${known && b.unknown ? `<p class="factnote">${this.t("btTableNote", { unknown: n(b.unknown) })}</p>` : ""}${this.voltNote()}`,
     });
@@ -116,9 +117,9 @@ class BatteriesNewMixin {
   }
 
   // The bar under the list while batteries are picked: one type for all of them.
-  batSelBar() {
+  batSelBar(shown) {
     const n = this.batSel?.size || 0;
-    return `<div class="toolbar${n ? "" : " nosel"}">${this.selTools("batteries", n, "data-bat-clear")}<span class="toolgap"></span><button type="button" class="btn" data-bat-bulk ${n ? "" : "disabled"}><ha-icon icon="mdi:battery-heart-variant"></ha-icon>${this.t("btTypeSetN", { n: this.formatNumber(n) })}</button></div>${n && this.batBulk ? this.batteryBulkForm(this.batBulk, n) : ""}`;
+    return `<div class="toolbar${n ? "" : " nosel"}">${this.selTools("batteries", n, "data-bat-clear", this.wlPickAll(shown, item => this.batSel.has(item.id), item => this.batSel.add(item.id)))}<span class="toolgap"></span><button type="button" class="btn" data-bat-bulk ${n ? "" : "disabled"}><ha-icon icon="mdi:battery-heart-variant"></ha-icon>${this.t("btTypeSetN", { n: this.formatNumber(n) })}</button></div>${n && this.batBulk ? this.batteryBulkForm(this.batBulk, n) : ""}`;
   }
 
   // The chart of the open battery, asked for once per scan and only after a moment, like that of a finding (15-findings-side.js).
@@ -156,6 +157,7 @@ class BatteriesNewMixin {
 }
 
 Object.assign(TEXT.de, {
+  btnState: "Zustand", btnAllStates: "Alle Zustände", btnState_low: "Schwach", btnState_down: "Nicht erreichbar", btnState_ok: "In Ordnung",
   btnTabKinds: "Typen und Zuordnung", btnNoKinds: "Alle Batteriesensoren sind Batterien, die du wechselst oder lädst.", btnTitle: "Welche Batterie ist dran?", btnHint: "Stand und wie lange sie noch hält", btnHintLevel: "Nur der Stand, ohne Prognose",
   btnSub: "{n} Batterien, {now} jetzt und {soon} bald dran", btnNow: "Bis {n} % oder nicht erreichbar", btnSoon: "In den nächsten {n} Tagen", btnGood: "Hält länger als {n} Tage oder ohne Schätzung",
   btnDaysLeft: "Tage übrig", btnWeak: "schwach", btnChange: "wechseln", btnCharge: "Aufladen", btnLeft: "noch {n} Tage", btnLeft1: "noch 1 Tag",
@@ -166,6 +168,7 @@ Object.assign(TEXT.de, {
   btnVoltKind: "Spannungsklasse", btnDate: "Voraussichtlich leer", btnNeedTitle: "Was du brauchst", btnNeedSub: "Für jetzt und die nächsten {n} Tage. Antippen filtert.", btnWhen: "Wann ist welche dran?", btnWhenSub: "Anzahl der Batterien, Tage ab heute", btnColNow: "jetzt", btnColTo: "In {from} bis {to} Tagen", btnRest: "{n} Batterien halten länger oder haben keine Schätzung.", btnRest1: "1 Batterie hält länger oder hat keine Schätzung.",
 });
 Object.assign(TEXT.en, {
+  btnState: "State", btnAllStates: "All states", btnState_low: "Low", btnState_down: "Not reachable", btnState_ok: "All right",
   btnTabKinds: "Types and sorting", btnNoKinds: "All battery sensors are batteries you change or charge.", btnTitle: "Which battery is due?", btnHint: "Level and how long it will last", btnHintLevel: "The level only, without a forecast",
   btnSub: "{n} batteries, {now} due now and {soon} soon", btnNow: "Up to {n} % or unavailable", btnSoon: "Within the next {n} days", btnGood: "Lasts longer than {n} days or has no estimate",
   btnDaysLeft: "Days left", btnWeak: "low", btnChange: "change it", btnCharge: "Charge", btnLeft: "{n} days left", btnLeft1: "1 day left",

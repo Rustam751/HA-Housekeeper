@@ -25,6 +25,7 @@ class ReliabilityNewMixin {
       sorts: [
         { key: "avail", label: "relSortAvail", dir: "asc", get: item => (item.entry.dead ? -1 : item.entry.availability) },
         { key: "outages", label: "relSortOutages", dir: "desc", get: item => item.entry.shared_outages },
+        { key: "setup", label: "relColSetup", dir: "desc", get: item => item.entry.setup?.count ?? 0 },
         { key: "longest", label: "relColLongest", dir: "desc", get: item => item.entry.longest_outage ?? null },
         { key: "last", label: "relColLast", dir: "desc", get: item => item.entry.last_disruption?.end ?? null },
         ...(r.comparison?.available ? [{ key: "delta", label: "relColDelta", dir: "asc", get: item => item.entry.delta ?? null }] : []),
@@ -65,7 +66,7 @@ class ReliabilityNewMixin {
     const action = level === "good" ? "" : `<button type="button" class="btn primary" ${path}>${this.t(e.reauth ? "rnLogin" : "relOpenEntry")}</button><p>${this.t(e.reauth ? "rnLoginHint" : "rnOpenHint")}</p>`;
     const pause = this.apCanPause(e.entry_id, e.state) ? ["mdi:pause-circle-outline", "apSend", `data-ap-send="${this.esc(e.entry_id)}"`] : null;
     return {
-      id: e.entry_id, entry: e, level, icon: "mdi:puzzle-outline", name: e.title, search: `${e.title} ${e.domain || ""}`, line, mark: this.apRowAction(e.entry_id),
+      id: e.entry_id, entry: e, level, icon: "mdi:puzzle-outline", name: e.title, search: `${e.title} ${e.domain || ""}`, line: e.domain && e.domain.toLowerCase() !== String(e.title).toLowerCase() ? `${line} · ${this.esc(e.domain)}` : line, mark: this.apRowAction(e.entry_id),
       viz: this.relStripHtml(r, e, joint), value: e.dead ? this.t("rnGone") : Number.isFinite(e.availability) ? this.sysPercent2(e.availability) : "–", unit: !e.dead && out.n ? this.tCount("rnOutN", out.n) : "",
       what, means, action, chart: `<div class="fxq"><h3>${this.t("rnTitle")}</h3>${this.relStripHtml(r, e, joint)}<div class="wlaxisin">${this.relAxis(r)}</div></div>`,
       facts: [

@@ -85,6 +85,11 @@ class MaintenanceTabsMixin {
     return this.wlCard(this.t("mtuAfter"), this.t("mtuAfterSub"), body);
   }
 
+  mtbMore(items) {
+    const b = this.blueprints, files = b.domains.reduce((sum, d) => sum + d.total, 0);
+    return Math.max(0, files - b.unused - b.broken) + Math.max(0, b.unused - items.filter(i => i.kind === "unused").length);
+  }
+
   mtBlueprints(page, goals, items) {
     const b = this.blueprints, first = items.find(i => i.level !== "good"), files = b ? b.domains.reduce((sum, d) => sum + d.total, 0) : 0, used = b ? Math.max(0, files - b.unused - b.broken) : 0;
     const kinds = ["missing", "broken", "unused"].filter(k => items.some(i => i.kind === k)), domains = (b?.domains || []).filter(d => items.some(i => i.domain === d.domain));
@@ -92,7 +97,7 @@ class MaintenanceTabsMixin {
       ...page, title: this.t("mtTitle"), at: this.loadedAt("blueprints"), loading: !b && !this.blueprintsError, refresh: "data-bp-refresh", top: goals, items: this.blueprintsError ? [] : items, empty: this.t("bpNone"),
       state: this.blueprintsError ? this.notice("err", this.blueprintsError) : b ? "" : this.skeleton("loading"),
       // The server names only what is unused or broken; the ones in use are a number.
-      more: b ? used + Math.max(0, b.unused - items.filter(i => i.kind === "unused").length) : 0,
+      more: b ? this.mtbMore(items) : 0,
       sub: `${this.t("bpTab")}: ${first ? first.name : this.t("fxAllFine")}`, levels: { now: this.t("mtbNow"), soon: this.t("mtbSoon"), good: this.t("mtGood") },
       filters: [{ name: "kind", label: "bpColKind", all: this.t("bpAllKinds"), options: kinds.length > 1 ? kinds.map(k => [k, this.t({ missing: "bpMissing", broken: "bpBroken", unused: "bpUnused" }[k])]) : [] }, { name: "domain", label: "bpColDomain", all: this.t("bpAllDomains"), options: domains.length > 1 ? domains.map(d => [d.domain, this.t(d.domain)]) : [] }],
       filterFns: { kind: (i, v) => i.kind === v, domain: (i, v) => i.domain === v }, side: b ? this.mtbCards(b, files, used) : "",

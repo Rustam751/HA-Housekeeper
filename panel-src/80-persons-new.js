@@ -53,7 +53,8 @@ class PersonsNewMixin {
         line: this.esc(why.length ? why.map(w => this.persWhyName(w)).join(" · ") : this.t(p.person ? "persFits" : !p.user.logins && p.user.token_count ? "persOnlyTokens" : "persOnlyAccount")), value: "", unit: roles[0] || kind,
         search: [p.name, p.id, p.user?.name, ...roles, ...p.phones.map(x => x.name), ...p.trackers.map(x => x.entity_id)].join(" "), menu: () => this.rowMenuHtml(this.personMenu(p)),
         detail: () => ({
-          figure: kind, what: why.length ? why.map(w => this.t(`persWhat_${w}`)) : this.t("persWhatFine"), means: first ? this.t(`persMeans_${first}`) : "", actionHtml: first ? this.persAction(p, first) : "",
+          figure: kind, what: why.length ? why.map(w => this.t(`persWhat_${w}`)) : this.t("persWhatFine"), means: [first ? this.t(`persMeans_${first}`) : "", p.yaml && why.includes("account_gone") ? this.t("persMeansGoneYaml") : ""], actionHtml: first ? this.persAction(p, first) : "",
+          facts: p.person ? [[this.t("persOrigin"), this.t(p.yaml ? "persFromYaml" : "persFromUi")]] : [],
           extra: `<div class="fxq"><h3>${this.t("persBelongs")}</h3><div class="incdetail perchain">${this.personChain(p)}</div></div>`,
         }),
       };
@@ -81,8 +82,9 @@ class PersonsNewMixin {
       filters: [
         ...(r.accounts ? [{ name: "role", label: "secColRole", all: this.t("persAllRole"), options: [["admin", this.t("secRoleAdmin")], ["user", this.t("secRoleUser")], ["none", this.t("persNoAccount")]] }] : []),
         { name: "state", label: "sortStatus", all: this.t("persAllState"), options: [...has.map(s => [s, this.persWhyName(s)]), ["ok", this.t("persS_ok")]] },
+        ...(items.some(item => item.p?.person) && items.some(item => item.p && !item.p.person) ? [{ name: "kind", label: "persColKind", all: this.t("persAllKinds"), options: [["person", this.t("persGroupPersons")], ["account", this.t("persOnlyAccount")]] }] : []),
       ],
-      filterFns: { role: (item, v) => item.role === v, state: (item, v) => (v === "ok" ? !item.why.length : item.why.includes(v)) },
+      filterFns: { kind: (item, v) => Boolean(item.p) && (item.p.person ? "person" : "account") === v, role: (item, v) => item.role === v, state: (item, v) => (v === "ok" ? !item.why.length : item.why.includes(v)) },
       exporter: {
         name: "persons-accounts", header: [this.t("persColName"), this.t("secColAccount"), this.t("secColRole"), this.t("secColMfa"), this.t("secColLogin"), this.t("persPhone"), this.t("missing_tracker"), this.t("sortStatus")],
         rows: list => list.map(({ p, name, roles, why }) => [name, p?.user?.name || "", (roles || []).join("; "), p?.user ? this.t(p.user.mfa ? "secMfaOn" : "secMfaOff") : "", p?.user?.last_login || "", (p?.phones || []).map(x => x.name).join("; "), (p?.trackers || []).map(x => x.entity_id).join("; "), why.map(w => this.persWhyName(w)).join("; ") || this.t("persS_ok")]),
@@ -115,6 +117,7 @@ class PersonsNewMixin {
 }
 
 Object.assign(TEXT.de, {
+  persColKind: "Art", persAllKinds: "Personen und Konten", persOrigin: "Herkunft", persMeansGoneYaml: "Beim nächsten Start lädt Home Assistant diese Person nicht mehr, solange in der YAML-Datei das gelöschte Konto steht.",
   persSub: "Personen: {persons} · Konten: {accounts} · Handys: {phones}", persSubBare: "Personen: {persons} · Handys: {phones}", persAsk: "Bei wem passt etwas nicht?", persAskHint: "Personen mit Konto, Handys und Trackern, nie ein Standort", persAskTokens: "Welche Tokens brauchst du noch?", persAskTokensHint: "Dauerhafte Zugänge ohne Passwort, älteste zuerst",
   persLvNow: "Zugang unsicher, Tracker oder Konto fehlt", persLvSoon: "Altes Handy, Konto oder Token", persLvGood: "Konto, Handy und Tracker passen", persTkNow: "Konto ist abgeschaltet", persTkSoon: "Älter als {days} Tage", persTkGood: "Jünger als {days} Tage",
   persUnread: "Konten und Tokens lassen sich gerade nicht lesen. Ob ein Konto fehlt oder unsicher ist, steht hier deshalb nicht.", persFits: "Nichts Auffälliges", persBelongs: "Was dazugehört",
@@ -129,6 +132,7 @@ Object.assign(TEXT.de, {
   persTkDo: "Löschen geht nur im Profil des Kontos, unter Sicherheit.", persTkDoMine: "Dort kannst du das Token löschen.", persTkCreated: "Angelegt", persOpenProfile: "Dein Profil öffnen",
 });
 Object.assign(TEXT.en, {
+  persColKind: "Kind", persAllKinds: "Persons and accounts", persOrigin: "Origin", persMeansGoneYaml: "At the next start Home Assistant no longer loads this person as long as the YAML file names the deleted account.",
   persSub: "Persons: {persons} · accounts: {accounts} · phones: {phones}", persSubBare: "Persons: {persons} · phones: {phones}", persAsk: "Where does something not fit?", persAskHint: "Persons with account, phones and trackers, never a location", persAskTokens: "Which tokens do you still need?", persAskTokensHint: "Permanent access without a password, oldest first",
   persLvNow: "Access unsafe, tracker or account missing", persLvSoon: "Old phone, account or token", persLvGood: "Account, phone and tracker fit", persTkNow: "Account is switched off", persTkSoon: "Older than {days} days", persTkGood: "Younger than {days} days",
   persUnread: "Accounts and tokens cannot be read right now. So this page does not say whether an account is missing or unsafe.", persFits: "Nothing unusual", persBelongs: "What belongs to it",
