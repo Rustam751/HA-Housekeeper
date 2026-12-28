@@ -73,7 +73,7 @@
   - Kann Home Assistant eine Automation oder ein Skript nicht laden, steht das jetzt sofort unter „Jetzt ansehen“.
 - **Meldung aufs Handy bei Sicherheit:** Housekeeper sagt dir, wenn ein Rauchmelder, Wassermelder oder Schloss ausfällt.
   - Auch, wenn eine Automation nicht funktioniert, die darüber wacht. „Wieder da“ wird ebenfalls gemeldet.
-  - Einschalten und Handys wählen unter Einstellungen → Scan und Meldungen, mit Testmeldung. Standardmäßig aus.
+  - Einschalten und Handys wählen unter Einstellungen → Benachrichtigungen, mit Testmeldung. Standardmäßig aus.
   - Die Nachricht nennt die Namen der Geräte und kann über einen Server außerhalb deines Hauses laufen. Sie ersetzt keinen Alarm.
 
 ### Geändert
@@ -87,6 +87,12 @@
   - Der Ablauf einer Automation hat nummerierte Schritte, der fehlerhafte trägt den Knopf zum Ersetzen.
   - „Verlauf“ ist eine Liste aus Logbuch, Plänen und Bemerktem, zum Filtern.
   - „Was passiert beim Entfernen?“ gibt es jetzt auch für Entitäten, Geräte, Integrationseinträge und Bereiche.
+- **Einstellungen:** neu geordnet.
+  - Links stehen die Seiten in Gruppen, am Handy als Liste mit dem aktuellen Stand.
+  - Scan, Grenzwerte, Benachrichtigungen und Ereignisse haben je eine eigene Seite.
+  - Unter jedem Wert stehen der Standard und der erlaubte Bereich, zurücksetzen geht mit einem Klick.
+  - Eine Leiste unten sammelt deine Änderungen und speichert sie zusammen.
+  - „Info“ heißt jetzt „Hilfe und Info“.
 - **Farben und Flächen:** Alle Seiten sind leichter zu überblicken.
   - Karten heben sich klarer vom Hintergrund ab, die wichtigste Karte einer Seite hat einen farbigen Kopf.
   - Stufen, Gruppen und Bereiche tragen ihre Farbe als Fläche: rot, gelb oder grün.

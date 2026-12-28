@@ -73,7 +73,7 @@
   - If Home Assistant cannot load an automation or script, it now shows at once under “Look now”.
 - **Message to your phone about safety:** Housekeeper tells you when a smoke detector, leak sensor or lock goes down.
   - Also when an automation that watches over them does not work. “Back again” is told as well.
-  - Switch it on and choose the phones under Settings → Scan and messages, with a test message. Off by default.
+  - Switch it on and choose the phones under Settings → Notifications, with a test message. Off by default.
   - The message contains the names of the devices and can go through a server outside your home. It does not replace an alarm.
 
 ### Changed
@@ -87,6 +87,12 @@
   - The flow of an automation has numbered steps, the faulty one carries the button to replace.
   - “History” is one list of logbook, plans and what was noticed, with filters.
   - “What happens when you remove it?” now also exists for entities, devices, integration entries and areas.
+- **Settings:** rearranged.
+  - The pages are listed in groups on the left, on a phone as a list with the current state.
+  - Scan, limits, notifications and events each have a page of their own.
+  - Below each value are its default and the allowed range, and one click sets it back.
+  - A bar at the bottom collects your changes and saves them together.
+  - “Info” is now called “Help and info”.
 - **Colours and surfaces:** all pages are easier to take in.
   - Cards stand out more clearly from the background, and the most important card of a page has a coloured head.
   - Levels, groups and areas carry their colour as a filled field: red, yellow or green.
