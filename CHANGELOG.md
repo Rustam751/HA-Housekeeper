@@ -4,12 +4,15 @@
 
 ## Unreleased
 
-### New
+### ⚠️ Important
 
 - **Reworked interface:** nearly all pages are rebuilt and show first what needs you.
   - An entry opens beside the list and says what is wrong and what you can do.
   - **You prefer the previous pages?** Settings → View → Page layout → “Classic” brings them all back, the overview and the findings included.
   - The settings and the detail pages of objects only come in the new form.
+
+### New
+
 - **Repair sensor errors:** jumps in consumption are now found.
   - Concerns counters whose reading is right, but where Home Assistant counted all of it as new consumption, mostly after a gap.
   - A single wrong temperature or air pressure value (85 °C, for example) is now found too.

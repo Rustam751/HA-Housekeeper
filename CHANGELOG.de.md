@@ -4,12 +4,15 @@
 
 ## Unreleased
 
-### Neu
+### ⚠️ Wichtig
 
 - **Überarbeitete Oberfläche:** Fast alle Seiten sind neu aufgebaut und zeigen zuerst, was dich braucht.
   - Ein Eintrag öffnet sich neben der Liste und sagt, was los ist und was du tun kannst.
   - **Lieber die bisherigen Seiten?** Einstellungen → Ansicht → Aufbau der Seiten → „Klassisch“ bringt sie alle zurück, auch die Übersicht und die Befunde.
   - Die Einstellungen und die Detailseiten der Objekte gibt es nur in der neuen Form.
+
+### Neu
+
 - **Sensorfehler bereinigen:** Sprünge im Verbrauch werden jetzt gefunden.
   - Betrifft Zähler, deren Stand stimmt, bei denen Home Assistant aber den ganzen Stand als neuen Verbrauch gezählt hat, meist nach einer Lücke.
   - Ein einzelner falscher Temperatur- oder Luftdruckwert (etwa 85 °C) wird jetzt ebenfalls gefunden.
