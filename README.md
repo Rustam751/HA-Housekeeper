@@ -36,7 +36,7 @@ The goal is not aggressive automatic cleanup. Housekeeper helps you understand w
 
 > **New in 2.6:** the page “Persons & accounts” with an assistant for a new phone, findings for dashboard cards that cannot be shown and for missing YAML files, a column that shows where integrations and cards are used, and reworked rules that show violations over time. See the [changelog](CHANGELOG.md) for details; make a backup before you update from 1.x.
 
-> **Reworked interface (from the next release):** nearly all pages are rebuilt and show first what needs you. If you prefer the previous pages, **Settings → View → Page layout → Classic** in the panel brings them back. The screenshots below still show the previous pages.
+> **Reworked interface (from the next release):** nearly all pages are rebuilt and show first what needs you. If you prefer the previous pages, **Settings → View → Page layout → Classic** in the panel brings them back.
 
 ## Screenshots
 
@@ -44,21 +44,39 @@ The goal is not aggressive automatic cleanup. Housekeeper helps you understand w
   <img src="https://raw.githubusercontent.com/bertel2020/HA-Housekeeper/main/screenshots/showcase-en/overview-desktop-light.png" alt="Housekeeping overview" width="100%">
 </p>
 
-| Findings | Repair |
-| --- | --- |
-| ![Findings](screenshots/showcase-en/findings-desktop-light.png) | ![Repair](screenshots/showcase-en/repair-desktop-light.png) |
+The pictures show an invented household in a test instance.
 
-| Tidy up | Dependencies |
+| Findings | Step-by-step cleanup |
 | --- | --- |
-| ![Tidy up](screenshots/showcase-en/cleanup-desktop-light.png) | ![Dependencies](screenshots/showcase-en/graph-desktop-light.png) |
+| ![Findings](screenshots/showcase-en/findings-desktop-light.png) | ![Step-by-step cleanup](screenshots/showcase-en/guided-desktop-light.png) |
+
+| Repair | Repair sensor errors |
+| --- | --- |
+| ![Repair](screenshots/showcase-en/repair-desktop-light.png) | ![Repair sensor errors](screenshots/showcase-en/repair-chart-desktop-light.png) |
+
+| Clean up | Dependencies |
+| --- | --- |
+| ![Clean up](screenshots/showcase-en/cleanup-desktop-light.png) | ![Dependencies](screenshots/showcase-en/graph-desktop-light.png) |
+
+| Detail page | Batteries |
+| --- | --- |
+| ![Detail page](screenshots/showcase-en/detail-desktop-light.png) | ![Batteries](screenshots/showcase-en/batteries-desktop-light.png) |
 
 | Automations | Reliability |
 | --- | --- |
 | ![Automations](screenshots/showcase-en/runs-desktop-light.png) | ![Reliability](screenshots/showcase-en/reliability-desktop-light.png) |
 
-| Recorder | Exposure |
+| Recorder | Maintenance and backups |
 | --- | --- |
-| ![Recorder](screenshots/showcase-en/recorder-desktop-light.png) | ![Exposure](screenshots/showcase-en/exposure-desktop-light.png) |
+| ![Recorder](screenshots/showcase-en/recorder-desktop-light.png) | ![Maintenance and backups](screenshots/showcase-en/maintenance-desktop-light.png) |
+
+| Exposure | Message to your phone |
+| --- | --- |
+| ![Exposure](screenshots/showcase-en/exposure-desktop-light.png) | ![Message to your phone](screenshots/showcase-en/notify-desktop-light.png) |
+
+| Settings: page layout | On the phone |
+| --- | --- |
+| ![Settings: page layout](screenshots/showcase-en/layout-desktop-light.png) | ![On the phone](screenshots/showcase-en/phone-light.png) |
 
 ## Why HA Housekeeper?
 
