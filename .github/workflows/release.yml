@@ -43,6 +43,10 @@ jobs:
           fi
       - name: Append support footer
         run: cat .github/release-footer.md >> release-notes.md
+      - name: Verify bilingual release notes
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: python3 .github/check_release.py "$VERSION" --notes release-notes.md
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
